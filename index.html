@@ -93,7 +93,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
   <div class="panes">
   <div class="steps pane" id="paneHow" hidden>
     <h3>1 · Begin</h3><p>Press and hold the stone to start a <span style="white-space:nowrap">21-day</span> journey.</p>
-    <h3>2 · Breathe</h3><p>Each day, press and hold to start a <span style="white-space:nowrap">3-minute</span> meditation. 7 sits complete the day.</p>
+    <h3>2 · Breathe</h3><p>Each day, press and hold to begin 3 minutes of attention. 7 sits complete the day.</p>
     <h3>3 · Notice</h3><p>After each sit, write down one thing you notice.</p>
     <h3>4 · Return</h3><p>After 21 days, you'll receive a report of your journey.</p>
   </div>
@@ -115,7 +115,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
     </svg>
     <p>We live between images and the real.</p>
     <p>When we forget the difference, we trade the richness of life for shadows on a wall.</p>
-    <p>To meditate is to remember the difference. To ask: <i class="w">what is this?</i></p>
+    <p>The way to remember the difference is to ask: <i class="w">what is this?</i></p>
     <p>Turning from the shadows, we encounter the real, and rediscover the astonishment of being.</p>
   </div>
   <div class="about why pane" id="paneStone" hidden>
@@ -154,7 +154,6 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 .key span{display:flex;align-items:center;gap:7px}
 .key i{display:inline-block;width:10px;height:10px;border-radius:50%;box-sizing:border-box}
 .about .head{font-size:24px;font-weight:400;margin:0 0 22px;color:var(--ink)}
-.slogan{text-align:center;font-size:19px!important;line-height:1.6}
 .dots{display:flex;justify-content:center;gap:10px;height:8px;margin:10px 0 6px;flex:none}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--dim)}
 .dots i.on{background:var(--ink)}
@@ -225,7 +224,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.44', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.45', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false});
 let J=blank();
