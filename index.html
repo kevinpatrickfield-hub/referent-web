@@ -100,7 +100,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
   <div class="about pane" id="paneWhat">
     <h3 class="word">referent</h3>
     <p class="def">what words point to, and never reach</p>
-    <svg viewBox="-24 -10 308 214" class="tri" aria-label="A triangle: idea and attention joined by a solid line, attention and the real joined by a solid line, idea and the real joined only by a dotted line">
+    <svg viewBox="-24 -10 308 214" class="tri" aria-label="A triangle: image and attention joined by a solid line, attention and the real joined by a solid line, image and the real joined only by a dotted line">
       <line x1="130" y1="34" x2="44" y2="158" stroke="var(--ink)" stroke-width="1.8"/>
       <line x1="130" y1="34" x2="216" y2="158" stroke="var(--ink)" stroke-width="1.8"/>
       <line x1="52" y1="158" x2="115" y2="158" stroke="var(--soft)" stroke-width="2.2" stroke-dasharray="0.1 7" stroke-linecap="round"/>
@@ -110,10 +110,10 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
       <circle cx="44" cy="158" r="6" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
       <circle cx="216" cy="158" r="7.5" fill="var(--ink)"/>
       <text x="130" y="10" text-anchor="middle" fill="var(--ink)" font-size="25">attention</text>
-      <text x="44" y="196" text-anchor="middle" fill="var(--ink)" font-size="25">idea</text>
+      <text x="44" y="196" text-anchor="middle" fill="var(--ink)" font-size="25">image</text>
       <text x="216" y="196" text-anchor="middle" fill="var(--ink)" font-size="25">the real</text>
     </svg>
-    <p>We live between ideas and the real.</p>
+    <p>We live between images and the real.</p>
     <p>When we forget the difference, we trade the richness of life for shadows on a wall.</p>
     <p>To meditate is to remember the difference. To ask: <i>what is this?</i></p>
     <p>Turning from the shadows, we encounter the real, and rediscover the astonishment of being.</p>
@@ -122,7 +122,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
     <p><span class="w">3 minutes</span> is short enough to begin anywhere, and long enough to arrive.</p>
     <p><span class="w">7 times a day</span>, so practice isn't set apart from life, but naturally woven into it.</p>
     <p><span class="w">21 days</span>, so returning has time to become natural.</p>
-    <p>It doesn't take your attention. You choose it. <span class="w">Remembering is the practice.</span></p>
+    <p>You choose it. <span class="w">Remembering is the practice.</span></p>
   </div>
   <div class="about why pane" id="paneWhy" hidden>
     <svg class="sym" viewBox="-175 -95 350 190" aria-label="A phone with arrows pointing in, beside the stone with arrows pointing out"><g fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -217,7 +217,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.38', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.39', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false});
 let J=blank();
