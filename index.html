@@ -92,18 +92,20 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
     <h3 class="word">referent</h3>
     <p class="def">what words point to, and never reach</p>
     <svg viewBox="-24 -10 308 214" class="tri" aria-label="A triangle: idea and attention joined by a solid line, attention and the real joined by a solid line, idea and the real joined only by a dotted line">
-      <line x1="130" y1="34" x2="44" y2="158" stroke="var(--soft)" stroke-width="1.2"/>
-      <line x1="130" y1="34" x2="216" y2="158" stroke="var(--soft)" stroke-width="1.2"/>
-      <line x1="52" y1="158" x2="208" y2="158" stroke="var(--soft)" stroke-width="1.6" stroke-dasharray="0.1 7" stroke-linecap="round"/>
-      <circle cx="130" cy="34" r="5" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
-      <circle cx="44" cy="158" r="5" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
-      <circle cx="216" cy="158" r="6.5" fill="var(--ink)"/>
-      <text x="130" y="12" text-anchor="middle" fill="var(--ink)" font-size="22">attention</text>
-      <text x="44" y="192" text-anchor="middle" fill="var(--ink)" font-size="22">idea</text>
-      <text x="216" y="192" text-anchor="middle" fill="var(--ink)" font-size="22">the real</text>
+      <line x1="130" y1="34" x2="44" y2="158" stroke="var(--ink)" stroke-width="1.8"/>
+      <line x1="130" y1="34" x2="216" y2="158" stroke="var(--ink)" stroke-width="1.8"/>
+      <line x1="52" y1="158" x2="115" y2="158" stroke="var(--soft)" stroke-width="2.2" stroke-dasharray="0.1 7" stroke-linecap="round"/>
+      <line x1="145" y1="158" x2="208" y2="158" stroke="var(--soft)" stroke-width="2.2" stroke-dasharray="0.1 7" stroke-linecap="round"/>
+      <path d="M124 152l12 12M136 152l-12 12" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="130" cy="34" r="6" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+      <circle cx="44" cy="158" r="6" fill="none" stroke="var(--ink)" stroke-width="1.8"/>
+      <circle cx="216" cy="158" r="7.5" fill="var(--ink)"/>
+      <text x="130" y="10" text-anchor="middle" fill="var(--ink)" font-size="25">attention</text>
+      <text x="44" y="196" text-anchor="middle" fill="var(--ink)" font-size="25">idea</text>
+      <text x="216" y="196" text-anchor="middle" fill="var(--ink)" font-size="25">the real</text>
     </svg>
     <p>We live between ideas and the real.</p>
-    <p>When we forget the difference, experience becomes lifeless, <span style="white-space:nowrap">two-dimensional</span> — we are mesmerized by shadows on a wall and lose touch with life itself.</p>
+    <p>When we forget the difference, experience becomes lifeless, <span style="white-space:nowrap">two-dimensional</span> — mesmerized by shadows on a wall. We lose touch with life itself.</p>
     <p>To sit is to ask: <i>what is this?</i> To choose to remember what language cannot contain.</p>
     <p>To notice is to cross the threshold where words cannot go, to encounter the real, and let it change our minds.</p>
   </div>
@@ -114,7 +116,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 .about{max-width:460px;margin:0 auto;padding:4px 26px 40px}
 .about .word{font-size:24px;font-weight:400;margin:44px 0 6px;letter-spacing:.02em}
 .about .def{color:var(--soft);font-size:16px;margin:0}
-.about .tri{display:block;width:min(100%,230px);margin:28px auto 22px}
+.about .tri{display:block;width:min(100%,290px);margin:28px auto 22px}
 .about p{font-size:18px;line-height:1.6;margin:0 0 14px}
 </style>
 <style>
@@ -175,7 +177,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.24', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.25', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false});
 let J=blank();
