@@ -37,7 +37,8 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 #stone{width:min(94vw,440px,62vh);height:auto;overflow:visible}
 #count{fill:var(--soft);font-size:15px;font-family:inherit;font-variant-numeric:tabular-nums}
 #how{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);left:6px;padding:14px;z-index:3}
-#how span{display:grid;place-items:center;width:26px;height:26px;color:rgba(138,135,131,.85);font-size:23px;line-height:1}
+#how span{display:grid;place-items:center;width:26px;height:26px;color:rgba(138,135,131,.85);font-size:27px;line-height:1;transition:color 1.2s ease}
+body.fresh #how span{color:var(--ink)}
 #quick{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;justify-content:center;gap:28px;z-index:3}
 #quick button{padding:12px;color:var(--ink);font-size:14px}
 #hint{position:fixed;inset:0;z-index:6;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;color:var(--ink);width:100%}
@@ -238,7 +239,7 @@ body.stone .key7{display:flex}
 
 <script>
 {
-const VERSION='0.58', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000, BEGIN_HOLD=6000;
+const VERSION='0.59', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000, BEGIN_HOLD=6000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:false,seenHow:false});
 /* stone mode (iPhone only, in the test menu): previews the physical stone. The window shows the colour of the latest sit
@@ -327,6 +328,7 @@ let sitting=false,t0=0,dur=0,timer=null,wl=null,ac=null,noteFor=null,lastCount=c
 $('key7').innerHTML=[...COLS,'var(--ink)'].map(c=>`<i style="background:${c}"></i>`).join('');
 function render(){
   document.body.classList.toggle('stone',!!J.stone);
+  document.body.classList.toggle('fresh',!J.start&&!J.seenHow);
   checkEnd();
   const n=shownToday(),full=n>=SITS;
   paintRing(false);
@@ -451,12 +453,12 @@ function holdStart(e){
   if(!sitting&&!canBegin&&!canSit)return;
   audio();holding=true;const h0=performance.now();
   const was=sitting;
-  /* before the ? pages have been seen, the first hold opens them; after that, one slow circle begins the journey */
-  const firstLook=!J.start&&!J.seenHow, D=!J.start&&!firstLook?BEGIN_HOLD:HOLD;
+  /* before the ? pages have been seen, the stone does nothing: the white ? is the way in. After that, one slow circle begins the journey */
+  if(!J.start&&!J.seenHow){holding=false;return}
+  const D=!J.start?BEGIN_HOLD:HOLD;
   const f=t=>{if(!holding)return;const p=Math.min(1,(t-h0)/D);setHold(was?1-p:p);
     if(p>=1){holding=false;
       if(sitting)cancelSit();
-      else if(firstLook){releaseHold(600);showPage(0);$('howPage').hidden=false}
       else if(!J.start){beginAnim()}
       else beginSit();
       return}
@@ -479,7 +481,7 @@ home.addEventListener('touchend',()=>{const t=Date.now();taps=taps.filter(x=>t-x
 /* ---- how it works ---- */
 $('ver').textContent='v'+VERSION;
 $('how').onclick=()=>{showPage(0);$('howPage').hidden=false};
-$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save()}};
+$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render()}};
 /* the ? pages: three tabs, swipe through every page; dots show the pages within a tab */
 const PAGES=[['paneHow',0],['paneHow2',1],['paneWhat',2],['paneLadder',2]];let pageAt=0;
 function showPage(i){pageAt=Math.max(0,Math.min(PAGES.length-1,i));const[id,tab]=PAGES[pageAt];
