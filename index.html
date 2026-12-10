@@ -43,6 +43,11 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 #hint{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);color:var(--soft);font-size:12.5px;text-align:center;line-height:1.5;z-index:3}
 .fade{transition:opacity 1.6s ease}
 .sitting .fade{opacity:0;transition:opacity 4s ease}
+.hush .fade{opacity:0;transition:none}
+#veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4;transition:opacity 1.4s ease}
+#veil.on{opacity:1;pointer-events:auto}
+#note{opacity:0;transition:opacity .9s ease}
+#note.shown{opacity:1}
 .breath{transform-box:fill-box;transform-origin:center;animation:br 10s ease-in-out infinite}
 @keyframes br{0%,100%{transform:scale(.3);opacity:.12}50%{transform:scale(1);opacity:.95}}
 </style>
@@ -63,6 +68,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 .bar button svg{width:12px;height:20px}
 .bar h2{margin:0;text-align:center;font-weight:500;font-size:17px}
 </style>
+<div id="veil"></div>
 <section id="note" class="screen page" hidden role="dialog" aria-label="What do you notice?">
   <div class="bar"><button id="noteBack" aria-label="Skip"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><h2>What do you notice?</h2><span></span></div>
   <textarea id="noteT" maxlength="200" rows="4" aria-label="What do you notice?"></textarea>
@@ -190,7 +196,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.30', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.31', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false});
 let J=blank();
@@ -206,6 +212,9 @@ const dayIdx=()=>J.start?Math.round((today()-startDate())/864e5):0;
 const keyAt=i=>{const d=startDate();d.setDate(d.getDate()+i);return key(d)};
 const countAt=i=>J.start?(J.sits[keyAt(i)]||[]).length:0;
 const countToday=()=>(J.sits[key(today())]||[]).length;
+let hideOne=false,veiled=false;
+const shownAt=i=>countAt(i)-(hideOne&&i===dayIdx()?1:0);
+const shownToday=()=>countToday()-(hideOne?1:0);
 function checkEnd(){if(!J.start||J.closed)return;const i=dayIdx();if(i>=DAYS||(i===DAYS-1&&countAt(DAYS-1)>=SITS)){J.closed=true;save()}}
 
 /* ---- the stone ---- */
@@ -229,7 +238,7 @@ $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
 function paintRing(growToday){
   const t=J.start&&!J.closed?dayIdx():-1;
   for(let i=0;i<DAYS;i++){
-    const n=countAt(i),d=$('d'+i),g=$('g'+i);
+    const n=shownAt(i),d=$('d'+i),g=$('g'+i);
     if(n>=SITS){d.setAttribute('fill','var(--soft)');d.setAttribute('stroke','none');d.setAttribute('r',DOT)}
     else if(n>0){d.setAttribute('fill','var(--soft)');d.setAttribute('stroke','none');d.setAttribute('r',DOT)}
     else{d.setAttribute('fill','none');d.setAttribute('stroke','var(--dim)');d.setAttribute('stroke-width','1.6');d.setAttribute('r',DOT-.8)}
@@ -248,7 +257,7 @@ let sitting=false,t0=0,dur=0,timer=null,wl=null,ac=null,noteFor=null,lastCount=c
 
 function render(){
   checkEnd();
-  const n=countToday(),full=n>=SITS;
+  const n=shownToday(),full=n>=SITS;
   paintRing(false);
   setFill(0);
   $('wBreath').classList.toggle('breath',sitting);
@@ -261,7 +270,7 @@ function render(){
   $('qSit').hidden=full;
   $('how').hidden=sitting;
   document.body.classList.toggle('sitting',sitting);
-  if(J.closed&&!noteFor)openReview();
+  if(J.closed&&!noteFor&&!veiled)openReview();
 }
 
 /* ---- sound and wake ---- */
@@ -284,8 +293,11 @@ function finish(at){
   if(!J.start){J.start=key(today());J.closed=false}
   const kd=key(today()),m=at.getHours()*60+at.getMinutes();
   (J.sits[kd]=J.sits[kd]||[]).push(m);save();bell();buzz(400);
-  noteFor={k:kd,m};render();
-  setTimeout(openNote,1400);
+  // the whole device fades to black, then the question appears
+  noteFor={k:kd,m};hideOne=true;veiled=true;
+  document.body.classList.add('hush');render();
+  $('veil').classList.add('on');
+  setTimeout(openNote,1600);
 }
 function quickSit(){if(!J.quick||sitting||countToday()>=SITS)return;audio();const n=countToday(),d=new Date();d.setHours(0,390+n*125+Math.floor(Math.random()*50),0,0);finish(d)}
 
@@ -305,17 +317,24 @@ function celebrate(){
 }
 
 /* ---- noticing ---- */
-function openNote(){if(!noteFor)return;$('noteT').value='';$('note').hidden=false;try{$('noteT').focus({preventScroll:true})}catch(e){}}
+function openNote(){if(!noteFor)return;$('noteT').value='';$('note').hidden=false;void $('note').offsetWidth;$('note').classList.add('shown');try{$('noteT').focus({preventScroll:true})}catch(e){}}
 function closeNote(keep){
   const v=$('noteT').value.trim().slice(0,200);
   if(keep&&v&&noteFor){(J.notes[noteFor.k]=J.notes[noteFor.k]||[]).push({m:noteFor.m,t:v});save()}
-  $('noteT').blur();$('note').hidden=true;noteFor=null;
-  const n=countToday();
-  render();
-  if(J.closed)return;
-  if(n===SITS&&n>lastCount){celebrate()}
-  else if(n<SITS&&n>lastCount){setFill(1);setTimeout(()=>{$('wFill').style.transition='opacity 2.5s';setFill(0);setTimeout(()=>$('wFill').style.transition='',2600)},1500)}
-  lastCount=n;
+  $('noteT').blur();$('note').classList.remove('shown');noteFor=null;
+  const n=countToday(),fresh=n>lastCount;lastCount=n;
+  // the question fades, the stone returns, the circles return, then the new sit fills in
+  setTimeout(()=>{$('note').hidden=true;$('veil').classList.remove('on')},950);
+  setTimeout(()=>{document.body.classList.remove('hush')},950+1500);
+  setTimeout(()=>{
+    hideOne=false;veiled=false;render();
+    if(J.closed||!fresh)return;
+    if(n<=SITS){const c=$('s'+(Math.min(n,SITS)-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';
+      c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();
+      c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';
+      setTimeout(()=>{c.style.transition='';c.style.transform=''},1500)}
+    if(n===SITS)setTimeout(celebrate,1200);
+  },950+1500+1800);
 }
 $('noteKeep').onclick=()=>closeNote(true);
 $('noteSkip').onclick=()=>closeNote(false);
@@ -347,7 +366,7 @@ function beginAnim(){
 /* ---- press and hold anywhere ---- */
 let holdRaf=0,holding=false,taps=[];
 function holdStart(e){
-  if(e.target.closest('button')||starting)return;
+  if(e.target.closest('button')||starting||veiled)return;
   const canBegin=!J.start, canSit=J.start&&!J.closed;
   if(!sitting&&!canBegin&&!canSit)return;
   audio();holding=true;const h0=performance.now();
