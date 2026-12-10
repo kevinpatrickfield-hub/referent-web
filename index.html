@@ -98,6 +98,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
   <div class="steps pane" id="paneHow">
     <h3>1 · Begin</h3><p>Press and hold the stone to start a <span style="white-space:nowrap">21-day</span> journey.</p>
     <h3>2 · Pause</h3><p>Each day, press and hold to begin 3 minutes of attention. 7 sits complete the day.</p>
+    <div class="key7" id="key7" aria-label="The colours of the 7 sits, in order, the 7th white"></div>
     <h3>3 · Notice</h3><p>After each sit, write down one thing you notice.</p>
     <h3>4 · Reflect</h3><p>After 21 days, you'll receive a report of your journey.</p>
   </div>
@@ -210,6 +211,9 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 .about .tri{display:block;width:min(100%,290px);margin:28px auto 22px}
 .about .ladder{display:block;width:min(100%,380px);margin:0 auto}
 .about .close{margin-top:26px}
+.key7{display:none;gap:12px;margin:2px 0 6px}
+body.stone .key7{display:flex}
+.key7 i{width:11px;height:11px;border-radius:50%}
 .about p{font-size:18px;line-height:1.6;margin:0 0 14px;color:var(--soft)}
 .about .w{color:var(--ink)}
 </style>
@@ -272,7 +276,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.54', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.55', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:false});
 /* stone mode (iPhone only, in the test menu): previews the physical stone. The window shows the colour of the latest sit
@@ -357,7 +361,10 @@ const setFill=v=>$('wFill').setAttribute('opacity',v);
 /* ---- state ---- */
 let sitting=false,t0=0,dur=0,timer=null,wl=null,ac=null,noteFor=null,lastCount=countToday();
 
+/* stone mode: under "2 · Pause", the 7 sit colours in order, as a key (like the journal cover) */
+$('key7').innerHTML=[...COLS,'var(--ink)'].map(c=>`<i style="background:${c}"></i>`).join('');
 function render(){
+  document.body.classList.toggle('stone',!!J.stone);
   checkEnd();
   const n=shownToday(),full=n>=SITS;
   paintRing(false);
