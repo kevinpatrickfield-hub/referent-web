@@ -142,7 +142,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.21', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.22', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false});
 let J=blank();
@@ -167,7 +167,7 @@ const RING=189,GAP=0,DOT=4.9;
 const ang=i=>-Math.PI/2+GAP/2+(i+.5)*(2*Math.PI-GAP)/DAYS;
 let dots='';
 for(let i=0;i<DAYS;i++){const x=(RING*Math.cos(ang(i))).toFixed(1),y=(RING*Math.sin(ang(i))).toFixed(1);
-  dots+=`<circle id="d${i}" cx="${x}" cy="${y}" r="${DOT}"/><circle id="g${i}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/><circle id="t${i}" cx="${x}" cy="${y}" r="${DOT+4.2}" fill="none" stroke="var(--ink)" stroke-width="1.3" opacity="0"/>`}
+  dots+=`<circle id="d${i}" cx="${x}" cy="${y}" r="${DOT}"/><circle id="g${i}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/><circle id="t${i}" cx="${x}" cy="${y}" r="${DOT+4.2}" fill="none" stroke="var(--ink)" stroke-width="0.9" opacity="0"/>`}
 $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
   <path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
   <circle id="winLine" cx="${WX}" cy="${WY}" r="${WR-1}" fill="none" stroke="var(--soft)" stroke-width="2"/>
@@ -277,7 +277,7 @@ $('noteBack').onclick=()=>closeNote(false);
 let starting=false;
 function beginAnim(){
   /* the seven fill and empty quickly, three times, while the 21 days fill once, slowly: two rhythms that never line up */
-  starting=true;buzz(250);const t0=performance.now()+400,IN=3500,P=300,C=11000,H=600,F=2400;
+  starting=true;buzz(250);const t0=performance.now()+400,IN=2800,P=300,C=8800,H=500,F=2000;
   const sdot=(d,lit,shown)=>{d.setAttribute('opacity',shown);
     if(lit>.5){d.setAttribute('r','3.2');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
     else{d.setAttribute('r','2.5');d.setAttribute('fill','none');d.setAttribute('stroke','var(--dim)');d.setAttribute('stroke-width','1.4')}};
