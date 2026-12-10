@@ -89,7 +89,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <section id="howPage" class="screen page" hidden role="dialog" aria-label="About referent">
   <div class="bar"><button id="howBack" aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><h2></h2><span></span></div>
-  <nav class="tabs" role="tablist"><button data-p="paneWhat" class="on">what this is</button><button data-p="paneHow">how this works</button></nav>
+  <nav class="tabs" role="tablist"><button data-p="paneWhat" class="on">what this is</button><button data-p="paneStone">how this works</button><button data-p="paneHow2">why this</button></nav>
   <div class="panes">
   <div class="steps pane" id="paneHow" hidden>
     <h3>1 · Begin</h3><p>Press and hold the stone to start a <span style="white-space:nowrap">21-day</span> journey.</p>
@@ -142,7 +142,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <style>
 .tolink{display:block;margin:0 auto;padding:12px;font-size:13px;color:var(--ink)}
-.tabs{display:flex;justify-content:center;gap:28px;flex:none;padding:6px 8px 10px}
+.tabs{display:flex;justify-content:center;gap:16px;flex:none;padding:6px 8px 10px}
 .tabs button{font-size:18px;color:var(--dim);padding:12px 2px;letter-spacing:.01em}
 .tabs button.on{color:var(--ink)}
 .panes{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
@@ -225,7 +225,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.41', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.42', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false});
 let J=blank();
@@ -426,7 +426,7 @@ $('ver').textContent='v'+VERSION;
 $('how').onclick=()=>{showPage(0);$('howPage').hidden=false};
 $('howBack').onclick=()=>{$('howPage').hidden=true};
 /* the ? pages: three tabs, swipe through every page; dots show the pages within a tab */
-const PAGES=[['paneWhat',0],['paneHow',1],['paneStone',1],['paneHow2',1]];let pageAt=0;
+const PAGES=[['paneWhat',0],['paneStone',1],['paneHow',1],['paneHow2',2]];let pageAt=0;
 function showPage(i){pageAt=Math.max(0,Math.min(PAGES.length-1,i));const[id,tab]=PAGES[pageAt];
   document.querySelectorAll('.tabs button').forEach((x,j)=>x.classList.toggle('on',j===tab));
   document.querySelectorAll('.pane').forEach(x=>x.hidden=x.id!==id);document.querySelector('.panes').scrollTop=0;
