@@ -172,6 +172,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
       <rect x="302.6" y="182.3" width="4.8" height="4.8" rx="1.2" fill="none" stroke="var(--soft)" stroke-width="0.8"/>
       <rect x="309.6" y="182.3" width="4.8" height="4.8" rx="1.2" fill="none" stroke="var(--soft)" stroke-width="0.8"/>
     </svg>
+    <p class="close">Turning from the shadows, we wake to the wonder of being.</p>
   </div>
   <div class="about why pane" id="paneHow2" hidden>
     <h3 class="head">by design</h3>
@@ -206,6 +207,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 .about .def{color:var(--soft);font-size:19px;font-style:italic;margin:0}
 .about .tri{display:block;width:min(100%,290px);margin:28px auto 22px}
 .about .ladder{display:block;width:min(100%,380px);margin:0 auto}
+.about .close{margin-top:26px}
 .about p{font-size:18px;line-height:1.6;margin:0 0 14px;color:var(--soft)}
 .about .w{color:var(--ink)}
 </style>
@@ -268,7 +270,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.53', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.54', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:false});
 /* stone mode (iPhone only, in the test menu): previews the physical stone. The window shows the colour of the latest sit
@@ -499,7 +501,7 @@ $('ver').textContent='v'+VERSION;
 $('how').onclick=()=>{showPage(0);$('howPage').hidden=false};
 $('howBack').onclick=()=>{$('howPage').hidden=true};
 /* the ? pages: three tabs, swipe through every page; dots show the pages within a tab */
-const PAGES=[['paneHow',0],['paneLadder',1],['paneHow2',1],['paneWhat',2]];let pageAt=0;
+const PAGES=[['paneHow',0],['paneHow2',1],['paneWhat',2],['paneLadder',2]];let pageAt=0;
 function showPage(i){pageAt=Math.max(0,Math.min(PAGES.length-1,i));const[id,tab]=PAGES[pageAt];
   document.querySelectorAll('.tabs button').forEach((x,j)=>x.classList.toggle('on',j===tab));
   document.querySelectorAll('.pane').forEach(x=>x.hidden=x.id!==id);document.querySelector('.panes').scrollTop=0;
