@@ -79,8 +79,8 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
   <nav class="tabs" role="tablist"><button data-p="paneHow" class="on">how this works</button><button data-p="paneWhat">what this is</button><button data-p="paneWhy">why this</button></nav>
   <div class="panes">
   <div class="steps pane" id="paneHow">
-    <h3>1 · Begin</h3><p>Press and hold the stone to start a 21-day journey.</p>
-    <h3>2 · Sit</h3><p>Each day, press and hold, and the light will guide you through a 3-minute meditation. The goal is to complete 7 per day.</p>
+    <h3>1 · Begin</h3><p>Press and hold the stone to start a <span style="white-space:nowrap">21-day</span> journey.</p>
+    <h3>2 · Sit</h3><p>Each day, press and hold, and the light will guide you through a <span style="white-space:nowrap">3-minute</span> meditation. The goal is to complete 7 per day.</p>
     <h3>3 · Notice</h3><p>After each sit, write down one thing you notice.</p>
     <h3>4 · Return</h3><p>After 21 days, you'll receive a report of your journey.</p>
   </div>
@@ -100,16 +100,16 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
       <text x="44" y="196" text-anchor="middle" fill="var(--ink)" font-size="25">idea</text>
       <text x="216" y="196" text-anchor="middle" fill="var(--ink)" font-size="25">the real</text>
     </svg>
-    <p>We live between ideas and the real.</p>
-    <p>When we forget the difference, we flatten the astonishment of being alive into shadows on a wall.</p>
-    <p>To sit is to ask: <i>what is this?</i></p>
-    <p>To notice is to go where language cannot, to encounter the real, and let it change our minds.</p>
+    <p class="w">We live between ideas and the real.</p>
+    <p>When we forget the difference, we flatten the astonishment of being alive into <span class="w">shadows on a wall.</span></p>
+    <p>To sit is to ask: <i class="w">what is this?</i></p>
+    <p>To notice is to go where language cannot, to encounter the real, and <span class="w">let it change our minds.</span></p>
   </div>
   <div class="about why pane" id="paneWhy" hidden>
-    <p>3 minutes is short enough to begin anywhere, and long enough to arrive.</p>
-    <p>7 times a day, so practice isn't set apart from life, but naturally woven into it.</p>
-    <p>21 days, so returning has time to become natural.</p>
-    <p>It doesn't take your attention. You choose it. Remembering is the practice.</p>
+    <p><span class="w">3 minutes</span> is short enough to begin anywhere, and long enough to arrive.</p>
+    <p><span class="w">7 times a day</span>, so practice isn't set apart from life, but naturally woven into it.</p>
+    <p><span class="w">21 days</span>, so returning has time to become natural.</p>
+    <p>It doesn't take your attention. You choose it. <span class="w">Remembering is the practice.</span></p>
   </div>
   </div>
   <div class="ver" id="ver"></div>
@@ -129,12 +129,13 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 .about .word{font-size:24px;font-weight:400;margin:44px 0 6px;letter-spacing:.02em}
 .about .def{color:var(--soft);font-size:16px;margin:0}
 .about .tri{display:block;width:min(100%,290px);margin:28px auto 22px}
-.about p{font-size:18px;line-height:1.6;margin:0 0 14px}
+.about p{font-size:18px;line-height:1.6;margin:0 0 14px;color:var(--soft)}
+.about .w{color:var(--ink)}
 </style>
 <style>
 .steps{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 26px 20px;max-width:520px;margin:0 auto;width:100%}
-.steps h3{margin:16px 0 2px;font-weight:500;font-size:18px}
-.steps p{margin:0;color:var(--soft);font-size:14.5px}
+.steps h3{margin:20px 0 4px;font-weight:500;font-size:20px}
+.steps p{margin:0;color:var(--soft);font-size:18px;line-height:1.5}
 .ver{text-align:center;color:var(--dim);font-size:11px;padding-bottom:16px}
 </style>
 
@@ -189,7 +190,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.28', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.29', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false});
 let J=blank();
