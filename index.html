@@ -89,7 +89,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <section id="howPage" class="screen page" hidden role="dialog" aria-label="About referent">
   <div class="bar"><button id="howBack" aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><h2></h2><span></span></div>
-  <nav class="tabs" role="tablist"><button data-p="paneWhat" class="on">what this is</button><button data-p="paneHow">how this works</button><button data-p="paneWhy">why this</button></nav>
+  <nav class="tabs" role="tablist"><button data-p="paneWhat" class="on">what this is</button><button data-p="paneHow">how this works</button></nav>
   <div class="panes">
   <div class="steps pane" id="paneHow" hidden>
     <h3>1 · Begin</h3><p>Press and hold the stone to start a <span style="white-space:nowrap">21-day</span> journey.</p>
@@ -98,7 +98,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
     <h3>4 · Return</h3><p>After 21 days, you'll receive a report of your journey.</p>
   </div>
   <div class="about pane" id="paneWhat">
-    <h3 class="word">referent</h3>
+    <h3 class="word">referent:</h3>
     <p class="def">what words point to, and never reach</p>
     <svg viewBox="-24 -10 308 214" class="tri" aria-label="A triangle: image and attention joined by a solid line, attention and the real joined by a solid line, image and the real joined only by a dotted line">
       <line x1="130" y1="34" x2="44" y2="158" stroke="var(--ink)" stroke-width="1.8"/>
@@ -118,17 +118,21 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
     <p>To meditate is to remember the difference. To ask: <i>what is this?</i></p>
     <p>Turning from the shadows, we encounter the real, and rediscover the astonishment of being.</p>
   </div>
+  <div class="about why pane" id="paneStone" hidden>
+    <svg class="legend" viewBox="0 -6 340 330" aria-label="The stone: the window to press and hold, today&#8217;s seven sits around it, and a ring of 21 days">
+      <g font-size="16" fill="var(--soft)"><circle cx="186.7" cy="59.3" r="5.2" fill="var(--ink)"/><circle cx="218.6" cy="69.1" r="5.2" fill="var(--ink)"/><circle cx="246.2" cy="87.9" r="5.2" fill="var(--ink)"/><circle cx="267.0" cy="114.0" r="5.2" fill="var(--ink)"/><circle cx="279.2" cy="145.1" r="5.2" fill="var(--soft)"/><circle cx="281.7" cy="178.4" r="5.2" fill="var(--soft)"/><circle cx="281.7" cy="178.4" r="4.4" fill="none" stroke="var(--ink)" stroke-width="1.6"/><circle cx="274.3" cy="210.9" r="4.4" fill="none" stroke="var(--dim)" stroke-width="1.6"/><circle cx="257.6" cy="239.8" r="4.4" fill="none" stroke="var(--dim)" stroke-width="1.6"/><circle cx="233.1" cy="262.5" r="4.4" fill="none" stroke="var(--dim)" stroke-width="1.6"/><circle cx="203.0" cy="277.0" r="4.4" fill="none" stroke="var(--dim)" stroke-width="1.6"/><circle cx="170.0" cy="282.0" r="4.4" fill="none" stroke="var(--dim)" stroke-width="1.6"/><circle cx="137.0" cy="277.0" r="4.4" fill="none" stroke="var(--dim)" stroke-width="1.6"/><circle cx="106.9" cy="262.5" r="4.4" fill="none" stroke="var(--dim)" stroke-width="1.6"/><circle cx="82.4" cy="239.8" r="4.4" fill="none" stroke="var(--dim)" stroke-width="1.6"/><circle cx="65.7" cy="210.9" r="4.4" fill="none" stroke="var(--dim)" stroke-width="1.6"/><circle cx="58.3" cy="178.4" r="4.4" fill="none" stroke="var(--dim)" stroke-width="1.6"/><circle cx="60.8" cy="145.1" r="4.4" fill="none" stroke="var(--dim)" stroke-width="1.6"/><circle cx="73.0" cy="114.0" r="4.4" fill="none" stroke="var(--dim)" stroke-width="1.6"/><circle cx="93.8" cy="87.9" r="4.4" fill="none" stroke="var(--dim)" stroke-width="1.6"/><circle cx="121.4" cy="69.1" r="4.4" fill="none" stroke="var(--dim)" stroke-width="1.6"/><circle cx="153.3" cy="59.3" r="4.4" fill="none" stroke="var(--dim)" stroke-width="1.6"/><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" transform="translate(124.00 107.57) scale(0.13143)" fill="none" stroke="var(--ink)" stroke-width="12.2"/>
+      <circle cx="170" cy="156.2" r="16.0" fill="none" stroke="var(--soft)" stroke-width="1.6"/><circle cx="183.8" cy="127.5" r="3.4" fill="var(--ink)"/><circle cx="201.0" cy="149.1" r="3.4" fill="var(--ink)"/><circle cx="194.9" cy="176.0" r="3.4" fill="var(--ink)"/><circle cx="170.0" cy="188.0" r="2.7" fill="none" stroke="var(--dim)" stroke-width="1.3"/><circle cx="145.1" cy="176.0" r="2.7" fill="none" stroke="var(--dim)" stroke-width="1.3"/><circle cx="139.0" cy="149.1" r="2.7" fill="none" stroke="var(--dim)" stroke-width="1.3"/><circle cx="156.2" cy="127.5" r="2.7" fill="none" stroke="var(--dim)" stroke-width="1.3"/><path d="M290.7 184.4L318 212.4" stroke="var(--dim)" stroke-width="1"/><text x="318" y="230.4" text-anchor="end">today</text>
+<path d="M52.8 140.1L22 111.1" stroke="var(--dim)" stroke-width="1"/><text x="18" y="103.1">21 days</text>
+<path d="M188.8 122.5L232.0 24" stroke="var(--dim)" stroke-width="1"/><text x="236.0" y="20">today&#8217;s 7 sits</text>
+<path d="M151.2 160.2L112.0 292.0" stroke="var(--dim)" stroke-width="1"/><text x="110.0" y="310.0" text-anchor="middle">press and hold</text></g></svg>
+    <div class="key"><span><i style="background:var(--ink)"></i>7 sits</span><span><i style="background:var(--soft)"></i>some</span><span><i style="border:1.6px solid var(--dim)"></i>none yet</span></div>
+  </div>
   <div class="about why pane" id="paneHow2" hidden>
+    <h3 class="head">by design</h3>
     <p><span class="w">3 minutes</span> is short enough to begin anywhere, and long enough to arrive.</p>
     <p><span class="w">7 times a day</span>, so practice isn't set apart from life, but naturally woven into it.</p>
     <p><span class="w">21 days</span>, so returning has time to become natural.</p>
-    <p>You choose it. <span class="w">Remembering is the practice.</span></p>
-  </div>
-  <div class="about why pane" id="paneWhy" hidden>
-    <svg class="sym" viewBox="-175 -95 350 190" aria-label="A phone with arrows pointing in, beside the stone with arrows pointing out"><g fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-      <g transform="translate(-88 0)" stroke="var(--soft)"><rect x="-24" y="-42" width="48" height="84" rx="9"/><path d="M0.0 -80.0L0.0 -56.0M-3.4 -62.1L0.0 -56.0L3.4 -62.1"/><path d="M69.3 -40.0L48.5 -28.0M52.1 -34.0L48.5 -28.0L55.5 -28.2"/><path d="M69.3 40.0L48.5 28.0M55.5 28.2L48.5 28.0L52.1 34.0"/><path d="M0.0 80.0L0.0 56.0M3.4 62.1L0.0 56.0L-3.4 62.1"/><path d="M-69.3 40.0L-48.5 28.0M-52.1 34.0L-48.5 28.0L-55.5 28.2"/><path d="M-69.3 -40.0L-48.5 -28.0M-55.5 -28.2L-48.5 -28.0L-52.1 -34.0"/></g>
-      <g transform="translate(88 0)"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" transform="translate(-32 -43.4) scale(0.09143)" stroke-width="17.5"/><circle cx="0" cy="-9.6" r="10.9" stroke="var(--soft)"/><path d="M0.0 -56.0L0.0 -80.0M3.4 -73.9L0.0 -80.0L-3.4 -73.9"/><path d="M48.5 -28.0L69.3 -40.0M65.6 -34.0L69.3 -40.0L62.3 -39.8"/><path d="M48.5 28.0L69.3 40.0M62.3 39.8L69.3 40.0L65.6 34.0"/><path d="M0.0 56.0L0.0 80.0M-3.4 73.9L0.0 80.0L3.4 73.9"/><path d="M-48.5 28.0L-69.3 40.0M-65.6 34.0L-69.3 40.0L-62.3 39.8"/><path d="M-48.5 -28.0L-69.3 -40.0M-62.3 -39.8L-69.3 -40.0L-65.6 -34.0"/></g></g></svg>
-    <p class="slogan">Other devices capture your attention.<br><span class="w">referent liberates it.</span></p>
+    <p>No notifications. You choose it. <span class="w">Remembering is the practice.</span></p>
   </div>
   </div>
   <div class="dots" id="dots"></div>
@@ -138,14 +142,18 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <style>
 .tolink{display:block;margin:0 auto;padding:12px;font-size:13px;color:var(--ink)}
-.tabs{display:flex;justify-content:center;gap:16px;flex:none;padding:6px 8px 10px}
+.tabs{display:flex;justify-content:center;gap:28px;flex:none;padding:6px 8px 10px}
 .tabs button{font-size:18px;color:var(--dim);padding:12px 2px;letter-spacing:.01em}
 .tabs button.on{color:var(--ink)}
 .panes{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
 .pane[hidden]{display:none!important}
 .why{display:flex;flex-direction:column;justify-content:center;flex:1;padding-top:0}
 .why p{margin:0 0 22px}
-.sym{display:block;width:min(100%,330px);margin:0 auto 44px}
+.legend{display:block;width:min(100%,340px);margin:0 auto 14px;overflow:visible}
+.key{display:flex;justify-content:center;gap:20px;color:var(--soft);font-size:15px}
+.key span{display:flex;align-items:center;gap:7px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;box-sizing:border-box}
+.about .head{font-size:24px;font-weight:400;margin:0 0 22px;color:var(--ink)}
 .slogan{text-align:center;font-size:19px!important;line-height:1.6}
 .dots{display:flex;justify-content:center;gap:10px;height:8px;margin:10px 0 6px;flex:none}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--dim)}
@@ -154,7 +162,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 @keyframes pin{from{opacity:0}to{opacity:1}}
 .about{max-width:460px;margin:0 auto;padding:4px 26px 40px}
 .about .word{font-size:24px;font-weight:400;margin:44px 0 6px;letter-spacing:.02em}
-.about .def{color:var(--soft);font-size:16px;margin:0}
+.about .def{color:var(--soft);font-size:19px;font-style:italic;margin:0}
 .about .tri{display:block;width:min(100%,290px);margin:28px auto 22px}
 .about p{font-size:18px;line-height:1.6;margin:0 0 14px;color:var(--soft)}
 .about .w{color:var(--ink)}
@@ -217,7 +225,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.39', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.40', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false});
 let J=blank();
@@ -308,9 +316,9 @@ function beginSit(){
   sitting=true;t0=Date.now();dur=J.short?10e3:180e3;wake(true);buzz(120);render();
   timer=setInterval(()=>{if(Date.now()-t0>=dur)finish(new Date(t0))},250);
 }
-function cancelSit(){clearInterval(timer);sitting=false;wake(false);render()}
+function cancelSit(){clearInterval(timer);sitting=false;wake(false);setHold(0);render()}
 function finish(at){
-  clearInterval(timer);sitting=false;wake(false);
+  clearInterval(timer);sitting=false;wake(false);releaseHold(1400);
   if(!J.start){J.start=key(today());J.closed=false}
   const kd=key(today()),m=at.getHours()*60+at.getMinutes();
   (J.sits[kd]=J.sits[kd]||[]).push(m);save();bell();buzz(400);
@@ -380,6 +388,7 @@ function beginAnim(){
       g.style.transition='none';g.style.transform='scale(1)';g.setAttribute('opacity',v.toFixed(3))}
     if(er<C+H+F){requestAnimationFrame(f);return}
     for(let i=0;i<DAYS;i++)$('g'+i).removeAttribute('opacity');
+    releaseHold(1800);
     J.start=key(today());J.closed=false;save();lastCount=0;starting=false;render()};
   requestAnimationFrame(f);
 }
@@ -391,8 +400,9 @@ function holdStart(e){
   const canBegin=!J.start, canSit=J.start&&!J.closed;
   if(!sitting&&!canBegin&&!canSit)return;
   audio();holding=true;const h0=performance.now();
-  const f=t=>{if(!holding)return;const p=Math.min(1,(t-h0)/HOLD);setHold(p);
-    if(p>=1){holding=false;setHold(0);
+  const was=sitting;
+  const f=t=>{if(!holding)return;const p=Math.min(1,(t-h0)/HOLD);setHold(was?1-p:p);
+    if(p>=1){holding=false;
       if(sitting)cancelSit();
       else if(!J.start){beginAnim()}
       else beginSit();
@@ -400,7 +410,10 @@ function holdStart(e){
     holdRaf=requestAnimationFrame(f)};
   holdRaf=requestAnimationFrame(f);
 }
-function holdEnd(){if(!holding)return;holding=false;cancelAnimationFrame(holdRaf);setHold(0)}
+function holdEnd(){if(!holding)return;holding=false;cancelAnimationFrame(holdRaf);setHold(sitting||starting?1:0)}
+/* the bold ring fades once its moment is over */
+function releaseHold(ms){const h=$('wHold');h.style.transition='opacity '+ms+'ms ease';h.style.opacity='0';
+  setTimeout(()=>{h.style.transition='none';setHold(0);h.style.opacity='1'},ms+50)}
 const home=$('home');
 home.addEventListener('pointerdown',holdStart);
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>home.addEventListener(ev,holdEnd));
@@ -414,7 +427,7 @@ $('ver').textContent='v'+VERSION;
 $('how').onclick=()=>{showPage(0);$('howPage').hidden=false};
 $('howBack').onclick=()=>{$('howPage').hidden=true};
 /* the ? pages: three tabs, swipe through every page; dots show the pages within a tab */
-const PAGES=[['paneWhat',0],['paneHow',1],['paneHow2',1],['paneWhy',2]];let pageAt=0;
+const PAGES=[['paneWhat',0],['paneHow',1],['paneStone',1],['paneHow2',1]];let pageAt=0;
 function showPage(i){pageAt=Math.max(0,Math.min(PAGES.length-1,i));const[id,tab]=PAGES[pageAt];
   document.querySelectorAll('.tabs button').forEach((x,j)=>x.classList.toggle('on',j===tab));
   document.querySelectorAll('.pane').forEach(x=>x.hidden=x.id!==id);document.querySelector('.panes').scrollTop=0;
