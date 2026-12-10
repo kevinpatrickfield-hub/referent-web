@@ -40,7 +40,14 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 #how span{display:grid;place-items:center;width:20px;height:20px;border:1px solid rgba(138,135,131,.55);border-radius:50%;color:rgba(138,135,131,.75);font-size:11px;line-height:1}
 #quick{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;justify-content:center;gap:28px;z-index:3}
 #quick button{padding:12px;color:var(--ink);font-size:14px}
-#hint{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);color:var(--soft);font-size:12.5px;text-align:center;line-height:1.5;z-index:3}
+#hint{position:fixed;inset:0;z-index:6;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;color:var(--ink);width:100%}
+#hint[hidden]{display:none}
+.hbox{max-width:300px}
+.hbox p{margin:0 0 22px;font-size:19px;line-height:1.5}
+.hbox b{font-weight:500}
+.hbox .sub{color:var(--soft);font-size:16px}
+.hbox .ok{color:var(--dim);font-size:13px;margin:10px 0 0}
+.shr{width:17px;height:21px;vertical-align:-3px;margin:0 2px}
 .fade{transition:opacity 1.6s ease}
 .sitting .fade{opacity:0;transition:opacity 4s ease}
 .hush .fade{opacity:0;transition:none}
@@ -59,7 +66,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 </main>
 <button id="how" aria-label="How it works"><span>?</span></button>
 <div id="quick" hidden><button id="qSit">complete a sit</button><button id="qNext">next day →</button></div>
-<button id="hint" hidden></button>
+<div id="hint" hidden role="dialog"></div>
 
 <style>
 .page{background:var(--bg);z-index:5;display:flex;flex-direction:column}
@@ -196,7 +203,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.34', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.35', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false});
 let J=blank();
@@ -442,14 +449,23 @@ $('test').addEventListener('click',e=>{if(e.target.id==='test')closeTest()});
 $('qSit').onclick=quickSit;
 $('qNext').onclick=()=>{J.off++;save();lastCount=countToday();render()};
 
-/* ---- add to home screen, once ---- */
+/* ---- first visit: in Safari, how to add referent to the home screen; at home, the bell ---- */
 {
   const standalone=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-  let seen=false;try{seen=localStorage.getItem('referent-hint')==='1'}catch(e){}
-  if(!standalone&&!seen&&/iPhone|iPad|iPod/.test(navigator.userAgent)){
-    const h=$('hint');h.textContent='To keep referent on your phone: tap Share, then Add to Home Screen. (tap to hide)';h.hidden=false;
-    h.onclick=()=>{h.hidden=true;try{localStorage.setItem('referent-hint','1')}catch(e){}};
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  const SHARE='<svg class="shr" viewBox="0 0 20 24" aria-label="Share"><path d="M10 2v13M5.5 6.5 10 2l4.5 4.5M6.5 10H3v12h14V10h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  const VOL='<p class="sub">Make sure your volume is up.<br>A bell ends each sit.</p>';
+  let seenVol=false;try{seenVol=localStorage.getItem('referent-vol')==='1'}catch(e){}
+  const h=$('hint');
+  if(ios&&!standalone){
+    // every visit in Safari: a journey begun here would not carry over to the home screen
+    h.innerHTML='<div class="hbox"><p>Tap '+SHARE+' Share, then <b>Add to Home Screen</b>, and open referent from there.</p>'+VOL+'<p class="ok">tap to close</p></div>';
+    h.hidden=false;
+  }else if(standalone&&!seenVol){
+    h.innerHTML='<div class="hbox">'+VOL+'<p class="ok">tap to begin</p></div>';
+    h.hidden=false;
   }
+  h.onclick=()=>{h.hidden=true;if(standalone)try{localStorage.setItem('referent-vol','1')}catch(e){}};
 }
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(sitting&&Date.now()-t0>=dur)finish(new Date(t0));else{if(sitting)wake(true);render()}}});
