@@ -34,7 +34,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 <style>
 #home{display:grid;place-items:center}
 #stoneWrap{display:flex;flex-direction:column;align-items:center;gap:14px}
-#stone{width:min(76vw,340px);height:auto;overflow:visible}
+#stone{width:min(94vw,440px,62vh);height:auto;overflow:visible}
 #count{fill:var(--soft);font-size:15px;font-family:inherit;font-variant-numeric:tabular-nums}
 #how{position:fixed;top:calc(env(safe-area-inset-top) + 4px);left:4px;padding:12px;z-index:3}
 #how span{display:grid;place-items:center;width:20px;height:20px;border:1px solid rgba(138,135,131,.55);border-radius:50%;color:rgba(138,135,131,.75);font-size:11px;line-height:1}
@@ -196,7 +196,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.33', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.34', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false});
 let J=blank();
@@ -274,7 +274,7 @@ function render(){
 }
 
 /* ---- sound and wake ---- */
-function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
 function bell(){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
