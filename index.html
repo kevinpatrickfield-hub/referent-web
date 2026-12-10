@@ -203,7 +203,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.36', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.37', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false});
 let J=blank();
@@ -227,18 +227,18 @@ function checkEnd(){if(!J.start||J.closed)return;const i=dayIdx();if(i>=DAYS||(i
 /* ---- the stone ---- */
 const SP='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
 const SW=178,k=SW/700,ox=-SW/2,oy=-950*k/2,WX=ox+350*k,WY=oy+370*k,WR=128*k,CIRC=2*Math.PI*(WR-1.4);
-const RING=189,GAP=0,DOT=4.9;
+const RING=174,GAP=0,DOT=6.2;
 const ang=i=>-Math.PI/2+GAP/2+(i+.5)*(2*Math.PI-GAP)/DAYS;
 let dots='';
 for(let i=0;i<DAYS;i++){const x=(RING*Math.cos(ang(i))).toFixed(1),y=(RING*Math.sin(ang(i))).toFixed(1);
-  dots+=`<circle id="d${i}" cx="${x}" cy="${y}" r="${DOT}"/><circle id="g${i}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/><circle id="t${i}" cx="${x}" cy="${y}" r="${DOT+4.2}" fill="none" stroke="var(--ink)" stroke-width="0.9" opacity="0"/>`}
+  dots+=`<circle id="d${i}" cx="${x}" cy="${y}" r="${DOT}"/><circle id="g${i}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/><circle id="t${i}" cx="${x}" cy="${y}" r="${DOT-.8}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity="0"/>`}
 $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
   <path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
   <circle id="winLine" cx="${WX}" cy="${WY}" r="${WR-1}" fill="none" stroke="var(--soft)" stroke-width="2"/>
   <circle id="wFill" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0"/>
   <circle id="wBreath" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0"/>
-  <g id="fadeB" class="fade">${Array.from({length:7},(_,i)=>{const r=WR+16,a=(-90+(i+.5)*360/7)*Math.PI/180;
-    return `<circle id="s${i}" cx="${(WX+r*Math.cos(a)).toFixed(2)}" cy="${(WY+r*Math.sin(a)).toFixed(2)}" r="3.2"/>`}).join('')}
+  <g id="fadeB" class="fade">${Array.from({length:7},(_,i)=>{const r=WR+19,a=(-90+(i+.5)*360/7)*Math.PI/180;
+    return `<circle id="s${i}" cx="${(WX+r*Math.cos(a)).toFixed(2)}" cy="${(WY+r*Math.sin(a)).toFixed(2)}" r="4"/>`}).join('')}
   </g><circle id="sweepHalo" r="10.8" fill="var(--ink)" opacity="0"/><circle id="sweepDot" r="${DOT}" fill="var(--ink)" opacity="0"/>
   <circle id="wHold" cx="${WX}" cy="${WY}" r="${WR-1.4}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>`;
 
@@ -269,8 +269,8 @@ function render(){
   setFill(0);
   $('wBreath').classList.toggle('breath',sitting);
   if(sitting)$('wBreath').removeAttribute('opacity');else $('wBreath').setAttribute('opacity','0');
-  for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','3.2');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
-    else{d.setAttribute('r','2.5');d.setAttribute('fill','none');d.setAttribute('stroke','var(--dim)');d.setAttribute('stroke-width','1.4')}}
+  for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','4');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
+    else{d.setAttribute('r','3.2');d.setAttribute('fill','none');d.setAttribute('stroke','var(--dim)');d.setAttribute('stroke-width','1.4')}}
   $('winLine').setAttribute('stroke',full?'var(--ink)':'var(--soft)');
   if(!starting){const pre=!J.start?'0':'1';for(let i=0;i<DAYS;i++)$('d'+i).setAttribute('opacity',pre);for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',pre)}
   $('quick').hidden=!(J.quick&&J.start&&!sitting&&!J.closed);
@@ -353,8 +353,8 @@ function beginAnim(){
   /* the seven fill and empty quickly, three times, while the 21 days fill once, slowly: two rhythms that never line up */
   starting=true;buzz(250);const t0=performance.now()+400,IN=2800,P=300,C=8800,H=500,F=2000;
   const sdot=(d,lit,shown)=>{d.setAttribute('opacity',shown);
-    if(lit>.5){d.setAttribute('r','3.2');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
-    else{d.setAttribute('r','2.5');d.setAttribute('fill','none');d.setAttribute('stroke','var(--dim)');d.setAttribute('stroke-width','1.4')}};
+    if(lit>.5){d.setAttribute('r','4');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
+    else{d.setAttribute('r','3.2');d.setAttribute('fill','none');d.setAttribute('stroke','var(--dim)');d.setAttribute('stroke-width','1.4')}};
   const f=t=>{const e=t-t0;
     /* first the seven, one by one; once they're all here, the 21 days */
     const iv=Math.max(0,Math.min(1,e/IN))*SITS,er=e-IN-P,fadeAll=er<C+H?1:Math.max(0,1-(er-C-H)/F);
