@@ -118,8 +118,8 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <style>
 .tolink{display:block;margin:0 auto;padding:12px;font-size:13px;color:var(--ink)}
-.tabs{display:flex;justify-content:center;gap:22px;flex:none;padding:0 12px 6px}
-.tabs button{font-size:14px;color:var(--dim);padding:10px 2px;letter-spacing:.01em}
+.tabs{display:flex;justify-content:center;gap:18px;flex:none;padding:0 10px 8px}
+.tabs button{font-size:17px;color:var(--dim);padding:10px 2px;letter-spacing:.01em}
 .tabs button.on{color:var(--ink)}
 .panes{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
 .pane[hidden]{display:none!important}
@@ -189,7 +189,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.26', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.27', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false});
 let J=blank();
