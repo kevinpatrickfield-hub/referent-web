@@ -238,9 +238,9 @@ body.stone .key7{display:flex}
 
 <script>
 {
-const VERSION='0.56', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.57', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000, BEGIN_HOLD=6000;
 const $=id=>document.getElementById(id);
-const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:false});
+const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:false,seenHow:false});
 /* stone mode (iPhone only, in the test menu): previews the physical stone. The window shows the colour of the latest sit
    instead of the seven small circles, and press and hold grows the light. Sits 1 to 6 have a colour; the 7th is white. */
 const COLS=['#e79a8f','#e8ad62','#e2cf6e','#5cc8c0','#4a68b8','#a58ad6'];
@@ -451,9 +451,12 @@ function holdStart(e){
   if(!sitting&&!canBegin&&!canSit)return;
   audio();holding=true;const h0=performance.now();
   const was=sitting;
-  const f=t=>{if(!holding)return;const p=Math.min(1,(t-h0)/HOLD);setHold(was?1-p:p);
+  /* before the ? pages have been seen, the first hold opens them; after that, one slow circle begins the journey */
+  const firstLook=!J.start&&!J.seenHow, D=!J.start&&!firstLook?BEGIN_HOLD:HOLD;
+  const f=t=>{if(!holding)return;const p=Math.min(1,(t-h0)/D);setHold(was?1-p:p);
     if(p>=1){holding=false;
       if(sitting)cancelSit();
+      else if(firstLook){releaseHold(600);showPage(0);$('howPage').hidden=false}
       else if(!J.start){beginAnim()}
       else beginSit();
       return}
@@ -476,7 +479,7 @@ home.addEventListener('touchend',()=>{const t=Date.now();taps=taps.filter(x=>t-x
 /* ---- how it works ---- */
 $('ver').textContent='v'+VERSION;
 $('how').onclick=()=>{showPage(0);$('howPage').hidden=false};
-$('howBack').onclick=()=>{$('howPage').hidden=true};
+$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save()}};
 /* the ? pages: three tabs, swipe through every page; dots show the pages within a tab */
 const PAGES=[['paneHow',0],['paneHow2',1],['paneWhat',2],['paneLadder',2]];let pageAt=0;
 function showPage(i){pageAt=Math.max(0,Math.min(PAGES.length-1,i));const[id,tab]=PAGES[pageAt];
