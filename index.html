@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>referent</title>
-<meta name="claude:search" content="A wordless meditation practice: a thin outline of a stone sits inside a ring of twenty-one dots. Press and hold for three seconds to sit for three minutes while the stone's window breathes, seven times a day for twenty-one days, then write one thing you noticed. Like a monochrome habit ring or a minimalist meditation timer.">
+<meta name="claude:search" content="A wordless practice of attention: a thin outline of a stone sits inside a ring of twenty-one dots. Press and hold for three seconds to sit for three minutes while the stone's window breathes, seven times a day for twenty-one days, then write one thing you noticed. Like a monochrome habit ring or a minimalist timer.">
 <style>
 /* VOICE  quiet, wordless, monochrome; the same object as the Light Phone tool
    IDEA   a stone in a ring of days, drawn in one thin white line on black
@@ -93,9 +93,9 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
   <div class="panes">
   <div class="steps pane" id="paneHow" hidden>
     <h3>1 · Begin</h3><p>Press and hold the stone to start a <span style="white-space:nowrap">21-day</span> journey.</p>
-    <h3>2 · Breathe</h3><p>Each day, press and hold to begin 3 minutes of attention. 7 sits complete the day.</p>
+    <h3>2 · Attend</h3><p>Each day, press and hold to begin 3 minutes of attention. 7 sits complete the day.</p>
     <h3>3 · Notice</h3><p>After each sit, write down one thing you notice.</p>
-    <h3>4 · Return</h3><p>After 21 days, you'll receive a report of your journey.</p>
+    <h3>4 · Reflect</h3><p>After 21 days, you'll receive a report of your journey.</p>
   </div>
   <div class="about pane" id="paneWhat">
     <h3 class="word">referent:</h3>
@@ -224,7 +224,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.45', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.46', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false});
 let J=blank();
