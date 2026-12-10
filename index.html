@@ -203,7 +203,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.35', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.36', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false});
 let J=blank();
@@ -443,7 +443,7 @@ $('tQuick').onclick=()=>{J.quick=!J.quick;save();openTest();render()};
 $('tShort').onclick=()=>{J.short=!J.short;save();openTest()};
 $('tNext').onclick=()=>{if(sitting)cancelSit();J.off++;save();lastCount=countToday();render()};
 $('tEnd').onclick=()=>{if(sitting)cancelSit();if(!J.start)J.start=key(today());J.off+=Math.max(0,DAYS-dayIdx());save();closeTest();render()};
-$('tReset').onclick=()=>{if(sitting)cancelSit();J=blank();save();$('review').hidden=true;closeTest();lastCount=0;render()};
+$('tReset').onclick=()=>{if(sitting)cancelSit();J=blank();save();try{localStorage.removeItem('referent-vol')}catch(e){}location.reload()};
 $('tClose').onclick=closeTest;
 $('test').addEventListener('click',e=>{if(e.target.id==='test')closeTest()});
 $('qSit').onclick=quickSit;
