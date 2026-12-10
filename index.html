@@ -58,6 +58,8 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 /* the breath fades in as a sit begins (fill-opacity), so it never appears with a jump */
 .breath{transform-box:fill-box;transform-origin:center;animation:br 10s ease-in-out infinite,brin 2.5s ease-out both}
 @keyframes brin{from{fill-opacity:0}to{fill-opacity:1}}
+/* stone mode: the grown light becomes the breath at its fullest, then breathes out */
+.breath.full{animation:br 10s ease-in-out -5s infinite}
 @keyframes br{0%,100%{transform:scale(.3);opacity:.12}50%{transform:scale(1);opacity:.95}}
 </style>
 <main id="home" class="screen" aria-label="Press and hold to sit">
@@ -305,7 +307,7 @@ for(let i=0;i<DAYS;i++){const x=(RING*Math.cos(ang(i))).toFixed(1),y=(RING*Math.
 $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
   <path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
   <circle id="winLine" cx="${WX}" cy="${WY}" r="${WR-1}" fill="none" stroke="var(--soft)" stroke-width="2"/>
-  <circle id="wFill" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0"/>
+  <circle id="wFill" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0" style="transform-box:fill-box;transform-origin:center"/>
   <circle id="wBreath" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0"/>
   <g id="fadeB" class="fade">${Array.from({length:7},(_,i)=>{const r=WR+19,a=(-90+(i+.5)*360/7)*Math.PI/180;
     return `<circle id="s${i}" cx="${(WX+r*Math.cos(a)).toFixed(2)}" cy="${(WY+r*Math.sin(a)).toFixed(2)}" r="4"/>`}).join('')}
@@ -331,14 +333,19 @@ function setHold(p){
   if(!J.stone){$('wHold').setAttribute('stroke-dashoffset',(CIRC*(1-p)).toFixed(2));g.style.opacity=0;return}
   $('wHold').setAttribute('stroke-dashoffset',CIRC.toFixed(2));
   // stone mode: the light grows from the centre of the window; once a sit is under way it gives way to the breath
-  if(sitting&&!holding){g.style.transition='opacity 2.5s ease';g.style.opacity=0;return}
-  g.style.transition='none';g.style.opacity=(.95*p).toFixed(3);g.style.transform='scale('+(.12+.88*p).toFixed(3)+')';
+  if(sitting&&!holding){g.style.transition='none';g.style.opacity=0;return}
+  // the day's colour rests as a small dot at the centre; holding grows it to fill the window, turning white as it goes
+  const sc='scale('+(DOT0+(1-DOT0)*p).toFixed(3)+')',w=$('wFill');
+  g.style.transition='none';g.style.opacity=(.95*p).toFixed(3);g.style.transform=sc;
+  if(!sitting){w.style.transition='none';w.style.transform=sc}
 }
 /* stone mode: the window's colour for n sits today */
+const DOT0=.3; // the resting dot's size, as a share of the window (the breath's smallest size too)
 const colourFor=n=>n<=0?null:n>=SITS?'var(--ink)':COLS[n-1];
 function paintWindow(n,ms){const w=$('wFill'),c=colourFor(n);
   w.style.transition=ms?'opacity '+ms+'ms ease, fill '+ms+'ms ease':'none';
   if(!J.stone||sitting||!c){w.style.opacity=0;return}
+  w.style.transform='scale('+DOT0+')';
   w.style.fill=c;w.style.opacity=n>=SITS?.92:1}
 /* stone mode, 7th sit: white, then once through every colour, then white again */
 function cycleWindow(done){const w=$('wFill'),seq=[...COLS,'var(--ink)'];let i=0;
@@ -357,6 +364,7 @@ function render(){
   setFill(0);paintWindow(n,0);
   $('fadeB').style.display=J.stone?'none':'';
   $('wBreath').classList.toggle('breath',sitting);
+  $('wBreath').classList.toggle('full',sitting&&J.stone);
   if(sitting)$('wBreath').removeAttribute('opacity');else $('wBreath').setAttribute('opacity','0');
   for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','4');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
     else{d.setAttribute('r','3.2');d.setAttribute('fill','none');d.setAttribute('stroke','var(--dim)');d.setAttribute('stroke-width','1.4')}}
