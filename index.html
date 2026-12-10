@@ -209,6 +209,7 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
     <small id="tVer">test settings</small>
     <button id="tQuick"></button>
     <button id="tShort"></button>
+    <button id="tStone"></button>
     <button id="tNext">next day</button>
     <button id="tEnd">skip to the end of the journey</button>
     <button id="tReset">reset everything</button>
@@ -224,9 +225,12 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 
 <script>
 {
-const VERSION='0.47', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const VERSION='0.48', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
 const $=id=>document.getElementById(id);
-const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false});
+const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:false});
+/* stone mode (iPhone only, in the test menu): previews the physical stone. The window shows the colour of the latest sit
+   instead of the seven small circles, and press and hold grows the light. Sits 1 to 6 have a colour; the 7th is white. */
+const COLS=['#e79a8f','#e8ad62','#e2cf6e','#93c98a','#79aee0','#a58ad6'];
 let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
@@ -261,6 +265,7 @@ $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
   <g id="fadeB" class="fade">${Array.from({length:7},(_,i)=>{const r=WR+19,a=(-90+(i+.5)*360/7)*Math.PI/180;
     return `<circle id="s${i}" cx="${(WX+r*Math.cos(a)).toFixed(2)}" cy="${(WY+r*Math.sin(a)).toFixed(2)}" r="4"/>`}).join('')}
   </g><circle id="sweepHalo" r="10.8" fill="var(--ink)" opacity="0"/><circle id="sweepDot" r="${DOT}" fill="var(--ink)" opacity="0"/>
+  <circle id="wGrow" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" style="opacity:0;transform-box:fill-box;transform-origin:center"/>
   <circle id="wHold" cx="${WX}" cy="${WY}" r="${WR-1.4}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>`;
 
 function paintRing(growToday){
@@ -276,7 +281,25 @@ function paintRing(growToday){
     $('t'+i).setAttribute('opacity',i===t?'1':'0');
   }
 }
-const setHold=p=>$('wHold').setAttribute('stroke-dashoffset',(CIRC*(1-p)).toFixed(2));
+function setHold(p){
+  const g=$('wGrow');
+  if(!J.stone){$('wHold').setAttribute('stroke-dashoffset',(CIRC*(1-p)).toFixed(2));g.style.opacity=0;return}
+  $('wHold').setAttribute('stroke-dashoffset',CIRC.toFixed(2));
+  // stone mode: the light grows from the centre of the window; once a sit is under way it gives way to the breath
+  if(sitting&&!holding){g.style.transition='opacity 2.5s ease';g.style.opacity=0;return}
+  g.style.transition='none';g.style.opacity=(.95*p).toFixed(3);g.style.transform='scale('+(.12+.88*p).toFixed(3)+')';
+}
+/* stone mode: the window's colour for n sits today */
+const colourFor=n=>n<=0?null:n>=SITS?'var(--ink)':COLS[n-1];
+function paintWindow(n,ms){const w=$('wFill'),c=colourFor(n);
+  w.style.transition=ms?'opacity '+ms+'ms ease, fill '+ms+'ms ease':'none';
+  if(!J.stone||sitting||!c){w.style.opacity=0;return}
+  w.style.fill=c;w.style.opacity=n>=SITS?.92:1}
+/* stone mode, 7th sit: white, then once through every colour, then white again */
+function cycleWindow(done){const w=$('wFill'),seq=[...COLS,'var(--ink)'];let i=0;
+  const step=()=>{w.style.transition='fill 900ms ease, opacity 900ms ease';w.style.fill=seq[i];w.style.opacity=.9;
+    if(++i<seq.length)setTimeout(step,1000);else setTimeout(done,1200)};
+  setTimeout(step,1400)}
 const setFill=v=>$('wFill').setAttribute('opacity',v);
 
 /* ---- state ---- */
@@ -286,7 +309,8 @@ function render(){
   checkEnd();
   const n=shownToday(),full=n>=SITS;
   paintRing(false);
-  setFill(0);
+  setFill(0);paintWindow(n,0);
+  $('fadeB').style.display=J.stone?'none':'';
   $('wBreath').classList.toggle('breath',sitting);
   if(sitting)$('wBreath').removeAttribute('opacity');else $('wBreath').setAttribute('opacity','0');
   for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','4');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
@@ -311,7 +335,7 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 /* ---- the sit ---- */
 function beginSit(){
-  sitting=true;t0=Date.now();dur=J.short?10e3:180e3;wake(true);buzz(120);render();
+  sitting=true;t0=Date.now();dur=J.short?10e3:180e3;wake(true);buzz(120);render();if(J.stone)setHold(0);
   timer=setInterval(()=>{if(Date.now()-t0>=dur)finish(new Date(t0))},250);
 }
 function cancelSit(){clearInterval(timer);sitting=false;wake(false);setHold(0);render()}
@@ -354,6 +378,10 @@ function closeNote(keep){
   setTimeout(()=>{$('note').hidden=true;$('veil').classList.remove('on')},950);
   setTimeout(()=>{document.body.classList.remove('hush')},950+1500);
   setTimeout(()=>{
+    if(J.stone){veiled=false;render();hideOne=false;if(J.closed||!fresh){render();return}
+      requestAnimationFrame(()=>paintWindow(n,1800));
+      if(n===SITS)setTimeout(()=>cycleWindow(celebrate),1800);
+      return}
     hideOne=false;veiled=false;render();
     if(J.closed||!fresh)return;
     if(n<=SITS){const c=$('s'+(Math.min(n,SITS)-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';
@@ -412,7 +440,8 @@ function holdStart(e){
 }
 function holdEnd(){if(!holding)return;holding=false;cancelAnimationFrame(holdRaf);setHold(sitting||starting?1:0)}
 /* the bold ring fades once its moment is over */
-function releaseHold(ms){const h=$('wHold');h.style.transition='opacity '+ms+'ms ease';h.style.opacity='0';
+function releaseHold(ms){const h=$('wHold'),g=$('wGrow');h.style.transition='opacity '+ms+'ms ease';h.style.opacity='0';
+  g.style.transition='opacity '+ms+'ms ease';g.style.opacity=0;
   setTimeout(()=>{h.style.transition='none';setHold(0);h.style.opacity='1'},ms+50)}
 const home=$('home');
 home.addEventListener('pointerdown',holdStart);
@@ -473,11 +502,13 @@ function openTest(){
   $('tVer').textContent='test settings · v'+VERSION;
   $('tQuick').textContent='quick test: '+(J.quick?'on':'off');
   $('tShort').textContent='short sits (10 seconds): '+(J.short?'on':'off');
+  $('tStone').textContent='stone mode (colour): '+(J.stone?'on':'off');
   $('test').hidden=false;
 }
 const closeTest=()=>{$('test').hidden=true};
 $('tQuick').onclick=()=>{J.quick=!J.quick;save();openTest();render()};
 $('tShort').onclick=()=>{J.short=!J.short;save();openTest()};
+$('tStone').onclick=()=>{J.stone=!J.stone;save();setHold(0);openTest();render()};
 $('tNext').onclick=()=>{if(sitting)cancelSit();J.off++;save();lastCount=countToday();render()};
 $('tEnd').onclick=()=>{if(sitting)cancelSit();if(!J.start)J.start=key(today());J.off+=Math.max(0,DAYS-dayIdx());save();closeTest();render()};
 $('tReset').onclick=()=>{if(sitting)cancelSit();J=blank();save();try{localStorage.removeItem('referent-vol')}catch(e){}location.reload()};
