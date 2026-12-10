@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="referent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>referent</title>
+<meta name="claude:search" content="A wordless meditation practice: a thin outline of a stone sits inside a ring of twenty-one dots. Press and hold for three seconds to sit for three minutes while the stone's window breathes, seven times a day for twenty-one days, then write one thing you noticed. Like a monochrome habit ring or a minimalist meditation timer.">
+<style>
+/* VOICE  quiet, wordless, monochrome; the same object as the Light Phone tool
+   IDEA   a stone in a ring of days, drawn in one thin white line on black
+   PICTURE the stone's window is the light: it draws in, breathes, glows
+   COLOUR and TYPE  black, one warm white, greys for what is empty; system sans, small
+   LAYOUT  the stone centred; 3/7 beneath; "how it works" in a corner; nothing else */
+:root{color-scheme:dark;--bg:#000;--ink:#f3f1ec;--soft:#8a8783;--dim:#4a4845;--line:#2a2927}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
+.screen{position:fixed;inset:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{display:grid;place-items:center}
+#stoneWrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+#stone{width:min(76vw,340px);height:auto;overflow:visible}
+#count{fill:var(--soft);font-size:15px;font-family:inherit;font-variant-numeric:tabular-nums}
+#how{position:fixed;top:calc(env(safe-area-inset-top) + 4px);left:4px;padding:12px;z-index:3}
+#how span{display:grid;place-items:center;width:20px;height:20px;border:1px solid rgba(138,135,131,.55);border-radius:50%;color:rgba(138,135,131,.75);font-size:11px;line-height:1}
+#quick{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;justify-content:center;gap:28px;z-index:3}
+#quick button{padding:12px;color:var(--ink);font-size:14px}
+#hint{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);color:var(--soft);font-size:12.5px;text-align:center;line-height:1.5;z-index:3}
+.fade{transition:opacity 1.6s ease}
+.sitting .fade{opacity:0;transition:opacity 4s ease}
+.breath{transform-box:fill-box;transform-origin:center;animation:br 10s ease-in-out infinite}
+@keyframes br{0%,100%{transform:scale(.3);opacity:.12}50%{transform:scale(1);opacity:.95}}
+</style>
+<main id="home" class="screen" aria-label="Press and hold to sit">
+  <div id="stoneWrap">
+    <svg id="stone" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+    
+  </div>
+</main>
+<button id="how" aria-label="How it works"><span>?</span></button>
+<div id="quick" hidden><button id="qSit">complete a sit</button><button id="qNext">next day →</button></div>
+<button id="hint" hidden></button>
+
+<style>
+.page{background:var(--bg);z-index:5;display:flex;flex-direction:column}
+.bar{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;height:56px;flex:none}
+.bar button{height:48px;display:grid;place-items:center}
+.bar button svg{width:12px;height:20px}
+.bar h2{margin:0;text-align:center;font-weight:500;font-size:17px}
+</style>
+<section id="note" class="screen page" hidden role="dialog" aria-label="What do you notice?">
+  <div class="bar"><button id="noteBack" aria-label="Skip"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><h2>What do you notice?</h2><span></span></div>
+  <textarea id="noteT" maxlength="200" rows="4" aria-label="What do you notice?"></textarea>
+  <div class="nb"><button id="noteSkip">SKIP</button><button id="noteKeep">KEEP</button></div>
+</section>
+<style>
+#noteT{flex:1;margin:8px 22px;resize:none;background:transparent;border:0;outline:none;color:var(--ink);font:20px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:text;user-select:text;caret-color:var(--ink)}
+.nb{display:flex;justify-content:space-between;padding:0 22px 22px;flex:none}
+.nb button{min-height:48px;padding:0 10px;font-weight:600;letter-spacing:.04em;font-size:16px}
+</style>
+
+<section id="howPage" class="screen page" hidden role="dialog" aria-label="How it works">
+  <div class="bar"><button id="howBack" aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><h2>how it works</h2><span></span></div>
+  <div class="steps">
+    <h3>1 · Begin</h3><p>Press and hold the stone to start a 21-day journey.</p>
+    <h3>2 · Sit</h3><p>Each day, press and hold, and the light will guide you through a 3-minute meditation. The goal is to complete 7 per day.</p>
+    <h3>3 · Notice</h3><p>After each sit, write down one thing you notice.</p>
+    <h3>4 · Return</h3><p>After 21 days, you'll receive a report of your journey.</p>
+  </div>
+  <div class="ver" id="ver"></div>
+</section>
+<style>
+.steps{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 26px;max-width:520px;margin:0 auto;width:100%}
+.steps h3{margin:16px 0 2px;font-weight:500;font-size:18px}
+.steps p{margin:0;color:var(--soft);font-size:14.5px}
+.ver{text-align:center;color:var(--dim);font-size:11px;padding-bottom:16px}
+</style>
+
+<section id="review" class="screen page" hidden aria-label="Your journey">
+  <div id="rv"></div>
+</section>
+<style>
+#review{overflow-y:auto;-webkit-overflow-scrolling:touch;display:block}
+#rv{max-width:520px;margin:0 auto;padding:26px 20px 40px}
+.rk{color:var(--soft);font-size:12px}
+#rv h1{margin:2px 0 0;font-weight:500;font-size:24px}
+.ax,.rw{display:grid;grid-template-columns:26px 18px 1fr 40px;align-items:center}
+.ax{height:22px;margin-top:14px;font-size:10.5px;color:var(--dim)}
+.ax .tk{position:relative;height:100%;grid-column:3}
+.ax .tk span{position:absolute;top:4px;translate:-50% 0;white-space:nowrap}
+.rw{height:24px}
+.rw .dn{font-size:11px;color:var(--soft);font-variant-numeric:tabular-nums}
+.mk{width:8px;height:8px;border-radius:50%;border:1px solid var(--dim)}
+.mk.soft{background:var(--soft);border-color:var(--soft)}.mk.full{background:var(--ink);border-color:var(--ink)}
+.tr{position:relative;height:100%}
+.tr::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+.sd{position:absolute;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--ink)}
+.ct{text-align:right;font-size:11px;color:var(--soft);font-variant-numeric:tabular-nums}
+.tot{display:flex;justify-content:space-around;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
+.tot b{display:block;font-weight:500;font-size:20px;font-variant-numeric:tabular-nums}.tot small{font-size:11px;color:var(--soft)}
+.nl h4{margin:24px 0 4px;font-weight:500;font-size:16px}
+.nd{margin:14px 0 4px;font-size:11px;color:var(--soft)}
+.nt{display:grid;grid-template-columns:60px 1fr;gap:8px;font-size:14px;padding:3px 0}
+.nt span{color:var(--soft);font-size:11.5px;padding-top:2px;font-variant-numeric:tabular-nums}
+#again{display:block;margin:30px auto 0;min-height:46px;padding:0 20px;border:1px solid var(--dim);border-radius:23px;font-size:14px;position:relative;overflow:hidden;touch-action:none}
+#again i{position:absolute;inset:0;background:rgba(255,255,255,.18);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+#again span{position:relative}
+</style>
+
+<section id="test" class="screen page" hidden role="dialog" aria-label="Test settings">
+  <div class="tl">
+    <small id="tVer">test settings</small>
+    <button id="tQuick"></button>
+    <button id="tShort"></button>
+    <button id="tNext">next day</button>
+    <button id="tEnd">skip to the end of the journey</button>
+    <button id="tReset">reset everything</button>
+    <button id="tClose">close</button>
+  </div>
+</section>
+<style>
+#test{display:grid;place-items:center}
+.tl{display:flex;flex-direction:column;align-items:flex-start}
+.tl small{color:var(--soft);font-size:12px;margin-bottom:10px}
+.tl button{padding:12px 0;font-size:16px;text-align:left}
+</style>
+
+<script>
+{
+const VERSION='0.21', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000;
+const $=id=>document.getElementById(id);
+const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false});
+let J=blank();
+try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
+
+/* ---- days ---- */
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const noon=d=>{const x=new Date(d);x.setHours(12,0,0,0);return x};
+const today=()=>{const d=noon(new Date());d.setDate(d.getDate()+J.off);return d};
+const startDate=()=>{const[y,m,d]=J.start.split('-').map(Number);return new Date(y,m-1,d,12)};
+const dayIdx=()=>J.start?Math.round((today()-startDate())/864e5):0;
+const keyAt=i=>{const d=startDate();d.setDate(d.getDate()+i);return key(d)};
+const countAt=i=>J.start?(J.sits[keyAt(i)]||[]).length:0;
+const countToday=()=>(J.sits[key(today())]||[]).length;
+function checkEnd(){if(!J.start||J.closed)return;const i=dayIdx();if(i>=DAYS||(i===DAYS-1&&countAt(DAYS-1)>=SITS)){J.closed=true;save()}}
+
+/* ---- the stone ---- */
+const SP='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
+const SW=178,k=SW/700,ox=-SW/2,oy=-950*k/2,WX=ox+350*k,WY=oy+370*k,WR=128*k,CIRC=2*Math.PI*(WR-1.4);
+const RING=189,GAP=0,DOT=4.9;
+const ang=i=>-Math.PI/2+GAP/2+(i+.5)*(2*Math.PI-GAP)/DAYS;
+let dots='';
+for(let i=0;i<DAYS;i++){const x=(RING*Math.cos(ang(i))).toFixed(1),y=(RING*Math.sin(ang(i))).toFixed(1);
+  dots+=`<circle id="d${i}" cx="${x}" cy="${y}" r="${DOT}"/><circle id="g${i}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/><circle id="t${i}" cx="${x}" cy="${y}" r="${DOT+4.2}" fill="none" stroke="var(--ink)" stroke-width="1.3" opacity="0"/>`}
+$('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
+  <path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
+  <circle id="winLine" cx="${WX}" cy="${WY}" r="${WR-1}" fill="none" stroke="var(--soft)" stroke-width="2"/>
+  <circle id="wFill" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0"/>
+  <circle id="wBreath" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0"/>
+  <g id="fadeB" class="fade">${Array.from({length:7},(_,i)=>{const r=WR+16,a=(-90+(i+.5)*360/7)*Math.PI/180;
+    return `<circle id="s${i}" cx="${(WX+r*Math.cos(a)).toFixed(2)}" cy="${(WY+r*Math.sin(a)).toFixed(2)}" r="3.2"/>`}).join('')}
+  </g><circle id="sweepHalo" r="10.8" fill="var(--ink)" opacity="0"/><circle id="sweepDot" r="${DOT}" fill="var(--ink)" opacity="0"/>
+  <circle id="wHold" cx="${WX}" cy="${WY}" r="${WR-1.4}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>`;
+
+function paintRing(growToday){
+  const t=J.start&&!J.closed?dayIdx():-1;
+  for(let i=0;i<DAYS;i++){
+    const n=countAt(i),d=$('d'+i),g=$('g'+i);
+    if(n>=SITS){d.setAttribute('fill','var(--soft)');d.setAttribute('stroke','none');d.setAttribute('r',DOT)}
+    else if(n>0){d.setAttribute('fill','var(--soft)');d.setAttribute('stroke','none');d.setAttribute('r',DOT)}
+    else{d.setAttribute('fill','none');d.setAttribute('stroke','var(--dim)');d.setAttribute('stroke-width','1.6');d.setAttribute('r',DOT-.8)}
+    const full=n>=SITS;
+    if(growToday&&i===t&&full){g.style.transition='none';g.style.transform='scale(0)';void g.getBoundingClientRect();
+      setTimeout(()=>{g.style.transition='transform 2.6s cubic-bezier(.3,.6,.3,1)';g.style.transform='scale(1)'},600)}
+    else{g.style.transition='none';g.style.transform=full?'scale(1)':'scale(0)'}
+    $('t'+i).setAttribute('opacity',i===t?'1':'0');
+  }
+}
+const setHold=p=>$('wHold').setAttribute('stroke-dashoffset',(CIRC*(1-p)).toFixed(2));
+const setFill=v=>$('wFill').setAttribute('opacity',v);
+
+/* ---- state ---- */
+let sitting=false,t0=0,dur=0,timer=null,wl=null,ac=null,noteFor=null,lastCount=countToday();
+
+function render(){
+  checkEnd();
+  const n=countToday(),full=n>=SITS;
+  paintRing(false);
+  setFill(0);
+  $('wBreath').classList.toggle('breath',sitting);
+  if(sitting)$('wBreath').removeAttribute('opacity');else $('wBreath').setAttribute('opacity','0');
+  for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','3.2');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
+    else{d.setAttribute('r','2.5');d.setAttribute('fill','none');d.setAttribute('stroke','var(--dim)');d.setAttribute('stroke-width','1.4')}}
+  $('winLine').setAttribute('stroke',full?'var(--ink)':'var(--soft)');
+  if(!starting){const pre=!J.start?'0':'1';for(let i=0;i<DAYS;i++)$('d'+i).setAttribute('opacity',pre);for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',pre)}
+  $('quick').hidden=!(J.quick&&J.start&&!sitting&&!J.closed);
+  $('qSit').hidden=full;
+  $('how').hidden=sitting;
+  document.body.classList.toggle('sitting',sitting);
+  if(J.closed&&!noteFor)openReview();
+}
+
+/* ---- sound and wake ---- */
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function bell(){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
+async function wake(on){try{if(on&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen');else if(!on&&wl){await wl.release();wl=null}}catch(e){}}
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+
+/* ---- the sit ---- */
+function beginSit(){
+  sitting=true;t0=Date.now();dur=J.short?10e3:180e3;wake(true);buzz(120);render();
+  timer=setInterval(()=>{if(Date.now()-t0>=dur)finish(new Date(t0))},250);
+}
+function cancelSit(){clearInterval(timer);sitting=false;wake(false);render()}
+function finish(at){
+  clearInterval(timer);sitting=false;wake(false);
+  if(!J.start){J.start=key(today());J.closed=false}
+  const kd=key(today()),m=at.getHours()*60+at.getMinutes();
+  (J.sits[kd]=J.sits[kd]||[]).push(m);save();bell();buzz(400);
+  noteFor={k:kd,m};render();
+  setTimeout(openNote,1400);
+}
+function quickSit(){if(!J.quick||sitting||countToday()>=SITS)return;audio();const n=countToday(),d=new Date();d.setHours(0,390+n*125+Math.floor(Math.random()*50),0,0);finish(d)}
+
+/* ---- the seventh sit: a light travels the ring from the gap to today, which turns white ---- */
+function celebrate(){
+  const t=dayIdx(),g=$('g'+t),hd=$('sweepHalo'),dd=$('sweepDot');
+  g.style.transition='none';g.style.transform='scale(0)';
+  const D=Math.min(2600,900+t*90),t0=performance.now()+500;
+  const f=now=>{const e=now-t0;if(e<0){requestAnimationFrame(f);return}
+    const p=Math.min(1,e/D),q=1-Math.pow(1-p,2),pos=q*t,a=-Math.PI/2+GAP/2+(pos+.5)*(2*Math.PI-GAP)/DAYS;
+    const x=RING*Math.cos(a),y=RING*Math.sin(a);[hd,dd].forEach(c=>{c.setAttribute('cx',x);c.setAttribute('cy',y)});
+    hd.setAttribute('opacity',.25);dd.setAttribute('opacity',1);
+    if(p<1){requestAnimationFrame(f);return}
+    hd.setAttribute('opacity',0);dd.setAttribute('opacity',0);
+    g.style.transition='transform 1.8s cubic-bezier(.3,.6,.3,1)';g.style.transform='scale(1)'};
+  requestAnimationFrame(f);
+}
+
+/* ---- noticing ---- */
+function openNote(){if(!noteFor)return;$('noteT').value='';$('note').hidden=false;try{$('noteT').focus({preventScroll:true})}catch(e){}}
+function closeNote(keep){
+  const v=$('noteT').value.trim().slice(0,200);
+  if(keep&&v&&noteFor){(J.notes[noteFor.k]=J.notes[noteFor.k]||[]).push({m:noteFor.m,t:v});save()}
+  $('noteT').blur();$('note').hidden=true;noteFor=null;
+  const n=countToday();
+  render();
+  if(J.closed)return;
+  if(n===SITS&&n>lastCount){celebrate()}
+  else if(n<SITS&&n>lastCount){setFill(1);setTimeout(()=>{$('wFill').style.transition='opacity 2.5s';setFill(0);setTimeout(()=>$('wFill').style.transition='',2600)},1500)}
+  lastCount=n;
+}
+$('noteKeep').onclick=()=>closeNote(true);
+$('noteSkip').onclick=()=>closeNote(false);
+$('noteBack').onclick=()=>closeNote(false);
+
+/* ---- beginning a journey: the ring lights one day at a time, then settles ---- */
+let starting=false;
+function beginAnim(){
+  /* the seven fill and empty quickly, three times, while the 21 days fill once, slowly: two rhythms that never line up */
+  starting=true;buzz(250);const t0=performance.now()+400,IN=3500,P=300,C=11000,H=600,F=2400;
+  const sdot=(d,lit,shown)=>{d.setAttribute('opacity',shown);
+    if(lit>.5){d.setAttribute('r','3.2');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
+    else{d.setAttribute('r','2.5');d.setAttribute('fill','none');d.setAttribute('stroke','var(--dim)');d.setAttribute('stroke-width','1.4')}};
+  const f=t=>{const e=t-t0;
+    /* first the seven, one by one; once they're all here, the 21 days */
+    const iv=Math.max(0,Math.min(1,e/IN))*SITS,er=e-IN-P,fadeAll=er<C+H?1:Math.max(0,1-(er-C-H)/F);
+    for(let i=0;i<SITS;i++){const shown=Math.min(1,Math.max(0,iv-i));sdot($('s'+i),shown*fadeAll,shown.toFixed(3))}
+    for(let i=0;i<DAYS;i++){const d=$('d'+i),g=$('g'+i);
+      const shown=Math.min(1,Math.max(0,er/C*DAYS-i));
+      d.setAttribute('opacity',shown.toFixed(3));
+      const v=shown*fadeAll;
+      g.style.transition='none';g.style.transform='scale(1)';g.setAttribute('opacity',v.toFixed(3))}
+    if(er<C+H+F){requestAnimationFrame(f);return}
+    for(let i=0;i<DAYS;i++)$('g'+i).removeAttribute('opacity');
+    J.start=key(today());J.closed=false;save();lastCount=0;starting=false;render()};
+  requestAnimationFrame(f);
+}
+
+/* ---- press and hold anywhere ---- */
+let holdRaf=0,holding=false,taps=[];
+function holdStart(e){
+  if(e.target.closest('button')||starting)return;
+  const canBegin=!J.start, canSit=J.start&&!J.closed;
+  if(!sitting&&!canBegin&&!canSit)return;
+  audio();holding=true;const h0=performance.now();
+  const f=t=>{if(!holding)return;const p=Math.min(1,(t-h0)/HOLD);setHold(p);
+    if(p>=1){holding=false;setHold(0);
+      if(sitting)cancelSit();
+      else if(!J.start){beginAnim()}
+      else beginSit();
+      return}
+    holdRaf=requestAnimationFrame(f)};
+  holdRaf=requestAnimationFrame(f);
+}
+function holdEnd(){if(!holding)return;holding=false;cancelAnimationFrame(holdRaf);setHold(0)}
+const home=$('home');
+home.addEventListener('pointerdown',holdStart);
+['pointerup','pointercancel','pointerleave'].forEach(ev=>home.addEventListener(ev,holdEnd));
+document.addEventListener('contextmenu',e=>e.preventDefault());
+home.addEventListener('touchstart',e=>{if(!e.target.closest('button'))e.preventDefault()},{passive:false});
+home.addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<1500);taps.push(t);if(taps.length>=5){taps=[];openTest()}});
+home.addEventListener('touchend',()=>{const t=Date.now();taps=taps.filter(x=>t-x<1500);taps.push(t);if(taps.length>=5){taps=[];openTest()}});
+
+/* ---- how it works ---- */
+$('ver').textContent='v'+VERSION;
+$('how').onclick=()=>{$('howPage').hidden=false};
+$('howBack').onclick=()=>{$('howPage').hidden=true};
+
+/* ---- the report ---- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const tpos=m=>Math.min(1,Math.max(0,(m/60-5)/19));
+const hm=m=>{const h=Math.floor(m/60)%24;return (h%12||12)+':'+String(m%60).padStart(2,'0')+(h<12?'am':'pm')};
+function openReview(){
+  if(!$('review').hidden||!J.start)return;
+  const s=startDate(),e=new Date(s);e.setDate(e.getDate()+DAYS-1);
+  let rows='',tot=0,ds=0,nl='',cnt=0;
+  for(let i=0;i<DAYS;i++){
+    const ts=(J.sits[keyAt(i)]||[]).slice().sort((a,b)=>a-b),n=ts.length;tot+=n;if(n)ds++;
+    const xs=ts.map(tpos);for(let j=1;j<xs.length;j++)xs[j]=Math.max(xs[j],xs[j-1]+.045);
+    if(xs.length&&xs[xs.length-1]>1){xs[xs.length-1]=1;for(let j=xs.length-2;j>=0;j--)xs[j]=Math.min(xs[j],xs[j+1]-.045)}
+    rows+=`<div class="rw"><span class="dn">${i+1}</span><i class="mk ${n>=SITS?'full':n?'soft':''}"></i><div class="tr">${xs.map(x=>`<i class="sd" style="left:${(x*100).toFixed(1)}%"></i>`).join('')}</div><span class="ct">${n?n*3+'m':''}</span></div>`;
+    const ns=(J.notes[keyAt(i)]||[]).slice().sort((a,b)=>a.m-b.m);
+    if(ns.length){const d=new Date(s);d.setDate(d.getDate()+i);cnt+=ns.length;
+      nl+=`<div class="nd">day ${i+1} · ${esc(fmtD(d))}</div>`+ns.map(x=>`<div class="nt"><span>${hm(x.m)}</span><div>${esc(x.t)}</div></div>`).join('')}
+  }
+  $('rv').innerHTML=`<div class="rk">journey ${String(J.number).padStart(2,'0')}</div><h1>Twenty-one days</h1><div class="rk">${esc(fmtD(s))} – ${esc(fmtD(e))}</div>
+    <div class="ax"><div class="tk"><span style="left:5.26%">6am</span><span style="left:36.8%">noon</span><span style="left:68.4%">6pm</span></div></div>${rows}
+    <div class="tot"><div><b>${tot}</b><small>sits</small></div><div><b>${tot*3}</b><small>minutes</small></div><div><b>${ds}</b><small>days with a sit</small></div></div>
+    ${cnt?`<div class="nl"><h4>${cnt} things you noticed</h4>${nl}</div>`:''}
+    <button id="again"><i></i><span>hold to begin another journey</span></button>`;
+  $('review').hidden=false;
+  const b=$('again');let raf=0;
+  b.addEventListener('pointerdown',()=>{const t=performance.now();const f=n=>{const p=Math.min(1,(n-t)/HOLD);b.style.setProperty('--p',p);
+    if(p>=1){J.start=null;J.sits={};J.notes={};J.closed=false;J.number++;save();$('review').hidden=true;lastCount=0;render();return}raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{cancelAnimationFrame(raf);b.style.setProperty('--p',0)}));
+}
+
+/* ---- test settings ---- */
+function openTest(){
+  $('tVer').textContent='test settings · v'+VERSION;
+  $('tQuick').textContent='quick test: '+(J.quick?'on':'off');
+  $('tShort').textContent='short sits (10 seconds): '+(J.short?'on':'off');
+  $('test').hidden=false;
+}
+const closeTest=()=>{$('test').hidden=true};
+$('tQuick').onclick=()=>{J.quick=!J.quick;save();openTest();render()};
+$('tShort').onclick=()=>{J.short=!J.short;save();openTest()};
+$('tNext').onclick=()=>{if(sitting)cancelSit();J.off++;save();lastCount=countToday();render()};
+$('tEnd').onclick=()=>{if(sitting)cancelSit();if(!J.start)J.start=key(today());J.off+=Math.max(0,DAYS-dayIdx());save();closeTest();render()};
+$('tReset').onclick=()=>{if(sitting)cancelSit();J=blank();save();$('review').hidden=true;closeTest();lastCount=0;render()};
+$('tClose').onclick=closeTest;
+$('test').addEventListener('click',e=>{if(e.target.id==='test')closeTest()});
+$('qSit').onclick=quickSit;
+$('qNext').onclick=()=>{J.off++;save();lastCount=countToday();render()};
+
+/* ---- add to home screen, once ---- */
+{
+  const standalone=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  let seen=false;try{seen=localStorage.getItem('referent-hint')==='1'}catch(e){}
+  if(!standalone&&!seen&&/iPhone|iPad|iPod/.test(navigator.userAgent)){
+    const h=$('hint');h.textContent='To keep referent on your phone: tap Share, then Add to Home Screen. (tap to hide)';h.hidden=false;
+    h.onclick=()=>{h.hidden=true;try{localStorage.setItem('referent-hint','1')}catch(e){}};
+  }
+}
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(sitting&&Date.now()-t0>=dur)finish(new Date(t0));else{if(sitting)wake(true);render()}}});
+setInterval(()=>{if(!sitting&&!holding&&!starting)render()},60000);
+render();
+}
+</script>
+</body>
+</html>
