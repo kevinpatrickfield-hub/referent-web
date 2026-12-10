@@ -55,7 +55,9 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 #veil.on{opacity:1;pointer-events:auto}
 #note{opacity:0;transition:opacity .9s ease}
 #note.shown{opacity:1;transition:opacity 2.4s ease}
-.breath{transform-box:fill-box;transform-origin:center;animation:br 10s ease-in-out infinite}
+/* the breath fades in as a sit begins (fill-opacity), so it never appears with a jump */
+.breath{transform-box:fill-box;transform-origin:center;animation:br 10s ease-in-out infinite,brin 2.5s ease-out both}
+@keyframes brin{from{fill-opacity:0}to{fill-opacity:1}}
 @keyframes br{0%,100%{transform:scale(.3);opacity:.12}50%{transform:scale(1);opacity:.95}}
 </style>
 <main id="home" class="screen" aria-label="Press and hold to sit">
