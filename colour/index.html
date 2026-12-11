@@ -210,9 +210,11 @@ body.stone .key7{display:flex}
 .tot{display:flex;justify-content:space-around;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
 .tot b{display:block;font-weight:500;font-size:20px;font-variant-numeric:tabular-nums}.tot small{font-size:11px;color:var(--soft)}
 .nl h4{margin:24px 0 4px;font-weight:500;font-size:16px}
-.nd{margin:14px 0 4px;font-size:11px;color:var(--soft)}
-.nt{display:grid;grid-template-columns:60px 1fr;gap:8px;font-size:14px;padding:3px 0}
-.nt span{color:var(--soft);font-size:11.5px;padding-top:2px;font-variant-numeric:tabular-nums}
+/* the noticings: one neat entry each, its day, date and time above the words */
+.nt{padding:11px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px;line-height:1.45}
+.nt:first-of-type{border-top:0}
+.nt span{display:block;color:var(--soft);font-size:10.5px;letter-spacing:.02em;margin-bottom:3px;font-variant-numeric:tabular-nums}
+.nt div{overflow-wrap:anywhere}
 #again{display:block;margin:30px auto 0;min-height:46px;padding:0 20px;border:1px solid var(--dim);border-radius:23px;font-size:14px;position:relative;overflow:hidden;touch-action:none}
 #again i{position:absolute;inset:0;background:rgba(255,255,255,.18);transform-origin:0 50%;transform:scaleX(var(--p,0))}
 #again span{position:relative}
@@ -239,7 +241,7 @@ body.stone .key7{display:flex}
 
 <script>
 {
-const VERSION='0.59', K='referent-web-colour-1', DAYS=21, SITS=7, HOLD=3000, BEGIN_HOLD=6000;
+const VERSION='0.60', K='referent-web-colour-1', DAYS=21, SITS=7, HOLD=3000, BEGIN_HOLD=6000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:true,seenHow:false});
 /* stone mode (iPhone only, in the test menu): previews the physical stone. The window shows the colour of the latest sit
@@ -510,7 +512,7 @@ function openReview(){
     rows+=`<div class="rw"><span class="dn">${i+1}</span><i class="mk ${n>=SITS?'full':n?'soft':''}"></i><div class="tr">${xs.map(x=>`<i class="sd" style="left:${(x*100).toFixed(1)}%"></i>`).join('')}</div><span class="ct">${n?n*3+'m':''}</span></div>`;
     const ns=(J.notes[keyAt(i)]||[]).slice().sort((a,b)=>a.m-b.m);
     if(ns.length){const d=new Date(s);d.setDate(d.getDate()+i);cnt+=ns.length;
-      nl+=`<div class="nd">day ${i+1} · ${esc(fmtD(d))}</div>`+ns.map(x=>`<div class="nt"><span>${hm(x.m)}</span><div>${esc(x.t)}</div></div>`).join('')}
+      nl+=ns.map(x=>`<div class="nt"><span>day ${i+1} · ${esc(fmtD(d))} · ${hm(x.m)}</span><div>${esc(x.t)}</div></div>`).join('')}
   }
   $('rv').innerHTML=`<div class="rk">journey ${String(J.number).padStart(2,'0')}</div><h1>Twenty-one days</h1><div class="rk">${esc(fmtD(s))} – ${esc(fmtD(e))}</div>
     <div class="ax"><div class="tk"><span style="left:5.26%">6am</span><span style="left:36.8%">noon</span><span style="left:68.4%">6pm</span></div></div>${rows}
