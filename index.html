@@ -260,7 +260,7 @@ body.stone .key7{display:flex}
 
 <script>
 {
-const VERSION='0.65', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000, BEGIN_HOLD=6000;
+const VERSION='0.66', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000, BEGIN_HOLD=6000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:false,seenHow:false});
 /* stone mode (iPhone only, in the test menu): previews the physical stone. The window shows the colour of the latest sit
@@ -380,20 +380,37 @@ function bell(){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
   o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
-async function wake(on){try{if(on&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen');else if(!on&&wl){await wl.release();wl=null}}catch(e){}}
+/* keeping the screen on during a sit: the Wake Lock where it works, and a silent looping video as well,
+   because the Wake Lock has been unreliable in home-screen apps on iPhone (the video is NoSleep.js's, MIT licence) */
+const NOSLEEP='data:video/mp4;base64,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';
+let nsv=null;
+function noSleep(on){try{
+  if(!nsv){nsv=document.createElement('video');nsv.setAttribute('playsinline','');nsv.setAttribute('aria-hidden','true');nsv.muted=false;
+    nsv.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';nsv.src=NOSLEEP;
+    nsv.addEventListener('timeupdate',()=>{if(nsv.currentTime>.5)nsv.currentTime=Math.random()});document.body.appendChild(nsv)}
+  if(on){const q=nsv.play();if(q&&q.catch)q.catch(()=>{})}else nsv.pause()}catch(e){}}
+async function wake(on){noSleep(on);try{
+  if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen');
+    wl.addEventListener('release',()=>{if(sitting&&!document.hidden)wake(true)})}
+  else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
+/* the bell rings again every 3 seconds, for up to a minute, until the phone is touched */
+let ringT=0;
+function stopRing(){clearInterval(ringT);ringT=0}
+function ringUntilTouched(){stopRing();let n=0;ringT=setInterval(()=>{if(document.hidden)return;if(++n>20){stopRing();return}bell();buzz(300)},3000)}
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,stopRing,true));
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 /* ---- the sit ---- */
 function beginSit(){
-  sitting=true;t0=Date.now();dur=J.short?10e3:180e3;wake(true);buzz(120);render();if(J.stone)setHold(0);
+  sitting=true;t0=Date.now();dur=J.short?10e3:180e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);buzz(120);render();if(J.stone)setHold(0);
   timer=setInterval(()=>{if(Date.now()-t0>=dur)finish(new Date(t0))},250);
 }
-function cancelSit(){clearInterval(timer);sitting=false;wake(false);setHold(0);render()}
+function cancelSit(){clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;save();wake(false);setHold(0);render()}
 function finish(at){
-  clearInterval(timer);sitting=false;wake(false);releaseHold(1400);
+  clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;wake(false);releaseHold(1400);
   if(!J.start){J.start=key(today());J.closed=false}
   const kd=key(today()),m=at.getHours()*60+at.getMinutes();
-  (J.sits[kd]=J.sits[kd]||[]).push(m);save();bell();buzz(400);
+  (J.sits[kd]=J.sits[kd]||[]).push(m);save();bell();buzz(400);if(!J.quick)ringUntilTouched();
   // the whole device fades to black, then the question appears
   noteFor={k:kd,m};hideOne=true;veiled=true;
   document.body.classList.add('hush');render();
@@ -478,7 +495,7 @@ function holdStart(e){
   if(e.target.closest('button')||starting||veiled)return;
   const canBegin=!J.start, canSit=J.start&&!J.closed&&countToday()<SITS; /* after the 7th sit the stone rests until tomorrow (v0.61) */
   if(!sitting&&!canBegin&&!canSit)return;
-  audio();holding=true;const h0=performance.now();
+  audio();noSleep(true);holding=true;const h0=performance.now(); /* the silent video starts with the touch, as iPhone requires */
   const was=sitting;
   /* before the ? pages have been seen, the stone does nothing: the white ? is the way in. After that, one slow circle begins the journey */
   if(!J.start&&!J.seenHow){holding=false;return}
@@ -492,7 +509,7 @@ function holdStart(e){
     holdRaf=requestAnimationFrame(f)};
   holdRaf=requestAnimationFrame(f);
 }
-function holdEnd(){if(!holding)return;holding=false;cancelAnimationFrame(holdRaf);setHold(sitting||starting?1:0)}
+function holdEnd(){if(!holding)return;holding=false;cancelAnimationFrame(holdRaf);setHold(sitting||starting?1:0);if(!sitting)noSleep(false)}
 /* the bold ring fades once its moment is over */
 function releaseHold(ms){const h=$('wHold'),g=$('wGrow');h.style.transition='opacity '+ms+'ms ease';h.style.opacity='0';
   g.style.transition='opacity '+ms+'ms ease';g.style.opacity=0;
@@ -594,6 +611,11 @@ $('qNext').onclick=()=>{J.off++;save();lastCount=countToday();render()};
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(sitting&&Date.now()-t0>=dur)finish(new Date(t0));else{if(sitting)wake(true);render()}}});
 setInterval(()=>{if(!sitting&&!holding&&!starting)render()},60000);
+/* a sit survives the app being closed or reloaded (an update, or iPhone closing it in the background):
+   reopened, it carries on, or ends as it would have, so today's count is kept (v0.66) */
+if(J.sitT0&&J.start){t0=J.sitT0;dur=J.sitDur||180e3;
+  if(Date.now()-t0>=dur)finish(new Date(t0));
+  else{sitting=true;wake(true);render();setHold(J.stone?0:1);timer=setInterval(()=>{if(Date.now()-t0>=dur)finish(new Date(t0))},250)}}
 render();
 }
 </script>
