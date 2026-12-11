@@ -39,6 +39,10 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 #how{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);left:6px;padding:14px;z-index:3}
 #how span{display:grid;place-items:center;width:26px;height:26px;color:rgba(138,135,131,.85);font-size:27px;line-height:1;transition:color 1.2s ease}
 body.fresh #how span{color:var(--ink)}
+/* the name, bottom right across from the ?: on the start screen and once the day is complete; a tap hides it, a tap on the corner brings it back */
+#name{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px;padding:18px 14px;z-index:3}
+#name span{color:rgba(138,135,131,.85);font-size:13px;letter-spacing:.02em;transition:opacity .9s ease}
+#name.off span{opacity:0}
 #quick{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;justify-content:center;gap:28px;z-index:3}
 #quick button{padding:12px;color:var(--ink);font-size:14px}
 #hint{position:fixed;inset:0;z-index:6;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;color:var(--ink);width:100%}
@@ -70,6 +74,7 @@ body.fresh #how span{color:var(--ink)}
   </div>
 </main>
 <button id="how" aria-label="How it works"><span>?</span></button>
+<button id="name" aria-label="referent · return (tap to hide or show)"><span>referent · return</span></button>
 <div id="quick" hidden><button id="qSit">complete a sit</button><button id="qNext">next day →</button></div>
 <div id="hint" hidden role="dialog"></div>
 
@@ -255,7 +260,7 @@ body.stone .key7{display:flex}
 
 <script>
 {
-const VERSION='0.64', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000, BEGIN_HOLD=6000;
+const VERSION='0.65', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000, BEGIN_HOLD=6000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:false,seenHow:false});
 /* stone mode (iPhone only, in the test menu): previews the physical stone. The window shows the colour of the latest sit
@@ -364,6 +369,7 @@ function render(){
   $('quick').hidden=!(J.quick&&J.start&&!sitting&&!J.closed);
   $('qSit').hidden=full;
   $('how').hidden=sitting;
+  $('name').hidden=sitting||!!noteFor||!$('review').hidden||!(!J.start||countToday()>=SITS);$('name').classList.toggle('off',!!J.nameHidden);
   document.body.classList.toggle('sitting',sitting);
   if(J.closed&&!noteFor&&!veiled)openReview();
 }
@@ -437,7 +443,8 @@ function closeNote(keep){
 }
 $('noteKeep').onclick=()=>closeNote(true);
 $('noteSkip').onclick=()=>closeNote(false);
-$('noteBack').onclick=()=>closeNote(false);
+$('noteBack').onclick=()=>closeNote(true); /* going back keeps what was written (v0.65) */
+$('name').onclick=()=>{J.nameHidden=!J.nameHidden;save();render()};
 
 /* ---- beginning a journey: the ring lights one day at a time, then settles ---- */
 let starting=false;
