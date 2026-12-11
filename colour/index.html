@@ -255,16 +255,16 @@ body.stone .key7{display:flex}
 
 <script>
 {
-const VERSION='0.62', K='referent-web-colour-1', DAYS=21, SITS=7, HOLD=3000, BEGIN_HOLD=6000;
+const VERSION='0.63', K='referent-web-colour-1', DAYS=21, SITS=7, HOLD=3000, BEGIN_HOLD=6000;
 const $=id=>document.getElementById(id);
-const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:true,seenHow:false});
+const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:false,seenHow:false});
 /* stone mode (iPhone only, in the test menu): previews the physical stone. The window shows the colour of the latest sit
    instead of the seven small circles, and press and hold grows the light. Sits 1 to 6 have a colour; the 7th is white. */
 const COLS=['#e79a8f','#e8ad62','#e2cf6e','#5cc8c0','#4a68b8','#a58ad6'];
 let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
-/* v0.61: the test menu is off and both links show the Light Phone mode (the 7 circles), so none of its settings can be left on */
-const TEST_MENU=false;if(!TEST_MENU){J.stone=false;J.quick=false;J.short=false}
+/* v0.61 put both links in the Light Phone mode (the 7 circles) and cleared the test settings, once; the test menu itself opens by holding the ? for 15 s (v0.63) */
+if(!J.m61){J.stone=false;J.quick=false;J.short=false;J.m61=true;try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 
 /* ---- days ---- */
@@ -464,7 +464,7 @@ function beginAnim(){
 }
 
 /* ---- press and hold anywhere ---- */
-let holdRaf=0,holding=false,taps=[];
+let holdRaf=0,holding=false;
 function holdStart(e){
   if(e.target.closest('button')||starting||veiled)return;
   const canBegin=!J.start, canSit=J.start&&!J.closed&&countToday()<SITS; /* after the 7th sit the stone rests until tomorrow (v0.61) */
@@ -493,12 +493,14 @@ home.addEventListener('pointerdown',holdStart);
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>home.addEventListener(ev,holdEnd));
 document.addEventListener('contextmenu',e=>e.preventDefault());
 home.addEventListener('touchstart',e=>{if(!e.target.closest('button'))e.preventDefault()},{passive:false});
-home.addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<6000);taps.push(t);if(TEST_MENU&&taps.length>=15){taps=[];openTest()}});
-home.addEventListener('touchend',()=>{const t=Date.now();taps=taps.filter(x=>t-x<6000);taps.push(t);if(TEST_MENU&&taps.length>=15){taps=[];openTest()}});
 
 /* ---- how it works ---- */
 $('ver').textContent='v'+VERSION;
-$('how').onclick=()=>{showPage(0);$('howPage').hidden=false};
+/* a tap opens the pages; holding the ? for 15 seconds opens the test menu instead */
+let qTimer=0,qOpened=false;
+$('how').addEventListener('pointerdown',()=>{qOpened=false;clearTimeout(qTimer);qTimer=setTimeout(()=>{qOpened=true;openTest()},15000)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('how').addEventListener(ev,()=>clearTimeout(qTimer)));
+$('how').onclick=()=>{if(qOpened){qOpened=false;return}showPage(0);$('howPage').hidden=false};
 $('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render()}};
 /* the ? pages: three tabs, swipe through every page; dots show the pages within a tab */
 const PAGES=[['paneHow',0],['paneHow2',1],['paneWhat',2],['paneLadder',2]];let pageAt=0;
