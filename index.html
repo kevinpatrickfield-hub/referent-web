@@ -105,7 +105,7 @@ body.fresh #how span{color:var(--ink)}
   </div>
   <div class="about pane" id="paneWhat" hidden>
     <h3 class="word">referent:</h3>
-    <p class="def">what words point to, and never reach</p>
+    <p class="def">that which a sign points to</p>
     <svg viewBox="80 0 200 330" class="ladder" aria-label="A sun above, a cube in the middle in white, its shadow below; the sun and the shadow in grey.">
       <polygon points="160.8,235.9 263.2,266 199.2,314.1 96.8,284" fill="none" stroke="var(--soft)" stroke-width="1.0" stroke-linejoin="round"/>
       <polygon points="173.4,261.6 208.6,271.9 186.6,288.4 151.4,278.1" fill="var(--soft)" opacity=".4"/>
@@ -137,6 +137,19 @@ body.fresh #how span{color:var(--ink)}
     </svg>
   </div>
   <div class="about why pane" id="paneLadder" hidden>
+    <svg viewBox="-24 -10 308 214" class="tri" aria-label="A triangle: sign and attention joined by a solid line, attention and referent joined by a solid line, sign and referent joined only by a dotted line, crossed by an X">
+      <line x1="130" y1="34" x2="44" y2="158" stroke="var(--ink)" stroke-width="1.8"/>
+      <line x1="130" y1="34" x2="216" y2="158" stroke="var(--ink)" stroke-width="1.8"/>
+      <line x1="52" y1="158" x2="115" y2="158" stroke="var(--soft)" stroke-width="2.2" stroke-dasharray="0.1 7" stroke-linecap="round"/>
+      <line x1="145" y1="158" x2="208" y2="158" stroke="var(--soft)" stroke-width="2.2" stroke-dasharray="0.1 7" stroke-linecap="round"/>
+      <path d="M124 152l12 12M136 152l-12 12" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="130" cy="34" r="6" fill="var(--bg,#000)" stroke="var(--ink)" stroke-width="1.8"/>
+      <circle cx="44" cy="158" r="6" fill="var(--bg,#000)" stroke="var(--ink)" stroke-width="1.8"/>
+      <circle cx="216" cy="158" r="7.5" fill="var(--ink)"/>
+      <text x="130" y="10" text-anchor="middle" fill="var(--ink)" font-size="25">attention</text>
+      <text x="44" y="196" text-anchor="middle" fill="var(--ink)" font-size="25">sign</text>
+      <text x="216" y="196" text-anchor="middle" fill="var(--ink)" font-size="25">referent</text>
+    </svg>
     <p>When we forget the difference between images and what they point to, we trade the richness of life for shadows on a wall.</p>
     <p>By asking <i class="w">what is this?</i>, we remember the difference.</p>
     <p>Turning from the shadows, we wake to the wonder of being.</p>
@@ -172,6 +185,7 @@ body.fresh #how span{color:var(--ink)}
 .about{max-width:460px;margin:0 auto;padding:4px 26px 40px}
 .about .word{font-size:24px;font-weight:400;margin:44px 0 6px;letter-spacing:.02em}
 .about .def{color:var(--soft);font-size:19px;font-style:italic;margin:0 0 30px}
+.about .tri{display:block;width:min(86%,270px);margin:30px auto 30px}
 .about .ladder{display:block;width:min(60%,230px);margin:6px auto 0}
 .about .close{margin-top:26px}
 .key7{display:none;gap:12px;margin:2px 0 6px}
@@ -241,7 +255,7 @@ body.stone .key7{display:flex}
 
 <script>
 {
-const VERSION='0.60', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000, BEGIN_HOLD=6000;
+const VERSION='0.61', K='referent-web-1', DAYS=21, SITS=7, HOLD=3000, BEGIN_HOLD=6000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:false,seenHow:false});
 /* stone mode (iPhone only, in the test menu): previews the physical stone. The window shows the colour of the latest sit
@@ -249,6 +263,8 @@ const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:
 const COLS=['#e79a8f','#e8ad62','#e2cf6e','#5cc8c0','#4a68b8','#a58ad6'];
 let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
+/* v0.61: the test menu is off and both links show the Light Phone mode (the 7 circles), so none of its settings can be left on */
+const TEST_MENU=false;if(!TEST_MENU){J.stone=false;J.quick=false;J.short=false}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 
 /* ---- days ---- */
@@ -451,7 +467,7 @@ function beginAnim(){
 let holdRaf=0,holding=false,taps=[];
 function holdStart(e){
   if(e.target.closest('button')||starting||veiled)return;
-  const canBegin=!J.start, canSit=J.start&&!J.closed;
+  const canBegin=!J.start, canSit=J.start&&!J.closed&&countToday()<SITS; /* after the 7th sit the stone rests until tomorrow (v0.61) */
   if(!sitting&&!canBegin&&!canSit)return;
   audio();holding=true;const h0=performance.now();
   const was=sitting;
@@ -477,8 +493,8 @@ home.addEventListener('pointerdown',holdStart);
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>home.addEventListener(ev,holdEnd));
 document.addEventListener('contextmenu',e=>e.preventDefault());
 home.addEventListener('touchstart',e=>{if(!e.target.closest('button'))e.preventDefault()},{passive:false});
-home.addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<1500);taps.push(t);if(taps.length>=5){taps=[];openTest()}});
-home.addEventListener('touchend',()=>{const t=Date.now();taps=taps.filter(x=>t-x<1500);taps.push(t);if(taps.length>=5){taps=[];openTest()}});
+home.addEventListener('click',()=>{const t=Date.now();taps=taps.filter(x=>t-x<1500);taps.push(t);if(TEST_MENU&&taps.length>=5){taps=[];openTest()}});
+home.addEventListener('touchend',()=>{const t=Date.now();taps=taps.filter(x=>t-x<1500);taps.push(t);if(TEST_MENU&&taps.length>=5){taps=[];openTest()}});
 
 /* ---- how it works ---- */
 $('ver').textContent='v'+VERSION;
