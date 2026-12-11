@@ -105,7 +105,7 @@ body.fresh #how span{color:var(--ink)}
   </div>
   <div class="about pane" id="paneWhat" hidden>
     <h3 class="word">referent:</h3>
-    <p class="def">that which a sign points to</p>
+    <p class="def">that which a sign / word points to</p>
     <svg viewBox="80 0 200 330" class="ladder" aria-label="A sun above, a cube in the middle in white, its shadow below; the sun and the shadow in grey.">
       <polygon points="160.8,235.9 263.2,266 199.2,314.1 96.8,284" fill="none" stroke="var(--soft)" stroke-width="1.0" stroke-linejoin="round"/>
       <polygon points="173.4,261.6 208.6,271.9 186.6,288.4 151.4,278.1" fill="var(--soft)" opacity=".4"/>
@@ -255,7 +255,7 @@ body.stone .key7{display:flex}
 
 <script>
 {
-const VERSION='0.61', K='referent-web-colour-1', DAYS=21, SITS=7, HOLD=3000, BEGIN_HOLD=6000;
+const VERSION='0.62', K='referent-web-colour-1', DAYS=21, SITS=7, HOLD=3000, BEGIN_HOLD=6000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:true,seenHow:false});
 /* stone mode (iPhone only, in the test menu): previews the physical stone. The window shows the colour of the latest sit
