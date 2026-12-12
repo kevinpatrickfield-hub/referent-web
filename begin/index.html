@@ -22,14 +22,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 [hidden]{display:none!important}
 .screen{position:fixed;inset:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #stage{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom)}
-/* the screen: the stone at the top, the days beneath it, the 5 bars at the bottom, spread evenly above the corners */
+/* the screen: the stone beside the days at the top, the 5 bars beneath, spread evenly above the corners */
 #stage{display:flex;flex-direction:column;justify-content:space-evenly;align-items:stretch;padding-bottom:64px}
+#top{display:flex;align-items:center;justify-content:center;gap:12px}
 #stoneBox{display:grid;place-items:center;padding:10px;transition:opacity 1.4s ease}
-#stone{width:78px;height:auto;overflow:visible}
+#stone{width:68px;height:auto;overflow:visible}
 #stone .win{transition:stroke 1.6s ease}
 #light{opacity:0;transition:opacity 2.4s ease}
-/* the days: 2 rows of 7, never moving */
-#days{display:grid;grid-template-columns:repeat(7,22px);gap:14px 15px;justify-content:center}
+/* the days: 3 rows of 7, never moving */
+#days{display:grid;grid-template-columns:repeat(7,22px);gap:13px 13px;justify-content:center}
 .day{width:22px;height:22px;border-radius:50%;border:1.7px solid var(--grey);position:relative;transition:opacity 1.2s ease,border-color 1s ease}
 .day.today{border-color:var(--ink)}
 .day i{position:absolute;inset:-1.7px;border-radius:50%;background:var(--ink);transform:scale(0);transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
@@ -88,6 +89,7 @@ body.fresh #how span{color:var(--ink)}
 </head>
 <body>
 <main id="stage" aria-label="referent · begin">
+  <div id="top">
   <div id="stoneBox">
     <svg id="stone" viewBox="-6 0 712 960" aria-hidden="true">
       <path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#faf9f6" stroke-width="12"/>
@@ -97,6 +99,7 @@ body.fresh #how span{color:var(--ink)}
     </svg>
   </div>
   <div id="days"></div>
+  </div>
   <div id="list"></div>
   <div id="short" hidden>short timers</div>
   <button id="how" aria-label="How this works"><span>?</span></button>
@@ -140,9 +143,9 @@ body.fresh #how span{color:var(--ink)}
 
 <script>
 {
-const VERSION='0.12';
+const VERSION='0.13';
 /* the journey's length: keep in step with DAYS in light-list's Journal.kt */
-const DAYS=14, THINGS=5, ITEM_MAX=60;
+const DAYS=21, THINGS=5, ITEM_MAX=60;
 const HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
 const SAMPLE=['make the bed','stretch','answer one letter','water the plants','clear the counter'];
 const K='referent-begin-1';
@@ -249,17 +252,15 @@ function render(instant){
   document.body.classList.toggle('fresh',!started&&!J.seenHow);
   if(J.closed){openReview();}else $('review').hidden=true;
   const l=todayList(),complete=completeToday(),empty=l.every(x=>!x.t.trim());
-  // the stone stays at the top: before a journey its window is grey; on a complete day it fills with light
-  win.style.stroke=complete?'#faf9f6':'#8a8784';
-  win.style.transitionDelay=complete?'.9s':'0s';
-  light.style.opacity=complete?1:0;
-  light.style.transitionDelay=complete?'.9s':'0s';
+  // the stone stays as it is: it's the symbol, not a meter; the day's dot shows a complete day
+  win.style.stroke='#8a8784';
+  light.style.opacity=0;
   // the days
   const ti=dayIndex();
   [...days.children].forEach((d,i)=>{
     d.classList.toggle('today',started&&!J.closed&&i===ti);
     d.classList.toggle('full',started&&completeAt(i));
-    d.querySelector('i').style.transitionDelay=(complete&&i===ti)?'3.3s':'0s';
+    d.querySelector('i').style.transitionDelay=(complete&&i===ti)?'.9s':'0s';
     if(!beginning)d.style.opacity=started?1:0;
   });
   // the list
@@ -291,15 +292,15 @@ press(stoneBox,{ms:BEGIN_HOLD_MS,
   draw:p=>{ring.style.strokeDashoffset=String(1-p)},
   onHold:()=>{
     beginning=true;buzz(250);
-    [...days.children].forEach((d,i)=>{d.style.transition='opacity 1.6s ease '+(i*.26)+'s';d.style.opacity=1});
-    setTimeout(()=>{days.children[0].classList.add('today');ring.style.transition='opacity 1.4s ease';ring.style.opacity=0},5000);
-    setTimeout(()=>{list.style.transition='opacity 1.4s ease';list.style.opacity=1},5900);
+    [...days.children].forEach((d,i)=>{d.style.transition='opacity 1.6s ease '+(i*.18)+'s';d.style.opacity=1});
+    setTimeout(()=>{days.children[0].classList.add('today');ring.style.transition='opacity 1.4s ease';ring.style.opacity=0},5400);
+    setTimeout(()=>{list.style.transition='opacity 1.4s ease';list.style.opacity=1},6300);
     setTimeout(()=>{
       J.start=today();J.closed=false;save();beginning=false;
       ring.style.transition='none';ring.style.strokeDashoffset='1';
       requestAnimationFrame(()=>{ring.style.opacity=1;[...days.children].forEach(d=>d.style.transition='')});
       render();
-    },7400);
+    },7800);
   },
   onTap:()=>{if(J.start&&!allWritten(todayList()))edit(0)}});
 
@@ -385,7 +386,7 @@ const HOW=[
   ['1 · Begin','Press and hold the stone to start a '+DAYS+'-day journey.'],
   ['2 · Choose','Each morning, touch the stone and write '+THINGS+' simple things to do today.'],
   ['3 · Start','Press and hold one, and start. It fills over 5 minutes, then beeps and greys out, finished or not. Tap it to finish sooner; hold it to start over.'],
-  ['4 · Complete','When all '+THINGS+' are done, the stone fills with light. After '+DAYS+' days, you\'ll see your whole journey.'],
+  ['4 · Complete','When all '+THINGS+' are done, the day fills in. After '+DAYS+' days, you\'ll see your whole journey.'],
 ];
 const WHY='<div class="why"><h2>by design</h2>'+
   '<p><b>'+THINGS+' things</b> — a good start to the day.</p>'+
