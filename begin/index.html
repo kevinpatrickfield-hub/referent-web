@@ -155,7 +155,7 @@ body.fresh #how span{color:var(--ink)}
 
 <script>
 {
-const VERSION='0.19';
+const VERSION='0.20';
 /* the journey's length: keep in step with DAYS in light-list's Journal.kt */
 const DAYS=21, THINGS=5, ITEM_MAX=60;
 const LINES_MS=3600, HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
@@ -194,8 +194,9 @@ function checkEnd(lastDay=true){
 }
 const active=()=>J.start&&!J.closed&&!completeToday();
 const setToday=()=>J.set.includes(today());
-/* the list can be written until the day is set; before a journey, the first list is how it begins */
-const canWrite=()=>!J.closed&&!setToday()&&(J.start?active():J.seenHow);
+/* the list can be written until the day is set; before a journey, the first list is how it begins. Nothing waits
+   on the ? pages: the white ? only invites */
+const canWrite=()=>!J.closed&&!setToday()&&(J.start?active():true);
 const canSet=()=>canWrite()&&allWritten(todayList());
 const placed=()=>!!J.start&&setToday();
 
