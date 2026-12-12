@@ -29,6 +29,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 body.intro #days,body.intro #list{opacity:0!important}
 /* until the day is set the stone rests alone in the middle, with a faint shadow; a hold anywhere begins the day */
 #holdArea{position:absolute;inset:0;z-index:2}
+/* the journey's opening: the 21 days come up beneath the stone in the middle, then fade */
+#openDays{position:absolute;left:50%;top:50%;transform:translate(-50%,150px);display:grid;grid-template-columns:repeat(7,22px);gap:13px;pointer-events:none}
+#openDays span{width:22px;height:22px;border-radius:50%;border:1.7px solid var(--grey);opacity:0}
+#openDays span.first{border-color:var(--ink);transition:border-color .9s ease,opacity 1.6s ease}
 #shadow{position:absolute;left:50%;top:50%;width:104px;height:18px;margin:-9px 0 0 -52px;transform:translateY(118px);border-radius:50%;background:radial-gradient(closest-side,rgba(138,135,132,.42),rgba(138,135,132,0));pointer-events:none;transition:opacity 1s ease}
 #stone{width:68px;height:auto;overflow:visible}
 #stone .win{transition:stroke 1.6s ease}
@@ -113,6 +117,7 @@ body.fresh #how span{color:var(--ink)}
   <div id="list"></div>
   <div id="short" hidden>short timers</div>
   <div id="shadow" aria-hidden="true"></div>
+  <div id="openDays" aria-hidden="true"></div>
   <div id="holdArea" aria-label="tap to write today's 5; press and hold to begin the day"></div>
   <button id="how" aria-label="How this works"><span>?</span></button>
   <button id="name" aria-label="referent · begin (tap to hide or show)"><span>referent · begin</span></button>
@@ -155,7 +160,7 @@ body.fresh #how span{color:var(--ink)}
 
 <script>
 {
-const VERSION='0.19';
+const VERSION='0.21';
 /* the journey's length: keep in step with DAYS in light-list's Journal.kt */
 const DAYS=21, THINGS=5, ITEM_MAX=60;
 const LINES_MS=3600, HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
@@ -194,8 +199,10 @@ function checkEnd(lastDay=true){
 }
 const active=()=>J.start&&!J.closed&&!completeToday();
 const setToday=()=>J.set.includes(today());
-/* the list can be written until the day is set; before a journey, the first list is how it begins */
-const canWrite=()=>!J.closed&&!setToday()&&(J.start?active():J.seenHow);
+/* the list can be written until the day is set; before a journey, the first list is how it begins. Nothing waits
+   on the ? pages: the white ? only invites */
+const canWrite=()=>!J.closed&&!setToday()&&active();
+const canBeginJourney=()=>!J.start&&!J.closed;
 const canSet=()=>canWrite()&&allWritten(todayList());
 const placed=()=>!!J.start&&setToday();
 
@@ -242,6 +249,7 @@ let running=null,timer=null,beginning=false,closeT=null;
 
 /* the days */
 for(let i=0;i<DAYS;i++){const d=document.createElement('span');d.className='day';d.innerHTML='<i></i>';days.appendChild(d)}
+for(let i=0;i<DAYS;i++)$('openDays').appendChild(document.createElement('span'));
 /* the 5 */
 const rows=[];
 for(let i=0;i<THINGS;i++){
@@ -332,15 +340,26 @@ function litLines(p){lit.forEach((ln,k)=>{ln.style.strokeDashoffset=String(1-Mat
 /* the hold can come before the writing: then the writing opens (when the finger lifts, so the keyboard can
    come up), and the day begins as soon as the fifth line is written */
 let beginAfter=false,openOnUp=false;
-press($('holdArea'),{ms:LINES_MS,
-  can:()=>canWrite()&&!beginning,
+press($('holdArea'),{ms:()=>J.start?LINES_MS:BEGIN_HOLD_MS,
+  can:()=>(canBeginJourney()||canWrite())&&!beginning,
   draw:p=>litLines(p),
   onHold:()=>{
+    if(canBeginJourney()){openJourney();return}
     if(!canWrite())return;
     if(canSet())revealDay();else{beginAfter=true;openOnUp=true;buzz(120);litLines(1)}
   },
   onTap:()=>edit(0)});
 $('holdArea').addEventListener('pointerup',()=>{if(openOnUp){openOnUp=false;edit(0)}});
+/* before a journey, a long hold anywhere begins it: the lines fill slowly, the 21 days come up beneath the stone
+   in a slow wave, day 1 opens white, then they fade, leaving the stone in the middle for the first day */
+function openJourney(){
+  beginning=true;buzz(250);litLines(1);
+  const ds=[...$('openDays').children];
+  ds.forEach((d,i)=>{d.className='';d.style.transition='opacity 1.6s ease '+(i*.16)+'s';d.style.opacity=1});
+  setTimeout(()=>{ds[0].className='first'},5200);
+  setTimeout(()=>{J.start=today();J.closed=false;save();ds.forEach(d=>{d.style.transition='opacity 1.4s ease';d.style.opacity=0});lit.forEach(l=>{l.style.transition='stroke-dashoffset 1.4s ease'});litLines(0)},7400);
+  setTimeout(()=>{lit.forEach(l=>{l.style.transition=''});beginning=false;render()},8900);
+}
 function revealDay(){
     beginning=true;buzz(250);litLines(1);
     if(!J.start){J.start=today();J.closed=false}
@@ -441,10 +460,11 @@ $('how').addEventListener('click',()=>{
 });
 $('how').addEventListener('contextmenu',e=>e.preventDefault());
 const HOW=[
-  ['1 · Choose','Each morning, touch the screen and write '+THINGS+' simple things to do today.'],
-  ['2 · Begin','Press and hold the screen. As the stone\'s 3 lines fill, the day begins, and the list is set.'],
-  ['3 · Start','Press and hold one, and start. It fills over 5 minutes, then beeps and greys out, finished or not. Tap it to finish sooner; hold it to start over.'],
-  ['4 · Complete','When all '+THINGS+' are done, the day fills in. After '+DAYS+' days, you\'ll see your whole journey.'],
+  ['1 · Begin','Press and hold the screen to start a '+DAYS+'-day journey.'],
+  ['2 · Choose','Each morning, touch the screen and write '+THINGS+' simple things to do today.'],
+  ['3 · Set','Press and hold the screen. As the stone\'s 3 lines fill, the day begins, and the list is set.'],
+  ['4 · Start','Press and hold one, and start. It fills over 5 minutes, then beeps and greys out, finished or not. Tap it to finish sooner; hold it to start over.'],
+  ['5 · Complete','When all '+THINGS+' are done, the day fills in. After '+DAYS+' days, you\'ll see your whole journey.'],
 ];
 const WHY='<div class="why"><h2>by design</h2>'+
   '<p><b>'+THINGS+' things</b> — a good start to the day.</p>'+
