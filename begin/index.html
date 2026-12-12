@@ -25,12 +25,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* the screen: the stone beside the days at the top, the 5 bars beneath, spread evenly above the corners */
 #stage{display:flex;flex-direction:column;justify-content:space-evenly;align-items:stretch;padding-bottom:64px}
 #top{display:flex;align-items:center;justify-content:center;gap:12px}
-#stoneBox{display:grid;place-items:center;padding:10px;transition:opacity 1.4s ease}
+#stoneBox{display:grid;place-items:center;padding:10px;transition:opacity 1.4s ease,transform 1.1s cubic-bezier(.4,0,.2,1)}
+body.intro #days,body.intro #list{opacity:0!important}
 #stone{width:68px;height:auto;overflow:visible}
 #stone .win{transition:stroke 1.6s ease}
 #light{opacity:0;transition:opacity 2.4s ease}
 /* the days: 3 rows of 7, never moving */
-#days{display:grid;grid-template-columns:repeat(7,22px);gap:13px 13px;justify-content:center}
+#days{transition:opacity .8s ease;display:grid;grid-template-columns:repeat(7,22px);gap:13px 13px;justify-content:center}
 .day{width:22px;height:22px;border-radius:50%;border:1.7px solid var(--grey);position:relative;transition:opacity 1.2s ease,border-color 1s ease}
 .day.today{border-color:var(--ink)}
 .day i{position:absolute;inset:-1.7px;border-radius:50%;background:var(--ink);transform:scale(0);transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
@@ -39,6 +40,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #list{margin:0 38px;display:flex;flex-direction:column;gap:10px;transition:opacity 1.4s ease}
 .thing{position:relative;height:40px;font-size:15px;border:1.6px solid var(--grey);border-radius:5px;overflow:hidden;text-align:left;transition:opacity .6s ease,border-color .6s ease}
 .thing.blank{border-color:rgba(138,135,132,.45)}
+/* written but not yet set: dashed, the words grey, until the stone is held */
+.thing.draft{border-style:dashed;color:var(--grey)}
 .thing .w{position:absolute;inset:0;display:flex;align-items:center;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thing .w span{overflow:hidden;text-overflow:ellipsis}
 .thing .f{position:absolute;inset:0;background:#262524;color:#8a8784;clip-path:inset(0 100% 0 0);transition:clip-path .5s linear}
@@ -143,7 +146,7 @@ body.fresh #how span{color:var(--ink)}
 
 <script>
 {
-const VERSION='0.13';
+const VERSION='0.14';
 /* the journey's length: keep in step with DAYS in light-list's Journal.kt */
 const DAYS=21, THINGS=5, ITEM_MAX=60;
 const HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
@@ -152,9 +155,11 @@ const K='referent-begin-1';
 const $=id=>document.getElementById(id);
 
 /* ---- what it remembers: one small record in this browser; nothing leaves the phone ---- */
-const blank=()=>({start:null,lists:{},closed:false,number:1,off:0,seenHow:false,run:null,nameHidden:false});
+const blank=()=>({start:null,lists:{},closed:false,number:1,off:0,seenHow:false,run:null,nameHidden:false,set:null});
 let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
+/* the days whose list has been set (held into place); from before v0.14, a list already written counts as set */
+if(!Array.isArray(J.set))J.set=Object.keys(J.lists).filter(d=>J.lists[d].length===THINGS&&J.lists[d].every(x=>x.t.trim()));
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 /* short timers (10 seconds) are for testing and never kept: every launch starts with 5-minute timers */
 let shortT=false;
@@ -179,6 +184,8 @@ function checkEnd(lastDay=true){
   if(i>=DAYS||(lastDay&&i===DAYS-1&&completeAt(DAYS-1)))J.closed=true;
 }
 const active=()=>J.start&&!J.closed&&!completeToday();
+const setToday=()=>J.set.includes(today());
+const canSet=()=>active()&&!setToday()&&allWritten(todayList());
 
 /* ---- sound, light and touch ---- */
 let ac=null,wl=null;
@@ -199,10 +206,10 @@ function press(el,{ms,can,draw,onHold,onTap}){
   el.addEventListener('pointerdown',e=>{
     if(e.button>0)return;
     t0=performance.now();fired=false;on=true;
-    const holdable=can?can():true;
+    const holdable=can?can():true,dur=typeof ms==='function'?ms():ms;
     const step=()=>{
       if(!on)return;
-      const p=Math.min(1,(performance.now()-t0)/ms);
+      const p=Math.min(1,(performance.now()-t0)/dur);
       if(holdable&&draw)draw(p);
       if(p>=1&&holdable){fired=true;stop();onHold&&onHold()}else raf=requestAnimationFrame(step);
     };
@@ -273,6 +280,7 @@ function render(instant){
     r.words.forEach(s=>s.textContent=x.t);
     r.b.classList.toggle('done',!!x.d);
     r.b.classList.toggle('blank',!x.t.trim());
+    r.b.classList.toggle('draft',allWritten(l)&&!setToday());
     r.b.classList.toggle('run',running===i);
     r.b.setAttribute('aria-label',(x.t||'empty')+(x.d?', done':running===i?', filling':', hold to start 5 minutes'));
     if(!x.d)r.fill.style.clipPath='inset(0 '+(running===i?(100-progress()*100):100)+'% 0 0)';
@@ -286,28 +294,41 @@ function render(instant){
 }
 const progress=()=>J.run?Math.min(1,(Date.now()-J.run.t)/timerMs()):0;
 
+/* ---- the stone's place: 0 rests it in the middle of the screen, a little larger; 1 is beside the days ---- */
+function placeStone(at,secs){
+  stoneBox.style.transition=secs?'transform '+secs+'s cubic-bezier(.4,0,.2,1)':'none';
+  if(at>=1){stoneBox.style.transform='';return}
+  const r=stoneBox.getBoundingClientRect(),s=stage.getBoundingClientRect();
+  const dx=s.left+s.width/2-(r.left+r.width/2),dy=s.top+s.height/2-(r.top+r.height/2);
+  stoneBox.style.transform='translate('+dx+'px,'+dy+'px) scale(1.5)';
+}
 /* ---- the opening: hold the stone 6 seconds; the days wave in beneath it, then the empty bars appear ---- */
-press(stoneBox,{ms:BEGIN_HOLD_MS,
-  can:()=>!J.start&&J.seenHow&&!beginning,
+press(stoneBox,{ms:()=>J.start?HOLD_MS:BEGIN_HOLD_MS,
+  can:()=>(!J.start&&J.seenHow&&!beginning)||canSet(),
   draw:p=>{ring.style.strokeDashoffset=String(1-p)},
   onHold:()=>{
+    // once the 5 are written, holding the stone sets them: no changes after
+    if(J.start){J.set.push(today());save();buzz(250);ring.style.transition='opacity .9s ease';ring.style.opacity=0;
+      setTimeout(()=>{ring.style.transition='none';ring.style.strokeDashoffset='1';requestAnimationFrame(()=>{ring.style.opacity=1;ring.style.transition=''})},950);render();return}
     beginning=true;buzz(250);
-    [...days.children].forEach((d,i)=>{d.style.transition='opacity 1.6s ease '+(i*.18)+'s';d.style.opacity=1});
-    setTimeout(()=>{days.children[0].classList.add('today');ring.style.transition='opacity 1.4s ease';ring.style.opacity=0},5400);
-    setTimeout(()=>{list.style.transition='opacity 1.4s ease';list.style.opacity=1},6300);
+    // the stone glides from the middle to its place, then the days wave in beside it
+    placeStone(1,1.2);
+    [...days.children].forEach((d,i)=>{d.style.transition='opacity 1.6s ease '+(1.2+i*.18)+'s';d.style.opacity=1});
+    setTimeout(()=>{days.children[0].classList.add('today');ring.style.transition='opacity 1.4s ease';ring.style.opacity=0},6600);
+    setTimeout(()=>{list.style.transition='opacity 1.4s ease';list.style.opacity=1},7500);
     setTimeout(()=>{
       J.start=today();J.closed=false;save();beginning=false;
       ring.style.transition='none';ring.style.strokeDashoffset='1';
       requestAnimationFrame(()=>{ring.style.opacity=1;[...days.children].forEach(d=>d.style.transition='')});
       render();
-    },7800);
+    },9000);
   },
   onTap:()=>{if(J.start&&!allWritten(todayList()))edit(0)}});
 
 /* ---- writing the 5: all in one go, then the list appears ---- */
 let editing=null;
 function edit(i){
-  if(!active())return;
+  if(!active()||setToday())return;
   const l=todayList();
   if(l[i].d||running===i)return;
   editing=allWritten(l)?i:Math.max(0,l.findIndex(x=>!x.t.trim()));
@@ -336,7 +357,7 @@ $('wBack').addEventListener('click',()=>writeDone(null));
 
 /* ---- doing: a 3-second hold starts 5 minutes; the rectangle fills, then beeps and stays grey ---- */
 function canHold(i){
-  if(!active())return false;
+  if(!active()||!setToday())return false;
   const l=todayList();if(!allWritten(l))return false;
   return running===i||l[i].d||running===null;
 }
@@ -384,7 +405,7 @@ $('how').addEventListener('click',()=>{if(!qOpened)openHow()});
 $('how').addEventListener('contextmenu',e=>e.preventDefault());
 const HOW=[
   ['1 · Begin','Press and hold the stone to start a '+DAYS+'-day journey.'],
-  ['2 · Choose','Each morning, touch the stone and write '+THINGS+' simple things to do today.'],
+  ['2 · Choose','Each morning, touch the stone and write '+THINGS+' simple things to do today. Then hold the stone to set them. Once set, they stay.'],
   ['3 · Start','Press and hold one, and start. It fills over 5 minutes, then beeps and greys out, finished or not. Tap it to finish sooner; hold it to start over.'],
   ['4 · Complete','When all '+THINGS+' are done, the day fills in. After '+DAYS+' days, you\'ll see your whole journey.'],
 ];
@@ -433,7 +454,7 @@ press($('again'),{ms:AGAIN_HOLD_MS,draw:p=>{$('again').querySelector('i').style.
 function openTest(){$('tHead').textContent='test settings · v'+VERSION;$('tShort').textContent='short timers (10 seconds): '+(shortT?'on':'off');$('test').hidden=false}
 const closeTest=()=>{$('test').hidden=true};
 $('tShort').onclick=()=>{shortT=!shortT;openTest();render()};
-$('tFill').onclick=()=>{if(active()){const l=editToday();l.forEach((x,k)=>{if(!x.t.trim())x.t=SAMPLE[k]});save()}closeTest();render()};
+$('tFill').onclick=()=>{if(active()&&!setToday()){const l=editToday();l.forEach((x,k)=>{if(!x.t.trim())x.t=SAMPLE[k]});save()}closeTest();render()};
 $('tNext').onclick=()=>{stopTimer();J.off++;save();render(true)};
 $('tEnd').onclick=()=>{stopTimer();if(!J.start)J.start=today();J.off+=Math.max(0,DAYS-dayIndex());checkEnd();save();closeTest();render(true)};
 $('tReset').onclick=()=>{stopTimer();J=blank();save();try{localStorage.removeItem('referent-begin-vol')}catch(e){}location.reload()};
@@ -463,6 +484,15 @@ setInterval(()=>{if(running===null&&!beginning)render()},60000);
 checkEnd();save();
 resumeTimer();
 render(true);
+/* each time it opens, the stone rests in the middle, then glides to its place and the rest fades in */
+if(!J.closed){
+  placeStone(0);
+  if(J.start){
+    document.body.classList.add('intro');
+    setTimeout(()=>placeStone(1,1.1),600);
+    setTimeout(()=>document.body.classList.remove('intro'),1700);
+  }
+}
 
 }
 </script>
