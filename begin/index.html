@@ -29,23 +29,23 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #stone .win{transition:stroke 1.6s ease}
 #light{opacity:0;transition:opacity 2.4s ease}
 /* the days: 2 rows of 7, never moving */
-#days{display:grid;grid-template-columns:repeat(7,27px);gap:17px 19px;justify-content:center}
-.day{width:27px;height:27px;border-radius:50%;border:1.7px solid var(--grey);position:relative;transition:opacity 1.2s ease,border-color 1s ease}
+#days{display:grid;grid-template-columns:repeat(7,22px);gap:14px 15px;justify-content:center}
+.day{width:22px;height:22px;border-radius:50%;border:1.7px solid var(--grey);position:relative;transition:opacity 1.2s ease,border-color 1s ease}
 .day.today{border-color:var(--ink)}
 .day i{position:absolute;inset:-1.7px;border-radius:50%;background:var(--ink);transform:scale(0);transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
 .day.full i{transform:scale(1)}
 /* today's 5: a done or filling bar is dark grey, softer than white */
-#list{margin:0 16px;display:flex;flex-direction:column;gap:9px;transition:opacity 1.4s ease}
-.thing{position:relative;height:52px;border:1.6px solid var(--grey);border-radius:5px;overflow:hidden;text-align:left;transition:opacity .6s ease,border-color .6s ease}
+#list{margin:0 38px;display:flex;flex-direction:column;gap:10px;transition:opacity 1.4s ease}
+.thing{position:relative;height:40px;font-size:15px;border:1.6px solid var(--grey);border-radius:5px;overflow:hidden;text-align:left;transition:opacity .6s ease,border-color .6s ease}
 .thing.blank{border-color:rgba(138,135,132,.45)}
-.thing .w{position:absolute;inset:0;display:flex;align-items:center;padding:0 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thing .w{position:absolute;inset:0;display:flex;align-items:center;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thing .w span{overflow:hidden;text-overflow:ellipsis}
-.thing .f{position:absolute;inset:0;background:#3a3937;color:#9a9793;clip-path:inset(0 100% 0 0);transition:clip-path .5s linear}
+.thing .f{position:absolute;inset:0;background:#262524;color:#8a8784;clip-path:inset(0 100% 0 0);transition:clip-path .5s linear}
 .thing.done .f{clip-path:inset(0 0 0 0)}
-.thing.done{border-color:#3a3937}
+.thing.done{border-color:#262524}
 .thing.run{border-color:var(--ink)}
 .thing svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.thing svg path{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linecap:square}
+.thing svg path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:square}
 #list.busy .thing:not(.run){opacity:.35}
 /* the corners: ? bottom left, the name bottom right */
 #how{position:absolute;bottom:4px;left:6px;padding:12px 14px;z-index:3}
@@ -70,7 +70,7 @@ body.fresh #how span{color:var(--ink)}
 .step{margin:0 0 22px}.step b{display:block;font-weight:500;font-size:19px;margin-bottom:3px}.step span{color:var(--info);font-size:16px}
 .why p{margin:0 0 18px;color:var(--info);font-size:16px}.why b{color:var(--ink);font-weight:500}
 .why h2{font-weight:400;font-size:26px;margin:0 0 16px}
-.ver{text-align:center;color:var(--dim);font-size:11px;padding:10px 0 18px}
+.ver{align-self:center;text-align:center;color:var(--dim);font-size:11px;padding:10px 28px 18px;cursor:default}
 #test{z-index:7;align-items:center;justify-content:center}
 #test div{display:flex;flex-direction:column;align-items:flex-start}
 #test button{padding:11px 0;font-size:16px}
@@ -140,7 +140,7 @@ body.fresh #how span{color:var(--ink)}
 
 <script>
 {
-const VERSION='0.11';
+const VERSION='0.12';
 /* the journey's length: keep in step with DAYS in light-list's Journal.kt */
 const DAYS=14, THINGS=5, ITEM_MAX=60;
 const HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
@@ -230,7 +230,7 @@ for(let i=0;i<THINGS;i++){
   // the hold outline: from the left edge, the top and bottom lines grow to the right; the right edge closes it
   const outline=p=>{
     if(p<=0){path.setAttribute('d','');return}
-    const w=b.clientWidth,h=b.clientHeight,e=1.75,l=e,r=w-e,t=e,bt=h-e,x=l+(r-l)*p;
+    const w=b.clientWidth,h=b.clientHeight,e=1.5,l=e,r=w-e,t=e,bt=h-e,x=l+(r-l)*p;
     path.setAttribute('d','M'+x+' '+t+'H'+l+'V'+bt+'H'+x+(p>=1?'M'+r+' '+t+'V'+bt:''));
   };
   const r={b,outline,words:b.querySelectorAll('.w span'),fill:b.querySelector('.f')};
@@ -398,6 +398,8 @@ function showTab(t){
 }
 function openHow(){showTab(0);$('ver').textContent='v'+VERSION;$('howPage').hidden=false}
 $('tab0').onclick=()=>showTab(0);$('tab1').onclick=()=>showTab(1);
+/* tapping the version 5 times opens the test settings */
+{let n=0,t=0;$('ver').addEventListener('click',()=>{const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=5){n=0;$('hBack').click();openTest()}})}
 $('hBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save()}render()};
 {let x0=null;const hb=$('howPage');hb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showTab(1);else if(dx>60)showTab(0);x0=null})}
