@@ -155,7 +155,7 @@ body.fresh #how span{color:var(--ink)}
 
 <script>
 {
-const VERSION='0.18';
+const VERSION='0.19';
 /* the journey's length: keep in step with DAYS in light-list's Journal.kt */
 const DAYS=21, THINGS=5, ITEM_MAX=60;
 const LINES_MS=3600, HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
@@ -277,7 +277,7 @@ function render(instant){
   light.style.opacity=0;
   // until the day is set, the stone rests alone in the middle; the days and the list wait
   const pl=placed();
-  if(!beginning){placeStone(pl?1:0);litLines(pl?1:0)}
+  if(!beginning){placeStone(pl?1:0);litLines(pl||beginAfter?1:0)}
   $('holdArea').hidden=pl||J.closed;
   $('shadow').style.opacity=pl?0:1;
   // the days
@@ -329,11 +329,19 @@ function placeStone(at,secs){
    and sets them (the first time, it begins the journey). Then the stone moves up, the days appear, then the list ---- */
 const lit=[...document.querySelectorAll('#lines .lit')];
 function litLines(p){lit.forEach((ln,k)=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p*3-k)))})}
+/* the hold can come before the writing: then the writing opens (when the finger lifts, so the keyboard can
+   come up), and the day begins as soon as the fifth line is written */
+let beginAfter=false,openOnUp=false;
 press($('holdArea'),{ms:LINES_MS,
-  can:()=>canSet()&&!beginning,
+  can:()=>canWrite()&&!beginning,
   draw:p=>litLines(p),
   onHold:()=>{
-    if(!canSet())return;
+    if(!canWrite())return;
+    if(canSet())revealDay();else{beginAfter=true;openOnUp=true;buzz(120);litLines(1)}
+  },
+  onTap:()=>edit(0)});
+$('holdArea').addEventListener('pointerup',()=>{if(openOnUp){openOnUp=false;edit(0)}});
+function revealDay(){
     beginning=true;buzz(250);litLines(1);
     if(!J.start){J.start=today();J.closed=false}
     J.set.push(today());save();
@@ -343,8 +351,7 @@ press($('holdArea'),{ms:LINES_MS,
     setTimeout(()=>{list.style.transition='opacity .9s ease';list.style.opacity=1},3700);
     setTimeout(()=>{beginning=false;[...days.children].forEach(d=>d.style.transition='');list.style.transition='';render()},4700);
     render();
-  },
-  onTap:()=>edit(0)});
+}
 
 /* ---- writing the 5: all in one go, then the list appears ---- */
 let editing=null;
@@ -366,12 +373,13 @@ function openWrite(){
 }
 function writeDone(text){
   const i=editing;if(i===null)return;
-  if(text==null||!text.trim()){editing=null;$('write').hidden=true;$('wIn').blur();return}
+  if(text==null||!text.trim()){editing=null;$('write').hidden=true;$('wIn').blur();if(beginAfter){beginAfter=false;litLines(0)}return}
   const l=editToday(),wasWhole=allWritten(l);l[i].t=text.trim().replace(/\n/g,' ').slice(0,ITEM_MAX);save();
   // a whole list read through again before it's set: NEXT goes on to the following line
   const next=wasWhole?(i+1<THINGS?i+1:-1):l.findIndex(x=>!x.t.trim());
   if(next>=0){editing=next;openWrite()}else{editing=null;$('write').hidden=true;$('wIn').blur();buzz(120)}
   render();
+  if(next<0&&beginAfter&&canSet()){beginAfter=false;revealDay()}
 }
 $('wGo').addEventListener('click',()=>writeDone($('wIn').value));
 $('wIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();writeDone($('wIn').value)}});
