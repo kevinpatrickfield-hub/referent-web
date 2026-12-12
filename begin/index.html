@@ -101,9 +101,9 @@ body.fresh #how span{color:var(--ink)}
       <path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#faf9f6" stroke-width="12"/>
       <circle class="win" cx="350" cy="370" r="122" fill="none" stroke="none"/>
       <circle id="light" cx="350" cy="370" r="96" fill="#faf9f6"/>
-      <g id="lines" stroke-width="16" stroke-linecap="round">
-        <line x1="270" x2="430" y1="318" y2="318" stroke="#8a8784"/><line x1="270" x2="430" y1="370" y2="370" stroke="#8a8784"/><line x1="270" x2="430" y1="422" y2="422" stroke="#8a8784"/>
-        <line class="lit" x1="270" x2="430" y1="318" y2="318" stroke="#faf9f6" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/><line class="lit" x1="270" x2="430" y1="370" y2="370" stroke="#faf9f6" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/><line class="lit" x1="270" x2="430" y1="422" y2="422" stroke="#faf9f6" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+      <g id="lines" stroke-width="25" stroke-linecap="round">
+        <line x1="210" x2="490" y1="279" y2="279" stroke="#8a8784"/><line x1="210" x2="490" y1="370" y2="370" stroke="#8a8784"/><line x1="210" x2="490" y1="461" y2="461" stroke="#8a8784"/>
+        <line class="lit" x1="210" x2="490" y1="279" y2="279" stroke="#faf9f6" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/><line class="lit" x1="210" x2="490" y1="370" y2="370" stroke="#faf9f6" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/><line class="lit" x1="210" x2="490" y1="461" y2="461" stroke="#faf9f6" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
       </g>
       <circle id="ring" cx="350" cy="370" r="113" fill="none" stroke="#faf9f6" stroke-width="20" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" transform="rotate(-90 350 370)"/>
     </svg>
@@ -155,7 +155,7 @@ body.fresh #how span{color:var(--ink)}
 
 <script>
 {
-const VERSION='0.17';
+const VERSION='0.19';
 /* the journey's length: keep in step with DAYS in light-list's Journal.kt */
 const DAYS=21, THINGS=5, ITEM_MAX=60;
 const LINES_MS=3600, HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
@@ -277,7 +277,7 @@ function render(instant){
   light.style.opacity=0;
   // until the day is set, the stone rests alone in the middle; the days and the list wait
   const pl=placed();
-  if(!beginning){placeStone(pl?1:0);litLines(pl?1:0)}
+  if(!beginning){placeStone(pl?1:0);litLines(pl||beginAfter?1:0)}
   $('holdArea').hidden=pl||J.closed;
   $('shadow').style.opacity=pl?0:1;
   // the days
@@ -329,11 +329,19 @@ function placeStone(at,secs){
    and sets them (the first time, it begins the journey). Then the stone moves up, the days appear, then the list ---- */
 const lit=[...document.querySelectorAll('#lines .lit')];
 function litLines(p){lit.forEach((ln,k)=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p*3-k)))})}
+/* the hold can come before the writing: then the writing opens (when the finger lifts, so the keyboard can
+   come up), and the day begins as soon as the fifth line is written */
+let beginAfter=false,openOnUp=false;
 press($('holdArea'),{ms:LINES_MS,
-  can:()=>canSet()&&!beginning,
+  can:()=>canWrite()&&!beginning,
   draw:p=>litLines(p),
   onHold:()=>{
-    if(!canSet())return;
+    if(!canWrite())return;
+    if(canSet())revealDay();else{beginAfter=true;openOnUp=true;buzz(120);litLines(1)}
+  },
+  onTap:()=>edit(0)});
+$('holdArea').addEventListener('pointerup',()=>{if(openOnUp){openOnUp=false;edit(0)}});
+function revealDay(){
     beginning=true;buzz(250);litLines(1);
     if(!J.start){J.start=today();J.closed=false}
     J.set.push(today());save();
@@ -343,8 +351,7 @@ press($('holdArea'),{ms:LINES_MS,
     setTimeout(()=>{list.style.transition='opacity .9s ease';list.style.opacity=1},3700);
     setTimeout(()=>{beginning=false;[...days.children].forEach(d=>d.style.transition='');list.style.transition='';render()},4700);
     render();
-  },
-  onTap:()=>edit(0)});
+}
 
 /* ---- writing the 5: all in one go, then the list appears ---- */
 let editing=null;
@@ -366,12 +373,13 @@ function openWrite(){
 }
 function writeDone(text){
   const i=editing;if(i===null)return;
-  if(text==null||!text.trim()){editing=null;$('write').hidden=true;$('wIn').blur();return}
+  if(text==null||!text.trim()){editing=null;$('write').hidden=true;$('wIn').blur();if(beginAfter){beginAfter=false;litLines(0)}return}
   const l=editToday(),wasWhole=allWritten(l);l[i].t=text.trim().replace(/\n/g,' ').slice(0,ITEM_MAX);save();
   // a whole list read through again before it's set: NEXT goes on to the following line
   const next=wasWhole?(i+1<THINGS?i+1:-1):l.findIndex(x=>!x.t.trim());
   if(next>=0){editing=next;openWrite()}else{editing=null;$('write').hidden=true;$('wIn').blur();buzz(120)}
   render();
+  if(next<0&&beginAfter&&canSet()){beginAfter=false;revealDay()}
 }
 $('wGo').addEventListener('click',()=>writeDone($('wIn').value));
 $('wIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();writeDone($('wIn').value)}});
