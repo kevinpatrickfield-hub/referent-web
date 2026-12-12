@@ -146,7 +146,7 @@ body.fresh #how span{color:var(--ink)}
 
 <script>
 {
-const VERSION='0.14';
+const VERSION='0.15';
 /* the journey's length: keep in step with DAYS in light-list's Journal.kt */
 const DAYS=21, THINGS=5, ITEM_MAX=60;
 const HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
@@ -186,6 +186,7 @@ function checkEnd(lastDay=true){
 const active=()=>J.start&&!J.closed&&!completeToday();
 const setToday=()=>J.set.includes(today());
 const canSet=()=>active()&&!setToday()&&allWritten(todayList());
+function setList(){if(!canSet())return;J.set.push(today());save();buzz(250);render()}
 
 /* ---- sound, light and touch ---- */
 let ac=null,wl=null;
@@ -246,9 +247,10 @@ for(let i=0;i<THINGS;i++){
   const r={b,outline,words:b.querySelectorAll('.w span'),fill:b.querySelector('.f')};
   rows.push(r);
   // the hold: a bold line draws round the rectangle; on a filling one it unwinds instead
-  press(b,{ms:HOLD_MS,can:()=>canHold(i),
-    draw:p=>{r.outline(running===i?(p>0?1-p:0):p)},
-    onHold:()=>{r.outline(0);holdThing(i)},
+  // on a written list not yet set, holding any bar sets all 5: their outlines draw together
+  press(b,{ms:HOLD_MS,can:()=>canHold(i)||canSet(),
+    draw:p=>{if(canSet())rows.forEach(x=>x.outline(p));else r.outline(running===i?(p>0?1-p:0):p)},
+    onHold:()=>{rows.forEach(x=>x.outline(0));if(canSet())setList();else holdThing(i)},
     onTap:()=>{if(running===i)tapThing(i);else if(!todayList()[i].d)edit(i)}});
 }
 
@@ -308,8 +310,8 @@ press(stoneBox,{ms:()=>J.start?HOLD_MS:BEGIN_HOLD_MS,
   draw:p=>{ring.style.strokeDashoffset=String(1-p)},
   onHold:()=>{
     // once the 5 are written, holding the stone sets them: no changes after
-    if(J.start){J.set.push(today());save();buzz(250);ring.style.transition='opacity .9s ease';ring.style.opacity=0;
-      setTimeout(()=>{ring.style.transition='none';ring.style.strokeDashoffset='1';requestAnimationFrame(()=>{ring.style.opacity=1;ring.style.transition=''})},950);render();return}
+    if(J.start){setList();ring.style.transition='opacity .9s ease';ring.style.opacity=0;
+      setTimeout(()=>{ring.style.transition='none';ring.style.strokeDashoffset='1';requestAnimationFrame(()=>{ring.style.opacity=1;ring.style.transition=''})},950);return}
     beginning=true;buzz(250);
     // the stone glides from the middle to its place, then the days wave in beside it
     placeStone(1,1.2);
@@ -397,15 +399,22 @@ function resumeTimer(){
 /* ---- the name: a tap hides it; a tap on the same corner brings it back ---- */
 $('name').addEventListener('click',()=>{J.nameHidden=!J.nameHidden;save();render()});
 
-/* ---- the ? : a tap opens the pages; holding it 15 seconds opens the test settings ---- */
+/* ---- the ? : a tap opens the pages; 5 quick taps, or holding it 15 seconds, opens the test settings ---- */
 let qTimer=0,qOpened=false;
 $('how').addEventListener('pointerdown',()=>{qOpened=false;clearTimeout(qTimer);qTimer=setTimeout(()=>{qOpened=true;openTest()},TEST_HOLD_MS)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('how').addEventListener(ev,()=>clearTimeout(qTimer)));
-$('how').addEventListener('click',()=>{if(!qOpened)openHow()});
+/* 5 quick taps on the ? open the test settings; one tap opens the pages after a moment, in case more follow */
+let qTaps=0,qWait=0;
+$('how').addEventListener('click',()=>{
+  if(qOpened)return;
+  clearTimeout(qWait);qTaps++;
+  if(qTaps>=5){qTaps=0;openTest();return}
+  qWait=setTimeout(()=>{qTaps=0;openHow()},350);
+});
 $('how').addEventListener('contextmenu',e=>e.preventDefault());
 const HOW=[
   ['1 · Begin','Press and hold the stone to start a '+DAYS+'-day journey.'],
-  ['2 · Choose','Each morning, touch the stone and write '+THINGS+' simple things to do today. Then hold the stone to set them. Once set, they stay.'],
+  ['2 · Choose','Each morning, touch the stone and write '+THINGS+' simple things to do today. Then press and hold the list to set it. Once set, it stays.'],
   ['3 · Start','Press and hold one, and start. It fills over 5 minutes, then beeps and greys out, finished or not. Tap it to finish sooner; hold it to start over.'],
   ['4 · Complete','When all '+THINGS+' are done, the day fills in. After '+DAYS+' days, you\'ll see your whole journey.'],
 ];
