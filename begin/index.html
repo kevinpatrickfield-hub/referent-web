@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background:#000">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -163,7 +163,7 @@ body.fresh #how span{color:var(--ink)}
 
 <script>
 {
-const VERSION='0.25';
+const VERSION='0.28';
 /* the Light-sized screen scales to fill the iPhone's width (or height, if that's tighter) */
 function fitStage(){
   const k=Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))}
@@ -329,8 +329,10 @@ const progress=()=>J.run?Math.min(1,(Date.now()-J.run.t)/timerMs()):0;
    rewrites it). placed: the day set: the stone up beside the days, the list solid. done: the day complete:
    the list goes, the stone returns to the middle, the 21 days beneath it, today's filled. */
 const mode=()=>J.closed?'closed':!J.start?'none':completeToday()?'done':setToday()?'placed':allWritten(todayList())?'draft':'empty';
-const STONE_AT={none:'centre',empty:'slot',done:'centre',draft:'slot',placed:'slot',closed:'slot'};
-const DAYS_SHOWN={empty:1,draft:1,placed:1,closed:1};
+const STONE_AT={none:'centre',empty:'centre',done:'centre',draft:'slot',placed:'slot',closed:'slot'};
+const DAYS_SHOWN={draft:1,placed:1,closed:1};
+// the main screen of a journey: the stone in the middle, the 21 days beneath it (as the opening leaves them)
+const GRID_SHOWN={empty:1,done:1};
 let lastMode=null,layoutT=[];
 function layout(m,instant){
   if(beginning)return;
@@ -340,19 +342,20 @@ function layout(m,instant){
   layoutT.forEach(clearTimeout);layoutT=[];
   const later=(sec,f)=>{if(!changed||!sec)f();else layoutT.push(setTimeout(f,sec*1000))};
   const doneNow=m==='done'&&from==='placed';
-  const stoneAt=doneNow?.9:0, daysAt=from==='none'||from==='done'?1.0:0, listAt=m==='draft'&&from==='empty'?.3:0, gridAt=doneNow?2.0:.9;
+  const stoneAt=doneNow?.9:0, daysAt=from==='none'||from==='done'||from==='empty'?1.0:0, listAt=m==='draft'&&from==='empty'?.3:0, gridAt=doneNow?2.0:.9;
   later(stoneAt,()=>placeStone(STONE_AT[m],changed?1.1:0));
   litLines(m==='placed'||m==='done'?1:0);
   $('holdArea').hidden=!(m==='none'||m==='empty'||m==='draft');
-  $('shadow').style.opacity=m==='none'?1:0;
+  $('shadow').style.opacity=m==='none'&&!beginning?1:0;
   const ti=dayIndex();
   // once the journey has begun, the days stay at the top beside the stone; only a finished day sets them aside
   [...days.children].forEach((d,i)=>{d.style.transition=changed&&daysAt?'opacity 1s ease '+(daysAt+i*.07)+'s':changed?'opacity .8s ease':'';d.style.opacity=DAYS_SHOWN[m]?1:0});
   later(listAt,()=>{list.style.transition=changed?'opacity .9s ease':'';list.style.opacity=(m==='placed'||m==='draft')?1:0});
   [...$('openDays').children].forEach((d,i)=>{
-    d.className=(m==='done'&&completeAt(i)?'full':'')+(m==='done'&&i===ti?' today':'');
-    d.style.transition=changed&&m==='done'?'opacity 1.2s ease '+(gridAt+i*.05)+'s':'';
-    d.style.opacity=m==='done'?1:0;
+    const g=GRID_SHOWN[m];
+    if(g)d.className=(completeAt(i)?'full':'')+(i===ti?' today':'');
+    d.style.transition=changed&&m==='done'&&from==='placed'?'opacity 1.2s ease '+(gridAt+i*.05)+'s':changed?'opacity .6s ease':'';
+    d.style.opacity=g?1:0;
   });
   if(changed)layoutT.push(setTimeout(()=>{layoutT=[];[...days.children].forEach(d=>d.style.transition='')},4500));
 }
@@ -400,12 +403,12 @@ $('holdArea').addEventListener('pointerup',()=>{if(openOnUp){openOnUp=false;edit
 /* before a journey, a long hold anywhere begins it: the lines fill slowly, the 21 days come up beneath the stone
    in a slow wave, day 1 opens white, then they fade, leaving the stone in the middle for the first day */
 function openJourney(){
-  beginning=true;buzz(250);litLines(1);
+  beginning=true;buzz(250);litLines(1);$('shadow').style.opacity=0;
   const ds=[...$('openDays').children];
   ds.forEach((d,i)=>{d.className='';d.style.transition='opacity 1.6s ease '+(i*.16)+'s';d.style.opacity=1});
   setTimeout(()=>{ds[0].className='first'},5200);
-  setTimeout(()=>{J.start=today();J.closed=false;save();ds.forEach(d=>{d.style.transition='opacity 1.4s ease';d.style.opacity=0});lit.forEach(l=>{l.style.transition='stroke-dashoffset 1.4s ease'});litLines(0)},7400);
-  setTimeout(()=>{lit.forEach(l=>{l.style.transition=''});beginning=false;lastMode='none';render()},8900);
+  setTimeout(()=>{J.start=today();J.closed=false;save();ds[0].className='first today';lit.forEach(l=>{l.style.transition='stroke-dashoffset 1.4s ease'});litLines(0)},7400);
+  setTimeout(()=>{lit.forEach(l=>{l.style.transition=''});beginning=false;lastMode='empty';render()},8900);
 }
 function revealDay(){
   buzz(250);litLines(1);
@@ -560,7 +563,9 @@ $('tShort').onclick=()=>{shortT=!shortT;openTest();render()};
 $('tFill').onclick=()=>{if(canWrite()){const l=editToday();l.forEach((x,k)=>{if(!x.t.trim())x.t=SAMPLE[k]});save()}closeTest();render()};
 $('tNext').onclick=()=>{stopTimer();J.off++;save();render(true)};
 $('tEnd').onclick=()=>{stopTimer();if(!J.start)J.start=today();J.off+=Math.max(0,DAYS-dayIndex());checkEnd();save();closeTest();render(true)};
-$('tReset').onclick=()=>{stopTimer();J=blank();save();try{localStorage.removeItem('referent-begin-vol')}catch(e){}location.reload()};
+// reset in place: reloading a home-screen web app can leave iOS on a blank white page
+$('tReset').onclick=()=>{stopTimer();J=blank();J.set=[];save();closeTest();editing=null;$('write').hidden=true;$('howPage').hidden=true;$('review').hidden=true;
+  layoutT.forEach(clearTimeout);layoutT=[];lastMode=null;openOnUp=false;render(true)};
 $('tClose').onclick=closeTest;
 $('test').addEventListener('click',e=>{if(e.target.id==='test')closeTest()});
 
