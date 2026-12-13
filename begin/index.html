@@ -33,6 +33,8 @@ body.intro #days,body.intro #list{opacity:0!important}
 #openDays{position:absolute;left:50%;top:50%;transform:translate(-50%,150px);display:grid;grid-template-columns:repeat(7,22px);gap:13px;pointer-events:none}
 #openDays span{width:22px;height:22px;border-radius:50%;border:1.7px solid var(--grey);opacity:0}
 #openDays span.first{border-color:var(--ink);transition:border-color .9s ease,opacity 1.6s ease}
+#openDays span.today{border-color:var(--ink)}
+#openDays span.full{background:var(--ink);border-color:var(--ink)}
 #shadow{position:absolute;left:50%;top:50%;width:104px;height:18px;margin:-9px 0 0 -52px;transform:translateY(118px);border-radius:50%;background:radial-gradient(closest-side,rgba(138,135,132,.42),rgba(138,135,132,0));pointer-events:none;transition:opacity 1s ease}
 #stone{width:68px;height:auto;overflow:visible}
 #stone .win{transition:stroke 1.6s ease}
@@ -160,7 +162,7 @@ body.fresh #how span{color:var(--ink)}
 
 <script>
 {
-const VERSION='0.21';
+const VERSION='0.22';
 /* the journey's length: keep in step with DAYS in light-list's Journal.kt */
 const DAYS=21, THINGS=5, ITEM_MAX=60;
 const LINES_MS=3600, HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
@@ -237,7 +239,7 @@ function press(el,{ms,can,draw,onHold,onTap}){
   const up=e=>{
     if(!on)return;
     const dt=performance.now()-t0;stop();
-    if(!fired){draw&&draw(0);if(e.type==='pointerup'&&dt<TAP_MS&&onTap)onTap()}
+    if(!fired){draw&&draw(0);if(e.type==='pointerup'&&dt<TAP_MS&&onTap)onTap(e)}
   };
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up);
   el.addEventListener('contextmenu',e=>e.preventDefault());
@@ -283,23 +285,18 @@ function render(instant){
   // the stone stays as it is: it's the symbol, not a meter; the day's dot shows a complete day
   
   light.style.opacity=0;
-  // until the day is set, the stone rests alone in the middle; the days and the list wait
-  const pl=placed();
-  if(!beginning){placeStone(pl?1:0);litLines(pl||beginAfter?1:0)}
-  $('holdArea').hidden=pl||J.closed;
-  $('shadow').style.opacity=pl?0:1;
+  const pl=placed(),m=mode();
+  layout(m,instant);
   // the days
   const ti=dayIndex();
   [...days.children].forEach((d,i)=>{
     d.classList.toggle('today',started&&!J.closed&&i===ti);
     d.classList.toggle('full',started&&completeAt(i));
     d.querySelector('i').style.transitionDelay=(complete&&i===ti)?'.9s':'0s';
-    if(!beginning)d.style.opacity=pl?1:0;
   });
   // the list
   // the bars hold their place; before a journey they're not there yet
-  if(!beginning)list.style.opacity=pl?1:0;
-  list.style.pointerEvents=pl?'auto':'none';
+  list.style.pointerEvents=m==='placed'?'auto':'none';
   list.classList.toggle('busy',running!==null);
   rows.forEach((r,i)=>{
     const x=l[i];
@@ -320,18 +317,50 @@ function render(instant){
 }
 const progress=()=>J.run?Math.min(1,(Date.now()-J.run.t)/timerMs()):0;
 
-/* ---- the stone's place: 0 rests it in the middle of the screen, a little larger; 1 is beside the days ---- */
+/* ---- the screen's moments ----
+   none: before a journey, the stone alone in the middle. empty: a day not yet written, the same.
+   draft: the 5 written, not yet set: the stone a little higher, the list beneath, dashed (a tap on a line
+   rewrites it). placed: the day set: the stone up beside the days, the list solid. done: the day complete:
+   the list goes, the stone returns to the middle, the 21 days beneath it, today's filled. */
+const mode=()=>J.closed?'closed':!J.start?'none':completeToday()?'done':setToday()?'placed':allWritten(todayList())?'draft':'empty';
+const STONE_AT={none:'centre',empty:'centre',done:'centre',draft:'upper',placed:'slot',closed:'slot'};
+let lastMode=null,layoutT=[];
+function layout(m,instant){
+  if(beginning)return;
+  const changed=lastMode!==null&&m!==lastMode&&!instant;
+  if(!changed&&layoutT.length)return;           // a move is under way: let it finish
+  const from=lastMode;lastMode=m;
+  layoutT.forEach(clearTimeout);layoutT=[];
+  const later=(sec,f)=>{if(!changed||!sec)f();else layoutT.push(setTimeout(f,sec*1000))};
+  const doneNow=m==='done'&&from==='placed';
+  const stoneAt=doneNow?.9:0, daysAt=m==='placed'?1.1:0, listAt=m==='placed'?(from==='draft'?0:3.0):m==='draft'?.5:0, gridAt=doneNow?2.0:.9;
+  later(stoneAt,()=>placeStone(STONE_AT[m],changed?1.1:0));
+  litLines(m==='placed'||m==='done'||beginAfter?1:0);
+  $('holdArea').hidden=!(m==='none'||m==='empty'||m==='draft');
+  $('shadow').style.opacity=(m==='none'||m==='empty')?1:0;
+  const ti=dayIndex();
+  [...days.children].forEach((d,i)=>{d.style.transition=changed&&m==='placed'?'opacity 1s ease '+(daysAt+i*.07)+'s':'';d.style.opacity=m==='placed'?1:0});
+  later(listAt,()=>{list.style.transition=changed?'opacity .9s ease':'';list.style.opacity=(m==='placed'||m==='draft')?1:0});
+  [...$('openDays').children].forEach((d,i)=>{
+    d.className=(m==='done'&&completeAt(i)?'full':'')+(m==='done'&&i===ti?' today':'');
+    d.style.transition=changed&&m==='done'?'opacity 1.2s ease '+(gridAt+i*.05)+'s':'';
+    d.style.opacity=m==='done'?1:0;
+  });
+  if(changed)layoutT.push(setTimeout(()=>{layoutT=[];[...days.children].forEach(d=>d.style.transition='')},4500));
+}
+/* where the stone sits: slot (beside the days), centre (the middle, larger) or upper (above the list, larger) */
 function placeStone(at,secs){
-  if(!secs&&stoneBox.dataset.at===String(at))return;
-  stoneBox.dataset.at=String(at);
+  if(!secs&&stoneBox.dataset.at===at)return;
+  stoneBox.dataset.at=at;
   stoneBox.style.transition=secs?'transform '+secs+'s cubic-bezier(.4,0,.2,1)':'none';
-  if(at>=1){stoneBox.style.transform='';return}
+  if(at==='slot'){stoneBox.style.transform='';return}
   const keep=stoneBox.style.transform,tr=stoneBox.style.transition;
   stoneBox.style.transition='none';stoneBox.style.transform='';
-  const r=stoneBox.getBoundingClientRect(),s=stage.getBoundingClientRect();
+  const r=stoneBox.getBoundingClientRect(),s=stage.getBoundingClientRect(),lt=list.getBoundingClientRect().top;
   stoneBox.style.transform=keep;void stoneBox.offsetWidth;stoneBox.style.transition=tr;
-  const dx=s.left+s.width/2-(r.left+r.width/2),dy=s.top+s.height/2-(r.top+r.height/2);
-  stoneBox.style.transform='translate('+dx+'px,'+dy+'px) scale(1.8)';
+  const cy=at==='upper'?(s.top+lt)/2:s.top+s.height/2,k=at==='upper'?1.5:1.8;
+  const dx=s.left+s.width/2-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
+  stoneBox.style.transform='translate('+dx+'px,'+dy+'px) scale('+k+')';
 }
 /* ---- beginning the day: a tap anywhere writes the 5; a hold anywhere fills the stone's 3 lines, one at a time,
    and sets them (the first time, it begins the journey). Then the stone moves up, the days appear, then the list ---- */
@@ -348,7 +377,13 @@ press($('holdArea'),{ms:()=>J.start?LINES_MS:BEGIN_HOLD_MS,
     if(!canWrite())return;
     if(canSet())revealDay();else{beginAfter=true;openOnUp=true;buzz(120);litLines(1)}
   },
-  onTap:()=>edit(0)});
+  onTap:e=>{
+    if(mode()==='draft'){
+      // a tap on a written line rewrites it; a tap elsewhere does nothing
+      const i=rows.findIndex(r=>{const b=r.b.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom});
+      if(i>=0)edit(i);
+    }else edit(0);
+  }});
 $('holdArea').addEventListener('pointerup',()=>{if(openOnUp){openOnUp=false;edit(0)}});
 /* before a journey, a long hold anywhere begins it: the lines fill slowly, the 21 days come up beneath the stone
    in a slow wave, day 1 opens white, then they fade, leaving the stone in the middle for the first day */
@@ -358,18 +393,12 @@ function openJourney(){
   ds.forEach((d,i)=>{d.className='';d.style.transition='opacity 1.6s ease '+(i*.16)+'s';d.style.opacity=1});
   setTimeout(()=>{ds[0].className='first'},5200);
   setTimeout(()=>{J.start=today();J.closed=false;save();ds.forEach(d=>{d.style.transition='opacity 1.4s ease';d.style.opacity=0});lit.forEach(l=>{l.style.transition='stroke-dashoffset 1.4s ease'});litLines(0)},7400);
-  setTimeout(()=>{lit.forEach(l=>{l.style.transition=''});beginning=false;render()},8900);
+  setTimeout(()=>{lit.forEach(l=>{l.style.transition=''});beginning=false;lastMode='empty';render()},8900);
 }
 function revealDay(){
-    beginning=true;buzz(250);litLines(1);
-    if(!J.start){J.start=today();J.closed=false}
-    J.set.push(today());save();
-    $('holdArea').hidden=true;$('shadow').style.opacity=0;
-    placeStone(1,1.1);
-    [...days.children].forEach((d,i)=>{d.style.transition='opacity 1s ease '+(1.1+i*.07)+'s';d.style.opacity=1});
-    setTimeout(()=>{list.style.transition='opacity .9s ease';list.style.opacity=1},3700);
-    setTimeout(()=>{beginning=false;[...days.children].forEach(d=>d.style.transition='');list.style.transition='';render()},4700);
-    render();
+  buzz(250);litLines(1);
+  J.set.push(today());save();
+  render();
 }
 
 /* ---- writing the 5: all in one go, then the list appears ---- */
@@ -385,17 +414,24 @@ function openWrite(){
   const l=todayList(),i=editing;
   $('wTitle').textContent=(i+1)+' of '+THINGS;
   const inp=$('wIn');inp.value=l[i].t;
-  const last=allWritten(l)?i===THINGS-1:(l.filter(x=>!x.t.trim()).length<=1&&!l[i].t.trim());
+  const last=allWritten(l)?true:(l.filter(x=>!x.t.trim()).length<=1&&!l[i].t.trim());
   $('wGo').textContent=last?'DONE':'NEXT';
   inp.enterKeyHint=last?'done':'next';
   $('write').hidden=false;inp.focus();
 }
 function writeDone(text){
   const i=editing;if(i===null)return;
-  if(text==null||!text.trim()){editing=null;$('write').hidden=true;$('wIn').blur();if(beginAfter){beginAfter=false;litLines(0)}return}
+  // a blank line doesn't close the writing: it waits for the words
+  if(text!=null&&!text.trim()){$('wIn').focus();return}
+  if(text==null){
+    // back: on the first pass it steps back a line; from line 1, or once all 5 are written, it closes
+    const l=todayList();
+    if(!allWritten(l)&&i>0){const v=$('wIn').value.trim();if(v){editToday()[i].t=v.slice(0,ITEM_MAX);save()}editing=i-1;openWrite();return}
+    editing=null;$('write').hidden=true;$('wIn').blur();if(beginAfter){beginAfter=false;litLines(0)}render();return
+  }
   const l=editToday(),wasWhole=allWritten(l);l[i].t=text.trim().replace(/\n/g,' ').slice(0,ITEM_MAX);save();
-  // a whole list read through again before it's set: NEXT goes on to the following line
-  const next=wasWhole?(i+1<THINGS?i+1:-1):l.findIndex(x=>!x.t.trim());
+  // a line rewritten in a whole list (before it's set): DONE goes back to the list
+  const next=wasWhole?-1:l.findIndex(x=>!x.t.trim());
   if(next>=0){editing=next;openWrite()}else{editing=null;$('write').hidden=true;$('wIn').blur();buzz(120)}
   render();
   if(next<0&&beginAfter&&canSet()){beginAfter=false;revealDay()}
@@ -544,9 +580,9 @@ render(true);
 /* each time it opens, the stone rests in the middle, then glides to its place and the rest fades in */
 if(!J.closed){
   if(placed()){
-    placeStone(0);
+    placeStone('centre');
     document.body.classList.add('intro');
-    setTimeout(()=>placeStone(1,1.1),600);
+    setTimeout(()=>placeStone('slot',1.1),600);
     setTimeout(()=>document.body.classList.remove('intro'),1700);
   }
 }
