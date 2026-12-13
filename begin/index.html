@@ -163,7 +163,7 @@ body.fresh #how span{color:var(--ink)}
 
 <script>
 {
-const VERSION='0.24';
+const VERSION='0.25';
 /* the Light-sized screen scales to fill the iPhone's width (or height, if that's tighter) */
 function fitStage(){
   const k=Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))}
@@ -171,7 +171,7 @@ const stageK=()=>parseFloat(document.documentElement.style.getPropertyValue('--k
 fitStage();addEventListener('resize',fitStage);
 /* the journey's length: keep in step with DAYS in light-list's Journal.kt */
 const DAYS=21, THINGS=5, ITEM_MAX=60;
-const LINES_MS=3600, HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
+const LINES_MS=3600, OPEN_MS=1800, HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
 const SAMPLE=['make the bed','stretch','answer one letter','water the plants','clear the counter'];
 const K='referent-begin-1';
 const $=id=>document.getElementById(id);
@@ -210,7 +210,7 @@ const setToday=()=>J.set.includes(today());
 /* the list can be written until the day is set; before a journey, the first list is how it begins. Nothing waits
    on the ? pages: the white ? only invites */
 const canWrite=()=>!J.closed&&!setToday()&&active();
-const canBeginJourney=()=>!J.start&&!J.closed;
+const canBeginJourney=()=>!J.start&&!J.closed&&J.seenHow;
 const canSet=()=>canWrite()&&allWritten(todayList());
 const placed=()=>!!J.start&&setToday();
 
@@ -329,7 +329,8 @@ const progress=()=>J.run?Math.min(1,(Date.now()-J.run.t)/timerMs()):0;
    rewrites it). placed: the day set: the stone up beside the days, the list solid. done: the day complete:
    the list goes, the stone returns to the middle, the 21 days beneath it, today's filled. */
 const mode=()=>J.closed?'closed':!J.start?'none':completeToday()?'done':setToday()?'placed':allWritten(todayList())?'draft':'empty';
-const STONE_AT={none:'centre',empty:'upper',done:'centre',draft:'upper',placed:'slot',closed:'slot'};
+const STONE_AT={none:'centre',empty:'slot',done:'centre',draft:'slot',placed:'slot',closed:'slot'};
+const DAYS_SHOWN={empty:1,draft:1,placed:1,closed:1};
 let lastMode=null,layoutT=[];
 function layout(m,instant){
   if(beginning)return;
@@ -339,14 +340,15 @@ function layout(m,instant){
   layoutT.forEach(clearTimeout);layoutT=[];
   const later=(sec,f)=>{if(!changed||!sec)f();else layoutT.push(setTimeout(f,sec*1000))};
   const doneNow=m==='done'&&from==='placed';
-  const stoneAt=doneNow?.9:0, daysAt=m==='placed'?1.1:0, listAt=m==='placed'?(from==='draft'?0:3.0):m==='draft'?.5:m==='empty'?(from==='none'?1.0:.5):0, gridAt=doneNow?2.0:.9;
+  const stoneAt=doneNow?.9:0, daysAt=from==='none'||from==='done'?1.0:0, listAt=m==='draft'&&from==='empty'?.3:0, gridAt=doneNow?2.0:.9;
   later(stoneAt,()=>placeStone(STONE_AT[m],changed?1.1:0));
-  litLines(m==='placed'||m==='done'||beginAfter?1:0);
+  litLines(m==='placed'||m==='done'?1:0);
   $('holdArea').hidden=!(m==='none'||m==='empty'||m==='draft');
   $('shadow').style.opacity=m==='none'?1:0;
   const ti=dayIndex();
-  [...days.children].forEach((d,i)=>{d.style.transition=changed&&m==='placed'?'opacity 1s ease '+(daysAt+i*.07)+'s':'';d.style.opacity=m==='placed'?1:0});
-  later(listAt,()=>{list.style.transition=changed?'opacity .9s ease':'';list.style.opacity=(m==='placed'||m==='draft'||m==='empty')?1:0});
+  // once the journey has begun, the days stay at the top beside the stone; only a finished day sets them aside
+  [...days.children].forEach((d,i)=>{d.style.transition=changed&&daysAt?'opacity 1s ease '+(daysAt+i*.07)+'s':changed?'opacity .8s ease':'';d.style.opacity=DAYS_SHOWN[m]?1:0});
+  later(listAt,()=>{list.style.transition=changed?'opacity .9s ease':'';list.style.opacity=(m==='placed'||m==='draft')?1:0});
   [...$('openDays').children].forEach((d,i)=>{
     d.className=(m==='done'&&completeAt(i)?'full':'')+(m==='done'&&i===ti?' today':'');
     d.style.transition=changed&&m==='done'?'opacity 1.2s ease '+(gridAt+i*.05)+'s':'';
@@ -374,16 +376,20 @@ const lit=[...document.querySelectorAll('#lines .lit')];
 function litLines(p){lit.forEach((ln,k)=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p*3-k)))})}
 /* the hold can come before the writing: then the writing opens (when the finger lifts, so the keyboard can
    come up), and the day begins as soon as the fifth line is written */
-let beginAfter=false,openOnUp=false;
-press($('holdArea'),{ms:()=>J.start?LINES_MS:BEGIN_HOLD_MS,
+function litAll(p){lit.forEach(ln=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p)))})}
+let openOnUp=false;
+const holdMs=()=>!J.start?BEGIN_HOLD_MS:mode()==='draft'?LINES_MS:OPEN_MS;
+press($('holdArea'),{ms:holdMs,
   can:()=>(canBeginJourney()||canWrite())&&!beginning,
-  draw:p=>litLines(p),
+  // writing the day's 5: the 3 lines fill together; confirming them: one at a time
+  draw:p=>{if(J.start&&mode()==='empty')litAll(p);else litLines(p)},
   onHold:()=>{
     if(canBeginJourney()){openJourney();return}
     if(!canWrite())return;
-    if(canSet())revealDay();else{beginAfter=true;openOnUp=true;buzz(120);litLines(1)}
+    if(canSet())revealDay();else{openOnUp=true;buzz(120);litAll(1)}
   },
   onTap:e=>{
+    if(!J.start)return;
     if(mode()==='draft'){
       // a tap on a written line rewrites it; a tap elsewhere does nothing
       const i=rows.findIndex(r=>{const b=r.b.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom});
@@ -433,14 +439,13 @@ function writeDone(text){
     // back: on the first pass it steps back a line; from line 1, or once all 5 are written, it closes
     const l=todayList();
     if(!allWritten(l)&&i>0){const v=$('wIn').value.trim();if(v){editToday()[i].t=v.slice(0,ITEM_MAX);save()}editing=i-1;openWrite();return}
-    editing=null;$('write').hidden=true;$('wIn').blur();if(beginAfter){beginAfter=false;litLines(0)}render();return
+    editing=null;$('write').hidden=true;$('wIn').blur();render();return
   }
   const l=editToday(),wasWhole=allWritten(l);l[i].t=text.trim().replace(/\n/g,' ').slice(0,ITEM_MAX);save();
   // a line rewritten in a whole list (before it's set): DONE goes back to the list
   const next=wasWhole?-1:l.findIndex(x=>!x.t.trim());
   if(next>=0){editing=next;openWrite()}else{editing=null;$('write').hidden=true;$('wIn').blur();buzz(120)}
   render();
-  if(next<0&&beginAfter&&canSet()){beginAfter=false;revealDay()}
 }
 $('wGo').addEventListener('click',()=>writeDone($('wIn').value));
 $('wIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();writeDone($('wIn').value)}});
@@ -450,13 +455,12 @@ $('wBack').addEventListener('click',()=>writeDone(null));
 function canHold(i){
   if(!active()||!setToday())return false;
   const l=todayList();if(!allWritten(l))return false;
-  return running===i||l[i].d||running===null;
+  return running===i||(!l[i].d&&running===null);
 }
 function holdThing(i){
   if(!canHold(i))return;
   const l=editToday();
   if(running===i){stopTimer();buzz(30);save();render();return}           // interrupted: empty it, start again
-  if(l[i].d){l[i].d=false;l[i].m=false;buzz(30);save();render();return}   // undo
   J.run={d:today(),i,t:Date.now()};save();buzz(120);startLoop();render();
 }
 function tapThing(i){
@@ -503,8 +507,8 @@ $('how').addEventListener('click',()=>{
 $('how').addEventListener('contextmenu',e=>e.preventDefault());
 const HOW=[
   ['1 · Begin','Press and hold the screen to start a '+DAYS+'-day journey.'],
-  ['2 · Choose','Each morning, touch the screen and write '+THINGS+' simple things to do today.'],
-  ['3 · Set','Press and hold the screen. As the stone\'s 3 lines fill, the day begins, and the list is set.'],
+  ['2 · Choose','Each morning, press and hold the screen, and write '+THINGS+' simple things to do today.'],
+  ['3 · Set','Look them over and change any you like. Then press and hold the screen: as the stone\'s 3 lines fill, the list is set for the day.'],
   ['4 · Start','Press and hold one, and start. It fills over 5 minutes, then beeps and greys out, finished or not. Tap it to finish sooner; hold it to start over.'],
   ['5 · Complete','When all '+THINGS+' are done, the day fills in. After '+DAYS+' days, you\'ll see your whole journey.'],
 ];
