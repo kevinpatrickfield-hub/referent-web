@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background:#000">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -163,7 +163,7 @@ body.fresh #how span{color:var(--ink)}
 
 <script>
 {
-const VERSION='0.25';
+const VERSION='0.26';
 /* the Light-sized screen scales to fill the iPhone's width (or height, if that's tighter) */
 function fitStage(){
   const k=Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))}
@@ -560,7 +560,9 @@ $('tShort').onclick=()=>{shortT=!shortT;openTest();render()};
 $('tFill').onclick=()=>{if(canWrite()){const l=editToday();l.forEach((x,k)=>{if(!x.t.trim())x.t=SAMPLE[k]});save()}closeTest();render()};
 $('tNext').onclick=()=>{stopTimer();J.off++;save();render(true)};
 $('tEnd').onclick=()=>{stopTimer();if(!J.start)J.start=today();J.off+=Math.max(0,DAYS-dayIndex());checkEnd();save();closeTest();render(true)};
-$('tReset').onclick=()=>{stopTimer();J=blank();save();try{localStorage.removeItem('referent-begin-vol')}catch(e){}location.reload()};
+// reset in place: reloading a home-screen web app can leave iOS on a blank white page
+$('tReset').onclick=()=>{stopTimer();J=blank();J.set=[];save();closeTest();editing=null;$('write').hidden=true;$('howPage').hidden=true;$('review').hidden=true;
+  layoutT.forEach(clearTimeout);layoutT=[];lastMode=null;openOnUp=false;render(true)};
 $('tClose').onclick=closeTest;
 $('test').addEventListener('click',e=>{if(e.target.id==='test')closeTest()});
 
