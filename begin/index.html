@@ -21,37 +21,38 @@ body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-se
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 [hidden]{display:none!important}
 .screen{position:fixed;inset:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#stage{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom)}
+/* the screen is the Light Phone's, 360 x 413, scaled up to fit the iPhone: what's tried here fits there */
+#stage{position:fixed;left:50%;top:50%;width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));outline:1px solid #161616;outline-offset:2px}
 /* the screen: the stone beside the days at the top, the 5 bars beneath, spread evenly above the corners */
-#stage{display:flex;flex-direction:column;justify-content:space-evenly;align-items:stretch;padding-bottom:64px}
-#top{display:flex;align-items:center;justify-content:center;gap:12px}
-#stoneBox{display:grid;place-items:center;padding:10px;transition:opacity 1.4s ease,transform 1.1s cubic-bezier(.4,0,.2,1)}
+#stage{display:flex;flex-direction:column;justify-content:space-evenly;align-items:stretch;padding-bottom:44px}
+#top{display:flex;align-items:center;justify-content:center;gap:10px}
+#stoneBox{display:grid;place-items:center;padding:12px;transition:opacity 1.4s ease,transform 1.1s cubic-bezier(.4,0,.2,1)}
 body.intro #days,body.intro #list{opacity:0!important}
 /* until the day is set the stone rests alone in the middle, with a faint shadow; a hold anywhere begins the day */
-#holdArea{position:absolute;inset:0;z-index:2}
+#holdArea{position:absolute;inset:-600px;z-index:2;touch-action:none}
 /* the journey's opening: the 21 days come up beneath the stone in the middle, then fade */
-#openDays{position:absolute;left:50%;top:50%;transform:translate(-50%,150px);display:grid;grid-template-columns:repeat(7,22px);gap:13px;pointer-events:none}
-#openDays span{width:22px;height:22px;border-radius:50%;border:1.7px solid var(--grey);opacity:0}
+#openDays{position:absolute;left:50%;top:50%;transform:translate(-50%,82px);display:grid;grid-template-columns:repeat(7,17px);gap:9px;pointer-events:none}
+#openDays span{width:17px;height:17px;border-radius:50%;border:1.6px solid var(--grey);opacity:0}
 #openDays span.first{border-color:var(--ink);transition:border-color .9s ease,opacity 1.6s ease}
 #openDays span.today{border-color:var(--ink)}
 #openDays span.full{background:var(--ink);border-color:var(--ink)}
-#shadow{position:absolute;left:50%;top:50%;width:104px;height:18px;margin:-9px 0 0 -52px;transform:translateY(118px);border-radius:50%;background:radial-gradient(closest-side,rgba(138,135,132,.42),rgba(138,135,132,0));pointer-events:none;transition:opacity 1s ease}
-#stone{width:68px;height:auto;overflow:visible}
+#shadow{position:absolute;left:50%;top:50%;width:78px;height:14px;margin:-7px 0 0 -39px;transform:translateY(84px);border-radius:50%;background:radial-gradient(closest-side,rgba(138,135,132,.42),rgba(138,135,132,0));pointer-events:none;transition:opacity 1s ease}
+#stone{width:52px;height:auto;overflow:visible}
 #stone .win{transition:stroke 1.6s ease}
 #light{opacity:0;transition:opacity 2.4s ease}
 /* the days: 3 rows of 7, never moving */
-#days{transition:opacity .8s ease;display:grid;grid-template-columns:repeat(7,22px);gap:13px 13px;justify-content:center}
-.day{width:22px;height:22px;border-radius:50%;border:1.7px solid var(--grey);position:relative;transition:opacity 1.2s ease,border-color 1s ease}
+#days{transition:opacity .8s ease;display:grid;grid-template-columns:repeat(7,17px);gap:9px 9px;justify-content:center}
+.day{width:17px;height:17px;border-radius:50%;border:1.6px solid var(--grey);position:relative;transition:opacity 1.2s ease,border-color 1s ease}
 .day.today{border-color:var(--ink)}
-.day i{position:absolute;inset:-1.7px;border-radius:50%;background:var(--ink);transform:scale(0);transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
+.day i{position:absolute;inset:-1.6px;border-radius:50%;background:var(--ink);transform:scale(0);transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
 .day.full i{transform:scale(1)}
 /* today's 5: a done or filling bar is dark grey, softer than white */
-#list{margin:0 38px;display:flex;flex-direction:column;gap:10px;transition:opacity 1.4s ease}
-.thing{position:relative;height:40px;font-size:15px;border:1.6px solid var(--grey);border-radius:5px;overflow:hidden;text-align:left;transition:opacity .6s ease,border-color .6s ease}
+#list{margin:0 30px;display:flex;flex-direction:column;gap:7px;transition:opacity 1.4s ease}
+.thing{position:relative;height:28px;font-size:13px;border:1.5px solid var(--grey);touch-action:none;border-radius:5px;overflow:hidden;text-align:left;transition:opacity .6s ease,border-color .6s ease}
 .thing.blank{border-color:rgba(138,135,132,.45)}
 /* written but not yet set: dashed, the words grey, until the stone is held */
 .thing.draft{border-style:dashed;color:var(--grey)}
-.thing .w{position:absolute;inset:0;display:flex;align-items:center;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thing .w{position:absolute;inset:0;display:flex;align-items:center;padding:0 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thing .w span{overflow:hidden;text-overflow:ellipsis}
 .thing .f{position:absolute;inset:0;background:#262524;color:#8a8784;clip-path:inset(0 100% 0 0);transition:clip-path .5s linear}
 .thing.done .f{clip-path:inset(0 0 0 0)}
@@ -61,13 +62,13 @@ body.intro #days,body.intro #list{opacity:0!important}
 .thing svg path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:square}
 #list.busy .thing:not(.run){opacity:.35}
 /* the corners: ? bottom left, the name bottom right */
-#how{position:absolute;bottom:4px;left:6px;padding:12px 14px;z-index:3}
-#how span{display:grid;place-items:center;width:26px;height:30px;color:rgba(138,135,131,.85);font-size:28px;line-height:1;transition:color 1.2s ease}
+#how{position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:3;touch-action:none}
+#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(138,135,131,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
 body.fresh #how span{color:var(--ink)}
-#name{position:absolute;bottom:4px;right:6px;padding:16px 14px;z-index:3;color:var(--info);font-size:15px;transition:opacity .9s ease}
+#name{position:absolute;bottom:0;right:2px;padding:12px 12px;z-index:3;color:var(--info);font-size:12px;transition:opacity .9s ease}
 #name.hide span{opacity:0}
 #name span{transition:opacity .9s ease}
-#short{position:absolute;left:0;right:0;bottom:20px;text-align:center;color:var(--dim);font-size:12px}
+#short{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--dim);font-size:10px}
 .instant,.instant *{transition:none!important}
 /* overlays */
 .page{position:fixed;inset:0;background:#000;z-index:5;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);display:flex;flex-direction:column}
@@ -162,7 +163,12 @@ body.fresh #how span{color:var(--ink)}
 
 <script>
 {
-const VERSION='0.22';
+const VERSION='0.23';
+/* the Light-sized screen scales to fill the iPhone's width (or height, if that's tighter) */
+function fitStage(){
+  const k=Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))}
+const stageK=()=>parseFloat(document.documentElement.style.getPropertyValue('--k'))||1;
+fitStage();addEventListener('resize',fitStage);
 /* the journey's length: keep in step with DAYS in light-list's Journal.kt */
 const DAYS=21, THINGS=5, ITEM_MAX=60;
 const LINES_MS=3600, HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
@@ -359,7 +365,7 @@ function placeStone(at,secs){
   const r=stoneBox.getBoundingClientRect(),s=stage.getBoundingClientRect(),lt=list.getBoundingClientRect().top;
   stoneBox.style.transform=keep;void stoneBox.offsetWidth;stoneBox.style.transition=tr;
   const cy=at==='upper'?(s.top+lt)/2:s.top+s.height/2,k=at==='upper'?1.5:1.8;
-  const dx=s.left+s.width/2-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
+  const K=stageK(),dx=(s.left+s.width/2-(r.left+r.width/2))/K,dy=(cy-(r.top+r.height/2))/K;
   stoneBox.style.transform='translate('+dx+'px,'+dy+'px) scale('+k+')';
 }
 /* ---- beginning the day: a tap anywhere writes the 5; a hold anywhere fills the stone's 3 lines, one at a time,
