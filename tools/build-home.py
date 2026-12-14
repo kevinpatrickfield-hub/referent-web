@@ -41,10 +41,10 @@ build("index.html", "arrive.html", [
     ("$('name').hidden=sitting||!!noteFor||!$('review').hidden||!(!J.start||countToday()>=SITS);$('name').classList.toggle('off',!!J.nameHidden);",
      "$('name').hidden=sitting||!!noteFor||!$('review').hidden||(!(" + EMB + ")&&!(!J.start||countToday()>=SITS));$('name').classList.toggle('off',!(" + EMB + ")&&!!J.nameHidden);"),
     ("$('name').onclick=()=>{", "$('name').onclick=()=>{" + HOME),
-    # arrive's sign in the family is the open circle (Dec 14): the window's dot becomes a ring, grey, white once the day is complete
+    # arrive's sign in the family is the open circle (Dec 14): the window's dot becomes a ring, dark grey, white once the day is complete
     ('<circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="var(--soft)" stroke="none" style="transition:opacity .9s ease,fill .9s ease"/>',
-     '<circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--soft)" stroke-width="2.4" style="transition:opacity .9s ease,stroke .9s ease"/>'),
-    ("$('winLine').style.fill=full?'var(--ink)':'var(--soft)';", "$('winLine').style.stroke=full?'var(--ink)':'var(--soft)';"),
+     '<circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="#4a4845" stroke-width="2.4" style="transition:opacity .9s ease,stroke .9s ease"/>'),
+    ("$('winLine').style.fill=full?'var(--ink)':'var(--soft)';", "$('winLine').style.stroke=full?'var(--ink)':'#4a4845';"),
     # tester mode (the combined app's default): quick test and 10-second sits; the buttons live in the bar under the screen
     ("\nJ.short=false;\n", "\nJ.short=false;\nif(window.parent!==window&&!!parent.referentTester){J.quick=true;J.short=true}\n"),
     ("</style>\n</head>", "html.in #quick{display:none!important}\n</style>\n</head>"),
