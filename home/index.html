@@ -32,7 +32,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sign.dim svg{opacity:.22}
 .sign .nm{position:absolute;left:calc(50% + 46px);top:50%;transform:translateY(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .sign .nm.on{opacity:1}
-#name{position:absolute;bottom:0;right:2px;padding:12px;color:var(--info);font-size:12px}
+/* wordless: the corner is empty; holding it 5 s opens the test settings */
+#name{position:absolute;bottom:0;right:0;width:96px;height:44px}
 /* a practice: its own frame, the Light Phone's size */
 .frame{position:absolute;inset:0;width:360px;height:413px;border:0;background:#000;opacity:0;transition:opacity .7s ease;pointer-events:none}
 .frame.on{opacity:1;pointer-events:auto}
@@ -56,7 +57,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <main id="stage" aria-label="referent">
   <div id="home">
     <div id="signs"></div>
-    <button id="name">referent</button>
+    <button id="name" aria-label="test settings"></button>
   </div>
   <section id="test" hidden>
     <div>
