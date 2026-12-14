@@ -26,13 +26,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #home{position:absolute;inset:0;transition:opacity .7s ease}
 #home.away{opacity:0;pointer-events:none}
 /* the six, in a column */
-#signs{position:absolute;left:0;right:0;top:14px;bottom:36px;display:flex;flex-direction:column;justify-content:space-between}
+#signs{position:absolute;left:0;right:0;top:24px;bottom:24px;display:flex;flex-direction:column;justify-content:space-between}
 .sign{position:relative;height:56px;display:block;width:100%}
 .sign svg{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;overflow:visible;transition:opacity .6s ease}
 .sign.dim svg{opacity:.22}
 .sign .nm{position:absolute;left:calc(50% + 46px);top:50%;transform:translateY(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .sign .nm.on{opacity:1}
-#name{position:absolute;bottom:0;right:2px;padding:12px;color:var(--info);font-size:12px}
+/* wordless: the corner is empty; holding it 5 s opens the test settings */
+#name{position:absolute;bottom:0;right:0;width:96px;height:44px}
 /* a practice: its own frame, the Light Phone's size */
 .frame{position:absolute;inset:0;width:360px;height:413px;border:0;background:#000;opacity:0;transition:opacity .7s ease;pointer-events:none}
 .frame.on{opacity:1;pointer-events:auto}
@@ -56,7 +57,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <main id="stage" aria-label="referent">
   <div id="home">
     <div id="signs"></div>
-    <button id="name">referent</button>
+    <button id="name" aria-label="test settings"></button>
   </div>
   <section id="test" hidden>
     <div>
@@ -147,20 +148,19 @@ function say(el,txt,ms){document.querySelectorAll('.nm.on').forEach(n=>n.classLi
 const frames={};
 function open(a){
   if(opening)return;opening=true;
-  say(document.querySelector(`.sign[data-id="${a.id}"]`),a.id,1400);
   let f=frames[a.id];
   if(!f){f=document.createElement('iframe');f.className='frame';f.src=a.page;f.title='referent · '+a.id;
     f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');$('stage').appendChild(f);frames[a.id]=f}
   setTimeout(()=>{$('home').classList.add('away');f.classList.add('on');H.open=a.id;save();opening=false;bar();
-    try{f.contentWindow.focus()}catch(e){}},900);
+    try{f.contentWindow.focus()}catch(e){}},250);
 }
 /* each practice's corner name calls this: back to the six */
 window.referentHome=()=>{Object.values(frames).forEach(f=>f.classList.remove('on'));$('home').classList.remove('away');
   document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render()};
 $('signs').addEventListener('click',e=>{
   const b=e.target.closest('.sign');if(!b)return;const a=APPS.find(x=>x.id===b.dataset.id);
-  if(!lit(a)){say(b,'after '+a.after,2600);return}
-  if(!a.page){say(b,a.id+' · soon',2200);return}
+  // wordless: a lit sign opens; a dim one, or one not yet made, does nothing
+  if(!lit(a)||!a.page)return;
   open(a);
 });
 
