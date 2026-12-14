@@ -24,6 +24,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .stage{position:fixed;left:50%;top:50%;width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1))}
 #home{outline:1px solid #161616;outline-offset:2px}
 .page{position:fixed;inset:0;background:#000;z-index:5}
+#cam{opacity:0;transition:opacity .9s ease}
+#cam.on{opacity:1}
 .fade{transition:opacity 1.2s ease}
 
 /* home: the stone, the days beneath it, one quiet line under them */
@@ -32,21 +34,23 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #stone .c{stroke:#8a8784;transition:stroke 1.2s ease}
 #stone .c.on{stroke:#faf9f6}
 #holdArea{position:absolute;left:0;right:0;top:0;bottom:60px;z-index:2;touch-action:none}
-#days{position:absolute;left:0;right:0;top:206px;opacity:0;display:grid;grid-template-columns:repeat(7,17px);gap:9px;justify-content:center;transition:opacity 1s ease}
-.day{width:17px;height:17px;border:1.5px solid rgba(138,135,132,.55);border-radius:2px;position:relative;transition:border-color 1s ease,background 1s ease}
+#days{position:absolute;left:0;right:0;top:206px;opacity:0;display:grid;grid-template-columns:repeat(7,auto);gap:9px;justify-content:center;transition:opacity 1s ease,top 2.4s cubic-bezier(.4,0,.2,1),gap 2.4s cubic-bezier(.4,0,.2,1)}
+.day{width:17px;height:17px;border:1.5px solid rgba(138,135,132,.55);border-radius:2px;position:relative;overflow:hidden;padding:0;transition:border-color 1s ease,background 1.6s ease,width 2.4s cubic-bezier(.4,0,.2,1),height 2.4s cubic-bezier(.4,0,.2,1)}
 .day.taken{background:var(--dim);border-color:var(--dim)}
 .day.today{border-color:var(--ink)}
 .day.missed{border-color:rgba(138,135,132,.28)}
+/* the photo just taken: the square lights white, then settles to grey */
+.day.just{background:var(--ink);border-color:var(--ink);transition:none}
+/* developed: the home screen becomes the contact sheet; the squares grow to fill the width, then the photos come up */
+body.dev #days{top:var(--sheetTop,70px);gap:4px}
+body.dev .day{width:48px;height:48px;border-radius:0}
+body.dev .day.taken{border:0}
+.day img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:0;transition:opacity 2.4s ease}
+body.dev .day img.in{opacity:1}
 #line{position:absolute;left:0;right:0;top:300px;text-align:center;color:var(--info);font-size:13px;transition:opacity 1s ease}
 #line b{color:var(--ink);font-weight:400}
 
-/* developed: the contact sheet, all the days at once; a missed day stays an empty square */
-#sheet{position:absolute;left:0;right:0;top:40px;display:grid;grid-template-columns:repeat(7,40px);gap:8px;justify-content:center;opacity:0;transition:opacity 2.4s ease}
-#sheet.on{opacity:1}
-#sheet .sq{width:40px;height:40px;border:1.5px solid rgba(138,135,132,.35);overflow:hidden;padding:0}
-#sheet .sq.has{border:0}
-#sheet img{width:100%;height:100%;object-fit:cover;filter:grayscale(1);display:block}
-#sheetFoot{position:absolute;left:0;right:0;top:232px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--info);font-size:13px;opacity:0;transition:opacity 2s ease 1.2s}
+#sheetFoot{position:absolute;left:0;right:0;top:240px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--info);font-size:13px;opacity:0;transition:opacity 2s ease 3s}
 #sheetFoot.on{opacity:1}
 #sheetFoot button{padding:8px 14px;color:var(--info)}
 #again{position:relative;overflow:hidden;border-radius:16px}
@@ -70,12 +74,13 @@ body.fresh #how span{color:var(--ink)}
 #shutter:active::after{transform:scale(.88)}
 #camMsg{position:absolute;left:30px;right:30px;top:150px;text-align:center;color:var(--info);font-size:13px}
 .back{position:absolute;left:0;top:0;width:52px;height:52px;display:grid;place-items:center;z-index:2}
-#black{position:fixed;inset:0;background:#000;z-index:8;opacity:0;pointer-events:none;transition:opacity .25s ease}
-#black.on{opacity:1;pointer-events:auto}
+#black{position:fixed;inset:0;background:#000;z-index:8;opacity:0;pointer-events:none;transition:opacity 1.6s ease}
+#black.on{opacity:1;pointer-events:auto;transition:opacity .25s ease}
 
 /* after the photo: the question, as in arrive */
-#notice{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);opacity:0;transition:opacity 2.4s ease}
+#notice{z-index:9;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);opacity:0;transition:opacity 2.4s ease}
 #notice.on{opacity:1}
+#notice.out{transition:opacity 1s ease}
 #notice .q{margin:72px 24px 0;color:var(--info);font-size:20px}
 #nIn{display:block;width:calc(100% - 48px);margin:14px 24px 0;background:none;border:0;border-bottom:1px solid var(--dim);color:var(--ink);font:inherit;font-size:18px;padding:8px 0;outline:none;resize:none;caret-color:var(--ink);-webkit-user-select:text;user-select:text;height:5.4em}
 #notice .btns{display:flex;justify-content:space-between;margin:18px 24px 0}
@@ -117,7 +122,7 @@ body.fresh #how span{color:var(--ink)}
   <div id="stoneBox">
     <svg id="stone" viewBox="-6 0 712 960" aria-hidden="true">
       <path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#faf9f6" stroke-width="12"/>
-      <g fill="none" stroke-width="24" stroke-linecap="square">
+      <g id="cg" fill="none" stroke-width="24" stroke-linecap="square">
         <path class="c" d="M240 320V260H300"/><path class="c" d="M400 260H460V320"/>
         <path class="c" d="M460 420V480H400"/><path class="c" d="M300 480H240V420"/>
       </g>
@@ -125,7 +130,6 @@ body.fresh #how span{color:var(--ink)}
   </div>
   <div id="days"></div>
   <div id="line"></div>
-  <div id="sheet"></div>
   <div id="sheetFoot"><button id="send">send to email</button><button id="again"><i></i><span style="position:relative">hold to begin another journey</span></button></div>
   <div id="holdArea" aria-label="press and hold the stone"></div>
   <div id="quick" hidden>quick journey</div>
@@ -182,12 +186,12 @@ body.fresh #how span{color:var(--ink)}
 
 <script>
 {
-const VERSION='0.1';
+const VERSION='0.2';
 function fit(){const k=Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))}
 fit();addEventListener('resize',fit);
-/* the journey: 21 days, one photo a day; they develop together 7 days after it ends.
+/* the journey: 21 days, one photo a day; they develop together over the 3 days after it ends.
    A quick journey (test settings) is 7 days, and each photo moves on to the next day. */
-const DAYS=21,QUICK_DAYS=7,DEVELOP=7,NOTE_MAX=200;
+const DAYS=21,QUICK_DAYS=7,DEVELOP=3,NOTE_MAX=200;
 const BEGIN_HOLD_MS=6000,OPEN_MS=3000,AGAIN_HOLD_MS=3000,TAP_MS=400,TEST_HOLD_MS=15000;
 const K='referent-look-1';
 const $=id=>document.getElementById(id);
@@ -261,13 +265,16 @@ function press(el,{ms,can,draw,onHold,onTap}){
 
 /* ---- the stone's four corners: a hold lights them, one at a time to begin a journey, all together to look ---- */
 const corners=[...document.querySelectorAll('#stone .c')];
+const cg=$('cg');
 function cornersSoft(p,together){corners.forEach((c,k)=>{const v=together?p:Math.max(0,Math.min(1,p*4-k));
-  const g=Math.round(138+(250-138)*v);c.style.stroke='rgb('+g+','+Math.round(135+(249-135)*v)+','+Math.round(132+(246-132)*v)+')'})}
-function resetCorners(){corners.forEach(c=>{c.style.stroke='';c.classList.remove('on')})}
+  const g=Math.round(138+(250-138)*v);c.style.stroke='rgb('+g+','+Math.round(135+(249-135)*v)+','+Math.round(132+(246-132)*v)+')'});
+  // opening the camera: the corners also open outward, as the viewfinder they're about to become
+  const k=together&&mode()==='look'?1+.55*p*p:1;cg.setAttribute('transform','translate(350 370) scale('+k+') translate(-350 -370)')}
+function resetCorners(){corners.forEach(c=>{c.style.stroke='';c.classList.remove('on')});cg.removeAttribute('transform')}
 
 /* ---- home ---- */
 function build(){
-  const d=$('days');d.innerHTML='';for(let i=0;i<J.len;i++){const s=document.createElement('span');s.className='day';d.appendChild(s)}
+  const d=$('days');d.innerHTML='';for(let i=0;i<J.len;i++){const s=document.createElement('button');s.className='day';s.setAttribute('aria-label','day '+(i+1));s.onclick=()=>{if(mode()==='developed')openOne(i)};d.appendChild(s)}
 }
 let lastLen=-1;
 function render(){
@@ -275,23 +282,26 @@ function render(){
   const m=mode(),ti=dayIndex();
   document.body.classList.toggle('fresh',m==='none'&&!J.seenHow);
   const sheet=m==='developed';
+  document.body.classList.toggle('dev',sheet);
+  document.documentElement.style.setProperty('--sheetTop',J.len<=7?'150px':'70px');
+  $('sheetFoot').style.top=J.len<=7?'230px':'250px';
   $('stoneBox').style.opacity=sheet?0:1;
-  $('days').style.opacity=m==='none'||sheet?0:1;
+  $('days').style.opacity=m==='none'?0:1;
   [...$('days').children].forEach((s,i)=>{
     const taken=!!shotAt(i);
-    s.className='day'+(taken?' taken':'')+(!taken&&i<ti?' missed':'')+((m==='look'||m==='rest')&&i===ti?' today':'');
+    s.className='day'+(taken?' taken':'')+(!taken&&i<ti&&!sheet?' missed':'')+((m==='look'||m==='rest')&&i===ti?' today':'')+(i===justIdx?' just':'');
   });
   let line='';
   if(m==='developing'){const n=J.len+DEVELOP-ti;line='developing · <b>'+n+' day'+(n===1?'':'s')+'</b>'}
   $('line').innerHTML=line;
   if(m==='rest')cornersSoft(1,true);else if(!pressing)resetCorners();
   $('holdArea').hidden=sheet;
-  if(sheet)showSheet();else{$('sheet').classList.remove('on');$('sheetFoot').classList.remove('on');$('sheet').innerHTML='';sheetFor=null}
+  if(sheet)showSheet();else{$('sheetFoot').classList.remove('on');sheetFor=null;[...$('days').querySelectorAll('img')].forEach(im=>im.remove())}
   $('name').hidden=!(m==='none'||m==='rest'||sheet);
   $('name').classList.toggle('hide',J.nameHidden);
   $('quick').hidden=J.len===DAYS;
 }
-let pressing=false;
+let pressing=false,justIdx=-1;
 press($('holdArea'),{
   ms:()=>mode()==='none'?BEGIN_HOLD_MS:OPEN_MS,
   can:()=>canBegin()||canLook(),
@@ -316,13 +326,14 @@ function vfCorners(){
 }
 vfCorners();
 async function openCam(){
-  $('cam').hidden=false;$('camMsg').textContent='';$('shutter').disabled=true;
+  $('cam').hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>$('cam').classList.add('on')));
+  $('camMsg').textContent='';$('shutter').disabled=true;
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},audio:false});
     video.srcObject=stream;await video.play();$('shutter').disabled=false;
   }catch(e){$('camMsg').textContent='the camera isn\'t available';}
 }
-function closeCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;$('cam').hidden=true}
+function closeCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;$('cam').hidden=true;$('cam').classList.remove('on');resetCorners()}
 $('cBack').onclick=()=>{closeCam();render()};
 /* the shutter: the middle square of what the camera sees, kept in colour; the screen goes black at once */
 let pending=null;
@@ -337,23 +348,26 @@ $('shutter').onclick=async()=>{
   const id=today()+'-'+Date.now();
   try{await put(id,blob)}catch(e){}
   J.shots[today()]={id,t:Date.now(),note:''};save();
-  pending=today();
+  pending=today();justIdx=dayIndex();
   setTimeout(openNotice,1400);
 };
 
 /* ---- what do you notice? KEEP (or return) keeps the words; SKIP leaves none ---- */
 function openNotice(){
-  $('nIn').value='';$('notice').hidden=false;$('black').classList.remove('on');render();
+  $('nIn').value='';$('notice').classList.remove('out');$('notice').hidden=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>$('notice').classList.add('on')));
   setTimeout(()=>$('nIn').focus(),400);
 }
+/* the black stays behind the question; after it, the question fades out, the home screen comes back from black,
+   and the day's square lights white, then settles to grey */
 function closeNotice(keep){
   const d=pending;pending=null;
   if(d&&J.shots[d]&&keep)J.shots[d].note=$('nIn').value.trim().replace(/\s+/g,' ').slice(0,NOTE_MAX);
   // a quick journey moves on a day with every photo, so a whole journey can be taken in a few minutes
   if(J.len!==DAYS)J.off++;
-  save();$('nIn').blur();$('notice').classList.remove('on');
-  setTimeout(()=>{$('notice').hidden=true;render()},900);
+  save();$('nIn').blur();$('notice').classList.add('out');$('notice').classList.remove('on');
+  setTimeout(()=>{$('notice').hidden=true;render();$('black').classList.remove('on')},1100);
+  setTimeout(()=>{justIdx=-1;render()},2600);
 }
 $('nKeep').onclick=()=>closeNotice(true);
 $('nSkip').onclick=()=>closeNotice(false);
@@ -364,13 +378,12 @@ let sheetFor=null,urls={};
 async function url(id){if(urls[id])return urls[id];const b=await get(id);return urls[id]=b?URL.createObjectURL(b):null}
 async function showSheet(){
   const key=J.start+J.len;if(sheetFor===key)return;sheetFor=key;
-  const sh=$('sheet');sh.innerHTML='';
-  sh.style.top=J.len<=7?'110px':'40px';
-  for(let i=0;i<J.len;i++){const b=document.createElement('button');b.className='sq';const s=shotAt(i);
-    if(s){b.classList.add('has');const u=await url(s.id);if(u){const im=new Image();im.src=u;im.alt='';b.appendChild(im)}}
-    b.onclick=()=>openOne(i);b.setAttribute('aria-label','day '+(i+1));sh.appendChild(b)}
-  $('sheetFoot').style.top=J.len<=7?'200px':'232px';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{sh.classList.add('on');$('sheetFoot').classList.add('on')}));
+  const ds=[...$('days').children];
+  for(let i=0;i<J.len;i++){const s=shotAt(i);if(!s)continue;const u=await url(s.id);if(!u||ds[i].querySelector('img'))continue;
+    const im=new Image();im.src=u;im.alt='';ds[i].appendChild(im);
+    // the photos come up once the squares have grown
+    setTimeout(()=>im.classList.add('in'),1800+i*60)}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$('sheetFoot').classList.add('on')));
 }
 let oneAt=0;
 async function openOne(i){
@@ -416,9 +429,9 @@ $('how').addEventListener('click',()=>{if(qOpened)return;clearTimeout(qWait);qTa
   if(qTaps>=5){qTaps=0;openTest();return}qWait=setTimeout(()=>{qTaps=0;openHow()},350)});
 const HOW=()=>[
   ['1 · Begin','Press and hold the stone to start a '+J.len+'-day journey.'],
-  ['2 · Look','Once a day, press and hold the stone to open the camera, and take one photo. You won\'t see it.'],
+  ['2 · Look','Once a day, press and hold the stone to open the camera, and take one photo.'],
   ['3 · Notice','After the photo, write what you notice, or how you feel.'],
-  ['4 · Develop',DEVELOP+' days after the journey ends, all '+J.len+' photos develop together.'],
+  ['4 · Develop','Once the journey ends, all '+J.len+' photos develop together over '+DEVELOP+' days. Then you can look.'],
 ];
 const WHY='<div class="why"><h2>by design</h2>'+
   '<p><b>1 photo a day</b> — one moment, chosen.</p>'+
