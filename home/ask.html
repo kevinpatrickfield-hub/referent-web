@@ -179,6 +179,7 @@ $('stone').innerHTML=`<g id="ringG" class="fade">${dots}</g>
   <g id="sign" class="fade">${sign}</g>
 `;
 const cl=v=>Math.max(0,Math.min(1,v));
+const runP=(ms,f,done)=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
 /* the round's state in the dots: done rounds white, the current one breathing (while listening) */
 function roundDots(){for(let k=0;k<3;k++){const w=$('w'+k);w.classList.toggle('br',!!S&&S.phase==='listen'&&k===S.round);
   w.setAttribute('opacity',S&&S.round!=null&&k<S.round?1:0)}}
@@ -196,7 +197,7 @@ function render(){
   for(let q=0;q<3;q++){const n=doneOn(q);for(let j=0;j<PER;j++)$(`f${q}_${j}`).style.transform=`scale(${j<n?1:0})`}
   const listening=!!S&&S.phase==='listen';
   $('ringG').style.opacity=listening?0:J.start?1:.0;
-  if(S)roundDots();else setHold(0);
+  if(S)roundDots();else if(!opening)setHold(0);
   $('how').hidden=listening;
   $('name').hidden=listening;
   $('name').classList.toggle('hide',!EMB&&J.nameHidden);
@@ -308,7 +309,7 @@ press($('holdArea'),{
   progress:p=>setHold(S?1-p:p),
   done:()=>{
     if(S){cancelSession();return}           // holding during a sit ends the session early: not counted, nothing kept
-    if(!J.start){J.start=new Date().toISOString().slice(0,10);save();setHold(0);render();return}
+    if(!J.start){J.start=new Date().toISOString().slice(0,10);save();openAsk();return}
     openChoose()},
   cancel:()=>{if(S&&S.phase==='listen')roundDots();else setHold(0)}
 });
@@ -333,6 +334,27 @@ $('tClose').onclick=()=>{$('test').hidden=true};
 
 /* the tester's 'play the sign': the hold's animation on its own, then back */
 window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>{if(!S)setHold(p)})(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{if(!S)setHold(0)},1400)};requestAnimationFrame(step)};
+/* the opening of a journey: the 21 come in one at a time, arc by arc (one arc per question), each lit white as it
+   arrives and settling to an outline as the next comes; then the three dots let go */
+let opening=false;
+function openAsk(){
+  opening=true;const ids=[];for(let q=0;q<3;q++)for(let j=0;j<PER;j++)ids.push([q,j]);
+  ids.forEach(([q,j])=>{$(`d${q}_${j}`).style.opacity=0;$(`d${q}_${j}`).style.transition='opacity .9s ease';const f=$(`f${q}_${j}`);f.style.transition='none';f.style.transform='scale(0)';f.style.opacity=1});
+  $('ringG').style.transition='none';$('ringG').style.opacity=1;
+  const STEP=230;
+  ids.forEach(([q,j],i)=>{const at=400+i*STEP+(q*500);
+    setTimeout(()=>{$(`d${q}_${j}`).style.opacity=1;const f=$(`f${q}_${j}`);f.style.transition='transform .7s cubic-bezier(.4,0,.2,1)';f.style.transform='scale(1)'},at);
+    setTimeout(()=>{const f=$(`f${q}_${j}`);f.style.transition='transform 1.4s ease';f.style.transform='scale(0)'},at+900)});
+  const end=400+ids.length*STEP+1000+2400;
+  setTimeout(()=>{runP(1200,p=>setHold(1-p),null)},end-1600);
+  setTimeout(()=>{ids.forEach(([q,j])=>{$(`d${q}_${j}`).style.transition='';$(`f${q}_${j}`).style.transition='transform 1.4s cubic-bezier(.4,0,.2,1)'});$('ringG').style.transition='';opening=false;render()},end);
+}
+/* the tester's 'play the opening': the hold that begins a journey, then the opening. A journey under way is set
+   aside for it and put back afterwards */
+window.demoOpening=()=>{if(S||opening)return;const keep=J.start?JSON.stringify(J):null;
+  J=Object.assign(blank(),{seenHow:true});render();
+  runP(BEGIN_HOLD_MS,setHold,()=>{J.start=new Date().toISOString().slice(0,10);openAsk();
+    setTimeout(()=>{J=keep?Object.assign(blank(),JSON.parse(keep)):J;save();render()},10500)})};
 render();
 if(J.closed)openReport();
 }

@@ -278,10 +278,13 @@ function press(el,{ms,can,draw,onHold,onTap}){
    lights just one (the top left), and once today's photo is taken that one corner stays white ---- */
 const corners=[...document.querySelectorAll('#stone .c')];
 const cg=$('cg');
-function cornersSoft(p,together){corners.forEach((c,k)=>{const v=together?(k===0?p:0):Math.max(0,Math.min(1,p*4-k));
+/* together (the hold to look): a light travels round the four corners, clockwise from the top left, and comes to rest
+   back on the top left; the corners swell outward as it goes */
+const travel=(p,k)=>{const q=p*4,d=Math.min(Math.abs(q-k),Math.abs(q-k-4));return Math.max(0,1-d)};
+function cornersSoft(p,together){corners.forEach((c,k)=>{const v=together?travel(p,k)*Math.min(1,p*5):Math.max(0,Math.min(1,p*4-k));
   c.style.stroke='rgb('+Math.round(74+(250-74)*v)+','+Math.round(72+(249-72)*v)+','+Math.round(69+(246-69)*v)+')'});
   // opening the camera: the corners also open outward, as the viewfinder they're about to become
-  const k=together&&mode()==='look'?1+.55*p*p:1;cg.setAttribute('transform','translate(350 370) scale('+k+') translate(-350 -370)')}
+  const k=!together?1:mode()==='look'?1+.55*p*p+.12*Math.sin(Math.PI*p):1+.18*Math.sin(Math.PI*p);cg.setAttribute('transform','translate(350 370) scale('+k+') translate(-350 -370)')}
 function resetCorners(){corners.forEach(c=>{c.style.stroke='';c.classList.remove('on')});cg.removeAttribute('transform')}
 
 /* ---- home ---- */
@@ -487,6 +490,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream)
 setInterval(()=>{if(!pressing)render()},60000);
 /* the tester's 'play the sign': the hold's animation on its own, then back */
 window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>cornersSoft(p,true))(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{resetCorners();render()},1400)};requestAnimationFrame(step)};
+/* the tester's 'play the opening': the hold that begins a journey (the corners one at a time), then the opening.
+   A journey under way is set aside for it and put back afterwards */
+const runP=(ms,f,done)=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
+window.demoOpening=()=>{const keep=J.start?JSON.stringify(J):null,len=J.len;
+  J=Object.assign(blank(),{seenHow:true,len});render();
+  runP(BEGIN_HOLD_MS,p=>cornersSoft(p,false),()=>{beginJourney();
+    if(keep)setTimeout(()=>{J=Object.assign(blank(),JSON.parse(keep));save();render()},4500)})};
 render();
 }
 </script>

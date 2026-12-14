@@ -621,6 +621,13 @@ if(!J.closed){
 
 /* the tester's 'play the sign': the hold's animation on its own, then back */
 window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>litAll(p))(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>litAll(mode()==='placed'||mode()==='done'?1:0),1400)};requestAnimationFrame(step)};
+/* the tester's 'play the opening': the hold that begins a journey, then the opening itself. A journey under way is
+   set aside for it and put back afterwards */
+const runP=(ms,f,done)=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
+window.demoOpening=()=>{if(beginning)return;const keep=J.start?JSON.stringify(J):null;
+  J=Object.assign(blank(),{seenHow:true,set:[]});lastMode=null;render(true);
+  runP(BEGIN_HOLD_MS,litLines,()=>{openJourney();
+    if(keep)setTimeout(()=>{J=Object.assign(blank(),JSON.parse(keep));save();lastMode=null;render(true)},11000)})};
 }
 </script>
 </body>
