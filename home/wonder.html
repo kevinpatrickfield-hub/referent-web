@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#000">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>referent · wonder</title>
+<style>
+/* referent · wonder: still to be defined (21 playful real-world challenges). For now only its stone and the sign's
+   animation: the wave, dark grey, drawn across in white by a hold, left to right. The screen is the Light Phone's. */
+:root{color-scheme:dark;--ink:#faf9f6;--info:#808080}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000}
+body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#stage{position:fixed;left:50%;top:50%;width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));overflow:hidden}
+html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
+#stone{position:absolute;left:50%;top:96px;width:150px;margin-left:-75px;overflow:visible}
+#holdArea{position:absolute;left:0;right:0;top:0;bottom:46px;touch-action:none}
+#name{position:absolute;bottom:0;right:2px;padding:12px;color:var(--info);font-size:12px;z-index:3}
+</style>
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
+<main id="stage" aria-label="referent · wonder">
+  <svg id="stone" viewBox="-30 -20 760 990" aria-hidden="true"></svg>
+  <div id="holdArea"></div>
+  <button id="name"><span>referent · wonder</span></button>
+</main>
+<script>
+{
+const EMB=window.parent!==window;
+const fit=()=>document.documentElement.style.setProperty('--k',String(EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425)));
+fit();addEventListener('resize',fit);
+const $=id=>document.getElementById(id);
+const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
+const cx=350,cy=370,k=1.225;
+let d='';for(let i=0;i<=80;i++){const t=i/80,x=cx-140*k+280*k*t,y=cy-58*k*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
+$('stone').innerHTML=`<path d="${STONE}" fill="none" stroke="#faf9f6" stroke-width="16"/>
+  <path d="${d}" fill="none" stroke="#4a4845" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="lit" d="${d}" fill="none" stroke="#faf9f6" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>`;
+const lit=p=>$('lit').setAttribute('stroke-dashoffset',String(1-Math.max(0,Math.min(1,p))));
+/* a hold draws the wave across in white over 3 s; letting go early, it slips back */
+{let t0=0,on=false,f=0;const el=$('holdArea');
+  el.addEventListener('pointerdown',()=>{on=true;t0=Date.now();const step=()=>{if(!on)return;const p=(Date.now()-t0)/3000;lit(p);
+    if(p>=1){on=false;setTimeout(()=>{$('lit').style.transition='stroke-dashoffset 1.6s ease';lit(0);setTimeout(()=>$('lit').style.transition='',1700)},1400);return}
+    f=requestAnimationFrame(step)};f=requestAnimationFrame(step)});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>{if(!on)return;on=false;cancelAnimationFrame(f);
+    $('lit').style.transition='stroke-dashoffset .6s ease';lit(0);setTimeout(()=>$('lit').style.transition='',700)}));
+  el.addEventListener('contextmenu',e=>e.preventDefault())}
+$('name').onclick=()=>{if(EMB)parent.referentHome()};
+}
+</script>
+</body>
+</html>

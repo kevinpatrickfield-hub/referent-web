@@ -95,7 +95,7 @@ const C='#faf9f6',cx=350,cy=370;
 const ln=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C}" stroke-width="${w}" stroke-linecap="round"/>`;
 const dot=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${C}"/>`;
 const ring=(x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${C}" stroke-width="${w}"/>`;
-const W=18,WW=10,WC=21,WV=30;
+const W=18,WW=15,WC=21,WV=30; // the rings a little bolder than the signs sheet (10), to match the others on screen
 const G={
  open:k=>ring(cx,cy,100*k,W),
  begin:k=>ln(cx-150*k,cy-80*k,cx+150*k,cy-80*k,W)+ln(cx-150*k,cy,cx+150*k,cy,W)+ln(cx-150*k,cy+80*k,cx+150*k,cy+80*k,W),
@@ -126,7 +126,7 @@ const APPS=[
   {id:'begin',sign:'begin',page:'begin.html',after:'arrive'},
   {id:'look',sign:'corners',page:'look.html',after:'begin'},
   {id:'ask',sign:'dots',page:'ask.html',after:'look'},
-  {id:'wonder',sign:'wave',page:null,after:'ask'},
+  {id:'wonder',sign:'wave',page:'wonder.html',after:'ask'},
   {id:'witness',sign:'rings',page:'witness.html'},
 ];
 const lit=a=>H.all||H.tester||!a.after||finished[a.after]();

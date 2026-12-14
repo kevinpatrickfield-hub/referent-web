@@ -301,7 +301,7 @@ for(let i=0;i<DAYS;i++){const x=(RING*Math.cos(ang(i))).toFixed(1),y=(RING*Math.
   dots+=`<circle id="d${i}" cx="${x}" cy="${y}" r="${DOT}"/><circle id="g${i}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/><circle id="t${i}" cx="${x}" cy="${y}" r="${DOT-.8}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity="0"/>`}
 $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
   <path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
-  <circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--soft)" stroke-width="2.4" style="transition:opacity .9s ease,stroke .9s ease"/>
+  <circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="#4a4845" stroke-width="2.4" style="transition:opacity .9s ease,stroke .9s ease"/>
   <circle id="wFill" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0" style="transform-box:fill-box;transform-origin:center"/>
   <circle id="wBreath" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0"/>
   <g id="fadeB" class="fade">${Array.from({length:7},(_,i)=>{const r=WR+19,a=(-90+(i+.5)*360/7)*Math.PI/180;
@@ -368,7 +368,7 @@ function render(){
   for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','4');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
     else{d.setAttribute('r','3.2');d.setAttribute('fill','none');d.setAttribute('stroke',i===n&&J.start&&!J.closed?'var(--ink)':'var(--dim)');d.setAttribute('stroke-width','1.4')}} /* the next sit: a white rim, as today on the ring (v0.68) */
   /* arrive's mark (v0.70): a dot where the window ring was; grey, white once the day is complete; it gives way to the breath during a sit, and to the colour in stone mode */
-  $('winLine').style.stroke=full?'var(--ink)':'var(--soft)';$('winLine').style.opacity=sitting||J.stone?0:1;
+  $('winLine').style.stroke=full?'var(--ink)':'#4a4845';$('winLine').style.opacity=sitting||J.stone?0:1;
   if(!starting){const pre=!J.start?'0':'1';for(let i=0;i<DAYS;i++)$('d'+i).setAttribute('opacity',pre);for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',pre)}
   $('quick').hidden=!(J.quick&&J.start&&!sitting&&!J.closed);
   $('qSit').hidden=full;

@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* home: the stone, the days beneath it, one quiet line under them */
 #stoneBox{position:absolute;left:50%;top:44px;width:88px;margin-left:-44px;transition:opacity 1s ease}
 #stone{width:88px;height:auto;display:block;overflow:visible}
-#stone .c{stroke:#8a8784;transition:stroke 1.2s ease}
+#stone .c{stroke:#4a4845;transition:stroke 1.2s ease}
 #stone .c.on{stroke:#faf9f6}
 #holdArea{position:absolute;left:0;right:0;top:0;bottom:60px;z-index:2;touch-action:none}
 #days{position:absolute;left:0;right:0;top:206px;opacity:0;display:grid;grid-template-columns:repeat(7,auto);gap:9px;justify-content:center;transition:opacity 1s ease,top 2.4s cubic-bezier(.4,0,.2,1),gap 2.4s cubic-bezier(.4,0,.2,1)}
@@ -275,11 +275,12 @@ function press(el,{ms,can,draw,onHold,onTap}){
   el.addEventListener('contextmenu',e=>e.preventDefault());
 }
 
-/* ---- the stone's four corners: a hold lights them, one at a time to begin a journey, all together to look ---- */
+/* ---- the stone's four corners, dark grey: the hold that begins a journey lights them one at a time; the hold to look
+   lights just one (the top left), and once today's photo is taken that one corner stays white ---- */
 const corners=[...document.querySelectorAll('#stone .c')];
 const cg=$('cg');
-function cornersSoft(p,together){corners.forEach((c,k)=>{const v=together?p:Math.max(0,Math.min(1,p*4-k));
-  const g=Math.round(138+(250-138)*v);c.style.stroke='rgb('+g+','+Math.round(135+(249-135)*v)+','+Math.round(132+(246-132)*v)+')'});
+function cornersSoft(p,together){corners.forEach((c,k)=>{const v=together?(k===0?p:0):Math.max(0,Math.min(1,p*4-k));
+  c.style.stroke='rgb('+Math.round(74+(250-74)*v)+','+Math.round(72+(249-72)*v)+','+Math.round(69+(246-69)*v)+')'});
   // opening the camera: the corners also open outward, as the viewfinder they're about to become
   const k=together&&mode()==='look'?1+.55*p*p:1;cg.setAttribute('transform','translate(350 370) scale('+k+') translate(-350 -370)')}
 function resetCorners(){corners.forEach(c=>{c.style.stroke='';c.classList.remove('on')});cg.removeAttribute('transform')}
