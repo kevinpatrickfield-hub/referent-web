@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#000">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>referent · witness</title>
+<style>
+/* referent · witness: the together mode (outline of operations, Dec 14 2026). Two people, one phone lying flat
+   between them. One asks, one answers, the asker only listens; then they switch and the screen turns to face the
+   other. Three kinds of set: the 36 questions (Aron et al., 1997) as three sittings of 12, open dyads, and your own
+   question (timer and bell only). Each sitting opens and closes with a minute of looking at each other.
+   Nothing is written or kept except which sets are done. The screen is the Light Phone's, 360 x 413. */
+:root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000}
+body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+[hidden]{display:none!important}
+#stage{position:fixed;left:50%;top:calc(50% - var(--lift,0px));width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));overflow:hidden}
+html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
+/* everything that turns to face the asker */
+#wrap{position:absolute;inset:0;transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
+#wrap.flip{transform:rotate(180deg)}
+#stone{position:absolute;left:50%;overflow:visible;transition:width 1.4s cubic-bezier(.4,0,.2,1),top 1.4s cubic-bezier(.4,0,.2,1),margin 1.4s cubic-bezier(.4,0,.2,1)}
+/* where the stone sits: at home, small at the top; arriving and closing, alone in the middle; in a turn, above the question */
+body[data-at="home"] #stone,body[data-at="fresh"] #stone{width:58px;margin-left:-29px;top:20px}
+body[data-at="fresh"] #stone{width:96px;margin-left:-48px;top:122px}
+body[data-at="still"] #stone{width:118px;margin-left:-59px;top:92px}
+body[data-at="turn"] #stone{width:62px;margin-left:-31px;top:46px}
+#shadow{position:absolute;left:50%;top:258px;width:78px;height:14px;margin-left:-39px;border-radius:50%;background:radial-gradient(closest-side,rgba(138,135,132,.42),rgba(138,135,132,0));pointer-events:none;transition:opacity 1s ease;opacity:0}
+body[data-at="fresh"] #shadow{opacity:1}
+#signG{transition:opacity 1.2s ease}
+#signG .w{transition:opacity 1.4s ease}
+/* the sets */
+#sets{position:absolute;left:0;right:0;top:118px;display:flex;flex-direction:column;align-items:center;transition:opacity .9s ease}
+body:not([data-at="home"]) #sets{opacity:0;pointer-events:none}
+.set{position:relative;font-size:13px;color:var(--grey);padding:4px 16px;line-height:18px;transition:color .5s ease}
+.set.on{color:var(--ink)}
+.set .mk{position:absolute;left:-2px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%}
+.set.done .mk{background:var(--ink)}
+.set.next .mk{border:1.2px solid var(--ink)}
+.set.sep{margin-top:8px}
+/* the question */
+#qbox{position:absolute;left:28px;right:28px;top:142px;text-align:center;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
+#qbox.on{opacity:1}
+#qbox .of{color:var(--info);font-size:12px;margin-bottom:10px;min-height:16px}
+#qbox .q{font-size:19px;line-height:1.38}
+#still{position:absolute;left:0;right:0;top:268px;text-align:center;color:var(--info);font-size:13px;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
+#still.on{opacity:1}
+.breath{transform-box:fill-box;transform-origin:center;animation:br 10s ease-in-out infinite,brin 2.5s ease-out both}
+@keyframes brin{from{fill-opacity:0}to{fill-opacity:1}}
+@keyframes br{0%,100%{transform:scale(.3);opacity:.12}50%{transform:scale(1);opacity:.95}}
+#holdArea{position:absolute;left:0;right:0;top:0;bottom:46px;z-index:2;touch-action:none}
+body[data-at="home"] #holdArea{top:0;bottom:46px}
+#how{position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:3;touch-action:none}
+#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(138,135,131,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
+body.unseen #how span{color:var(--ink)}
+#name{position:absolute;bottom:0;right:2px;padding:12px;z-index:3;color:var(--info);font-size:12px}
+#name.hide span{opacity:0}
+body:not([data-at="home"]):not([data-at="fresh"]) #how,body:not([data-at="home"]):not([data-at="fresh"]) #name{display:none}
+#short{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--dim);font-size:10px;pointer-events:none}
+.page{position:absolute;inset:0;background:#000;z-index:5;display:flex;flex-direction:column}
+.bar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:44px;flex:none}
+.bar button{height:44px;display:grid;place-items:center}
+.bar button svg{width:10px;height:17px}
+.tabs{display:flex;justify-content:center;gap:4px;font-size:12px}
+.tabs button{padding:4px 8px;color:var(--info)}
+.tabs button.on{color:var(--ink)}
+.pane{flex:1;padding:16px 26px 0}
+.step{margin:0 0 12px}.step b{font-weight:500;font-size:15px}.step span{color:var(--info);font-size:14px}
+.why h2{font-weight:400;font-size:20px;margin:0 0 12px}
+.why p{margin:0 0 12px;color:var(--info);font-size:14px}.why b{color:var(--ink);font-weight:500}
+.credit{color:var(--dim);font-size:11px;margin-top:14px}
+.ver{color:var(--dim);font-size:10px;text-align:center;padding:0 0 10px}
+#test{z-index:7;align-items:center;justify-content:center}
+#test div{display:flex;flex-direction:column;align-items:flex-start}
+#test button{padding:9px 0;font-size:15px}
+#test .h{color:var(--grey);font-size:12px;margin-bottom:4px}
+</style>
+</head>
+<body class="unseen" data-at="fresh">
+<script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
+<main id="stage" aria-label="referent · witness">
+  <div id="wrap">
+    <div id="shadow"></div>
+    <svg id="stone" viewBox="-30 -20 760 990" aria-hidden="true"></svg>
+    <div id="sets"></div>
+    <div id="qbox"><div class="of" id="qOf"></div><div class="q" id="qText"></div></div>
+    <div id="still"></div>
+  </div>
+  <div id="holdArea"></div>
+  <button id="how" aria-label="How this works"><span>?</span></button>
+  <button id="name" aria-label="referent · witness"><span>referent · witness</span></button>
+  <div id="short" hidden>short turns</div>
+
+  <section id="howPage" class="page" hidden>
+    <div class="bar"><button id="howBack" aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><nav class="tabs"><button data-p="pHow" class="on">how this works</button><button data-p="pWhy">why this</button></nav><span></span></div>
+    <div class="pane" id="pHow">
+      <div class="step"><b>1 · Sit</b> <span>face to face, one phone between you.</span></div>
+      <div class="step"><b>2 · Ask</b> <span>the question aloud. Then only listen.</span></div>
+      <div class="step"><b>3 · Answer</b> <span>until the bell.</span></div>
+      <div class="step"><b>4 · Switch.</b> <span>Say thank you. The phone turns to the other.</span></div>
+      <p class="credit">The 36 questions: Aron, Melinat, Aron, Vallone and Bator (1997).</p>
+    </div>
+    <div class="pane why" id="pWhy" hidden>
+      <h2><i>by design</i></h2>
+      <p><b>Listening without answering</b>: being heard is rare, and so is hearing.</p>
+      <p><b>The same question again</b>: each answer goes a little further.</p>
+      <p><b>Nothing is kept.</b> What's said stays between you.</p>
+    </div>
+    <div class="ver" id="ver"></div>
+  </section>
+  <section id="test" class="page" hidden>
+    <div>
+      <span class="h">test settings</span>
+      <button id="tShort"></button>
+      <button id="tUndone">mark all undone</button>
+      <button id="tReset">reset everything</button>
+      <button id="tClose">close</button>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const VERSION='0.1';
+const EMB=window.parent!==window;
+function fit(){
+  const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k));
+  const gap=navigator.standalone&&!EMB?Math.max(0,Math.min(80,screen.height-innerHeight)):0;
+  document.documentElement.style.setProperty('--lift',(gap/2)+'px')}
+fit();addEventListener('resize',fit);
+
+/* the 36 questions, as published (Aron et al., 1997), in their three sets of 12 */
+const Q36=[[
+'Given the choice of anyone in the world, whom would you want as a dinner guest?',
+'Would you like to be famous? In what way?',
+'Before making a telephone call, do you ever rehearse what you are going to say? Why?',
+'What would constitute a “perfect” day for you?',
+'When did you last sing to yourself? To someone else?',
+'If you were able to live to the age of 90 and retain either the mind or body of a 30-year-old for the last 60 years of your life, which would you want?',
+'Do you have a secret hunch about how you will die?',
+'Name three things you and your partner appear to have in common.',
+'For what in your life do you feel most grateful?',
+'If you could change anything about the way you were raised, what would it be?',
+'Take four minutes and tell your partner your life story in as much detail as possible.',
+'If you could wake up tomorrow having gained any one quality or ability, what would it be?'],[
+'If a crystal ball could tell you the truth about yourself, your life, the future or anything else, what would you want to know?',
+'Is there something that you’ve dreamed of doing for a long time? Why haven’t you done it?',
+'What is the greatest accomplishment of your life?',
+'What do you value most in a friendship?',
+'What is your most treasured memory?',
+'What is your most terrible memory?',
+'If you knew that in one year you would die suddenly, would you change anything about the way you are now living? Why?',
+'What does friendship mean to you?',
+'What roles do love and affection play in your life?',
+'Alternate sharing something you consider a positive characteristic of your partner. Share a total of five items.',
+'How close and warm is your family? Do you feel your childhood was happier than most other people’s?',
+'How do you feel about your relationship with your mother?'],[
+'Make three true “we” statements each. For instance, “We are both in this room feeling …”',
+'Complete this sentence: “I wish I had someone with whom I could share …”',
+'If you were going to become a close friend with your partner, please share what would be important for him or her to know.',
+'Tell your partner what you like about them; be very honest this time, saying things that you might not say to someone you’ve just met.',
+'Share with your partner an embarrassing moment in your life.',
+'When did you last cry in front of another person? By yourself?',
+'Tell your partner something that you like about them already.',
+'What, if anything, is too serious to be joked about?',
+'If you were to die this evening with no opportunity to communicate with anyone, what would you most regret not having told someone? Why haven’t you told them yet?',
+'Your house, containing everything you own, catches fire. After saving your loved ones and pets, you have time to safely make a final dash to save any one item. What would it be? Why?',
+'Of all the people in your family, whose death would you find most disturbing? Why?',
+'Share a personal problem and ask your partner’s advice on how he or she might handle it. Also, ask your partner to reflect back to you how you seem to be feeling about the problem you have chosen.']];
+/* open dyads: our own wording, in the authentic relating style (draft, to workshop) */
+const OPEN=['tell me what’s here for you right now.','tell me something you notice about me.','tell me what you want.','tell me something you haven’t said.','tell me who you are.'];
+const SETS=[
+  {id:'q1',label:'36 questions · I',kind:'36',n:0},{id:'q2',label:'36 questions · II',kind:'36',n:1},{id:'q3',label:'36 questions · III',kind:'36',n:2},
+  ...OPEN.map((q,i)=>({id:'o'+i,label:q,kind:'open',q})),
+  {id:'own',label:'your own question',kind:'own'}];
+const TURN_MS=5*60e3,TURNS=4,ARRIVE_MS=60e3,CLOSE_MS=60e3,CLOSE3_MS=4*60e3,SET36_MS=15*60e3,SWITCH_MS=5000,SHORT_MS=10e3;
+const HOLD_MS=3000,TEST_HOLD_MS=15000;
+const K='referent-home-witness';
+const $=id=>document.getElementById(id);
+const blank=()=>({done:{},seenHow:false,nameHidden:false});
+let J=blank();
+try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
+let short=false,chosen=null;
+const ms=m=>short?Math.min(m,SHORT_MS):m;
+
+/* ---- the stone with witness's sign (woven rings), as on the signs sheet ---- */
+const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
+const cx=350,cy=370,WW=10;
+const rings=(k,C,bg,id)=>{const r=120*k,o=68*k,y=Math.sqrt(r*r-o*o),c=40*k,ring=(x,R,w,col)=>`<circle cx="${x}" cy="${cy}" r="${R}" fill="none" stroke="${col}" stroke-width="${w}"/>`;
+  return `<defs><clipPath id="t${id}" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${cy-y}" r="${c}"/></clipPath><clipPath id="b${id}" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${cy+y}" r="${c}"/></clipPath></defs>`+
+  ring(cx-o,r,WW,C)+ring(cx+o,r,WW,C)+`<g clip-path="url(#t${id})">${ring(cx-o,r,WW+22,bg)}${ring(cx+o,r,WW,C)}</g><g clip-path="url(#b${id})">${ring(cx+o,r,WW+22,bg)}${ring(cx-o,r,WW,C)}</g>`};
+const HR=150,HC=2*Math.PI*HR;
+$('stone').innerHTML=`<path d="${STONE}" fill="none" stroke="#faf9f6" stroke-width="22"/>
+  <g id="signG"><g>${rings(1.07,'#8a8784','#000','g')}</g><g class="w" id="signW" opacity="0">${rings(1.07,'#faf9f6','#000','w')}</g></g>
+  <g id="breathG"></g>
+  <circle id="hold" cx="${cx}" cy="${cy}" r="${HR}" fill="none" stroke="#faf9f6" stroke-width="22" stroke-dasharray="${HC}" stroke-dashoffset="${HC}" transform="rotate(-90 ${cx} ${cy})"/>`;
+const setHold=(p,w)=>{const h=$('hold');h.setAttribute('stroke-dashoffset',String(HC*(1-Math.max(0,Math.min(1,p)))));h.setAttribute('stroke-width',String(w||22))};
+
+/* ---- the home: the sets as short grey lines ---- */
+$('sets').innerHTML=SETS.map((s,i)=>`<button class="set${i===3||i===8?' sep':''}" data-id="${s.id}"><span class="mk"></span>${s.label}</button>`).join('');
+function render(){
+  document.body.classList.toggle('unseen',!J.seenHow);
+  if(!R)document.body.dataset.at=J.seenHow?'home':'fresh';
+  const next=SETS.find(s=>s.kind==='36'&&!J.done[s.id]);
+  document.querySelectorAll('.set').forEach(b=>{const id=b.dataset.id;b.classList.toggle('on',id===chosen);b.classList.toggle('done',!!J.done[id]);b.classList.toggle('next',!!next&&next.id===id)});
+  $('name').classList.toggle('hide',!EMB&&J.nameHidden);
+  $('short').hidden=!short;
+}
+$('sets').addEventListener('click',e=>{const b=e.target.closest('.set');if(!b||R)return;chosen=b.dataset.id;render()});
+
+/* ---- sound, and the screen kept on ---- */
+let ac=null,wl=null;
+function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function bell(){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
+async function wake(on){try{
+  if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen');
+    wl.addEventListener('release',()=>{if(R&&!document.hidden)wake(true)})}
+  else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
+
+/* ---- a sitting ---- */
+let R=null,timer=0,raf=0; // R: {set, phase, turn, qi, flip, t0, dur, rang}
+function at(where){document.body.dataset.at=where}
+function breath(on){$('breathG').innerHTML=on?`<circle class="breath" cx="${cx}" cy="${cy}" r="112" fill="#faf9f6"/>`:''}
+function run(ms,done,drain){clearInterval(timer);cancelAnimationFrame(raf);R.t0=Date.now();R.dur=ms;
+  if(drain){const step=()=>{if(!R)return;setHold(1-(Date.now()-R.t0)/R.dur,8);raf=requestAnimationFrame(step)};step()}
+  timer=setInterval(()=>{if(R&&Date.now()-R.t0>=R.dur){clearInterval(timer);cancelAnimationFrame(raf);done()}},250)}
+function showQ(of,text){$('qOf').textContent=of;$('qText').textContent=text;$('qbox').classList.add('on')}
+const hideQ=()=>$('qbox').classList.remove('on');
+function begin(){
+  const set=SETS.find(s=>s.id===chosen);if(!set)return;
+  R={set,phase:'arrive',turn:0,qi:0,flip:false};
+  wake(true);at('still');setHold(0);breath(true);render();
+  run(ms(ARRIVE_MS),()=>{bell();firstTurn()});
+}
+function firstTurn(){
+  breath(false);at('turn');
+  if(R.set.kind==='36'){R.phase='36';R.qi=0;ask36();run(ms(SET36_MS),()=>{bell();R.rang=true},true)}
+  else{R.phase='turn';R.turn=0;turn()}
+}
+function turn(){
+  if(R.set.kind==='open')showQ('',R.set.q);else hideQ();
+  run(ms(TURN_MS),endTurn,true);
+}
+function endTurn(){
+  bell();R.turn++;hideQ();setHold(0);
+  if(R.turn>=TURNS){close();return}
+  R.phase='switch';
+  setTimeout(()=>{if(!R)return;R.flip=!R.flip;$('wrap').classList.toggle('flip',R.flip)},1400);
+  setTimeout(()=>{if(!R||R.phase!=='switch')return;R.phase='turn';turn()},SWITCH_MS);
+}
+function ask36(){
+  hideQ();
+  setTimeout(()=>{if(!R)return;showQ((R.qi+1)+' of 12',Q36[R.set.n][R.qi])},R.qi?900:0);
+}
+function next36(){
+  if(R.qi>=11||R.rang){R.all=true;close();return}  // after the 12th, or the first tap after the 15-minute bell
+  R.qi++;R.flip=!R.flip;hideQ();
+  setTimeout(()=>{if(!R)return;$('wrap').classList.toggle('flip',R.flip)},700);
+  setTimeout(()=>{if(!R)return;showQ((R.qi+1)+' of 12',Q36[R.set.n][R.qi])},2100);
+}
+function close(){
+  clearInterval(timer);cancelAnimationFrame(raf);
+  if(R.set.kind==='36'&&!R.all){end(false);return}  // the bell came before all 12: not marked done
+  R.phase='close';hideQ();setHold(0);R.flip=false;$('wrap').classList.remove('flip');
+  setTimeout(()=>{if(!R)return;at('still');breath(true);
+    if(R.set.id==='q3'){$('still').textContent='look at each other. 4 minutes.';$('still').classList.add('on');setTimeout(()=>$('still').classList.remove('on'),6000)}
+    run(ms(R.set.id==='q3'?CLOSE3_MS:CLOSE_MS),()=>{bell();end(true)})},1200);
+}
+function end(done){
+  clearInterval(timer);cancelAnimationFrame(raf);breath(false);hideQ();$('still').classList.remove('on');
+  const set=R?R.set:null;R=null;wake(false);setHold(0);$('wrap').classList.remove('flip');
+  if(done&&set){J.done[set.id]=true;save();$('signW').setAttribute('opacity','1');setTimeout(()=>$('signW').setAttribute('opacity','0'),2200)}
+  render();
+}
+
+/* ---- touch: a tap moves the 36 questions on; holding 3 s begins a sitting (with a set chosen), or ends what's running ---- */
+{
+  const el=$('holdArea');let t0=0,on=false,moved=false,f=0,base=0,hit=null;
+  const mode=()=>!R?(J.seenHow&&chosen?'begin':null):'stop';
+  el.addEventListener('pointerdown',e=>{
+    hit=!R?document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('set')):null;
+    on=false;moved=false;t0=Date.now();
+    const m=mode();if(!m)return;audio();on=true;moved=false;t0=Date.now();
+    base=R&&(R.phase==='turn'||R.phase==='36')?(1-(Date.now()-R.t0)/R.dur):0;
+    const step=()=>{if(!on)return;const p=Math.min(1,(Date.now()-t0)/HOLD_MS);
+      if(p>.08)moved=true;
+      if(m==='begin')setHold(p);else if(R&&R.phase!=='turn'&&R.phase!=='36')setHold(p);
+      if(p>=1){on=false;if(m==='begin')begin();else stop();return}
+      f=requestAnimationFrame(step)};f=requestAnimationFrame(step)});
+  const up=()=>{
+    // a tap on a line chooses it (a hold anywhere begins the chosen one)
+    if(!R&&hit&&Date.now()-t0<450&&!on||(!R&&hit&&on&&!moved)){chosen=hit.dataset.id;hit=null;on=false;cancelAnimationFrame(f);setHold(0);render();return}
+    if(!on)return;on=false;cancelAnimationFrame(f);
+    if(!moved&&R&&R.phase==='36'){next36();return}
+    if(!R)setHold(0);else if(R.phase==='arrive'||R.phase==='close')setHold(0)};
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up));
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+/* holding: while arriving, ends the sitting (nothing marked); in a dyad turn, ends the turn early (it still counts);
+   in the 36, ends the set (done only if all 12 were asked); while closing, ends it and counts */
+function stop(){
+  if(!R)return;
+  if(R.phase==='arrive'){end(false);return}
+  if(R.phase==='turn'){clearInterval(timer);cancelAnimationFrame(raf);endTurn();return}
+  if(R.phase==='36'){R.all=R.qi>=11;if(R.all)close();else end(false);return}
+  if(R.phase==='close'){bell();end(true)}
+}
+
+/* ---- corners ---- */
+{let t=0,held=false;const b=$('how');
+  b.addEventListener('pointerdown',()=>{held=false;clearTimeout(t);t=setTimeout(()=>{held=true;openTest()},TEST_HOLD_MS)});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(t)));
+  b.addEventListener('click',()=>{if(held)return;$('ver').textContent='referent · witness v'+VERSION;$('howPage').hidden=false});
+  b.addEventListener('contextmenu',e=>e.preventDefault())}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('#howPage .pane').forEach(p=>p.hidden=p.id!==b.dataset.p)});
+$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save()}render()};
+$('name').onclick=()=>{if(EMB){parent.referentHome();return}J.nameHidden=!J.nameHidden;save();render()};
+function openTest(){$('tShort').textContent='short turns: '+(short?'on':'off');$('test').hidden=false}
+$('tShort').onclick=()=>{short=!short;openTest();render()};
+$('tUndone').onclick=()=>{J.done={};save();$('test').hidden=true;render()};
+$('tReset').onclick=()=>{if(R)end(false);J=blank();chosen=null;save();$('test').hidden=true;render()};
+$('tClose').onclick=()=>{$('test').hidden=true};
+render();
+}
+</script>
+</body>
+</html>

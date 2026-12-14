@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#000">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="referent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>referent</title>
+<style>
+/* referent: the combined app. The home is the six signs standing alone, in a column; each sign opens its
+   practice. Everything happens inside the Light Phone's screen (360 x 413), scaled up and centred on the
+   iPhone, so what's tried here is what the Light Phone will show. Each practice runs in a frame of exactly
+   that size (arrive.html, begin.html, look.html are made by tools/build-home.py; ask.html is its own). */
+:root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000}
+body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+[hidden]{display:none!important}
+#stage{position:fixed;left:50%;top:calc(50% - var(--lift,0px));width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));outline:1px solid #161616;outline-offset:2px;overflow:hidden}
+#home{position:absolute;inset:0;transition:opacity .7s ease}
+#home.away{opacity:0;pointer-events:none}
+/* teaching: the plain stone, small, at the top: referent's own mark */
+#teach{position:absolute;left:50%;top:14px;width:60px;margin-left:-30px;height:58px;display:grid;place-items:center}
+#teach svg{width:26px;height:auto;overflow:visible}
+/* the six, in a column */
+#signs{position:absolute;left:0;right:0;top:78px;bottom:24px;display:flex;flex-direction:column;justify-content:space-between}
+.sign{position:relative;height:48px;display:block;width:100%}
+.sign svg{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;overflow:visible;transition:opacity .6s ease}
+.sign.dim svg{opacity:.22}
+.sign .nm,#teach .nm{position:absolute;left:calc(50% + 40px);top:50%;transform:translateY(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
+#teach .nm{left:calc(50% + 34px)}
+.sign .nm.on,#teach .nm.on{opacity:1}
+#name{position:absolute;bottom:0;right:2px;padding:12px;color:var(--info);font-size:12px}
+/* a practice: its own frame, the Light Phone's size */
+.frame{position:absolute;inset:0;width:360px;height:413px;border:0;background:#000;opacity:0;transition:opacity .7s ease;pointer-events:none}
+.frame.on{opacity:1;pointer-events:auto}
+/* test settings: hold the stone 15 s */
+#test{position:absolute;inset:0;background:#000;z-index:5;display:flex;align-items:center;justify-content:center}
+#test div{display:flex;flex-direction:column;align-items:flex-start}
+#test button{padding:10px 0;font-size:16px}
+#test .h{color:var(--grey);font-size:13px;margin-bottom:6px}
+#test .ver{color:var(--dim);font-size:11px;margin-top:14px}
+#hint{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:32px;text-align:center}
+.hbox{max-width:300px}.hbox p{margin:0 0 22px;font-size:19px;line-height:1.5}.hbox b{font-weight:500}
+.hbox .sub{color:var(--grey);font-size:16px}.hbox .ok{color:var(--dim);font-size:13px;margin:10px 0 0}
+.shr{width:17px;height:21px;vertical-align:-3px;margin:0 2px}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="referent">
+  <div id="home">
+    <button id="teach" aria-label="teaching"><svg viewBox="-6 0 712 960" aria-hidden="true"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#faf9f6" stroke-width="30"/></svg><span class="nm"></span></button>
+    <div id="signs"></div>
+    <div id="name">referent</div>
+  </div>
+  <section id="test" hidden>
+    <div>
+      <span class="h">test settings</span>
+      <button id="tAll"></button>
+      <button id="tReset">reset everything</button>
+      <button id="tClose">close</button>
+      <span class="ver" id="ver"></span>
+    </div>
+  </section>
+</main>
+<div id="hint" hidden role="dialog"></div>
+
+<script>
+{
+const VERSION='0.1';
+const K='referent-home';
+const $=id=>document.getElementById(id);
+function fit(){
+  const k=Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k));
+  /* centred on the whole screen, even if a home-screen app starts below the status bar */
+  const gap=navigator.standalone?Math.max(0,Math.min(80,screen.height-innerHeight)):0;
+  document.documentElement.style.setProperty('--lift',(gap/2)+'px')}
+fit();addEventListener('resize',fit);
+
+let H={all:false};
+try{const v=JSON.parse(localStorage.getItem(K));if(v)H=Object.assign(H,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(H))}catch(e){}};
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))||null}catch(e){return null}};
+
+/* ---- the signs: drawn as on the signs sheet (v10), each scaled to the same weight of ink ---- */
+const C='#faf9f6',cx=350,cy=370;
+const ln=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C}" stroke-width="${w}" stroke-linecap="round"/>`;
+const dot=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${C}"/>`;
+const ring=(x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${C}" stroke-width="${w}"/>`;
+const W=18,WW=10,WC=21,WV=30;
+const G={
+ open:k=>ring(cx,cy,100*k,W),
+ begin:k=>ln(cx-150*k,cy-80*k,cx+150*k,cy-80*k,W)+ln(cx-150*k,cy,cx+150*k,cy,W)+ln(cx-150*k,cy+80*k,cx+150*k,cy+80*k,W),
+ corners:k=>{const h=100*k,a=70*k;return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([sx,sy])=>`<path d="M${cx+sx*h} ${cy+sy*(h-a)}L${cx+sx*h} ${cy+sy*h}L${cx+sx*(h-a)} ${cy+sy*h}" fill="none" stroke="${C}" stroke-width="${WC}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')},
+ dots:k=>dot(cx-100*k,cy,30*k)+dot(cx,cy,30*k)+dot(cx+100*k,cy,30*k),
+ wave:k=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=cx-140*k+280*k*t,y=cy-58*k*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return `<path d="${d}" fill="none" stroke="${C}" stroke-width="${WV}" stroke-linecap="round" stroke-linejoin="round"/>`},
+ rings:k=>{const r=120*k,o=68*k,y=Math.sqrt(r*r-o*o),c=40*k;return `<defs><clipPath id="wt" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${cy-y}" r="${c}"/></clipPath><clipPath id="wb" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${cy+y}" r="${c}"/></clipPath></defs>`+ring(cx-o,cy,r,WW)+ring(cx+o,cy,r,WW)+
+  `<g clip-path="url(#wt)"><circle cx="${cx-o}" cy="${cy}" r="${r}" fill="none" stroke="#000" stroke-width="${WW+22}"/>${ring(cx+o,cy,r,WW)}</g>`+
+  `<g clip-path="url(#wb)"><circle cx="${cx+o}" cy="${cy}" r="${r}" fill="none" stroke="#000" stroke-width="${WW+22}"/>${ring(cx-o,cy,r,WW)}</g>`}
+};
+const KS={open:1.284,begin:0.848,corners:1.126,dots:1.312,wave:1.225,rings:1.07};
+const bare=g=>`<svg viewBox="${cx-230} ${cy-230} 460 460" aria-hidden="true">${G[g](KS[g])}</svg>`;
+
+/* ---- the practices, in order. arrive and witness are open from the start; each finished journey
+   lights the next of the solo ones: begin, look, ask, then wonder ---- */
+const DEVELOP=3;
+const finished={
+  arrive:()=>{const j=read('referent-home-arrive');return !!j&&(j.closed||j.number>1)},
+  begin:()=>{const j=read('referent-home-begin');return !!j&&(j.closed||j.number>1)},
+  look:()=>{const j=read('referent-home-look');if(!j)return false;if(j.number>1)return true;if(!j.start)return false;
+    const [y,m,d]=j.start.split('-').map(Number),t=new Date();t.setDate(t.getDate()+(j.off||0));
+    const i=Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(y,m-1,d))/864e5);return i>=(j.len||21)+DEVELOP},
+  ask:()=>{const j=read('referent-home-ask');return !!j&&(j.closed||j.number>1)},
+  wonder:()=>false,
+};
+const APPS=[
+  {id:'arrive',sign:'open',page:'arrive.html'},
+  {id:'begin',sign:'begin',page:'begin.html',after:'arrive'},
+  {id:'look',sign:'corners',page:'look.html',after:'begin'},
+  {id:'ask',sign:'dots',page:'ask.html',after:'look'},
+  {id:'wonder',sign:'wave',page:null,after:'ask'},
+  {id:'witness',sign:'rings',page:'witness.html'},
+];
+const lit=a=>H.all||!a.after||finished[a.after]();
+$('signs').innerHTML=APPS.map(a=>`<button class="sign" data-id="${a.id}" aria-label="${a.id}">${bare(a.sign)}<span class="nm"></span></button>`).join('');
+function render(){
+  APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a))});
+  $('tAll').textContent=H.all?'light all: on':'light all: off';
+  $('ver').textContent='referent v'+VERSION;
+}
+
+/* ---- a tap on a sign: its name fades in beside it, then the practice opens. A dim one says what opens it;
+   one not yet made says so ---- */
+let nameT=0,opening=false;
+function say(el,txt,ms){document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));clearTimeout(nameT);
+  const n=el.querySelector('.nm');n.textContent=txt;void n.offsetWidth;n.classList.add('on');nameT=setTimeout(()=>n.classList.remove('on'),ms)}
+const frames={};
+function open(a){
+  if(opening)return;opening=true;
+  say(document.querySelector(`.sign[data-id="${a.id}"]`),a.id,1400);
+  let f=frames[a.id];
+  if(!f){f=document.createElement('iframe');f.className='frame';f.src=a.page;f.title='referent · '+a.id;
+    f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');$('stage').appendChild(f);frames[a.id]=f}
+  setTimeout(()=>{$('home').classList.add('away');f.classList.add('on');H.open=a.id;save();opening=false;
+    try{f.contentWindow.focus()}catch(e){}},900);
+}
+/* each practice's corner name calls this: back to the six */
+window.referentHome=()=>{Object.values(frames).forEach(f=>f.classList.remove('on'));$('home').classList.remove('away');
+  document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render()};
+$('signs').addEventListener('click',e=>{
+  const b=e.target.closest('.sign');if(!b)return;const a=APPS.find(x=>x.id===b.dataset.id);
+  if(!lit(a)){say(b,'after '+a.after,2600);return}
+  if(!a.page){say(b,a.id+' · soon',2200);return}
+  open(a);
+});
+
+/* ---- teaching: the plain stone. A tap says it's coming; holding it 15 s opens the test settings ---- */
+{
+  let t=0,held=false;
+  const st=$('teach');
+  st.addEventListener('pointerdown',()=>{held=false;clearTimeout(t);t=setTimeout(()=>{held=true;$('test').hidden=false;render()},15000)});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>st.addEventListener(ev,()=>clearTimeout(t)));
+  st.addEventListener('click',()=>{if(held)return;say(st,'teaching · soon',2200)});
+  st.addEventListener('contextmenu',e=>e.preventDefault());
+}
+$('tAll').onclick=()=>{H.all=!H.all;save();render()};
+$('tReset').onclick=async()=>{
+  Object.values(frames).forEach(f=>f.remove());for(const k in frames)delete frames[k];
+  try{Object.keys(localStorage).filter(k=>k.startsWith('referent-home')).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  try{indexedDB.deleteDatabase('referent-home-look')}catch(e){}
+  H={all:false};save();$('test').hidden=true;window.referentHome()};
+$('tClose').onclick=()=>{$('test').hidden=true};
+
+/* ---- first visit: in Safari, how to add referent to the home screen; at home, the bell ---- */
+{
+  const standalone=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  const SHARE='<svg class="shr" viewBox="0 0 20 24" aria-label="Share"><path d="M10 2v13M5.5 6.5 10 2l4.5 4.5M6.5 10H3v12h14V10h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  const VOL='<p class="sub">Make sure your volume is up.<br>A bell ends each sit.</p>';
+  let seenVol=false;try{seenVol=localStorage.getItem('referent-home-vol')==='1'}catch(e){}
+  const h=$('hint');
+  if(ios&&!standalone){
+    h.innerHTML='<div class="hbox"><p>Tap '+SHARE+' Share, then <b>Add to Home Screen</b>, and open referent from there.</p>'+VOL+'<p class="ok">tap to close</p></div>';
+    h.hidden=false;
+  }else if(standalone&&!seenVol){
+    h.innerHTML='<div class="hbox">'+VOL+'<p class="ok">tap to begin</p></div>';
+    h.hidden=false;
+  }
+  h.onclick=()=>{h.hidden=true;if(standalone)try{localStorage.setItem('referent-home-vol','1')}catch(e){}};
+}
+
+/* opened again with a practice open (a sit running, say): go straight back into it */
+render();
+if(H.open){const a=APPS.find(x=>x.id===H.open);if(a&&a.page&&lit(a)){opening=false;open(a)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+}
+</script>
+</body>
+</html>
