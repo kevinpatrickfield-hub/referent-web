@@ -161,22 +161,22 @@ let short=window.parent!==window&&!!parent.referentTester; // test only, never k
 const doneOn=q=>J.sessions.filter(s=>s.q===q).length;
 
 /* ---- the stone: arrive's outline at the Light Phone's size, ask's sign (three dots) in the window,
-   the ring of 21 split into 3 arcs of 7, one per question ---- */
+   the 21 as 3 small rings of 7 beneath it, one per question (the stone sits high so that nothing moves) ---- */
 const SP='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
-const SW=178,k=SW/700,ox=-SW/2,oy=-950*k/2,WX=ox+350*k,WY=oy+370*k,WR=128*k,RING=174,DOT=6.2,GAP=.34;
-const ARC=(2*Math.PI-3*GAP)/3;
-const ang=(q,j)=>-Math.PI/2+GAP/2+q*(ARC+GAP)+(j+.5)*ARC/PER;
+const SW=178,k=SW/700,ox=-SW/2,oy=-950*k/2,WX=ox+350*k,WY=oy+370*k,WR=128*k,DOT=6.2;
 const CIRC=2*Math.PI*WR;
 let dots='';
-for(let q=0;q<3;q++)for(let j=0;j<PER;j++){const a=ang(q,j),x=(RING*Math.cos(a)).toFixed(1),y=(RING*Math.sin(a)).toFixed(1);
-  dots+=`<circle id="d${q}_${j}" cx="${x}" cy="${y}" r="${DOT-.8}" fill="none" stroke="var(--grey)" stroke-width="1.6"/><circle id="f${q}_${j}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform 1.4s cubic-bezier(.4,0,.2,1)"/>`}
+/* the 21 as 3 small rings of 7 under the stone, one ring per question, each echoing one of the sign's dots */
+const RR=40,RCY=111,RDX=112;
+for(let q=0;q<3;q++)for(let j=0;j<PER;j++){const a=-Math.PI/2+(j+.5)*2*Math.PI/PER,x=((q-1)*RDX+RR*Math.cos(a)).toFixed(1),y=(RCY+RR*Math.sin(a)).toFixed(1);
+  dots+=`<circle id="d${q}_${j}" cx="${x}" cy="${y}" r="${DOT-1}" fill="none" stroke="var(--grey)" stroke-width="1.6"/><circle id="f${q}_${j}" cx="${x}" cy="${y}" r="${DOT-.2}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform 1.4s cubic-bezier(.4,0,.2,1)"/>`}
 /* ask's sign, sized as on the signs sheet: 3 dots, dark grey, each with a white dot over it that fills in.
    A hold fills them one at a time; in a session each finished round's dot is white and the round you're in breathes */
 const sign=[-1,0,1].map((i,k)=>{const x=(WX+i*WR*.82).toFixed(1),y=WY.toFixed(1),rr=(WR*.25).toFixed(1);
   return `<circle cx="${x}" cy="${y}" r="${rr}" fill="#4a4845"/><circle id="w${k}" cx="${x}" cy="${y}" r="${rr}" fill="var(--ink)" opacity="0"/>`}).join('');
 $('stone').innerHTML=`<g id="ringG" class="fade">${dots}</g>
-  <path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
-  <g id="sign" class="fade">${sign}</g>
+  <g id="stoneG" transform="translate(0 -50) scale(.82)"><path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
+  <g id="sign" class="fade">${sign}</g></g>
 `;
 const cl=v=>Math.max(0,Math.min(1,v));
 const runP=(ms,f,done)=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
