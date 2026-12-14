@@ -37,7 +37,8 @@ body.intro #days,body.intro #list{opacity:0!important}
 #openDays span.today{border-color:var(--ink)}
 #openDays span.full{background:var(--ink);border-color:var(--ink)}
 #shadow{position:absolute;left:50%;top:50%;width:78px;height:14px;margin:-7px 0 0 -39px;transform:translateY(84px);border-radius:50%;background:radial-gradient(closest-side,rgba(138,135,132,.42),rgba(138,135,132,0));pointer-events:none;transition:opacity 1s ease}
-#stone{width:52px;height:auto;overflow:visible}
+/* 64 px beside the days (was 52); moved to the middle it scales back to the same size as before */
+#stone{width:64px;height:auto;overflow:visible}
 #stone .win{transition:stroke 1.6s ease}
 #light{opacity:0;transition:opacity 2.4s ease}
 /* the days: 3 rows of 7, never moving */
@@ -384,7 +385,7 @@ function placeStone(at,secs){
   stoneBox.style.transition='none';stoneBox.style.transform='';
   const r=stoneBox.getBoundingClientRect(),s=stage.getBoundingClientRect(),lt=list.getBoundingClientRect().top;
   stoneBox.style.transform=keep;void stoneBox.offsetWidth;stoneBox.style.transition=tr;
-  const K=stageK(),cy=at==='upper'?(s.top+lt)/2:s.top+s.height/2-(at==='group'?GROUP_LIFT*K:0),k=at==='upper'?1.5:1.8;
+  const K=stageK(),cy=at==='upper'?(s.top+lt)/2:s.top+s.height/2-(at==='group'?GROUP_LIFT*K:0),k=(at==='upper'?1.5:1.8)*52/64;
   const dx=(s.left+s.width/2-(r.left+r.width/2))/K,dy=(cy-(r.top+r.height/2))/K;
   stoneBox.style.transform='translate('+dx+'px,'+dy+'px) scale('+k+')';
 }
