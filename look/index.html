@@ -115,6 +115,13 @@ body.fresh #how span{color:var(--ink)}
 .hbox{max-width:300px}.hbox p{margin:0 0 22px;font-size:19px;line-height:1.5}.hbox b{font-weight:500}
 .hbox .sub{color:var(--grey);font-size:16px}.hbox .ok{color:var(--dim);font-size:13px;margin:10px 0 0}
 .shr{width:17px;height:21px;vertical-align:-3px;margin:0 2px}
+/* the ? pages, the report and the test settings stay inside the Light-sized screen too */
+.page.framed{inset:auto;left:50%;top:calc(50% - var(--lift,0px));width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));padding:0}
+.framed .bar{height:40px}.framed .bar button{height:40px}
+.framed .tabs{font-size:12px}.framed .howbody{padding:10px 24px 12px}
+.framed .step{margin:0 0 11px}.framed .step b{font-size:15px;margin-bottom:1px}.framed .step span{font-size:13px}
+.framed .why p{font-size:13px;margin:0 0 11px}.framed .why h2{font-size:20px;margin:0 0 10px}
+.framed .ver{padding:4px 24px 8px;font-size:10px}
 </style>
 </head>
 <body>
@@ -147,7 +154,7 @@ body.fresh #how span{color:var(--ink)}
 </section>
 <div id="black"></div>
 
-<section id="notice" class="page" hidden>
+<section id="notice" class="page framed" hidden>
   <div class="q">what do you notice?</div>
   <textarea id="nIn" maxlength="200" rows="3" autocomplete="off" aria-label="what do you notice?"></textarea>
   <div class="btns"><button id="nSkip">SKIP</button><button id="nKeep">KEEP</button></div>
@@ -163,14 +170,14 @@ body.fresh #how span{color:var(--ink)}
   </div>
 </section>
 
-<section id="howPage" class="page" hidden>
+<section id="howPage" class="page framed" hidden>
   <div class="bar"><button class="back" id="hBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#faf9f6" stroke-width="1.8"/></svg></button></div>
   <div class="tabs"><button id="tab0" class="on">how this works</button><button id="tab1">why this</button></div>
   <div class="howbody" id="howBody"></div>
   <div class="ver" id="ver"></div>
 </section>
 
-<section id="test" class="page" hidden>
+<section id="test" class="page framed" hidden>
   <div>
     <span class="h" id="tHead"></span>
     <button id="tQuick"></button>
