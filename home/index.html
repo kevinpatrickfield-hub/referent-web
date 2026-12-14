@@ -26,17 +26,17 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #home{position:absolute;inset:0;transition:opacity .7s ease}
 #home.away{opacity:0;pointer-events:none}
 /* the six, in a column */
-#signs{position:absolute;left:0;right:0;top:22px;bottom:40px;display:flex;flex-direction:column;justify-content:space-between}
-.sign{position:relative;height:48px;display:block;width:100%}
-.sign svg{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;overflow:visible;transition:opacity .6s ease}
+#signs{position:absolute;left:0;right:0;top:14px;bottom:36px;display:flex;flex-direction:column;justify-content:space-between}
+.sign{position:relative;height:56px;display:block;width:100%}
+.sign svg{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;overflow:visible;transition:opacity .6s ease}
 .sign.dim svg{opacity:.22}
-.sign .nm{position:absolute;left:calc(50% + 40px);top:50%;transform:translateY(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
+.sign .nm{position:absolute;left:calc(50% + 46px);top:50%;transform:translateY(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .sign .nm.on{opacity:1}
 #name{position:absolute;bottom:0;right:2px;padding:12px;color:var(--info);font-size:12px}
 /* a practice: its own frame, the Light Phone's size */
 .frame{position:absolute;inset:0;width:360px;height:413px;border:0;background:#000;opacity:0;transition:opacity .7s ease;pointer-events:none}
 .frame.on{opacity:1;pointer-events:auto}
-/* test settings: hold the corner name 15 s */
+/* test settings: hold the corner name 5 s */
 #test{position:absolute;inset:0;background:#000;z-index:5;display:flex;align-items:center;justify-content:center}
 #test div{display:flex;flex-direction:column;align-items:flex-start}
 #test button{padding:10px 0;font-size:16px}
@@ -164,10 +164,10 @@ $('signs').addEventListener('click',e=>{
   open(a);
 });
 
-/* ---- holding the corner name 15 s opens the test settings ---- */
+/* ---- holding the corner name 5 s opens the test settings ---- */
 {
   let t=0;const nm=$('name');
-  nm.addEventListener('pointerdown',()=>{clearTimeout(t);t=setTimeout(()=>{$('test').hidden=false;render()},15000)});
+  nm.addEventListener('pointerdown',()=>{clearTimeout(t);t=setTimeout(()=>{$('test').hidden=false;render()},5000)});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>nm.addEventListener(ev,()=>clearTimeout(t)));
   nm.addEventListener('contextmenu',e=>e.preventDefault());
 }
