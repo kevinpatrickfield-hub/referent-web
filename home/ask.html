@@ -154,7 +154,7 @@ const blank=()=>({start:null,sessions:[],closed:false,number:1,seenHow:false,nam
 let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
-let short=false; // test only, never kept
+let short=window.parent!==window&&!!parent.referentTester; // test only, never kept (on in the combined app's tester mode)
 const doneOn=q=>J.sessions.filter(s=>s.q===q).length;
 
 /* ---- the stone: arrive's outline at the Light Phone's size, ask's sign (three dots) in the window,

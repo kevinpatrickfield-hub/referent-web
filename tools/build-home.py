@@ -41,6 +41,13 @@ build("index.html", "arrive.html", [
     ("$('name').hidden=sitting||!!noteFor||!$('review').hidden||!(!J.start||countToday()>=SITS);$('name').classList.toggle('off',!!J.nameHidden);",
      "$('name').hidden=sitting||!!noteFor||!$('review').hidden||(!(" + EMB + ")&&!(!J.start||countToday()>=SITS));$('name').classList.toggle('off',!(" + EMB + ")&&!!J.nameHidden);"),
     ("$('name').onclick=()=>{", "$('name').onclick=()=>{" + HOME),
+    # arrive's sign in the family is the open circle (Dec 14): the window's dot becomes a ring, grey, white once the day is complete
+    ('<circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="var(--soft)" stroke="none" style="transition:opacity .9s ease,fill .9s ease"/>',
+     '<circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--soft)" stroke-width="2.4" style="transition:opacity .9s ease,stroke .9s ease"/>'),
+    ("$('winLine').style.fill=full?'var(--ink)':'var(--soft)';", "$('winLine').style.stroke=full?'var(--ink)':'var(--soft)';"),
+    # tester mode (the combined app's default): quick test and 10-second sits; the buttons live in the bar under the screen
+    ("\nJ.short=false;\n", "\nJ.short=false;\nif(window.parent!==window&&!!parent.referentTester){J.quick=true;J.short=true}\n"),
+    ("</style>\n</head>", "html.in #quick{display:none!important}\n</style>\n</head>"),
 ])
 
 build("begin/index.html", "begin.html", [
@@ -55,6 +62,7 @@ build("begin/index.html", "begin.html", [
     ("  $('name').hidden=J.closed;", f"  $('name').hidden=J.closed&&!({EMB});"),
     ("  $('name').classList.toggle('hide',J.nameHidden);", f"  $('name').classList.toggle('hide',J.nameHidden&&!({EMB}));"),
     ("$('name').addEventListener('click',()=>{", "$('name').addEventListener('click',()=>{" + HOME),
+    ("let shortT=false;", "let shortT=window.parent!==window&&!!parent.referentTester;"),
 ])
 
 build("look/index.html", "look.html", [
@@ -66,4 +74,7 @@ build("look/index.html", "look.html", [
     ("  $('name').hidden=!(m==='none'||m==='rest'||sheet);", f"  $('name').hidden=!(m==='none'||m==='rest'||sheet)&&!({EMB});"),
     ("  $('name').classList.toggle('hide',J.nameHidden);", f"  $('name').classList.toggle('hide',J.nameHidden&&!({EMB}));"),
     ("$('name').onclick=()=>{", "$('name').onclick=()=>{" + HOME),
+    # tester mode: a new journey is a quick one (7 days)
+    ("try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}\n",
+     "try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}\nif(window.parent!==window&&!!parent.referentTester&&!J.start)J.len=QUICK_DAYS;\n"),
 ])

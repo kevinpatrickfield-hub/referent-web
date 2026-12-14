@@ -198,7 +198,7 @@ try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}
 if(!Array.isArray(J.set))J.set=Object.keys(J.lists).filter(d=>J.lists[d].length===THINGS&&J.lists[d].every(x=>x.t.trim()));
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 /* short timers (10 seconds) are for testing and never kept: every launch starts with 5-minute timers */
-let shortT=false;
+let shortT=window.parent!==window&&!!parent.referentTester;
 const timerMs=()=>shortT?10e3:300e3;
 
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');

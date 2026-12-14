@@ -46,6 +46,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #test button{padding:10px 0;font-size:16px}
 #test .h{color:var(--grey);font-size:13px;margin-bottom:6px}
 #test .ver{color:var(--dim);font-size:11px;margin-top:14px}
+/* tester mode: a row of test buttons under the screen, outside the Light-sized frame */
+#tbar{position:fixed;left:0;right:0;top:calc(50% - var(--lift,0px) + 206.5px * var(--k,1) + 14px);display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;padding:0 16px;z-index:4}
+#tbar button{color:var(--dim);font-size:13px;padding:8px 2px}
+#tbar button:active{color:var(--grey)}
 #hint{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:32px;text-align:center}
 .hbox{max-width:300px}.hbox p{margin:0 0 22px;font-size:19px;line-height:1.5}.hbox b{font-weight:500}
 .hbox .sub{color:var(--grey);font-size:16px}.hbox .ok{color:var(--dim);font-size:13px;margin:10px 0 0}
@@ -62,6 +66,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   <section id="test" hidden>
     <div>
       <span class="h">test settings</span>
+      <button id="tTester"></button>
       <button id="tAll"></button>
       <button id="tReset">reset everything</button>
       <button id="tClose">close</button>
@@ -69,6 +74,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     </div>
   </section>
 </main>
+<nav id="tbar" aria-label="tester"></nav>
 <div id="hint" hidden role="dialog"></div>
 
 <script>
@@ -83,7 +89,7 @@ function fit(){
   document.documentElement.style.setProperty('--lift',(gap/2)+'px')}
 fit();addEventListener('resize',fit);
 
-let H={all:false};
+let H={all:false,tester:true};
 try{const v=JSON.parse(localStorage.getItem(K));if(v)H=Object.assign(H,v)}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(H))}catch(e){}};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))||null}catch(e){return null}};
@@ -127,12 +133,15 @@ const APPS=[
   {id:'wonder',sign:'wave',page:null,after:'ask'},
   {id:'witness',sign:'rings',page:'witness.html'},
 ];
-const lit=a=>H.all||!a.after||finished[a.after]();
+const lit=a=>H.all||H.tester||!a.after||finished[a.after]();
 $('signs').innerHTML=APPS.map(a=>`<button class="sign" data-id="${a.id}" aria-label="${a.id}">${bare(a.sign)}<span class="nm"></span></button>`).join('');
 function render(){
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a))});
   $('tAll').textContent=H.all?'light all: on':'light all: off';
   $('ver').textContent='referent v'+VERSION;
+  $('tTester').textContent=H.tester?'tester mode: on':'tester mode: off';
+  window.referentTester=H.tester;
+  bar();
 }
 
 /* ---- a tap on a sign: its name fades in beside it, then the practice opens. A dim one says what opens it;
@@ -147,7 +156,7 @@ function open(a){
   let f=frames[a.id];
   if(!f){f=document.createElement('iframe');f.className='frame';f.src=a.page;f.title='referent · '+a.id;
     f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');$('stage').appendChild(f);frames[a.id]=f}
-  setTimeout(()=>{$('home').classList.add('away');f.classList.add('on');H.open=a.id;save();opening=false;
+  setTimeout(()=>{$('home').classList.add('away');f.classList.add('on');H.open=a.id;save();opening=false;bar();
     try{f.contentWindow.focus()}catch(e){}},900);
 }
 /* each practice's corner name calls this: back to the six */
@@ -169,12 +178,13 @@ $('signs').addEventListener('click',e=>{
   st.addEventListener('click',()=>{if(held)return;say(st,'teaching · soon',2200)});
   st.addEventListener('contextmenu',e=>e.preventDefault());
 }
+$('tTester').onclick=()=>{H.tester=!H.tester;save();Object.values(frames).forEach(f=>f.remove());for(const k in frames)delete frames[k];render()};
 $('tAll').onclick=()=>{H.all=!H.all;save();render()};
 $('tReset').onclick=async()=>{
   Object.values(frames).forEach(f=>f.remove());for(const k in frames)delete frames[k];
   try{Object.keys(localStorage).filter(k=>k.startsWith('referent-home')).forEach(k=>localStorage.removeItem(k))}catch(e){}
   try{indexedDB.deleteDatabase('referent-home-look')}catch(e){}
-  H={all:false};save();$('test').hidden=true;window.referentHome()};
+  H={all:false,tester:true};save();$('test').hidden=true;window.referentHome()};
 $('tClose').onclick=()=>{$('test').hidden=true};
 
 /* ---- first visit: in Safari, how to add referent to the home screen; at home, the bell ---- */
@@ -193,6 +203,25 @@ $('tClose').onclick=()=>{$('test').hidden=true};
     h.hidden=false;
   }
   h.onclick=()=>{h.hidden=true;if(standalone)try{localStorage.setItem('referent-home-vol','1')}catch(e){}};
+}
+
+/* ---- tester mode (on unless turned off in the test settings): everything lit, quick timers inside each
+   practice, and these buttons under the screen. Each presses the practice's own test setting. ---- */
+const TB={
+  home:[['reset everything',()=>$('tReset').click()]],
+  arrive:[['complete a sit','qSit'],['next day','tNext'],['skip to the end','tEnd']],
+  begin:[['fill today’s list','tFill'],['next day','tNext'],['skip to the end','tEnd']],
+  look:[['next day','tNext'],['skip to the end','tEnd'],['develop now','tDev']],
+  ask:[['complete a session','tDone'],['skip to the last','tEnd']],
+  witness:[['mark all undone','tUndone']],
+};
+function bar(){
+  const nb=$('tbar');nb.hidden=!H.tester;if(!H.tester)return;
+  const where=H.open||'home';nb.innerHTML='';
+  (TB[where]||[]).forEach(([label,act])=>{const b=document.createElement('button');b.textContent=label;
+    b.onclick=()=>{if(typeof act==='function'){act();return}
+      const f=frames[where];try{const d=f.contentDocument,el=d.getElementById(act);if(el)el.click();const t=d.getElementById('test');if(t)t.hidden=true}catch(e){}};
+    nb.appendChild(b)});
 }
 
 /* opened again with a practice open (a sit running, say): go straight back into it */

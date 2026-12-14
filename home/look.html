@@ -212,6 +212,7 @@ const $=id=>document.getElementById(id);
 const blank=()=>({start:null,len:DAYS,off:0,shots:{},seenHow:false,nameHidden:false,number:1});
 let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
+if(window.parent!==window&&!!parent.referentTester&&!J.start)J.len=QUICK_DAYS;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 
 let dbp=null;
