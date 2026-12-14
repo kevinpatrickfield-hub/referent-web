@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="look">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -21,7 +21,7 @@ body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-se
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 [hidden]{display:none!important}
 /* every screen is the Light Phone's, 360 x 413, scaled up to fit the iPhone: what's tried here fits there */
-.stage{position:fixed;left:50%;top:50%;width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1))}
+.stage{position:fixed;left:50%;top:calc(50% - var(--lift,0px));width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1))}
 #home{outline:1px solid #161616;outline-offset:2px}
 .page{position:fixed;inset:0;background:#000;z-index:5}
 #cam{opacity:0;transition:opacity .9s ease}
@@ -187,7 +187,11 @@ body.fresh #how span{color:var(--ink)}
 <script>
 {
 const VERSION='0.2';
-function fit(){const k=Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))}
+function fit(){const k=Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))
+  /* centred on the whole iPhone screen, not just the part below the status bar: a home-screen app that
+   still starts below the status bar is lifted by half the strip it lost */
+  const gap=navigator.standalone?Math.max(0,Math.min(80,screen.height-innerHeight)):0;
+  document.documentElement.style.setProperty('--lift',(gap/2)+'px');}
 fit();addEventListener('resize',fit);
 /* the journey: 21 days, one photo a day; they develop together over the 3 days after it ends.
    A quick journey (test settings) is 7 days, and each photo moves on to the next day. */
