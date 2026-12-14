@@ -486,6 +486,8 @@ $('test').addEventListener('click',e=>{if(e.target.id==='test')closeTest()});
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream)closeCam()}else render()});
 setInterval(()=>{if(!pressing)render()},60000);
+/* the tester's 'play the sign': the hold's animation on its own, then back */
+window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>cornersSoft(p,true))(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{resetCorners();render()},1400)};requestAnimationFrame(step)};
 render();
 }
 </script>

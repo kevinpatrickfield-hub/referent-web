@@ -331,6 +331,8 @@ $('tEnd').onclick=()=>{if(!J.start)J.start=new Date().toISOString().slice(0,10);
 $('tReset').onclick=()=>{cancelSession();J=blank();save();$('test').hidden=true;$('report').hidden=true;render()};
 $('tClose').onclick=()=>{$('test').hidden=true};
 
+/* the tester's 'play the sign': the hold's animation on its own, then back */
+window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>{if(!S)setHold(p)})(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{if(!S)setHold(0)},1400)};requestAnimationFrame(step)};
 render();
 if(J.closed)openReport();
 }

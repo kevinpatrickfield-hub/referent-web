@@ -48,6 +48,13 @@ build("index.html", "arrive.html", [
     # tester mode (the combined app's default): quick test and 10-second sits; the buttons live in the bar under the screen
     ("\nJ.short=false;\n", "\nJ.short=false;\nif(window.parent!==window&&!!parent.referentTester){J.quick=true;J.short=true}\n"),
     ("</style>\n</head>", "html.in #quick{display:none!important}\n</style>\n</head>"),
+    # the hold draws around the open circle itself (not a second ring outside it), and the breath stays inside it
+    ("CIRC=2*Math.PI*(WR-1.4);", "CIRC=2*Math.PI*DOTR;"),
+    ('<circle id="wHold" cx="${WX}" cy="${WY}" r="${WR-1.4}" fill="none" stroke="var(--ink)" stroke-width="3"',
+     '<circle id="wHold" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--ink)" stroke-width="3"'),
+    ('<circle id="wBreath" cx="${WX}" cy="${WY}" r="${WR-4}"', '<circle id="wBreath" cx="${WX}" cy="${WY}" r="${DOTR-3}"'),
+    # the tester's 'play the sign'
+    ("\nrender();\n}\n</script>", "\n/* the tester's 'play the sign': the hold's animation on its own, then back */\nwindow.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>{if(!sitting)setHold(p)})(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{if(!sitting)setHold(0)},1400)};requestAnimationFrame(step)};\n" + "render();\n}\n</script>"),
 ])
 
 build("begin/index.html", "begin.html", [

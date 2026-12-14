@@ -333,6 +333,8 @@ $('tShort').onclick=()=>{short=!short;openTest();render()};
 $('tUndone').onclick=()=>{J.done={};save();$('test').hidden=true;render()};
 $('tReset').onclick=()=>{if(R)end(false);J=blank();chosen=null;save();$('test').hidden=true;render()};
 $('tClose').onclick=()=>{$('test').hidden=true};
+/* the tester's 'play the sign': the hold's animation on its own, then back */
+window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(signFill)(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>signFill(0),1400)};requestAnimationFrame(step)};
 render();
 }
 </script>

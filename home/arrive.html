@@ -293,7 +293,7 @@ function checkEnd(){if(!J.start||J.closed)return;const i=dayIdx();if(i>=DAYS||(i
 
 /* ---- the stone ---- */
 const SP='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
-const SW=178,k=SW/700,ox=-SW/2,oy=-950*k/2,WX=ox+350*k,WY=oy+370*k,WR=128*k,DOTR=WR*.63,CIRC=2*Math.PI*(WR-1.4);
+const SW=178,k=SW/700,ox=-SW/2,oy=-950*k/2,WX=ox+350*k,WY=oy+370*k,WR=128*k,DOTR=WR*.63,CIRC=2*Math.PI*DOTR;
 const RING=174,GAP=0,DOT=6.2;
 const ang=i=>-Math.PI/2+GAP/2+(i+.5)*(2*Math.PI-GAP)/DAYS;
 let dots='';
@@ -303,12 +303,12 @@ $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
   <path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
   <circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="#4a4845" stroke-width="2.4" style="transition:opacity .9s ease,stroke .9s ease"/>
   <circle id="wFill" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0" style="transform-box:fill-box;transform-origin:center"/>
-  <circle id="wBreath" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0"/>
+  <circle id="wBreath" cx="${WX}" cy="${WY}" r="${DOTR-3}" fill="var(--ink)" opacity="0"/>
   <g id="fadeB" class="fade">${Array.from({length:7},(_,i)=>{const r=WR+19,a=(-90+(i+.5)*360/7)*Math.PI/180;
     return `<circle id="s${i}" cx="${(WX+r*Math.cos(a)).toFixed(2)}" cy="${(WY+r*Math.sin(a)).toFixed(2)}" r="4"/>`}).join('')}
   </g><circle id="sweepHalo" r="10.8" fill="var(--ink)" opacity="0"/><circle id="sweepDot" r="${DOT}" fill="var(--ink)" opacity="0"/>
   <circle id="wGrow" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" style="opacity:0;transform-box:fill-box;transform-origin:center"/>
-  <circle id="wHold" cx="${WX}" cy="${WY}" r="${WR-1.4}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>`;
+  <circle id="wHold" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>`;
 
 function paintRing(growToday){
   const t=J.start&&!J.closed?dayIdx():-1;
@@ -620,6 +620,8 @@ setInterval(()=>{if(!sitting&&!holding&&!starting)render()},60000);
 if(J.sitT0&&J.start){t0=J.sitT0;dur=J.sitDur||180e3;
   if(Date.now()-t0>=dur)finish(new Date(t0));
   else{sitting=true;wake(true);render();setHold(J.stone?0:1);timer=setInterval(()=>{if(Date.now()-t0>=dur)finish(new Date(t0))},250)}}
+/* the tester's 'play the sign': the hold's animation on its own, then back */
+window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>{if(!sitting)setHold(p)})(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{if(!sitting)setHold(0)},1400)};requestAnimationFrame(step)};
 render();
 }
 </script>

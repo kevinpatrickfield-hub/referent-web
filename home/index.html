@@ -202,18 +202,20 @@ $('tClose').onclick=()=>{$('test').hidden=true};
    practice, and these buttons under the screen. Each presses the practice's own test setting. ---- */
 const TB={
   home:[['reset everything',()=>$('tReset').click()]],
-  arrive:[['complete a sit','qSit'],['next day','tNext'],['skip to the end','tEnd']],
-  begin:[['fill today’s list','tFill'],['next day','tNext'],['skip to the end','tEnd']],
-  look:[['next day','tNext'],['skip to the end','tEnd'],['develop now','tDev']],
-  ask:[['complete a session','tDone'],['skip to the last','tEnd']],
-  witness:[['mark all undone','tUndone']],
+  arrive:[['play the sign','demo'],['complete a sit','qSit'],['next day','tNext'],['skip to the end','tEnd']],
+  begin:[['play the sign','demo'],['fill today’s list','tFill'],['next day','tNext'],['skip to the end','tEnd']],
+  look:[['play the sign','demo'],['next day','tNext'],['skip to the end','tEnd'],['develop now','tDev']],
+  ask:[['play the sign','demo'],['complete a session','tDone'],['skip to the last','tEnd']],
+  witness:[['play the sign','demo'],['mark all undone','tUndone']],
+  wonder:[['play the sign','demo']],
 };
 function bar(){
   const nb=$('tbar');nb.hidden=!H.tester;if(!H.tester)return;
   const where=H.open||'home';nb.innerHTML='';
   (TB[where]||[]).forEach(([label,act])=>{const b=document.createElement('button');b.textContent=label;
     b.onclick=()=>{if(typeof act==='function'){act();return}
-      const f=frames[where];try{const d=f.contentDocument,el=d.getElementById(act);if(el)el.click();const t=d.getElementById('test');if(t)t.hidden=true}catch(e){}};
+      const f=frames[where];if(act==='demo'){try{f.contentWindow.demoSign()}catch(e){}return}
+      try{const d=f.contentDocument,el=d.getElementById(act);if(el)el.click();const t=d.getElementById('test');if(t)t.hidden=true}catch(e){}};
     nb.appendChild(b)});
 }
 
