@@ -31,13 +31,14 @@ body.intro #days,body.intro #list{opacity:0!important}
 /* until the day is set the stone rests alone in the middle, with a faint shadow; a hold anywhere begins the day */
 #holdArea{position:absolute;inset:-600px;z-index:2;touch-action:none}
 /* the journey's opening: the 21 days come up beneath the stone in the middle, then fade */
-#openDays{position:absolute;left:50%;top:50%;transform:translate(-50%,82px);display:grid;grid-template-columns:repeat(7,17px);gap:9px;pointer-events:none}
+#openDays{position:absolute;left:50%;top:50%;transform:translate(-50%,38px);display:grid;grid-template-columns:repeat(7,17px);gap:9px;pointer-events:none}
 #openDays span{width:17px;height:17px;border-radius:50%;border:1.6px solid var(--grey);opacity:0}
 #openDays span.first{border-color:var(--ink);transition:border-color .9s ease,opacity 1.6s ease}
 #openDays span.today{border-color:var(--ink)}
 #openDays span.full{background:var(--ink);border-color:var(--ink)}
 #shadow{position:absolute;left:50%;top:50%;width:78px;height:14px;margin:-7px 0 0 -39px;transform:translateY(84px);border-radius:50%;background:radial-gradient(closest-side,rgba(138,135,132,.42),rgba(138,135,132,0));pointer-events:none;transition:opacity 1s ease}
-#stone{width:52px;height:auto;overflow:visible}
+/* 64 px beside the days (was 52); moved to the middle it scales back to the same size as before */
+#stone{width:64px;height:auto;overflow:visible}
 #stone .win{transition:stroke 1.6s ease}
 #light{opacity:0;transition:opacity 2.4s ease}
 /* the days: 3 rows of 7, never moving */
@@ -98,6 +99,13 @@ body.fresh #how span{color:var(--ink)}
 .hbox{max-width:300px}.hbox p{margin:0 0 22px;font-size:19px;line-height:1.5}.hbox b{font-weight:500}
 .hbox .sub{color:var(--grey);font-size:16px}.hbox .ok{color:var(--dim);font-size:13px;margin:10px 0 0}
 .shr{width:17px;height:21px;vertical-align:-3px;margin:0 2px}
+/* the ? pages, the report and the test settings stay inside the Light-sized screen too */
+.page.framed{inset:auto;left:50%;top:calc(50% - var(--lift,0px));width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));padding:0}
+.framed .bar{height:40px}.framed .bar button{height:40px}
+.framed .tabs{font-size:12px}.framed .howbody{padding:10px 24px 12px}
+.framed .step{margin:0 0 11px}.framed .step b{font-size:15px;margin-bottom:1px}.framed .step span{font-size:13px}
+.framed .why p{font-size:13px;margin:0 0 11px}.framed .why h2{font-size:20px;margin:0 0 10px}
+.framed .ver{padding:4px 24px 8px;font-size:10px}
 </style>
 </head>
 <body>
@@ -132,14 +140,14 @@ body.fresh #how span{color:var(--ink)}
   <button class="go" id="wGo">NEXT</button>
 </section>
 
-<section id="howPage" class="page" hidden>
+<section id="howPage" class="page framed" hidden>
   <div class="bar"><button id="hBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#faf9f6" stroke-width="1.8"/></svg></button><span></span><span></span></div>
   <div class="tabs"><button id="tab0" class="on">how this works</button><button id="tab1">why this</button></div>
   <div class="howbody" id="howBody"></div>
   <div class="ver" id="ver"></div>
 </section>
 
-<section id="review" class="page" hidden>
+<section id="review" class="page framed" hidden>
   <div class="scroll">
     <svg id="grid" viewBox="0 0 250 125" aria-hidden="true"></svg>
     <div id="rList"></div>
@@ -147,7 +155,7 @@ body.fresh #how span{color:var(--ink)}
   </div>
 </section>
 
-<section id="test" class="page" hidden>
+<section id="test" class="page framed" hidden>
   <div>
     <span class="h" id="tHead"></span>
     <button id="tShort"></button>
@@ -333,7 +341,7 @@ const progress=()=>J.run?Math.min(1,(Date.now()-J.run.t)/timerMs()):0;
    rewrites it). placed: the day set: the stone up beside the days, the list solid. done: the day complete:
    the list goes, the stone returns to the middle, the 21 days beneath it, today's filled. */
 const mode=()=>J.closed?'closed':!J.start?'none':completeToday()?'done':setToday()?'placed':allWritten(todayList())?'draft':'empty';
-const STONE_AT={none:'centre',empty:'centre',done:'centre',draft:'slot',placed:'slot',closed:'slot'};
+const STONE_AT={none:'centre',empty:'group',done:'group',draft:'slot',placed:'slot',closed:'slot'};
 const DAYS_SHOWN={draft:1,placed:1,closed:1};
 // the main screen of a journey: the stone in the middle, the 21 days beneath it (as the opening leaves them)
 const GRID_SHOWN={empty:1,done:1};
@@ -363,7 +371,9 @@ function layout(m,instant){
   });
   if(changed)layoutT.push(setTimeout(()=>{layoutT=[];[...days.children].forEach(d=>d.style.transition='')},4500));
 }
-/* where the stone sits: slot (beside the days), centre (the middle, larger) or upper (above the list, larger) */
+/* where the stone sits: slot (beside the days), centre (the middle, larger), group (the stone and the 21 days beneath it
+   centred together in the screen, so the stone sits GROUP_LIFT higher) or upper (above the list, larger) */
+const GROUP_LIFT=44;
 function placeStone(at,secs){
   if(!secs&&stoneBox.dataset.at===at)return;
   stoneBox.dataset.at=at;
@@ -373,8 +383,8 @@ function placeStone(at,secs){
   stoneBox.style.transition='none';stoneBox.style.transform='';
   const r=stoneBox.getBoundingClientRect(),s=stage.getBoundingClientRect(),lt=list.getBoundingClientRect().top;
   stoneBox.style.transform=keep;void stoneBox.offsetWidth;stoneBox.style.transition=tr;
-  const cy=at==='upper'?(s.top+lt)/2:s.top+s.height/2,k=at==='upper'?1.5:1.8;
-  const K=stageK(),dx=(s.left+s.width/2-(r.left+r.width/2))/K,dy=(cy-(r.top+r.height/2))/K;
+  const K=stageK(),cy=at==='upper'?(s.top+lt)/2:s.top+s.height/2-(at==='group'?GROUP_LIFT*K:0),k=(at==='upper'?1.5:1.8)*52/64;
+  const dx=(s.left+s.width/2-(r.left+r.width/2))/K,dy=(cy-(r.top+r.height/2))/K;
   stoneBox.style.transform='translate('+dx+'px,'+dy+'px) scale('+k+')';
 }
 /* ---- beginning the day: a tap anywhere writes the 5; a hold anywhere fills the stone's 3 lines, one at a time,
@@ -407,7 +417,7 @@ $('holdArea').addEventListener('pointerup',()=>{if(openOnUp){openOnUp=false;edit
 /* before a journey, a long hold anywhere begins it: the lines fill slowly, the 21 days come up beneath the stone
    in a slow wave, day 1 opens white, then they fade, leaving the stone in the middle for the first day */
 function openJourney(){
-  beginning=true;buzz(250);litLines(1);$('shadow').style.opacity=0;
+  beginning=true;buzz(250);litLines(1);$('shadow').style.opacity=0;placeStone('group',1.6);
   const ds=[...$('openDays').children];
   ds.forEach((d,i)=>{d.className='';d.style.transition='opacity 1.6s ease '+(i*.16)+'s';d.style.opacity=1});
   setTimeout(()=>{ds[0].className='first'},5200);

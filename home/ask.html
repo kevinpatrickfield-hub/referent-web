@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#000">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>referent · ask</title>
+<style>
+/* referent · ask: a solo, self-timed dyad with a koan (outline of operations, draft 4).
+   A session is 3 rounds of 5 minutes listening (a sit with the question) and 5 minutes answering (writing to it).
+   Each sentence disappears on enter; they all come back once at the end, then they're gone.
+   A journey is 21 sessions: 3 questions x 7, self-paced. The screen is the Light Phone's, 360 x 413. */
+:root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000}
+body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+[hidden]{display:none!important}
+#stage{position:fixed;left:50%;top:calc(50% - var(--lift,0px));width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));overflow:hidden}
+html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
+#stone{position:absolute;left:36px;top:40px;width:288px;height:288px;overflow:visible}
+#holdArea{position:absolute;left:0;right:0;top:0;bottom:48px;z-index:2;touch-action:none}
+.fade{transition:opacity 1.6s ease}
+.breath{transform-box:fill-box;transform-origin:center;animation:br 10s ease-in-out infinite,brin 2.5s ease-out both}
+@keyframes brin{from{fill-opacity:0}to{fill-opacity:1}}
+@keyframes br{0%,100%{transform:scale(.3);opacity:.12}50%{transform:scale(1);opacity:.95}}
+#how{position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:3;touch-action:none}
+#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(138,135,131,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
+body.fresh #how span{color:var(--ink)}
+#name{position:absolute;bottom:0;right:2px;padding:12px;z-index:3;color:var(--info);font-size:12px;transition:opacity .9s ease}
+#name.hide span{opacity:0}
+#name span{transition:opacity .9s ease}
+#short{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--dim);font-size:10px;pointer-events:none}
+/* pages within the screen */
+.page{position:absolute;inset:0;background:#000;z-index:5;display:flex;flex-direction:column}
+.bar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:44px;flex:none}
+.bar button{height:44px;display:grid;place-items:center}
+.bar button svg{width:10px;height:17px}
+.bar .t{text-align:center;color:var(--grey);font-size:13px}
+/* choosing the question */
+#choose{justify-content:center;align-items:center;gap:6px;opacity:0;transition:opacity .9s ease}
+#choose.on{opacity:1}
+#choose button.q{padding:13px 24px;font-size:20px}
+#choose button.q:disabled{color:var(--dim);cursor:default}
+#choose .back{position:absolute;left:0;top:0;width:44px;height:44px;display:grid;place-items:center}
+#choose .back svg{width:10px;height:17px}
+/* the question, alone */
+#intro{align-items:center;justify-content:center;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
+#intro.on{opacity:1}
+#intro p{margin:0 28px;font-size:22px;text-align:center}
+/* answering: the question small and grey at the top, one line to write on */
+#answer{opacity:0;transition:opacity 1.2s ease}
+#answer.on{opacity:1}
+#answer .q{margin:26px 24px 0;color:var(--info);font-size:14px}
+#answer .lineBox{position:relative;margin:26px 24px 0}
+#line{display:block;width:100%;background:none;border:0;border-bottom:1px solid var(--dim);color:var(--ink);font:inherit;font-size:17px;padding:8px 0;outline:none;caret-color:var(--ink);-webkit-user-select:text;user-select:text}
+.gone{position:absolute;left:0;top:0;right:0;padding:8px 0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity 1.6s ease,transform 1.6s ease}
+.gone.out{opacity:0;transform:translateY(-14px)}
+/* the readout: everything from the session, once */
+#read .scroll{flex:1;overflow:auto;padding:22px 24px 30px;-webkit-overflow-scrolling:touch;-webkit-user-select:text;user-select:text}
+#read .q{color:var(--info);font-size:14px;margin:0 0 18px}
+#read .rd{margin:0 0 18px}
+#read .rd p{margin:0 0 7px;font-size:15px}
+#read .rd .n{color:var(--dim);font-size:11px;margin-bottom:6px}
+#read .none{color:var(--dim);font-size:14px}
+#read .end{display:block;margin:26px 0 0;color:var(--grey);font-size:15px;padding:10px 0}
+/* the report */
+#report .scroll{flex:1;overflow:auto;padding:18px 24px 24px;-webkit-overflow-scrolling:touch}
+#report h3{margin:16px 0 6px;font-weight:500;font-size:15px}
+#report h3:first-child{margin-top:4px}
+#report .s{color:var(--info);font-size:12px;margin:2px 0}
+#again{display:block;margin:24px auto 6px;border:1px solid var(--grey);border-radius:20px;padding:10px 20px;font-size:13px;position:relative;overflow:hidden;touch-action:none}
+#again i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(250,249,246,.2)}
+/* ? pages */
+#howPage .body{flex:1;padding:10px 26px 0}
+.step{margin:0 0 11px}.step b{font-weight:500;font-size:15px}.step span{color:var(--info);font-size:13px;display:block}
+#howPage .ver{color:var(--dim);font-size:10px;text-align:center;padding:0 0 10px}
+/* test settings */
+#test{z-index:7;align-items:center;justify-content:center}
+#test div{display:flex;flex-direction:column;align-items:flex-start}
+#test button{padding:9px 0;font-size:15px}
+#test .h{color:var(--grey);font-size:12px;margin-bottom:4px}
+#veil{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4;transition:opacity 1.2s ease}
+#veil.on{opacity:1;pointer-events:auto}
+</style>
+</head>
+<body class="fresh">
+<script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
+<main id="stage" aria-label="referent · ask">
+  <svg id="stone" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+  <div id="holdArea"></div>
+  <button id="how" aria-label="How this works"><span>?</span></button>
+  <button id="name" aria-label="referent · ask"><span>referent · ask</span></button>
+  <div id="short" hidden>short timers</div>
+
+  <section id="choose" class="page" hidden>
+    <button class="back" id="chooseBack" aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  </section>
+  <section id="intro" class="page" hidden><p id="introQ"></p></section>
+  <section id="answer" class="page" hidden>
+    <p class="q" id="answerQ"></p>
+    <div class="lineBox" id="lineBox"><input id="line" maxlength="200" autocomplete="off" autocorrect="on" enterkeyhint="enter" aria-label="answer"></div>
+  </section>
+  <section id="read" class="page" hidden>
+    <div class="scroll" id="readBody"></div>
+  </section>
+  <section id="report" class="page" hidden>
+    <div class="bar"><span></span><span class="t">your journey</span><span></span></div>
+    <div class="scroll" id="reportBody"></div>
+  </section>
+  <section id="howPage" class="page" hidden>
+    <div class="bar"><button id="howBack" aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span class="t">how this works</span><span></span></div>
+    <div class="body">
+      <div class="step"><b>1 · Begin</b><span>Press and hold the stone to start a journey of 21 sessions.</span></div>
+      <div class="step"><b>2 · Ask</b><span>Choose one of 3 questions.</span></div>
+      <div class="step"><b>3 · Listen</b><span>Sit with it for 5 minutes.</span></div>
+      <div class="step"><b>4 · Answer</b><span>Write for 5 minutes. Each sentence disappears when you press enter.</span></div>
+      <div class="step"><b>5 · Return</b><span>3 rounds make a session. Read your answers once, then let them go.</span></div>
+    </div>
+    <div class="ver" id="ver"></div>
+  </section>
+  <section id="test" class="page" hidden>
+    <div>
+      <span class="h">test settings</span>
+      <button id="tShort"></button>
+      <button id="tDone">complete a session</button>
+      <button id="tEnd">skip to the last session</button>
+      <button id="tReset">reset everything</button>
+      <button id="tClose">close</button>
+    </div>
+  </section>
+  <div id="veil"></div>
+</main>
+
+<script>
+{
+const VERSION='0.1';
+const EMB=window.parent!==window;
+function fit(){
+  const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k));
+  const gap=navigator.standalone&&!EMB?Math.max(0,Math.min(80,screen.height-innerHeight)):0;
+  document.documentElement.style.setProperty('--lift',(gap/2)+'px')}
+fit();addEventListener('resize',fit);
+
+const QS=['who am I?','what is this?','what is my heart’s desire?'];
+const PER=7,SESSIONS=21,ROUNDS=3;
+const LISTEN_MS=5*60e3,ANSWER_MS=5*60e3,SHORT_LISTEN=10e3,SHORT_ANSWER=20e3;
+const HOLD_MS=3000,BEGIN_HOLD_MS=6000,AGAIN_HOLD_MS=3000,END_HOLD_MS=3000,TEST_HOLD_MS=15000,INTRO_MS=3600;
+const K='referent-home-ask';
+const $=id=>document.getElementById(id);
+
+/* what it remembers: when each session was done and how many sentences it held. Never the words. */
+const blank=()=>({start:null,sessions:[],closed:false,number:1,seenHow:false,nameHidden:false});
+let J=blank();
+try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
+let short=window.parent!==window&&!!parent.referentTester; // test only, never kept (on in the combined app's tester mode)
+const doneOn=q=>J.sessions.filter(s=>s.q===q).length;
+
+/* ---- the stone: arrive's outline at the Light Phone's size, ask's sign (three dots) in the window,
+   the ring of 21 split into 3 arcs of 7, one per question ---- */
+const SP='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
+const SW=178,k=SW/700,ox=-SW/2,oy=-950*k/2,WX=ox+350*k,WY=oy+370*k,WR=128*k,RING=174,DOT=6.2,GAP=.34;
+const ARC=(2*Math.PI-3*GAP)/3;
+const ang=(q,j)=>-Math.PI/2+GAP/2+q*(ARC+GAP)+(j+.5)*ARC/PER;
+const CIRC=2*Math.PI*WR;
+let dots='';
+for(let q=0;q<3;q++)for(let j=0;j<PER;j++){const a=ang(q,j),x=(RING*Math.cos(a)).toFixed(1),y=(RING*Math.sin(a)).toFixed(1);
+  dots+=`<circle id="d${q}_${j}" cx="${x}" cy="${y}" r="${DOT-.8}" fill="none" stroke="var(--grey)" stroke-width="1.6"/><circle id="f${q}_${j}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform 1.4s cubic-bezier(.4,0,.2,1)"/>`}
+let rounds='';for(let r=0;r<ROUNDS;r++){const x=WX+(r-1)*15,y=WY+WR+20;
+  rounds+=`<circle cx="${x}" cy="${y}" r="4.2" fill="none" stroke="var(--grey)" stroke-width="1.3"/><circle id="r${r}" cx="${x}" cy="${y}" r="4.9" fill="var(--ink)" opacity="0" style="transition:opacity 1.4s ease"/>`}
+/* ask's sign, sized as on the signs sheet (as big as begin's 3 lines) */
+const sign=[-1,0,1].map(i=>`<circle cx="${(WX+i*WR*.82).toFixed(1)}" cy="${WY.toFixed(1)}" r="${(WR*.25).toFixed(1)}" fill="var(--grey)"/>`).join('');
+$('stone').innerHTML=`<g id="ringG" class="fade">${dots}</g>
+  <path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
+  <g id="sign" class="fade">${sign}</g>
+  <g id="roundsG" class="fade" opacity="0">${rounds}</g>
+  <g id="breathG"></g>
+  <circle id="hold" cx="${WX}" cy="${WY}" r="${WR}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>`;
+const setHold=p=>$('hold').setAttribute('stroke-dashoffset',String(CIRC*(1-Math.max(0,Math.min(1,p)))));
+
+/* ---- the session ---- */
+let S=null; // {q, round, phase:'listen'|'answer', t0, dur, words:[[],[],[]]}
+let timer=0;
+function render(){
+  document.body.classList.toggle('fresh',!J.seenHow);
+  for(let q=0;q<3;q++){const n=doneOn(q);for(let j=0;j<PER;j++)$(`f${q}_${j}`).style.transform=`scale(${j<n?1:0})`}
+  const listening=!!S&&S.phase==='listen';
+  $('ringG').style.opacity=listening?0:J.start?1:.0;
+  $('sign').style.opacity=listening?0:1;
+  $('roundsG').style.opacity=listening?1:0;
+  for(let r=0;r<ROUNDS;r++)$('r'+r).setAttribute('opacity',S&&r<S.round?1:0);
+  $('how').hidden=listening;
+  $('name').hidden=listening;
+  $('name').classList.toggle('hide',!EMB&&J.nameHidden);
+  $('short').hidden=!short;
+}
+
+/* sound, and keeping the screen on during a session */
+let ac=null,wl=null;
+function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function bell(){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
+/* keeping the screen on: the Wake Lock, and a silent looping video as well (NoSleep.js's, MIT licence), as in arrive */
+const NOSLEEP='data:video/mp4;base64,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';
+let nsv=null;
+function noSleep(on){try{
+  if(!nsv){nsv=document.createElement('video');nsv.setAttribute('playsinline','');nsv.setAttribute('aria-hidden','true');nsv.muted=false;
+    nsv.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';nsv.src=NOSLEEP;
+    nsv.addEventListener('timeupdate',()=>{if(nsv.currentTime>.5)nsv.currentTime=Math.random()});document.body.appendChild(nsv)}
+  if(on){const q=nsv.play();if(q&&q.catch)q.catch(()=>{})}else nsv.pause()}catch(e){}}
+async function wake(on){noSleep(on);try{
+  if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen');
+    wl.addEventListener('release',()=>{if(S&&!document.hidden)wake(true)})}
+  else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
+let ringT=0;
+function stopRing(){clearInterval(ringT);ringT=0}
+function ringUntilTouched(){stopRing();let n=0;ringT=setInterval(()=>{if(document.hidden)return;if(++n>20){stopRing();return}bell()},3000)}
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,stopRing,true));
+
+function show(id){const el=$(id);el.hidden=false;void el.offsetWidth;el.classList.add('on')}
+function hide(id,ms,then){const el=$(id);el.classList.remove('on');setTimeout(()=>{el.hidden=true;then&&then()},ms)}
+
+function openChoose(){
+  const c=$('choose');c.querySelectorAll('.q').forEach(b=>b.remove());
+  QS.forEach((t,q)=>{const b=document.createElement('button');b.className='q';b.textContent=t;b.disabled=doneOn(q)>=PER;
+    b.onclick=()=>{if(b.disabled)return;audio();wake(true);hide('choose',900,()=>beginSession(q))};c.appendChild(b)});
+  show('choose');
+}
+$('chooseBack').onclick=()=>{hide('choose',900);setHold(0)};
+function beginSession(q){
+  S={q,round:0,phase:'intro',words:[[],[],[]]};setHold(0);
+  $('introQ').textContent=QS[q];show('intro');
+  setTimeout(()=>hide('intro',1600,()=>listen()),INTRO_MS);
+}
+function phaseTimer(ms,done){clearInterval(timer);S.t0=Date.now();S.dur=ms;timer=setInterval(()=>{if(Date.now()-S.t0>=S.dur){clearInterval(timer);done()}},250)}
+function listen(){
+  S.phase='listen';
+  $('breathG').innerHTML=`<circle class="breath" cx="${WX}" cy="${WY}" r="${WR*.86}" fill="var(--ink)"/>`;
+  setHold(1);render();
+  phaseTimer(short?SHORT_LISTEN:LISTEN_MS,()=>{bell();ringUntilTouched();$('breathG').innerHTML='';setHold(0);answer()});
+}
+function answer(){
+  S.phase='answer';render();
+  $('answerQ').textContent=QS[S.q];$('line').value='';show('answer');
+  phaseTimer(short?SHORT_ANSWER:ANSWER_MS,endAnswer);
+}
+function keepLine(){const v=$('line').value.trim();if(!v)return;S.words[S.round].push(v);
+  const g=document.createElement('div');g.className='gone';g.textContent=v;$('lineBox').appendChild(g);$('line').value='';
+  void g.offsetWidth;setTimeout(()=>g.classList.add('out'),60);setTimeout(()=>g.remove(),1800)}
+$('line').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();keepLine()}});
+function endAnswer(){
+  keepLine();try{$('line').blur()}catch(e){}
+  bell();
+  S.round++;render();
+  hide('answer',1200,()=>{
+    if(S.round<ROUNDS)listen();
+    else{setTimeout(bell,1400);setTimeout(bell,2800);readout()}
+  });
+}
+function readout(){
+  S.phase='read';render();wake(false);
+  const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let h=`<p class="q">${esc(QS[S.q])}</p>`;
+  S.words.forEach((ws,r)=>{h+=`<div class="rd"><div class="n">${r+1}</div>`+(ws.length?ws.map(w=>`<p>${esc(w)}</p>`).join(''):'<p class="none">·</p>')+'</div>'});
+  h+='<button class="end" id="endBtn">end.</button>';
+  $('readBody').innerHTML=h;$('readBody').scrollTop=0;show('read');
+  $('endBtn').onclick=closeSession;
+}
+function closeSession(){
+  const n=S.words.reduce((a,w)=>a+w.length,0);
+  J.sessions.push({q:S.q,t:Date.now(),n});S.words=null;S=null;
+  if(J.sessions.length>=SESSIONS)J.closed=true;
+  save();$('readBody').innerHTML='';hide('read',900,()=>{render();if(J.closed)setTimeout(openReport,1600)});
+}
+function cancelSession(){clearInterval(timer);stopRing();S=null;$('breathG').innerHTML='';wake(false);
+  ['choose','intro','answer','read'].forEach(id=>{$(id).classList.remove('on');$(id).hidden=true});setHold(0);render()}
+
+/* ---- the report: the 3 questions, when each session was done, and how many sentences each held. No words. ---- */
+function openReport(){
+  const f=t=>{const d=new Date(t);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(' ','').toLowerCase()};
+  let h='';QS.forEach((t,q)=>{h+=`<h3>${t}</h3>`;J.sessions.filter(s=>s.q===q).forEach(s=>{h+=`<p class="s">${f(s.t)} · ${s.n} sentence${s.n===1?'':'s'}</p>`})});
+  h+='<button id="again"><i></i>hold to begin another</button>';
+  $('reportBody').innerHTML=h;$('report').hidden=false;
+  press($('again'),{ms:()=>AGAIN_HOLD_MS,ok:()=>true,progress:p=>{$('again').querySelector('i').style.width=(p*100)+'%'},
+    done:()=>{J=Object.assign(blank(),{number:J.number+1,seenHow:true,start:new Date().toISOString().slice(0,10)});save();$('report').hidden=true;render()},
+    cancel:()=>{$('again').querySelector('i').style.width='0'}});
+}
+
+/* ---- holding ---- */
+function press(el,o){let t0=0,raf=0,on=false;
+  const step=()=>{const p=(Date.now()-t0)/o.ms();o.progress&&o.progress(Math.min(1,p));if(p>=1){on=false;o.done()}else raf=requestAnimationFrame(step)};
+  el.addEventListener('pointerdown',e=>{if(!o.ok())return;on=true;t0=Date.now();audio();raf=requestAnimationFrame(step)});
+  const up=()=>{if(!on)return;on=false;cancelAnimationFrame(raf);o.cancel&&o.cancel()};
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up));
+  el.addEventListener('contextmenu',e=>e.preventDefault())}
+press($('holdArea'),{
+  ms:()=>!J.start?BEGIN_HOLD_MS:S?END_HOLD_MS:HOLD_MS,
+  ok:()=>J.seenHow&&!J.closed&&(!S||S.phase==='listen'),
+  progress:p=>setHold(S?1-p:p),
+  done:()=>{
+    if(S){cancelSession();return}           // holding during a sit ends the session early: not counted, nothing kept
+    if(!J.start){J.start=new Date().toISOString().slice(0,10);save();setHold(0);render();return}
+    openChoose()},
+  cancel:()=>setHold(S&&S.phase==='listen'?1:0)
+});
+
+/* ---- the corners ---- */
+{let t=0,held=false;const b=$('how');
+  b.addEventListener('pointerdown',()=>{held=false;clearTimeout(t);t=setTimeout(()=>{held=true;openTest()},TEST_HOLD_MS)});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(t)));
+  b.addEventListener('click',()=>{if(held)return;$('ver').textContent='referent · ask v'+VERSION;$('howPage').hidden=false});
+  b.addEventListener('contextmenu',e=>e.preventDefault())}
+$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save()}render()};
+$('name').onclick=()=>{if(EMB){parent.referentHome();return}J.nameHidden=!J.nameHidden;save();render()};
+function openTest(){$('tShort').textContent='short timers: '+(short?'on':'off');$('test').hidden=false}
+$('tShort').onclick=()=>{short=!short;openTest();render()};
+$('tDone').onclick=()=>{if(!J.start)J.start=new Date().toISOString().slice(0,10);
+  const q=[0,1,2].find(q=>doneOn(q)<PER);if(q!==undefined){J.sessions.push({q,t:Date.now(),n:3});if(J.sessions.length>=SESSIONS)J.closed=true;J.seenHow=true;save()}
+  $('test').hidden=true;render();if(J.closed)openReport()};
+$('tEnd').onclick=()=>{if(!J.start)J.start=new Date().toISOString().slice(0,10);J.seenHow=true;
+  while(J.sessions.length<SESSIONS-1){const q=[0,1,2].find(q=>doneOn(q)<PER);J.sessions.push({q,t:Date.now(),n:2})}save();$('test').hidden=true;render()};
+$('tReset').onclick=()=>{cancelSession();J=blank();save();$('test').hidden=true;$('report').hidden=true;render()};
+$('tClose').onclick=()=>{$('test').hidden=true};
+
+render();
+if(J.closed)openReport();
+}
+</script>
+</body>
+</html>
