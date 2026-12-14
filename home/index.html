@@ -25,22 +25,18 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #stage{position:fixed;left:50%;top:calc(50% - var(--lift,0px));width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));outline:1px solid #161616;outline-offset:2px;overflow:hidden}
 #home{position:absolute;inset:0;transition:opacity .7s ease}
 #home.away{opacity:0;pointer-events:none}
-/* teaching: the plain stone, small, at the top: referent's own mark */
-#teach{position:absolute;left:50%;top:14px;width:60px;margin-left:-30px;height:58px;display:grid;place-items:center}
-#teach svg{width:26px;height:auto;overflow:visible}
 /* the six, in a column */
-#signs{position:absolute;left:0;right:0;top:78px;bottom:24px;display:flex;flex-direction:column;justify-content:space-between}
+#signs{position:absolute;left:0;right:0;top:22px;bottom:40px;display:flex;flex-direction:column;justify-content:space-between}
 .sign{position:relative;height:48px;display:block;width:100%}
 .sign svg{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;overflow:visible;transition:opacity .6s ease}
 .sign.dim svg{opacity:.22}
-.sign .nm,#teach .nm{position:absolute;left:calc(50% + 40px);top:50%;transform:translateY(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
-#teach .nm{left:calc(50% + 34px)}
-.sign .nm.on,#teach .nm.on{opacity:1}
+.sign .nm{position:absolute;left:calc(50% + 40px);top:50%;transform:translateY(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
+.sign .nm.on{opacity:1}
 #name{position:absolute;bottom:0;right:2px;padding:12px;color:var(--info);font-size:12px}
 /* a practice: its own frame, the Light Phone's size */
 .frame{position:absolute;inset:0;width:360px;height:413px;border:0;background:#000;opacity:0;transition:opacity .7s ease;pointer-events:none}
 .frame.on{opacity:1;pointer-events:auto}
-/* test settings: hold the stone 15 s */
+/* test settings: hold the corner name 15 s */
 #test{position:absolute;inset:0;background:#000;z-index:5;display:flex;align-items:center;justify-content:center}
 #test div{display:flex;flex-direction:column;align-items:flex-start}
 #test button{padding:10px 0;font-size:16px}
@@ -59,9 +55,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <body>
 <main id="stage" aria-label="referent">
   <div id="home">
-    <button id="teach" aria-label="teaching"><svg viewBox="-6 0 712 960" aria-hidden="true"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#faf9f6" stroke-width="30"/></svg><span class="nm"></span></button>
     <div id="signs"></div>
-    <div id="name">referent</div>
+    <button id="name">referent</button>
   </div>
   <section id="test" hidden>
     <div>
@@ -169,14 +164,12 @@ $('signs').addEventListener('click',e=>{
   open(a);
 });
 
-/* ---- teaching: the plain stone. A tap says it's coming; holding it 15 s opens the test settings ---- */
+/* ---- holding the corner name 15 s opens the test settings ---- */
 {
-  let t=0,held=false;
-  const st=$('teach');
-  st.addEventListener('pointerdown',()=>{held=false;clearTimeout(t);t=setTimeout(()=>{held=true;$('test').hidden=false;render()},15000)});
-  ['pointerup','pointercancel','pointerleave'].forEach(ev=>st.addEventListener(ev,()=>clearTimeout(t)));
-  st.addEventListener('click',()=>{if(held)return;say(st,'teaching · soon',2200)});
-  st.addEventListener('contextmenu',e=>e.preventDefault());
+  let t=0;const nm=$('name');
+  nm.addEventListener('pointerdown',()=>{clearTimeout(t);t=setTimeout(()=>{$('test').hidden=false;render()},15000)});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>nm.addEventListener(ev,()=>clearTimeout(t)));
+  nm.addEventListener('contextmenu',e=>e.preventDefault());
 }
 $('tTester').onclick=()=>{H.tester=!H.tester;save();Object.values(frames).forEach(f=>f.remove());for(const k in frames)delete frames[k];render()};
 $('tAll').onclick=()=>{H.all=!H.all;save();render()};
