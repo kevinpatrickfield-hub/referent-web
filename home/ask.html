@@ -30,6 +30,7 @@ html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
 #how{position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:3;touch-action:none}
 #how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(138,135,131,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
 body.fresh #how span{color:var(--ink)}
+body.gen #ringG,body.gen #how,body.gen #name{opacity:0!important;transition:opacity .6s ease}
 #name{position:absolute;bottom:0;right:2px;padding:12px;z-index:3;color:var(--info);font-size:12px;transition:opacity .9s ease}
 #name.hide span{opacity:0}
 #name span{transition:opacity .9s ease}
@@ -54,7 +55,7 @@ body.fresh #how span{color:var(--ink)}
 /* answering: the question small and grey at the top, one line to write on */
 #answer{opacity:0;transition:opacity 1.2s ease}
 #answer.on{opacity:1}
-#mini{display:block;width:76px;height:76px;margin:14px auto 0;overflow:visible}
+#mini{display:block;width:76px;height:28px;margin:14px auto 0;overflow:visible}
 #answer .q{margin:10px 24px 0;text-align:center;color:var(--info);font-size:14px}
 #answer .lineBox{position:relative;margin:26px 24px 0}
 #line{display:block;width:100%;background:none;border:0;border-bottom:1px solid var(--dim);color:var(--ink);font:inherit;font-size:17px;padding:8px 0;outline:none;caret-color:var(--ink);-webkit-user-select:text;user-select:text}
@@ -163,7 +164,7 @@ fit();addEventListener('resize',fit);
 const QS=['who am I?','what is this?','what is my heart’s desire?'];
 const PER=7,SESSIONS=21,ROUNDS=4; // 4 rounds of 5 + 5 minutes: 40 minutes (Kevin, Dec 15)
 const LISTEN_MS=5*60e3,ANSWER_MS=5*60e3,SHORT_LISTEN=10e3,SHORT_ANSWER=20e3;
-const HOLD_MS=3000,BEGIN_HOLD_MS=6000,AGAIN_HOLD_MS=3000,END_HOLD_MS=3000,TEST_HOLD_MS=15000,INTRO_MS=3600;
+const HOLD_MS=3000,BEGIN_HOLD_MS=4000,AGAIN_HOLD_MS=3000,END_HOLD_MS=3000,TEST_HOLD_MS=15000,INTRO_MS=3600;
 const K='referent-home-ask';
 const $=id=>document.getElementById(id);
 
@@ -186,9 +187,9 @@ const CIRC=2*Math.PI*WR;
 let dots='';
 /* 3 sets of 7 marks under the stone, one per question. The sign's 3 dots are the 3 questions:
    white once a question's 7 are done, grey for the one you're on (Kevin, Dec 15: option A) */
-const RCY=150,GX=100,HX=11,HH=22; // under the stone: 3 sets of 7 tally marks, one set per question (Kevin, Dec 15), grey until done
+const RCY=162,GX=130,HX=16,HH=46; // under the stone: 3 sets of 7 tally marks, one set per question (Kevin, Dec 15), grey until done
 for(let q=0;q<3;q++)for(let j=0;j<PER;j++){const x=((q-1)*GX+(j-3)*HX).toFixed(1),y0=(RCY-HH/2).toFixed(1),y1=(RCY+HH/2).toFixed(1);
-  dots+=`<line id="d${q}_${j}" x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#4a4845" stroke-width="2.6" stroke-linecap="round"/><line id="f${q}_${j}" x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" style="transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform 1.4s cubic-bezier(.4,0,.2,1)"/>`}
+  dots+=`<line id="d${q}_${j}" x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#4a4845" stroke-width="3.4" stroke-linecap="round"/><line id="f${q}_${j}" x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="var(--ink)" stroke-width="3.4" stroke-linecap="round" style="transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform 1.4s cubic-bezier(.4,0,.2,1)"/>`}
 /* ask's sign, sized as on the signs sheet: 3 dots, dark grey, each with a white dot over it that fills in.
    A hold fills them one at a time; in a session the segments around them count the rounds */
 const sign=[-1,0,1].map((i,k)=>{const x=(WX+i*WR*.82).toFixed(1),y=WY.toFixed(1),rr=(WR*.25).toFixed(1);
@@ -212,9 +213,9 @@ $('stone').innerHTML=`<g id="ringG" class="fade">${dots}</g>
 `;
 const cl=v=>Math.max(0,Math.min(1,v));
 /* the sign, small, at the top of the writing page: the same dots and segments */
-$('mini').setAttribute('viewBox',`${WX-TR-6} ${WY-TR-6} ${2*TR+12} ${2*TR+12}`);
-$('mini').innerHTML=segHTML('m')+[-1,0,1].map((i,k)=>{const x=(WX+i*WR*.82).toFixed(1),y=WY.toFixed(1),rr=(WR*.25).toFixed(1);
-  return `<circle cx="${x}" cy="${y}" r="${rr}" fill="#8a8784"/><circle id="mw${k}" cx="${x}" cy="${y}" r="${rr}" fill="var(--ink)" opacity="0"/>`}).join('');
+$('mini').setAttribute('viewBox',`${WX-TR-6} ${WY-20} ${2*TR+12} 40`);
+$('mini').innerHTML=[-1,0,1].map((i,k)=>{const x=(WX+i*WR*.82).toFixed(1),y=WY.toFixed(1),rr=(WR*.25).toFixed(1);
+  return `<circle cx="${x}" cy="${y}" r="${rr}" fill="#4a4845"/><circle id="mw${k}" cx="${x}" cy="${y}" r="${rr}" fill="#8a8784" opacity="0"/>`}).join('');
 const runP=(ms,f,done)=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
 /* in a session the 3 dots stay the 3 questions: the one you're asking breathes while you sit (the rounds are the segments) */
 function roundDots(){for(let k=0;k<3;k++){const w=$('w'+k);w.classList.toggle('br',!!S&&S.phase==='listen'&&k===S.q);
@@ -223,9 +224,14 @@ function roundDots(){for(let k=0;k<3;k++){const w=$('w'+k);w.classList.toggle('b
 function setHold(p){
   if(S&&S.phase==='listen'){for(let k=0;k<3;k++){const w=$('w'+k);w.classList.remove('br');w.setAttribute('opacity',cl((1-p)*3-k))}return}
   if(S){roundDots();return}
-  tring(J.start?p:0);
-  for(let k=0;k<3;k++)$('b'+k).setAttribute('opacity',J.start||opening?1:cl(p*4)); // before a journey the stone is empty; a hold brings the dots in, grey
-  for(let k=0;k<3;k++){const w=$('w'+k);w.classList.remove('br');w.setAttribute('opacity',cl(p*3-k))}}
+  tring(0);
+  // a hold that starts a session draws the 8 cuts of the circle, one after another, and everything else goes (Kevin, Dec 15)
+  const gen=!!J.start&&!opening;document.body.classList.toggle('gen',gen&&p>0);
+  // before a journey the stone is empty; a hold brings the dots in one at a time: each drops a little and fades in to white (Kevin, Dec 15)
+  const drop=!J.start&&!opening;
+  for(let k=0;k<3;k++){const q=cl(p*3-k),e=1-Math.pow(1-q,3),w=$('w'+k),b=$('b'+k);w.classList.remove('br');
+    b.setAttribute('opacity',drop?e:1);w.setAttribute('opacity',q);
+    const t=drop?`translate(0 ${(-11*(1-e)).toFixed(2)})`:'';b.setAttribute('transform',t);w.setAttribute('transform',t)}}
 
 /* ---- the session ---- */
 let S=null; // {q, round, phase:'listen'|'answer', t0, dur, words:Array.from({length:ROUNDS},()=>[])}
@@ -288,10 +294,9 @@ function beginSession(q){
 let sixRaf=0;
 function sixTick(){cancelAnimationFrame(sixRaf);
   const on=!!S&&(S.phase==='listen'||S.phase==='answer');
-  $('segs').style.opacity=on?1:0;$('tring').style.opacity=on?0:1;
+  $('segs').style.opacity=0;$('tring').style.opacity=0;
   if(!on){if(!S)tring(0);return}
   const idx=S.round*2+(S.phase==='answer'?1:0),p=S.dur?cl((Date.now()-S.t0)/S.dur):0;
-  for(let i=0;i<SEGS;i++){const f=i<idx?1:i===idx?p:0;segFill('s',i,f);segFill('m',i,f)}
   for(let k=0;k<3;k++){const m=$('mw'+k);if(m)m.setAttribute('opacity',k===S.q?1:0)}
   sixRaf=requestAnimationFrame(sixTick)}
 function phaseTimer(ms,done){clearInterval(timer);S.t0=Date.now();S.dur=ms;timer=setInterval(()=>{if(Date.now()-S.t0>=S.dur){clearInterval(timer);done()}},250);sixTick()}
@@ -403,9 +408,9 @@ window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min
 let opening=false;
 function openAsk(){
   opening=true;const ids=[];for(let q=0;q<3;q++)for(let j=0;j<PER;j++)ids.push([q,j]);
-  ids.forEach(([q,j])=>{$(`d${q}_${j}`).style.opacity=0;$(`d${q}_${j}`).style.transition='opacity .9s ease';const f=$(`f${q}_${j}`);f.style.transition='none';f.style.transform='scale(0)';f.style.opacity=1});
+  ids.forEach(([q,j])=>{const d=$(`d${q}_${j}`);d.style.transition='none';d.style.opacity=0;void d.getBoundingClientRect();d.style.transition='opacity .9s ease';const f=$(`f${q}_${j}`);f.style.transition='none';f.style.transform='scale(0)';f.style.opacity=1});
   $('ringG').style.transition='none';$('ringG').style.opacity=1;
-  const STEP=230;
+  const STEP=140;
   ids.forEach(([q,j],i)=>{const at=400+i*STEP+(q*500);
     setTimeout(()=>{$(`d${q}_${j}`).style.opacity=1;const f=$(`f${q}_${j}`);f.style.transition='transform .7s cubic-bezier(.4,0,.2,1)';f.style.transform='scale(1)'},at);
     setTimeout(()=>{const f=$(`f${q}_${j}`);f.style.transition='transform 1.4s ease';f.style.transform='scale(0)'},at+900)});

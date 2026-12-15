@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#000">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>referent · rest</title>
+<style>
+/* referent · rest: a meditation timer (Kevin, Dec 15). Its sign is the whole rest, music's sign for silence.
+   The stone with the sign; beneath it, the minutes (a tap changes them). Hold the stone 3 s: the sign fills white, a
+   bell, and the white drains from the sign over the sit. A bell ends it. Holding during a sit drains it and ends it early.
+   Nothing is kept but the minutes you chose. The screen is the Light Phone's, 360 x 413. */
+:root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000}
+body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#stage{position:fixed;left:50%;top:50%;width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));overflow:hidden}
+html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
+/* the stone where the others have it: 128 px wide, its centre at y 180 */
+#stone{position:absolute;left:50%;top:90px;width:139px;margin-left:-69.5px;overflow:visible}
+#holdArea{position:absolute;left:0;right:0;top:0;bottom:46px;z-index:2;touch-action:none}
+#mins{position:absolute;left:50%;top:290px;width:120px;margin-left:-60px;height:44px;z-index:3;color:var(--grey);font-size:17px;text-align:center;font-variant-numeric:tabular-nums;transition:opacity .9s ease}
+body.sit #mins,body.sit #name{opacity:0;pointer-events:none}
+#name{position:absolute;bottom:0;right:2px;padding:12px;z-index:3;color:var(--info);font-size:12px;transition:opacity .9s ease}
+#short{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--dim);font-size:10px;pointer-events:none}
+</style>
+</head>
+<body>
+<script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
+<main id="stage" aria-label="referent · rest">
+  <svg id="stone" viewBox="-30 -20 760 990" aria-hidden="true"></svg>
+  <div id="holdArea"></div>
+  <button id="mins" aria-label="minutes"></button>
+  <button id="name" aria-label="referent · rest"><span>rest</span></button>
+  <div id="short" hidden>short sits</div>
+</main>
+<script>
+{
+const EMB=window.parent!==window,TESTER=EMB&&!!parent.referentTester;
+function fit(){const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))}
+fit();addEventListener('resize',fit);
+const $=id=>document.getElementById(id);
+const K='referent-home-rest',MINS=[5,10,15,20,30,45,60],HOLD_MS=3000,SHORT_MS=10e3;
+let J={mins:20};try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(J,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
+let short=TESTER,R=null;
+
+/* the stone, and the whole rest in its window: a block hanging from a line, dark grey; a hold lights it white from the left */
+const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
+const cx=350,cy=370,HR=200,HC=2*Math.PI*HR;
+const restSign=c=>`<line x1="${cx-120}" y1="${cy-30}" x2="${cx+120}" y2="${cy-30}" stroke="${c}" stroke-width="16" stroke-linecap="round"/><rect x="${cx-62}" y="${cy-30}" width="124" height="62" fill="${c}"/>`;
+$('stone').innerHTML=`<path d="${STONE}" fill="none" stroke="#faf9f6" stroke-width="11"/>
+  <defs><clipPath id="lit" clipPathUnits="userSpaceOnUse"><rect id="litR" x="${cx-130}" y="${cy-60}" width="0" height="120"/></clipPath></defs>
+  <g>${restSign('#4a4845')}</g><g clip-path="url(#lit)">${restSign('#faf9f6')}</g>
+`;
+const cl=v=>Math.max(0,Math.min(1,v));
+const signFill=p=>fillFromLeft(p);
+// only the sign moves (Kevin, Dec 15): the hold fills it white from the left; through the sit the white drains away to the right
+const setRing=p=>{const w=260*cl(p);$('litR').setAttribute('x',String(cx-130+260-w));$('litR').setAttribute('width',String(w))};
+const fillFromLeft=p=>{$('litR').setAttribute('x',String(cx-130));$('litR').setAttribute('width',String(260*cl(p)))};
+
+/* sound, and the screen kept on */
+let ac=null,wl=null;
+function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function bell(){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
+async function wake(on){try{
+  if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen')}
+  else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
+
+function render(){$('mins').textContent=J.mins;document.body.classList.toggle('sit',!!R);$('short').hidden=!short||EMB}
+$('mins').onclick=()=>{if(R)return;J.mins=MINS[(MINS.indexOf(J.mins)+1)%MINS.length];save();render()};
+
+/* the sit: the ring the hold drew empties over the minutes; a bell at the start and at the end */
+let raf=0;
+function begin(){R={t0:Date.now(),dur:short?SHORT_MS:J.mins*60e3};bell();wake(true);render();
+  const step=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setRing(1-p);if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
+function end(rang){cancelAnimationFrame(raf);R=null;wake(false);if(rang){bell();setTimeout(bell,2600);setTimeout(bell,5200)}
+  setRing(0);signFill(0);render()}
+
+/* touch: holding 3 s begins; during a sit, holding 3 s unwinds the ring and ends it */
+{const el=$('holdArea');let t0=0,on=false,f=0,base=0;
+  el.addEventListener('pointerdown',()=>{audio();on=true;t0=Date.now();base=R?1-(Date.now()-R.t0)/R.dur:0;if(R)cancelAnimationFrame(raf);
+    const step=()=>{if(!on)return;const p=cl((Date.now()-t0)/HOLD_MS);
+      if(R)setRing(base*(1-p));else signFill(p)
+      if(p>=1){on=false;if(R)end(false);else begin();return}
+      f=requestAnimationFrame(step)};f=requestAnimationFrame(step)});
+  const up=()=>{if(!on)return;on=false;cancelAnimationFrame(f);
+    if(R){const s=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setRing(1-p);if(p>=1){end(true);return}raf=requestAnimationFrame(s)};s()}
+    else signFill(0)};
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up));
+  el.addEventListener('contextmenu',e=>e.preventDefault())}
+$('name').onclick=()=>{if(EMB&&!R)parent.referentHome()};
+/* the tester's buttons */
+window.demoSign=()=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/3000);signFill(p);if(p<1)requestAnimationFrame(st);else setTimeout(()=>signFill(0),1400)};requestAnimationFrame(st)};
+window.restShort=()=>{short=!short;render()};
+render();
+}
+</script>
+</body>
+</html>
