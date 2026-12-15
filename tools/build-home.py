@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Make home/arrive.html, home/begin.html and home/look.html: the three practices as they live inside
+"""Make home/arrive.html: arrive as they live inside
 the combined app (home/index.html), each with its own saved data. Inside the combined app each one runs
 in a frame exactly the Light Phone's size (360 x 413), so the iPhone tests what the Light Phone will show.
-Run after every change to index.html, begin/index.html or look/index.html:
+Run after every change to index.html:
     python3 tools/build-home.py
 """
 import pathlib, sys
@@ -43,38 +43,39 @@ build("index.html", "arrive.html", [
     ("$('name').onclick=()=>{", "$('name').onclick=()=>{" + HOME),
     # arrive's sign in the family is the open circle (Dec 14): the window's dot becomes a ring, dark grey, white once the day is complete
     ('<circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="var(--soft)" stroke="none" style="transition:opacity .9s ease,fill .9s ease"/>',
-     '<circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="#4a4845" stroke-width="2.4" style="transition:opacity .9s ease,stroke .9s ease"/>'),
+     '<circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="#4a4845" stroke-width="3.4" style="transition:opacity .9s ease,stroke .9s ease"/>'),
     ("$('winLine').style.fill=full?'var(--ink)':'var(--soft)';", "$('winLine').style.stroke=full?'var(--ink)':'#4a4845';"),
     # tester mode (the combined app's default): quick test and 10-second sits; the buttons live in the bar under the screen
     ("\nJ.short=false;\n", "\nJ.short=false;\nif(window.parent!==window&&!!parent.referentTester){J.quick=true;J.short=true}\n"),
     ("</style>\n</head>", "html.in #quick{display:none!important}\n</style>\n</head>"),
+    # the open circle: bigger than the old dot (Dec 14), with a thicker line
+    ("DOTR=WR*.63,", "DOTR=WR*.86,"),
+    # the hold draws around the open circle itself (not a second ring outside it), and the breath stays inside it
+    ("CIRC=2*Math.PI*(WR-1.4);", "CIRC=2*Math.PI*DOTR;"),
+    ('<circle id="wHold" cx="${WX}" cy="${WY}" r="${WR-1.4}" fill="none" stroke="var(--ink)" stroke-width="3"',
+     '<circle id="wHold" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--ink)" stroke-width="3.8"'),
+    ('<circle id="wBreath" cx="${WX}" cy="${WY}" r="${WR-4}"', '<circle id="wBreath" cx="${WX}" cy="${WY}" r="${DOTR-3}"'),
+    # the tester's 'play the sign'
+    ("\nrender();\n}\n</script>", "\n/* the tester's 'play the sign': the hold's animation on its own, then back */\nwindow.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>{if(!sitting)setHold(p)})(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{if(!sitting)setHold(0)},1400)};requestAnimationFrame(step)};\n" + "render();\n}\n</script>"),
+    # the tester's 'play the opening'
+    ("\nrender();\n}\n</script>", "\n/* the tester's 'play the opening': the hold that begins a journey, then the opening. A journey under way is set aside for it and put back afterwards */\nconst runP=(ms,f,done)=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};\nwindow.demoOpening=()=>{if(starting||sitting)return;const keep=J.start?JSON.stringify(J):null;J=Object.assign(blank(),{seenHow:true,quick:J.quick,short:J.short,m61:true});render();runP(BEGIN_HOLD,p=>setHold(p),()=>{setHold(1);beginAnim();if(keep)setTimeout(()=>{J=Object.assign(blank(),JSON.parse(keep));save();render()},19000)})};\n" + "render();\n}\n</script>"),
+    # --- matching the Light tester 0.12-0.13 (Dec 15) ---
+    # no writing after a sit (noticing belongs to glimpse now): the screen goes to black and the stone comes back
+    ("  setTimeout(openNote,2200);\n", "  if(" + EMB + ")setTimeout(()=>closeNote(false),1400);else setTimeout(openNote,2200);\n"),
+    # the corner shows just the practice's word
+    ("<span>referent · arrive</span>", "<span>arrive</span>"),
+    # let go of a hold and its white line winds back round the circle
+    ("function setHold(p){", "let holdP=0;\nfunction windBack(){const from=holdP,t0=performance.now();const f=t=>{if(holding)return;const e=Math.min(1,(t-t0)/(500*from+80));setHold(from*(1-e*(2-e)));if(e<1)requestAnimationFrame(f)};requestAnimationFrame(f)}\nfunction setHold(p){holdP=p;"),
+    ("cancelAnimationFrame(holdRaf);setHold(sitting||starting?1:0);", "cancelAnimationFrame(holdRaf);if(sitting||starting)setHold(1);else windBack();"),
+    # the ? pages: no tab titles; dots for every page; the last page is 間, ma
+    ("</style>\n</head>", "html.in .tabs{display:none}\n</style>\n<script src=\"words.js\"></script>\n</head>"),
+    ("const PAGES=[['paneHow',0],['paneHow2',1],['paneWhat',2],['paneLadder',2]];", "const PAGES=[['paneHow',0],['paneHow2',1],['paneWhat',2],['paneLadder',2],['paneWord',2]];"),
+    ("const sib=PAGES.filter(p=>p[1]===tab);", "const sib=" + EMB + "?PAGES:PAGES.filter(p=>p[1]===tab);"),
+    ('  </div>\n  <div class="dots" id="dots"></div>', '  <div class="pane" id="paneWord" hidden style="position:relative;flex:1;min-height:300px"></div>\n  </div>\n  <div class="dots" id="dots"></div>'),
+    ("\nrender();\n}\n</script>", "\nreferentWord($('paneWord'),'ma');\nrender();\n}\n</script>"),
 ])
 
-build("begin/index.html", "begin.html", [
-    ("const K='referent-begin-1';", "const K='referent-home-begin';"),
-    ("localStorage.getItem('referent-begin-vol')", "localStorage.getItem('referent-home-vol')"),
-    ("localStorage.setItem('referent-begin-vol','1')", "localStorage.setItem('referent-home-vol','1')"),
-    HINT,
-    ("  const k=Math.min(innerWidth/372,(innerHeight-40)/425);", f"  const k={EMB}?1:Math.min(innerWidth/372,(innerHeight-40)/425);"),
-    ("const gap=navigator.standalone?", f"const gap=navigator.standalone&&!({EMB})?"),
-    ("<body>\n", "<body>\n<script>if(window.parent!==window)document.documentElement.classList.add('in')</script>\n"),
-    ("</style>", "html.in #stage{outline:none}\n</style>"),
-    ("  $('name').hidden=J.closed;", f"  $('name').hidden=J.closed&&!({EMB});"),
-    ("  $('name').classList.toggle('hide',J.nameHidden);", f"  $('name').classList.toggle('hide',J.nameHidden&&!({EMB}));"),
-    ("$('name').addEventListener('click',()=>{", "$('name').addEventListener('click',()=>{" + HOME),
-    ("let shortT=false;", "let shortT=window.parent!==window&&!!parent.referentTester;"),
-])
+# become (was begin) and glimpse (was look) were generated from begin/index.html and look/index.html until Dec 15.
+# They've since been reworked to match the Light tester (0.12-0.13), so home/begin.html and home/look.html are now
+# edited by hand and no longer built here.
 
-build("look/index.html", "look.html", [
-    ("const K='referent-look-1';", "const K='referent-home-look';"),
-    ("indexedDB.open('referent-look',1)", "indexedDB.open('referent-home-look',1)"),
-    HINT,
-    ("function fit(){const k=Math.min(innerWidth/372,(innerHeight-40)/425);", f"function fit(){{const k={EMB}?1:Math.min(innerWidth/372,(innerHeight-40)/425);"),
-    ("const gap=navigator.standalone?", f"const gap=navigator.standalone&&!({EMB})?"),
-    ("  $('name').hidden=!(m==='none'||m==='rest'||sheet);", f"  $('name').hidden=!(m==='none'||m==='rest'||sheet)&&!({EMB});"),
-    ("  $('name').classList.toggle('hide',J.nameHidden);", f"  $('name').classList.toggle('hide',J.nameHidden&&!({EMB}));"),
-    ("$('name').onclick=()=>{", "$('name').onclick=()=>{" + HOME),
-    # tester mode: a new journey is a quick one (7 days)
-    ("try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}\n",
-     "try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}\nif(window.parent!==window&&!!parent.referentTester&&!J.start)J.len=QUICK_DAYS;\n"),
-])

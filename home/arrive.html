@@ -28,7 +28,9 @@ button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 html.in #quick{display:none!important}
+html.in .tabs{display:none}
 </style>
+<script src="words.js"></script>
 </head>
 <body>
 <script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
@@ -77,7 +79,7 @@ body.fresh #how span{color:var(--ink)}
   </div>
 </main>
 <button id="how" aria-label="How it works"><span>?</span></button>
-<button id="name" aria-label="referent · arrive (tap to hide or show)"><span>referent · arrive</span></button>
+<button id="name" aria-label="referent · arrive (tap to hide or show)"><span>arrive</span></button>
 <div id="quick" hidden><button id="qSit">complete a sit</button><button id="qNext">next day →</button></div>
 <div id="hint" hidden role="dialog"></div>
 
@@ -168,6 +170,7 @@ body.fresh #how span{color:var(--ink)}
     <p><span class="w">21 days</span> — long enough to shift your perception.</p>
     <p>No notifications. You choose it. <span class="w">Remembering is the practice.</span></p>
   </div>
+  <div class="pane" id="paneWord" hidden style="position:relative;flex:1;min-height:300px"></div>
   </div>
   <div class="dots" id="dots"></div>
   <div class="ver" id="ver"></div>
@@ -293,7 +296,7 @@ function checkEnd(){if(!J.start||J.closed)return;const i=dayIdx();if(i>=DAYS||(i
 
 /* ---- the stone ---- */
 const SP='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
-const SW=178,k=SW/700,ox=-SW/2,oy=-950*k/2,WX=ox+350*k,WY=oy+370*k,WR=128*k,DOTR=WR*.63,CIRC=2*Math.PI*(WR-1.4);
+const SW=178,k=SW/700,ox=-SW/2,oy=-950*k/2,WX=ox+350*k,WY=oy+370*k,WR=128*k,DOTR=WR*.86,CIRC=2*Math.PI*DOTR;
 const RING=174,GAP=0,DOT=6.2;
 const ang=i=>-Math.PI/2+GAP/2+(i+.5)*(2*Math.PI-GAP)/DAYS;
 let dots='';
@@ -301,14 +304,14 @@ for(let i=0;i<DAYS;i++){const x=(RING*Math.cos(ang(i))).toFixed(1),y=(RING*Math.
   dots+=`<circle id="d${i}" cx="${x}" cy="${y}" r="${DOT}"/><circle id="g${i}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/><circle id="t${i}" cx="${x}" cy="${y}" r="${DOT-.8}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity="0"/>`}
 $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
   <path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
-  <circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="#4a4845" stroke-width="2.4" style="transition:opacity .9s ease,stroke .9s ease"/>
+  <circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="#4a4845" stroke-width="3.4" style="transition:opacity .9s ease,stroke .9s ease"/>
   <circle id="wFill" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0" style="transform-box:fill-box;transform-origin:center"/>
-  <circle id="wBreath" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0"/>
+  <circle id="wBreath" cx="${WX}" cy="${WY}" r="${DOTR-3}" fill="var(--ink)" opacity="0"/>
   <g id="fadeB" class="fade">${Array.from({length:7},(_,i)=>{const r=WR+19,a=(-90+(i+.5)*360/7)*Math.PI/180;
     return `<circle id="s${i}" cx="${(WX+r*Math.cos(a)).toFixed(2)}" cy="${(WY+r*Math.sin(a)).toFixed(2)}" r="4"/>`}).join('')}
   </g><circle id="sweepHalo" r="10.8" fill="var(--ink)" opacity="0"/><circle id="sweepDot" r="${DOT}" fill="var(--ink)" opacity="0"/>
   <circle id="wGrow" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" style="opacity:0;transform-box:fill-box;transform-origin:center"/>
-  <circle id="wHold" cx="${WX}" cy="${WY}" r="${WR-1.4}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>`;
+  <circle id="wHold" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--ink)" stroke-width="3.8" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>`;
 
 function paintRing(growToday){
   const t=J.start&&!J.closed?dayIdx():-1;
@@ -323,7 +326,9 @@ function paintRing(growToday){
     $('t'+i).setAttribute('opacity',i===t?'1':'0');
   }
 }
-function setHold(p){
+let holdP=0;
+function windBack(){const from=holdP,t0=performance.now();const f=t=>{if(holding)return;const e=Math.min(1,(t-t0)/(500*from+80));setHold(from*(1-e*(2-e)));if(e<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function setHold(p){holdP=p;
   const g=$('wGrow');
   if(!J.stone){$('wHold').setAttribute('stroke-dashoffset',(CIRC*(1-p)).toFixed(2));g.style.opacity=0;return}
   $('wHold').setAttribute('stroke-dashoffset',CIRC.toFixed(2));
@@ -419,7 +424,7 @@ function finish(at){
   noteFor={k:kd,m};hideOne=true;veiled=true;
   document.body.classList.add('hush');render();
   $('veil').classList.add('on');
-  setTimeout(openNote,2200);
+  if(window.parent!==window)setTimeout(()=>closeNote(false),1400);else setTimeout(openNote,2200);
 }
 function quickSit(){if(!J.quick||sitting||countToday()>=SITS)return;audio();const n=countToday(),d=new Date();d.setHours(0,390+n*125+Math.floor(Math.random()*50),0,0);finish(d)}
 
@@ -513,7 +518,7 @@ function holdStart(e){
     holdRaf=requestAnimationFrame(f)};
   holdRaf=requestAnimationFrame(f);
 }
-function holdEnd(){if(!holding)return;holding=false;cancelAnimationFrame(holdRaf);setHold(sitting||starting?1:0);if(!sitting)noSleep(false)}
+function holdEnd(){if(!holding)return;holding=false;cancelAnimationFrame(holdRaf);if(sitting||starting)setHold(1);else windBack();if(!sitting)noSleep(false)}
 /* the bold ring fades once its moment is over */
 function releaseHold(ms){const h=$('wHold'),g=$('wGrow');h.style.transition='opacity '+ms+'ms ease';h.style.opacity='0';
   g.style.transition='opacity '+ms+'ms ease';g.style.opacity=0;
@@ -533,11 +538,11 @@ $('how').addEventListener('pointerdown',()=>{qOpened=false;clearTimeout(qTimer);
 $('how').onclick=()=>{if(qOpened){qOpened=false;return}showPage(0);$('howPage').hidden=false};
 $('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render()}};
 /* the ? pages: three tabs, swipe through every page; dots show the pages within a tab */
-const PAGES=[['paneHow',0],['paneHow2',1],['paneWhat',2],['paneLadder',2]];let pageAt=0;
+const PAGES=[['paneHow',0],['paneHow2',1],['paneWhat',2],['paneLadder',2],['paneWord',2]];let pageAt=0;
 function showPage(i){pageAt=Math.max(0,Math.min(PAGES.length-1,i));const[id,tab]=PAGES[pageAt];
   document.querySelectorAll('.tabs button').forEach((x,j)=>x.classList.toggle('on',j===tab));
   document.querySelectorAll('.pane').forEach(x=>x.hidden=x.id!==id);document.querySelector('.panes').scrollTop=0;
-  const sib=PAGES.filter(p=>p[1]===tab);$('dots').innerHTML=sib.length>1?sib.map(p=>`<i class="${p[0]===id?'on':''}"></i>`).join(''):''}
+  const sib=window.parent!==window?PAGES:PAGES.filter(p=>p[1]===tab);$('dots').innerHTML=sib.length>1?sib.map(p=>`<i class="${p[0]===id?'on':''}"></i>`).join(''):''}
 document.querySelectorAll('.tabs button').forEach((b,j)=>b.onclick=()=>showPage(PAGES.findIndex(p=>p[1]===j)));
 {let sx=0,sy=0;const pn=$('howPage');
   pn.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
@@ -620,6 +625,12 @@ setInterval(()=>{if(!sitting&&!holding&&!starting)render()},60000);
 if(J.sitT0&&J.start){t0=J.sitT0;dur=J.sitDur||180e3;
   if(Date.now()-t0>=dur)finish(new Date(t0));
   else{sitting=true;wake(true);render();setHold(J.stone?0:1);timer=setInterval(()=>{if(Date.now()-t0>=dur)finish(new Date(t0))},250)}}
+/* the tester's 'play the sign': the hold's animation on its own, then back */
+window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>{if(!sitting)setHold(p)})(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{if(!sitting)setHold(0)},1400)};requestAnimationFrame(step)};
+/* the tester's 'play the opening': the hold that begins a journey, then the opening. A journey under way is set aside for it and put back afterwards */
+const runP=(ms,f,done)=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
+window.demoOpening=()=>{if(starting||sitting)return;const keep=J.start?JSON.stringify(J):null;J=Object.assign(blank(),{seenHow:true,quick:J.quick,short:J.short,m61:true});render();runP(BEGIN_HOLD,p=>setHold(p),()=>{setHold(1);beginAnim();if(keep)setTimeout(()=>{J=Object.assign(blank(),JSON.parse(keep));save();render()},19000)})};
+referentWord($('paneWord'),'ma');
 render();
 }
 </script>

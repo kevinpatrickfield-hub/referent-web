@@ -47,6 +47,8 @@ const lit=p=>$('lit').setAttribute('stroke-dashoffset',String(1-Math.max(0,Math.
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>{if(!on)return;on=false;cancelAnimationFrame(f);
     $('lit').style.transition='stroke-dashoffset .6s ease';lit(0);setTimeout(()=>$('lit').style.transition='',700)}));
   el.addEventListener('contextmenu',e=>e.preventDefault())}
+/* the tester's 'play the sign': the hold's animation on its own, then back */
+window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(lit)(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{$('lit').style.transition='stroke-dashoffset 1.6s ease';lit(0);setTimeout(()=>$('lit').style.transition='',1700)},1400)};requestAnimationFrame(step)};
 $('name').onclick=()=>{if(EMB)parent.referentHome()};
 }
 </script>

@@ -278,11 +278,17 @@ function press(el,{ms,can,draw,onHold,onTap}){
    lights just one (the top left), and once today's photo is taken that one corner stays white ---- */
 const corners=[...document.querySelectorAll('#stone .c')];
 const cg=$('cg');
+/* together (the hold to look): the four corners draw slowly inward, a frame closing on what you're looking at, while
+   the top left one turns white; a demo ends with them opening back out, like a shutter */
+const SG=[[-1,-1],[1,-1],[1,1],[-1,1]],IN=38;
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+function cornersIn(d){corners.forEach((c,k)=>{const [sx,sy]=SG[k];c.setAttribute('transform','translate('+(-sx*d).toFixed(1)+' '+(-sy*d).toFixed(1)+')')})}
 function cornersSoft(p,together){corners.forEach((c,k)=>{const v=together?(k===0?p:0):Math.max(0,Math.min(1,p*4-k));
   c.style.stroke='rgb('+Math.round(74+(250-74)*v)+','+Math.round(72+(249-72)*v)+','+Math.round(69+(246-69)*v)+')'});
-  // opening the camera: the corners also open outward, as the viewfinder they're about to become
-  const k=together&&mode()==='look'?1+.55*p*p:1;cg.setAttribute('transform','translate(350 370) scale('+k+') translate(-350 -370)')}
-function resetCorners(){corners.forEach(c=>{c.style.stroke='';c.classList.remove('on')});cg.removeAttribute('transform')}
+  cornersIn(together?IN*ease(p):0)}
+function shutter(done){const t0=performance.now();const st=()=>{const t=Math.min(1,(performance.now()-t0)/700);
+  const d=t<.45?IN-(IN+22)*ease(t/.45):-22+22*ease((t-.45)/.55);cornersIn(d);if(t<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)}
+function resetCorners(){corners.forEach(c=>{c.style.stroke='';c.classList.remove('on')});cg.removeAttribute('transform');cornersIn(0)}
 
 /* ---- home ---- */
 function build(){
@@ -306,7 +312,7 @@ function render(){
   let line='';
   if(m==='developing'){const n=J.len+DEVELOP-ti;line='developing · <b>'+n+' day'+(n===1?'':'s')+'</b>'}
   $('line').innerHTML=line;
-  if(m==='rest')cornersSoft(1,true);else if(!pressing)resetCorners();
+  if(m==='rest'){cornersSoft(1,true);cornersIn(0)}else if(!pressing)resetCorners();
   $('holdArea').hidden=sheet;
   if(sheet)showSheet();else{$('sheetFoot').classList.remove('on');sheetFor=null;[...$('days').querySelectorAll('img')].forEach(im=>im.remove())}
   $('name').hidden=!(m==='none'||m==='rest'||sheet);
@@ -485,6 +491,15 @@ $('test').addEventListener('click',e=>{if(e.target.id==='test')closeTest()});
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream)closeCam()}else render()});
 setInterval(()=>{if(!pressing)render()},60000);
+/* the tester's 'play the sign': the hold's animation on its own, then back */
+window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);cornersSoft(p,true);if(p<1)requestAnimationFrame(step);else setTimeout(()=>shutter(()=>setTimeout(()=>{resetCorners();render()},900)),350)};requestAnimationFrame(step)};
+/* the tester's 'play the opening': the hold that begins a journey (the corners one at a time), then the opening.
+   A journey under way is set aside for it and put back afterwards */
+const runP=(ms,f,done)=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
+window.demoOpening=()=>{const keep=J.start?JSON.stringify(J):null,len=J.len;
+  J=Object.assign(blank(),{seenHow:true,len});render();
+  runP(BEGIN_HOLD_MS,p=>cornersSoft(p,false),()=>{beginJourney();
+    if(keep)setTimeout(()=>{J=Object.assign(blank(),JSON.parse(keep));save();render()},4500)})};
 render();
 }
 </script>
