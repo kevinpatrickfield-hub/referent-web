@@ -217,6 +217,7 @@ function setHold(p){
   if(S&&S.phase==='listen'){for(let k=0;k<3;k++){const w=$('w'+k);w.classList.remove('br');w.setAttribute('opacity',cl((1-p)*3-k))}return}
   if(S){roundDots();return}
   tring(J.start?p:0);
+  for(let k=0;k<3;k++)$('b'+k).setAttribute('opacity',J.start||opening?1:cl(p*4)); // before a journey the stone is empty; a hold brings the dots in, grey
   for(let k=0;k<3;k++){const w=$('w'+k);w.classList.remove('br');w.setAttribute('opacity',cl(p*3-k))}}
 
 /* ---- the session ---- */
