@@ -93,6 +93,13 @@ body.fresh #how span{color:var(--ink)}
 #hDots{display:flex;justify-content:center;gap:9px;height:14px;align-items:center}
 #hDots i{width:6px;height:6px;border-radius:3px;background:rgba(138,135,132,.4)}#hDots i.on{background:var(--ink)}
 #hWord{position:relative;flex:1}
+/* a session's 6 lines: sit 1, write 1, sit 2, write 2, sit 3, write 3. Each fills white as its 5 minutes run.
+   Under the stone while sitting, at the top while writing (Kevin, Dec 15) */
+#six{position:absolute;left:50%;width:244px;margin-left:-122px;display:flex;gap:8px;z-index:6;pointer-events:none;opacity:0;transition:opacity 1.2s ease,top 0s}
+#six.on{opacity:1;transition-delay:1s}
+#six.sit{top:300px}#six.write{top:14px}
+#six i{flex:1;height:2px;background:#2e2d2b;position:relative;overflow:hidden}
+#six i b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink)}
 </style>
 <script src="words.js"></script>
 </head>
@@ -145,6 +152,7 @@ body.fresh #how span{color:var(--ink)}
       <button id="tClose">close</button>
     </div>
   </section>
+  <div id="six"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
   <div id="veil"></div>
 </main>
 
@@ -191,9 +199,13 @@ for(let q=0;q<1;q++)for(let j=0;j<PER;j++){const x=((j-3)*RDX).toFixed(1),y=RCY.
    A hold fills them one at a time; in a session each finished round's dot is white and the round you're in breathes */
 const sign=[-1,0,1].map((i,k)=>{const x=(WX+i*WR*.82).toFixed(1),y=WY.toFixed(1),rr=(WR*.25).toFixed(1);
   return `<circle id="b${k}" cx="${x}" cy="${y}" r="${rr}" fill="#8a8784" style="transition:fill .9s ease"/><circle id="w${k}" cx="${x}" cy="${y}" r="${rr}" fill="var(--ink)" opacity="0"/>`}).join('');
+const TR=48,TC=2*Math.PI*TR;
+/* the white ring around the 3 dots: a hold draws it (how a session starts); while sitting it empties over the 5 minutes */
+const tring=p=>$('tring').setAttribute('stroke-dashoffset',String(TC*(1-cl(p))));
 $('stone').innerHTML=`<g id="ringG" class="fade">${dots}</g>
   <g id="stoneG" style="transform:translateY(-5.6px)"><path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
-  <g id="sign" class="fade">${sign}</g></g>
+  <g id="sign" class="fade">${sign}</g>
+  <circle id="tring" cx="${WX}" cy="${WY}" r="${TR}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-dasharray="${TC} ${TC}" stroke-dashoffset="${TC}" transform="rotate(-90 ${WX} ${WY})"/></g>
 `;
 const cl=v=>Math.max(0,Math.min(1,v));
 const runP=(ms,f,done)=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
@@ -204,6 +216,7 @@ function roundDots(){for(let k=0;k<3;k++){const w=$('w'+k);w.classList.toggle('b
 function setHold(p){
   if(S&&S.phase==='listen'){for(let k=0;k<3;k++){const w=$('w'+k);w.classList.remove('br');w.setAttribute('opacity',cl((1-p)*3-k))}return}
   if(S){roundDots();return}
+  tring(J.start?p:0);
   for(let k=0;k<3;k++){const w=$('w'+k);w.classList.remove('br');w.setAttribute('opacity',cl(p*3-k))}}
 
 /* ---- the session ---- */
@@ -264,7 +277,15 @@ function beginSession(q){
   $('introQ').textContent=QS[q];show('intro');
   setTimeout(()=>hide('intro',1600,()=>listen()),INTRO_MS);
 }
-function phaseTimer(ms,done){clearInterval(timer);S.t0=Date.now();S.dur=ms;timer=setInterval(()=>{if(Date.now()-S.t0>=S.dur){clearInterval(timer);done()}},250)}
+let sixRaf=0;
+function sixTick(){cancelAnimationFrame(sixRaf);const el=$('six');
+  if(!S||(S.phase!=='listen'&&S.phase!=='answer')){el.classList.remove('on');if(!S)tring(0);return}
+  const idx=S.round*2+(S.phase==='answer'?1:0),p=S.dur?cl((Date.now()-S.t0)/S.dur):0;
+  el.className='on '+(S.phase==='listen'?'sit':'write');
+  [...el.children].forEach((x,i)=>x.firstChild.style.width=(i<idx?100:i===idx?p*100:0)+'%');
+  if(S.phase==='listen')tring(1-p);else tring(0);
+  sixRaf=requestAnimationFrame(sixTick)}
+function phaseTimer(ms,done){clearInterval(timer);S.t0=Date.now();S.dur=ms;timer=setInterval(()=>{if(Date.now()-S.t0>=S.dur){clearInterval(timer);done()}},250);sixTick()}
 function listen(){
   S.phase='listen';
   render();
@@ -289,7 +310,7 @@ function endAnswer(){
   });
 }
 function readout(){
-  S.phase='read';render();wake(false);
+  S.phase='read';render();sixTick();wake(false);
   const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let h=`<p class="q">${esc(QS[S.q])}</p>`;
   S.words.forEach((ws,r)=>{h+=`<div class="rd"><div class="n">${r+1}</div>`+(ws.length?ws.map(w=>`<p>${esc(w)}</p>`).join(''):'<p class="none">·</p>')+'</div>'});
@@ -297,13 +318,13 @@ function readout(){
   $('readBody').innerHTML=h;$('readBody').scrollTop=0;show('read');
   $('endBtn').onclick=closeSession;
 }
-function closeSession(){
+function closeSession(){tring(0);
   const n=S.words.reduce((a,w)=>a+w.length,0);
   J.sessions.push({q:S.q,t:Date.now(),n});S.words=null;S=null;
   if(J.sessions.length>=SESSIONS)J.closed=true;
   save();$('readBody').innerHTML='';hide('read',900,()=>{render()});
 }
-function cancelSession(){clearInterval(timer);stopRing();S=null;wake(false);
+function cancelSession(){clearInterval(timer);stopRing();S=null;sixTick();wake(false);
   ['choose','intro','answer','read'].forEach(id=>{$(id).classList.remove('on');$(id).hidden=true});setHold(0);render()}
 
 /* ---- the report: the 3 questions, when each session was done, and how many sentences each held. No words. ---- */
