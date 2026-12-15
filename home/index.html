@@ -77,7 +77,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.7'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.8'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -155,7 +155,7 @@ function open(a){
   if(!f){f=document.createElement('iframe');f.className='frame';f.title='referent · '+a.id;
     f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');
     ready=new Promise(ok=>{f.addEventListener('load',()=>setTimeout(ok,120),{once:true});setTimeout(ok,2500)});
-    f.src=a.page;$('stage').appendChild(f);frames[a.id]=f}
+    f.src=a.page+'?v='+VERSION;$('stage').appendChild(f);frames[a.id]=f}
   // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
   $('home').classList.add('away');H.open=a.id;save();
   Promise.all([ready,new Promise(ok=>setTimeout(ok,700))]).then(()=>{f.classList.add('on');opening=false;bar();
@@ -230,7 +230,14 @@ function bar(){
 /* opened again with a practice open (a sit running, say): go straight back into it */
 render();
 if(H.open){const a=APPS.find(x=>x.id===H.open);if(a&&a.page&&lit(a)){opening=false;open(a)}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();checkUpdate()}});
+/* updates: Safari and GitHub Pages can keep an old copy for a while. On opening (and on coming back to the six),
+   ask the server for the latest page, uncached; if its version is newer, load it at a fresh address. Never mid-practice */
+/* each practice loads with the version in its address, so its page is never an old copy from the cache */
+function checkUpdate(){if(H.open&&frames[H.open]&&frames[H.open].classList.contains('on'))return;
+  fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION='([^']+)'/);
+    if(m&&m[1]!==VERSION)location.replace('./?v='+m[1])}).catch(()=>{})}
+checkUpdate();
 }
 </script>
 </body>
