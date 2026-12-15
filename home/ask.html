@@ -190,7 +190,7 @@ for(let q=0;q<1;q++)for(let j=0;j<PER;j++){const x=((j-3)*RDX).toFixed(1),y=RCY.
 /* ask's sign, sized as on the signs sheet: 3 dots, dark grey, each with a white dot over it that fills in.
    A hold fills them one at a time; in a session each finished round's dot is white and the round you're in breathes */
 const sign=[-1,0,1].map((i,k)=>{const x=(WX+i*WR*.82).toFixed(1),y=WY.toFixed(1),rr=(WR*.25).toFixed(1);
-  return `<circle id="b${k}" cx="${x}" cy="${y}" r="${rr}" fill="#4a4845" style="transition:fill .9s ease"/><circle id="w${k}" cx="${x}" cy="${y}" r="${rr}" fill="var(--ink)" opacity="0"/>`}).join('');
+  return `<circle id="b${k}" cx="${x}" cy="${y}" r="${rr}" fill="#8a8784" style="transition:fill .9s ease"/><circle id="w${k}" cx="${x}" cy="${y}" r="${rr}" fill="var(--ink)" opacity="0"/>`}).join('');
 $('stone').innerHTML=`<g id="ringG" class="fade">${dots}</g>
   <g id="stoneG" style="transform:translateY(-5.6px)"><path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
   <g id="sign" class="fade">${sign}</g></g>
@@ -212,7 +212,7 @@ let timer=0;
 function render(){
   document.body.classList.toggle('fresh',!J.seenHow);
   const cq=curQ(),n=doneOn(cq);for(let j=0;j<PER;j++)$(`f0_${j}`).style.transform=`scale(${j<n?1:0})`;
-  for(let q=0;q<3;q++)$('b'+q).setAttribute('fill',!J.start?'#4a4845':doneOn(q)>=PER?'#faf9f6':q===cq?'#8a8784':'#4a4845');
+  for(let q=0;q<3;q++)$('b'+q).setAttribute('fill',J.start&&doneOn(q)>=PER?'#faf9f6':'#8a8784'); // grey from the start, white once a question's 7 are done
   const listening=!!S&&S.phase==='listen';
   $('ringG').style.opacity=listening?0:J.start?1:.0;
   if(S)roundDots();else if(!opening)setHold(0);

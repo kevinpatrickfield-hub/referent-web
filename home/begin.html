@@ -180,7 +180,7 @@ function fitStage(){
 const stageK=()=>parseFloat(document.documentElement.style.getPropertyValue('--k'))||1;
 fitStage();addEventListener('resize',fitStage);
 /* the journey's length: keep in step with DAYS in light-list's Journal.kt */
-const DAYS=21, THINGS=5, ITEM_MAX=60;
+const DAYS=21, THINGS=3, ITEM_MAX=60; // 3 things, 7 minutes each (Kevin, Dec 15: nari-kiru)
 const HOLD_DELAY=500,LINES_MS=3600, OPEN_MS=1800, HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
 const SAMPLE=['make the bed','stretch','answer one letter','water the plants','clear the counter'];
 const K='referent-home-begin';
@@ -191,11 +191,12 @@ const blank=()=>({start:null,lists:{},closed:false,number:1,off:0,seenHow:false,
 let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
 /* the days whose list has been set (held into place); from before v0.14, a list already written counts as set */
+for(const d in J.lists)if(J.lists[d].length>THINGS)J.lists[d]=J.lists[d].slice(0,THINGS); // lists from the 5-thing version
 if(!Array.isArray(J.set))J.set=Object.keys(J.lists).filter(d=>J.lists[d].length===THINGS&&J.lists[d].every(x=>x.t.trim()));
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 /* short timers (10 seconds) are for testing and never kept: every launch starts with 5-minute timers */
 let shortT=window.parent!==window&&!!parent.referentTester;
-const timerMs=()=>shortT?10e3:300e3;
+const timerMs=()=>shortT?10e3:420e3;
 
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
@@ -228,7 +229,7 @@ const placed=()=>!!J.start&&setToday();
 /* ---- sound, light and touch ---- */
 let ac=null,wl=null;
 function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
-/* the beep at the end of 5 minutes: two short, soft pips, as on the Light Phone */
+/* the beep at the end of 7 minutes: two short, soft pips, as on the Light Phone */
 function beep(){if(!ac)return;try{const n=ac.currentTime;[0,.32].forEach(p=>{[[880,.8],[1760,.15]].forEach(([f,a])=>{
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n+p);g.gain.linearRampToValueAtTime(a*.45,n+p+.008);g.gain.exponentialRampToValueAtTime(.0001,n+p+.22);
@@ -282,8 +283,8 @@ for(let i=0;i<THINGS;i++){
   };
   const r={b,outline,words:b.querySelectorAll('.w span'),fill:b.querySelector('.f')};
   rows.push(r);
-  // a hold on a bar starts its 5 minutes; on the filling one it drains the white and empties it.
-  // A tap no longer finishes one early (nari-kiru): only its 5 minutes count; a tap on one not started rewrites it
+  // a hold on a bar starts its 7 minutes; on the filling one it drains the white and empties it.
+  // A tap no longer finishes one early (nari-kiru): only its 7 minutes count; a tap on one not started rewrites it
   press(b,{ms:HOLD_MS,can:()=>canHold(i),
     draw:p=>{r.held=p>0;r.outline(running===i?1-p:p)},
     onHold:()=>{r.held=false;holdThing(i)},
@@ -315,7 +316,7 @@ function render(instant){
     r.b.classList.toggle('draft',draft);
     r.b.classList.toggle('run',running===i);
     r.b.style.pointerEvents=draft?'none':'';
-    r.b.setAttribute('aria-label',(x.t||'empty')+(x.d?', done':running===i?', filling':', hold to start 5 minutes'));
+    r.b.setAttribute('aria-label',(x.t||'empty')+(x.d?', done':running===i?', filling':', hold to start 7 minutes'));
     if(!x.d)r.fill.style.clipPath='inset(0 '+(running===i?(100-progress()*100):100)+'% 0 0 round 4px)';
     else r.fill.style.clipPath='';
     if(!draft&&!r.held)r.outline(running===i?1:0);
@@ -438,7 +439,7 @@ $('wGo').addEventListener('click',()=>writeDone($('wIn').value));
 $('wIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();writeDone($('wIn').value)}});
 $('wBack').addEventListener('click',()=>writeDone(null));
 
-/* ---- doing: a 3-second hold starts 5 minutes; the rectangle fills, then beeps and stays grey ---- */
+/* ---- doing: a 3-second hold starts 7 minutes; the rectangle fills, then beeps and stays grey ---- */
 function canHold(i){
   if(!active()||!setToday())return false;
   const l=todayList();if(!allWritten(l))return false;
@@ -496,12 +497,12 @@ const HOW=[
   ['1 · Begin','Press and hold the screen to start a '+DAYS+'-day journey.'],
   ['2 · Choose','Each morning, press and hold the screen, and write '+THINGS+' simple things to do today.'],
   ['3 · Set','Look them over and change any you like. Then press and hold the screen: as the stone\'s 3 lines fill, the list is set for the day.'],
-  ['4 · Start','Press and hold one, and start. It fills over 5 minutes, then beeps and greys out, finished or not. Hold it to start over.'],
+  ['4 · Start','Press and hold one, and start. It fills over 7 minutes, then beeps and greys out, finished or not. Hold it to start over.'],
   ['5 · Complete','When all '+THINGS+' are done, the day fills in. After '+DAYS+' days, you\'ll see your whole journey.'],
 ];
 const WHY='<div class="why"><h2>by design</h2>'+
-  '<p><b>'+THINGS+' things</b> — a good start to the day.</p>'+
-  '<p><b>5 minutes</b> — beginning is the goal.</p>'+
+  '<p><b>'+THINGS+' things</b> — enough for a day.</p>'+
+  '<p><b>7 minutes</b> — long enough to become what you\'re doing.</p>'+
   '<p><b>'+DAYS+' days</b> — long enough to change a habit.</p>'+
   '<p>The goal isn\'t to finish. It\'s to choose, and to begin. <b>Starting is the practice.</b></p></div>';
 /* three pages, swiped: how this works, why this, and the word, 成り切る (nari-kiru); faint dots, the current one white */
@@ -561,7 +562,7 @@ $('test').addEventListener('click',e=>{if(e.target.id==='test')closeTest()});
   const standalone=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
   const SHARE='<svg class="shr" viewBox="0 0 20 24" aria-label="Share"><path d="M10 2v13M5.5 6.5 10 2l4.5 4.5M6.5 10H3v12h14V10h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
-  const VOL='<p class="sub">Make sure your volume is up.<br>A beep ends each 5 minutes.</p>';
+  const VOL='<p class="sub">Make sure your volume is up.<br>A beep ends each 7 minutes.</p>';
   let seenVol=false;try{seenVol=localStorage.getItem('referent-home-vol')==='1'}catch(e){}
   const h=$('hint');
   if(window.parent!==window){}else if(ios&&!standalone){
