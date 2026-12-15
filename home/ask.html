@@ -55,7 +55,7 @@ body.gen #ringG,body.gen #how,body.gen #name{opacity:0!important;transition:opac
 /* answering: the question small and grey at the top, one line to write on */
 #answer{opacity:0;transition:opacity 1.2s ease}
 #answer.on{opacity:1}
-#mini{display:block;width:76px;height:76px;margin:14px auto 0;overflow:visible}
+#mini{display:block;width:76px;height:28px;margin:14px auto 0;overflow:visible}
 #answer .q{margin:10px 24px 0;text-align:center;color:var(--info);font-size:14px}
 #answer .lineBox{position:relative;margin:26px 24px 0}
 #line{display:block;width:100%;background:none;border:0;border-bottom:1px solid var(--dim);color:var(--ink);font:inherit;font-size:17px;padding:8px 0;outline:none;caret-color:var(--ink);-webkit-user-select:text;user-select:text}
@@ -213,9 +213,9 @@ $('stone').innerHTML=`<g id="ringG" class="fade">${dots}</g>
 `;
 const cl=v=>Math.max(0,Math.min(1,v));
 /* the sign, small, at the top of the writing page: the same dots and segments */
-$('mini').setAttribute('viewBox',`${WX-TR-6} ${WY-TR-6} ${2*TR+12} ${2*TR+12}`);
-$('mini').innerHTML=segHTML('m')+[-1,0,1].map((i,k)=>{const x=(WX+i*WR*.82).toFixed(1),y=WY.toFixed(1),rr=(WR*.25).toFixed(1);
-  return `<circle cx="${x}" cy="${y}" r="${rr}" fill="#8a8784"/><circle id="mw${k}" cx="${x}" cy="${y}" r="${rr}" fill="var(--ink)" opacity="0"/>`}).join('');
+$('mini').setAttribute('viewBox',`${WX-TR-6} ${WY-20} ${2*TR+12} 40`);
+$('mini').innerHTML=[-1,0,1].map((i,k)=>{const x=(WX+i*WR*.82).toFixed(1),y=WY.toFixed(1),rr=(WR*.25).toFixed(1);
+  return `<circle cx="${x}" cy="${y}" r="${rr}" fill="#4a4845"/><circle id="mw${k}" cx="${x}" cy="${y}" r="${rr}" fill="#8a8784" opacity="0"/>`}).join('');
 const runP=(ms,f,done)=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
 /* in a session the 3 dots stay the 3 questions: the one you're asking breathes while you sit (the rounds are the segments) */
 function roundDots(){for(let k=0;k<3;k++){const w=$('w'+k);w.classList.toggle('br',!!S&&S.phase==='listen'&&k===S.q);
@@ -227,7 +227,6 @@ function setHold(p){
   tring(0);
   // a hold that starts a session draws the 8 cuts of the circle, one after another, and everything else goes (Kevin, Dec 15)
   const gen=!!J.start&&!opening;document.body.classList.toggle('gen',gen&&p>0);
-  $('segs').style.opacity=gen&&p>0?1:0;if(gen)for(let i=0;i<SEGS;i++)segFill('s',i,cl(p*SEGS-i));
   // before a journey the stone is empty; a hold brings the dots in one at a time: each drops a little and fades in to white (Kevin, Dec 15)
   const drop=!J.start&&!opening;
   for(let k=0;k<3;k++){const q=cl(p*3-k),e=1-Math.pow(1-q,3),w=$('w'+k),b=$('b'+k);w.classList.remove('br');
@@ -295,10 +294,9 @@ function beginSession(q){
 let sixRaf=0;
 function sixTick(){cancelAnimationFrame(sixRaf);
   const on=!!S&&(S.phase==='listen'||S.phase==='answer');
-  $('segs').style.opacity=on?1:0;$('tring').style.opacity=on?0:1;
+  $('segs').style.opacity=0;$('tring').style.opacity=0;
   if(!on){if(!S)tring(0);return}
   const idx=S.round*2+(S.phase==='answer'?1:0),p=S.dur?cl((Date.now()-S.t0)/S.dur):0;
-  for(let i=0;i<SEGS;i++){const f=i<idx?1:i===idx?p:0;segFill('s',i,f);segFill('m',i,f)}
   for(let k=0;k<3;k++){const m=$('mw'+k);if(m)m.setAttribute('opacity',k===S.q?1:0)}
   sixRaf=requestAnimationFrame(sixTick)}
 function phaseTimer(ms,done){clearInterval(timer);S.t0=Date.now();S.dur=ms;timer=setInterval(()=>{if(Date.now()-S.t0>=S.dur){clearInterval(timer);done()}},250);sixTick()}
