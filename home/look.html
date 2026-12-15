@@ -208,8 +208,8 @@ function aroundPath(cx,cy,s,p){if(p<=0)return'';const h=s/2,pt=[[cx-h,cy-h],[cx+
 /* the stone's centre at y 180 (as in arrive and become); its window's centre at y 160.5, where the sign sits */
 const SIGN=44,SQ=44,CX=180,SQ_Y=160.5,MID=206.5;
 const sign=$('sign'),around=$('around'),daysEl=$('days');
-function drawSign(p,rise){ // before a journey: the grey square in the stone's window; a hold runs a white line around it
-  drawSquare(p>=1,p<1?p:0)}
+function drawSign(p,rise){ // before a journey the stone is empty (Kevin, Dec 15); a hold draws the square in white
+  if(p>=1){drawSquare(true,0);return}sign.innerHTML='';around.setAttribute('d',aroundPath(CX,SQ_Y,40,p))}
 function drawSquare(white,p){sign.innerHTML='<rect x="'+(CX-20)+'" y="'+(SQ_Y-20)+'" width="40" height="40" stroke="'+(white?'#faf9f6':'rgb(110,107,104)')+'" stroke-width="3"/>';
   around.setAttribute('d',aroundPath(CX,SQ_Y,40,p))}
 
@@ -227,7 +227,7 @@ function render(){
     d.style.opacity=m==='none'?0:1;
     d.style.transitionDelay='';
   });
-  if(m==='none'){$('stoneP').style.opacity=1;sign.style.opacity=1;around.setAttribute('d','');drawSign(hold,0)}
+  if(m==='none'){$('stoneP').style.opacity=1;sign.style.opacity=1;drawSign(hold,0)}
   else if(m==='end'){sign.style.transition='opacity .9s ease';sign.style.opacity=0;$('stoneP').style.opacity=0;around.setAttribute('d','')}
   else{sign.style.transition='';sign.style.opacity=1;$('stoneP').style.opacity=1;drawSquare(m==='rest',hold)}
   // the end: the days grow (centred, with the line beneath), and count down to developing
