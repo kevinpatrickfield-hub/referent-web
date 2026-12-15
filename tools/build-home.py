@@ -35,7 +35,7 @@ build("index.html", "arrive.html", [
     HINT,
     # the stone at the Light Phone's size: its ring is 288 dp across there (stone 128 dp x 2.25)
     ("#stone{width:min(94vw,440px,62vh);height:auto;overflow:visible}",
-     "#stone{width:min(94vw,440px,62vh);height:auto;overflow:visible}\nhtml.in #stone{width:288px;transform:translateY(-26.5px)}"),
+     "#stone{width:min(94vw,440px,62vh);height:auto;overflow:visible}\nhtml.in #stone{width:288px;transform:translateY(-26.5px)}\nhtml.in #how{bottom:0;left:2px;padding:8px 12px}html.in #how span{width:22px;height:26px;font-size:24px}html.in #name{bottom:0;right:2px;padding:12px}html.in #name span{font-size:12px}"),
     ("<body>\n", "<body>\n<script>if(window.parent!==window)document.documentElement.classList.add('in')</script>\n"),
     # the name is always there (outside a sit), so home is always a tap away
     ("$('name').hidden=sitting||!!noteFor||!$('review').hidden||!(!J.start||countToday()>=SITS);$('name').classList.toggle('off',!!J.nameHidden);",
