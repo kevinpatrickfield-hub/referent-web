@@ -39,7 +39,8 @@ html.in .tabs{display:none}
 #home{display:grid;place-items:center}
 #stoneWrap{display:flex;flex-direction:column;align-items:center;gap:14px}
 #stone{width:min(94vw,440px,62vh);height:auto;overflow:visible}
-html.in #stone{width:288px}
+html.in #stone{width:288px;transform:translateY(-26.5px)}
+html.in #how{bottom:0;left:2px;padding:8px 12px}html.in #how span{width:22px;height:26px;font-size:24px}html.in #name{bottom:0;right:2px;padding:12px}html.in #name span{font-size:12px}
 #count{fill:var(--soft);font-size:15px;font-family:inherit;font-variant-numeric:tabular-nums}
 #how{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);left:6px;padding:14px;z-index:3}
 #how span{display:grid;place-items:center;width:26px;height:26px;color:rgba(138,135,131,.85);font-size:27px;line-height:1;transition:color 1.2s ease}
@@ -203,6 +204,13 @@ body.stone .key7{display:flex}
 .key7 i{width:11px;height:11px;border-radius:50%}
 .about p{font-size:18px;line-height:1.6;margin:0 0 14px;color:var(--soft)}
 .about .w{color:var(--ink)}
+html.in .panes{overflow:hidden}html.in .bar{height:40px}html.in .bar button{height:40px}
+html.in .steps{padding:4px 24px 0;display:flex;flex-direction:column;justify-content:center;flex:1}html.in .steps h3{font-size:15px;margin:0 0 1px}html.in .steps p{font-size:13px;margin:0 0 12px;line-height:1.4}
+html.in .about{padding:0 24px 8px}html.in .about p{font-size:13px;line-height:1.45;margin:0 0 9px}
+html.in .about .word{font-size:18px;margin:14px 0 2px}html.in .about .def{font-size:14px;margin:0 0 10px}
+html.in .about .ladder{width:44%}html.in .about .tri{width:58%;margin:4px auto 12px}
+html.in .why{padding:0 24px}html.in .why p{font-size:13px;margin:0 0 12px}html.in .about .head{font-size:18px;margin:0 0 12px}
+html.in .ver{font-size:10px;padding:2px 0 6px}html.in .dots{margin:4px 0 2px}
 </style>
 <style>
 .steps{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 26px 20px;max-width:520px;margin:0 auto;width:100%}
@@ -373,7 +381,7 @@ function render(){
   for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','4');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
     else{d.setAttribute('r','3.2');d.setAttribute('fill','none');d.setAttribute('stroke',i===n&&J.start&&!J.closed?'var(--ink)':'var(--dim)');d.setAttribute('stroke-width','1.4')}} /* the next sit: a white rim, as today on the ring (v0.68) */
   /* arrive's mark (v0.70): a dot where the window ring was; grey, white once the day is complete; it gives way to the breath during a sit, and to the colour in stone mode */
-  $('winLine').style.stroke=full?'var(--ink)':'#4a4845';$('winLine').style.opacity=sitting||J.stone?0:1;
+  $('winLine').style.stroke=full?'var(--ink)':'#4a4845';$('winLine').style.opacity=sitting||J.stone||(window.parent!==window&&!J.start)?0:1;
   if(!starting){const pre=!J.start?'0':'1';for(let i=0;i<DAYS;i++)$('d'+i).setAttribute('opacity',pre);for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',pre)}
   $('quick').hidden=!(J.quick&&J.start&&!sitting&&!J.closed);
   $('qSit').hidden=full;

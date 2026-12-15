@@ -23,7 +23,7 @@ body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-se
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 [hidden]{display:none!important}
 #stage{position:fixed;left:50%;top:calc(50% - var(--lift,0px));width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));outline:1px solid #161616;outline-offset:2px;overflow:hidden}
-#home{position:absolute;inset:0;transition:opacity .7s ease}
+#home{position:absolute;inset:0;transition:opacity .6s ease}
 #home.away{opacity:0;pointer-events:none}
 /* the six, in a column */
 #signs{position:absolute;left:0;right:0;top:24px;bottom:24px;display:flex;flex-direction:column;justify-content:space-between}
@@ -35,7 +35,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* wordless: the corner is empty; holding it 5 s opens the test settings */
 #name{position:absolute;bottom:0;right:0;width:96px;height:44px}
 /* a practice: its own frame, the Light Phone's size */
-.frame{position:absolute;inset:0;width:360px;height:413px;border:0;background:#000;opacity:0;transition:opacity .7s ease;pointer-events:none}
+.frame{position:absolute;inset:0;width:360px;height:413px;border:0;background:#000;color-scheme:dark;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .frame.on{opacity:1;pointer-events:auto}
 /* test settings: hold the corner name 5 s */
 #test{position:absolute;inset:0;background:#000;z-index:5;display:flex;align-items:center;justify-content:center}
@@ -149,13 +149,18 @@ const frames={};
 function open(a){
   if(opening)return;opening=true;
   let f=frames[a.id];
-  if(!f){f=document.createElement('iframe');f.className='frame';f.src=a.page;f.title='referent · '+a.id;
-    f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');$('stage').appendChild(f);frames[a.id]=f}
-  setTimeout(()=>{$('home').classList.add('away');f.classList.add('on');H.open=a.id;save();opening=false;bar();
-    try{f.contentWindow.focus()}catch(e){}},250);
+  let ready=Promise.resolve();
+  if(!f){f=document.createElement('iframe');f.className='frame';f.title='referent · '+a.id;
+    f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');
+    ready=new Promise(ok=>{f.addEventListener('load',()=>setTimeout(ok,120),{once:true});setTimeout(ok,2500)});
+    f.src=a.page;$('stage').appendChild(f);frames[a.id]=f}
+  // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
+  $('home').classList.add('away');H.open=a.id;save();
+  Promise.all([ready,new Promise(ok=>setTimeout(ok,700))]).then(()=>{f.classList.add('on');opening=false;bar();
+    try{f.contentWindow.focus()}catch(e){}});
 }
 /* each practice's corner name calls this: back to the six */
-window.referentHome=()=>{Object.values(frames).forEach(f=>f.classList.remove('on'));$('home').classList.remove('away');
+window.referentHome=()=>{Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>$('home').classList.remove('away'),650);
   document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render()};
 $('signs').addEventListener('click',e=>{
   const b=e.target.closest('.sign');if(!b)return;const a=APPS.find(x=>x.id===b.dataset.id);
@@ -202,10 +207,10 @@ $('tClose').onclick=()=>{$('test').hidden=true};
    practice, and these buttons under the screen. Each presses the practice's own test setting. ---- */
 const TB={
   home:[['reset everything',()=>$('tReset').click()]],
-  arrive:[['play the sign','demo'],['play the opening','opening'],['complete a sit','qSit'],['next day','tNext'],['skip to the end','tEnd']],
-  begin:[['play the sign','demo'],['play the opening','opening'],['fill today’s list','tFill'],['next day','tNext'],['skip to the end','tEnd']],
-  look:[['play the sign','demo'],['play the opening','opening'],['next day','tNext'],['skip to the end','tEnd'],['develop now','tDev']],
-  ask:[['play the sign','demo'],['play the opening','opening'],['complete a session','tDone'],['skip to the last','tEnd']],
+  arrive:[['play the sign','demo'],['play the opening','opening'],['complete a sit','qSit'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
+  begin:[['play the sign','demo'],['play the opening','opening'],['fill today’s list','tFill'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
+  look:[['play the sign','demo'],['play the opening','opening'],['next day','tNext'],['skip to the end','tEnd'],['develop now','tDev'],['reset','tReset']],
+  ask:[['play the sign','demo'],['play the opening','opening'],['complete a session','tDone'],['skip to the last','tEnd'],['reset','tReset']],
   witness:[['play the sign','demo'],['mark all undone','tUndone']],
   wonder:[['play the sign','demo']],
 };
