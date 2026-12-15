@@ -35,7 +35,7 @@ build("index.html", "arrive.html", [
     HINT,
     # the stone at the Light Phone's size: its ring is 288 dp across there (stone 128 dp x 2.25)
     ("#stone{width:min(94vw,440px,62vh);height:auto;overflow:visible}",
-     "#stone{width:min(94vw,440px,62vh);height:auto;overflow:visible}\nhtml.in #stone{width:288px}"),
+     "#stone{width:min(94vw,440px,62vh);height:auto;overflow:visible}\nhtml.in #stone{width:288px;transform:translateY(-26.5px)}"),
     ("<body>\n", "<body>\n<script>if(window.parent!==window)document.documentElement.classList.add('in')</script>\n"),
     # the name is always there (outside a sit), so home is always a tap away
     ("$('name').hidden=sitting||!!noteFor||!$('review').hidden||!(!J.start||countToday()>=SITS);$('name').classList.toggle('off',!!J.nameHidden);",
@@ -73,6 +73,19 @@ build("index.html", "arrive.html", [
     ("const sib=PAGES.filter(p=>p[1]===tab);", "const sib=" + EMB + "?PAGES:PAGES.filter(p=>p[1]===tab);"),
     ('  </div>\n  <div class="dots" id="dots"></div>', '  <div class="pane" id="paneWord" hidden style="position:relative;flex:1;min-height:300px"></div>\n  </div>\n  <div class="dots" id="dots"></div>'),
     ("\nrender();\n}\n</script>", "\nreferentWord($('paneWord'),'ma');\nrender();\n}\n</script>"),
+    # no grey circle before a journey: the hold that begins it draws the white one (Kevin, Dec 15)
+    ("$('winLine').style.opacity=sitting||J.stone?0:1;", "$('winLine').style.opacity=sitting||J.stone||(" + EMB + "&&!J.start)?0:1;"),
+    # the ? pages fit the Light-sized screen without scrolling (Kevin, Dec 15)
+    (".about p{font-size:18px;line-height:1.6;margin:0 0 14px;color:var(--soft)}\n.about .w{color:var(--ink)}\n</style>",
+     ".about p{font-size:18px;line-height:1.6;margin:0 0 14px;color:var(--soft)}\n.about .w{color:var(--ink)}\n"
+     "html.in .panes{overflow:hidden}html.in .bar{height:40px}html.in .bar button{height:40px}\n"
+     "html.in .steps{padding:4px 24px 0;display:flex;flex-direction:column;justify-content:center;flex:1}"
+     "html.in .steps h3{font-size:15px;margin:0 0 1px}html.in .steps p{font-size:13px;margin:0 0 12px;line-height:1.4}\n"
+     "html.in .about{padding:0 24px 8px}html.in .about p{font-size:13px;line-height:1.45;margin:0 0 9px}\n"
+     "html.in .about .word{font-size:18px;margin:14px 0 2px}html.in .about .def{font-size:14px;margin:0 0 10px}\n"
+     "html.in .about .ladder{width:44%}html.in .about .tri{width:58%;margin:4px auto 12px}\n"
+     "html.in .why{padding:0 24px}html.in .why p{font-size:13px;margin:0 0 12px}html.in .about .head{font-size:18px;margin:0 0 12px}\n"
+     "html.in .ver{font-size:10px;padding:2px 0 6px}html.in .dots{margin:4px 0 2px}\n</style>"),
 ])
 
 # become (was begin) and glimpse (was look) were generated from begin/index.html and look/index.html until Dec 15.

@@ -28,10 +28,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
    together); while the day's 5 are up, the stone and days are gone and the 5 stand alone. Between the two the screen
    goes to black and back */
 #holdArea{position:absolute;inset:0;z-index:2;touch-action:none}
-#stoneBox{position:absolute;left:50%;top:50%;width:128px;margin:-86px 0 0 -64px;transition:transform 1.1s cubic-bezier(.4,0,.2,1),opacity .6s ease;pointer-events:none}
+/* the stone sits where arrive's does (its centre at y 180), and never moves; the days beneath it */
+#stoneBox{position:absolute;left:50%;top:50%;width:128px;margin:-86px 0 0 -64px;transform:translateY(-26.5px);transition:opacity .6s ease;pointer-events:none}
 #stone{display:block;width:128px;height:auto;overflow:visible}
 #light{opacity:0}
-#openDays{position:absolute;left:50%;top:50%;transform:translate(-50%,64px);display:grid;grid-template-columns:repeat(7,17px);gap:9px;pointer-events:none}
+#openDays{position:absolute;left:50%;top:50%;transform:translate(-50%,85.5px);display:grid;grid-template-columns:repeat(7,17px);gap:9px;pointer-events:none}
 #openDays span{width:17px;height:17px;border-radius:50%;border:1.6px solid var(--grey);opacity:0;position:relative}
 #openDays span i{position:absolute;inset:-1.6px;border-radius:50%;background:var(--ink);transform:scale(0);transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
 #openDays span.first,#openDays span.today{border-color:var(--ink)}
@@ -101,6 +102,7 @@ body.fresh #how span{color:var(--ink)}
 .framed .why p{font-size:13px;margin:0 0 11px}.framed .why h2{font-size:20px;margin:0 0 10px}
 .framed .ver{padding:4px 24px 8px;font-size:10px}
 html.in #stage{outline:none}
+#howBody{overflow:hidden;display:flex;flex-direction:column;justify-content:center}
 #hDots{display:flex;justify-content:center;gap:9px;height:14px;align-items:center}
 #hDots i{width:6px;height:6px;border-radius:3px;background:rgba(138,135,132,.4)}#hDots i.on{background:var(--ink)}
 /* the hold that begins another journey fills the rounded shape itself */
@@ -336,7 +338,6 @@ let lastMode=null,layoutT=[];
 function show(m){
   const ls=isList(m),grid=m==='empty'||m==='done';
   stoneBox.style.opacity=ls?0:1;
-  stoneBox.style.transform=grid?'translateY(-48px)':'';
   $('baseLines').style.opacity=m==='none'?0:1;
   litAll(m==='done'?1:0);
   list.style.opacity=ls?1:0;list.style.pointerEvents=m==='placed'?'':'none';
@@ -385,7 +386,7 @@ function greyLines(){if(mode()==='empty'||mode()==='draft'){lit.forEach(l=>l.sty
    beneath it in a slow wave, day 1 opens white, and this is the journey's main screen */
 function openJourney(){
   beginning=true;buzz(250);litLines(1);
-  stoneBox.style.transform='translateY(-48px)';
+
   const ds=[...openDays.children];
   ds.forEach((d,i)=>{d.className='';d.style.transition='opacity 1.6s ease '+(i*.16)+'s';d.style.opacity=1});
   setTimeout(()=>{ds[0].className='first'},5200);
@@ -504,11 +505,12 @@ const WHY='<div class="why"><h2>by design</h2>'+
   '<p><b>'+DAYS+' days</b> — long enough to change a habit.</p>'+
   '<p>The goal isn\'t to finish. It\'s to choose, and to begin. <b>Starting is the practice.</b></p></div>';
 /* three pages, swiped: how this works, why this, and the word, 成り切る (nari-kiru); faint dots, the current one white */
-let hp=0;
-function showTab(t){hp=Math.max(0,Math.min(2,t));
-  if(hp===2)referentWord($('howBody'),'narikiru');
-  else $('howBody').innerHTML=hp===0?HOW.map(([h,b])=>'<div class="step"><b>'+h+'</b><span>'+b+'</span></div>').join(''):WHY;
-  $('hDots').innerHTML=[0,1,2].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('');
+/* four pages, swiped, nothing scrolls: steps 1-3, steps 4-5, by design, and 成り切る (nari-kiru) */
+let hp=0;const NP=4,step=([h,b])=>'<div class="step"><b>'+h+'</b><span>'+b+'</span></div>';
+function showTab(t){hp=Math.max(0,Math.min(NP-1,t));
+  if(hp===3)referentWord($('howBody'),'narikiru');
+  else $('howBody').innerHTML=hp===0?HOW.slice(0,3).map(step).join(''):hp===1?HOW.slice(3).map(step).join(''):WHY;
+  $('hDots').innerHTML=[...Array(NP)].map((_,k)=>'<i class="'+(k===hp?'on':'')+'"></i>').join('');
 }
 function openHow(){showTab(0);$('ver').textContent='v'+VERSION;$('howPage').hidden=false}
 /* tapping the version 5 times opens the test settings */
@@ -584,7 +586,7 @@ window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min
 const runP=(ms,f,done)=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
 window.demoOpening=()=>{if(beginning)return;const keep=J.start?JSON.stringify(J):null;
   J=Object.assign(blank(),{seenHow:true,set:[]});lastMode=null;render(true);
-  $('baseLines').style.opacity=0;stoneBox.style.transform='';runP(BEGIN_HOLD_MS,litLines,()=>{openJourney();
+  $('baseLines').style.opacity=0;runP(BEGIN_HOLD_MS,litLines,()=>{openJourney();
     if(keep)setTimeout(()=>{J=Object.assign(blank(),JSON.parse(keep));save();lastMode=null;render(true)},11000)})};
 }
 </script>

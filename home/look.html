@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #holdArea{position:absolute;inset:0;z-index:1;touch-action:none}
 #art{position:absolute;inset:0;width:360px;height:413px;pointer-events:none;z-index:2}
 /* the days: small squares, 7 to a row; at the end they grow to the size of the photos they'll hold */
-#days{position:absolute;left:0;right:0;top:213px;display:grid;grid-template-columns:repeat(7,17px);gap:9px;justify-content:center;z-index:2;pointer-events:none;
+#days{position:absolute;left:0;right:0;top:292px;display:grid;grid-template-columns:repeat(7,17px);gap:9px;justify-content:center;z-index:2;pointer-events:none;
   transition:top 2.4s cubic-bezier(.4,0,.2,1),gap 2.4s cubic-bezier(.4,0,.2,1),grid-template-columns 2.4s cubic-bezier(.4,0,.2,1)}
 .day{width:17px;height:17px;border:1.5px solid var(--grey);position:relative;overflow:hidden;padding:0;opacity:0;
   transition:opacity 1s ease,border-color 1s ease,background 1.4s ease,width 2.4s cubic-bezier(.4,0,.2,1),height 2.4s cubic-bezier(.4,0,.2,1)}
@@ -74,7 +74,7 @@ body.fresh #how span{color:var(--ink)}
 /* the ? pages, inside the Light-sized screen */
 .framed{inset:auto;left:50%;top:50%;width:360px;height:413px;transform:translate(-50%,-50%);display:flex;flex-direction:column}
 .bar{height:40px;flex:none}
-.howbody{flex:1;position:relative;padding:10px 24px 12px;display:flex;flex-direction:column;justify-content:center}
+.howbody{flex:1;overflow:hidden;position:relative;padding:10px 24px 12px;display:flex;flex-direction:column;justify-content:center}
 .step{margin:0 0 11px}.step b{display:block;font-weight:500;font-size:15px;margin-bottom:1px}.step span{color:var(--info);font-size:13px}
 .why p{margin:0 0 11px;color:var(--info);font-size:13px}.why b{color:var(--ink);font-weight:500}.why h2{font-weight:400;font-size:20px;margin:0 0 10px}
 #hDots{display:flex;justify-content:center;gap:9px;height:14px;align-items:center;margin-bottom:30px}
@@ -88,7 +88,7 @@ body.fresh #how span{color:var(--ink)}
 <body>
 <main id="home" class="stage" aria-label="referent · glimpse">
   <div id="holdArea" aria-label="press and hold"></div>
-  <svg id="art" viewBox="0 0 360 413" aria-hidden="true"><g id="sign" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><path id="around" fill="none" stroke="#faf9f6" stroke-width="2.5" stroke-linecap="square"/></svg>
+  <svg id="art" viewBox="0 0 360 413" aria-hidden="true"><path id="stoneP" d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" transform="translate(117.08 93.7) scale(0.17978)" fill="none" stroke="#faf9f6" stroke-width="10.57" style="transition:opacity .9s ease"/><g id="sign" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><path id="around" fill="none" stroke="#faf9f6" stroke-width="3" stroke-linecap="square"/></svg>
   <div id="days"></div>
   <div id="dev"></div>
   <button id="again" hidden aria-label="hold to begin another journey"><svg viewBox="0 0 40 40"><g id="againG" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></g></svg></button>
@@ -205,13 +205,14 @@ function drawCorners(g,cx,cy,h,arm,color,w){g.innerHTML='<path d="'+cornersPath(
 function aroundPath(cx,cy,s,p){if(p<=0)return'';const h=s/2,pt=[[cx-h,cy-h],[cx+h,cy-h],[cx+h,cy+h],[cx-h,cy+h],[cx-h,cy-h]];
   let left=p*4,d='M'+pt[0][0]+' '+pt[0][1];for(let k=0;k<4&&left>0;k++){const f=Math.min(1,left),a=pt[k],b=pt[k+1];d+='L'+(a[0]+(b[0]-a[0])*f)+' '+(a[1]+(b[1]-a[1])*f);left-=1}return d}
 /* the column: the square (64) above the days, centred together on the screen */
-const SIGN=112,SQ=64,CX=180,SQ_Y=153.5,MID=206.5;
+/* the stone's centre at y 180 (as in arrive and become); its window's centre at y 160.5, where the sign sits */
+const SIGN=44,SQ=44,CX=180,SQ_Y=160.5,MID=206.5;
 const sign=$('sign'),around=$('around'),daysEl=$('days');
-function drawSign(p,rise){ // before a journey: the corners grow into a square (p), then it rises and shrinks (rise)
-  const side=SIGN+(SQ-SIGN)*rise,cy=MID+(SQ_Y-MID)*rise,h=side/2-2,arm=Math.min(2*h,h*(.7+.3*p)+h*p);
-  drawCorners(sign,CX,cy,h,arm,mix(DIM,INK,p),2.5)}
-function drawSquare(white,p){sign.innerHTML='<rect x="'+(CX-30)+'" y="'+(SQ_Y-30)+'" width="60" height="60" stroke="'+(white?'#faf9f6':'rgb(74,72,69)')+'" stroke-width="2.5"/>';
-  around.setAttribute('d',aroundPath(CX,SQ_Y,60,p))}
+function drawSign(p,rise){ // before a journey: the corners in the stone's window grow into a square (p)
+  const side=SIGN,cy=SQ_Y,h=side/2-2,arm=Math.min(2*h,h*(.7+.3*p)+h*p);
+  drawCorners(sign,CX,cy,h,arm,mix([110,107,104],INK,p),3)}
+function drawSquare(white,p){sign.innerHTML='<rect x="'+(CX-20)+'" y="'+(SQ_Y-20)+'" width="40" height="40" stroke="'+(white?'#faf9f6':'rgb(110,107,104)')+'" stroke-width="3"/>';
+  around.setAttribute('d',aroundPath(CX,SQ_Y,40,p))}
 
 for(let i=0;i<DAYS;i++){const d=document.createElement('button');d.className='day';d.setAttribute('aria-label','day '+(i+1));d.onclick=()=>{if(mode()==='end'&&J.revealed)openOne(i)};daysEl.appendChild(d)}
 let opening=false,hold=0,camOpen=false,lastMode=null,reveal=null;
@@ -227,9 +228,9 @@ function render(){
     d.style.opacity=m==='none'?0:1;
     d.style.transitionDelay='';
   });
-  if(m==='none'){around.setAttribute('d','');drawSign(hold,0)}
-  else if(m==='end'){sign.style.transition='opacity .9s ease';sign.style.opacity=0;around.setAttribute('d','')}
-  else{sign.style.transition='';sign.style.opacity=1;drawSquare(m==='rest',hold)}
+  if(m==='none'){$('stoneP').style.opacity=1;sign.style.opacity=1;around.setAttribute('d','');drawSign(hold,0)}
+  else if(m==='end'){sign.style.transition='opacity .9s ease';sign.style.opacity=0;$('stoneP').style.opacity=0;around.setAttribute('d','')}
+  else{sign.style.transition='';sign.style.opacity=1;$('stoneP').style.opacity=1;drawSquare(m==='rest',hold)}
   // the end: the days grow (centred, with the line beneath), and count down to developing
   const dv=$('dev');
   if(m==='end'){
@@ -260,7 +261,7 @@ function beginJourney(){
   opening=true;buzz(200);
   const ds=[...daysEl.children];ds.forEach(d=>{d.className='day';d.style.opacity=0});
   const t0=performance.now();
-  const st=()=>{const q=Math.min(1,(performance.now()-t0)/1400),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;drawSign(1,e);
+  const st=()=>{const q=1,e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;drawSign(1,e);
     if(q<1)requestAnimationFrame(st);else{
       ds.forEach((d,i)=>{d.style.transition='opacity 1s ease '+(i*.11)+'s';d.style.opacity=1});
       setTimeout(()=>{J.start=today();J.shots={};J.revealed=false;save();opening=false;ds.forEach(d=>d.style.transition='');render()},2600+500)}};
@@ -345,11 +346,12 @@ const HOW=[['1 · Glimpse','Each day, press and hold the screen, and the camera 
   ['3 · Let it go','You won\'t see the photo. Only the day, marked in its square.'],
   ['4 · Develop','3 days after the journey ends, all 21 photos develop together.']];
 const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, one meeting.</p><p><b>unseen</b> — so you look at the world, not the picture.</p><p><b>3 days</b> — long enough to forget, and see again.</p></div>';
-let hp=0;
-function showHow(t){hp=Math.max(0,Math.min(2,t));
-  if(hp===2)referentWord($('howBody'),'ichigo');
-  else $('howBody').innerHTML=hp===0?HOW.map(([h,b])=>'<div class="step"><b>'+h+'</b><span>'+b+'</span></div>').join(''):WHY;
-  $('hDots').innerHTML=[0,1,2].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
+/* four pages, swiped, nothing scrolls: steps 1-2, steps 3-4, by design, and 一期一会 (ichi-go ichi-e) */
+let hp=0;const NP=4,step=([h,b])=>'<div class="step"><b>'+h+'</b><span>'+b+'</span></div>';
+function showHow(t){hp=Math.max(0,Math.min(NP-1,t));
+  if(hp===3)referentWord($('howBody'),'ichigo');
+  else $('howBody').innerHTML=hp===0?HOW.slice(0,2).map(step).join(''):hp===1?HOW.slice(2).map(step).join(''):WHY;
+  $('hDots').innerHTML=[...Array(NP)].map((_,k)=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
 $('how').onclick=()=>{showHow(0);$('howPage').hidden=false};
 $('hBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save()}render()};
 {let x0=null;const hb=$('howPage');hb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});

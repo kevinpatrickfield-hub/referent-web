@@ -181,7 +181,7 @@ const SW=178,k=SW/700,ox=-SW/2,oy=-950*k/2,WX=ox+350*k,WY=oy+370*k,WR=128*k,DOT=
 const CIRC=2*Math.PI*WR;
 let dots='';
 /* the 21 as 3 small rings of 7 under the stone, one ring per question, each echoing one of the sign's dots */
-const RR=40,RCY=111,RDX=112;
+const RR=40,RCY=170,RDX=112;
 for(let q=0;q<3;q++)for(let j=0;j<PER;j++){const a=-Math.PI/2+(j+.5)*2*Math.PI/PER,x=((q-1)*RDX+RR*Math.cos(a)).toFixed(1),y=(RCY+RR*Math.sin(a)).toFixed(1);
   dots+=`<circle id="d${q}_${j}" cx="${x}" cy="${y}" r="${DOT-1}" fill="none" stroke="var(--grey)" stroke-width="1.6"/><circle id="f${q}_${j}" cx="${x}" cy="${y}" r="${DOT-.2}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform 1.4s cubic-bezier(.4,0,.2,1)"/>`}
 /* ask's sign, sized as on the signs sheet: 3 dots, dark grey, each with a white dot over it that fills in.
@@ -189,7 +189,7 @@ for(let q=0;q<3;q++)for(let j=0;j<PER;j++){const a=-Math.PI/2+(j+.5)*2*Math.PI/P
 const sign=[-1,0,1].map((i,k)=>{const x=(WX+i*WR*.82).toFixed(1),y=WY.toFixed(1),rr=(WR*.25).toFixed(1);
   return `<circle cx="${x}" cy="${y}" r="${rr}" fill="#4a4845"/><circle id="w${k}" cx="${x}" cy="${y}" r="${rr}" fill="var(--ink)" opacity="0"/>`}).join('');
 $('stone').innerHTML=`<g id="ringG" class="fade">${dots}</g>
-  <g id="stoneG" style="transform:scale(.82);transition:transform 1.4s cubic-bezier(.4,0,.2,1)"><path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
+  <g id="stoneG" style="transform:translateY(-5.6px)"><path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
   <g id="sign" class="fade">${sign}</g></g>
 `;
 const cl=v=>Math.max(0,Math.min(1,v));
@@ -212,8 +212,7 @@ function render(){
   const listening=!!S&&S.phase==='listen';
   $('ringG').style.opacity=listening?0:J.start?1:.0;
   if(S)roundDots();else if(!opening)setHold(0);
-  // before a journey the stone rests alone in the middle; once begun it sits higher, the 3 rings beneath it
-  $('stoneG').style.transform=(J.start||opening?'translateY(-50px) ':'')+'scale(.82)';
+  // the stone sits where arrive's does (its centre at y 180), arrive's size, and never moves; the 3 rings beneath it
   $('how').hidden=listening||J.closed;
   $('sofar').hidden=listening||!(J.start||J.number>1);
   $('againSign').hidden=!J.closed||!!S;
@@ -367,7 +366,7 @@ window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min
    arrives and settling to an outline as the next comes; then the three dots let go */
 let opening=false;
 function openAsk(){
-  opening=true;$('stoneG').style.transform='translateY(-50px) scale(.82)';const ids=[];for(let q=0;q<3;q++)for(let j=0;j<PER;j++)ids.push([q,j]);
+  opening=true;const ids=[];for(let q=0;q<3;q++)for(let j=0;j<PER;j++)ids.push([q,j]);
   ids.forEach(([q,j])=>{$(`d${q}_${j}`).style.opacity=0;$(`d${q}_${j}`).style.transition='opacity .9s ease';const f=$(`f${q}_${j}`);f.style.transition='none';f.style.transform='scale(0)';f.style.opacity=1});
   $('ringG').style.transition='none';$('ringG').style.opacity=1;
   const STEP=230;

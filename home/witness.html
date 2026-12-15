@@ -24,23 +24,21 @@ html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
 #wrap.flip{transform:rotate(180deg)}
 #stone{position:absolute;left:50%;overflow:visible;transition:width 1.4s cubic-bezier(.4,0,.2,1),top 1.4s cubic-bezier(.4,0,.2,1),margin 1.4s cubic-bezier(.4,0,.2,1)}
 /* where the stone sits: at home, small at the top; arriving and closing, alone in the middle; in a turn, above the question */
-body[data-at="home"] #stone,body[data-at="fresh"] #stone{width:58px;margin-left:-29px;top:20px}
-body[data-at="fresh"] #stone{width:96px;margin-left:-48px;top:122px}
+body[data-at="home"] #stone,body[data-at="fresh"] #stone{width:139px;margin-left:-69.5px;top:90px}
 body[data-at="still"] #stone{width:118px;margin-left:-59px;top:92px}
 body[data-at="turn"] #stone{width:62px;margin-left:-31px;top:46px}
 #shadow{position:absolute;left:50%;top:258px;width:78px;height:14px;margin-left:-39px;border-radius:50%;background:radial-gradient(closest-side,rgba(138,135,132,.42),rgba(138,135,132,0));pointer-events:none;transition:opacity 1s ease;opacity:0}
-body[data-at="fresh"] #shadow{opacity:1}
 #signG{transition:opacity 1.2s ease}
-#mL,#mR{transition:opacity .25s linear}
-/* the sets */
-#sets{position:absolute;left:0;right:0;top:118px;display:flex;flex-direction:column;align-items:center;transition:opacity .9s ease}
-body:not([data-at="home"]) #sets{opacity:0;pointer-events:none}
-.set{position:relative;font-size:13px;color:var(--grey);padding:4px 16px;line-height:18px;transition:color .5s ease}
-.set.on{color:var(--ink)}
-.set .mk{position:absolute;left:-2px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%}
-.set.done .mk{background:var(--ink)}
-.set.next .mk{border:1.2px solid var(--ink)}
-.set.sep{margin-top:8px}
+#pL,#pR{transition:opacity .25s linear}
+/* the seven signs around the stone: grey, white once done; a tap chooses one (a small dot beneath) */
+#sets{position:absolute;inset:0;pointer-events:none;transition:opacity .9s ease}
+body:not([data-at="home"]) #sets{opacity:0}
+.set{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;display:grid;place-items:center;color:var(--grey);pointer-events:auto;transition:color .5s ease}
+.set svg{width:28px;height:28px;overflow:visible}
+.set.done{color:var(--ink)}
+.set.off{color:#3e3c3a}
+.set .mk{position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ink);opacity:0;transition:opacity .4s ease}
+.set.on .mk{opacity:1}
 /* the question */
 #qbox{position:absolute;left:28px;right:28px;top:142px;text-align:center;opacity:0;transition:opacity 1.6s ease;pointer-events:none}
 #qbox.on{opacity:1}
@@ -194,28 +192,38 @@ const rings=(k,C,bg,id)=>{const r=120*k,o=68*k,y=Math.sqrt(r*r-o*o),c=40*k,ring=
   return `<defs><clipPath id="t${id}" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${cy-y}" r="${c}"/></clipPath><clipPath id="b${id}" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${cy+y}" r="${c}"/></clipPath></defs>`+
   ring(cx-o,r,WW,C)+ring(cx+o,r,WW,C)+`<g clip-path="url(#t${id})">${ring(cx-o,r,WW+22,bg)}${ring(cx+o,r,WW,C)}</g><g clip-path="url(#b${id})">${ring(cx+o,r,WW+22,bg)}${ring(cx-o,r,WW,C)}</g>`};
 const HR=150,HC=2*Math.PI*HR;
+const paren=(id,col,side)=>`<path id="${id}" d="M${cx+side*32} ${cy-122}A170 170 0 0 ${side<0?0:1} ${cx+side*32} ${cy+122}" fill="none" stroke="${col}" stroke-width="${WW+5}" stroke-linecap="round"${id?' opacity="0"':''}/>`;
 $('stone').innerHTML=`<path d="${STONE}" fill="none" stroke="#faf9f6" stroke-width="22"/>
-  <defs><mask id="wm" maskUnits="userSpaceOnUse" x="-30" y="-20" width="760" height="990">
-    <circle id="mL" cx="${cx-68*1.07}" cy="${cy}" r="${120*1.07}" fill="none" stroke="#fff" stroke-width="40" opacity="0"/>
-    <circle id="mR" cx="${cx+68*1.07}" cy="${cy}" r="${120*1.07}" fill="none" stroke="#fff" stroke-width="40" opacity="0"/></mask></defs>
-  <g id="signG"><g>${rings(1.07,'#4a4845','#000','g')}</g><g id="signW" mask="url(#wm)">${rings(1.07,'#faf9f6','#000','w')}</g></g>
+  <g id="signG">${paren('','#4a4845',-1)}${paren('','#4a4845',1)}${paren('pL','#faf9f6',-1)}${paren('pR','#faf9f6',1)}</g>
   <g id="breathG"></g>
   <circle id="hold" cx="${cx}" cy="${cy}" r="${HR}" fill="none" stroke="#faf9f6" stroke-width="22" stroke-dasharray="${HC}" stroke-dashoffset="${HC}" transform="rotate(-90 ${cx} ${cy})"/>`;
-/* witness's sign: two woven rings, dark grey. A hold lights them white, one ring and then the other */
-const signFill=p=>{$('mL').setAttribute('opacity',String(Math.max(0,Math.min(1,p*2))));$('mR').setAttribute('opacity',String(Math.max(0,Math.min(1,p*2-1))))};
+/* witness's sign: ( ), dark grey. A hold lights it white, one side and then the other */
+const signFill=p=>{$('pL').setAttribute('opacity',String(Math.max(0,Math.min(1,p*2))));$('pR').setAttribute('opacity',String(Math.max(0,Math.min(1,p*2-1))))};
 const setHold=(p,w)=>{const h=$('hold');h.setAttribute('stroke-dashoffset',String(HC*(1-Math.max(0,Math.min(1,p)))));h.setAttribute('stroke-width',String(w||22))};
 
 /* ---- the home: the sets as short grey lines ---- */
-$('sets').innerHTML=SETS.map((s,i)=>`<button class="set${i===3||i===8?' sep':''}" data-id="${s.id}"><span class="mk"></span>${s.label}</button>`).join('');
+const G='fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"',D=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r||2.6}" fill="currentColor"/>`;
+const spiral=(()=>{let d='';for(let t=0;t<=5.4*Math.PI;t+=.2){const r=1+t*.68;d+=(d?'L':'M')+(14+r*Math.cos(t-Math.PI/2)).toFixed(2)+' '+(14+r*Math.sin(t-Math.PI/2)).toFixed(2)}return d})();
+const SEVEN=[ // wordless: where each sits around the stone (x, y in the 360 x 413 screen)
+  {k:'36',x:180,y:30,svg:`<path d="${spiral}" ${G}/>`},
+  {k:'ar',x:291,y:72,svg:`${D(5,14)}<path d="M8 14H20" ${G}/>${D(23,14)}`},
+  {k:'dy',x:318,y:192,svg:`<path d="M4 4V24M4 15H11V24M24 4V24M24 15H17V24" ${G}/>`},
+  {k:'gr',x:242,y:300,svg:Array.from({length:8},(_,i)=>D(14+9*Math.cos(i*Math.PI/4),14+9*Math.sin(i*Math.PI/4),1.7)).join('')},
+  {k:'re',x:118,y:300,svg:`<path d="M2 19H26M8 19A6 6 0 0 1 20 19" ${G}/>`},
+  {k:'ey',x:42,y:192,svg:`<path d="M2 14Q14 3 26 14Q14 25 2 14Z" ${G}/>${D(14,14,3.2)}`},
+  {k:'mi',x:69,y:72,svg:`${D(6,14)}<path d="M14 4V24" ${G}/><circle cx="22" cy="14" r="2.6" ${G}/>`}];
+const idOf=k=>k==='36'?(SETS.find(s=>s.kind==='36'&&!J.done[s.id])||SETS[0]).id:k==='dy'?'o0':null;
+$('sets').innerHTML=SEVEN.map(s=>`<button class="set" data-k="${s.k}" style="left:${s.x}px;top:${s.y}px"><svg viewBox="0 0 28 28">${s.svg}</svg><span class="mk"></span></button>`).join('');
 function render(){
   document.body.classList.toggle('unseen',!J.seenHow);
   if(!R)document.body.dataset.at=J.seenHow?'home':'fresh';
   const next=SETS.find(s=>s.kind==='36'&&!J.done[s.id]);
-  document.querySelectorAll('.set').forEach(b=>{const id=b.dataset.id;b.classList.toggle('on',id===chosen);b.classList.toggle('done',!!J.done[id]);b.classList.toggle('next',!!next&&next.id===id)});
+  document.querySelectorAll('.set').forEach(b=>{const k=b.dataset.k,id=idOf(k);if(id)b.dataset.id=id;else delete b.dataset.id;
+    const done=k==='36'?!next:k==='dy'?OPEN.some((q,i)=>J.done['o'+i]):false;
+    b.classList.toggle('off',!id);b.classList.toggle('on',!!id&&id===chosen);b.classList.toggle('done',done)});
   $('name').classList.toggle('hide',!EMB&&J.nameHidden);
   $('short').hidden=!short;
 }
-$('sets').addEventListener('click',e=>{const b=e.target.closest('.set');if(!b||R)return;chosen=b.dataset.id;render()});
 
 /* ---- sound, and the screen kept on ---- */
 let ac=null,wl=null;
@@ -290,7 +298,7 @@ function end(done){
   const el=$('holdArea');let t0=0,on=false,moved=false,f=0,base=0,hit=null;
   const mode=()=>!R?(J.seenHow&&chosen?'begin':null):'stop';
   el.addEventListener('pointerdown',e=>{
-    hit=!R?document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('set')):null;
+    hit=!R&&document.body.dataset.at==='home'?document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('set')&&x.dataset.id):null;
     on=false;moved=false;t0=Date.now();
     const m=mode();if(!m)return;audio();on=true;moved=false;t0=Date.now();
     base=R&&(R.phase==='turn'||R.phase==='36')?(1-(Date.now()-R.t0)/R.dur):0;

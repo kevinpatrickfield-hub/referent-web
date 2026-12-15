@@ -12,3 +12,8 @@ function referentWord(el,key){const w=REFERENT_WORDS[key];if(!el||!w)return;
     '<svg width="'+wd.toFixed(1)+'" height="'+H+'" viewBox="0 '+((1000-H/k)/2).toFixed(1)+' '+w.w+' '+(H/k).toFixed(1)+'" style="display:block;overflow:visible"><path d="'+w.p+'" fill="#faf9f6" stroke="#000" stroke-width="'+REFERENT_THIN+'" stroke-linejoin="round"/></svg>'+
     '<div style="margin-top:26px;font-style:italic;color:#faf9f6;font-size:14px">'+w.r+'</div>'+
     '<div style="margin-top:4px;color:#808080;font-size:14px">'+w.m+'</div></div>'};
+
+/* the pages inside each practice fade in, so nothing flashes from one to the next (Kevin, Dec 15) */
+(function(){const st=document.createElement('style');
+  st.textContent='@keyframes referentIn{from{opacity:0}to{opacity:1}}section.page:not(#notice):not(#cam):not(#note):not([hidden]){animation:referentIn .5s ease}';
+  (document.head||document.documentElement).appendChild(st)})();
