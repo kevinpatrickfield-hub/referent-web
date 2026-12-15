@@ -182,7 +182,7 @@ const blank=()=>({done:{},seenHow:false,nameHidden:false});
 let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
-let short=window.parent!==window&&!!parent.referentTester,chosen=null;
+const TESTER=window.parent!==window&&!!parent.referentTester;let short=TESTER,chosen=null;
 const ms=m=>short?Math.min(m,SHORT_MS):m;
 
 /* ---- the stone with witness's sign (woven rings), as on the signs sheet ---- */
@@ -193,7 +193,7 @@ const rings=(k,C,bg,id)=>{const r=120*k,o=68*k,y=Math.sqrt(r*r-o*o),c=40*k,ring=
   ring(cx-o,r,WW,C)+ring(cx+o,r,WW,C)+`<g clip-path="url(#t${id})">${ring(cx-o,r,WW+22,bg)}${ring(cx+o,r,WW,C)}</g><g clip-path="url(#b${id})">${ring(cx+o,r,WW+22,bg)}${ring(cx-o,r,WW,C)}</g>`};
 const HR=150,HC=2*Math.PI*HR;
 const paren=(id,col,side)=>`<path id="${id}" d="M${cx+side*32} ${cy-122}A170 170 0 0 ${side<0?0:1} ${cx+side*32} ${cy+122}" fill="none" stroke="${col}" stroke-width="${WW+5}" stroke-linecap="round"${id?' opacity="0"':''}/>`;
-$('stone').innerHTML=`<path d="${STONE}" fill="none" stroke="#faf9f6" stroke-width="22"/>
+$('stone').innerHTML=`<path d="${STONE}" fill="none" stroke="#faf9f6" stroke-width="11"/>
   <g id="signG">${paren('','#4a4845',-1)}${paren('','#4a4845',1)}${paren('pL','#faf9f6',-1)}${paren('pR','#faf9f6',1)}</g>
   <g id="breathG"></g>
   <circle id="hold" cx="${cx}" cy="${cy}" r="${HR}" fill="none" stroke="#faf9f6" stroke-width="22" stroke-dasharray="${HC}" stroke-dashoffset="${HC}" transform="rotate(-90 ${cx} ${cy})"/>`;
@@ -216,13 +216,13 @@ const idOf=k=>k==='36'?(SETS.find(s=>s.kind==='36'&&!J.done[s.id])||SETS[0]).id:
 $('sets').innerHTML=SEVEN.map(s=>`<button class="set" data-k="${s.k}" style="left:${s.x}px;top:${s.y}px"><svg viewBox="0 0 28 28">${s.svg}</svg><span class="mk"></span></button>`).join('');
 function render(){
   document.body.classList.toggle('unseen',!J.seenHow);
-  if(!R)document.body.dataset.at=J.seenHow?'home':'fresh';
+  if(!R)document.body.dataset.at='home'; // the seven show from the start (Kevin, Dec 15)
   const next=SETS.find(s=>s.kind==='36'&&!J.done[s.id]);
   document.querySelectorAll('.set').forEach(b=>{const k=b.dataset.k,id=idOf(k);if(id)b.dataset.id=id;else delete b.dataset.id;
     const done=k==='36'?!next:k==='dy'?OPEN.some((q,i)=>J.done['o'+i]):false;
     b.classList.toggle('off',!id);b.classList.toggle('on',!!id&&id===chosen);b.classList.toggle('done',done)});
   $('name').classList.toggle('hide',!EMB&&J.nameHidden);
-  $('short').hidden=!short;
+  $('short').hidden=!short||EMB;
 }
 
 /* ---- sound, and the screen kept on ---- */
@@ -296,7 +296,7 @@ function end(done){
 /* ---- touch: a tap moves the 36 questions on; holding 3 s begins a sitting (with a set chosen), or ends what's running ---- */
 {
   const el=$('holdArea');let t0=0,on=false,moved=false,f=0,base=0,hit=null;
-  const mode=()=>!R?(J.seenHow&&chosen?'begin':null):'stop';
+  const mode=()=>!R?((J.seenHow||TESTER)&&chosen?'begin':null):'stop';
   el.addEventListener('pointerdown',e=>{
     hit=!R&&document.body.dataset.at==='home'?document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('set')&&x.dataset.id):null;
     on=false;moved=false;t0=Date.now();

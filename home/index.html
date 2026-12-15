@@ -44,6 +44,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #test .h{color:var(--grey);font-size:13px;margin-bottom:6px}
 #test .ver{color:var(--dim);font-size:11px;margin-top:14px}
 /* tester mode: a row of test buttons under the screen, outside the Light-sized frame */
+#build{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);text-align:center;color:#4a4845;font-size:11px;pointer-events:none;z-index:4}
 #tbar{position:fixed;left:0;right:0;top:calc(50% - var(--lift,0px) + 206.5px * var(--k,1) + 14px);display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;padding:0 16px;z-index:4}
 #tbar button{color:var(--dim);font-size:13px;padding:8px 2px}
 #tbar button:active{color:var(--grey)}
@@ -71,11 +72,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   </section>
 </main>
 <nav id="tbar" aria-label="tester"></nav>
+<div id="build"></div>
 <div id="hint" hidden role="dialog"></div>
 
 <script>
 {
-const VERSION='0.1';
+const VERSION='0.3'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -134,7 +136,7 @@ $('signs').innerHTML=APPS.map(a=>`<button class="sign" data-id="${a.id}" aria-la
 function render(){
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a))});
   $('tAll').textContent=H.all?'light all: on':'light all: off';
-  $('ver').textContent='referent v'+VERSION;
+  $('ver').textContent='referent v'+VERSION;$('build').textContent='v'+VERSION;
   $('tTester').textContent=H.tester?'tester mode: on':'tester mode: off';
   window.referentTester=H.tester;
   bar();
@@ -211,7 +213,7 @@ const TB={
   begin:[['play the sign','demo'],['play the opening','opening'],['fill today’s list','tFill'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
   look:[['play the sign','demo'],['play the opening','opening'],['next day','tNext'],['skip to the end','tEnd'],['develop now','tDev'],['reset','tReset']],
   ask:[['play the sign','demo'],['play the opening','opening'],['complete a session','tDone'],['skip to the last','tEnd'],['reset','tReset']],
-  witness:[['play the sign','demo'],['mark all undone','tUndone']],
+  witness:[['play the sign','demo'],['mark all undone','tUndone'],['reset','tReset']],
   wonder:[['play the sign','demo']],
 };
 function bar(){
