@@ -85,7 +85,16 @@ body.fresh #how span{color:var(--ink)}
 #test .h{color:var(--grey);font-size:12px;margin-bottom:4px}
 #veil{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4;transition:opacity 1.2s ease}
 #veil.on{opacity:1;pointer-events:auto}
+/* the journeys so far, top right: a small ring of 7; a tap opens the report */
+#sofar{position:absolute;top:6px;right:6px;width:44px;height:44px;z-index:3}
+#sofar svg,#againSign svg{width:44px;height:44px;display:block}
+/* the end of a journey: ask's sign, small, bottom left; held, its dots fill and another journey begins */
+#againSign{position:absolute;left:12px;bottom:10px;width:44px;height:44px;z-index:4;touch-action:none}
+#hDots{display:flex;justify-content:center;gap:9px;height:14px;align-items:center}
+#hDots i{width:6px;height:6px;border-radius:3px;background:rgba(138,135,132,.4)}#hDots i.on{background:var(--ink)}
+#hWord{position:relative;flex:1}
 </style>
+<script src="words.js"></script>
 </head>
 <body class="fresh">
 <script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
@@ -93,7 +102,9 @@ body.fresh #how span{color:var(--ink)}
   <svg id="stone" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
   <div id="holdArea"></div>
   <button id="how" aria-label="How this works"><span>?</span></button>
-  <button id="name" aria-label="referent · ask"><span>referent · ask</span></button>
+  <button id="sofar" hidden aria-label="your journey"><svg viewBox="0 0 44 44"></svg></button>
+  <button id="againSign" hidden aria-label="hold to begin another journey"><svg viewBox="0 0 44 44"></svg></button>
+  <button id="name" aria-label="referent · ask"><span>ask</span></button>
   <div id="short" hidden>short timers</div>
 
   <section id="choose" class="page" hidden>
@@ -102,17 +113,17 @@ body.fresh #how span{color:var(--ink)}
   <section id="intro" class="page" hidden><p id="introQ"></p></section>
   <section id="answer" class="page" hidden>
     <p class="q" id="answerQ"></p>
-    <div class="lineBox" id="lineBox"><input id="line" maxlength="200" autocomplete="off" autocorrect="on" enterkeyhint="enter" aria-label="answer"></div>
+    <div class="lineBox" id="lineBox"><input id="line" maxlength="200" autocomplete="off" autocorrect="on" autocapitalize="none" enterkeyhint="enter" aria-label="answer"></div>
   </section>
   <section id="read" class="page" hidden>
     <div class="scroll" id="readBody"></div>
   </section>
   <section id="report" class="page" hidden>
-    <div class="bar"><span></span><span class="t">your journey</span><span></span></div>
+    <div class="bar"><button id="repBack" aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span class="t"></span><span></span></div>
     <div class="scroll" id="reportBody"></div>
   </section>
   <section id="howPage" class="page" hidden>
-    <div class="bar"><button id="howBack" aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span class="t">how this works</span><span></span></div>
+    <div class="bar"><button id="howBack" aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span class="t"></span><span></span></div>
     <div class="body">
       <div class="step"><b>1 · Begin</b><span>Press and hold the stone to start a journey of 21 sessions.</span></div>
       <div class="step"><b>2 · Ask</b><span>Choose one of 3 questions.</span></div>
@@ -120,6 +131,8 @@ body.fresh #how span{color:var(--ink)}
       <div class="step"><b>4 · Answer</b><span>Write for 5 minutes. Each sentence disappears when you press enter.</span></div>
       <div class="step"><b>5 · Return</b><span>3 rounds make a session. Read your answers once, then let them go.</span></div>
     </div>
+    <div id="hWord" hidden></div>
+    <div id="hDots"></div>
     <div class="ver" id="ver"></div>
   </section>
   <section id="test" class="page" hidden>
@@ -153,6 +166,7 @@ const K='referent-home-ask';
 const $=id=>document.getElementById(id);
 
 /* what it remembers: when each session was done and how many sentences it held. Never the words. */
+const TESTER=window.parent!==window&&!!parent.referentTester;
 const blank=()=>({start:null,sessions:[],closed:false,number:1,seenHow:false,nameHidden:false});
 let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
@@ -175,7 +189,7 @@ for(let q=0;q<3;q++)for(let j=0;j<PER;j++){const a=-Math.PI/2+(j+.5)*2*Math.PI/P
 const sign=[-1,0,1].map((i,k)=>{const x=(WX+i*WR*.82).toFixed(1),y=WY.toFixed(1),rr=(WR*.25).toFixed(1);
   return `<circle cx="${x}" cy="${y}" r="${rr}" fill="#4a4845"/><circle id="w${k}" cx="${x}" cy="${y}" r="${rr}" fill="var(--ink)" opacity="0"/>`}).join('');
 $('stone').innerHTML=`<g id="ringG" class="fade">${dots}</g>
-  <g id="stoneG" transform="translate(0 -50) scale(.82)"><path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
+  <g id="stoneG" style="transform:scale(.82);transition:transform 1.4s cubic-bezier(.4,0,.2,1)"><path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
   <g id="sign" class="fade">${sign}</g></g>
 `;
 const cl=v=>Math.max(0,Math.min(1,v));
@@ -198,10 +212,14 @@ function render(){
   const listening=!!S&&S.phase==='listen';
   $('ringG').style.opacity=listening?0:J.start?1:.0;
   if(S)roundDots();else if(!opening)setHold(0);
-  $('how').hidden=listening;
+  // before a journey the stone rests alone in the middle; once begun it sits higher, the 3 rings beneath it
+  $('stoneG').style.transform=(J.start||opening?'translateY(-50px) ':'')+'scale(.82)';
+  $('how').hidden=listening||J.closed;
+  $('sofar').hidden=listening||!(J.start||J.number>1);
+  $('againSign').hidden=!J.closed||!!S;
   $('name').hidden=listening;
   $('name').classList.toggle('hide',!EMB&&J.nameHidden);
-  $('short').hidden=!short;
+  $('short').hidden=!short||EMB;
 }
 
 /* sound, and keeping the screen on during a session */
@@ -280,7 +298,7 @@ function closeSession(){
   const n=S.words.reduce((a,w)=>a+w.length,0);
   J.sessions.push({q:S.q,t:Date.now(),n});S.words=null;S=null;
   if(J.sessions.length>=SESSIONS)J.closed=true;
-  save();$('readBody').innerHTML='';hide('read',900,()=>{render();if(J.closed)setTimeout(openReport,1600)});
+  save();$('readBody').innerHTML='';hide('read',900,()=>{render()});
 }
 function cancelSession(){clearInterval(timer);stopRing();S=null;wake(false);
   ['choose','intro','answer','read'].forEach(id=>{$(id).classList.remove('on');$(id).hidden=true});setHold(0);render()}
@@ -289,11 +307,7 @@ function cancelSession(){clearInterval(timer);stopRing();S=null;wake(false);
 function openReport(){
   const f=t=>{const d=new Date(t);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(' ','').toLowerCase()};
   let h='';QS.forEach((t,q)=>{h+=`<h3>${t}</h3>`;J.sessions.filter(s=>s.q===q).forEach(s=>{h+=`<p class="s">${f(s.t)} · ${s.n} sentence${s.n===1?'':'s'}</p>`})});
-  h+='<button id="again"><i></i>hold to begin another</button>';
   $('reportBody').innerHTML=h;$('report').hidden=false;
-  press($('again'),{ms:()=>AGAIN_HOLD_MS,ok:()=>true,progress:p=>{$('again').querySelector('i').style.width=(p*100)+'%'},
-    done:()=>{J=Object.assign(blank(),{number:J.number+1,seenHow:true,start:new Date().toISOString().slice(0,10)});save();$('report').hidden=true;render()},
-    cancel:()=>{$('again').querySelector('i').style.width='0'}});
 }
 
 /* ---- holding ---- */
@@ -305,7 +319,7 @@ function press(el,o){let t0=0,raf=0,on=false;
   el.addEventListener('contextmenu',e=>e.preventDefault())}
 press($('holdArea'),{
   ms:()=>!J.start?BEGIN_HOLD_MS:S?END_HOLD_MS:HOLD_MS,
-  ok:()=>J.seenHow&&!J.closed&&(!S||S.phase==='listen'),
+  ok:()=>(J.seenHow||TESTER)&&!J.closed&&(!S||S.phase==='listen'),
   progress:p=>setHold(S?1-p:p),
   done:()=>{
     if(S){cancelSession();return}           // holding during a sit ends the session early: not counted, nothing kept
@@ -318,15 +332,30 @@ press($('holdArea'),{
 {let t=0,held=false;const b=$('how');
   b.addEventListener('pointerdown',()=>{held=false;clearTimeout(t);t=setTimeout(()=>{held=true;openTest()},TEST_HOLD_MS)});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(t)));
-  b.addEventListener('click',()=>{if(held)return;$('ver').textContent='referent · ask v'+VERSION;$('howPage').hidden=false});
+  b.addEventListener('click',()=>{if(held)return;$('ver').textContent='referent · ask v'+VERSION;showHow(0);$('howPage').hidden=false});
   b.addEventListener('contextmenu',e=>e.preventDefault())}
+let hp=0;
+function showHow(t){hp=Math.max(0,Math.min(1,t));document.querySelector('#howPage .body').hidden=hp!==0;$('hWord').hidden=hp!==1;
+  if(hp===1)referentWord($('hWord'),'mondo');$('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
+{let x0=null;const hb=$('howPage');hb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+ hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showHow(hp+1);else if(dx>60)showHow(hp-1);x0=null})}
+$('repBack').onclick=()=>{$('report').hidden=true};
+$('sofar').onclick=()=>{if(J.start||J.number>1)openReport()};
+{const g=[...Array(7)].map((_,i)=>{const a=-Math.PI/2+2*Math.PI*i/7;return '<circle cx="'+(22+9*Math.cos(a)).toFixed(1)+'" cy="'+(22+9*Math.sin(a)).toFixed(1)+'" r="1.8" fill="#808080"/>'}).join('');$('sofar').querySelector('svg').innerHTML=g}
+let againP=0;
+function drawAgain(p){againP=p;$('againSign').querySelector('svg').innerHTML=[0,1,2].map(n=>{const x=22+(n-1)*10,f=Math.max(0,Math.min(1,p*3-n));
+  return '<circle cx="'+x+'" cy="22" r="3" fill="#8a8784"/><circle cx="'+x+'" cy="22" r="3" fill="#faf9f6" opacity="'+f+'"/>'}).join('')}
+drawAgain(0);
+press($('againSign'),{ms:()=>HOLD_MS,ok:()=>J.closed,progress:drawAgain,
+  done:()=>{drawAgain(0);J=Object.assign(blank(),{number:J.number+1,seenHow:true,start:new Date().toISOString().slice(0,10)});save();render()},
+  cancel:()=>drawAgain(0)});
 $('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save()}render()};
 $('name').onclick=()=>{if(EMB){parent.referentHome();return}J.nameHidden=!J.nameHidden;save();render()};
 function openTest(){$('tShort').textContent='short timers: '+(short?'on':'off');$('test').hidden=false}
 $('tShort').onclick=()=>{short=!short;openTest();render()};
 $('tDone').onclick=()=>{if(!J.start)J.start=new Date().toISOString().slice(0,10);
   const q=[0,1,2].find(q=>doneOn(q)<PER);if(q!==undefined){J.sessions.push({q,t:Date.now(),n:3});if(J.sessions.length>=SESSIONS)J.closed=true;J.seenHow=true;save()}
-  $('test').hidden=true;render();if(J.closed)openReport()};
+  $('test').hidden=true;render()};
 $('tEnd').onclick=()=>{if(!J.start)J.start=new Date().toISOString().slice(0,10);J.seenHow=true;
   while(J.sessions.length<SESSIONS-1){const q=[0,1,2].find(q=>doneOn(q)<PER);J.sessions.push({q,t:Date.now(),n:2})}save();$('test').hidden=true;render()};
 $('tReset').onclick=()=>{cancelSession();J=blank();save();$('test').hidden=true;$('report').hidden=true;render()};
@@ -338,7 +367,7 @@ window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min
    arrives and settling to an outline as the next comes; then the three dots let go */
 let opening=false;
 function openAsk(){
-  opening=true;const ids=[];for(let q=0;q<3;q++)for(let j=0;j<PER;j++)ids.push([q,j]);
+  opening=true;$('stoneG').style.transform='translateY(-50px) scale(.82)';const ids=[];for(let q=0;q<3;q++)for(let j=0;j<PER;j++)ids.push([q,j]);
   ids.forEach(([q,j])=>{$(`d${q}_${j}`).style.opacity=0;$(`d${q}_${j}`).style.transition='opacity .9s ease';const f=$(`f${q}_${j}`);f.style.transition='none';f.style.transform='scale(0)';f.style.opacity=1});
   $('ringG').style.transition='none';$('ringG').style.opacity=1;
   const STEP=230;
