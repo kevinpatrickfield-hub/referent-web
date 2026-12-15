@@ -208,9 +208,8 @@ function aroundPath(cx,cy,s,p){if(p<=0)return'';const h=s/2,pt=[[cx-h,cy-h],[cx+
 /* the stone's centre at y 180 (as in arrive and become); its window's centre at y 160.5, where the sign sits */
 const SIGN=44,SQ=44,CX=180,SQ_Y=160.5,MID=206.5;
 const sign=$('sign'),around=$('around'),daysEl=$('days');
-function drawSign(p,rise){ // before a journey: the corners in the stone's window grow into a square (p)
-  const side=SIGN,cy=SQ_Y,h=side/2-2,arm=Math.min(2*h,h*(.7+.3*p)+h*p);
-  drawCorners(sign,CX,cy,h,arm,mix([110,107,104],INK,p),3)}
+function drawSign(p,rise){ // before a journey: the grey square in the stone's window; a hold runs a white line around it
+  drawSquare(p>=1,p<1?p:0)}
 function drawSquare(white,p){sign.innerHTML='<rect x="'+(CX-20)+'" y="'+(SQ_Y-20)+'" width="40" height="40" stroke="'+(white?'#faf9f6':'rgb(110,107,104)')+'" stroke-width="3"/>';
   around.setAttribute('d',aroundPath(CX,SQ_Y,40,p))}
 
@@ -250,7 +249,7 @@ function render(){
   lastMode=m;
 }
 
-/* ---- before a journey: hold anywhere, and the sign's corners grow into a square; then it rises, and the days come
+/* ---- before a journey: hold anywhere, and a white line runs around the sign's square, and the days come
    up beneath it in a wave ---- */
 const canBegin=()=>mode()==='none'&&(J.seenHow||TESTER)&&!opening;
 const canLook=()=>mode()==='look'&&!camOpen;

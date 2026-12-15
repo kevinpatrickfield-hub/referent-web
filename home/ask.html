@@ -214,7 +214,7 @@ function render(){
   if(S)roundDots();else if(!opening)setHold(0);
   // the stone sits where arrive's does (its centre at y 180), arrive's size, and never moves; the 3 rings beneath it
   $('how').hidden=listening||J.closed;
-  $('sofar').hidden=listening||!(J.start||J.number>1);
+  $('sofar').hidden=true; // nothing in the top corner (Kevin, Dec 15): once the journey is done, a tap on the screen opens the report
   $('againSign').hidden=!J.closed||!!S;
   $('name').hidden=listening;
   $('name').classList.toggle('hide',!EMB&&J.nameHidden);
@@ -326,6 +326,8 @@ press($('holdArea'),{
     openChoose()},
   cancel:()=>{if(S&&S.phase==='listen')roundDots();else setHold(0)}
 });
+
+$('holdArea').addEventListener('click',()=>{if(J.closed&&!S)openReport()});
 
 /* ---- the corners ---- */
 {let t=0,held=false;const b=$('how');
