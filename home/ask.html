@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#000000">
 <title>referent · ask</title>
 <style>
-/* referent · ask, rebuilt (Kevin, Dec 16). A first session of 40 minutes teaches it: 4 rounds of 5 minutes sitting with
+/* referent · ask, rebuilt (Kevin, Dec 16). A first session of 30 minutes teaches it: 3 rounds of 5 minutes sitting with
    the question and 5 minutes writing to it. Then a journey of 21 days around the stone, in 7 groups of 3: one question
-   for each group, one 40-minute session a day, 3 days in a row to move to the next question. A missed day starts the
+   for each group, one 30-minute session a day, 3 days in a row to move to the next question. A missed day starts the
    group again. The screen is the Light Phone's, 360 x 413. */
 :root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -24,6 +24,11 @@ html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
 #ringG circle{transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.4,0,.2,1)}
 #sign .br{animation:dotbr 10s ease-in-out infinite}
 @keyframes dotbr{0%,100%{opacity:.15}50%{opacity:1}}
+/* in a session the sign goes: only the round you're in shows, one dot glowing and fading, in its place (Kevin, Dec 16) */
+body.sitting #sign circle[id^="b"]{opacity:0!important;transition:opacity 1s ease!important}
+#miniDots{display:flex;justify-content:center;gap:14px;height:12px;margin:22px 0 0}
+#miniDots i{width:9px;height:9px;border-radius:50%;background:var(--ink);opacity:0}
+#miniDots i.on{animation:dotbr 10s ease-in-out infinite}
 #how{position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:3;touch-action:none}
 #how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(138,135,131,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
 body.fresh #how span{color:var(--ink)}
@@ -93,11 +98,11 @@ body.sitting #how,body.sitting #name{opacity:0;pointer-events:none}
   <section id="intro" class="page" hidden><p id="introQ"></p></section>
   <section id="desc" class="page" hidden>
     <div class="bar"><button id="descBack" aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span class="t"></span><span></span></div>
-    <div class="body"><h3 id="descQ"></h3><p id="descP"></p><div class="len">40 minutes</div></div>
+    <div class="body"><h3 id="descQ"></h3><p id="descP"></p><div class="len">30 minutes</div></div>
     <button id="dBegin">begin</button>
   </section>
   <section id="answer" class="page" hidden>
-    <p class="of" id="answerOf"></p>
+    <div id="miniDots"><i></i><i></i><i></i></div>
     <p class="q" id="answerQ"></p>
     <div class="lineBox" id="lineBox"><input id="line" maxlength="200" autocomplete="off" autocorrect="on" autocapitalize="none" enterkeyhint="enter" aria-label="answer"></div>
   </section>
@@ -129,7 +134,7 @@ body.sitting #how,body.sitting #name{opacity:0;pointer-events:none}
 
 <script>
 {
-const VERSION='0.4';
+const VERSION='0.5';
 const EMB=window.parent!==window;
 function fit(){
   const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k));
@@ -139,7 +144,7 @@ fit();addEventListener('resize',fit);
 
 /* the 7 questions, one for each group of 3 days; the first session asks the first */
 const QS=['who am I?','what is this?','what is my heart’s desire?','who is in control?','what is another?','what is love?','what is life?'];
-const PER=3,GROUPS=7,DAYS=21,FIRST_ROUNDS=4;
+const PER=3,GROUPS=7,DAYS=21,FIRST_ROUNDS=3;
 const LISTEN_MS=5*60e3,ANSWER_MS=5*60e3,SHORT_LISTEN=10e3,SHORT_ANSWER=20e3;
 const HOLD_MS=3000,FIRST_HOLD_MS=6000,TEST_HOLD_MS=15000,INTRO_MS=3600,VEIL_MS=1150;
 const K='referent-home-ask';
@@ -189,11 +194,11 @@ $('stone').innerHTML=`<g id="ringG" style="opacity:0">${ring}</g>
   <g id="sign">${sign}</g>
   <circle id="tring" cx="${WX}" cy="${WY}" r="${TR}" fill="none" stroke="var(--ink)" stroke-width="3.4" stroke-dasharray="${TC} ${TC}" stroke-dashoffset="${TC}" transform="rotate(-90 ${WX} ${WY})"/>`;
 const cl=v=>Math.max(0,Math.min(1,v));
-const tring=p=>$('tring').setAttribute('stroke-dashoffset',String(TC*(1-cl(p))));
+const tring=p=>{}; // no timer ring: the one glowing dot is the session (Kevin, Dec 16)
 /* a hold fills the 3 dots one at a time, each growing white from its centre (Kevin, Dec 16); let go and they empty */
 const ease=q=>1-Math.pow(1-q,3);
 function setW(n,s){$('w'+n).style.transform=`scale(${s.toFixed(3)})`}
-function setHold(p){for(let n=0;n<3;n++){$('w'+n).classList.remove('br');setW(n,ease(cl(p*3-n)))}}
+function setHold(p){for(let n=0;n<3;n++){const w=$('w'+n);w.classList.remove('br');w.style.opacity='';setW(n,ease(cl(p*3-n)))}}
 /* the 3 grey dots: none before the ? has been read; closing it the first time drops them in, one at a time (Kevin, Dec 16) */
 let dropping=false;
 function signShown(on){for(let n=0;n<3;n++){const b=$('b'+n);b.style.transition='none';b.style.opacity=on?1:0;b.style.transform=''}}
@@ -260,23 +265,24 @@ const only=id=>pages.forEach(p=>{$(p).hidden=p!==id});
 
 function openDesc(){audio();
   $('descQ').textContent=QS[qNow()];
-  $('descP').textContent='Sit with the question for 5 minutes, then write to it for 5, 4 times. Each sentence disappears when you press enter. You read them all once at the end.';
+  $('descP').textContent='Sit with the question for 5 minutes, then write to it for 5, 3 times. Each sentence disappears when you press enter. You read them all once at the end.';
   through(()=>{$('desc').hidden=false;setHold(0)})}
 $('descBack').onclick=()=>through(()=>{$('desc').hidden=true;render()});
 $('dBegin').onclick=()=>beginSession();
 function beginSession(){
   audio();wake(true);
-  const rounds=FIRST_ROUNDS; // every session is 40 minutes, the first and each day's (Kevin: 3 40-minute practices in a row)
+  const rounds=FIRST_ROUNDS; // every session is 3 rounds of 5 + 5 minutes, 30 minutes, one round for each of the 3 dots (Kevin, Dec 16)
   S={q:qNow(),rounds,round:0,phase:'intro',words:Array.from({length:rounds},()=>[])};
   through(()=>{$('desc').hidden=true;only(null);listen()})}
 function phaseTimer(ms,done){clearInterval(timer);cancelAnimationFrame(raf);S.t0=Date.now();S.dur=ms;
   const tick=()=>{if(!S||S.dur!==ms)return;const p=cl((Date.now()-S.t0)/ms);if(S.phase==='listen')tring(1-p);if(p>=1){done();return}raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick)}
 /* sitting: the stone alone, the 3 dots breathing, a thin ring around them that empties over the 5 minutes */
-function listen(){S.phase='listen';render();tring(1);for(let n=0;n<3;n++){setW(n,1);$('w'+n).classList.add('br')}
+function pulse(){for(let n=0;n<3;n++){const on=n===S.round;setW(n,on?1:0);$('w'+n).classList.toggle('br',on)}}
+function listen(){S.phase='listen';render();pulse();
   phaseTimer(short?SHORT_LISTEN:LISTEN_MS,()=>{bell();ringUntilTouched();through(answer)})}
-function answer(){S.phase='answer';tring(0);for(let n=0;n<3;n++){$('w'+n).classList.remove('br');setW(n,0)}
-  $('answerOf').textContent=S.rounds>1?(S.round+1)+' of '+S.rounds:'';
+function answer(){S.phase='answer';
+  document.querySelectorAll('#miniDots i').forEach((d,n)=>d.classList.toggle('on',n===S.round));
   $('answerQ').textContent=QS[S.q];$('line').value='';only('answer');
   setTimeout(()=>{try{$('line').focus()}catch(e){}},VEIL_MS+100);
   phaseTimer(short?SHORT_ANSWER:ANSWER_MS,endAnswer)}
@@ -297,12 +303,12 @@ function readout(){S.phase='read';wake(false);
   $('endBtn').onclick=closeSession}
 function closeSession(){
   const first=!J.learned,n=S.words.reduce((a,w)=>a+w.length,0),q=S.q;
-  if(first){J.learned=true;J.start=addDays(today(),1);J.ends.push({q,t:Date.now(),n,first:true})} // the journey's first day is tomorrow
+  if(first){J.learned=true;J.start=today();J.days[today()]=1;J.ends.push({q,t:Date.now(),n,first:true})} // the first session is day 1: a head start on the first 3, as in arrive and become (Kevin, Dec 16)
   else{J.days[today()]=1;J.ends.push({q,t:Date.now(),n})}
   S=null;save();
-  through(()=>{only(null);$('readBody').innerHTML='';render();if(!first)fillToday()})}
+  through(()=>{only(null);$('readBody').innerHTML='';render();fillToday(first?3600:0)})}
 /* back on the stone after a day's session: today's dot fills */
-function fillToday(){const i=doneCount()-1;if(i<0)return;const f=$('g'+i);f.style.transform='scale(0)';setTimeout(()=>{f.style.transform='scale(1)'},VEIL_MS+500)}
+function fillToday(extra){const i=doneCount()-1;if(i<0)return;const f=$('g'+i);f.style.transform='scale(0)';setTimeout(()=>{f.style.transform='scale(1)'},VEIL_MS+500+(extra||0))}
 function cancelSession(){clearInterval(timer);cancelAnimationFrame(raf);stopRing();S=null;wake(false);
   through(()=>{only(null);render()})}
 
@@ -326,9 +332,9 @@ function press(el,o){let t0=0,rf=0,on=false;
 press($('holdArea'),{
   ms:()=>S?HOLD_MS:!J.learned?FIRST_HOLD_MS:HOLD_MS,
   ok:()=>S?S.phase==='listen':canSit(),
-  progress:p=>{if(S){tring(1-p);setHold(1-p)}else setHold(p)},
+  progress:p=>{if(S){const w=$('w'+S.round);w.classList.remove('br');w.style.opacity=String(1-p);setW(S.round,1-p)}else setHold(p)},
   done:()=>{if(S){cancelSession();return}openDesc()}, // holding during a sit ends it: not counted, nothing kept
-  cancel:()=>{if(S&&S.phase==='listen'){for(let n=0;n<3;n++){setW(n,1);$('w'+n).classList.add('br')}}else setHold(0)}
+  cancel:()=>{if(S&&S.phase==='listen'){$('w'+S.round).style.opacity='';pulse()}else setHold(0)}
 });
 $('holdArea').addEventListener('click',()=>{if(J.closed&&!S)openReport()});
 
@@ -339,8 +345,8 @@ $('holdArea').addEventListener('click',()=>{if(J.closed&&!S)openReport()});
   b.addEventListener('click',()=>{if(held)return;$('ver').textContent='referent · ask v'+VERSION;showHow(0);$('howPage').hidden=false});
   b.addEventListener('contextmenu',e=>e.preventDefault())}
 function howText(){return J.learned
-  ?'Each day, sit with the question for 40&nbsp;minutes: 5 minutes listening, 5 minutes writing, 4 times. Complete 3 days in a row to move to the next question.'
-  :'Press and hold the stone to sit with a question for 40&nbsp;minutes: 5 minutes listening, 5 minutes writing, 4 times. Each sentence disappears when you press enter.'}
+  ?'Each day, sit with the question for 30&nbsp;minutes: 5 minutes listening, 5 minutes writing, 3 times. Complete 3 days in a row to move to the next question.'
+  :'Press and hold the stone to sit with a question for 30&nbsp;minutes: 5 minutes listening, 5 minutes writing, 3 times. Each sentence disappears when you press enter.'}
 let hp=0;
 function showHow(t){hp=Math.max(0,Math.min(1,t));$('howBody').innerHTML='<p class="plain">'+howText()+'</p>';$('howBody').hidden=hp!==0;$('hWord').hidden=hp!==1;
   if(hp===1)referentWord($('hWord'),'mondo');$('hDots').innerHTML=[0,1].map(n=>'<i class="'+(n===hp?'on':'')+'"></i>').join('')}
@@ -353,7 +359,7 @@ $('name').onclick=()=>{if(EMB){parent.referentHome();return}J.nameHidden=!J.name
 /* ---- testing ---- */
 function openTest(){$('tShort').textContent='short timers: '+(short?'on':'off');$('test').hidden=false}
 $('tShort').onclick=()=>{short=!short;openTest();render()};
-window.completeDay=()=>{J.seenHow=true;if(!J.learned){J.learned=true;J.start=today();J.ends.push({q:0,t:Date.now(),n:3,first:true})}
+window.completeDay=()=>{J.seenHow=true;if(!J.learned){J.learned=true;J.start=today();J.days[today()]=1;J.ends.push({q:0,t:Date.now(),n:3,first:true})}
   else if(dnum(today())>=dnum(J.start)&&!J.closed){J.days[today()]=1;J.ends.push({q:group(),t:Date.now(),n:2})}save();render()};
 window.nextDay=()=>{shift++;render()};
 $('tToday').onclick=()=>{$('test').hidden=true;completeDay()};
