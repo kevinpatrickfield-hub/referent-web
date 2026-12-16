@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#000000">
-<title>referent · ask</title>
+<title>referent · wonder</title>
 <style>
 /* referent · ask, rebuilt (Kevin, Dec 16). A first session of 30 minutes teaches it: 3 rounds of 5 minutes sitting with
    the question and 5 minutes writing to it. Then a journey of 21 days around the stone, in 7 groups of 3: one question
@@ -88,11 +88,11 @@ body.sitting #how,body.sitting #name{opacity:0;pointer-events:none}
 </head>
 <body class="fresh">
 <script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
-<main id="stage" aria-label="referent · ask">
+<main id="stage" aria-label="referent · wonder">
   <svg id="stone" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
   <div id="holdArea"></div>
   <button id="how" aria-label="How this works"><span>?</span></button>
-  <button id="name" aria-label="referent · ask"><span>ask</span></button>
+  <button id="name" aria-label="referent · wonder"><span>wonder</span></button>
   <div id="short" hidden>short timers</div>
 
   <section id="intro" class="page" hidden><p id="introQ"></p></section>
@@ -342,7 +342,7 @@ $('holdArea').addEventListener('click',()=>{if(J.closed&&!S)openReport()});
 {let t=0,held=false;const b=$('how');
   b.addEventListener('pointerdown',()=>{held=false;clearTimeout(t);t=setTimeout(()=>{held=true;openTest()},TEST_HOLD_MS)});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(t)));
-  b.addEventListener('click',()=>{if(held)return;$('ver').textContent='referent · ask v'+VERSION;showHow(0);$('howPage').hidden=false});
+  b.addEventListener('click',()=>{if(held)return;$('ver').textContent='referent · wonder v'+VERSION;showHow(0);$('howPage').hidden=false});
   b.addEventListener('contextmenu',e=>e.preventDefault())}
 function howText(){return J.learned
   ?'Each day, sit with the question for 30&nbsp;minutes: 5 minutes listening, 5 minutes writing, 3 times. Complete 3 days in a row to move to the next question.'
