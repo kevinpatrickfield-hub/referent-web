@@ -8,7 +8,7 @@
 <style>
 /* referent · ask, rebuilt (Kevin, Dec 16). A first session of 40 minutes teaches it: 4 rounds of 5 minutes sitting with
    the question and 5 minutes writing to it. Then a journey of 21 days around the stone, in 7 groups of 3: one question
-   for each group, one sit and one write a day, 3 days in a row to move to the next question. A missed day starts the
+   for each group, one 40-minute session a day, 3 days in a row to move to the next question. A missed day starts the
    group again. The screen is the Light Phone's, 360 x 413. */
 :root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -118,7 +118,7 @@ body.sitting #how,body.sitting #name{opacity:0;pointer-events:none}
 
 <script>
 {
-const VERSION='0.2';
+const VERSION='0.3';
 const EMB=window.parent!==window;
 function fit(){
   const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k));
@@ -240,7 +240,7 @@ const only=id=>pages.forEach(p=>{$(p).hidden=p!==id});
 
 function beginSession(){
   audio();wake(true);
-  const rounds=J.learned?1:FIRST_ROUNDS;
+  const rounds=FIRST_ROUNDS; // every session is 40 minutes, the first and each day's (Kevin: 3 40-minute practices in a row)
   S={q:qNow(),rounds,round:0,phase:'intro',words:Array.from({length:rounds},()=>[])};
   through(()=>{$('introQ').textContent=QS[S.q];only('intro');render();
     setTimeout(()=>{if(S&&S.phase==='intro')through(()=>{only(null);listen()})},INTRO_MS)})}
@@ -314,7 +314,7 @@ $('holdArea').addEventListener('click',()=>{if(J.closed&&!S)openReport()});
   b.addEventListener('click',()=>{if(held)return;$('ver').textContent='referent · ask v'+VERSION;showHow(0);$('howPage').hidden=false});
   b.addEventListener('contextmenu',e=>e.preventDefault())}
 function howText(){return J.learned
-  ?'Each day, sit with the question for 5&nbsp;minutes, then write to it for 5. Complete 3 days in a row to move to the next question.'
+  ?'Each day, sit with the question for 40&nbsp;minutes: 5 minutes listening, 5 minutes writing, 4 times. Complete 3 days in a row to move to the next question.'
   :'Press and hold the stone to sit with a question for 40&nbsp;minutes: 5 minutes listening, 5 minutes writing, 4 times. Each sentence disappears when you press enter.'}
 let hp=0;
 function showHow(t){hp=Math.max(0,Math.min(1,t));$('howBody').innerHTML='<p class="plain">'+howText()+'</p>';$('howBody').hidden=hp!==0;$('hWord').hidden=hp!==1;
