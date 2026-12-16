@@ -33,16 +33,17 @@ body[data-at="turn"] #stone{width:62px;margin-left:-31px;top:46px}
 /* the seven signs around the stone: grey, white once done; a tap chooses one (a small dot beneath) */
 #sets{position:absolute;inset:0;pointer-events:none;transition:opacity .9s ease}
 #sets{display:none}
-/* the seven together: a quiet list under the stone, scrolled; an empty circle by each, filled once done (Kevin, Dec 16) */
-#list{position:absolute;left:0;right:0;top:214px;height:150px;overflow-y:auto;scroll-snap-type:y mandatory;z-index:3;scrollbar-width:none;transition:opacity .9s ease;-webkit-mask:linear-gradient(transparent,#000 22px,#000 calc(100% - 22px),transparent);mask:linear-gradient(transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+/* the seven together: a sideways wheel under the stone, one name at a time, the neighbours smaller and greyer at the sides;
+   7 dots below, one for each, white once done, the one you're on ringed; the goal is all 7 (Kevin, Dec 16) */
+#list{position:absolute;left:0;right:0;top:236px;height:80px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;z-index:3;scrollbar-width:none;transition:opacity .9s ease;-webkit-mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
 #list::-webkit-scrollbar{display:none}
-body:not([data-at="home"]) #list{opacity:0;pointer-events:none}
-/* bigger, one at a time: the one in the middle whole, half of each neighbour (Kevin, Dec 16) */
-#list .in{padding:37px 0}
-#list button{display:flex;align-items:center;justify-content:space-between;margin:0 auto;width:210px;height:76px;color:var(--grey);font-size:30px;scroll-snap-align:center}
-#list button i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--dim);transition:background .6s ease,border-color .6s ease}
-#list button.done{color:var(--ink)}#list button.done i{background:var(--ink);border-color:var(--ink)}
-#list button.open i{border-color:var(--grey)}
+body:not([data-at="home"]) #list,body:not([data-at="home"]) #dots{opacity:0;pointer-events:none}
+#list .in{display:flex;padding:0 110px;width:max-content}
+#list button{flex:none;width:140px;height:80px;display:grid;place-items:center;color:var(--grey);font-size:30px;scroll-snap-align:center;transform-origin:center;will-change:transform}
+#dots{position:absolute;left:0;right:0;top:326px;display:flex;justify-content:center;gap:12px;z-index:3;transition:opacity .9s ease}
+#dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--dim);transition:background .6s ease,border-color .4s ease}
+#dots i.cur{border-color:var(--ink)}
+#dots i.done{background:var(--ink);border-color:var(--ink)}
 .set{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;display:grid;place-items:center;color:var(--grey);pointer-events:auto;transition:color .5s ease}
 .set svg{width:28px;height:28px;overflow:visible}
 .set.done{color:var(--ink)}
@@ -114,6 +115,7 @@ body:not([data-at="home"]):not([data-at="fresh"]) #how,body:not([data-at="home"]
     <svg id="stone" viewBox="-30 -20 760 990" aria-hidden="true"></svg>
     <div id="sets"></div>
     <div id="list"><div class="in"></div></div>
+    <div id="dots"></div>
     <div id="qbox"><div class="of" id="qOf"></div><div class="q" id="qText"></div></div>
     <div id="still"></div>
   </div>
@@ -256,8 +258,21 @@ const SEVEN=[ // wordless: where each sits around the stone (x, y in the 360 x 4
 const idOf=k=>k==='36'?(SETS.find(s=>s.kind==='36'&&!J.done[s.id])||SETS[0]).id:k==='dy'?'o0':null;
 $('sets').innerHTML=SEVEN.map(s=>`<button class="set" data-k="${s.k}" style="left:${s.x}px;top:${s.y}px"><svg viewBox="0 0 28 28">${s.svg}</svg><span class="mk"></span></button>`).join('');
 const TOGETHER=['gazing','listening','mirroring','opening','circling','exploring','witnessing']; // dyad practices, named by Kevin (Dec 16): gazing = eye and mirror gazing, listening = listening turns, mirroring = say back what you heard, opening = Insight Dialogue, circling = authentic relating, exploring = the 36 questions (the only one built), witnessing = a dyad timer, Enlightenment Intensive style
-$('list').firstChild.innerHTML=TOGETHER.map(n=>`<button data-n="${n}"><span>${n}</span><i></i></button>`).join('');
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n==='exploring')open36()});
+$('list').firstChild.innerHTML=TOGETHER.map(n=>`<button data-n="${n}">${n}</button>`).join('');
+$('dots').innerHTML=TOGETHER.map(()=>'<i></i>').join('');
+// the wheel: the name in the middle full size and white, the others smaller and greyer the further they are
+let wheelAt=0;
+function wheel(){const L=$('list'),c=L.scrollLeft+L.clientWidth/2;let best=0,bd=1e9;
+  L.querySelectorAll('button').forEach((b,i)=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-c)/b.offsetWidth,t=Math.min(d,1.2);
+    b.style.transform=`scale(${1-.42*Math.min(t,1)})`;b.style.color=t<.5?'var(--ink)':'var(--grey)';b.style.opacity=String(1-.45*Math.min(t,1));if(d<bd){bd=d;best=i}});
+  if(best!==wheelAt){wheelAt=best;dots()}}
+function dots(){document.querySelectorAll('#dots i').forEach((d,i)=>{d.classList.toggle('cur',i===wheelAt)})}
+$('list').addEventListener('scroll',wheel,{passive:true});
+// a tap on a neighbour turns the wheel to it; a tap on the one in the middle opens it
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const bs=[...$('list').querySelectorAll('button')],i=bs.indexOf(b);
+  if(i!==wheelAt){$('list').scrollTo({left:b.offsetLeft+b.offsetWidth/2-$('list').clientWidth/2,behavior:'smooth'});return}
+  if(b.dataset.n==='exploring')open36()});
+requestAnimationFrame(()=>{wheel();dots()});
 function render(){
   document.body.classList.toggle('unseen',!J.seenHow);
   if(!R)document.body.dataset.at='home'; // the seven show from the start (Kevin, Dec 15)
@@ -265,7 +280,7 @@ function render(){
   document.querySelectorAll('.set').forEach(b=>{const k=b.dataset.k,id=idOf(k);if(id)b.dataset.id=id;else delete b.dataset.id;
     const done=k==='36'?!next:k==='dy'?OPEN.some((q,i)=>J.done['o'+i]):false;
     b.classList.remove('off');b.classList.toggle('on',!!id&&id===chosen);b.classList.toggle('done',done)});
-  document.querySelectorAll('#list button').forEach(b=>{b.classList.toggle('done',b.dataset.n==='exploring'&&!next);b.classList.toggle('open',b.dataset.n==='exploring')});
+  document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('done',TOGETHER[i]==='exploring'&&!next));
   $('name').classList.toggle('hide',!EMB&&J.nameHidden);
   $('short').hidden=!short||EMB;
 }
