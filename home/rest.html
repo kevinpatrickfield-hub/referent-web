@@ -24,6 +24,9 @@ body.sit #mins,body.sit #name{opacity:0;pointer-events:none}
 #mins .sits{display:flex;justify-content:center;gap:7px;margin-top:6px}#mins .sits i{width:5px;height:5px;border-radius:50%;background:var(--dim)}#mins .sits i.on{background:var(--ink)}
 #name{position:absolute;bottom:0;right:2px;padding:12px;z-index:3;color:var(--info);font-size:12px;transition:opacity .9s ease}
 #short{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--dim);font-size:10px;pointer-events:none}
+.rip{transform-box:fill-box;transform-origin:center;transform:scale(.43);opacity:0}
+.rip.go{animation:rip 10s ease-out infinite}.rip.r2.go{animation-delay:5s}
+@keyframes rip{0%{transform:scale(.43);opacity:.5}100%{transform:scale(1);opacity:0}}
 </style>
 </head>
 <body>
@@ -63,17 +66,21 @@ let short=TESTER,R=null;
 
 /* the stone, and the whole rest in its window: a block hanging from a line, dark grey; a hold lights it white from the left */
 const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
-const cx=350,cy=370,HR=200,HC=2*Math.PI*HR;
+const cx=350,cy=370,HR=200,HC=2*Math.PI*HR,PC=2*Math.PI*112;
 // know's sign (Kevin, Dec 16): arrive's circle with a filled centre
 const restSign=c=>`<circle cx="${cx}" cy="${cy}" r="112" fill="none" stroke="${c}" stroke-width="16"/><circle cx="${cx}" cy="${cy}" r="48" fill="${c}"/>`;
 $('stone').innerHTML=`<path d="${STONE}" fill="none" stroke="#faf9f6" stroke-width="11"/>
   <defs><clipPath id="lit" clipPathUnits="userSpaceOnUse"><rect id="litR" x="${cx-130}" y="${cy-130}" width="0" height="260"/></clipPath></defs>
   <g>${restSign('#4a4845')}</g><g clip-path="url(#lit)">${restSign('#faf9f6')}</g>
+  <g id="sitG" opacity="0"><circle cx="${cx}" cy="${cy}" r="48" fill="#faf9f6"/><circle class="rip" cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#faf9f6" stroke-width="5" vector-effect="non-scaling-stroke"/><circle class="rip r2" cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#faf9f6" stroke-width="5" vector-effect="non-scaling-stroke"/><circle id="prog" cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#faf9f6" stroke-width="16" stroke-dasharray="${PC}" stroke-dashoffset="${PC}" transform="rotate(-90 ${cx} ${cy})"/></g>
 `;
 const cl=v=>Math.max(0,Math.min(1,v));
 const signFill=p=>fillFromLeft(p);
 // only the sign moves (Kevin, Dec 15): the hold fills it white from the left; through the sit the white drains away to the right
-const setRing=p=>{const w=260*cl(p);$('litR').setAttribute('x',String(cx-130+260-w));$('litR').setAttribute('width',String(w))};
+/* the sit (Kevin, Dec 16): the outer circle fills slowly with white, clockwise from the top, over the minutes; from the
+   centre, faint ripples open outward every 10 seconds and fade into the circle, to show the sit is still going */
+const setProg=p=>{$('prog').setAttribute('stroke-dashoffset',String(PC*(1-cl(p))))};
+const sitShow=on=>{$('sitG').setAttribute('opacity',on?'1':'0');document.querySelectorAll('.rip').forEach(r=>r.classList.toggle('go',on));if(on)fillFromLeft(0)};
 const fillFromLeft=p=>{$('litR').setAttribute('x',String(cx-130));$('litR').setAttribute('width',String(260*cl(p)))};
 
 /* sound, and the screen kept on */
@@ -94,21 +101,21 @@ $('mins').onclick=()=>{if(R||!free())return;J.mins=MINS[(MINS.indexOf(J.mins)+1)
 
 /* the sit: the ring the hold drew empties over the minutes; a bell at the start and at the end */
 let raf=0;
-function begin(){R={t0:Date.now(),dur:short?SHORT_MS:minsNow()*60e3};bell();wake(true);render();
-  const step=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setRing(1-p);if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
+function begin(){R={t0:Date.now(),dur:short?SHORT_MS:minsNow()*60e3};bell();wake(true);render();sitShow(true);
+  const step=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
 function end(rang){cancelAnimationFrame(raf);R=null;
   if(rang&&!free()){const t=today();if(!J.start)J.start=t;J.days[t]=(J.days[t]||0)+1;checkpoint();save()}wake(false);if(rang){bell();setTimeout(bell,2600);setTimeout(bell,5200)}
-  setRing(0);signFill(0);render()}
+  setProg(0);sitShow(false);signFill(0);render()}
 
 /* touch: holding 3 s begins; during a sit, holding 3 s unwinds the ring and ends it */
 {const el=$('holdArea');let t0=0,on=false,f=0,base=0;
-  el.addEventListener('pointerdown',()=>{audio();on=true;t0=Date.now();base=R?1-(Date.now()-R.t0)/R.dur:0;if(R)cancelAnimationFrame(raf);
+  el.addEventListener('pointerdown',()=>{audio();on=true;t0=Date.now();base=R?(Date.now()-R.t0)/R.dur:0;if(R)cancelAnimationFrame(raf);
     const step=()=>{if(!on)return;const p=cl((Date.now()-t0)/HOLD_MS);
-      if(R)setRing(base*(1-p));else signFill(p)
+      if(R)setProg(base*(1-p));else signFill(p)
       if(p>=1){on=false;if(R)end(false);else begin();return}
       f=requestAnimationFrame(step)};f=requestAnimationFrame(step)});
   const up=()=>{if(!on)return;on=false;cancelAnimationFrame(f);
-    if(R){const s=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setRing(1-p);if(p>=1){end(true);return}raf=requestAnimationFrame(s)};s()}
+    if(R){const s=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(s)};s()}
     else signFill(0)};
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up));
   el.addEventListener('contextmenu',e=>e.preventDefault())}
