@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.50'; // shown at the bottom of the screen while testing; raise it with every change
+>>>>>>> Stashed changes
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -170,7 +170,8 @@ $('centre').innerHTML='<svg viewBox="-160 -160 320 320" aria-hidden="true">'+ANG
    7 days are done (which opens the next one), and fills white with the line when the whole journey is complete */
 $('pips').innerHTML=ANG.map((d,i)=>{const a=d*Math.PI/180;return `<i class="pip" data-i="${i}" style="left:${(180+72*Math.cos(a)).toFixed(1)}px;top:${(196+72*Math.sin(a)).toFixed(1)}px"></i>`}).join('');
 window.referentSigns=()=>APPS.map(a=>bare(a.sign));
-window.referentOpen=()=>APPS.map(a=>!a.after||passed[a.after]());
+/* a lesson opens once its practice's first 7 days are done, as its small circle appears (Kevin, Dec 16) */
+window.referentOpen=()=>APPS.map(a=>H.all||passed[a.id]());
 window.referentDone=()=>APPS.map(a=>!!complete[a.id]());
 function render(){
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a))});
