@@ -495,7 +495,7 @@ let starting=false;
 function beginAnim(){
   /* a slow wave: each dot fades in over several dots' time, so one is just arriving as another is fully lit;
      first the seven, then the 21 days; then the light fades away in the same order */
-  starting=true;buzz(250);const t0=performance.now()+400,IN=3600,P=200,C=9600,H=600,F=3400,W=3.2;
+  starting=true;buzz(250);const t0=performance.now()+400,IN=3600,P=200,C=(window.parent!==window)?(willIntro()?1:4200):9600,H=600,F=3400,W=3.2;
   const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
   const wave=(p,n,i)=>sm((p*(n+W-1)-i)/W);
   const sdot=(d,lit,shown)=>{d.setAttribute('opacity',shown.toFixed(3));d.setAttribute('r',(3.2+.8*lit).toFixed(2));
