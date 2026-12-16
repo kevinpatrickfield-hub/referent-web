@@ -78,7 +78,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.37'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.39'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -122,7 +122,7 @@ const passed={
   arrive:()=>{const j=read('referent-home-arrive');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)},
   begin:()=>{const j=read('referent-home-begin');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)},
   look:()=>{const j=read('referent-home-look');return !!j&&((j.cp||0)>=1||j.number>1)},
-  ask:()=>{const j=read('referent-home-ask');return !!j&&(j.closed||j.number>1||(j.sessions||[]).length>=3)}, // its own 3-day checkpoints still to come
+  ask:()=>{const j=read('referent-home-ask');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)}, // the first 3 days in a row, after the first session
   rest:()=>cpOf('rest')>=1,
   witness:()=>{const j=read('referent-home-witness');return !!j&&Object.keys(j.done||{}).length>=1},
   wonder:()=>false,
@@ -218,7 +218,7 @@ const TB={
   arrive:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.arrive.contentWindow.completeDay()}catch(e){}}],['complete a sit','qSit'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
   begin:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.begin.contentWindow.completeDay()}catch(e){}}],['fill today’s list','tFill'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
   look:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.look.contentWindow.completeDay()}catch(e){}}],['next day','tNext'],['skip to the end','tEnd'],['develop now','tDev'],['reset','tReset']],
-  ask:[['play the sign','demo'],['play the opening','opening'],['complete a session','tDone'],['skip to the last','tEnd'],['reset','tReset']],
+  ask:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.ask.contentWindow.completeDay()}catch(e){}}],['next day',()=>{try{frames.ask.contentWindow.nextDay()}catch(e){}}],['skip to the last','tEnd'],['reset','tReset']],
   witness:[['play the sign','demo'],['mark all undone','tUndone'],['reset','tReset']],
   wonder:[['play the sign','demo']],
   rest:[['play the sign','demo'],['short sits',()=>{try{frames.rest.contentWindow.restShort()}catch(e){}}],['complete today',()=>{try{frames.rest.contentWindow.completeDay()}catch(e){}}],['next day',()=>{try{frames.rest.contentWindow.nextDay()}catch(e){}}],['reset',()=>{try{frames.rest.contentWindow.resetRest()}catch(e){}}]],
