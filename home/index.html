@@ -25,11 +25,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #stage{position:fixed;left:50%;top:calc(50% - var(--lift,0px));width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));outline:1px solid #161616;outline-offset:2px;overflow:hidden}
 #home{position:absolute;inset:0;transition:opacity .6s ease}
 #home.away{opacity:0;pointer-events:none}
-/* the signs, in 2 columns of 4, a little larger (Kevin, Dec 15) */
-#signs{position:absolute;left:40px;right:40px;top:16px;bottom:24px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr)}
-.sign{position:relative;display:block;width:100%;height:100%}
+/* the 7 signs in a ring, set like arrive's 7 small circles: arrive just right of the top, know just below the centre;
+   referent's stone small and grey in the middle, lit once all 7 are complete (Kevin, Dec 16) */
+#signs{position:absolute;inset:0}
+.sign{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px}
+#centre{position:absolute;left:158px;top:170px;width:44px;pointer-events:none;overflow:visible}
+#centre path{stroke:#4a4845;transition:stroke 1.6s ease}#centre.lit path{stroke:var(--ink)}
 .sign.empty{pointer-events:none}
-.sign svg{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;overflow:visible;transition:opacity .6s ease}
+.sign svg{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;overflow:visible;transition:opacity .6s ease}
 .sign.dim svg{opacity:.22}
 .sign .nm{position:absolute;left:50%;top:calc(50% + 46px);transform:translateX(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .sign .nm.on{opacity:1}
@@ -58,6 +61,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <body>
 <main id="stage" aria-label="referent">
   <div id="home">
+    <svg id="centre" viewBox="-20 -20 740 990" aria-hidden="true"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke-width="30"/></svg>
     <div id="signs"></div>
     <button id="name" aria-label="test settings"></button>
   </div>
@@ -78,7 +82,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.43'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.44'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -116,7 +120,7 @@ const KS={open:1.284,begin:0.848,corners:1.126,dots:1.312,wave:1.225,rings:1.07,
 const bare=g=>`<svg viewBox="${cx-230} ${cy-230} 460 460" aria-hidden="true">${G[g](KS[g])}</svg>`;
 
 /* ---- the practices, in order (Kevin, Dec 16): each one's first checkpoint opens the next.
-   arrive → become → look → know → ask → witness → wonder → listen. A checkpoint is 7 days in a row (3 for ask) ---- */
+   arrive → become → notice → know → wonder (ask) → witness → listen. A checkpoint is 7 days in a row (3 for wonder) ---- */
 const cpOf=id=>{const j=read('referent-home-'+id);return j?(j.cp||0):0};
 const passed={
   arrive:()=>{const j=read('referent-home-arrive');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)},
@@ -125,22 +129,23 @@ const passed={
   ask:()=>{const j=read('referent-home-ask');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)}, // the first 3 days in a row, after the first session
   rest:()=>cpOf('rest')>=1,
   witness:()=>{const j=read('referent-home-witness');return !!j&&Object.keys(j.done||{}).length>=1},
-  wonder:()=>false,
+  listen:()=>false,
 };
-const APPS=[ // 2 columns of 4, read across: arrive become / look rest / ask witness / wonder listen
+const APPS=[ // a ring of 7, clockwise from just right of the top (Kevin, Dec 16). ask is shown as wonder, rest as know, look as notice; ids and storage stay
   {id:'arrive',sign:'open',page:'arrive.html'},
   {id:'begin',sign:'begin',page:'begin.html',after:'arrive'},
   {id:'look',sign:'corners',page:'look.html',after:'begin'},
-  {id:'rest',sign:'know',page:'rest.html',after:'look'}, // shown as know (Dec 16); its id and storage stay 'rest'
+  {id:'rest',sign:'know',page:'rest.html',after:'look'},
   {id:'ask',sign:'dots',page:'ask.html',after:'rest'},
   {id:'witness',sign:'rings',page:'witness.html',after:'ask'},
-  {id:'wonder',sign:'wave',page:'wonder.html',after:'witness'},
-  {id:'listen',sign:'axes',page:null,after:'wonder'}, // teachings and poetry: the axes, x, y and z through one point; not built yet
+  {id:'listen',sign:'axes',page:null,after:'witness'}, // teachings: not built yet
 ];
 const lit=a=>H.all||H.tester||!a.after||passed[a.after]();
-$('signs').innerHTML=APPS.map(a=>`<button class="sign${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}">${a.sign?bare(a.sign):''}<span class="nm"></span></button>`).join('');
+$('signs').innerHTML=APPS.map((a,i)=>{const an=-Math.PI/2+(i+.5)*2*Math.PI/7,x=180+128*Math.cos(an),y=196+128*Math.sin(an);
+  return `<button class="sign${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?bare(a.sign):''}<span class="nm"></span></button>`}).join('');
 function render(){
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a))});
+  $('centre').classList.toggle('lit',APPS.every(a=>passed[a.id]&&passed[a.id]()));
   $('tAll').textContent=H.all?'light all: on':'light all: off';
   $('ver').textContent='referent v'+VERSION;$('build').textContent='v'+VERSION;
   $('tTester').textContent=H.tester?'tester mode: on':'tester mode: off';
