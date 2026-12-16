@@ -165,6 +165,8 @@ $('centre').innerHTML='<svg viewBox="-160 -160 320 320" aria-hidden="true">'+ANG
 /* a small circle on each axis, between orient and the sign (Kevin): it appears, empty, once the practice's first
    7 days are done (which opens the next one), and fills white with the line when the whole journey is complete */
 $('pips').innerHTML=ANG.map((d,i)=>{const a=d*Math.PI/180;return `<i class="pip" data-i="${i}" style="left:${(180+72*Math.cos(a)).toFixed(1)}px;top:${(196+72*Math.sin(a)).toFixed(1)}px"></i>`}).join('');
+window.referentSigns=()=>APPS.map(a=>bare(a.sign));
+window.referentOrient=()=>$('centre').innerHTML;
 window.referentDone=()=>APPS.map(a=>!!complete[a.id]());
 function render(){
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a))});
