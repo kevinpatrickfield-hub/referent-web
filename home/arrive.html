@@ -556,7 +556,7 @@ $('how').addEventListener('pointerdown',()=>{qOpened=false;clearTimeout(qTimer);
 $('how').onclick=()=>{if(qOpened){qOpened=false;return}showPage(0);$('howPage').hidden=false};
 $('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render();if(window.parent!==window&&!J.start&&!starting&&!sitting){starting=true;const t0=performance.now()+500;const f=t=>{const p=Math.max(0,Math.min(1,(t-t0)/1800));setHold(p*(2-p));if(p<1)requestAnimationFrame(f);else{starting=false;beginAnim()}};requestAnimationFrame(f)}}};
 /* the ? pages: three tabs, swipe through every page; dots show the pages within a tab */
-const PAGES=[['paneHow',0],['paneHow2',1],['paneWhat',2],['paneLadder',2],['paneWord',2]];let pageAt=0;
+const PAGES=[['paneHow',0]];let pageAt=0;
 function showPage(i){pageAt=Math.max(0,Math.min(PAGES.length-1,i));const[id,tab]=PAGES[pageAt];
   document.querySelectorAll('.tabs button').forEach((x,j)=>x.classList.toggle('on',j===tab));
   document.querySelectorAll('.pane').forEach(x=>x.hidden=x.id!==id);document.querySelector('.panes').scrollTop=0;

@@ -10,7 +10,7 @@
    one for each of the 6 practices, opened as that practice opens (arrive's from the start), then flow (the wave),
    opened when all 6 are complete. The corner says referent.
    The lessons themselves are not written yet: this is the frame for them. */
-:root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
+:root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845;--soft:#7f7c78}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -21,10 +21,24 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #list button .s{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease}
 #list button .s svg{width:26px;height:26px;overflow:visible}#list button .s svg line{stroke:var(--ink)!important}
 #list button.shut{color:var(--dim);pointer-events:none}#list button.shut .s{opacity:.25}
-#page{position:absolute;inset:0;background:#000;padding:70px 44px 0;opacity:0;transition:opacity .6s ease;pointer-events:none}
-#page.on{opacity:1;pointer-events:auto}
-#page h2{margin:0 0 14px;font-size:20px;font-weight:400}
-#page p{margin:0;color:var(--info);font-size:15px}
+
+#lesson{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s ease;pointer-events:none}
+#lesson.on{opacity:1;pointer-events:auto}
+#lhead{position:absolute;left:30px;top:22px;display:flex;align-items:center;gap:12px;font-size:16px}
+#lhead .s{width:22px;height:22px;display:flex}#lhead .s svg{width:22px;height:22px;overflow:visible}
+#lbody{position:absolute;left:30px;right:30px;top:62px;bottom:46px}
+#lbody .pg{position:absolute;inset:0}
+#ldots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px}
+#ldots i{width:5px;height:5px;border-radius:50%;background:var(--dim)}#ldots i.on{background:var(--ink)}
+.why h2{font-weight:400;font-size:20px;margin:0 0 12px}
+.why p{margin:0 0 12px;color:var(--info);font-size:14px;line-height:1.45}.why b{color:var(--ink);font-weight:500}
+.dw{margin:0;font-weight:400;font-size:20px}.def{margin:2px 0 0;color:var(--info);font-style:italic;font-size:14px}
+.ladder{display:block;width:150px;height:248px;margin:6px auto 0}
+.tri{display:block;width:200px;margin:0 auto 10px}.tri text{font-family:inherit}
+.lad p{margin:0 0 9px;color:var(--info);font-size:13px;line-height:1.45}.lad .w{color:var(--ink)}
+.cont{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;color:var(--dim);font-size:14px;gap:14px;padding-bottom:20px}
+.cont svg{width:34px;height:34px;overflow:visible}
+.cont.open{color:var(--info)}
 #back{position:absolute;left:0;bottom:0;padding:14px 16px;color:var(--info);font-size:20px}
 #name{position:absolute;bottom:0;right:2px;padding:12px;color:var(--info);font-size:12px}
 </style>
@@ -32,9 +46,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <body>
 <div id="wrap">
   <div id="list"></div>
-  <section id="page"><h2 id="pt"></h2><p id="pp"></p><button id="back" aria-label="back">←</button></section>
+  <section id="lesson"><div id="lhead"></div><div id="lbody"></div><div id="ldots"></div><button id="back" aria-label="back">←</button></section>
   <button id="name" aria-label="referent"><span>referent</span></button>
 </div>
+<script src="words.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -47,10 +62,82 @@ function sign(i){try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return '
 function done(){try{return parent.referentDone()}catch(e){return [false,false,false,false,false,false]}}
 function open(i){if(i===6)return done().every(Boolean);try{return parent.referentOpen()[i]}catch(e){return i===0}}
 window.render=()=>{$('list').innerHTML=LESSONS.map(([t],i)=>`<button data-i="${i}" class="${open(i)?'':'shut'}"><span class="s">${sign(i)}</span>${t}</button>`).join('')};
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
-  $('pt').textContent=LESSONS[i][0];$('pp').textContent='to be written';$('page').classList.add('on')});
-$('back').onclick=()=>$('page').classList.remove('on');
-$('name').onclick=()=>{$('page').classList.remove('on');if(EMB)parent.referentHome()};
+
+/* each lesson: the pages moved here from its practice's "?" (Kevin, Dec 16), everything but how it works:
+   by design, what this is (arrive), the word in Japanese, and a contemplation that opens once the 21 days are complete.
+   know, witness and flow had no word: mu, funi and yūgen for now (to settle with Kevin) */
+const WHAT=`<h3 class="dw">referent:</h3>
+    <p class="def">that which a sign / word points to</p>
+    <svg viewBox="80 0 200 330" class="ladder" aria-label="A sun above, a cube in the middle in white, its shadow below; the sun and the shadow in grey.">
+      <polygon points="160.8,235.9 263.2,266 199.2,314.1 96.8,284" fill="none" stroke="var(--soft)" stroke-width="1.0" stroke-linejoin="round"/>
+      <polygon points="173.4,261.6 208.6,271.9 186.6,288.4 151.4,278.1" fill="var(--soft)" opacity=".4"/>
+      <line x1="173.4" y1="169.9" x2="151.4" y2="186.4" stroke="var(--soft)" stroke-width="1.0" stroke-dasharray="2.5 3"/>
+      <line x1="173.4" y1="169.9" x2="173.4" y2="133.2" stroke="var(--soft)" stroke-width="1.0" stroke-dasharray="2.5 3"/>
+      <line x1="173.4" y1="169.9" x2="208.6" y2="180.2" stroke="var(--soft)" stroke-width="1.0" stroke-dasharray="2.5 3"/>
+      <line x1="151.4" y1="186.4" x2="151.4" y2="149.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="151.4" y1="186.4" x2="186.6" y2="196.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="173.4" y1="133.2" x2="151.4" y2="149.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="173.4" y1="133.2" x2="208.6" y2="143.6" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="151.4" y1="149.8" x2="186.6" y2="160.1" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="208.6" y1="180.2" x2="186.6" y2="196.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="208.6" y1="180.2" x2="208.6" y2="143.6" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="186.6" y1="196.8" x2="186.6" y2="160.1" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="208.6" y1="143.6" x2="186.6" y2="160.1" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="180" cy="55" r="30" fill="none" stroke="var(--soft)" stroke-width="1.5"/>
+      <line x1="216" y1="55" x2="225" y2="55" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="211.2" y1="73" x2="219" y2="77.5" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="198" y1="86.2" x2="202.5" y2="94" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="180" y1="91" x2="180" y2="100" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="162" y1="86.2" x2="157.5" y2="94" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="148.8" y1="73" x2="141" y2="77.5" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="144" y1="55" x2="135" y2="55" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="148.8" y1="37" x2="141" y2="32.5" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="162" y1="23.8" x2="157.5" y2="16" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="180" y1="19" x2="180" y2="10" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="198" y1="23.8" x2="202.5" y2="16" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="211.2" y1="37" x2="219" y2="32.5" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`;
+const LADDER=`<svg viewBox="-24 -10 308 214" class="tri" aria-label="A triangle: sign and attention joined by a solid line, attention and referent joined by a solid line, sign and referent joined only by a dotted line, crossed by an X">
+      <line x1="130" y1="34" x2="44" y2="158" stroke="var(--ink)" stroke-width="1.8"/>
+      <line x1="130" y1="34" x2="216" y2="158" stroke="var(--ink)" stroke-width="1.8"/>
+      <line x1="52" y1="158" x2="115" y2="158" stroke="var(--soft)" stroke-width="2.2" stroke-dasharray="0.1 7" stroke-linecap="round"/>
+      <line x1="145" y1="158" x2="208" y2="158" stroke="var(--soft)" stroke-width="2.2" stroke-dasharray="0.1 7" stroke-linecap="round"/>
+      <path d="M124 152l12 12M136 152l-12 12" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="44" cy="158" r="6" fill="var(--bg,#000)" stroke="var(--ink)" stroke-width="1.8"/>
+      <circle cx="216" cy="158" r="7.5" fill="var(--ink)"/>
+      <text x="130" y="10" text-anchor="middle" fill="var(--ink)" font-size="25">attention</text>
+      <text x="44" y="196" text-anchor="middle" fill="var(--ink)" font-size="25">sign</text>
+      <text x="216" y="196" text-anchor="middle" fill="var(--ink)" font-size="25">referent</text>
+    </svg>
+    <p>When we forget the difference between images and what they point to, we trade the richness of life for shadows on a wall.</p>
+    <p>By asking <i class="w">what is this?</i>, we remember the difference.</p>
+    <p>Turning from the shadows, we wake to the wonder of being.</p>`;
+const why=(ps)=>'<div class="why"><h2>by design</h2>'+ps.map(p=>'<p>'+p+'</p>').join('')+'</div>';
+const PAGES={
+  arrive:[why(['<b>3 minutes</b> — short enough to begin anywhere, long enough to arrive.','<b>7 times a day</b> — practice is about returning.','<b>21 days</b> — long enough to shift your perception.','No notifications. You choose it. <b>Remembering is the practice.</b>']),WHAT,'<div class="lad">'+LADDER+'</div>','word:ma'],
+  become:[why(['<b>3 things</b> — enough for a day.','<b>7 minutes</b> — long enough to become what you\'re doing.','<b>21 days</b> — long enough to change a habit.','The goal isn\'t to finish. It\'s to choose, and to begin. <b>Starting is the practice.</b>']),'word:narikiru'],
+  notice:[why(['<b>1 a day</b> — one time, one meeting.','<b>unseen</b> — so you look at the world, not the picture.','<b>3 days</b> — long enough to forget, and see again.']),'word:ichigo'],
+  know:['word:mu'],
+  wonder:['word:mondo'],
+  witness:[why(['<b>Listening without answering</b>: being heard is rare, and so is hearing.','<b>The same question again</b>: each answer goes a little further.','<b>Nothing is kept.</b> What\'s said stays between you.']),'word:funi'],
+  flow:['word:yugen'],
+};
+let cur=null,pg=0;
+function showPage(i){const ps=PAGES[cur.name].concat(['cont']);pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');
+  if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
+  else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
+  else b.innerHTML='<div class="pg">'+p+'</div>';
+  $('ldots').innerHTML=ps.map((_,k)=>'<i class="'+(k===pg?'on':'')+'"></i>').join('')}
+window.showLesson=i=>{const d=done();cur={name:LESSONS[i][0],sign:sign(i),done:i<6?d[i]:d.every(Boolean)};
+  $('lhead').innerHTML='<span class="s">'+cur.sign+'</span>'+cur.name;showPage(0);$('lesson').classList.add('on')};
+window.lessonPage=showPage;
+{let x0=null;const l=$('lesson');l.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+ l.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-50)showPage(pg+1);else if(dx>50)showPage(pg-1);x0=null});
+ /* a tap on the right half goes on, on the left half goes back */
+ l.addEventListener('click',e=>{if(e.target.closest('button'))return;const r=l.getBoundingClientRect();showPage(pg+(e.clientX-r.left>r.width/2?1:-1))})}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showLesson(+b.dataset.i)});
+$('back').onclick=e=>{e.stopPropagation();$('lesson').classList.remove('on')};
+$('name').onclick=()=>{$('lesson').classList.remove('on');if(EMB)parent.referentHome()};
 render();addEventListener('focus',render);
 }
 </script>

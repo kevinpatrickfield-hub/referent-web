@@ -352,8 +352,8 @@ const HOW=[['1 · Look','Each day, press and hold the screen, and the camera ope
   ['3 · Let it go','You won\'t see the photo, only its frame filled in. The roll has 21 frames.'],
   ['4 · Develop','3 days after the last frame, all 21 photos develop together.']];
 const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, one meeting.</p><p><b>unseen</b> — so you look at the world, not the picture.</p><p><b>3 days</b> — long enough to forget, and see again.</p></div>';
-/* four pages, swiped, nothing scrolls: steps 1-2, steps 3-4, by design, and 一期一会 (ichi-go ichi-e) */
-let hp=0;const NP=4,step=([h,b])=>'<div class="step"><b>'+h+'</b><span>'+b+'</span></div>';
+/* two pages, swiped, nothing scrolls: steps 1-2, steps 3-4. By design and 一期一会 (ichi-go ichi-e) moved to notice's lesson under orient (Dec 16) */
+let hp=0;const NP=2,step=([h,b])=>'<div class="step"><b>'+h+'</b><span>'+b+'</span></div>';
 function showHow(t){hp=Math.max(0,Math.min(NP-1,t));
   if(hp===3)referentWord($('howBody'),'ichigo');
   else $('howBody').innerHTML=hp===0?HOW.slice(0,2).map(step).join(''):hp===1?HOW.slice(2).map(step).join(''):WHY;

@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.47'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.48'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -99,7 +99,7 @@ function fit(){
   document.documentElement.style.setProperty('--lift',(gap/2)+'px')}
 fit();addEventListener('resize',fit);
 
-let H={all:false,tester:true};
+let H={all:false,tester:false}; // a fresh install starts as a real user (for Tyler, Dec 19): no tester bar, real timers. Testers turn it on by holding the bottom-right corner 5 s
 try{const v=JSON.parse(localStorage.getItem(K));if(v)H=Object.assign(H,v)}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(H))}catch(e){}};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))||null}catch(e){return null}};

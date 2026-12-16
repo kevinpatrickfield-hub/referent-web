@@ -74,9 +74,9 @@ build("index.html", "arrive.html", [
     # let go of a hold and its white line winds back round the circle
     ("function setHold(p){", "let holdP=0;\nfunction windBack(){const from=holdP,t0=performance.now();const f=t=>{if(holding)return;const e=Math.min(1,(t-t0)/(500*from+80));setHold(from*(1-e*(2-e)));if(e<1)requestAnimationFrame(f)};requestAnimationFrame(f)}\nfunction setHold(p){holdP=p;"),
     ("cancelAnimationFrame(holdRaf);setHold(sitting||starting?1:0);", "cancelAnimationFrame(holdRaf);if(sitting||starting)setHold(1);else windBack();"),
-    # the ? pages: no tab titles; dots for every page; the last page is 間, ma
+    # the ? pages: no tab titles; one page, how this works
     ("</style>\n</head>", "html.in .tabs{display:none}\n</style>\n<script src=\"words.js\"></script>\n</head>"),
-    ("const PAGES=[['paneHow',0],['paneHow2',1],['paneWhat',2],['paneLadder',2]];", "const PAGES=[['paneHow',0],['paneHow2',1],['paneWhat',2],['paneLadder',2],['paneWord',2]];"),
+    ("const PAGES=[['paneHow',0],['paneHow2',1],['paneWhat',2],['paneLadder',2]];", "const PAGES=[['paneHow',0]];"), # only how this works: by design, what this is and ma moved to arrive's lesson under orient (Kevin, Dec 16)
     ("const sib=PAGES.filter(p=>p[1]===tab);", "const sib=" + EMB + "?PAGES:PAGES.filter(p=>p[1]===tab);"),
     ('  </div>\n  <div class="dots" id="dots"></div>', '  <div class="pane" id="paneWord" hidden style="position:relative;flex:1;min-height:300px"></div>\n  </div>\n  <div class="dots" id="dots"></div>'),
     ("\nrender();\n}\n</script>", "\nreferentWord($('paneWord'),'ma');\nrender();\n}\n</script>"),
