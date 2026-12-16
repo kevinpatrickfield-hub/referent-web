@@ -43,10 +43,10 @@ function fit(){const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);docum
 fit();addEventListener('resize',fit);
 const $=id=>document.getElementById(id);
 const K='referent-home-rest',MINS=[5,10,15,20,30,45,60],HOLD_MS=3000,SHORT_MS=10e3;
-/* the journey (Kevin, Dec 16): 7 checkpoints of 3 days in a row. One sit a day of 10, 15, then 20 minutes; then two
-   sits a day of 15, 20, 25, then 30. A missed day starts the current 3 again, keeping the checkpoints passed.
-   After the 7th, the minutes are yours to choose */
-const LEVELS=[[10],[15],[20],[15,15],[20,20],[25,25],[30,30]],PER=3;
+/* the journey (Kevin, Dec 16): 3 checkpoints of 7 days in a row, two sits a day: 10, then 20, then 30 minutes.
+   A missed day starts the current 7 again, keeping the checkpoints passed. After the 3rd, the minutes are yours.
+   (A longer, 7-step version may follow as a next phase.) */
+const LEVELS=[[10,10],[20,20],[30,30]],PER=7;
 let J={mins:20,start:null,days:{},cp:0,off:0};try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(J,v)}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');

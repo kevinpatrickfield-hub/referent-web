@@ -115,7 +115,7 @@ const KS={open:1.284,begin:0.848,corners:1.126,dots:1.312,wave:1.225,rings:1.07,
 const bare=g=>`<svg viewBox="${cx-230} ${cy-230} 460 460" aria-hidden="true">${G[g](KS[g])}</svg>`;
 
 /* ---- the practices, in order (Kevin, Dec 16): each one's first checkpoint opens the next.
-   arrive → become → look → ask → rest → witness → wonder → listen. A checkpoint is 7 days in a row (3 for ask and rest) ---- */
+   arrive → become → look → rest → ask → witness → wonder → listen. A checkpoint is 7 days in a row (3 for ask) ---- */
 const cpOf=id=>{const j=read('referent-home-'+id);return j?(j.cp||0):0};
 const passed={
   arrive:()=>{const j=read('referent-home-arrive');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)},
@@ -126,13 +126,13 @@ const passed={
   witness:()=>{const j=read('referent-home-witness');return !!j&&Object.keys(j.done||{}).length>=1},
   wonder:()=>false,
 };
-const APPS=[ // 2 columns of 4, read across: arrive become / look ask / rest witness / wonder listen
+const APPS=[ // 2 columns of 4, read across: arrive become / look rest / ask witness / wonder listen
   {id:'arrive',sign:'open',page:'arrive.html'},
   {id:'begin',sign:'begin',page:'begin.html',after:'arrive'},
   {id:'look',sign:'corners',page:'look.html',after:'begin'},
-  {id:'ask',sign:'dots',page:'ask.html',after:'look'},
-  {id:'rest',sign:'rest',page:'rest.html',after:'ask'},
-  {id:'witness',sign:'rings',page:'witness.html',after:'rest'},
+  {id:'rest',sign:'rest',page:'rest.html',after:'look'},
+  {id:'ask',sign:'dots',page:'ask.html',after:'rest'},
+  {id:'witness',sign:'rings',page:'witness.html',after:'ask'},
   {id:'wonder',sign:'wave',page:'wonder.html',after:'witness'},
   {id:'listen',sign:'axes',page:null,after:'wonder'}, // teachings and poetry: the axes, x, y and z through one point; not built yet
 ];
