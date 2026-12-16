@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
    referent's stone small and grey in the middle, lit once all 7 are complete (Kevin, Dec 16) */
 #signs{position:absolute;inset:0}
 .sign{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px}
-#centre{position:absolute;left:158px;top:170px;width:44px;pointer-events:none;overflow:visible}
+#centre{position:absolute;left:146px;top:158px;width:68px;pointer-events:none;overflow:visible}
 #centre path{stroke:#4a4845;transition:stroke 1.6s ease}#centre.lit path{stroke:var(--ink)}
 .sign.empty{pointer-events:none}
 .sign svg{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;overflow:visible;transition:opacity .6s ease}
@@ -61,7 +61,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <body>
 <main id="stage" aria-label="referent">
   <div id="home">
-    <svg id="centre" viewBox="-20 -20 740 990" aria-hidden="true"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke-width="30"/></svg>
+    <svg id="centre" viewBox="-20 -20 740 990" aria-hidden="true"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke-width="22"/></svg>
     <div id="signs"></div>
     <button id="name" aria-label="test settings"></button>
   </div>
@@ -82,7 +82,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.44'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.45'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
