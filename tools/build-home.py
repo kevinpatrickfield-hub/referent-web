@@ -103,8 +103,7 @@ build("index.html", "arrive.html", [
      "const f=t=>{const p=Math.min(1,(t-t0)/T);for(let i=0;i<DAYS;i++){const o=sm((p*(N+W-1)-i)/W).toFixed(3);$('d'+i).setAttribute('opacity',o);$('g'+i).setAttribute('opacity',o)}"
      "if(p<1)requestAnimationFrame(f);else{revealing=false;for(let i=0;i<DAYS;i++)$('g'+i).removeAttribute('opacity');render()}};requestAnimationFrame(f)}\n"
      "function howText(){const p=$('paneHow');if(!p)return;const more=!!J.start&&J.learned!==false&&!revealing;"
-     "p.innerHTML='<p class=\"plain\">Press and hold to begin. Each pause is 3&nbsp;minutes. Complete 7 in one day to advance.</p>'+"
-     "(more?'<p class=\"plain\">Complete 7 days in a row to advance. Miss a day, and those 7 start again.</p>':'')}\n"
+     "p.innerHTML='<p class=\"plain\">Press and hold to begin. Each pause is 3&nbsp;minutes. '+(more?'Complete 7 each day for 7 days in a row to advance. Miss a day, and that week starts again.':'Complete 7 in one day to advance.')+'</p>'}\n"
      "function checkpoint(){"),
     ("  checkEnd();\n  const n=shownToday(),full=n>=SITS;",
      "  checkEnd();\n  if(" + EMB + ")howText();\n  if(" + EMB + "&&J.learned===false&&J.start&&shownAt(0)>=SITS&&!veiled){J.learned=true;save();revealing=true;setTimeout(revealDays,2200)}\n  const n=shownToday(),full=n>=SITS;"),
