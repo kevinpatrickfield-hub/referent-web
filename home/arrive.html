@@ -300,7 +300,9 @@ const countToday=()=>(J.sits[key(today())]||[]).length;
 let hideOne=false,veiled=false;
 const shownAt=i=>countAt(i)-(hideOne&&i===dayIdx()?1:0);
 const shownToday=()=>countToday()-(hideOne?1:0);
-function checkEnd(){if(!J.start||J.closed)return;const i=dayIdx();if(i>=DAYS||(i===DAYS-1&&countAt(DAYS-1)>=SITS)){J.closed=true;save()}}
+function checkpoint(){if(!(window.parent!==window)||!J.start||J.closed)return;const r=referentRebase({start:J.start,today:key(today()),maps:[J.sits,J.notes],complete:d=>(J.sits[d]||[]).length>=SITS});let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}
+window.completeDay=()=>{if(!J.start)return;const d=key(today());J.sits[d]=Array.from({length:SITS},(_,i)=>Date.now()-i*1000);save();render()};
+function checkEnd(){checkpoint();if(!J.start||J.closed)return;const i=dayIdx();if(i>=DAYS||(i===DAYS-1&&countAt(DAYS-1)>=SITS)){J.closed=true;save()}}
 
 /* ---- the stone ---- */
 const SP='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';

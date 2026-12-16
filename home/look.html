@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#000000">
-<title>referent · glimpse</title>
+<title>referent · look</title>
 <style>
-/* referent · glimpse (was look) inside the combined app, matching the Light tester 0.12 (Dec 15). Before a journey
+/* referent · look (look Dec 15, look again Dec 16) inside the combined app, matching the Light tester 0.12 (Dec 15). Before a journey
    the sign alone; a hold draws its corners into a square, which rises as the 21 days come up beneath it. Each day a
    hold runs a white line around the square and the camera opens; a hold anywhere takes the photo. At the end the
    square goes, the days grow, count down to developing, and the photos come up one at a time.
@@ -86,14 +86,14 @@ body.fresh #how span{color:var(--ink)}
 <script src="words.js"></script>
 </head>
 <body>
-<main id="home" class="stage" aria-label="referent · glimpse">
+<main id="home" class="stage" aria-label="referent · look">
   <div id="holdArea" aria-label="press and hold"></div>
   <svg id="art" viewBox="0 0 360 413" aria-hidden="true"><path id="stoneP" d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" transform="translate(117.08 93.7) scale(0.17978)" fill="none" stroke="#faf9f6" stroke-width="10.57" style="transition:opacity .9s ease"/><g id="sign" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><path id="around" fill="none" stroke="#faf9f6" stroke-width="3" stroke-linecap="square"/></svg>
   <div id="days"></div>
   <div id="dev"></div>
   <button id="again" hidden aria-label="hold to begin another journey"><svg viewBox="0 0 40 40"><g id="againG" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></g></svg></button>
   <button id="how" aria-label="How this works"><span>?</span></button>
-  <button id="name" aria-label="glimpse: tap to go home"><span>glimpse</span></button>
+  <button id="name" aria-label="look: tap to go home"><span>look</span></button>
 </main>
 
 <section id="cam" class="page" hidden>
@@ -158,6 +158,7 @@ function db(){return dbp=dbp||new Promise((ok,no)=>{const r=indexedDB.open('refe
 async function put(id,blob){const d=await db();return new Promise((ok,no)=>{const t=d.transaction('photos','readwrite');t.objectStore('photos').put(blob,id);t.oncomplete=ok;t.onerror=no})}
 async function get(id){const d=await db();return new Promise(ok=>{const r=d.transaction('photos').objectStore('photos').get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}
 async function clearPhotos(){const d=await db();return new Promise(ok=>{const t=d.transaction('photos','readwrite');t.objectStore('photos').clear();t.oncomplete=ok;t.onerror=ok})}
+async function delPhoto(id){const d=await db();return new Promise(ok=>{const t=d.transaction('photos','readwrite');t.objectStore('photos').delete(id);t.oncomplete=ok;t.onerror=ok})}
 
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
@@ -197,7 +198,7 @@ function press(el,{ms,wait=DELAY,can,draw,onHold,onTap,back=400}){
 }
 
 /* ---- the drawing ---- */
-/* glimpse's sign: four corner brackets around (cx,cy), half-side h, each arm arm long */
+/* look's sign: four corner brackets around (cx,cy), half-side h, each arm arm long */
 function cornersPath(cx,cy,h,arm){let d='';for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]])
   d+='M'+(cx+sx*h)+' '+(cy+sy*(h-arm))+'L'+(cx+sx*h)+' '+(cy+sy*h)+'L'+(cx+sx*(h-arm))+' '+(cy+sy*h);return d}
 function drawCorners(g,cx,cy,h,arm,color,w){g.innerHTML='<path d="'+cornersPath(cx,cy,h,arm)+'" stroke="'+color+'" stroke-width="'+w+'"/>'}
@@ -216,7 +217,13 @@ function drawSquare(white,p){sign.innerHTML='<rect x="'+(CX-20)+'" y="'+(SQ_Y-20
 for(let i=0;i<DAYS;i++){const d=document.createElement('button');d.className='day';d.setAttribute('aria-label','day '+(i+1));d.onclick=()=>{if(mode()==='end'&&J.revealed)openOne(i)};daysEl.appendChild(d)}
 let opening=false,hold=0,camOpen=false,lastMode=null,reveal=null;
 
-function render(){
+/* checkpoints (Kevin, Dec 16): every 7 days in a row with a photo is one; a missed day starts the current 7 again,
+   keeping the checkpoints passed, and that week's photos are erased for good. J.cp counts them; the first opens ask */
+function checkpoint(){if(!J.start||ended())return;
+  const r=referentRebase({start:J.start,today:today(),maps:[J.shots],complete:d=>!!J.shots[d],drop:(d,s)=>{try{if(s&&s.id)delPhoto(s.id)}catch(e){}}});
+  let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}
+window.completeDay=()=>{if(!J.start||ended())return;J.shots[today()]={id:null,t:Date.now(),note:''};save();render()};
+function render(){checkpoint();
   document.body.classList.toggle('fresh',!J.start&&!J.seenHow);
   const m=mode(),ti=dayIndex();
   if(opening)return;
@@ -277,7 +284,7 @@ async function openCam(){
   $('camMsg').textContent='';vfDraw(0);
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},audio:false});
     video.srcObject=stream;await video.play()}
-  catch(e){$('camMsg').textContent='glimpse needs the camera'}
+  catch(e){$('camMsg').textContent='look needs the camera'}
 }
 function closeCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;$('cam').hidden=true;$('cam').classList.remove('on');camOpen=false}
 $('cBack').onclick=()=>{closeCam();render()};
@@ -332,7 +339,7 @@ $('oBack').onclick=()=>{$('one').hidden=true};
 {let x0=null;const o=$('one');o.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  o.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;
   if(dx<-50&&oneAt<J.len-1)openOne(oneAt+1);else if(dx>50&&oneAt>0)openOne(oneAt-1)})}
-/* begin another journey: glimpse's sign, small, bottom left; hold it until its corners turn white */
+/* begin another journey: look's sign, small, bottom left; hold it until its corners turn white */
 let againP=0;
 press($('again'),{ms:AGAIN_MS,wait:0,back:300,draw:p=>{againP=p;drawCorners($('againG'),20,20,10,7,mix(DIM,INK,p),2)},
   onHold:async()=>{againP=0;await clearPhotos();Object.values(urls).forEach(u=>u&&URL.revokeObjectURL(u));urls={};
@@ -340,9 +347,9 @@ press($('again'),{ms:AGAIN_MS,wait:0,back:300,draw:p=>{againP=p;drawCorners($('a
 
 /* ---- the name goes home; the ? opens the pages ---- */
 $('name').onclick=()=>{if(EMB&&parent.referentHome)parent.referentHome()};
-const HOW=[['1 · Glimpse','Each day, press and hold the screen, and the camera opens. Hold again: as the corners close in, the photo is taken.'],
+const HOW=[['1 · Look','Each day, press and hold the screen, and the camera opens. Hold again: as the corners close in, the photo is taken.'],
   ['2 · Notice','Then write one line about what you noticed, or skip.'],
-  ['3 · Let it go','You won\'t see the photo. Only the day, marked in its square.'],
+  ['3 · Let it go','You won\'t see the photo, only the day marked in its square. Miss a day, and that week\'s photos are gone.'],
   ['4 · Develop','3 days after the journey ends, all 21 photos develop together.']];
 const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, one meeting.</p><p><b>unseen</b> — so you look at the world, not the picture.</p><p><b>3 days</b> — long enough to forget, and see again.</p></div>';
 /* four pages, swiped, nothing scrolls: steps 1-2, steps 3-4, by design, and 一期一会 (ichi-go ichi-e) */

@@ -21,11 +21,13 @@ html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
 #holdArea{position:absolute;left:0;right:0;top:0;bottom:46px;z-index:2;touch-action:none}
 #mins{position:absolute;left:50%;top:290px;width:120px;margin-left:-60px;height:44px;z-index:3;color:var(--grey);font-size:17px;text-align:center;font-variant-numeric:tabular-nums;transition:opacity .9s ease}
 body.sit #mins,body.sit #name{opacity:0;pointer-events:none}
+#mins .sits{display:flex;justify-content:center;gap:7px;margin-top:6px}#mins .sits i{width:5px;height:5px;border-radius:50%;background:var(--dim)}#mins .sits i.on{background:var(--ink)}
 #name{position:absolute;bottom:0;right:2px;padding:12px;z-index:3;color:var(--info);font-size:12px;transition:opacity .9s ease}
 #short{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--dim);font-size:10px;pointer-events:none}
 </style>
 </head>
 <body>
+<script src="words.js"></script>
 <script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
 <main id="stage" aria-label="referent · rest">
   <svg id="stone" viewBox="-30 -20 760 990" aria-hidden="true"></svg>
@@ -41,8 +43,22 @@ function fit(){const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);docum
 fit();addEventListener('resize',fit);
 const $=id=>document.getElementById(id);
 const K='referent-home-rest',MINS=[5,10,15,20,30,45,60],HOLD_MS=3000,SHORT_MS=10e3;
-let J={mins:20};try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(J,v)}catch(e){}
+/* the journey (Kevin, Dec 16): 7 checkpoints of 3 days in a row. One sit a day of 10, 15, then 20 minutes; then two
+   sits a day of 15, 20, 25, then 30. A missed day starts the current 3 again, keeping the checkpoints passed.
+   After the 7th, the minutes are yours to choose */
+const LEVELS=[[10],[15],[20],[15,15],[20,20],[25,25],[30,30]],PER=3;
+let J={mins:20,start:null,days:{},cp:0,off:0};try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(J,v)}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>{const d=new Date();d.setDate(d.getDate()+(J.off||0));return ymd(d)};
+const dayN=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const free=()=>J.cp>=LEVELS.length;
+const levelOn=d=>J.start?Math.min(LEVELS.length-1,Math.floor((dayN(d)-dayN(J.start))/PER)):Math.min(J.cp,LEVELS.length-1);
+const need=d=>LEVELS[levelOn(d)].length;
+function checkpoint(){if(!J.start||free())return;
+  const r=referentRebase({start:J.start,today:today(),maps:[J.days],per:PER,complete:d=>(J.days[d]||0)>=need(d)});
+  if(r.moved)J.start=r.start;if(r.cp>J.cp)J.cp=r.cp;save()}
+const minsNow=()=>free()?J.mins:LEVELS[levelOn(today())][Math.min(J.days[today()]||0,need(today())-1)];
 let short=TESTER,R=null;
 
 /* the stone, and the whole rest in its window: a block hanging from a line, dark grey; a hold lights it white from the left */
@@ -70,14 +86,17 @@ async function wake(on){try{
   if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen')}
   else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
 
-function render(){$('mins').textContent=J.mins;document.body.classList.toggle('sit',!!R);$('short').hidden=!short||EMB}
-$('mins').onclick=()=>{if(R)return;J.mins=MINS[(MINS.indexOf(J.mins)+1)%MINS.length];save();render()};
+function render(){checkpoint();const t=today(),n=J.days[t]||0;
+  // the minutes of the next sit; on a 2-sit day, a small dot for each of today's sits (white when done)
+  $('mins').innerHTML=minsNow()+(free()||need(t)<2?'':'<span class="sits">'+Array.from({length:need(t)},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</span>');document.body.classList.toggle('sit',!!R);$('short').hidden=!short||EMB}
+$('mins').onclick=()=>{if(R||!free())return;J.mins=MINS[(MINS.indexOf(J.mins)+1)%MINS.length];save();render()};
 
 /* the sit: the ring the hold drew empties over the minutes; a bell at the start and at the end */
 let raf=0;
-function begin(){R={t0:Date.now(),dur:short?SHORT_MS:J.mins*60e3};bell();wake(true);render();
+function begin(){R={t0:Date.now(),dur:short?SHORT_MS:minsNow()*60e3};bell();wake(true);render();
   const step=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setRing(1-p);if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
-function end(rang){cancelAnimationFrame(raf);R=null;wake(false);if(rang){bell();setTimeout(bell,2600);setTimeout(bell,5200)}
+function end(rang){cancelAnimationFrame(raf);R=null;
+  if(rang&&!free()){const t=today();if(!J.start)J.start=t;J.days[t]=(J.days[t]||0)+1;checkpoint();save()}wake(false);if(rang){bell();setTimeout(bell,2600);setTimeout(bell,5200)}
   setRing(0);signFill(0);render()}
 
 /* touch: holding 3 s begins; during a sit, holding 3 s unwinds the ring and ends it */
@@ -96,6 +115,9 @@ $('name').onclick=()=>{if(EMB&&!R)parent.referentHome()};
 /* the tester's buttons */
 window.demoSign=()=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/3000);signFill(p);if(p<1)requestAnimationFrame(st);else setTimeout(()=>signFill(0),1400)};requestAnimationFrame(st)};
 window.restShort=()=>{short=!short;render()};
+window.completeDay=()=>{if(free())return;const t=today();if(!J.start)J.start=t;J.days[t]=need(t);checkpoint();save();render()};
+window.nextDay=()=>{J.off=(J.off||0)+1;save();render()};
+window.resetRest=()=>{J={mins:20,start:null,days:{},cp:0,off:0};save();render()};
 render();
 }
 </script>

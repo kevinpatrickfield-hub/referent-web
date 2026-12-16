@@ -86,6 +86,13 @@ build("index.html", "arrive.html", [
      "html.in .about .ladder{width:44%}html.in .about .tri{width:58%;margin:4px auto 12px}\n"
      "html.in .why{padding:0 24px}html.in .why p{font-size:13px;margin:0 0 12px}html.in .about .head{font-size:18px;margin:0 0 12px}\n"
      "html.in .ver{font-size:10px;padding:2px 0 6px}html.in .dots{margin:4px 0 2px}\n</style>"),
+    # checkpoints (Kevin, Dec 16): 7 complete days in a row; a missed day starts the current 7 again, keeping the
+    # checkpoints passed. J.cp counts them (the first unlocks become on the home)
+    ("function checkEnd(){if(!J.start||J.closed)return;",
+     "function checkpoint(){if(!(" + EMB + ")||!J.start||J.closed)return;const r=referentRebase({start:J.start,today:key(today()),maps:[J.sits,J.notes],complete:d=>(J.sits[d]||[]).length>=SITS});"
+     "let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}\n"
+     "window.completeDay=()=>{if(!J.start)return;const d=key(today());J.sits[d]=Array.from({length:SITS},(_,i)=>Date.now()-i*1000);save();render()};\n"
+     "function checkEnd(){checkpoint();if(!J.start||J.closed)return;"),
 ])
 
 # become (was begin) and glimpse (was look) were generated from begin/index.html and look/index.html until Dec 15.
