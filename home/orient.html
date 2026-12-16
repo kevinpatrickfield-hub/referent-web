@@ -129,7 +129,7 @@ function showPage(i){const ps=PAGES[cur.name].concat(['cont']);pg=Math.max(0,Mat
   else b.innerHTML='<div class="pg">'+p+'</div>';
   $('ldots').innerHTML=ps.map((_,k)=>'<i class="'+(k===pg?'on':'')+'"></i>').join('')}
 window.showLesson=i=>{const d=done();cur={name:LESSONS[i][0],sign:sign(i),done:i<6?d[i]:d.every(Boolean)};
-  $('lhead').innerHTML='<span class="s">'+cur.sign+'</span>'+cur.name;showPage(0);$('lesson').classList.add('on')};
+  $('lhead').innerHTML='<span class="s" aria-label="'+cur.name+'">'+cur.sign+'</span>'; // the sign alone (Kevin, Dec 16)showPage(0);$('lesson').classList.add('on')};
 window.lessonPage=showPage;
 {let x0=null;const l=$('lesson');l.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  l.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-50)showPage(pg+1);else if(dx>50)showPage(pg-1);x0=null});
