@@ -78,7 +78,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.12'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.13'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -105,17 +105,18 @@ const G={
  corners:k=>{const h=100*k,a=70*k;return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([sx,sy])=>`<path d="M${cx+sx*h} ${cy+sy*(h-a)}L${cx+sx*h} ${cy+sy*h}L${cx+sx*(h-a)} ${cy+sy*h}" fill="none" stroke="${C}" stroke-width="${WC}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')},
  dots:k=>dot(cx-100*k,cy,30*k)+dot(cx,cy,30*k)+dot(cx+100*k,cy,30*k),
  wave:k=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=cx-140*k+280*k*t,y=cy-58*k*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return `<path d="${d}" fill="none" stroke="${C}" stroke-width="${WV}" stroke-linecap="round" stroke-linejoin="round"/>`},
+ know:k=>ring(cx,cy,100*k,W)+dot(cx,cy,42*k),
  rest:k=>ln(cx-130*k,cy-30*k,cx+130*k,cy-30*k,W)+`<rect x="${cx-70*k}" y="${cy-30*k}" width="${140*k}" height="${70*k}" fill="${C}"/>`,
  axes:k=>ln(cx,cy-150*k,cx,cy+150*k,W)+ln(cx-150*k,cy,cx+150*k,cy,W)+ln(cx+95*k,cy-95*k,cx-95*k,cy+95*k,W), // three axes through one point, x, y and z
  rings:k=>{const r=120*k,o=68*k,y=Math.sqrt(r*r-o*o),c=40*k;return `<defs><clipPath id="wt" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${cy-y}" r="${c}"/></clipPath><clipPath id="wb" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${cy+y}" r="${c}"/></clipPath></defs>`+ring(cx-o,cy,r,WW)+ring(cx+o,cy,r,WW)+
   `<g clip-path="url(#wt)"><circle cx="${cx-o}" cy="${cy}" r="${r}" fill="none" stroke="#000" stroke-width="${WW+22}"/>${ring(cx+o,cy,r,WW)}</g>`+
   `<g clip-path="url(#wb)"><circle cx="${cx+o}" cy="${cy}" r="${r}" fill="none" stroke="#000" stroke-width="${WW+22}"/>${ring(cx-o,cy,r,WW)}</g>`}
 };
-const KS={open:1.284,begin:0.848,corners:1.126,dots:1.312,wave:1.225,rings:1.07,rest:1.1,axes:1};
+const KS={open:1.284,begin:0.848,corners:1.126,dots:1.312,wave:1.225,rings:1.07,rest:1.1,know:1.284,axes:1};
 const bare=g=>`<svg viewBox="${cx-230} ${cy-230} 460 460" aria-hidden="true">${G[g](KS[g])}</svg>`;
 
 /* ---- the practices, in order (Kevin, Dec 16): each one's first checkpoint opens the next.
-   arrive → become → look → rest → ask → witness → wonder → listen. A checkpoint is 7 days in a row (3 for ask) ---- */
+   arrive → become → look → know → ask → witness → wonder → listen. A checkpoint is 7 days in a row (3 for ask) ---- */
 const cpOf=id=>{const j=read('referent-home-'+id);return j?(j.cp||0):0};
 const passed={
   arrive:()=>{const j=read('referent-home-arrive');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)},
@@ -130,7 +131,7 @@ const APPS=[ // 2 columns of 4, read across: arrive become / look rest / ask wit
   {id:'arrive',sign:'open',page:'arrive.html'},
   {id:'begin',sign:'begin',page:'begin.html',after:'arrive'},
   {id:'look',sign:'corners',page:'look.html',after:'begin'},
-  {id:'rest',sign:'rest',page:'rest.html',after:'look'},
+  {id:'rest',sign:'know',page:'rest.html',after:'look'}, // shown as know (Dec 16); its id and storage stay 'rest'
   {id:'ask',sign:'dots',page:'ask.html',after:'rest'},
   {id:'witness',sign:'rings',page:'witness.html',after:'ask'},
   {id:'wonder',sign:'wave',page:'wonder.html',after:'witness'},

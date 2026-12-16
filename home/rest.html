@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>referent · rest</title>
+<title>referent · know</title>
 <style>
-/* referent · rest: a meditation timer (Kevin, Dec 15). Its sign is the whole rest, music's sign for silence.
+/* referent · know (was rest): a meditation timer (Kevin, Dec 15-16). Its sign is arrive's circle with a filled centre.
    The stone with the sign; beneath it, the minutes (a tap changes them). Hold the stone 3 s: the sign fills white, a
    bell, and the white drains from the sign over the sit. A bell ends it. Holding during a sit drains it and ends it early.
    Nothing is kept but the minutes you chose. The screen is the Light Phone's, 360 x 413. */
@@ -29,11 +29,11 @@ body.sit #mins,body.sit #name{opacity:0;pointer-events:none}
 <body>
 <script src="words.js"></script>
 <script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
-<main id="stage" aria-label="referent · rest">
+<main id="stage" aria-label="referent · know">
   <svg id="stone" viewBox="-30 -20 760 990" aria-hidden="true"></svg>
   <div id="holdArea"></div>
   <button id="mins" aria-label="minutes"></button>
-  <button id="name" aria-label="referent · rest"><span>rest</span></button>
+  <button id="name" aria-label="referent · know"><span>know</span></button>
   <div id="short" hidden>short sits</div>
 </main>
 <script>
@@ -64,9 +64,10 @@ let short=TESTER,R=null;
 /* the stone, and the whole rest in its window: a block hanging from a line, dark grey; a hold lights it white from the left */
 const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
 const cx=350,cy=370,HR=200,HC=2*Math.PI*HR;
-const restSign=c=>`<line x1="${cx-120}" y1="${cy-30}" x2="${cx+120}" y2="${cy-30}" stroke="${c}" stroke-width="16" stroke-linecap="round"/><rect x="${cx-62}" y="${cy-30}" width="124" height="62" fill="${c}"/>`;
+// know's sign (Kevin, Dec 16): arrive's circle with a filled centre
+const restSign=c=>`<circle cx="${cx}" cy="${cy}" r="112" fill="none" stroke="${c}" stroke-width="16"/><circle cx="${cx}" cy="${cy}" r="48" fill="${c}"/>`;
 $('stone').innerHTML=`<path d="${STONE}" fill="none" stroke="#faf9f6" stroke-width="11"/>
-  <defs><clipPath id="lit" clipPathUnits="userSpaceOnUse"><rect id="litR" x="${cx-130}" y="${cy-60}" width="0" height="120"/></clipPath></defs>
+  <defs><clipPath id="lit" clipPathUnits="userSpaceOnUse"><rect id="litR" x="${cx-130}" y="${cy-130}" width="0" height="260"/></clipPath></defs>
   <g>${restSign('#4a4845')}</g><g clip-path="url(#lit)">${restSign('#faf9f6')}</g>
 `;
 const cl=v=>Math.max(0,Math.min(1,v));
