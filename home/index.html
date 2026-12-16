@@ -15,7 +15,7 @@
 /* referent: the combined app. The home is the six signs standing alone, in a column; each sign opens its
    practice. Everything happens inside the Light Phone's screen (360 x 413), scaled up and centred on the
    iPhone, so what's tried here is what the Light Phone will show. Each practice runs in a frame of exactly
-   that size (arrive.html is made by tools/build-home.py; begin.html (become), look.html (glimpse) and ask.html are edited by hand). */
+   that size (arrive.html is made by tools/build-home.py; begin.html (become), look.html (look) and ask.html are edited by hand). */
 :root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#000}
@@ -78,7 +78,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.11'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.20'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -105,38 +105,39 @@ const G={
  corners:k=>{const h=100*k,a=70*k;return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([sx,sy])=>`<path d="M${cx+sx*h} ${cy+sy*(h-a)}L${cx+sx*h} ${cy+sy*h}L${cx+sx*(h-a)} ${cy+sy*h}" fill="none" stroke="${C}" stroke-width="${WC}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')},
  dots:k=>dot(cx-100*k,cy,30*k)+dot(cx,cy,30*k)+dot(cx+100*k,cy,30*k),
  wave:k=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=cx-140*k+280*k*t,y=cy-58*k*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return `<path d="${d}" fill="none" stroke="${C}" stroke-width="${WV}" stroke-linecap="round" stroke-linejoin="round"/>`},
+ know:k=>ring(cx,cy,100*k,W)+dot(cx,cy,42*k),
  rest:k=>ln(cx-130*k,cy-30*k,cx+130*k,cy-30*k,W)+`<rect x="${cx-70*k}" y="${cy-30*k}" width="${140*k}" height="${70*k}" fill="${C}"/>`,
  axes:k=>ln(cx,cy-150*k,cx,cy+150*k,W)+ln(cx-150*k,cy,cx+150*k,cy,W)+ln(cx+95*k,cy-95*k,cx-95*k,cy+95*k,W), // three axes through one point, x, y and z
  rings:k=>{const r=120*k,o=68*k,y=Math.sqrt(r*r-o*o),c=40*k;return `<defs><clipPath id="wt" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${cy-y}" r="${c}"/></clipPath><clipPath id="wb" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${cy+y}" r="${c}"/></clipPath></defs>`+ring(cx-o,cy,r,WW)+ring(cx+o,cy,r,WW)+
   `<g clip-path="url(#wt)"><circle cx="${cx-o}" cy="${cy}" r="${r}" fill="none" stroke="#000" stroke-width="${WW+22}"/>${ring(cx+o,cy,r,WW)}</g>`+
   `<g clip-path="url(#wb)"><circle cx="${cx+o}" cy="${cy}" r="${r}" fill="none" stroke="#000" stroke-width="${WW+22}"/>${ring(cx-o,cy,r,WW)}</g>`}
 };
-const KS={open:1.284,begin:0.848,corners:1.126,dots:1.312,wave:1.225,rings:1.07,rest:1.1,axes:1};
+const KS={open:1.284,begin:0.848,corners:1.126,dots:1.312,wave:1.225,rings:1.07,rest:1.1,know:1.284,axes:1};
 const bare=g=>`<svg viewBox="${cx-230} ${cy-230} 460 460" aria-hidden="true">${G[g](KS[g])}</svg>`;
 
-/* ---- the practices, in order. arrive and witness are open from the start; each finished journey
-   lights the next of the solo ones: begin, look, ask, then wonder ---- */
-const DEVELOP=3;
-const finished={
-  arrive:()=>{const j=read('referent-home-arrive');return !!j&&(j.closed||j.number>1)},
-  begin:()=>{const j=read('referent-home-begin');return !!j&&(j.closed||j.number>1)},
-  look:()=>{const j=read('referent-home-look');if(!j)return false;if(j.number>1)return true;if(!j.start)return false;
-    const [y,m,d]=j.start.split('-').map(Number),t=new Date();t.setDate(t.getDate()+(j.off||0));
-    const i=Math.round((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(y,m-1,d))/864e5);return i>=(j.len||21)+DEVELOP},
-  ask:()=>{const j=read('referent-home-ask');return !!j&&(j.closed||j.number>1)},
+/* ---- the practices, in order (Kevin, Dec 16): each one's first checkpoint opens the next.
+   arrive → become → look → know → ask → witness → wonder → listen. A checkpoint is 7 days in a row (3 for ask) ---- */
+const cpOf=id=>{const j=read('referent-home-'+id);return j?(j.cp||0):0};
+const passed={
+  arrive:()=>{const j=read('referent-home-arrive');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)},
+  begin:()=>{const j=read('referent-home-begin');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)},
+  look:()=>{const j=read('referent-home-look');return !!j&&((j.cp||0)>=1||j.number>1)},
+  ask:()=>{const j=read('referent-home-ask');return !!j&&(j.closed||j.number>1||(j.sessions||[]).length>=3)}, // its own 3-day checkpoints still to come
+  rest:()=>cpOf('rest')>=1,
+  witness:()=>{const j=read('referent-home-witness');return !!j&&Object.keys(j.done||{}).length>=1},
   wonder:()=>false,
 };
-const APPS=[
+const APPS=[ // 2 columns of 4, read across: arrive become / look rest / ask witness / wonder listen
   {id:'arrive',sign:'open',page:'arrive.html'},
   {id:'begin',sign:'begin',page:'begin.html',after:'arrive'},
   {id:'look',sign:'corners',page:'look.html',after:'begin'},
-  {id:'ask',sign:'dots',page:'ask.html',after:'look'},
-  {id:'wonder',sign:'wave',page:'wonder.html',after:'ask'},
-  {id:'witness',sign:'rings',page:'witness.html'},
-  {id:'rest',sign:'rest',page:'rest.html'},
-  {id:'listen',sign:'axes',page:null}, // teachings and poetry: the axes of a space, x, y and z, unlabelled (Kevin, Dec 15); not built yet
+  {id:'rest',sign:'know',page:'rest.html',after:'look'}, // shown as know (Dec 16); its id and storage stay 'rest'
+  {id:'ask',sign:'dots',page:'ask.html',after:'rest'},
+  {id:'witness',sign:'rings',page:'witness.html',after:'ask'},
+  {id:'wonder',sign:'wave',page:'wonder.html',after:'witness'},
+  {id:'listen',sign:'axes',page:null,after:'wonder'}, // teachings and poetry: the axes, x, y and z through one point; not built yet
 ];
-const lit=a=>true; // all open from the start (Kevin, Dec 15); the after-chain is kept above in case it returns
+const lit=a=>H.all||H.tester||!a.after||passed[a.after]();
 $('signs').innerHTML=APPS.map(a=>`<button class="sign${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}">${a.sign?bare(a.sign):''}<span class="nm"></span></button>`).join('');
 function render(){
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a))});
@@ -214,13 +215,13 @@ $('tClose').onclick=()=>{$('test').hidden=true};
    practice, and these buttons under the screen. Each presses the practice's own test setting. ---- */
 const TB={
   home:[['reset everything',()=>$('tReset').click()]],
-  arrive:[['play the sign','demo'],['play the opening','opening'],['complete a sit','qSit'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
-  begin:[['play the sign','demo'],['play the opening','opening'],['fill today’s list','tFill'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
-  look:[['play the sign','demo'],['play the opening','opening'],['next day','tNext'],['skip to the end','tEnd'],['develop now','tDev'],['reset','tReset']],
+  arrive:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.arrive.contentWindow.completeDay()}catch(e){}}],['complete a sit','qSit'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
+  begin:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.begin.contentWindow.completeDay()}catch(e){}}],['fill today’s list','tFill'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
+  look:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.look.contentWindow.completeDay()}catch(e){}}],['next day','tNext'],['skip to the end','tEnd'],['develop now','tDev'],['reset','tReset']],
   ask:[['play the sign','demo'],['play the opening','opening'],['complete a session','tDone'],['skip to the last','tEnd'],['reset','tReset']],
   witness:[['play the sign','demo'],['mark all undone','tUndone'],['reset','tReset']],
   wonder:[['play the sign','demo']],
-  rest:[['play the sign','demo'],['short sits',()=>{try{frames.rest.contentWindow.restShort()}catch(e){}}]],
+  rest:[['play the sign','demo'],['short sits',()=>{try{frames.rest.contentWindow.restShort()}catch(e){}}],['complete today',()=>{try{frames.rest.contentWindow.completeDay()}catch(e){}}],['next day',()=>{try{frames.rest.contentWindow.nextDay()}catch(e){}}],['reset',()=>{try{frames.rest.contentWindow.resetRest()}catch(e){}}]],
 };
 function bar(){
   const nb=$('tbar');nb.hidden=!H.tester;if(!H.tester)return;

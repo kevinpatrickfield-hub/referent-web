@@ -291,7 +291,28 @@ for(let i=0;i<THINGS;i++){
     onTap:()=>{if(running!==i&&!todayList()[i].d)edit(i)}});
 }
 
-function render(instant){
+/* checkpoints (Kevin, Dec 16): every 7 complete days in a row (all 3 things done) is one; a missed day starts the current
+   7 again, keeping the checkpoints passed. J.cp counts them; the first opens look on the home */
+/* the first journey begins with a single day, to learn how it works (Kevin, Dec 16): no days show, only the stone. Once
+   that day is complete the first 7 fade in, day 1 white; each checkpoint (7 complete days in a row) brings the next 7.
+   J.learned is false during that first day (a journey from before this has none, and counts as learned); J.wk is this
+   journey's checkpoints; vis is how many days show */
+let vis=-1,revealing=false;
+const willIntro=()=>J.learned===false||(J.learned===undefined&&!(J.number>1));
+const visTarget=()=>!J.start||J.learned===false?0:Math.min(DAYS,((J.wk||0)+1)*7);
+function revealDays(from,to){const ds=[...openDays.children],grid=mode()==='empty'||mode()==='done';
+  ds.forEach((d,i)=>{if(i>=from&&i<to){d.style.transition='opacity 1.6s ease '+((i-from)*.16)+'s';d.style.opacity=grid?1:0}});
+  setTimeout(()=>{ds.forEach(d=>d.style.transition='');vis=to;revealing=false},1600+(to-from)*160)}
+function syncVis(instant){const t=visTarget();if(vis<0||t<vis){vis=t;return}
+  if(t>vis&&!revealing){const from=vis;revealing=true;setTimeout(()=>revealDays(from,t),instant?50:3000)}}
+function checkpoint(){if(!J.start||J.closed)return;
+  const r=referentRebase({start:J.start,today:today(),maps:[J.lists],complete:d=>!!J.lists[d]&&J.lists[d].filter(x=>x.d).length>=THINGS});
+  let ch=false;if(r.moved){J.start=r.start;J.set=Object.keys(J.lists).filter(d=>allWritten(J.lists[d]));ch=true}
+  if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}if(ch)save()}
+window.completeDay=()=>{if(!J.start)return;const l=editToday();l.forEach((x,i)=>{if(!x.t.trim())x.t='thing '+(i+1);x.d=true});if(!J.set.includes(today()))J.set.push(today());save();render(true)};
+function render(instant){checkpoint();
+  if(J.learned===false&&J.start&&completeAt(0)){J.learned=true;save()}
+  syncVis(instant);
   if(instant)document.body.classList.add('instant');
   checkEnd(false);
   const started=!!J.start;
@@ -342,7 +363,7 @@ function show(m){
   $('baseLines').style.opacity=m==='none'?0:1;
   litAll(m==='done'?1:0);
   list.style.opacity=ls?1:0;list.style.pointerEvents=m==='placed'?'':'none';
-  [...openDays.children].forEach(d=>{d.style.transition='';d.style.opacity=grid?1:0});
+  [...openDays.children].forEach((d,i)=>{d.style.transition='';d.style.opacity=grid&&i<vis?1:0});
   $('holdArea').hidden=!(m==='none'||m==='empty'||m==='draft');
 }
 function layout(m,instant){
@@ -389,9 +410,10 @@ function openJourney(){
   beginning=true;buzz(250);litLines(1);
 
   const ds=[...openDays.children];
-  ds.forEach((d,i)=>{d.className='';d.style.transition='opacity 1.6s ease '+(i*.16)+'s';d.style.opacity=1});
+  const solo=willIntro();
+  ds.forEach((d,i)=>{d.className='';d.style.transition='opacity 1.6s ease '+(i*.16)+'s';d.style.opacity=i<(solo?0:7)?1:0});
   setTimeout(()=>{ds[0].className='first'},5200);
-  setTimeout(()=>{J.start=today();J.closed=false;save();ds[0].className='first today';$('baseLines').style.transition='opacity 1.4s ease';$('baseLines').style.opacity=1;lit.forEach(l=>{l.style.transition='stroke-dashoffset 1.4s ease'});litLines(0)},7400);
+  setTimeout(()=>{if(solo)J.learned=false;J.start=today();J.closed=false;J.wk=0;vis=solo?0:7;save();ds[0].className='first today';$('baseLines').style.transition='opacity 1.4s ease';$('baseLines').style.opacity=1;lit.forEach(l=>{l.style.transition='stroke-dashoffset 1.4s ease'});litLines(0)},7400);
   setTimeout(()=>{lit.forEach(l=>{l.style.transition=''});$('baseLines').style.transition='';ds.forEach(d=>d.style.transition='');beginning=false;lastMode='empty';render()},8900);
 }
 function revealDay(){
@@ -498,7 +520,7 @@ const HOW=[
   ['2 · Choose','Each morning, press and hold the screen, and write '+THINGS+' simple things to do today.'],
   ['3 · Set','Look them over and change any you like. Then press and hold the screen: as the stone\'s 3 lines fill, the list is set for the day.'],
   ['4 · Start','Press and hold one, and start. It fills over 7 minutes, then beeps and greys out, finished or not. Hold it to start over.'],
-  ['5 · Complete','When all '+THINGS+' are done, the day fills in. After '+DAYS+' days, you\'ll see your whole journey.'],
+  ['5 · Complete','When all '+THINGS+' are done, the day fills in. 7 days in a row pass a checkpoint; miss one, and that week starts again.'],
 ];
 const WHY='<div class="why"><h2>by design</h2>'+
   '<p><b>'+THINGS+' things</b> — enough for a day.</p>'+
@@ -516,7 +538,8 @@ function showTab(t){hp=Math.max(0,Math.min(NP-1,t));
 function openHow(){showTab(0);$('ver').textContent='v'+VERSION;$('howPage').hidden=false}
 /* tapping the version 5 times opens the test settings */
 {let n=0,t=0;$('ver').addEventListener('click',()=>{const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=5){n=0;$('hBack').click();openTest()}})}
-$('hBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save()}render()};
+/* no hold to begin the first journey: closing the ? pages the first time plays the opening (Kevin, Dec 16) */
+$('hBack').onclick=()=>{$('howPage').hidden=true;const first=!J.seenHow;if(first){J.seenHow=true;save()}render();if(first&&!J.start&&!J.closed&&!beginning)setTimeout(openJourney,500)};
 {let x0=null;const hb=$('howPage');hb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showTab(hp+1);else if(dx>60)showTab(hp-1);x0=null})}
 
