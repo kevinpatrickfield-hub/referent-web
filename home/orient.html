@@ -7,7 +7,8 @@
 <title>referent · orient</title>
 <style>
 /* orient: the lessons, behind the sign in the middle of the home (Kevin, Dec 16). 7 of them, each beside its sign:
-   referent first, open from the start (what this is), then one for each practice, opened when its whole journey is complete.
+   one for each of the 6 practices, opened as that practice opens (arrive's from the start), then flow (the wave),
+   opened when all 6 are complete. The corner says referent.
    The lessons themselves are not written yet: this is the frame for them. */
 :root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
 *{box-sizing:border-box}
@@ -18,7 +19,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #list{position:absolute;left:44px;right:44px;top:52px;display:flex;flex-direction:column}
 #list button{display:flex;align-items:center;gap:14px;padding:8px 0;text-align:left;font-size:16px;transition:color .6s ease}
 #list button .s{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease}
-#list button .s svg{width:26px;height:26px;overflow:visible}#list button .s svg.st{width:20px;height:22px}#list button .s svg line{stroke:var(--ink)!important}
+#list button .s svg{width:26px;height:26px;overflow:visible}#list button .s svg line{stroke:var(--ink)!important}
 #list button.shut{color:var(--dim);pointer-events:none}#list button.shut .s{opacity:.25}
 #page{position:absolute;inset:0;background:#000;padding:70px 44px 0;opacity:0;transition:opacity .6s ease;pointer-events:none}
 #page.on{opacity:1;pointer-events:auto}
@@ -32,19 +33,19 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div id="wrap">
   <div id="list"></div>
   <section id="page"><h2 id="pt"></h2><p id="pp"></p><button id="back" aria-label="back">←</button></section>
-  <button id="name" aria-label="referent · orient"><span>orient</span></button>
+  <button id="name" aria-label="referent"><span>referent</span></button>
 </div>
 <script>
 {
 const $=id=>document.getElementById(id);
 const EMB=window.parent!==window;
 /* the 7 lessons: referent (the stone), then one for each practice, in order */
-const STONE='<svg class="st" viewBox="-20 -20 740 990"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#faf9f6" stroke-width="56"/></svg>';
-const B=new URLSearchParams(location.search).get('list')==='b'; // b: the six, then orient last
-const LESSONS=B?[['arrive'],['become'],['notice'],['know'],['wonder'],['witness'],['orient']]:[['referent'],['arrive'],['become'],['notice'],['know'],['wonder'],['witness']];
-function sign(i){try{if(B)return i<6?parent.referentSigns()[i]:parent.referentOrient();return i?parent.referentSigns()[i-1]:STONE}catch(e){return ''}}
+const LESSONS=[['arrive'],['become'],['notice'],['know'],['wonder'],['witness'],['flow']];
+const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-140+280*t,y=-58*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
+  return `<svg viewBox="-200 -200 400 400"><path d="${d}" fill="none" stroke="#faf9f6" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>`})();
+function sign(i){try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}}
 function done(){try{return parent.referentDone()}catch(e){return [false,false,false,false,false,false]}}
-function open(i){const d=done();if(B)return i<6?d[i]:d.every(Boolean);return i===0||d[i-1]}
+function open(i){if(i===6)return done().every(Boolean);try{return parent.referentOpen()[i]}catch(e){return i===0}}
 window.render=()=>{$('list').innerHTML=LESSONS.map(([t],i)=>`<button data-i="${i}" class="${open(i)?'':'shut'}"><span class="s">${sign(i)}</span>${t}</button>`).join('')};
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
   $('pt').textContent=LESSONS[i][0];$('pp').textContent='to be written';$('page').classList.add('on')});
