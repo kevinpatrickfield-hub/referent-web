@@ -24,7 +24,7 @@ html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
 #wrap.flip{transform:rotate(180deg)}
 #stone{position:absolute;left:50%;overflow:visible;transition:width 1.4s cubic-bezier(.4,0,.2,1),top 1.4s cubic-bezier(.4,0,.2,1),margin 1.4s cubic-bezier(.4,0,.2,1)}
 /* where the stone sits: at home, small at the top; arriving and closing, alone in the middle; in a turn, above the question */
-body[data-at="home"] #stone,body[data-at="fresh"] #stone{width:139px;margin-left:-69.5px;top:90px}
+body[data-at="home"] #stone,body[data-at="fresh"] #stone{width:122px;margin-left:-61px;top:30px}
 body[data-at="still"] #stone{width:118px;margin-left:-59px;top:92px}
 body[data-at="turn"] #stone{width:62px;margin-left:-31px;top:46px}
 #shadow{position:absolute;left:50%;top:258px;width:78px;height:14px;margin-left:-39px;border-radius:50%;background:radial-gradient(closest-side,rgba(138,135,132,.42),rgba(138,135,132,0));pointer-events:none;transition:opacity 1s ease;opacity:0}
@@ -32,7 +32,16 @@ body[data-at="turn"] #stone{width:62px;margin-left:-31px;top:46px}
 #pL,#pR{transition:opacity .25s linear}
 /* the seven signs around the stone: grey, white once done; a tap chooses one (a small dot beneath) */
 #sets{position:absolute;inset:0;pointer-events:none;transition:opacity .9s ease}
-body:not([data-at="home"]) #sets{opacity:0}
+#sets{display:none}
+/* the seven together: a quiet list under the stone, scrolled; an empty circle by each, filled once done (Kevin, Dec 16) */
+#list{position:absolute;left:0;right:0;top:214px;height:150px;overflow-y:auto;z-index:3;scrollbar-width:none;transition:opacity .9s ease;-webkit-mask:linear-gradient(transparent,#000 22px,#000 calc(100% - 22px),transparent);mask:linear-gradient(transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+#list::-webkit-scrollbar{display:none}
+body:not([data-at="home"]) #list{opacity:0;pointer-events:none}
+#list .in{padding:20px 0 30px}
+#list button{display:flex;align-items:center;gap:14px;margin:0 auto;width:150px;height:38px;color:var(--grey);font-size:15px}
+#list button i{flex:none;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--dim);transition:background .6s ease,border-color .6s ease}
+#list button.done{color:var(--ink)}#list button.done i{background:var(--ink);border-color:var(--ink)}
+#list button.open i{border-color:var(--grey)}
 .set{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;display:grid;place-items:center;color:var(--grey);pointer-events:auto;transition:color .5s ease}
 .set svg{width:28px;height:28px;overflow:visible}
 .set.done{color:var(--ink)}
@@ -98,12 +107,13 @@ body:not([data-at="home"]):not([data-at="fresh"]) #how,body:not([data-at="home"]
     <div id="shadow"></div>
     <svg id="stone" viewBox="-30 -20 760 990" aria-hidden="true"></svg>
     <div id="sets"></div>
+    <div id="list"><div class="in"></div></div>
     <div id="qbox"><div class="of" id="qOf"></div><div class="q" id="qText"></div></div>
     <div id="still"></div>
   </div>
   <div id="holdArea"></div>
   <button id="how" aria-label="How this works"><span>?</span></button>
-  <button id="name" aria-label="referent · witness"><span>referent · witness</span></button>
+  <button id="name" aria-label="referent · witness"><span>witness</span></button>
   <div id="short" hidden>short turns</div>
 
   <section id="howPage" class="page" hidden>
@@ -238,6 +248,9 @@ const SEVEN=[ // wordless: where each sits around the stone (x, y in the 360 x 4
   {k:'mi',x:69,y:72,svg:`${D(6,14)}<path d="M14 4V24" ${G}/><circle cx="22" cy="14" r="2.6" ${G}/>`}];
 const idOf=k=>k==='36'?(SETS.find(s=>s.kind==='36'&&!J.done[s.id])||SETS[0]).id:k==='dy'?'o0':null;
 $('sets').innerHTML=SEVEN.map(s=>`<button class="set" data-k="${s.k}" style="left:${s.x}px;top:${s.y}px"><svg viewBox="0 0 28 28">${s.svg}</svg><span class="mk"></span></button>`).join('');
+const TOGETHER=['arrive','become','look','know','ask','wonder','listen']; // one of each practice, with someone; only ask (the 36 questions) is built
+$('list').firstChild.innerHTML=TOGETHER.map(n=>`<button data-n="${n}"><i></i><span>${n}</span></button>`).join('');
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n==='ask')open36()});
 function render(){
   document.body.classList.toggle('unseen',!J.seenHow);
   if(!R)document.body.dataset.at='home'; // the seven show from the start (Kevin, Dec 15)
@@ -245,6 +258,7 @@ function render(){
   document.querySelectorAll('.set').forEach(b=>{const k=b.dataset.k,id=idOf(k);if(id)b.dataset.id=id;else delete b.dataset.id;
     const done=k==='36'?!next:k==='dy'?OPEN.some((q,i)=>J.done['o'+i]):false;
     b.classList.remove('off');b.classList.toggle('on',!!id&&id===chosen);b.classList.toggle('done',done)});
+  document.querySelectorAll('#list button').forEach(b=>{b.classList.toggle('done',b.dataset.n==='ask'&&!next);b.classList.toggle('open',b.dataset.n==='ask')});
   $('name').classList.toggle('hide',!EMB&&J.nameHidden);
   $('short').hidden=!short||EMB;
 }
