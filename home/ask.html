@@ -20,7 +20,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
 #stone{position:absolute;left:36px;top:36px;width:288px;height:288px;overflow:visible}
 #holdArea{position:absolute;left:0;right:0;top:0;bottom:48px;z-index:2;touch-action:none}
-#ringG{transition:opacity 1.2s ease}
+#ringG{transition:opacity 1.8s ease .4s}
 #ringG circle{transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.4,0,.2,1)}
 #sign .br{animation:dotbr 10s ease-in-out infinite}
 @keyframes dotbr{0%,100%{opacity:.15}50%{opacity:1}}
@@ -40,6 +40,12 @@ body.sitting #how,body.sitting #name{opacity:0;pointer-events:none}
 .bar button svg{width:10px;height:17px}
 .bar .t{text-align:center;color:var(--grey);font-size:13px}
 #intro{align-items:center;justify-content:center}
+/* before each session: what it is and how long, then begin (Kevin, Dec 16: like witness) */
+#desc .body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 34px 70px;text-align:center}
+#desc h3{font-weight:400;font-size:22px;margin:0 0 14px}
+#desc p{color:var(--info);font-size:14px;line-height:1.45;margin:0 0 12px}
+#desc .len{color:var(--dim);font-size:13px}
+#dBegin{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);border:1px solid var(--grey);border-radius:20px;padding:9px 26px;font-size:14px;background:#000}
 #intro p{margin:0 28px;font-size:22px;text-align:center}
 #answer .of{margin:16px 0 0;text-align:center;color:var(--dim);font-size:11px}
 #answer .q{margin:8px 24px 0;text-align:center;color:var(--info);font-size:14px}
@@ -85,6 +91,11 @@ body.sitting #how,body.sitting #name{opacity:0;pointer-events:none}
   <div id="short" hidden>short timers</div>
 
   <section id="intro" class="page" hidden><p id="introQ"></p></section>
+  <section id="desc" class="page" hidden>
+    <div class="bar"><button id="descBack" aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span class="t"></span><span></span></div>
+    <div class="body"><h3 id="descQ"></h3><p id="descP"></p><div class="len">40 minutes</div></div>
+    <button id="dBegin">begin</button>
+  </section>
   <section id="answer" class="page" hidden>
     <p class="of" id="answerOf"></p>
     <p class="q" id="answerQ"></p>
@@ -118,7 +129,7 @@ body.sitting #how,body.sitting #name{opacity:0;pointer-events:none}
 
 <script>
 {
-const VERSION='0.3';
+const VERSION='0.4';
 const EMB=window.parent!==window;
 function fit(){
   const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k));
@@ -172,15 +183,23 @@ for(let i=0;i<DAYS;i++){const x=(RING*Math.cos(ang(i))).toFixed(1),y=(RING*Math.
   ring+=`<circle id="d${i}" cx="${x}" cy="${y}" r="${DOT-.8}" fill="none" stroke="#4a4845" stroke-width="1.6" opacity="0"/><circle id="g${i}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`}
 const TR=48,TC=2*Math.PI*TR;
 const sign=[-1,0,1].map((i,n)=>{const x=(WX+i*WR*.82).toFixed(1),y=WY.toFixed(1),rr=(WR*.25).toFixed(1);
-  return `<circle id="b${n}" cx="${x}" cy="${y}" r="${rr}" fill="#8a8784"/><circle id="w${n}" cx="${x}" cy="${y}" r="${rr}" fill="var(--ink)" opacity="0"/>`}).join('');
+  return `<circle id="b${n}" cx="${x}" cy="${y}" r="${rr}" fill="#8a8784"/><circle id="w${n}" cx="${x}" cy="${y}" r="${rr}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`}).join('');
 $('stone').innerHTML=`<g id="ringG" style="opacity:0">${ring}</g>
   <path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
   <g id="sign">${sign}</g>
   <circle id="tring" cx="${WX}" cy="${WY}" r="${TR}" fill="none" stroke="var(--ink)" stroke-width="3.4" stroke-dasharray="${TC} ${TC}" stroke-dashoffset="${TC}" transform="rotate(-90 ${WX} ${WY})"/>`;
 const cl=v=>Math.max(0,Math.min(1,v));
 const tring=p=>$('tring').setAttribute('stroke-dashoffset',String(TC*(1-cl(p))));
-/* a hold fills the 3 dots one at a time; let go and they empty */
-function setHold(p){for(let n=0;n<3;n++){const w=$('w'+n);w.classList.remove('br');w.setAttribute('opacity',cl(p*3-n))}}
+/* a hold fills the 3 dots one at a time, each growing white from its centre (Kevin, Dec 16); let go and they empty */
+const ease=q=>1-Math.pow(1-q,3);
+function setW(n,s){$('w'+n).style.transform=`scale(${s.toFixed(3)})`}
+function setHold(p){for(let n=0;n<3;n++){$('w'+n).classList.remove('br');setW(n,ease(cl(p*3-n)))}}
+/* the 3 grey dots: none before the ? has been read; closing it the first time drops them in, one at a time (Kevin, Dec 16) */
+let dropping=false;
+function signShown(on){for(let n=0;n<3;n++){const b=$('b'+n);b.style.transition='none';b.style.opacity=on?1:0;b.style.transform=''}}
+function dropDots(){dropping=true;for(let n=0;n<3;n++){const b=$('b'+n);b.style.transition='none';b.style.opacity=0;b.style.transform='translateY(-14px)';void b.getBoundingClientRect();
+    b.style.transition=`opacity 1.1s ease ${.5+n*.55}s,transform 1.1s cubic-bezier(.2,.7,.3,1) ${.5+n*.55}s`;b.style.opacity=1;b.style.transform='translateY(0)'}
+  setTimeout(()=>{dropping=false},2800)}
 
 /* ---- the ring: the hashes once the first session is done; the days of the groups reached so far ---- */
 let vis=-1;
@@ -205,6 +224,7 @@ function render(){
   document.body.classList.toggle('sitting',!!S);
   syncVis();drawRing();
   if(!S){setHold(0);tring(0)}
+  if(!dropping)signShown(J.seenHow||TESTER);
   $('name').classList.toggle('hide',!EMB&&J.nameHidden);
   $('short').hidden=!short||EMB;
 }
@@ -238,19 +258,24 @@ function through(swap){clearTimeout(veilT);$('veil').classList.add('on');veilT=s
 const pages=['intro','answer','read'];
 const only=id=>pages.forEach(p=>{$(p).hidden=p!==id});
 
+function openDesc(){audio();
+  $('descQ').textContent=QS[qNow()];
+  $('descP').textContent='Sit with the question for 5 minutes, then write to it for 5, 4 times. Each sentence disappears when you press enter. You read them all once at the end.';
+  through(()=>{$('desc').hidden=false;setHold(0)})}
+$('descBack').onclick=()=>through(()=>{$('desc').hidden=true;render()});
+$('dBegin').onclick=()=>beginSession();
 function beginSession(){
   audio();wake(true);
   const rounds=FIRST_ROUNDS; // every session is 40 minutes, the first and each day's (Kevin: 3 40-minute practices in a row)
   S={q:qNow(),rounds,round:0,phase:'intro',words:Array.from({length:rounds},()=>[])};
-  through(()=>{$('introQ').textContent=QS[S.q];only('intro');render();
-    setTimeout(()=>{if(S&&S.phase==='intro')through(()=>{only(null);listen()})},INTRO_MS)})}
+  through(()=>{$('desc').hidden=true;only(null);listen()})}
 function phaseTimer(ms,done){clearInterval(timer);cancelAnimationFrame(raf);S.t0=Date.now();S.dur=ms;
   const tick=()=>{if(!S||S.dur!==ms)return;const p=cl((Date.now()-S.t0)/ms);if(S.phase==='listen')tring(1-p);if(p>=1){done();return}raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick)}
 /* sitting: the stone alone, the 3 dots breathing, a thin ring around them that empties over the 5 minutes */
-function listen(){S.phase='listen';render();tring(1);for(let n=0;n<3;n++)$('w'+n).classList.add('br');
+function listen(){S.phase='listen';render();tring(1);for(let n=0;n<3;n++){setW(n,1);$('w'+n).classList.add('br')}
   phaseTimer(short?SHORT_LISTEN:LISTEN_MS,()=>{bell();ringUntilTouched();through(answer)})}
-function answer(){S.phase='answer';tring(0);for(let n=0;n<3;n++)$('w'+n).classList.remove('br');
+function answer(){S.phase='answer';tring(0);for(let n=0;n<3;n++){$('w'+n).classList.remove('br');setW(n,0)}
   $('answerOf').textContent=S.rounds>1?(S.round+1)+' of '+S.rounds:'';
   $('answerQ').textContent=QS[S.q];$('line').value='';only('answer');
   setTimeout(()=>{try{$('line').focus()}catch(e){}},VEIL_MS+100);
@@ -302,8 +327,8 @@ press($('holdArea'),{
   ms:()=>S?HOLD_MS:!J.learned?FIRST_HOLD_MS:HOLD_MS,
   ok:()=>S?S.phase==='listen':canSit(),
   progress:p=>{if(S){tring(1-p);setHold(1-p)}else setHold(p)},
-  done:()=>{if(S){cancelSession();return}beginSession()}, // holding during a sit ends it: not counted, nothing kept
-  cancel:()=>{if(S&&S.phase==='listen'){for(let n=0;n<3;n++){const w=$('w'+n);w.setAttribute('opacity',0);w.classList.add('br')}}else setHold(0)}
+  done:()=>{if(S){cancelSession();return}openDesc()}, // holding during a sit ends it: not counted, nothing kept
+  cancel:()=>{if(S&&S.phase==='listen'){for(let n=0;n<3;n++){setW(n,1);$('w'+n).classList.add('br')}}else setHold(0)}
 });
 $('holdArea').addEventListener('click',()=>{if(J.closed&&!S)openReport()});
 
@@ -322,7 +347,7 @@ function showHow(t){hp=Math.max(0,Math.min(1,t));$('howBody').innerHTML='<p clas
 {let x0=null;const hb=$('howPage');hb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showHow(hp+1);else if(dx>60)showHow(hp-1);x0=null})}
 $('repBack').onclick=()=>{$('report').hidden=true};
-$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save()}render()};
+$('howBack').onclick=()=>{$('howPage').hidden=true;const first=!J.seenHow;if(first){J.seenHow=true;save();dropDots()}render()};
 $('name').onclick=()=>{if(EMB){parent.referentHome();return}J.nameHidden=!J.nameHidden;save();render()};
 
 /* ---- testing ---- */
@@ -338,7 +363,7 @@ $('tEnd').onclick=()=>{J.seenHow=true;J.learned=true;J.start=addDays(today(),-(D
 $('tReset').onclick=()=>{clearInterval(timer);S=null;J=blank();save();vis=-1;only(null);$('test').hidden=true;$('report').hidden=true;render()};
 $('tClose').onclick=()=>{$('test').hidden=true};
 window.demoSign=()=>{if(S)return;const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);setHold(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{if(!S)setHold(0)},1400)};requestAnimationFrame(step)};
-window.demoOpening=()=>{if(S)return;vis=0;drawRing();$('ringG').style.opacity=1;syncVis()};
+window.demoOpening=()=>{if(S)return;dropDots();if(J.learned){vis=0;$('ringG').style.transition='none';$('ringG').style.opacity=0;void document.body.offsetWidth;$('ringG').style.transition='';drawRing();syncVis()}};
 
 render();
 if(J.closed)openReport();
