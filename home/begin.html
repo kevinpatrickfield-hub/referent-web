@@ -38,6 +38,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #openDays span.first,#openDays span.today{border-color:var(--ink)}
 #openDays span.full{border-color:var(--ink)}#openDays span.full i{transform:scale(1)}
 #openDays span.first{transition:border-color .9s ease,opacity 1.6s ease}
+/* the corners of the box the 21 days fill, there from the first seven on, so you can see the space still to fill (Kevin, Dec 16) */
+#rowLines{position:absolute;left:50%;top:50%;transform:translate(-50%,85.5px);width:173px;height:69px;pointer-events:none;opacity:0}
+#rowLines b{position:absolute;width:12px;height:12px;border:0 solid var(--dim)}
 /* today's 5, alone in the middle: 40 tall, 14 apart, 24 from the sides */
 #list{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;z-index:3}
 .thing{position:relative;height:40px;font-size:14px;border:1.5px solid var(--grey);touch-action:none;border-radius:4px;text-align:left;transition:opacity .6s ease,border-color .6s ease}
@@ -126,6 +129,7 @@ html.in #stage{outline:none}
   <div id="list"></div>
   <div id="short" hidden>short timers</div>
   <div id="openDays" aria-hidden="true"></div>
+  <div id="rowLines" aria-hidden="true"><b style="left:-13px;top:-13px;border-left-width:1.6px;border-top-width:1.6px"></b><b style="right:-13px;top:-13px;border-right-width:1.6px;border-top-width:1.6px"></b><b style="left:-13px;bottom:-13px;border-left-width:1.6px;border-bottom-width:1.6px"></b><b style="right:-13px;bottom:-13px;border-right-width:1.6px;border-bottom-width:1.6px"></b></div>
   <div id="holdArea" aria-label="tap to write today's 5; press and hold to begin the day"></div>
   <div id="veil"></div>
   <button id="how" aria-label="How this works"><span>?</span></button>
@@ -300,7 +304,8 @@ for(let i=0;i<THINGS;i++){
 let vis=-1,revealing=false;
 const willIntro=()=>J.learned===false||(J.learned===undefined&&!(J.number>1));
 const visTarget=()=>!J.start||J.learned===false?0:Math.min(DAYS,((J.wk||0)+1)*7);
-function revealDays(from,to){const ds=[...openDays.children],grid=mode()==='empty'||mode()==='done';
+function paintRowLines(grid,fade,upto){const v=upto===undefined?vis:upto,l=$('rowLines');l.style.transition=fade?'opacity 1.2s ease':'';l.style.opacity=grid&&v>0?1:0}
+function revealDays(from,to){const ds=[...openDays.children],grid=mode()==='empty'||mode()==='done';paintRowLines(grid,true,to);
   ds.forEach((d,i)=>{if(i>=from&&i<to){d.style.transition='opacity 1.6s ease '+((i-from)*.16)+'s';d.style.opacity=grid?1:0}});
   setTimeout(()=>{ds.forEach(d=>d.style.transition='');vis=to;revealing=false},1600+(to-from)*160)}
 function syncVis(instant){const t=visTarget();if(vis<0||t<vis){vis=t;return}
@@ -364,6 +369,7 @@ function show(m){
   litAll(m==='done'?1:0);
   list.style.opacity=ls?1:0;list.style.pointerEvents=m==='placed'?'':'none';
   [...openDays.children].forEach((d,i)=>{d.style.transition='';d.style.opacity=grid&&i<vis?1:0});
+  paintRowLines(grid,false);
   $('holdArea').hidden=!(m==='none'||m==='empty'||m==='draft');
 }
 function layout(m,instant){

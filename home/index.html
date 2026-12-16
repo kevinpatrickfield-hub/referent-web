@@ -78,7 +78,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.20'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.25'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -168,7 +168,7 @@ function open(a){
     try{f.contentWindow.focus()}catch(e){}});
 }
 /* each practice's corner name calls this: back to the six */
-window.referentHome=()=>{Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>$('home').classList.remove('away'),650);
+window.referentHome=()=>{setTimeout(()=>checkUpdate(true),900);Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>$('home').classList.remove('away'),650);
   document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render()};
 $('signs').addEventListener('click',e=>{
   const b=e.target.closest('.sign');if(!b)return;const a=APPS.find(x=>x.id===b.dataset.id);
@@ -241,10 +241,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();
 /* updates: Safari and GitHub Pages can keep an old copy for a while. On opening (and on coming back to the six),
    ask the server for the latest page, uncached; if its version is newer, load it at a fresh address. Never mid-practice */
 /* each practice loads with the version in its address, so its page is never an old copy from the cache */
-function checkUpdate(){if(H.open&&frames[H.open]&&frames[H.open].classList.contains('on'))return;
+/* on launch it always checks, even when the app reopens straight into a practice (a sit carries on across a reload);
+   later it waits until no practice is open, and checks again on the way back home */
+function checkUpdate(force){if(!force&&H.open&&frames[H.open]&&frames[H.open].classList.contains('on'))return;
   fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION='([^']+)'/);
     if(m&&m[1]!==VERSION)location.replace('./?v='+m[1])}).catch(()=>{})}
-checkUpdate();
+checkUpdate(true);
 }
 </script>
 </body>
