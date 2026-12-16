@@ -165,13 +165,16 @@ const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date
 const dayNum=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
 const today=()=>{const d=new Date();d.setDate(d.getDate()+J.off);return ymd(d)};
 const dayIndex=()=>J.start?dayNum(today())-dayNum(J.start):0;
-const dateAt=i=>addDays(J.start,i);
+/* a roll of 21 frames (Kevin, Dec 16): one photo a day fills the next frame; a day without one just leaves the roll as it
+   was. Nothing resets and nothing is erased */
+const frames=()=>Object.keys(J.shots).sort();
+const dateAt=i=>frames()[i]||null;
 const shotAt=i=>J.start?J.shots[dateAt(i)]:null;
 const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 const fmtTime=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(' ','').toLowerCase();
 /* none: before a journey. look: today's photo not yet taken. rest: taken. end: the journey is over */
-const ended=()=>!!J.start&&dayIndex()>=J.len;
-const toDevelop=()=>Math.max(0,J.len+DEVELOP-dayIndex());
+const ended=()=>!!J.start&&frames().length>=J.len;
+const toDevelop=()=>{const f=frames();return f.length?Math.max(0,DEVELOP-(dayNum(today())-dayNum(f[f.length-1]))):DEVELOP};
 function mode(){if(!J.start)return'none';if(ended())return'end';return J.shots[today()]?'rest':'look'}
 
 /* ---- sound and touch: only a shutter click ---- */
@@ -217,15 +220,12 @@ function drawSquare(white,p){sign.innerHTML='<rect x="'+(CX-20)+'" y="'+(SQ_Y-20
 for(let i=0;i<DAYS;i++){const d=document.createElement('button');d.className='day';d.setAttribute('aria-label','day '+(i+1));d.onclick=()=>{if(mode()==='end'&&J.revealed)openOne(i)};daysEl.appendChild(d)}
 let opening=false,hold=0,camOpen=false,lastMode=null,reveal=null;
 
-/* checkpoints (Kevin, Dec 16): every 7 days in a row with a photo is one; a missed day starts the current 7 again,
-   keeping the checkpoints passed, and that week's photos are erased for good. J.cp counts them; the first opens ask */
-function checkpoint(){if(!J.start||ended())return;
-  const r=referentRebase({start:J.start,today:today(),maps:[J.shots],complete:d=>!!J.shots[d],drop:(d,s)=>{try{if(s&&s.id)delPhoto(s.id)}catch(e){}}});
-  let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}
+/* every 7 frames is a checkpoint; the first opens the next practice on the home. J.cp counts them */
+function checkpoint(){if(!J.start)return;const c=Math.floor(Math.min(frames().length,J.len)/7);if(c>(J.cp||0)){J.cp=c;save()}}
 window.completeDay=()=>{if(!J.start||ended())return;J.shots[today()]={id:null,t:Date.now(),note:''};save();render()};
 function render(){checkpoint();
   document.body.classList.toggle('fresh',!J.start&&!J.seenHow);
-  const m=mode(),ti=dayIndex();
+  const m=mode(),ti=frames().length-(J.shots[today()]?1:0);
   if(opening)return;
   document.body.classList.toggle('end',m==='end');
   [...daysEl.children].forEach((d,i)=>{
@@ -349,8 +349,8 @@ press($('again'),{ms:AGAIN_MS,wait:0,back:300,draw:p=>{againP=p;drawCorners($('a
 $('name').onclick=()=>{if(EMB&&parent.referentHome)parent.referentHome()};
 const HOW=[['1 · Look','Each day, press and hold the screen, and the camera opens. Hold again: as the corners close in, the photo is taken.'],
   ['2 · Notice','Then write one line about what you noticed, or skip.'],
-  ['3 · Let it go','You won\'t see the photo, only the day marked in its square. Miss a day, and that week\'s photos are gone.'],
-  ['4 · Develop','3 days after the journey ends, all 21 photos develop together.']];
+  ['3 · Let it go','You won\'t see the photo, only its frame filled in. The roll has 21 frames.'],
+  ['4 · Develop','3 days after the last frame, all 21 photos develop together.']];
 const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, one meeting.</p><p><b>unseen</b> — so you look at the world, not the picture.</p><p><b>3 days</b> — long enough to forget, and see again.</p></div>';
 /* four pages, swiped, nothing scrolls: steps 1-2, steps 3-4, by design, and 一期一会 (ichi-go ichi-e) */
 let hp=0;const NP=4,step=([h,b])=>'<div class="step"><b>'+h+'</b><span>'+b+'</span></div>';
@@ -359,15 +359,18 @@ function showHow(t){hp=Math.max(0,Math.min(NP-1,t));
   else $('howBody').innerHTML=hp===0?HOW.slice(0,2).map(step).join(''):hp===1?HOW.slice(2).map(step).join(''):WHY;
   $('hDots').innerHTML=[...Array(NP)].map((_,k)=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
 $('how').onclick=()=>{showHow(0);$('howPage').hidden=false};
-$('hBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save()}render()};
+/* no hold to begin the first roll: closing the ? pages the first time begins it, as in arrive and become (Dec 16) */
+$('hBack').onclick=()=>{$('howPage').hidden=true;const first=!J.seenHow;if(first){J.seenHow=true;save()}render();if(first&&mode()==='none'&&!opening)setTimeout(beginJourney,500)};
 {let x0=null;const hb=$('howPage');hb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showHow(hp+1);else if(dx>60)showHow(hp-1);x0=null})}
 
 /* ---- test settings (the tester's buttons under the screen use these) ---- */
 const closeTest=()=>{$('test').hidden=true};
 $('tNext').onclick=()=>{J.off++;save();render()};
-$('tEnd').onclick=()=>{if(J.start){J.off+=Math.max(0,J.len-dayIndex());save()}closeTest();render()};
-$('tDev').onclick=()=>{if(J.start){J.off+=Math.max(0,J.len+DEVELOP-dayIndex());save()}closeTest();render()};
+/* fill the roll with empty frames on past days */
+const fillRoll=()=>{if(!J.start)return;let k=1;while(frames().length<J.len){const d=addDays(today(),-k++);if(!J.shots[d])J.shots[d]={id:null,t:Date.now(),note:''}}save()};
+$('tEnd').onclick=()=>{fillRoll();closeTest();render()};
+$('tDev').onclick=()=>{fillRoll();J.off+=DEVELOP;save();closeTest();render()};
 $('tReset').onclick=async()=>{await clearPhotos();urls={};[...daysEl.children].forEach(d=>d.innerHTML='');J=blank();save();closeTest();$('howPage').hidden=true;$('one').hidden=true;closeCam();render()};
 $('tClose').onclick=closeTest;
 
