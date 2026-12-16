@@ -93,27 +93,34 @@ build("index.html", "arrive.html", [
      "let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}\n"
      "window.completeDay=()=>{if(!J.start)return;const d=key(today());J.sits[d]=Array.from({length:SITS},(_,i)=>Date.now()-i*1000);save();render()};\n"
      "function checkEnd(){checkpoint();if(!J.start||J.closed)return;"),
-    # the first journey begins with a single day, to learn how it works (Kevin, Dec 16): no ring that day, only the stone;
-    # once that day is complete the 21 fade in, day 1 white, and the checkpoints count from there (a missed day 2 starts again at 0).
-    # J.learned is false during that first day; a journey from before this change has none, and counts as learned
+    # the first journey begins with a single day, to learn how it works (Kevin, Dec 16): no ring that day, only the stone.
+    # Once that day is complete the first 7 days fade in, day 1 white; each checkpoint (7 complete days in a row) brings
+    # the next 7. J.learned is false during that first day (a journey from before this has none, and counts as learned);
+    # J.wk is this journey's checkpoints; vis is how many days show
     ("function checkpoint(){",
-     "let revealing=false;\nconst willIntro=()=>" + EMB + "&&(J.learned===false||(J.learned===undefined&&!(J.number>1)));\n"
-     "const introDays=()=>" + EMB + "&&(J.learned===false||revealing);\n"
-     "function revealDays(){const t0=performance.now(),N=DAYS,W=3.2,T=5600;const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};"
-     "const f=t=>{const p=Math.min(1,(t-t0)/T);for(let i=0;i<DAYS;i++){const o=sm((p*(N+W-1)-i)/W).toFixed(3);$('d'+i).setAttribute('opacity',o);$('g'+i).setAttribute('opacity',o)}"
-     "if(p<1)requestAnimationFrame(f);else{revealing=false;for(let i=0;i<DAYS;i++)$('g'+i).removeAttribute('opacity');render()}};requestAnimationFrame(f)}\n"
-     "function howText(){const p=$('paneHow');if(!p)return;const more=!!J.start&&J.learned!==false&&!revealing;"
-     "p.innerHTML='<p class=\"plain\">Press and hold to begin. Each pause is 3&nbsp;minutes. '+(more?'Complete 7 each day for 7 days in a row to advance. Miss a day, and that week starts again.':'Complete 7 in one day to advance.')+'</p>'}\n"
+     "let vis=-1,revealing=false;\nconst willIntro=()=>" + EMB + "&&(J.learned===false||(J.learned===undefined&&!(J.number>1)));\n"
+     "const visTarget=()=>!(" + EMB + ")?DAYS:!J.start||J.learned===false?0:Math.min(DAYS,((J.wk||0)+1)*7);\n"
+     "function revealDays(from,to){const t0=performance.now(),N=to-from,W=3.2,T=1400+N*230;const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};"
+     "const f=t=>{const p=Math.min(1,(t-t0)/T);for(let i=from;i<to;i++){const o=sm((p*(N+W-1)-(i-from))/W).toFixed(3);$('d'+i).setAttribute('opacity',o);$('g'+i).setAttribute('opacity',o)}"
+     "if(p<1)requestAnimationFrame(f);else{vis=to;revealing=false;for(let i=0;i<DAYS;i++)$('g'+i).removeAttribute('opacity');render()}};requestAnimationFrame(f)}\n"
+     "function syncVis(){const t=visTarget();if(vis<0||t<vis){vis=t;return}if(t>vis&&!revealing&&!veiled&&!starting){const from=vis;revealing=true;setTimeout(()=>revealDays(from,t),from===0?2200:5200)}}\n"
+     "function howText(){const p=$('paneHow');if(!p)return;const more=!!J.start&&J.learned!==false;"
+     "p.innerHTML='<p class=\"plain\">'+(more?'Each pause is 3&nbsp;minutes. Complete 7 each day for 7 days in a row to advance.':'Press and hold the stone to pause for 3&nbsp;minutes. Complete 7 in one day to advance.')+'</p>'}\n"
      "function checkpoint(){"),
+    ("let ch=false;if(r.moved){J.start=r.start;ch=true}", "let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}"),
     ("  checkEnd();\n  const n=shownToday(),full=n>=SITS;",
-     "  checkEnd();\n  if(" + EMB + ")howText();\n  if(" + EMB + "&&J.learned===false&&J.start&&shownAt(0)>=SITS&&!veiled){J.learned=true;save();revealing=true;setTimeout(revealDays,2200)}\n  const n=shownToday(),full=n>=SITS;"),
+     "  checkEnd();\n  if(" + EMB + "){if(J.learned===false&&J.start&&shownAt(0)>=SITS&&!veiled){J.learned=true;save()}syncVis();howText()}\n  const n=shownToday(),full=n>=SITS;"),
     ("for(let i=0;i<DAYS;i++)$('d'+i).setAttribute('opacity',pre);",
-     "for(let i=0;i<DAYS;i++){const h=introDays();$('d'+i).setAttribute('opacity',h?'0':pre);if(h){$('g'+i).setAttribute('opacity','0');$('t'+i).setAttribute('opacity','0')}}"),
-    ("      d.setAttribute('opacity',shown.toFixed(3));\n", "      const solo=willIntro()?0:1;d.setAttribute('opacity',(shown*solo).toFixed(3));\n"),
+     "for(let i=0;i<DAYS;i++){const h=" + EMB + "&&i>=vis;$('d'+i).setAttribute('opacity',h?'0':pre);if(h){$('g'+i).setAttribute('opacity','0');$('t'+i).setAttribute('opacity','0')}}"),
+    ("      d.setAttribute('opacity',shown.toFixed(3));\n", "      const solo=!(" + EMB + ")||i<(willIntro()?0:7)?1:0;d.setAttribute('opacity',(shown*solo).toFixed(3));\n"),
     ("g.setAttribute('opacity',(shown*(1-out)).toFixed(3))", "g.setAttribute('opacity',(shown*(1-out)*solo).toFixed(3))"),
-    ("    if(n===SITS)setTimeout(celebrate,1200);", "    if(n===SITS&&!revealing)setTimeout(celebrate,1200);"),
+    ("    if(n===SITS)setTimeout(celebrate,1200);", "    if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200);"),
+    # no hold to begin the first journey: closing the ? pages the first time plays the opening (Kevin, Dec 16)
+    ("$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render()}};",
+     "$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render();"
+     "if(" + EMB + "&&!J.start&&!starting&&!sitting){starting=true;const t0=performance.now()+500;const f=t=>{const p=Math.max(0,Math.min(1,(t-t0)/1800));setHold(p*(2-p));if(p<1)requestAnimationFrame(f);else{starting=false;beginAnim()}};requestAnimationFrame(f)}}};"),
     ("J.start=key(today());J.closed=false;save();lastCount=0;starting=false;render()};",
-     "if(willIntro())J.learned=false;J.start=key(today());J.closed=false;save();lastCount=0;starting=false;render()};"),
+     "if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:7;save();lastCount=0;starting=false;render()};"),
 ])
 
 # become (was begin) and glimpse (was look) were generated from begin/index.html and look/index.html until Dec 15.
