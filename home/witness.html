@@ -255,9 +255,9 @@ const SEVEN=[ // wordless: where each sits around the stone (x, y in the 360 x 4
   {k:'mi',x:69,y:72,svg:`${D(6,14)}<path d="M14 4V24" ${G}/><circle cx="22" cy="14" r="2.6" ${G}/>`}];
 const idOf=k=>k==='36'?(SETS.find(s=>s.kind==='36'&&!J.done[s.id])||SETS[0]).id:k==='dy'?'o0':null;
 $('sets').innerHTML=SEVEN.map(s=>`<button class="set" data-k="${s.k}" style="left:${s.x}px;top:${s.y}px"><svg viewBox="0 0 28 28">${s.svg}</svg><span class="mk"></span></button>`).join('');
-const TOGETHER=['arrive','become','look','know','ask','wonder','listen']; // one of each practice, with someone; only ask (the 36 questions) is built
+const TOGETHER=['gazing','listening','mirroring','opening','circling','exploring','witnessing']; // dyad practices, named by Kevin (Dec 16): gazing = eye and mirror gazing, listening = listening turns, mirroring = say back what you heard, opening = Insight Dialogue, circling = authentic relating, exploring = the 36 questions (the only one built), witnessing = a dyad timer, Enlightenment Intensive style
 $('list').firstChild.innerHTML=TOGETHER.map(n=>`<button data-n="${n}"><span>${n}</span><i></i></button>`).join('');
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n==='ask')open36()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n==='exploring')open36()});
 function render(){
   document.body.classList.toggle('unseen',!J.seenHow);
   if(!R)document.body.dataset.at='home'; // the seven show from the start (Kevin, Dec 15)
@@ -265,7 +265,7 @@ function render(){
   document.querySelectorAll('.set').forEach(b=>{const k=b.dataset.k,id=idOf(k);if(id)b.dataset.id=id;else delete b.dataset.id;
     const done=k==='36'?!next:k==='dy'?OPEN.some((q,i)=>J.done['o'+i]):false;
     b.classList.remove('off');b.classList.toggle('on',!!id&&id===chosen);b.classList.toggle('done',done)});
-  document.querySelectorAll('#list button').forEach(b=>{b.classList.toggle('done',b.dataset.n==='ask'&&!next);b.classList.toggle('open',b.dataset.n==='ask')});
+  document.querySelectorAll('#list button').forEach(b=>{b.classList.toggle('done',b.dataset.n==='exploring'&&!next);b.classList.toggle('open',b.dataset.n==='exploring')});
   $('name').classList.toggle('hide',!EMB&&J.nameHidden);
   $('short').hidden=!short||EMB;
 }
