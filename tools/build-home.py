@@ -80,7 +80,7 @@ build("index.html", "arrive.html", [
      ".about p{font-size:18px;line-height:1.6;margin:0 0 14px;color:var(--soft)}\n.about .w{color:var(--ink)}\n"
      "html.in .panes{overflow:hidden}html.in .bar{height:40px}html.in .bar button{height:40px}\n"
      "html.in .steps{padding:4px 24px 0;display:flex;flex-direction:column;justify-content:center;flex:1}"
-     "html.in .steps h3{font-size:15px;margin:0 0 1px}html.in .steps p{font-size:13px;margin:0 0 12px;line-height:1.4}\n"
+     "html.in .steps p.plain{font-size:15px;line-height:1.5;margin:0 0 18px;color:var(--soft)}html.in .steps h3{font-size:15px;margin:0 0 1px}html.in .steps p{font-size:13px;margin:0 0 12px;line-height:1.4}\n"
      "html.in .about{padding:0 24px 8px}html.in .about p{font-size:13px;line-height:1.45;margin:0 0 9px}\n"
      "html.in .about .word{font-size:18px;margin:14px 0 2px}html.in .about .def{font-size:14px;margin:0 0 10px}\n"
      "html.in .about .ladder{width:44%}html.in .about .tri{width:58%;margin:4px auto 12px}\n"
@@ -102,9 +102,12 @@ build("index.html", "arrive.html", [
      "function revealDays(){const t0=performance.now(),N=DAYS,W=3.2,T=5600;const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};"
      "const f=t=>{const p=Math.min(1,(t-t0)/T);for(let i=0;i<DAYS;i++){const o=sm((p*(N+W-1)-i)/W).toFixed(3);$('d'+i).setAttribute('opacity',o);$('g'+i).setAttribute('opacity',o)}"
      "if(p<1)requestAnimationFrame(f);else{revealing=false;for(let i=0;i<DAYS;i++)$('g'+i).removeAttribute('opacity');render()}};requestAnimationFrame(f)}\n"
+     "function howText(){const p=$('paneHow');if(!p)return;const more=!!J.start&&J.learned!==false&&!revealing;"
+     "p.innerHTML='<p class=\"plain\">Press and hold to begin your journey. Complete 7 sits of 3 minutes in one day to advance.</p>'+"
+     "(more?'<p class=\"plain\">Complete 7 days in a row to pass a checkpoint. Miss a day, and those 7 start again.</p>':'')}\n"
      "function checkpoint(){"),
     ("  checkEnd();\n  const n=shownToday(),full=n>=SITS;",
-     "  checkEnd();\n  if(" + EMB + "&&J.learned===false&&J.start&&shownAt(0)>=SITS&&!veiled){J.learned=true;save();revealing=true;setTimeout(revealDays,2200)}\n  const n=shownToday(),full=n>=SITS;"),
+     "  checkEnd();\n  if(" + EMB + ")howText();\n  if(" + EMB + "&&J.learned===false&&J.start&&shownAt(0)>=SITS&&!veiled){J.learned=true;save();revealing=true;setTimeout(revealDays,2200)}\n  const n=shownToday(),full=n>=SITS;"),
     ("for(let i=0;i<DAYS;i++)$('d'+i).setAttribute('opacity',pre);",
      "for(let i=0;i<DAYS;i++){const h=introDays();$('d'+i).setAttribute('opacity',h?'0':pre);if(h){$('g'+i).setAttribute('opacity','0');$('t'+i).setAttribute('opacity','0')}}"),
     ("      d.setAttribute('opacity',shown.toFixed(3));\n", "      const solo=willIntro()?0:1;d.setAttribute('opacity',(shown*solo).toFixed(3));\n"),
