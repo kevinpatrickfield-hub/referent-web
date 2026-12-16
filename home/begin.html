@@ -293,12 +293,22 @@ for(let i=0;i<THINGS;i++){
 
 /* checkpoints (Kevin, Dec 16): every 7 complete days in a row (all 3 things done) is one; a missed day starts the current
    7 again, keeping the checkpoints passed. J.cp counts them; the first opens look on the home */
+/* the first journey begins with a single day, to learn how it works (Kevin, Dec 16): only day 1's circle shows; once that
+   day is complete the other 20 fade in, and the checkpoints count from there (a missed day 2 starts again at 0).
+   J.learned is false during that first day; a journey from before this change has none, and counts as learned */
+let revealing=false;
+const willIntro=()=>J.learned===false||(J.learned===undefined&&!(J.number>1));
+const introDays=()=>J.learned===false||revealing;
+function revealDays(){const ds=[...openDays.children],grid=mode()==='empty'||mode()==='done';
+  ds.forEach((d,i)=>{if(i>0){d.style.transition='opacity 1.6s ease '+((i-1)*.16)+'s';d.style.opacity=grid?1:0}});
+  setTimeout(()=>{ds.forEach(d=>d.style.transition='');revealing=false},1600+DAYS*160)}
 function checkpoint(){if(!J.start||J.closed)return;
   const r=referentRebase({start:J.start,today:today(),maps:[J.lists],complete:d=>!!J.lists[d]&&J.lists[d].filter(x=>x.d).length>=THINGS});
   let ch=false;if(r.moved){J.start=r.start;J.set=Object.keys(J.lists).filter(d=>allWritten(J.lists[d]));ch=true}
   if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}
 window.completeDay=()=>{if(!J.start)return;const l=editToday();l.forEach((x,i)=>{if(!x.t.trim())x.t='thing '+(i+1);x.d=true});if(!J.set.includes(today()))J.set.push(today());save();render(true)};
 function render(instant){checkpoint();
+  if(J.learned===false&&J.start&&completeAt(0)){J.learned=true;save();revealing=true;setTimeout(revealDays,instant?50:3000)}
   if(instant)document.body.classList.add('instant');
   checkEnd(false);
   const started=!!J.start;
@@ -349,7 +359,7 @@ function show(m){
   $('baseLines').style.opacity=m==='none'?0:1;
   litAll(m==='done'?1:0);
   list.style.opacity=ls?1:0;list.style.pointerEvents=m==='placed'?'':'none';
-  [...openDays.children].forEach(d=>{d.style.transition='';d.style.opacity=grid?1:0});
+  [...openDays.children].forEach((d,i)=>{d.style.transition='';d.style.opacity=grid&&!(i>0&&introDays())?1:0});
   $('holdArea').hidden=!(m==='none'||m==='empty'||m==='draft');
 }
 function layout(m,instant){
@@ -396,9 +406,10 @@ function openJourney(){
   beginning=true;buzz(250);litLines(1);
 
   const ds=[...openDays.children];
-  ds.forEach((d,i)=>{d.className='';d.style.transition='opacity 1.6s ease '+(i*.16)+'s';d.style.opacity=1});
+  const solo=willIntro();
+  ds.forEach((d,i)=>{d.className='';d.style.transition='opacity 1.6s ease '+(i*.16)+'s';d.style.opacity=i>0&&solo?0:1});
   setTimeout(()=>{ds[0].className='first'},5200);
-  setTimeout(()=>{J.start=today();J.closed=false;save();ds[0].className='first today';$('baseLines').style.transition='opacity 1.4s ease';$('baseLines').style.opacity=1;lit.forEach(l=>{l.style.transition='stroke-dashoffset 1.4s ease'});litLines(0)},7400);
+  setTimeout(()=>{if(solo)J.learned=false;J.start=today();J.closed=false;save();ds[0].className='first today';$('baseLines').style.transition='opacity 1.4s ease';$('baseLines').style.opacity=1;lit.forEach(l=>{l.style.transition='stroke-dashoffset 1.4s ease'});litLines(0)},7400);
   setTimeout(()=>{lit.forEach(l=>{l.style.transition=''});$('baseLines').style.transition='';ds.forEach(d=>d.style.transition='');beginning=false;lastMode='empty';render()},8900);
 }
 function revealDay(){

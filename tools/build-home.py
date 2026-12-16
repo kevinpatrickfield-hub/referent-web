@@ -93,6 +93,24 @@ build("index.html", "arrive.html", [
      "let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}\n"
      "window.completeDay=()=>{if(!J.start)return;const d=key(today());J.sits[d]=Array.from({length:SITS},(_,i)=>Date.now()-i*1000);save();render()};\n"
      "function checkEnd(){checkpoint();if(!J.start||J.closed)return;"),
+    # the first journey begins with a single day, to learn how it works (Kevin, Dec 16): only day 1's dot shows;
+    # once that day is complete the other 20 fade in, and the checkpoints count from there (a missed day 2 starts again at 0).
+    # J.learned is false during that first day; a journey from before this change has none, and counts as learned
+    ("function checkpoint(){",
+     "let revealing=false;\nconst willIntro=()=>" + EMB + "&&(J.learned===false||(J.learned===undefined&&!(J.number>1)));\n"
+     "const introDays=()=>" + EMB + "&&(J.learned===false||revealing);\n"
+     "function revealDays(){const t0=performance.now(),N=DAYS-1,W=3.2,T=5200;const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};"
+     "const f=t=>{const p=Math.min(1,(t-t0)/T);for(let i=1;i<DAYS;i++)$('d'+i).setAttribute('opacity',sm((p*(N+W-1)-(i-1))/W).toFixed(3));"
+     "if(p<1)requestAnimationFrame(f);else{revealing=false;render()}};requestAnimationFrame(f)}\n"
+     "function checkpoint(){"),
+    ("  checkEnd();\n  const n=shownToday(),full=n>=SITS;",
+     "  checkEnd();\n  if(" + EMB + "&&J.learned===false&&J.start&&shownAt(0)>=SITS&&!veiled){J.learned=true;save();revealing=true;setTimeout(revealDays,3600)}\n  const n=shownToday(),full=n>=SITS;"),
+    ("for(let i=0;i<DAYS;i++)$('d'+i).setAttribute('opacity',pre);",
+     "for(let i=0;i<DAYS;i++)$('d'+i).setAttribute('opacity',i>0&&introDays()?'0':pre);"),
+    ("      d.setAttribute('opacity',shown.toFixed(3));\n", "      const solo=i>0&&willIntro()?0:1;d.setAttribute('opacity',(shown*solo).toFixed(3));\n"),
+    ("g.setAttribute('opacity',(shown*(1-out)).toFixed(3))", "g.setAttribute('opacity',(shown*(1-out)*solo).toFixed(3))"),
+    ("J.start=key(today());J.closed=false;save();lastCount=0;starting=false;render()};",
+     "if(willIntro())J.learned=false;J.start=key(today());J.closed=false;save();lastCount=0;starting=false;render()};"),
 ])
 
 # become (was begin) and glimpse (was look) were generated from begin/index.html and look/index.html until Dec 15.

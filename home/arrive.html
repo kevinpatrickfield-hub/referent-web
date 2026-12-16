@@ -300,6 +300,10 @@ const countToday=()=>(J.sits[key(today())]||[]).length;
 let hideOne=false,veiled=false;
 const shownAt=i=>countAt(i)-(hideOne&&i===dayIdx()?1:0);
 const shownToday=()=>countToday()-(hideOne?1:0);
+let revealing=false;
+const willIntro=()=>window.parent!==window&&(J.learned===false||(J.learned===undefined&&!(J.number>1)));
+const introDays=()=>window.parent!==window&&(J.learned===false||revealing);
+function revealDays(){const t0=performance.now(),N=DAYS-1,W=3.2,T=5200;const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};const f=t=>{const p=Math.min(1,(t-t0)/T);for(let i=1;i<DAYS;i++)$('d'+i).setAttribute('opacity',sm((p*(N+W-1)-(i-1))/W).toFixed(3));if(p<1)requestAnimationFrame(f);else{revealing=false;render()}};requestAnimationFrame(f)}
 function checkpoint(){if(!(window.parent!==window)||!J.start||J.closed)return;const r=referentRebase({start:J.start,today:key(today()),maps:[J.sits,J.notes],complete:d=>(J.sits[d]||[]).length>=SITS});let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}
 window.completeDay=()=>{if(!J.start)return;const d=key(today());J.sits[d]=Array.from({length:SITS},(_,i)=>Date.now()-i*1000);save();render()};
 function checkEnd(){checkpoint();if(!J.start||J.closed)return;const i=dayIdx();if(i>=DAYS||(i===DAYS-1&&countAt(DAYS-1)>=SITS)){J.closed=true;save()}}
@@ -373,6 +377,7 @@ function render(){
   document.body.classList.toggle('stone',!!J.stone);
   document.body.classList.toggle('fresh',!J.start&&!J.seenHow);
   checkEnd();
+  if(window.parent!==window&&J.learned===false&&J.start&&shownAt(0)>=SITS&&!veiled){J.learned=true;save();revealing=true;setTimeout(revealDays,3600)}
   const n=shownToday(),full=n>=SITS;
   paintRing(false);
   setFill(0);paintWindow(n,0);
@@ -384,7 +389,7 @@ function render(){
     else{d.setAttribute('r','3.2');d.setAttribute('fill','none');d.setAttribute('stroke',i===n&&J.start&&!J.closed?'var(--ink)':'var(--dim)');d.setAttribute('stroke-width','1.4')}} /* the next sit: a white rim, as today on the ring (v0.68) */
   /* arrive's mark (v0.70): a dot where the window ring was; grey, white once the day is complete; it gives way to the breath during a sit, and to the colour in stone mode */
   $('winLine').style.stroke=full?'var(--ink)':'#4a4845';$('winLine').style.opacity=sitting||J.stone||(window.parent!==window&&!J.start)?0:1;
-  if(!starting){const pre=!J.start?'0':'1';for(let i=0;i<DAYS;i++)$('d'+i).setAttribute('opacity',pre);for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',pre)}
+  if(!starting){const pre=!J.start?'0':'1';for(let i=0;i<DAYS;i++)$('d'+i).setAttribute('opacity',i>0&&introDays()?'0':pre);for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',pre)}
   $('quick').hidden=!(J.quick&&J.start&&!sitting&&!J.closed);
   $('qSit').hidden=full;
   $('how').hidden=sitting;
@@ -498,13 +503,13 @@ function beginAnim(){
     for(let i=0;i<SITS;i++){const shown=wave(Math.max(0,Math.min(1,e/IN)),SITS,i),out=fe>0?wave(fp,SITS,i):0;sdot($('s'+i),shown*(1-out),shown)}
     for(let i=0;i<DAYS;i++){const d=$('d'+i),g=$('g'+i);
       const shown=wave(Math.max(0,Math.min(1,er/C)),DAYS,i),out=fe>0?wave(fp,DAYS,i):0;
-      d.setAttribute('opacity',shown.toFixed(3));
-      g.style.transition='none';g.style.transform='scale(1)';g.setAttribute('opacity',(shown*(1-out)).toFixed(3))}
+      const solo=i>0&&willIntro()?0:1;d.setAttribute('opacity',(shown*solo).toFixed(3));
+      g.style.transition='none';g.style.transform='scale(1)';g.setAttribute('opacity',(shown*(1-out)*solo).toFixed(3))}
     if(fe<F){requestAnimationFrame(f);return}
     for(let i=0;i<DAYS;i++)$('g'+i).removeAttribute('opacity');
     for(let i=0;i<SITS;i++)['fill-opacity','stroke-opacity'].forEach(a=>$('s'+i).removeAttribute(a));
     releaseHold(1800);
-    J.start=key(today());J.closed=false;save();lastCount=0;starting=false;render()};
+    if(willIntro())J.learned=false;J.start=key(today());J.closed=false;save();lastCount=0;starting=false;render()};
   requestAnimationFrame(f);
 }
 
