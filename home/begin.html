@@ -413,7 +413,9 @@ function greyLines(){if(mode()==='empty'||mode()==='draft'){lit.forEach(l=>l.sty
 /* before a journey, a long hold anywhere begins it: the lines fill slowly; the stone rises as the 21 days come up
    beneath it in a slow wave, day 1 opens white, and this is the journey's main screen */
 function openJourney(){
-  beginning=true;buzz(250);litLines(1);
+  beginning=true;buzz(250);
+  /* the three lines draw in one after another, as the hold would have drawn them (Kevin, Dec 16: they "just appeared") */
+  lit.forEach((l,k)=>{l.style.transition='stroke-dashoffset .9s ease '+(.2+k*.8)+'s'});void lit[0].getBoundingClientRect();litLines(1);
 
   const ds=[...openDays.children];
   const solo=willIntro();
