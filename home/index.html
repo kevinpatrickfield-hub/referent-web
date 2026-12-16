@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.49'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.50'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -101,6 +101,8 @@ fit();addEventListener('resize',fit);
 
 let H={all:false,tester:false}; // a fresh install starts as a real user (for Tyler, Dec 19): no tester bar, real timers. Testers turn it on by holding the bottom-right corner 5 s
 try{const v=JSON.parse(localStorage.getItem(K));if(v)H=Object.assign(H,v)}catch(e){}
+/* once: a tester who had everything lit keeps it lit (light all on); turning that off is the middle ground */
+if(!H.m49){H.m49=1;if(H.tester)H.all=true;try{localStorage.setItem(K,JSON.stringify(H))}catch(e){}}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(H))}catch(e){}};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))||null}catch(e){return null}};
 
@@ -156,7 +158,9 @@ const APPS=[ // clockwise from the top, each on an end of orient's axes (Kevin, 
 ];
 const ORIENT={id:'orient',page:'orient.html'}; // the lessons
 const ANG=[-90,-30,30,90,150,210]; // screen degrees: top, then clockwise. Even ones sit on the solid (near) halves
-const lit=a=>H.all||H.tester||!a.after||passed[a.after]();
+/* tester mode no longer opens everything by itself (Kevin, Dec 16: a middle ground): it gives quick timers and the
+   buttons under the screen, while the locks stay real unless "light all" is on */
+const lit=a=>H.all||!a.after||passed[a.after]();
 $('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[i]*Math.PI/180,x=180+124*Math.cos(an),y=196+124*Math.sin(an);
   return `<button class="sign ${i%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?bare(a.sign):''}<span class="nm"></span></button>`}).join('');
 /* orient: six half-axes from the centre, one per practice */
@@ -246,7 +250,7 @@ $('tClose').onclick=()=>{$('test').hidden=true};
 /* ---- tester mode (on unless turned off in the test settings): everything lit, quick timers inside each
    practice, and these buttons under the screen. Each presses the practice's own test setting. ---- */
 const TB={
-  home:[['7 days in one more',()=>{const n=APPS.findIndex(a=>!passed[a.id]());if(n<0)return;const k='referent-home-'+APPS[n].id,j=read(k)||{};if(APPS[n].id==='witness')j.done={gazing:1};else j.cp=Math.max(1,j.cp||0);try{localStorage.setItem(k,JSON.stringify(j))}catch(e){}render()}],['complete one more',()=>{const n=window.referentDone().indexOf(false);if(n>=0){tComplete(APPS[n].id);render()}}],['undo all',()=>{APPS.forEach(a=>tComplete(a.id,true));render()}],['reset everything',()=>$('tReset').click()]],
+  home:[[()=>H.all?'locks: off':'locks: on',()=>{H.all=!H.all;save();render()}],['7 days in one more',()=>{const n=APPS.findIndex(a=>!passed[a.id]());if(n<0)return;const k='referent-home-'+APPS[n].id,j=read(k)||{};if(APPS[n].id==='witness')j.done={gazing:1};else j.cp=Math.max(1,j.cp||0);try{localStorage.setItem(k,JSON.stringify(j))}catch(e){}render()}],['complete one more',()=>{const n=window.referentDone().indexOf(false);if(n>=0){tComplete(APPS[n].id);render()}}],['undo all',()=>{APPS.forEach(a=>tComplete(a.id,true));render()}],['reset everything',()=>$('tReset').click()]],
   arrive:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.arrive.contentWindow.completeDay()}catch(e){}}],['complete a sit','qSit'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
   begin:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.begin.contentWindow.completeDay()}catch(e){}}],['fill today’s list','tFill'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
   look:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.look.contentWindow.completeDay()}catch(e){}}],['next day','tNext'],['skip to the end','tEnd'],['develop now','tDev'],['reset','tReset']],
@@ -264,7 +268,7 @@ window.referentTComplete=tComplete;
 function bar(){
   const nb=$('tbar');nb.hidden=!H.tester;if(!H.tester)return;
   const where=H.open||'home';nb.innerHTML='';
-  (TB[where]||[]).forEach(([label,act])=>{const b=document.createElement('button');b.textContent=label;
+  (TB[where]||[]).forEach(([label,act])=>{const b=document.createElement('button');b.textContent=typeof label==='function'?label():label;
     b.onclick=()=>{if(typeof act==='function'){act();return}
       const f=frames[where];if(act==='demo'){try{f.contentWindow.demoSign()}catch(e){}return}
       if(act==='opening'){try{f.contentWindow.demoOpening()}catch(e){}return}

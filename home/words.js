@@ -6,10 +6,15 @@ const REFERENT_WORDS={"mu": {"r": "mu", "m": "before words", "w": 1000, "p": "M9
 /* a page: the characters in a fixed band, the reading and meaning always at the same height beneath */
 /* how much thinner than the font's own strokes, in font units (each edge loses half of this) */
 const REFERENT_THIN=30;
+/* the brush, its dry ragged edges softened a little (Kevin, Dec 16): a blur, then a sharp cut, so the outline rounds off
+   without the ink texture. In font units; 0 for the raw tracing */
+let REFERENT_SOFT=8;
 function referentWord(el,key){const w=REFERENT_WORDS[key];if(!el||!w)return;
   const H=150,k=Math.min(H/1000,300*.96/w.w),wd=w.w*k;
   el.innerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:30px">'+
-    '<svg width="'+wd.toFixed(1)+'" height="'+H+'" viewBox="0 '+((1000-H/k)/2).toFixed(1)+' '+w.w+' '+(H/k).toFixed(1)+'" style="display:block;overflow:visible"><path d="'+w.p+'" fill="#faf9f6" stroke="#000" stroke-width="'+REFERENT_THIN+'" stroke-linejoin="round"/></svg>'+
+    '<svg width="'+wd.toFixed(1)+'" height="'+H+'" viewBox="0 '+((1000-H/k)/2).toFixed(1)+' '+w.w+' '+(H/k).toFixed(1)+'" style="display:block;overflow:visible">'+
+    (REFERENT_SOFT?'<filter id="rsoft-'+key+'" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix in="SourceGraphic" type="luminanceToAlpha"/><feGaussianBlur stdDeviation="'+REFERENT_SOFT+'"/><feComponentTransfer result="m"><feFuncA type="table" tableValues="0 0 0 1 1 1 1 1 1 1"/></feComponentTransfer><feFlood flood-color="#faf9f6"/><feComposite in2="m" operator="in"/></filter><g filter="url(#rsoft-'+key+')">':'<g>')+
+    '<path d="'+w.p+'" fill="#faf9f6" stroke="#000" stroke-width="'+REFERENT_THIN+'" stroke-linejoin="round"/></g></svg>'+
     '<div style="margin-top:26px;font-style:italic;color:#faf9f6;font-size:14px">'+w.r+'</div>'+
     '<div style="margin-top:4px;color:#808080;font-size:14px">'+w.m+'</div></div>'};
 
