@@ -62,6 +62,13 @@ build("index.html", "arrive.html", [
     # --- matching the Light tester 0.12-0.13 (Dec 15) ---
     # no writing after a sit (noticing belongs to glimpse now): the screen goes to black and the stone comes back
     ("  setTimeout(openNote,2200);\n", "  if(" + EMB + ")setTimeout(()=>closeNote(false),1400);else setTimeout(openNote,2200);\n"),
+    # no fade after a pause (Kevin, Dec 16): the stone stays, and the pause's circle fills in
+    ("  noteFor={k:kd,m};hideOne=true;veiled=true;\n",
+     "  if(" + EMB + "){hideOne=true;render();const n=countToday(),fresh=n>lastCount;lastCount=n;"
+     "setTimeout(()=>{hideOne=false;render();if(J.closed||!fresh||n>SITS)return;const c=$('s'+(n-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';"
+     "c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';"
+     "setTimeout(()=>{c.style.transition='';c.style.transform=''},1500);if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200)},900);return}\n"
+     "  noteFor={k:kd,m};hideOne=true;veiled=true;\n"),
     # the corner shows just the practice's word
     ("<span>referent · arrive</span>", "<span>arrive</span>"),
     # let go of a hold and its white line winds back round the circle
