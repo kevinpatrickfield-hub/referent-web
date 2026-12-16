@@ -40,9 +40,9 @@ body[data-at="turn"] #stone{width:62px;margin-left:-31px;top:46px}
 body:not([data-at="home"]) #list,body:not([data-at="home"]) #dots{opacity:0;pointer-events:none}
 #list .in{display:flex;padding:0 110px;width:max-content}
 #list button{flex:none;width:140px;height:80px;display:grid;place-items:center;color:var(--grey);font-size:30px;scroll-snap-align:center;transform-origin:center;will-change:transform}
-#dots{position:absolute;left:0;right:0;top:326px;display:flex;justify-content:center;gap:12px;z-index:3;transition:opacity .9s ease}
+#dots{position:absolute;left:0;right:0;top:326px;display:flex;justify-content:center;gap:16px;z-index:3;transition:opacity .9s ease}
 #dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--dim);transition:background .6s ease,border-color .4s ease}
-#dots i.cur{border-color:var(--ink)}
+#dots i.cur{outline:1.5px solid var(--grey);outline-offset:3px} /* the one you're on: a circle around its circle, white or not (Kevin, Dec 16) */
 #dots i.done{background:var(--ink);border-color:var(--ink)}
 .set{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;display:grid;place-items:center;color:var(--grey);pointer-events:auto;transition:color .5s ease}
 .set svg{width:28px;height:28px;overflow:visible}
@@ -241,7 +241,8 @@ $('stone').innerHTML=`<path d="${STONE}" fill="none" stroke="#faf9f6" stroke-wid
   <g id="breathG"></g>
   <circle id="hold" cx="${cx}" cy="${cy}" r="${HR}" fill="none" stroke="#faf9f6" stroke-width="22" stroke-dasharray="${HC}" stroke-dashoffset="${HC}" transform="rotate(-90 ${cx} ${cy})"/>`;
 /* witness's sign: two woven rings, dark grey. A hold lights them white, one ring and then the other */
-const signFill=p=>{$('pL').setAttribute('opacity',String(Math.max(0,Math.min(1,p*2))));$('pR').setAttribute('opacity',String(Math.max(0,Math.min(1,p*2-1))))};
+const LIT=1; // the sign glows from the start: no start page, each practice opens from the wheel (Kevin, Dec 16)
+const signFill=p=>{p=Math.max(p,LIT);$('pL').setAttribute('opacity',String(Math.max(0,Math.min(1,p*2))));$('pR').setAttribute('opacity',String(Math.max(0,Math.min(1,p*2-1))))};
 const setHold=(p,w)=>{const h=$('hold');h.setAttribute('stroke-dashoffset',String(HC*(1-Math.max(0,Math.min(1,p)))));h.setAttribute('stroke-width',String(w||22))};
 
 /* ---- the home: the sets as short grey lines ---- */
@@ -273,6 +274,7 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   if(i!==wheelAt){$('list').scrollTo({left:b.offsetLeft+b.offsetWidth/2-$('list').clientWidth/2,behavior:'smooth'});return}
   if(b.dataset.n==='exploring')open36()});
 requestAnimationFrame(()=>{wheel();dots()});
+signFill(1);
 function render(){
   document.body.classList.toggle('unseen',!J.seenHow);
   if(!R)document.body.dataset.at='home'; // the seven show from the start (Kevin, Dec 15)
@@ -356,7 +358,7 @@ function end(done){
 /* ---- touch: a tap moves the 36 questions on; holding 3 s begins a sitting (with a set chosen), or ends what's running ---- */
 {
   const el=$('holdArea');let t0=0,on=false,moved=false,f=0,base=0,hit=null;
-  const mode=()=>!R?((J.seenHow||TESTER)&&chosen?'begin':null):'stop';
+  const mode=()=>!R?null:'stop';
   el.addEventListener('pointerdown',e=>{
     hit=!R&&document.body.dataset.at==='home'?document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains('set')):null;
     on=false;moved=false;t0=Date.now();
