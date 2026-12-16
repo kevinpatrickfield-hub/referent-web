@@ -69,18 +69,27 @@ const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C
 const cx=350,cy=370,HR=200,HC=2*Math.PI*HR,PC=2*Math.PI*112;
 // know's sign (Kevin, Dec 16): arrive's circle with a filled centre
 const restSign=c=>`<circle cx="${cx}" cy="${cy}" r="112" fill="none" stroke="${c}" stroke-width="16"/><circle cx="${cx}" cy="${cy}" r="48" fill="${c}"/>`;
-$('stone').innerHTML=`<path d="${STONE}" fill="none" stroke="#faf9f6" stroke-width="11"/>
+$('stone').innerHTML=`<path id="stoneP" d="${STONE}" fill="none" stroke="#faf9f6" stroke-width="11"/>
   <defs><clipPath id="lit" clipPathUnits="userSpaceOnUse"><rect id="litR" x="${cx-130}" y="${cy-130}" width="0" height="260"/></clipPath></defs>
-  <g>${restSign('#4a4845')}</g><g clip-path="url(#lit)">${restSign('#faf9f6')}</g>
-  <g id="sitG" opacity="0"><circle cx="${cx}" cy="${cy}" r="48" fill="#faf9f6"/><circle class="rip" cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#faf9f6" stroke-width="5" vector-effect="non-scaling-stroke"/><circle class="rip r2" cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#faf9f6" stroke-width="5" vector-effect="non-scaling-stroke"/><circle id="prog" cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#faf9f6" stroke-width="16" stroke-dasharray="${PC}" stroke-dashoffset="${PC}" transform="rotate(-90 ${cx} ${cy})"/></g>
+  <g id="signAll" style="transition:opacity 1.4s ease"><g>${restSign('#4a4845')}</g><g clip-path="url(#lit)">${restSign('#faf9f6')}</g></g>
+  <g id="sitG">${[0,1,2].map(i=>`<circle id="pu${i}" cx="${cx}" cy="${cy}" r="0" fill="none" stroke="#faf9f6" stroke-width="2" vector-effect="non-scaling-stroke" opacity="0"/>`).join('')}</g>
 `;
 const cl=v=>Math.max(0,Math.min(1,v));
 const signFill=p=>fillFromLeft(p);
 // only the sign moves (Kevin, Dec 15): the hold fills it white from the left; through the sit the white drains away to the right
 /* the sit (Kevin, Dec 16): the outer circle fills slowly with white, clockwise from the top, over the minutes; from the
    centre, faint ripples open outward every 10 seconds and fade into the circle, to show the sit is still going */
-const setProg=p=>{$('prog').setAttribute('stroke-dashoffset',String(PC*(1-cl(p))))};
-const sitShow=on=>{$('sitG').setAttribute('opacity',on?'1':'0');document.querySelectorAll('.rip').forEach(r=>r.classList.toggle('go',on));if(on)fillFromLeft(0)};
+/* v0.43 (Kevin, Dec 16): the sign and the stone go; only circles pulse out from the centre, nothing solid left. How far
+   they reach is the timer: small at the start, wide across the screen by the end */
+let prog=0,pulseRaf=0,pulseT0=0;
+const PULSE=9000,R0=150,R1=950;
+const setProg=p=>{prog=cl(p)};
+function pulses(){const t=performance.now()-pulseT0,reach=R0+(R1-R0)*prog;
+  for(let i=0;i<3;i++){const c=$('pu'+i),u=t/PULSE-i/3,q=((u%1)+1)%1,e=1-Math.pow(1-q,2);
+    c.setAttribute('r',String((reach*e).toFixed(1)));c.setAttribute('opacity',String((u<0?0:.75*(1-q)).toFixed(3)))}
+  pulseRaf=requestAnimationFrame(pulses)}
+const sitShow=on=>{$('signAll').style.opacity=on?0:1;$('stoneP').style.transition='opacity 1.4s ease';$('stoneP').style.opacity=on?0:1;
+  cancelAnimationFrame(pulseRaf);if(on){fillFromLeft(0);pulseT0=performance.now();pulses()}else for(let i=0;i<3;i++)$('pu'+i).setAttribute('opacity',0)};
 const fillFromLeft=p=>{$('litR').setAttribute('x',String(cx-130));$('litR').setAttribute('width',String(260*cl(p)))};
 
 /* sound, and the screen kept on */
