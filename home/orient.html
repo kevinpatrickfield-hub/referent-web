@@ -93,7 +93,7 @@ const TEXT={
   arrive:{st:['To begin, press and hold the stone for one 3-minute moment.','To continue, complete 7 moments in one day.',
     'To continue, complete 7 moments a day for 3 weeks. If you miss a day, that week resets.',
     'To continue, complete 7 moments a day, 21 days in a row. If you miss a day, the journey resets.'],
-    tips:['Turn up your volume to hear the bell.','Interrupted? Hold the stone again during a moment to undo it. That moment won\'t count.']},
+    tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold the stone again during a moment to undo it. That moment won\'t count.']},
   begin:{st:[['Choose 3 actions.','Give each one your undivided attention for 7&nbsp;minutes.','To begin, complete all 3 in one day.'],
     'To continue, complete 3 actions a day for 7 days in a row.',
     'To continue, complete 3 actions a day for 3 weeks. If you miss a day, that week resets.',
@@ -104,7 +104,7 @@ const TEXT={
   rest:{st:['To begin, be still for 10 minutes.','To continue, be still for 10 minutes, 2 times a day, 7 days in a row.',
     'To continue, be still for 15 minutes, 2 times a day, 7 days in a row.','To continue, be still for 20 minutes, 2 times a day, 7 days in a row.',
     'The minutes are yours. Tap the number to change them.'],
-    tips:['Turn up your volume to hear the bell.','Interrupted? Hold the stone again during a sit to end it. It won\'t count.']},
+    tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold the stone again during a sit to end it. It won\'t count.']},
   ask:{st:q=>[q?'To begin, contemplate the question ‘'+q+'’ for 30&nbsp;minutes.':'To begin, contemplate the question ‘who am i?’ for 30&nbsp;minutes.',
     'To continue, contemplate the question ‘'+(q||'who am i?')+'’ for 30&nbsp;minutes, 3 days in a row.'],
     tips:['Ask the question, then notice what arises in response, and briefly name it.','Interrupted? Hold the stone while you listen to end the session. Nothing is kept.']},
@@ -179,7 +179,7 @@ const why=(ps)=>'<div class="why"><h2>by design</h2>'+ps.map(p=>'<p>'+p+'</p>').
    triangle are out of the app for now, kept in WHAT, LADDER and the doc for a later home */
 const PAGES={
   referent:['def','axes'],
-  arrive:['word:ma'],become:['word:narikiru'],notice:['word:ichigo'],know:['word:mu'],wonder:['word:mondo'],witness:['word:funi'],flow:['word:yugen'],
+  arrive:['word:ma'],become:['word:narikiru'],notice:['word:ichigo'],know:['word:mu'],wonder:['word:taigi'] /* 大疑, great doubt (Kevin, Dec 17) */,witness:['word:funi'],flow:['word:yugen'],
 };
 let cur=null,pg=0;
 /* the pages of a lesson: the how-to, the tips, then the about pages. The contemplation appears only once the
