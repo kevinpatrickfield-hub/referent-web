@@ -176,7 +176,7 @@ html.in #stage{outline:none}
 
 <script>
 {
-const VERSION='0.33';
+const VERSION='0.34';
 /* the Light-sized screen scales to fill the iPhone's width (or height, if that's tighter) */
 function fitStage(){
   const k=window.parent!==window?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))
@@ -188,7 +188,7 @@ const stageK=()=>parseFloat(document.documentElement.style.getPropertyValue('--k
 fitStage();addEventListener('resize',fitStage);
 /* the journey's length: keep in step with DAYS in light-list's Journal.kt */
 const DAYS=21, THINGS=3, ITEM_MAX=60; // 3 things, 7 minutes each (Kevin, Dec 15: nari-kiru)
-const HOLD_DELAY=500,LINES_MS=3600, OPEN_MS=1800, HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
+const HOLD_DELAY=0,LINES_MS=3600, OPEN_MS=2400, HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
 const SAMPLE=['make the bed','stretch','answer one letter','water the plants','clear the counter'];
 const K='referent-home-begin';
 const $=id=>document.getElementById(id);
@@ -396,7 +396,7 @@ let openOnUp=false;
 const holdMs=()=>!J.start?BEGIN_HOLD_MS:mode()==='draft'?LINES_MS:OPEN_MS;
 press($('holdArea'),{ms:holdMs,
   can:()=>(canBeginJourney()||canWrite())&&!beginning,
-  draw:p=>{const m=mode();if(m==='none')litLines(p);else if(m==='draft')rows.forEach(r=>r.outline(p));else litAll(p)},
+  draw:p=>{const m=mode();if(m==='draft')rows.forEach(r=>r.outline(p));else litLines(p)}, /* one line at a time, from the first touch (Kevin, Dec 17) */
   onHold:()=>{
     if(canBeginJourney()){openJourney();return}
     if(!canWrite())return;
@@ -444,8 +444,8 @@ function edit(i){
   openWrite();
 }
 /* a few faint examples just below the line, never in it, so they read as examples and not as what to write; different for each of the 3 lines and each day (Kevin, Dec 17) */
-const EXAMPLES=['drink a glass of water','stretch','cloud gaze','star gaze','walk slowly','make tea','wash a dish','eat a piece of fruit','water a plant','listen to one song','sweep the floor','sit in the sun'];
-function example(i){const h=[...today()].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);return EXAMPLES[(h+i*5)%EXAMPLES.length]} /* 5 and 12 share no factor, so the 3 differ */
+const EXAMPLES=["drink a glass of water", "stretch", "cloud gaze", "star gaze", "walk slowly", "make tea", "wash a dish", "eat a piece of fruit", "water a plant", "listen to one song", "sweep the floor", "sit in the sun", "fold the laundry", "make the bed", "brush your teeth", "peel an orange", "slice bread", "cook rice", "chop an onion", "stir a pot of soup", "grind coffee", "pour a cup of coffee", "set the table", "clear the table", "dry the dishes", "wipe the counter", "wash your face", "wash your hands", "take a shower", "comb your hair", "trim your nails", "put on socks", "tie your shoes", "button a shirt", "iron a shirt", "hang a coat", "walk barefoot", "walk around the block", "climb the stairs", "carry the groceries", "take out the trash", "recycle", "sweep the porch", "rake leaves", "pull weeds", "plant a seed", "repot a plant", "pick a flower", "watch the rain", "listen to the rain", "watch a candle", "light a candle", "watch the sunrise", "watch the sunset", "watch the moon", "watch birds", "feed the birds", "watch the trees move", "watch a river", "watch the sea", "hear the wind", "smell a flower", "smell the coffee", "taste the tea", "eat slowly", "chew one bite", "eat an apple", "eat a handful of nuts", "bake bread", "knead dough", "make a sandwich", "make a salad", "write a letter", "write a postcard", "address an envelope", "sharpen a pencil", "draw a line", "draw a circle", "draw your hand", "draw a leaf", "colour a page", "write one sentence", "copy a poem", "read a poem", "read a page", "read aloud", "turn the pages", "hum a tune", "sing one song", "play a note", "tune a guitar", "whistle", "clap a rhythm", "tap a beat", "dance to one song", "sway", "stretch your arms", "roll your shoulders", "touch your toes", "stand on one foot", "balance", "hold a plank", "do ten squats", "jump rope", "skip", "swing on a swing", "throw a ball", "catch a ball", "pet the cat", "walk the dog", "brush the dog", "feed the fish", "hug someone", "hold a hand", "listen to a friend", "call a friend", "smile at a stranger", "thank someone", "open a door for someone", "give a gift", "fold a paper crane", "fold a paper boat", "tie a knot", "thread a needle", "sew a button", "knit a row", "braid hair", "polish shoes", "clean a window", "dust a shelf", "arrange flowers", "tidy a drawer", "sort the mail", "pay a bill", "file a paper", "empty your pockets", "clean your glasses", "wind a clock", "change a light bulb", "oil a hinge", "fix something small", "wrap a present", "untangle a cord", "look out the window", "open a window", "feel the breeze", "lie in the grass", "touch a tree", "hold a stone", "skip a stone", "walk in the snow", "build a snowman", "splash in a puddle", "feel the sun on your face", "breathe the cold air", "make soup", "squeeze a lemon", "crack an egg", "fry an egg", "toast bread", "butter toast", "pour milk", "warm your hands on a cup", "wash a vegetable", "shell peas", "cut flowers", "fill a vase"];
+function example(i){const n=EXAMPLES.length,h=[...today()].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);return EXAMPLES[(h+i*37)%n]} /* 37 is prime and doesn't divide the list's length, so the 9 shown each day all differ */
 function openWrite(){
   const l=todayList(),i=editing;
   $('wTitle').textContent=(i+1)+' of '+THINGS;
@@ -559,7 +559,11 @@ function openHow(){J.howAt=howStage();save();document.body.classList.remove('fre
 /* tapping the version 5 times opens the test settings */
 {let n=0,t=0;$('ver').addEventListener('click',()=>{const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=5){n=0;$('hBack').click();openTest()}})}
 /* no hold to begin the first journey: closing the ? pages the first time plays the opening (Kevin, Dec 16) */
-$('hBack').onclick=()=>{$('howPage').hidden=true;const first=!J.seenHow;if(first){J.seenHow=true;save()}render();if(first&&!J.start&&!J.closed&&!beginning)setTimeout(openJourney,500)};
+$('hBack').onclick=()=>{$('howPage').hidden=true;const first=!J.seenHow;if(first){J.seenHow=true;save()}render();if(first&&!J.start&&!J.closed&&!beginning)quietStart()};
+/* Dec 17 (Kevin): closing the ? the first time simply brings in the 3 grey lines, ready for the first hold; no opening */
+function quietStart(){const solo=willIntro();if(solo)J.learned=false;J.start=today();J.closed=false;J.wk=0;vis=solo?0:7;save();
+  const ds=[...openDays.children];ds.forEach((d,i)=>{d.className=i?'':'first today';d.style.opacity=i<(solo?0:7)?1:0});
+  $('baseLines').style.transition='opacity 1.4s ease';$('baseLines').style.opacity=1;litLines(0);lastMode='empty';render();setTimeout(()=>{$('baseLines').style.transition=''},1500)}
 {let x0=null;const hb=$('howPage');hb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showTab(hp+1);else if(dx>60)showTab(hp-1);x0=null})}
 
