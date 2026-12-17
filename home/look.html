@@ -61,7 +61,8 @@ body.fresh #how span{color:var(--ink)}
 #notice{z-index:9;display:flex;flex-direction:column;opacity:0;transition:opacity 2.4s ease}
 #notice.on{opacity:1}
 #notice.out{transition:opacity 1s ease}
-#nIn{display:block;width:calc(100% - 48px);margin:72px 24px 0;background:none;border:0;border-bottom:1px solid var(--dim);color:var(--ink);font:inherit;font-size:18px;padding:8px 0;outline:none;resize:none;caret-color:var(--ink);-webkit-user-select:text;user-select:text;height:5.4em}
+#notice .ask{margin:56px 24px 0;color:var(--info);font-size:16px}
+#nIn{display:block;width:calc(100% - 48px);margin:10px 24px 0;background:none;border:0;border-bottom:1px solid var(--dim);color:var(--ink);font:inherit;font-size:18px;padding:8px 0;outline:none;resize:none;caret-color:var(--ink);-webkit-user-select:text;user-select:text;height:5.4em}
 #notice .btns{display:flex;justify-content:space-between;margin:18px 24px 0}
 #notice .btns button{padding:12px 4px;font-size:15px;letter-spacing:.06em}
 
@@ -75,6 +76,7 @@ body.fresh #how span{color:var(--ink)}
 .framed{inset:auto;left:50%;top:50%;width:360px;height:413px;transform:translate(-50%,-50%);display:flex;flex-direction:column}
 .bar{height:40px;flex:none}
 .howbody{flex:1;overflow:hidden;position:relative;padding:10px 24px 12px;display:flex;flex-direction:column;justify-content:center}
+.plain{color:var(--info);font-size:15px;line-height:1.5;margin:0 0 18px}
 .step{margin:0 0 11px}.step b{display:block;font-weight:500;font-size:15px;margin-bottom:1px}.step span{color:var(--info);font-size:13px}
 .why p{margin:0 0 11px;color:var(--info);font-size:13px}.why b{color:var(--ink);font-weight:500}.why h2{font-weight:400;font-size:20px;margin:0 0 10px}
 #hDots{display:flex;justify-content:center;gap:9px;height:14px;align-items:center;margin-bottom:30px}
@@ -108,6 +110,7 @@ body.fresh #how span{color:var(--ink)}
 <div id="black"></div>
 
 <section id="notice" class="page framed" hidden>
+  <p class="ask">what do you notice?</p>
   <textarea id="nIn" maxlength="200" rows="3" autocomplete="off" autocapitalize="none" aria-label="a short note"></textarea>
   <div class="btns"><button id="nSkip">SKIP</button><button id="nKeep">KEEP</button></div>
 </section>
@@ -218,22 +221,24 @@ function drawSquare(white,p){sign.innerHTML='<rect x="'+(CX-20)+'" y="'+(SQ_Y-20
   around.setAttribute('d',aroundPath(CX,SQ_Y,40,p))}
 
 for(let i=0;i<DAYS;i++){const d=document.createElement('button');d.className='day';d.setAttribute('aria-label','day '+(i+1));d.onclick=()=>{if(mode()==='end'&&J.revealed)openOne(i)};daysEl.appendChild(d)}
-let opening=false,hold=0,camOpen=false,lastMode=null,reveal=null;
+let daysShown=null,opening=false,hold=0,camOpen=false,lastMode=null,reveal=null;
 
 /* every 7 frames is a checkpoint; the first opens the next practice on the home. J.cp counts them */
 function checkpoint(){if(!J.start)return;const c=Math.floor(Math.min(frames().length,J.len)/7);if(c>(J.cp||0)){J.cp=c;save()}}
 window.completeDay=()=>{if(!J.start||ended())return;J.shots[today()]={id:null,t:Date.now(),note:''};save();render()};
 function render(){checkpoint();
-  document.body.classList.toggle('fresh',!J.start&&!J.seenHow);
+  document.body.classList.toggle('fresh',!J.start&&!J.seenHow||!!J.seenHow&&J.howAt!==undefined&&J.howAt!==howStage());
   const m=mode(),ti=frames().length-(J.shots[today()]?1:0);
   if(opening)return;
+  const wave=daysShown===false&&m!=='none'&&frames().length>0;
   document.body.classList.toggle('end',m==='end');
   [...daysEl.children].forEach((d,i)=>{
     d.classList.toggle('taken',!!shotAt(i)&&!(m==='end'&&J.revealed));
     d.classList.toggle('today',m!=='end'&&m!=='none'&&i===ti);
-    d.style.opacity=m==='none'?0:1;
-    d.style.transitionDelay='';
+    d.style.opacity=m==='none'||!frames().length?0:1;
+    d.style.transitionDelay=wave?(i*.11)+'s':'';
   });
+  daysShown=m!=='none'&&frames().length>0;
   if(m==='none'){$('stoneP').style.opacity=1;sign.style.opacity=1;drawSign(hold,0)}
   else if(m==='end'){sign.style.transition='opacity .9s ease';sign.style.opacity=0;$('stoneP').style.opacity=0;around.setAttribute('d','')}
   else{sign.style.transition='';sign.style.opacity=1;$('stoneP').style.opacity=1;drawSquare(m==='rest',hold)}
@@ -353,14 +358,14 @@ const HOW=[['1 · Look','Each day, press and hold the screen, and the camera ope
   ['4 · Develop','3 days after the last frame, all 21 photos develop together.']];
 const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, one meeting.</p><p><b>unseen</b> — so you look at the world, not the picture.</p><p><b>3 days</b> — long enough to forget, and see again.</p></div>';
 /* two pages, swiped, nothing scrolls: steps 1-2, steps 3-4. By design and 一期一会 (ichi-go ichi-e) moved to notice's lesson under orient (Dec 16) */
-let hp=0;const NP=2,step=([h,b])=>'<div class="step"><b>'+h+'</b><span>'+b+'</span></div>';
-function showHow(t){hp=Math.max(0,Math.min(NP-1,t));
-  if(hp===3)referentWord($('howBody'),'ichigo');
-  else $('howBody').innerHTML=hp===0?HOW.slice(0,2).map(step).join(''):hp===1?HOW.slice(2).map(step).join(''):WHY;
-  $('hDots').innerHTML=[...Array(NP)].map((_,k)=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
-$('how').onclick=()=>{showHow(0);$('howPage').hidden=false};
+/* one page, only the next step, changing as you go; the ? turns white when its words have changed since it was last opened (J.howAt; Kevin, Dec 17) */
+let hp=0;const NP=1;
+const howStage=()=>frames().length?1:0;
+function showHow(){hp=0;const t=[['Press and hold to open a window.','Hold to notice, then write one line about what you notice.'],['Notice one moment a day. Your gallery develops 3 days after you fill the 21 windows.']][howStage()];
+  $('howBody').innerHTML=t.map(x=>'<p class="plain">'+x+'</p>').join('');$('hDots').innerHTML=''}
+$('how').onclick=()=>{J.howAt=howStage();save();document.body.classList.remove('fresh');showHow(0);$('howPage').hidden=false};
 /* no hold to begin the first roll: closing the ? pages the first time begins it, as in arrive and become (Dec 16) */
-$('hBack').onclick=()=>{$('howPage').hidden=true;const first=!J.seenHow;if(first){J.seenHow=true;save()}render();if(first&&mode()==='none'&&!opening)setTimeout(beginJourney,500)};
+$('hBack').onclick=()=>{$('howPage').hidden=true;const first=!J.seenHow;if(first){J.seenHow=true;save()}render();if(first&&mode()==='none'&&!opening){J.start=today();J.shots={};J.revealed=false;save();render()}};
 {let x0=null;const hb=$('howPage');hb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showHow(hp+1);else if(dx>60)showHow(hp-1);x0=null})}
 
