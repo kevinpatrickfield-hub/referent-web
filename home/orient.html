@@ -158,7 +158,7 @@ const PAGES={
 let cur=null,pg=0;
 /* the pages of a lesson: the how-to, the tips, then the about pages. The contemplation appears only once the
    21 days are complete; nothing hints at pages still to come (Kevin, Dec 17) */
-function pagesOf(){const h=cur.how,ps=[];if(h){ps.push('how');if(h.tips&&h.tips.length)ps.push('tips')}
+function pagesOf(){const h=cur.how,ps=[];if(h){ps.push('how');if(h.tips&&h.tips.length&&h.stage>0)ps.push('tips') /* tips only once the first moment is done (Kevin, Dec 17) */}
   return ps.concat(PAGES[cur.name],cur.done?['cont']:[])}
 function showPage(i){const ps=pagesOf();pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
