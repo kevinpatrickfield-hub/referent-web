@@ -101,6 +101,7 @@ body.fresh #how span{color:var(--ink)}
 .page.framed{inset:auto;left:50%;top:calc(50% - var(--lift,0px));width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));padding:0}
 .framed .bar{height:40px}.framed .bar button{height:40px}
 .framed .tabs{font-size:12px}.framed .howbody{padding:10px 24px 12px}
+.plainwrap{height:100%;display:flex;flex-direction:column;justify-content:center}.plain{color:var(--info);font-size:15px;line-height:1.5;margin:0 0 18px}.plain.undo{font-size:12px;opacity:.75;margin:0}
 .framed .step{margin:0 0 11px}.framed .step b{font-size:15px;margin-bottom:1px}.framed .step span{font-size:13px}
 .framed .why p{font-size:13px;margin:0 0 11px}.framed .why h2{font-size:20px;margin:0 0 10px}
 .framed .ver{padding:4px 24px 8px;font-size:10px}
@@ -173,7 +174,7 @@ html.in #stage{outline:none}
 
 <script>
 {
-const VERSION='0.28';
+const VERSION='0.29';
 /* the Light-sized screen scales to fill the iPhone's width (or height, if that's tighter) */
 function fitStage(){
   const k=window.parent!==window?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))
@@ -537,11 +538,13 @@ const WHY='<div class="why"><h2>by design</h2>'+
   '<p>The goal isn\'t to finish. It\'s to choose, and to begin. <b>Starting is the practice.</b></p></div>';
 /* three pages, swiped: how this works, why this, and the word, 成り切る (nari-kiru); faint dots, the current one white */
 /* two pages, swiped, nothing scrolls: steps 1-3, steps 4-5. By design and 成り切る (nari-kiru) moved to become's lesson under orient (Dec 16) */
-let hp=0;const NP=2,step=([h,b])=>'<div class="step"><b>'+h+'</b><span>'+b+'</span></div>';
-function showTab(t){hp=Math.max(0,Math.min(NP-1,t));
-  if(hp===3)referentWord($('howBody'),'narikiru');
-  else $('howBody').innerHTML=hp===0?HOW.slice(0,3).map(step).join(''):hp===1?HOW.slice(3).map(step).join(''):WHY;
-  $('hDots').innerHTML=[...Array(NP)].map((_,k)=>'<i class="'+(k===hp?'on':'')+'"></i>').join('');
+/* one page, one step: the ? says only what comes next, and changes as you go (Kevin's wording, instructions doc, Dec 17) */
+let hp=0;const NP=1;
+function howText(){const t=!J.set.length?['Hold to choose 3 actions, then again to confirm the list.']:J.learned===false?['Hold to start an action. Give it your undivided attention for 7&nbsp;minutes.','Become 3 actions in one day.']:J.number>1?['Become 3 actions a day, 21&nbsp;days in a row. Miss a day, and the journey resets.']:['Become 3 actions a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.'];
+  return '<div class="plainwrap">'+t.map(x=>'<p class="plain">'+x+'</p>').join('')+'<p class="plain undo">Hold again to undo, if needed.</p></div>'}
+function showTab(t){hp=0;
+  $('howBody').innerHTML=howText();
+  $('hDots').innerHTML=NP<2?'':[...Array(NP)].map((_,k)=>'<i class="'+(k===hp?'on':'')+'"></i>').join('');
 }
 function openHow(){showTab(0);$('ver').textContent='v'+VERSION;$('howPage').hidden=false}
 /* tapping the version 5 times opens the test settings */
