@@ -67,7 +67,7 @@ const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-140+280*t,y=-58
   return `<svg viewBox="-200 -200 400 400"><path d="${d}" fill="none" stroke="#faf9f6" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>`})();
 /* referent comes first, as lesson 0: the philosophy of the whole (Kevin, Dec 17). Its sign is orient's own */
 const AXES='<svg viewBox="-200 -200 400 400">'+[-90,-30,30,90,150,210].map((d,i)=>{const x=(Math.cos(d*Math.PI/180)*170).toFixed(1),y=(Math.sin(d*Math.PI/180)*170).toFixed(1);
-  return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#faf9f6" stroke-width="24" stroke-linecap="round"${i%2?' stroke-dasharray="2 40"':''}/>`}).join('')+'</svg>';
+  return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#faf9f6" stroke-width="24" stroke-linecap="round"${i%2?' stroke-dasharray="40 50"':''}/>`}).join('')+'</svg>';
 function sign(i){if(i<0)return AXES;try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}}
 function done(){try{return parent.referentDone()}catch(e){return [false,false,false,false,false,false]}}
 /* a lesson is there as soon as its practice is lit (Kevin, Dec 17) */
