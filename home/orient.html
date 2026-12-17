@@ -76,7 +76,7 @@ function open(i){if(i===6)return done().every(Boolean);try{return parent.referen
    ever been opened, its first stage, as written here. Keep these in step with each practice's own howText and TIPS */
 /* a line on what each practice is for, above its how-to (Kevin, Dec 17); arrive's only, for now */
 const INTRO={arrive:'arrive helps you pause during your day.',begin:'become helps you give yourself fully to what you\'re doing.',
-  look:'notice helps you see what\'s in front of you.',rest:'know helps you rest in stillness.',ask:'wonder helps you redefine your experience.',
+  look:'notice helps you see what\'s in front of you.',rest:'know helps you rest in stillness.',ask:'wonder helps you change your mind.',
   witness:'witness helps you be fully with another person.'};
 const IDS=['arrive','begin','look','rest','ask','witness'];
 const FIRST={
@@ -168,7 +168,7 @@ function showPage(i){const ps=pagesOf();pg=Math.max(0,Math.min(ps.length-1,i));c
   else if(p==='axes'){const L=(()=>{try{return parent.referentLit()}catch(e){return [true,false,false,false,false,false]}})();
     /* the 3 pairs, white once open (Kevin, Dec 17): an axis opens with the first practice on it */
     const ax=[['stillness','action',0],['openness','focus',2],['alone','together',4]];
-    b.innerHTML='<div class="pg how axes"><p class="intro">referent is a practice of attention, in 3 pairs.</p>'+ax.map(([a,z,k])=>'<p class="ax'+(L[k]?' on':'')+'">'+a+' <span>·</span> '+z+'</p>').join('')+'</div>'}
+    b.innerHTML='<div class="pg how axes"><p class="intro">referent helps you deepen your presence in 3 dimensions.</p>'+ax.map(([a,z,k])=>'<p class="ax'+(L[k]?' on':'')+'">'+a+' <span>·</span> '+z+'</p>').join('')+'</div>'}
   else if(p==='how')b.innerHTML='<div class="pg how">'+(INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='tips')b.innerHTML='<div class="pg how"><p class="tl">tips</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
