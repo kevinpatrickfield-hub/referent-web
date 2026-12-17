@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.71'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.72'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -191,10 +191,13 @@ let lessonNext=null;
 window.referentLesson=id=>{const i=APPS.findIndex(a=>a.id===id);if(i<0)return;Object.values(frames).forEach(f=>f.classList.remove('on'));lessonNext=i;open(ORIENT)};
 /* before the first lesson has been read, orient is white and the circle isn't: that's where to press first */
 const first=()=>!H.all&&seenOf('arrive')==null;
+/* the practices have no "?" of their own now (Kevin, Dec 17): orient turns white instead whenever a lit practice's
+   how-to has changed since its lesson was last read, and the asterisk in orient shows which */
+const anyNew=()=>APPS.some(a=>{if(a.id==='witness'||!lit(a))return false;const h=window.referentHow(a.id),st=h?h.stage:0,v=seenOf(a.id);return v==null||+v!==st});
 window.referentDone=()=>APPS.map(a=>!!complete[a.id]());
 function render(){
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a)||a.id==='arrive'&&first())});
-  $('centre').classList.toggle('first',first());
+  $('centre').classList.toggle('first',first()||anyNew());
   const done=window.referentDone();$('centre').querySelectorAll('line').forEach(l=>l.classList.toggle('on',done[AT[+l.dataset.i]]));
   $('pips').querySelectorAll('.pip').forEach(p=>{const k=AT[+p.dataset.i],a=APPS[k],ok=done[k]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[k])});
   $('tAll').textContent=H.all?'light all: on':'light all: off';
@@ -216,7 +219,7 @@ function open(a){
   let ready=Promise.resolve();
   if(!f){f=document.createElement('iframe');f.className='frame';f.title='referent · '+a.id;
     f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');
-    ready=new Promise(ok=>{f.addEventListener('load',()=>setTimeout(ok,120),{once:true});setTimeout(ok,2500)});
+    ready=new Promise(ok=>{f.addEventListener('load',()=>{try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}';f.contentDocument.head.appendChild(st)}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
     f.src=a.page+'?v='+VERSION;$('stage').appendChild(f);frames[a.id]=f}
   // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
   $('home').classList.add('away');H.open=a.id;save();
