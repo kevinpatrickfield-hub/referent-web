@@ -115,9 +115,13 @@ build("index.html", "arrive.html", [
      "if(p<1)requestAnimationFrame(f);else{vis=to;revealing=false;for(let i=0;i<DAYS;i++)$('g'+i).removeAttribute('opacity');render()}};requestAnimationFrame(f)}\n"
      "function syncVis(){const t=visTarget();if(vis<0||t<vis){vis=t;return}if(t>vis&&!revealing&&!veiled&&!starting){const from=vis;revealing=true;setTimeout(()=>revealDays(from,t),from===0?2200:5200)}}\n"
      # the ? says only the next step, and changes as you go (Kevin's wording, instructions doc, Dec 17)
-     "function howText(){const p=$('paneHow');if(!p)return;const any=!!J.start&&Object.values(J.sits).some(a=>a&&a.length);"
-     "const t=!any?'Hold to begin a 3-minute moment.':J.learned===false?'7 moments in one day.':J.number>1?'Arrive 7 times a day, 21&nbsp;days in a row. Miss a day, and the journey resets.':'Arrive 7 times a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.';"
-     "p.innerHTML='<p class=\"plain\">'+t+'</p><p class=\"plain undo\">Hold again to undo, if needed.</p>'}\n"
+     # the "?" turns white whenever its line has changed since it was last opened (J.howAt; Kevin, Dec 17)
+     "const anySit=()=>!!J.start&&Object.values(J.sits).some(a=>a&&a.length);\n"
+     "const howStage=()=>!anySit()?0:J.learned===false?1:J.number>1?3:2;\n"
+     "function howText(){const p=$('paneHow');if(!p)return;"
+     "const t=['Hold to begin a 3-minute moment.','7 moments in one day.','Arrive 7 times a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.','Arrive 7 times a day, 21&nbsp;days in a row. Miss a day, and the journey resets.'][howStage()];"
+     "p.innerHTML='<p class=\"plain\">'+t+'</p>'+(howStage()?'<p class=\"plain undo\">Hold again to undo, if needed.</p>':'');"
+     "if(J.seenHow&&J.howAt!==undefined)document.body.classList.toggle('fresh',J.howAt!==howStage())}\n"
      "function checkpoint(){"),
     ("let ch=false;if(r.moved){J.start=r.start;ch=true}", "let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}"),
     ("  checkEnd();\n  const n=shownToday(),full=n>=SITS;",
@@ -133,6 +137,19 @@ build("index.html", "arrive.html", [
      "if(" + EMB + "&&!J.start&&!starting&&!sitting){starting=true;const t0=performance.now()+500;const f=t=>{const p=Math.max(0,Math.min(1,(t-t0)/1800));setHold(p*(2-p));if(p<1)requestAnimationFrame(f);else{starting=false;beginAnim()}};requestAnimationFrame(f)}}};"),
     ("J.start=key(today());J.closed=false;save();lastCount=0;starting=false;render()};",
      "if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:7;save();lastCount=0;starting=false;render()};"),
+    # Dec 17 (Kevin): on the first journey's first day the 7 small circles stay hidden until the first sit is done,
+    # then fade in with the first one filling (the usual return after a sit). Not in the opening wave either.
+    ("for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',pre)",
+     "const sp=" + EMB + "&&J.learned===false&&!anySit()?'0':pre;for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',sp)"),
+    ("sdot($('s'+i),shown*(1-out),shown)", "{const so=" + EMB + "&&willIntro()?0:1;sdot($('s'+i),shown*(1-out)*so,shown*so)}"),
+    # opening the ? records which line it showed
+    ("$('how').onclick=()=>{if(qOpened){qOpened=false;return}showPage(0);",
+     "$('how').onclick=()=>{if(qOpened){qOpened=false;return}if(" + EMB + "){J.howAt=howStage();save();document.body.classList.remove('fresh')}showPage(0);"),
+    # the 7 small circles a little bigger (Kevin, Dec 17): 3.2 to 3.7 open, 4 to 4.6 filled
+    ("r=\"4\"/>`}).join('')}", "r=\"4.6\"/>`}).join('')}"),
+    ("if(i<Math.min(n,SITS)){d.setAttribute('r','4');", "if(i<Math.min(n,SITS)){d.setAttribute('r','4.6');"),
+    ("else{d.setAttribute('r','3.2');", "else{d.setAttribute('r','3.7');"),
+    ("d.setAttribute('r',(3.2+.8*lit).toFixed(2));", "d.setAttribute('r',(3.7+.9*lit).toFixed(2));"),
 ])
 
 # become (was begin) and glimpse (was look) were generated from begin/index.html and look/index.html until Dec 15.

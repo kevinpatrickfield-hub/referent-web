@@ -305,7 +305,9 @@ const willIntro=()=>window.parent!==window&&(J.learned===false||(J.learned===und
 const visTarget=()=>!(window.parent!==window)?DAYS:!J.start||J.learned===false?0:Math.min(DAYS,((J.wk||0)+1)*7);
 function revealDays(from,to){const t0=performance.now(),N=to-from,W=3.2,T=1400+N*230;const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};const f=t=>{const p=Math.min(1,(t-t0)/T);for(let i=from;i<to;i++){const o=sm((p*(N+W-1)-(i-from))/W).toFixed(3);$('d'+i).setAttribute('opacity',o);$('g'+i).setAttribute('opacity',o)}if(p<1)requestAnimationFrame(f);else{vis=to;revealing=false;for(let i=0;i<DAYS;i++)$('g'+i).removeAttribute('opacity');render()}};requestAnimationFrame(f)}
 function syncVis(){const t=visTarget();if(vis<0||t<vis){vis=t;return}if(t>vis&&!revealing&&!veiled&&!starting){const from=vis;revealing=true;setTimeout(()=>revealDays(from,t),from===0?2200:5200)}}
-function howText(){const p=$('paneHow');if(!p)return;const any=!!J.start&&Object.values(J.sits).some(a=>a&&a.length);const t=!any?'Hold to begin a 3-minute moment.':J.learned===false?'7 moments in one day.':J.number>1?'Arrive 7 times a day, 21&nbsp;days in a row. Miss a day, and the journey resets.':'Arrive 7 times a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.';p.innerHTML='<p class="plain">'+t+'</p><p class="plain undo">Hold again to undo, if needed.</p>'}
+const anySit=()=>!!J.start&&Object.values(J.sits).some(a=>a&&a.length);
+const howStage=()=>!anySit()?0:J.learned===false?1:J.number>1?3:2;
+function howText(){const p=$('paneHow');if(!p)return;const t=['Hold to begin a 3-minute moment.','7 moments in one day.','Arrive 7 times a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.','Arrive 7 times a day, 21&nbsp;days in a row. Miss a day, and the journey resets.'][howStage()];p.innerHTML='<p class="plain">'+t+'</p>'+(howStage()?'<p class="plain undo">Hold again to undo, if needed.</p>':'');if(J.seenHow&&J.howAt!==undefined)document.body.classList.toggle('fresh',J.howAt!==howStage())}
 function checkpoint(){if(!(window.parent!==window)||!J.start||J.closed)return;const r=referentRebase({start:J.start,today:key(today()),maps:[J.sits,J.notes],complete:d=>(J.sits[d]||[]).length>=SITS});let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}
 window.completeDay=()=>{if(!J.start)return;const d=key(today());J.sits[d]=Array.from({length:SITS},(_,i)=>Date.now()-i*1000);save();render()};
 function checkEnd(){checkpoint();if(!J.start||J.closed)return;const i=dayIdx();if(i>=DAYS||(i===DAYS-1&&countAt(DAYS-1)>=SITS)){J.closed=true;save()}}
@@ -324,7 +326,7 @@ $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
   <circle id="wFill" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0" style="transform-box:fill-box;transform-origin:center"/>
   <circle id="wBreath" cx="${WX}" cy="${WY}" r="${DOTR-3}" fill="var(--ink)" opacity="0"/>
   <g id="fadeB" class="fade">${Array.from({length:7},(_,i)=>{const r=WR+19,a=(-90+(i+.5)*360/7)*Math.PI/180;
-    return `<circle id="s${i}" cx="${(WX+r*Math.cos(a)).toFixed(2)}" cy="${(WY+r*Math.sin(a)).toFixed(2)}" r="4"/>`}).join('')}
+    return `<circle id="s${i}" cx="${(WX+r*Math.cos(a)).toFixed(2)}" cy="${(WY+r*Math.sin(a)).toFixed(2)}" r="4.6"/>`}).join('')}
   </g><circle id="sweepHalo" r="10.8" fill="var(--ink)" opacity="0"/><circle id="sweepDot" r="${DOT}" fill="var(--ink)" opacity="0"/>
   <circle id="wGrow" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" style="opacity:0;transform-box:fill-box;transform-origin:center"/>
   <circle id="wHold" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--ink)" stroke-width="3.8" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>`;
@@ -387,11 +389,11 @@ function render(){
   $('wBreath').classList.toggle('breath',sitting);
   $('wBreath').classList.toggle('full',sitting&&J.stone);
   if(sitting)$('wBreath').removeAttribute('opacity');else $('wBreath').setAttribute('opacity','0');
-  for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','4');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
-    else{d.setAttribute('r','3.2');d.setAttribute('fill','none');d.setAttribute('stroke',i===n&&J.start&&!J.closed?'var(--ink)':'var(--dim)');d.setAttribute('stroke-width','1.4')}} /* the next sit: a white rim, as today on the ring (v0.68) */
+  for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','4.6');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
+    else{d.setAttribute('r','3.7');d.setAttribute('fill','none');d.setAttribute('stroke',i===n&&J.start&&!J.closed?'var(--ink)':'var(--dim)');d.setAttribute('stroke-width','1.4')}} /* the next sit: a white rim, as today on the ring (v0.68) */
   /* arrive's mark (v0.70): a dot where the window ring was; grey, white once the day is complete; it gives way to the breath during a sit, and to the colour in stone mode */
   $('winLine').style.stroke=full?'var(--ink)':'#4a4845';$('winLine').style.opacity=sitting||J.stone||(window.parent!==window&&!J.start)?0:1;
-  if(!starting){const pre=!J.start?'0':'1';for(let i=0;i<DAYS;i++){const h=window.parent!==window&&i>=vis;$('d'+i).setAttribute('opacity',h?'0':pre);if(h){$('g'+i).setAttribute('opacity','0');$('t'+i).setAttribute('opacity','0')}}for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',pre)}
+  if(!starting){const pre=!J.start?'0':'1';for(let i=0;i<DAYS;i++){const h=window.parent!==window&&i>=vis;$('d'+i).setAttribute('opacity',h?'0':pre);if(h){$('g'+i).setAttribute('opacity','0');$('t'+i).setAttribute('opacity','0')}}const sp=window.parent!==window&&J.learned===false&&!anySit()?'0':pre;for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',sp)}
   $('quick').hidden=!(J.quick&&J.start&&!sitting&&!J.closed);
   $('qSit').hidden=full;
   $('how').hidden=sitting;
@@ -498,12 +500,12 @@ function beginAnim(){
   starting=true;buzz(250);const t0=performance.now()+400,IN=3600,P=200,C=(window.parent!==window)?(willIntro()?1:4200):9600,H=600,F=3400,W=3.2;
   const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
   const wave=(p,n,i)=>sm((p*(n+W-1)-i)/W);
-  const sdot=(d,lit,shown)=>{d.setAttribute('opacity',shown.toFixed(3));d.setAttribute('r',(3.2+.8*lit).toFixed(2));
+  const sdot=(d,lit,shown)=>{d.setAttribute('opacity',shown.toFixed(3));d.setAttribute('r',(3.7+.9*lit).toFixed(2));
     d.setAttribute('fill','var(--ink)');d.setAttribute('fill-opacity',lit.toFixed(3));
     d.setAttribute('stroke','var(--dim)');d.setAttribute('stroke-width','1.4');d.setAttribute('stroke-opacity',(1-lit).toFixed(3))};
   const f=t=>{const e=t-t0,er=e-IN-P,fe=er-C-H;
     const fp=Math.max(0,Math.min(1,fe/F));
-    for(let i=0;i<SITS;i++){const shown=wave(Math.max(0,Math.min(1,e/IN)),SITS,i),out=fe>0?wave(fp,SITS,i):0;sdot($('s'+i),shown*(1-out),shown)}
+    for(let i=0;i<SITS;i++){const shown=wave(Math.max(0,Math.min(1,e/IN)),SITS,i),out=fe>0?wave(fp,SITS,i):0;{const so=window.parent!==window&&willIntro()?0:1;sdot($('s'+i),shown*(1-out)*so,shown*so)}}
     for(let i=0;i<DAYS;i++){const d=$('d'+i),g=$('g'+i);
       const shown=wave(Math.max(0,Math.min(1,er/C)),DAYS,i),out=fe>0?wave(fp,DAYS,i):0;
       const solo=!(window.parent!==window)||i<(willIntro()?0:7)?1:0;d.setAttribute('opacity',(shown*solo).toFixed(3));
@@ -553,7 +555,7 @@ $('ver').textContent='v'+VERSION;
 let qTimer=0,qOpened=false;
 $('how').addEventListener('pointerdown',()=>{qOpened=false;clearTimeout(qTimer);qTimer=setTimeout(()=>{qOpened=true;openTest()},15000)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('how').addEventListener(ev,()=>clearTimeout(qTimer)));
-$('how').onclick=()=>{if(qOpened){qOpened=false;return}showPage(0);$('howPage').hidden=false};
+$('how').onclick=()=>{if(qOpened){qOpened=false;return}if(window.parent!==window){J.howAt=howStage();save();document.body.classList.remove('fresh')}showPage(0);$('howPage').hidden=false};
 $('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render();if(window.parent!==window&&!J.start&&!starting&&!sitting){starting=true;const t0=performance.now()+500;const f=t=>{const p=Math.max(0,Math.min(1,(t-t0)/1800));setHold(p*(2-p));if(p<1)requestAnimationFrame(f);else{starting=false;beginAnim()}};requestAnimationFrame(f)}}};
 /* the ? pages: three tabs, swipe through every page; dots show the pages within a tab */
 const PAGES=[['paneHow',0]];let pageAt=0;
