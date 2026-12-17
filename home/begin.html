@@ -556,11 +556,12 @@ function showTab(t){hp=Math.max(0,Math.min(NP-1,t));
   $('howBody').innerHTML=hp?TIPS:howText();
   $('hDots').innerHTML=NP<2?'':[...Array(NP)].map((_,k)=>'<i class="'+(k===hp?'on':'')+'"></i>').join('');
 }
-function openHow(){J.howAt=howStage();save();document.body.classList.remove('fresh');showTab(0);$('ver').textContent='v'+VERSION;$('howPage').hidden=false}
+function openHow(){if(window.parent!==window&&parent.referentLesson){parent.referentLesson('begin');return}J.howAt=howStage();save();document.body.classList.remove('fresh');showTab(0);$('ver').textContent='v'+VERSION;$('howPage').hidden=false}
 /* tapping the version 5 times opens the test settings */
 {let n=0,t=0;$('ver').addEventListener('click',()=>{const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=5){n=0;$('hBack').click();openTest()}})}
 /* no hold to begin the first journey: closing the ? pages the first time plays the opening (Kevin, Dec 16) */
-$('hBack').onclick=()=>{$('howPage').hidden=true;const first=!J.seenHow;if(first){J.seenHow=true;save()}render();if(first&&!J.start&&!J.closed&&!beginning)quietStart()};
+$('hBack').onclick=()=>{$('howPage').hidden=true;const first=!J.seenHow;if(first)firstSeen();else render()};
+function firstSeen(){J.seenHow=true;save();render();if(!J.start&&!J.closed&&!beginning)quietStart()}
 /* Dec 17 (Kevin): closing the ? the first time simply brings in the 3 grey lines, ready for the first hold; no opening */
 function quietStart(){const solo=willIntro();if(solo)J.learned=false;J.start=today();J.closed=false;J.wk=0;vis=solo?0:7;save();
   const ds=[...openDays.children];ds.forEach((d,i)=>{d.className=i?'':'first today';d.style.opacity=i<(solo?0:7)?1:0});
@@ -627,6 +628,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){resumeTim
 setInterval(()=>{if(running===null&&!beginning)render()},60000);
 checkEnd();save();
 resumeTimer();
+/* the doorway (Kevin, Dec 17): the ? opens this practice's lesson in orient, which holds the how-to and tips.
+   Orient reads them here, and marks the stage it showed (referent-home-seen-begin); reading it back turns the ? grey,
+   and the first time, once this page is showing, starts quietly as closing the ? used to */
+window.referentHowNow=()=>({stage:howStage(),text:(()=>{const d=document.createElement('div');d.innerHTML=howText();return [...d.querySelectorAll('p')].map(p=>p.innerHTML)})(),tips:['Hold an action to begin it.','Interrupted? Hold it again to start it over.']});
+function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-home-seen-begin')}catch(e){}
+  if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full){firstSeen()}}else if(full)render()}
+window.referentShown=()=>lessonSync(true);
+lessonSync(false);
 render(true);
 /* the tester's 'play the sign': the hold's animation on its own, then back */
 window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>litAll(p))(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>litAll(mode()==='done'?1:0),1400)};requestAnimationFrame(step)};

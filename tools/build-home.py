@@ -133,9 +133,10 @@ build("index.html", "arrive.html", [
     ("    if(n===SITS)setTimeout(celebrate,1200);", "    if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200);"),
     # no hold to begin the first journey: closing the ? pages the first time plays the opening (Kevin, Dec 16)
     ("$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render()}};",
-     "$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render();"
+     "$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow)firstSeen()};\n"
      # Dec 17 (Kevin): no white ring or opening wave on closing; the grey dot simply appears, ready for the first hold
-     "if(" + EMB + "&&!J.start&&!starting&&!sitting){if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:7;save();lastCount=0;render()}}};"),
+     "function firstSeen(){J.seenHow=true;save();render();"
+     "if(" + EMB + "&&!J.start&&!starting&&!sitting){if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:7;save();lastCount=0;render()}}"),
     ("J.start=key(today());J.closed=false;save();lastCount=0;starting=false;render()};",
      "if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:7;save();lastCount=0;starting=false;render()};"),
     # Dec 17 (Kevin): on the first journey's first day the 7 small circles stay hidden until the first sit is done,
@@ -145,7 +146,7 @@ build("index.html", "arrive.html", [
     ("sdot($('s'+i),shown*(1-out),shown)", "{const so=" + EMB + "&&willIntro()?0:1;sdot($('s'+i),shown*(1-out)*so,shown*so)}"),
     # opening the ? records which line it showed
     ("$('how').onclick=()=>{if(qOpened){qOpened=false;return}showPage(0);",
-     "$('how').onclick=()=>{if(qOpened){qOpened=false;return}if(" + EMB + "){J.howAt=howStage();save();document.body.classList.remove('fresh')}showPage(0);"),
+     "$('how').onclick=()=>{if(qOpened){qOpened=false;return}if(" + EMB + "&&parent.referentLesson){parent.referentLesson('arrive');return}if(" + EMB + "){J.howAt=howStage();save();document.body.classList.remove('fresh')}showPage(0);"),
     # the 7 small circles a little bigger (Kevin, Dec 17): 3.2 to 3.7 open, 4 to 4.6 filled
     ("r=\"4\"/>`}).join('')}", "r=\"4.6\"/>`}).join('')}"),
     ("if(i<Math.min(n,SITS)){d.setAttribute('r','4');", "if(i<Math.min(n,SITS)){d.setAttribute('r','4.6');"),
@@ -160,6 +161,15 @@ build("index.html", "arrive.html", [
     # tips, a second page of the ?, swiped to (Kevin, Dec 17): the undo, with its context
     ('  <div class="steps pane" id="paneHow">',
      '  <div class="steps pane" id="paneTips" hidden><p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Interrupted? Hold the stone again during a moment to undo it. It won\'t count.</p></div>\n  <div class="steps pane" id="paneHow">'),
+    # the doorway (Kevin, Dec 17): the ? opens arrive's lesson in orient, which holds the how-to and tips. Orient reads
+    # them here and marks the stage it showed (referent-home-seen-arrive); reading that back turns the ? grey, and the
+    # first time, once this page is showing, starts quietly as closing the ? used to
+    ("\nrender();\n}\n</script>",
+     "\nwindow.referentHowNow=()=>({stage:howStage(),text:[['Hold to begin a 3-minute moment.','7 moments in one day.','Arrive 7 times a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.','Arrive 7 times a day, 21&nbsp;days in a row. Miss a day, and the journey resets.'][howStage()]],"
+     "tips:['Interrupted? Hold the stone again during a moment to undo it. It won\\'t count.']});\n"
+     "function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-home-seen-arrive')}catch(e){}\n"
+     "  if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full)firstSeen()}else if(full)render()}\n"
+     "window.referentShown=()=>lessonSync(true);\nlessonSync(false);\nrender();\n}\n</script>"),
 ])
 
 # become (was begin) and glimpse (was look) were generated from begin/index.html and look/index.html until Dec 15.

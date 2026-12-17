@@ -556,8 +556,9 @@ $('ver').textContent='v'+VERSION;
 let qTimer=0,qOpened=false;
 $('how').addEventListener('pointerdown',()=>{qOpened=false;clearTimeout(qTimer);qTimer=setTimeout(()=>{qOpened=true;openTest()},15000)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('how').addEventListener(ev,()=>clearTimeout(qTimer)));
-$('how').onclick=()=>{if(qOpened){qOpened=false;return}if(window.parent!==window){J.howAt=howStage();save();document.body.classList.remove('fresh')}showPage(0);$('howPage').hidden=false};
-$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render();if(window.parent!==window&&!J.start&&!starting&&!sitting){if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:7;save();lastCount=0;render()}}};
+$('how').onclick=()=>{if(qOpened){qOpened=false;return}if(window.parent!==window&&parent.referentLesson){parent.referentLesson('arrive');return}if(window.parent!==window){J.howAt=howStage();save();document.body.classList.remove('fresh')}showPage(0);$('howPage').hidden=false};
+$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow)firstSeen()};
+function firstSeen(){J.seenHow=true;save();render();if(window.parent!==window&&!J.start&&!starting&&!sitting){if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:7;save();lastCount=0;render()}}
 /* the ? pages: three tabs, swipe through every page; dots show the pages within a tab */
 const PAGES=[['paneHow',0],['paneTips',0]];let pageAt=0;
 function showPage(i){pageAt=Math.max(0,Math.min(PAGES.length-1,i));const[id,tab]=PAGES[pageAt];
@@ -652,6 +653,11 @@ window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min
 const runP=(ms,f,done)=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
 window.demoOpening=()=>{if(starting||sitting)return;const keep=J.start?JSON.stringify(J):null;J=Object.assign(blank(),{seenHow:true,quick:J.quick,short:J.short,m61:true});render();runP(BEGIN_HOLD,p=>setHold(p),()=>{setHold(1);beginAnim();if(keep)setTimeout(()=>{J=Object.assign(blank(),JSON.parse(keep));save();render()},19000)})};
 referentWord($('paneWord'),'ma');
+window.referentHowNow=()=>({stage:howStage(),text:[['Hold to begin a 3-minute moment.','7 moments in one day.','Arrive 7 times a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.','Arrive 7 times a day, 21&nbsp;days in a row. Miss a day, and the journey resets.'][howStage()]],tips:['Interrupted? Hold the stone again during a moment to undo it. It won\'t count.']});
+function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-home-seen-arrive')}catch(e){}
+  if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full)firstSeen()}else if(full)render()}
+window.referentShown=()=>lessonSync(true);
+lessonSync(false);
 render();
 }
 </script>
