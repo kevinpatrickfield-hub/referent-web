@@ -151,6 +151,12 @@ build("index.html", "arrive.html", [
     ("if(i<Math.min(n,SITS)){d.setAttribute('r','4');", "if(i<Math.min(n,SITS)){d.setAttribute('r','4.6');"),
     ("else{d.setAttribute('r','3.2');", "else{d.setAttribute('r','3.7');"),
     ("d.setAttribute('r',(3.2+.8*lit).toFixed(2));", "d.setAttribute('r',(3.7+.9*lit).toFixed(2));"),
+    # Dec 17 (Kevin): after the very first moment the 7 circles appear slowly, one after another, then the first fills in
+    ("hideOne=true;render();const n=countToday(),fresh=n>lastCount;lastCount=n;setTimeout(()=>{hideOne=false;render();",
+     "hideOne=true;render();const n=countToday(),fresh=n>lastCount;lastCount=n;const fw=J.learned===false&&n===1&&fresh;"
+     "if(fw)for(let i=0;i<SITS;i++){const s=$('s'+i);s.style.transition='none';s.style.opacity='0';void s.getBoundingClientRect();s.style.transition='opacity 1.6s ease '+(.6+i*.45)+'s';s.style.opacity='1'}"
+     "setTimeout(()=>{if(fw)for(let i=0;i<SITS;i++){$('s'+i).style.transition='';$('s'+i).style.opacity=''}hideOne=false;render();"),
+    (",900);return}", ",fw?5200:900);return}"),
 ])
 
 # become (was begin) and glimpse (was look) were generated from begin/index.html and look/index.html until Dec 15.
