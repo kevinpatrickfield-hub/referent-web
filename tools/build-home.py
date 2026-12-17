@@ -90,7 +90,7 @@ build("index.html", "arrive.html", [
      ".about p{font-size:18px;line-height:1.6;margin:0 0 14px;color:var(--soft)}\n.about .w{color:var(--ink)}\n"
      "html.in .panes{overflow:hidden}html.in .bar{height:40px}html.in .bar button{height:40px}\n"
      "html.in .steps{padding:4px 24px 0;display:flex;flex-direction:column;justify-content:center;flex:1}"
-     "html.in .steps p.plain{font-size:15px;line-height:1.5;margin:0 0 18px;color:var(--soft)}html.in .steps h3{font-size:15px;margin:0 0 1px}html.in .steps p{font-size:13px;margin:0 0 12px;line-height:1.4}\n"
+     "html.in .steps p.plain{font-size:15px;line-height:1.5;margin:0 0 18px;color:var(--soft)}html.in .steps p.undo{font-size:12px;opacity:.75;margin:0}html.in .steps h3{font-size:15px;margin:0 0 1px}html.in .steps p{font-size:13px;margin:0 0 12px;line-height:1.4}\n"
      "html.in .about{padding:0 24px 8px}html.in .about p{font-size:13px;line-height:1.45;margin:0 0 9px}\n"
      "html.in .about .word{font-size:18px;margin:14px 0 2px}html.in .about .def{font-size:14px;margin:0 0 10px}\n"
      "html.in .about .ladder{width:44%}html.in .about .tri{width:58%;margin:4px auto 12px}\n"
@@ -114,8 +114,10 @@ build("index.html", "arrive.html", [
      "const f=t=>{const p=Math.min(1,(t-t0)/T);for(let i=from;i<to;i++){const o=sm((p*(N+W-1)-(i-from))/W).toFixed(3);$('d'+i).setAttribute('opacity',o);$('g'+i).setAttribute('opacity',o)}"
      "if(p<1)requestAnimationFrame(f);else{vis=to;revealing=false;for(let i=0;i<DAYS;i++)$('g'+i).removeAttribute('opacity');render()}};requestAnimationFrame(f)}\n"
      "function syncVis(){const t=visTarget();if(vis<0||t<vis){vis=t;return}if(t>vis&&!revealing&&!veiled&&!starting){const from=vis;revealing=true;setTimeout(()=>revealDays(from,t),from===0?2200:5200)}}\n"
-     "function howText(){const p=$('paneHow');if(!p)return;const more=!!J.start&&J.learned!==false;"
-     "p.innerHTML='<p class=\"plain\">'+(more?'Each pause is 3&nbsp;minutes. Complete 7 each day for 7 days in a row to advance.':'Press and hold the stone to pause for 3&nbsp;minutes. Complete 7 in one day to advance.')+'</p>'}\n"
+     # the ? says only the next step, and changes as you go (Kevin's wording, instructions doc, Dec 17)
+     "function howText(){const p=$('paneHow');if(!p)return;const any=!!J.start&&Object.values(J.sits).some(a=>a&&a.length);"
+     "const t=!any?'Hold to begin a 3-minute moment.':J.learned===false?'7 moments in one day.':J.number>1?'Arrive 7 times a day, 21&nbsp;days in a row. Miss a day, and the journey resets.':'Arrive 7 times a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.';"
+     "p.innerHTML='<p class=\"plain\">'+t+'</p><p class=\"plain undo\">Hold again to undo, if needed.</p>'}\n"
      "function checkpoint(){"),
     ("let ch=false;if(r.moved){J.start=r.start;ch=true}", "let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}"),
     ("  checkEnd();\n  const n=shownToday(),full=n>=SITS;",
