@@ -31,10 +31,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
    so the whole thing reads in depth. A tap on orient opens the lessons */
 #signs{position:absolute;inset:0;pointer-events:none}.sign{pointer-events:auto}
 .sign{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px}
-#centre{position:absolute;left:calc(180px - var(--os,100px)/2);top:calc(196px - var(--os,100px)/2);width:var(--os,100px);height:var(--os,100px);overflow:visible;cursor:pointer;z-index:1}
+#centre{position:absolute;left:calc(180px - var(--os,136px)/2);top:calc(196px - var(--os,136px)/2);width:var(--os,136px);height:var(--os,136px);overflow:visible;cursor:pointer;z-index:1}
 #centre svg{width:100%;height:100%;overflow:visible}
 #centre line{stroke:#4a4845;transition:stroke 1.6s ease}#centre line.on{stroke:var(--ink)}
-#centre .nd{fill:var(--ink);opacity:0;transition:opacity 1.2s ease}#centre.first .nd{opacity:1} /* a dot where the axes meet: something new inside (Kevin, Dec 17) */
+#centre .nd line{stroke:var(--ink)}#centre .nd{opacity:1} /* a dot where the axes meet: something new inside (Kevin, Dec 17) */
 .pip{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;border:1.4px solid var(--grey);opacity:0;transition:opacity 1.2s ease,background 1.2s ease,border-color 1.2s ease;pointer-events:none}
 .pip.on{opacity:1}.pip.full{background:var(--ink);border-color:var(--ink)}
 .sign.near svg{transform:scale(1.14)}.sign.far svg{transform:scale(.86)}
@@ -90,7 +90,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.74'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.75'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -168,12 +168,14 @@ const POS=[0,3,1,4,2,5],AT=ANG.map((_,p)=>POS.indexOf(p)); // screen degrees: to
 const lit=a=>H.all||!a.after||passed[a.after]();
 $('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,x=180+124*Math.cos(an),y=196+124*Math.sin(an);
   return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?bare(a.sign):''}<span class="nm"></span></button>`}).join('');
-/* orient: six half-axes from the centre, one per practice */
-$('centre').innerHTML='<svg viewBox="-160 -160 320 320" aria-hidden="true">'+ANG.map((d,i)=>{const x=(Math.cos(d*Math.PI/180)*150).toFixed(1),y=(Math.sin(d*Math.PI/180)*150).toFixed(1),sw=11;
-  return `<line data-i="${i}" x1="0" y1="0" x2="${x}" y2="${y}" stroke-width="${sw}" stroke-linecap="round"${i%2?` stroke-dasharray="${(sw*.1).toFixed(1)} ${(sw*1.6).toFixed(1)}"`:''}/>`}).join('')+'<circle class="nd" cx="0" cy="0" r="13"/></svg>';
+/* orient: six half-axes from the centre, one per practice. At the centre, in a small gap, a small asterisk of six even
+   arms, always white: the still point (Kevin, Dec 17). New things are marked in orient's list. An axis turns white when both its practices are complete */
+const G0=50,NR=27;
+$('centre').innerHTML='<svg viewBox="-160 -160 320 320" aria-hidden="true">'+ANG.map((d,i)=>{const c=Math.cos(d*Math.PI/180),sn=Math.sin(d*Math.PI/180),x=(c*150).toFixed(1),y=(sn*150).toFixed(1),sw=11;
+  return `<line data-i="${i}" x1="${(c*G0).toFixed(1)}" y1="${(sn*G0).toFixed(1)}" x2="${x}" y2="${y}" stroke-width="${sw}" stroke-linecap="round"${i%2?` stroke-dasharray="${(sw*.1).toFixed(1)} ${(sw*1.6).toFixed(1)}"`:''}/>`}).join('')+'<g class="nd">'+[0,60,120].map(d=>{const a=d*Math.PI/180,x=(Math.sin(a)*NR).toFixed(1),y=(-Math.cos(a)*NR).toFixed(1);return `<line x1="${-x}" y1="${-y}" x2="${x}" y2="${y}" stroke-width="9" stroke-linecap="round"/>`}).join('')+'</g></svg>';
 /* a small circle on each axis, between orient and the sign (Kevin): it appears, empty, once the practice's first
    7 days are done (which opens the next one), and fills white with the line when the whole journey is complete */
-$('pips').innerHTML=ANG.map((d,i)=>{const a=d*Math.PI/180;return `<i class="pip" data-i="${i}" style="left:${(180+72*Math.cos(a)).toFixed(1)}px;top:${(196+72*Math.sin(a)).toFixed(1)}px"></i>`}).join('');
+$('pips').innerHTML=ANG.map((d,i)=>{const a=d*Math.PI/180;return `<i class="pip" data-i="${i}" style="left:${(180+84*Math.cos(a)).toFixed(1)}px;top:${(196+84*Math.sin(a)).toFixed(1)}px"></i>`}).join('');
 window.referentSigns=()=>APPS.map(a=>bare(a.sign));
 /* a lesson opens once its practice's first 7 days are done, as its small circle appears (Kevin, Dec 16) */
 window.referentOpen=()=>APPS.map(a=>H.all||passed[a.id]());
@@ -199,7 +201,7 @@ window.referentDone=()=>APPS.map(a=>!!complete[a.id]());
 function render(){
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a)||a.id==='arrive'&&first())});
   $('centre').classList.toggle('first',first()||anyNew());
-  const done=window.referentDone();$('centre').querySelectorAll('line').forEach(l=>l.classList.toggle('on',done[AT[+l.dataset.i]]));
+  const done=window.referentDone();$('centre').querySelectorAll('line').forEach(l=>{const q=+l.dataset.i;l.classList.toggle('on',done[AT[q]]&&done[AT[(q+3)%6]])});
   $('pips').querySelectorAll('.pip').forEach(p=>{const k=AT[+p.dataset.i],a=APPS[k],ok=done[k]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[k])});
   $('tAll').textContent=H.all?'light all: on':'light all: off';
   $('ver').textContent='referent v'+VERSION;$('build').textContent='v'+VERSION;
