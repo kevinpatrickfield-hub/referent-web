@@ -73,10 +73,16 @@ build("index.html", "arrive.html", [
     ("<span>referent · arrive</span>", "<span>arrive</span>"),
     # let go of a hold and its white line winds back round the circle
     ("function setHold(p){", "let holdP=0;\nfunction windBack(){const from=holdP,t0=performance.now();const f=t=>{if(holding)return;const e=Math.min(1,(t-t0)/(500*from+80));setHold(from*(1-e*(2-e)));if(e<1)requestAnimationFrame(f)};requestAnimationFrame(f)}\nfunction setHold(p){holdP=p;"),
-    ("cancelAnimationFrame(holdRaf);setHold(sitting||starting?1:0);", "cancelAnimationFrame(holdRaf);if(sitting||starting)setHold(1);else windBack();"),
+    ("cancelAnimationFrame(holdRaf);setHold(sitting||starting?1:0);", "cancelAnimationFrame(holdRaf);if(sitting||starting)setHold(sitting&&!J.stone?sitLeft():1);else windBack();"),
     # the opening inside home: the 21 days aren't shown (none before the first week, 7 after), so the seven fade back
     # straight away instead of staying lit through an unseen wave of days (Kevin, Dec 16: "the 7 small circles stay lit")
     ("const t0=performance.now()+400,IN=3600,P=200,C=9600,H=600,F=3400,W=3.2;", "const t0=performance.now()+400,IN=3600,P=200,C=(" + EMB + ")?(willIntro()?1:4200):9600,H=600,F=3400,W=3.2;"),
+    # a quiet timer (Kevin, Dec 17): during a sit the bold ring unwinds, so it is gone at the bell. Holding to stop
+    # a sit unwinds what is left of it
+    ("function beginSit(){", "function sitLeft(){return Math.max(0,1-(Date.now()-t0)/dur)}\nfunction tick(){if(sitting&&!holding&&!J.stone)setHold(sitLeft())}\nfunction beginSit(){"),
+    ("if(Date.now()-t0>=dur)finish(new Date(t0))},250)", "tick();if(Date.now()-t0>=dur)finish(new Date(t0))},250)", 2),
+    ("const was=sitting;", "const was=sitting,from=sitting&&!J.stone?sitLeft():1;"),
+    ("setHold(was?1-p:p)", "setHold(was?from*(1-p):p)"),
     # the ? pages: no tab titles; one page, how this works
     ("</style>\n</head>", "html.in .tabs{display:none}\n</style>\n<script src=\"words.js\"></script>\n</head>"),
     ("const PAGES=[['paneHow',0],['paneHow2',1],['paneWhat',2],['paneLadder',2]];", "const PAGES=[['paneHow',0]];"), # only how this works: by design, what this is and ma moved to arrive's lesson under orient (Kevin, Dec 16)
