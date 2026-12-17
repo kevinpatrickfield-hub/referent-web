@@ -48,6 +48,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* a practice: its own frame, the Light Phone's size */
 .frame{position:absolute;inset:0;width:360px;height:413px;border:0;background:#000;color-scheme:dark;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .frame.on{opacity:1;pointer-events:auto}
+/* the way back from a practice: an arrow in the bottom-left corner that points back toward the centre, along the
+   practice's own axis, so leaving reads as returning down the dimension you came out along (Kevin, Dec 17) */
+#out{position:absolute;left:0;bottom:0;width:52px;height:50px;z-index:3;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s ease}
+#out.on{opacity:1;pointer-events:auto}
+#out svg{width:20px;height:20px;overflow:visible}
 /* test settings: hold the corner name 5 s */
 #test{position:absolute;inset:0;background:#000;z-index:5;display:flex;align-items:center;justify-content:center}
 #test div{display:flex;flex-direction:column;align-items:flex-start}
@@ -73,6 +78,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     <div id="signs"></div>
     <button id="name" aria-label="test settings"></button>
   </div>
+  <button id="out" aria-label="back"></button>
   <section id="test" hidden>
     <div>
       <span class="h">test settings</span>
@@ -90,7 +96,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.81'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.82'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -234,11 +240,15 @@ function open(a){
   // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
   $('home').classList.add('away');H.open=a.id;save();
   Promise.all([ready,new Promise(ok=>setTimeout(ok,700))]).then(()=>{if(a.id==="orient")try{f.contentWindow.render();if(lessonNext!=null)f.contentWindow.showLesson(lessonNext,true)}catch(e){}lessonNext=null;
-    f.classList.add("on");opening=false;bar();try{f.contentWindow.referentShown&&f.contentWindow.referentShown()}catch(e){}
+    f.classList.add("on");outFor(a);opening=false;bar();try{f.contentWindow.referentShown&&f.contentWindow.referentShown()}catch(e){}
     try{f.contentWindow.focus()}catch(e){}});
 }
 /* each practice's corner name calls this: back to the six */
-window.referentHome=()=>{setTimeout(()=>checkUpdate(true),900);Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>$('home').classList.remove('away'),650);
+function outFor(a){const k=APPS.indexOf(a);if(k<0)return;const d=ANG[POS[k]]+180;
+  $('out').innerHTML='<svg viewBox="-10 -10 20 20"><g transform="rotate('+d+')" fill="none" stroke="#808080" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="-7.5" y1="0" x2="7.5" y2="0"/><polyline points="2.5,-5 7.5,0 2.5,5"/></g></svg>';
+  $('out').classList.add('on')}
+$('out').addEventListener('click',()=>window.referentHome());
+window.referentHome=()=>{$('out').classList.remove('on');setTimeout(()=>checkUpdate(true),900);Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>$('home').classList.remove('away'),650);
   document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render()};
 $('centre').addEventListener('click',()=>open(ORIENT));
 $('signs').addEventListener('click',e=>{
