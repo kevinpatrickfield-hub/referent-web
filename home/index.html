@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.70'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.71'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -148,7 +148,7 @@ const complete={
   ask:()=>{const j=read('referent-home-ask');return !!j&&(!!j.closed||j.number>1)},
   witness:()=>{const j=read('referent-home-witness');return !!j&&Object.keys(j.done||{}).length>=7},
 };
-const APPS=[ // clockwise from the top, each on an end of orient's axes (Kevin, Dec 16). ask is shown as wonder, rest as know, look as notice; ids and storage stay
+const APPS=[ // in the order they open; where each sits is POS above (Kevin, Dec 17). ask is shown as wonder, rest as know, look as notice; ids and storage stay
   {id:'arrive',sign:'open',page:'arrive.html'},
   {id:'begin',sign:'begin',page:'begin.html',after:'arrive'},
   {id:'look',sign:'corners',page:'look.html',after:'begin'},
@@ -157,12 +157,16 @@ const APPS=[ // clockwise from the top, each on an end of orient's axes (Kevin, 
   {id:'witness',sign:'rings',page:'witness.html',after:'ask'},
 ];
 const ORIENT={id:'orient',page:'orient.html'}; // the lessons
-const ANG=[-90,-30,30,90,150,210]; // screen degrees: top, then clockwise. Even ones sit on the solid (near) halves
+const ANG=[-90,-30,30,90,150,210];
+/* the pairs (Kevin, Dec 17): each practice sits across orient from its partner, on one axis. arrive ↔ become (stillness ↔ action),
+   notice ↔ know (openness ↔ focus), wonder ↔ witness (alone ↔ together). The first of each pair steps clockwise from the top;
+   they still open one at a time, in the same order. POS: each practice's place on the six half-axes; AT: the practice at each place */
+const POS=[0,3,1,4,2,5],AT=ANG.map((_,p)=>POS.indexOf(p)); // screen degrees: top, then clockwise. Even ones sit on the solid (near) halves
 /* tester mode no longer opens everything by itself (Kevin, Dec 16: a middle ground): it gives quick timers and the
    buttons under the screen, while the locks stay real unless "light all" is on */
 const lit=a=>H.all||!a.after||passed[a.after]();
-$('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[i]*Math.PI/180,x=180+124*Math.cos(an),y=196+124*Math.sin(an);
-  return `<button class="sign ${i%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?bare(a.sign):''}<span class="nm"></span></button>`}).join('');
+$('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,x=180+124*Math.cos(an),y=196+124*Math.sin(an);
+  return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?bare(a.sign):''}<span class="nm"></span></button>`}).join('');
 /* orient: six half-axes from the centre, one per practice */
 $('centre').innerHTML='<svg viewBox="-160 -160 320 320" aria-hidden="true">'+ANG.map((d,i)=>{const x=(Math.cos(d*Math.PI/180)*150).toFixed(1),y=(Math.sin(d*Math.PI/180)*150).toFixed(1),sw=11;
   return `<line data-i="${i}" x1="0" y1="0" x2="${x}" y2="${y}" stroke-width="${sw}" stroke-linecap="round"${i%2?` stroke-dasharray="${(sw*.1).toFixed(1)} ${(sw*1.6).toFixed(1)}"`:''}/>`}).join('')+'</svg>';
@@ -191,8 +195,8 @@ window.referentDone=()=>APPS.map(a=>!!complete[a.id]());
 function render(){
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a)||a.id==='arrive'&&first())});
   $('centre').classList.toggle('first',first());
-  const done=window.referentDone();$('centre').querySelectorAll('line').forEach(l=>l.classList.toggle('on',done[+l.dataset.i]));
-  $('pips').querySelectorAll('.pip').forEach(p=>{const a=APPS[+p.dataset.i],ok=done[+p.dataset.i]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[+p.dataset.i])});
+  const done=window.referentDone();$('centre').querySelectorAll('line').forEach(l=>l.classList.toggle('on',done[AT[+l.dataset.i]]));
+  $('pips').querySelectorAll('.pip').forEach(p=>{const k=AT[+p.dataset.i],a=APPS[k],ok=done[k]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[k])});
   $('tAll').textContent=H.all?'light all: on':'light all: off';
   $('ver').textContent='referent v'+VERSION;$('build').textContent='v'+VERSION;
   $('tTester').textContent=H.tester?'tester mode: on':'tester mode: off';
