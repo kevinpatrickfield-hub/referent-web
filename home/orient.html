@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #home{position:absolute;left:0;bottom:0;padding:14px 16px;color:var(--info);font-size:20px}
 #back{position:absolute;left:0;bottom:0;padding:14px 16px;color:var(--info);font-size:20px}
 #name{position:absolute;bottom:0;right:2px;padding:12px;color:var(--info);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:2}
-#name .s{width:18px;height:18px;display:flex}#name .s svg{width:18px;height:18px;overflow:visible}#name .s svg line{stroke:var(--ink)!important}
+#name .s{width:18px;height:18px;display:flex}#name .s svg{width:18px;height:18px;overflow:visible}#name .s svg line{stroke:var(--ink)!important}#name .s svg.stone{width:15px;height:20px;margin:-2px auto 0}
 </style>
 </head>
 <body>
@@ -179,7 +179,9 @@ window.showLesson=i=>{const d=done(),h=i<0?null:how(i);cur={id:i<0?'referent':ID
   corner(i);showPage(0);$('lesson').classList.add('on')};
 /* the corner names where you are, with its sign above: referent on the list, the lesson's name in a lesson;
    no sign at the top (Kevin, Dec 17) */
-function corner(i){const n=i==null?'referent':i<0?L0:LESSONS[i][0];$('name').querySelector('.s').innerHTML=sign(i==null?-1:i);$('name').querySelector('.t').textContent=n;$('name').setAttribute('aria-label',n)}
+/* on the list, the stone itself above referent (Kevin, Dec 17) */
+const STONE='<svg viewBox="-10 -2 720 954" class="stone"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#faf9f6" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>';
+function corner(i){const n=i==null?'referent':i<0?L0:LESSONS[i][0];$('name').querySelector('.s').innerHTML=i==null?STONE:sign(i);$('name').querySelector('.t').textContent=n;$('name').setAttribute('aria-label',n)}
 window.lessonPage=showPage;
 {let x0=null;const l=$('lesson');l.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  l.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-50)showPage(pg+1);else if(dx>50)showPage(pg-1);x0=null});
