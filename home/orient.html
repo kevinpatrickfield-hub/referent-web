@@ -24,6 +24,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #list button .new{display:flex;margin-left:-6px}#list button .new svg{width:9px;height:9px;overflow:visible}
 .how p{margin:0 0 14px;color:var(--info);font-size:16px;line-height:1.5}
 .how .intro{color:var(--ink);margin-bottom:22px}
+.axes .ax{color:var(--dim);font-size:18px;margin:0 0 16px;transition:color .6s ease}.axes .ax.on{color:var(--ink)}.axes .ax span{color:var(--dim)}
 .how .tl{font-size:12px;opacity:.75;margin:0 0 10px}
 
 #lesson{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s ease;pointer-events:none}
@@ -74,7 +75,9 @@ function open(i){if(i===6)return done().every(Boolean);try{return parent.referen
 /* each practice's how-to: its current line(s) and its tips. The practice gives them (through home); before it has
    ever been opened, its first stage, as written here. Keep these in step with each practice's own howText and TIPS */
 /* a line on what each practice is for, above its how-to (Kevin, Dec 17); arrive's only, for now */
-const INTRO={arrive:'arrive helps you pause during your day.'};
+const INTRO={arrive:'arrive helps you pause during your day.',begin:'become helps you give yourself fully to what you\'re doing.',
+  look:'notice helps you see what\'s in front of you.',rest:'know helps you rest in stillness.',ask:'wonder helps you redefine your experience.',
+  witness:'witness helps you be fully with another person.'};
 const IDS=['arrive','begin','look','rest','ask','witness'];
 const FIRST={
   arrive:{stage:0,text:['To begin, press and hold the stone for your first 3-minute moment.'],tips:['Interrupted? Hold the stone again during a moment to undo it. It won\'t count.']},
@@ -146,7 +149,7 @@ const LADDER=`<svg viewBox="-24 -10 308 214" class="tri" aria-label="A triangle:
     <p>Turning from the shadows, we wake to the wonder of being.</p>`;
 const why=(ps)=>'<div class="why"><h2>by design</h2>'+ps.map(p=>'<p>'+p+'</p>').join('')+'</div>';
 const PAGES={
-  referent:[WHAT,'<div class="lad">'+LADDER+'</div>'],
+  referent:['axes',WHAT,'<div class="lad">'+LADDER+'</div>'],
   arrive:[why(['<b>3 minutes</b> — short enough to begin anywhere, long enough to arrive.','<b>7 times a day</b> — practice is about returning.','<b>21 days</b> — long enough to shift your perception.','No notifications. You choose it. <b>Remembering is the practice.</b>']),'word:ma'], /* what this is and the triangle moved to referent (Kevin, Dec 17) */
   become:[why(['<b>3 things</b> — enough for a day.','<b>7 minutes</b> — long enough to become what you\'re doing.','<b>21 days</b> — long enough to change a habit.','The goal isn\'t to finish. It\'s to choose, and to begin. <b>Starting is the practice.</b>']),'word:narikiru'],
   notice:[why(['<b>1 a day</b> — one time, one meeting.','<b>unseen</b> — so you look at the world, not the picture.','<b>3 days</b> — long enough to forget, and see again.']),'word:ichigo'],
@@ -162,6 +165,10 @@ function pagesOf(){const h=cur.how,ps=[];if(h){ps.push('how');if(h.tips&&h.tips.
   return ps.concat(PAGES[cur.name],cur.done?['cont']:[])}
 function showPage(i){const ps=pagesOf();pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
+  else if(p==='axes'){const L=(()=>{try{return parent.referentLit()}catch(e){return [true,false,false,false,false,false]}})();
+    /* the 3 pairs, white once open (Kevin, Dec 17): an axis opens with the first practice on it */
+    const ax=[['stillness','action',0],['openness','focus',2],['alone','together',4]];
+    b.innerHTML='<div class="pg how axes"><p class="intro">referent is a practice of attention, in 3 pairs.</p>'+ax.map(([a,z,k])=>'<p class="ax'+(L[k]?' on':'')+'">'+a+' <span>·</span> '+z+'</p>').join('')+'</div>'}
   else if(p==='how')b.innerHTML='<div class="pg how">'+(INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='tips')b.innerHTML='<div class="pg how"><p class="tl">tips</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
