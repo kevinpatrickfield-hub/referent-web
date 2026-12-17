@@ -50,7 +50,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .frame.on{opacity:1;pointer-events:auto}
 /* the way back from a practice: an arrow in the bottom-left corner that points back toward the centre, along the
    practice's own axis, so leaving reads as returning down the dimension you came out along (Kevin, Dec 17) */
-#out{position:absolute;left:0;bottom:0;width:58px;height:54px;z-index:3;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s ease}
+#out{position:absolute;right:0;bottom:0;width:58px;height:54px;z-index:3;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s ease}
 #out.on{opacity:1;pointer-events:auto}
 #out svg{width:34px;height:34px;overflow:visible;opacity:.6}#out svg line{stroke:var(--ink)!important}
 /* test settings: hold the corner name 5 s */
@@ -96,7 +96,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.85'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.86'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -235,7 +235,7 @@ function open(a){
   let ready=Promise.resolve();
   if(!f){f=document.createElement('iframe');f.className='frame';f.title='referent · '+a.id;
     f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');
-    ready=new Promise(ok=>{f.addEventListener('load',()=>{try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}';f.contentDocument.head.appendChild(st)}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
+    ready=new Promise(ok=>{f.addEventListener('load',()=>{try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}#name{right:auto!important;left:2px!important}' /* names bottom left, the way out bottom right (Kevin, Dec 17) */;f.contentDocument.head.appendChild(st)}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
     f.src=a.page+'?v='+VERSION;$('stage').appendChild(f);frames[a.id]=f}
   // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
   $('home').classList.add('away');H.open=a.id;save();
