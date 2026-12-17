@@ -361,7 +361,7 @@ const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, on
 /* one page, only the next step, changing as you go; the ? turns white when its words have changed since it was last opened (J.howAt; Kevin, Dec 17) */
 let hp=0;const NP=1;
 const howStage=()=>frames().length?1:0;
-function showHow(){hp=0;const t=[['Press and hold to open a window.','Hold to notice, then write one line about what you notice.'],['Notice one moment a day. Your gallery develops 3 days after you fill the 21 windows.']][howStage()];
+function showHow(){hp=0;const t=[['Hold to open a window, and again to notice. Then write one line about what you notice.'],['Notice one moment a day. Your gallery develops 3 days after you fill the 21 windows.']][howStage()];
   $('howBody').innerHTML=t.map(x=>'<p class="plain">'+x+'</p>').join('');$('hDots').innerHTML=''}
 $('how').onclick=()=>{J.howAt=howStage();save();document.body.classList.remove('fresh');showHow(0);$('howPage').hidden=false};
 /* no hold to begin the first roll: closing the ? pages the first time begins it, as in arrive and become (Dec 16) */
