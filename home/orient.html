@@ -189,7 +189,7 @@ function pagesOf(){const h=cur.how,ps=[];if(h){ps.push('how');if(h.tips&&h.tips.
   return ps.concat(PAGES[cur.name])} /* no contemplation page for now (Kevin's review, Dec 17) */
 function showPage(i){const ps=pagesOf();pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
-  else if(p==='whole')b.innerHTML='<div class="pg how whole"><p>Words divide the world into opposites: being and doing, open and focused, alone and together.</p><p>Each pair points to a whole.</p><p>Each side deepens the other.</p><p class="intro">Where the two meet, there are no&nbsp;words.</p></div>'; /* the bridge from the definition to the 3 dimensions (Kevin, Dec 17) */
+  else if(p==='whole')b.innerHTML='<div class="pg how whole"><p>Words divide the world into opposites: being and doing, open and focused, alone and together.</p><p>Each pair points to a whole.</p><p>Each side deepens the other.</p><p class="intro">Where all opposites meet, there are no&nbsp;words.</p></div>'; /* the bridge from the definition to the 3 dimensions (Kevin, Dec 17) */
   else if(p==='def')b.innerHTML='<div class="pg defpg"><h3 class="dw">referent:</h3><p class="def">that which a sign / word points to</p></div>'; /* the definition first (Kevin's review, Dec 17) */
   else if(p==='axes'){const L=(()=>{try{return parent.referentLit()}catch(e){return [true,false,false,false,false,false]}})();
     /* the 3 pairs, white once open (Kevin, Dec 17): an axis opens with the first practice on it */
