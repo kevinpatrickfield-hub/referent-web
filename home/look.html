@@ -359,10 +359,11 @@ const HOW=[['1 · Look','Each day, press and hold the screen, and the camera ope
 const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, one meeting.</p><p><b>unseen</b> — so you look at the world, not the picture.</p><p><b>3 days</b> — long enough to forget, and see again.</p></div>';
 /* two pages, swiped, nothing scrolls: steps 1-2, steps 3-4. By design and 一期一会 (ichi-go ichi-e) moved to notice's lesson under orient (Dec 16) */
 /* one page, only the next step, changing as you go; the ? turns white when its words have changed since it was last opened (J.howAt; Kevin, Dec 17) */
-let hp=0;const NP=1;
+let hp=0;const NP=2; /* the step, then tips, swiped to (Kevin, Dec 17) */
+const TIPS='<p class="plain" style="font-size:12px;opacity:.75;margin:0 0 10px">tips</p><p class="plain">Hold to open a window. Hold again to notice.</p>';
 const howStage=()=>frames().length?1:0;
-function showHow(){hp=0;const t=[['Hold to open a window. Hold again to notice.'],['Notice one moment a day. Your gallery develops 3 days after you fill the 21 windows.']][howStage()];
-  $('howBody').innerHTML=t.map(x=>'<p class="plain">'+x+'</p>').join('');$('hDots').innerHTML=''}
+function showHow(i){hp=Math.max(0,Math.min(NP-1,i||0));const t=[['Open one window a day, and notice.'],['Notice one moment a day. Your gallery develops 3 days after you fill the 21 windows.']][howStage()];
+  $('howBody').innerHTML=hp?TIPS:t.map(x=>'<p class="plain">'+x+'</p>').join('');$('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
 $('how').onclick=()=>{J.howAt=howStage();save();document.body.classList.remove('fresh');showHow(0);$('howPage').hidden=false};
 /* no hold to begin the first roll: closing the ? pages the first time begins it, as in arrive and become (Dec 16) */
 $('hBack').onclick=()=>{$('howPage').hidden=true;const first=!J.seenHow;if(first){J.seenHow=true;save()}render();if(first&&mode()==='none'&&!opening){J.start=today();J.shots={};J.revealed=false;save();render()}};

@@ -136,7 +136,7 @@ body.sitting #how,body.sitting #name{opacity:0;pointer-events:none}
 
 <script>
 {
-const VERSION='0.8';
+const VERSION='0.9';
 const EMB=window.parent!==window;
 function fit(){
   const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k));
@@ -349,10 +349,10 @@ $('holdArea').addEventListener('click',()=>{if(J.closed&&!S)openReport()});
 /* the instructions doc (Kevin, Dec 17) */
 function howText(){return J.learned
   ?'Wonder for 30&nbsp;minutes, 3 days in a row. Then begin the next question.'
-  :'Press and hold to wonder for 30&nbsp;minutes, starting with the question ‘'+QS[qNow()]+'’'}
+  :'Wonder for 30&nbsp;minutes, starting with the question ‘'+QS[qNow()]+'’'}
 let hp=0;
 /* the step, then tips, swiped to (Kevin, Dec 17); 問答 (mondō) lives in wonder's lesson under orient */
-const TIPS='<p class="plain" style="font-size:12px;opacity:.75;margin:0 0 10px">tips</p><p class="plain">Interrupted? Hold the stone while you listen to end the session. Nothing is kept.</p>';
+const TIPS='<p class="plain" style="font-size:12px;opacity:.75;margin:0 0 10px">tips</p><p class="plain" style="margin-bottom:14px">Hold the stone to begin.</p><p class="plain">Interrupted? Hold the stone while you listen to end the session. Nothing is kept.</p>';
 function showHow(t){hp=Math.max(0,Math.min(1,t||0));
  $('howBody').innerHTML=hp?TIPS:'<p class="plain">'+howText()+'</p>';$('howBody').hidden=false;$('hWord').hidden=true;
  $('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
