@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #list button .new{display:flex;margin-left:-6px}#list button .new svg{width:9px;height:9px;overflow:visible}
 .how p{margin:0 0 14px;color:var(--info);font-size:16px;line-height:1.5}
 .how .intro{color:var(--ink);margin-bottom:22px}
-.axes .intro{margin-bottom:40px}.axes .ax{color:var(--dim);font-size:18px;margin:0 0 16px;transition:color .6s ease}.axes .ax.on{color:var(--ink)}.axes .ax span{color:var(--dim)}
+.axes .intro{margin-bottom:40px}.axes .ax{color:var(--dim);font-size:18px;margin:0 0 16px;transition:color .6s ease}.axes .ax.on{color:var(--ink)}.axes .ax{display:grid;grid-template-columns:1fr 22px 1fr;align-items:center;margin-right:18px}.axes .ax .h{display:flex;align-items:center;gap:10px}.axes .ax .h:first-child{justify-content:flex-end} /* the two words meet at the dot, each sign right beside its word */.axes .ax span.dt{color:var(--dim);text-align:center}.axes .ps{width:20px;height:20px;display:flex}.axes .ps svg{width:20px;height:20px;overflow:visible}.axes .ps svg line{stroke:var(--ink)!important}
 .how .tl{font-size:12px;opacity:.75;margin:0 0 10px}
 
 #lesson{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s ease;pointer-events:none}
@@ -169,7 +169,9 @@ function showPage(i){const ps=pagesOf();pg=Math.max(0,Math.min(ps.length-1,i));c
   else if(p==='axes'){const L=(()=>{try{return parent.referentLit()}catch(e){return [true,false,false,false,false,false]}})();
     /* the 3 pairs, white once open (Kevin, Dec 17): an axis opens with the first practice on it */
     const ax=[['stillness','action',0],['openness','focus',2],['alone','together',4]];
-    b.innerHTML='<div class="pg how axes"><p class="intro">referent helps you deepen your life in 3&nbsp;dimensions.</p>'+ax.map(([a,z,k])=>'<p class="ax'+(L[k]?' on':'')+'">'+a+' <span>·</span> '+z+'</p>').join('')+'</div>'}
+    /* each word with its practice's sign beside it, shown once that practice is lit (Kevin, Dec 17) */
+    const sg=k=>L[k]?'<span class="ps">'+sign(k)+'</span>':'';
+    b.innerHTML='<div class="pg how axes"><p class="intro">referent helps you deepen your life in 3&nbsp;dimensions.</p>'+ax.map(([a,z,k])=>'<p class="ax'+(L[k]?' on':'')+'"><span class="h">'+sg(k)+'<span class="wd">'+a+'</span></span><span class="dt">·</span><span class="h"><span class="wd">'+z+'</span>'+sg(k+1)+'</span></p>').join('')+'</div>'}
   else if(p==='how')b.innerHTML='<div class="pg how">'+(INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='tips')b.innerHTML='<div class="pg how"><p class="tl">tips</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
