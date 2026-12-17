@@ -427,11 +427,9 @@ function ringUntilTouched(){stopRing();let n=0;ringT=setInterval(()=>{if(documen
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 /* ---- the sit ---- */
-function sitLeft(){return Math.max(0,1-(Date.now()-t0)/dur)}
-function tick(){if(sitting&&!holding&&!J.stone)setHold(sitLeft())}
 function beginSit(){
   sitting=true;t0=Date.now();dur=J.short?10e3:180e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);buzz(120);render();if(J.stone)setHold(0);
-  timer=setInterval(()=>{tick();if(Date.now()-t0>=dur)finish(new Date(t0))},250);
+  timer=setInterval(()=>{if(Date.now()-t0>=dur)finish(new Date(t0))},250);
 }
 function cancelSit(){clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;save();wake(false);setHold(0);render()}
 function finish(at){
@@ -525,11 +523,11 @@ function holdStart(e){
   const canBegin=!J.start, canSit=J.start&&!J.closed&&countToday()<SITS; /* after the 7th sit the stone rests until tomorrow (v0.61) */
   if(!sitting&&!canBegin&&!canSit)return;
   audio();noSleep(true);holding=true;const h0=performance.now(); /* the silent video starts with the touch, as iPhone requires */
-  const was=sitting,from=sitting&&!J.stone?sitLeft():1;
+  const was=sitting;
   /* before the ? pages have been seen, the stone does nothing: the white ? is the way in. After that, one slow circle begins the journey */
   if(!J.start&&!J.seenHow){holding=false;return}
   const D=!J.start?BEGIN_HOLD:HOLD;
-  const f=t=>{if(!holding)return;const p=Math.min(1,(t-h0)/D);setHold(was?from*(1-p):p);
+  const f=t=>{if(!holding)return;const p=Math.min(1,(t-h0)/D);setHold(was?1-p:p);
     if(p>=1){holding=false;
       if(sitting)cancelSit();
       else if(!J.start){beginAnim()}
@@ -538,7 +536,7 @@ function holdStart(e){
     holdRaf=requestAnimationFrame(f)};
   holdRaf=requestAnimationFrame(f);
 }
-function holdEnd(){if(!holding)return;holding=false;cancelAnimationFrame(holdRaf);if(sitting||starting)setHold(sitting&&!J.stone?sitLeft():1);else windBack();if(!sitting)noSleep(false)}
+function holdEnd(){if(!holding)return;holding=false;cancelAnimationFrame(holdRaf);if(sitting||starting)setHold(1);else windBack();if(!sitting)noSleep(false)}
 /* the bold ring fades once its moment is over */
 function releaseHold(ms){const h=$('wHold'),g=$('wGrow');h.style.transition='opacity '+ms+'ms ease';h.style.opacity='0';
   g.style.transition='opacity '+ms+'ms ease';g.style.opacity=0;
@@ -644,7 +642,7 @@ setInterval(()=>{if(!sitting&&!holding&&!starting)render()},60000);
    reopened, it carries on, or ends as it would have, so today's count is kept (v0.66) */
 if(J.sitT0&&J.start){t0=J.sitT0;dur=J.sitDur||180e3;
   if(Date.now()-t0>=dur)finish(new Date(t0));
-  else{sitting=true;wake(true);render();setHold(J.stone?0:1);timer=setInterval(()=>{tick();if(Date.now()-t0>=dur)finish(new Date(t0))},250)}}
+  else{sitting=true;wake(true);render();setHold(J.stone?0:1);timer=setInterval(()=>{if(Date.now()-t0>=dur)finish(new Date(t0))},250)}}
 /* the tester's 'play the sign': the hold's animation on its own, then back */
 window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>{if(!sitting)setHold(p)})(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{if(!sitting)setHold(0)},1400)};requestAnimationFrame(step)};
 /* the tester's 'play the opening': the hold that begins a journey, then the opening. A journey under way is set aside for it and put back afterwards */
