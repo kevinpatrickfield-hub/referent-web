@@ -134,7 +134,7 @@ body.sitting #how,body.sitting #name{opacity:0;pointer-events:none}
 
 <script>
 {
-const VERSION='0.6';
+const VERSION='0.7';
 const EMB=window.parent!==window;
 function fit(){
   const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k));
@@ -347,7 +347,7 @@ $('holdArea').addEventListener('click',()=>{if(J.closed&&!S)openReport()});
 /* the instructions doc (Kevin, Dec 17) */
 function howText(){return J.learned
   ?'Wonder for 30&nbsp;minutes, 3 days in a row. Then begin the next question.'
-  :'Press and hold the stone to wonder for 30&nbsp;minutes. Pose the question, ‘'+QS[qNow()]+'’, and briefly note what arises.'}
+  :'Press and hold to wonder for 30&nbsp;minutes, starting with the question ‘'+QS[qNow()]+'’'}
 let hp=0;
 function showHow(t){hp=0; // one page: 問答 (mondō) moved to wonder's lesson under orient (Dec 16)
  $('howBody').innerHTML='<p class="plain">'+howText()+'</p>';$('howBody').hidden=hp!==0;$('hWord').hidden=hp!==1;
