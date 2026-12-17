@@ -24,6 +24,22 @@ body.sit #mins,body.sit #name{opacity:0;pointer-events:none}
 #mins .sits{display:flex;justify-content:center;gap:7px;margin-top:6px}#mins .sits i{width:5px;height:5px;border-radius:50%;background:var(--dim)}#mins .sits i.on{background:var(--ink)}
 #name{position:absolute;bottom:0;right:2px;padding:12px;z-index:3;color:var(--info);font-size:12px;transition:opacity .9s ease}
 #short{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--dim);font-size:10px;pointer-events:none}
+[hidden]{display:none!important}
+/* the ? and its one page, as in the other practices (Kevin, Dec 17) */
+.page{position:fixed;inset:0;background:#000;z-index:5}
+.framed{inset:auto;left:50%;top:50%;width:360px;height:413px;transform:translate(-50%,-50%);display:flex;flex-direction:column}
+.bar{height:40px;flex:none}
+.back{position:absolute;left:0;top:0;width:52px;height:52px;display:grid;place-items:center;z-index:2}
+.howbody{flex:1;overflow:hidden;position:relative;padding:10px 24px 52px;display:flex;flex-direction:column;justify-content:center}
+.plain{color:var(--info);font-size:15px;line-height:1.5;margin:0 0 18px}.plain.undo{font-size:12px;opacity:.75;margin:0}
+#how{position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:4;touch-action:none}
+#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(138,135,131,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
+body.fresh #how span{color:var(--ink)}
+body.sit #how,body.sit #week{opacity:0;pointer-events:none}
+/* this week's 7 days, under the minutes: white when both sits are done, today with a white rim; they come after the first sit */
+#week{position:absolute;left:50%;top:350px;width:160px;margin-left:-80px;display:flex;justify-content:center;gap:10px;z-index:3;transition:opacity 1.6s ease}
+#week i{width:9px;height:9px;border-radius:50%;border:1.4px solid var(--dim);box-sizing:border-box;opacity:0;transition:opacity 1.2s ease,background .9s ease,border-color .9s ease}
+#week.on i{opacity:1}#week i.done{background:var(--ink);border-color:var(--ink)}#week i.today{border-color:var(--ink)}
 .rip{transform-box:fill-box;transform-origin:center;transform:scale(.43);opacity:0}
 .rip.go{animation:rip 10s ease-out infinite}.rip.r2.go{animation-delay:5s}
 @keyframes rip{0%{transform:scale(.43);opacity:.5}100%{transform:scale(1);opacity:0}}
@@ -37,8 +53,14 @@ body.sit #mins,body.sit #name{opacity:0;pointer-events:none}
   <div id="holdArea"></div>
   <button id="mins" aria-label="minutes"></button>
   <button id="name" aria-label="referent · know"><span>know</span></button>
+  <div id="week" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <button id="how" aria-label="How this works"><span>?</span></button>
   <div id="short" hidden>short sits</div>
 </main>
+<section id="howPage" class="page framed" hidden>
+  <div class="bar"><button class="back" id="hBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#faf9f6" stroke-width="1.8"/></svg></button></div>
+  <div class="howbody" id="howBody"></div>
+</section>
 <script>
 {
 const EMB=window.parent!==window,TESTER=EMB&&!!parent.referentTester;
@@ -103,7 +125,20 @@ async function wake(on){try{
   if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen')}
   else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
 
+/* the ? says only the next step, and changes as you go (instructions doc, Dec 17); white until first read, and again whenever its words change */
+const howStage=()=>!J.start?0:free()?4:levelOn(today())+1;
+function howText(){const st=howStage(),m=st>=1&&st<=3?LEVELS[st-1][0]:10;
+  const t=st===0?'Press and hold the stone to begin 10 minutes of stillness.':st===4?'The minutes are yours. Tap the number to change them.':'Know for '+m+' minutes, 2 times a day, 7 days in a row.';
+  return '<p class="plain">'+t+'</p>'+(st>=1&&st<=3?'<p class="plain undo">Hold again to undo, if needed.</p>':'')}
+$('how').onclick=()=>{if(R)return;J.howAt=howStage();save();$('howBody').innerHTML=howText();$('howPage').hidden=false;render()};
+$('hBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save()}render()};
+function week(){const w=$('week'),ds=[...w.children];const show=!!J.start&&!free();w.classList.toggle('on',show);if(!show)return;
+  const t=today(),lv=levelOn(t),first=dayN(J.start)+lv*PER,ti=dayN(t)-first;
+  ds.forEach((d,i)=>{const dd=new Date((first+i)*864e5),k=dd.getUTCFullYear()+'-'+String(dd.getUTCMonth()+1).padStart(2,'0')+'-'+String(dd.getUTCDate()).padStart(2,'0');
+    d.className=((J.days[k]||0)>=need(k)?'done':'')+(i===ti?' today':'');d.style.transitionDelay=w.dataset.was?'':(i*.25)+'s'});
+  w.dataset.was='1'}
 function render(){checkpoint();const t=today(),n=J.days[t]||0;
+  document.body.classList.toggle('fresh',!J.seenHow||J.howAt!==undefined&&J.howAt!==howStage());week();
   // the minutes of the next sit; on a 2-sit day, a small dot for each of today's sits (white when done)
   $('mins').innerHTML=minsNow()+(free()||need(t)<2?'':'<span class="sits">'+Array.from({length:need(t)},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</span>');document.body.classList.toggle('sit',!!R);$('short').hidden=!short||EMB}
 $('mins').onclick=()=>{if(R||!free())return;J.mins=MINS[(MINS.indexOf(J.mins)+1)%MINS.length];save();render()};
@@ -118,7 +153,7 @@ function end(rang){cancelAnimationFrame(raf);R=null;
 
 /* touch: holding 3 s begins; during a sit, holding 3 s unwinds the ring and ends it */
 {const el=$('holdArea');let t0=0,on=false,f=0,base=0;
-  el.addEventListener('pointerdown',()=>{audio();on=true;t0=Date.now();base=R?(Date.now()-R.t0)/R.dur:0;if(R)cancelAnimationFrame(raf);
+  el.addEventListener('pointerdown',()=>{if(!J.seenHow&&!TESTER&&!R)return;audio();on=true;t0=Date.now();base=R?(Date.now()-R.t0)/R.dur:0;if(R)cancelAnimationFrame(raf);
     const step=()=>{if(!on)return;const p=cl((Date.now()-t0)/HOLD_MS);
       if(R)setProg(base*(1-p));else signFill(p)
       if(p>=1){on=false;if(R)end(false);else begin();return}
@@ -134,7 +169,7 @@ window.demoSign=()=>{const t0=performance.now();const st=()=>{const p=Math.min(1
 window.restShort=()=>{short=!short;render()};
 window.completeDay=()=>{if(free())return;const t=today();if(!J.start)J.start=t;J.days[t]=need(t);checkpoint();save();render()};
 window.nextDay=()=>{J.off=(J.off||0)+1;save();render()};
-window.resetRest=()=>{J={mins:20,start:null,days:{},cp:0,off:0};save();render()};
+window.resetRest=()=>{J={mins:20,start:null,days:{},cp:0,off:0,seenHow:!!J.seenHow};$('week').dataset.was='';save();render()};
 render();
 }
 </script>
