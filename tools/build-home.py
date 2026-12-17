@@ -134,7 +134,8 @@ build("index.html", "arrive.html", [
     # no hold to begin the first journey: closing the ? pages the first time plays the opening (Kevin, Dec 16)
     ("$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render()}};",
      "$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render();"
-     "if(" + EMB + "&&!J.start&&!starting&&!sitting){starting=true;const t0=performance.now()+500;const f=t=>{const p=Math.max(0,Math.min(1,(t-t0)/1800));setHold(p*(2-p));if(p<1)requestAnimationFrame(f);else{starting=false;beginAnim()}};requestAnimationFrame(f)}}};"),
+     # Dec 17 (Kevin): no white ring or opening wave on closing; the grey dot simply appears, ready for the first hold
+     "if(" + EMB + "&&!J.start&&!starting&&!sitting){if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:7;save();lastCount=0;render()}}};"),
     ("J.start=key(today());J.closed=false;save();lastCount=0;starting=false;render()};",
      "if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:7;save();lastCount=0;starting=false;render()};"),
     # Dec 17 (Kevin): on the first journey's first day the 7 small circles stay hidden until the first sit is done,

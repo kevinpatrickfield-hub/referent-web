@@ -556,7 +556,7 @@ let qTimer=0,qOpened=false;
 $('how').addEventListener('pointerdown',()=>{qOpened=false;clearTimeout(qTimer);qTimer=setTimeout(()=>{qOpened=true;openTest()},15000)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('how').addEventListener(ev,()=>clearTimeout(qTimer)));
 $('how').onclick=()=>{if(qOpened){qOpened=false;return}if(window.parent!==window){J.howAt=howStage();save();document.body.classList.remove('fresh')}showPage(0);$('howPage').hidden=false};
-$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render();if(window.parent!==window&&!J.start&&!starting&&!sitting){starting=true;const t0=performance.now()+500;const f=t=>{const p=Math.max(0,Math.min(1,(t-t0)/1800));setHold(p*(2-p));if(p<1)requestAnimationFrame(f);else{starting=false;beginAnim()}};requestAnimationFrame(f)}}};
+$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render();if(window.parent!==window&&!J.start&&!starting&&!sitting){if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:7;save();lastCount=0;render()}}};
 /* the ? pages: three tabs, swipe through every page; dots show the pages within a tab */
 const PAGES=[['paneHow',0]];let pageAt=0;
 function showPage(i){pageAt=Math.max(0,Math.min(PAGES.length-1,i));const[id,tab]=PAGES[pageAt];
