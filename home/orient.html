@@ -24,7 +24,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #list button .new{display:flex;margin-left:-6px}#list button .new svg{width:9px;height:9px;overflow:visible}
 .how p{margin:0 0 14px;color:var(--info);font-size:16px;line-height:1.5}
 .how .intro{color:var(--ink);margin-bottom:22px}
-.axes .intro{margin-bottom:40px}.axes .ax{color:var(--dim);font-size:18px;margin:0 0 16px;transition:color .6s ease}.axes .ax.on{color:var(--ink)}.axes .ax{display:grid;grid-template-columns:1fr 22px 1fr;align-items:center;margin-right:18px}.axes .ax .h{display:flex;align-items:center;gap:10px}.axes .ax .h:first-child{justify-content:flex-end} /* the two words meet at the dot, each sign right beside its word */.axes .ax span.dt{color:var(--dim);text-align:center}.axes .ps{width:20px;height:20px;display:flex}.axes .ps svg{width:20px;height:20px;overflow:visible}.axes .ps svg line{stroke:var(--ink)!important}
+.axes .intro{margin-bottom:34px}.axes .axw{color:var(--dim);font-size:17px;text-align:center;margin:0 18px 4px 0;transition:color .6s ease}.axes .axw.on{color:var(--ink)}.axes .ax{color:var(--dim);font-size:18px;margin:0 0 22px;transition:color .6s ease;display:grid;grid-template-columns:72px 1fr auto 1fr 72px;align-items:center}.axes .ax .mid{font-size:13px;color:var(--info)}.axes .ax:not(.on) .mid{color:var(--dim)} /* the dimension sits on the line between its poles, so each row reads as one (Kevin, Dec 17) */.axes .ax.on{color:var(--ink)}
+.axes .ax .wd:last-child{text-align:right}.axes .ax .ln{display:block;height:0;border-top:1px solid var(--dim);margin:2px 8px 0} /* two clusters, being open alone · doing focus together, a line joining each pair; no signs (Kevin, Dec 17) */
 .how .tl{font-size:12px;opacity:.75;margin:0 0 10px}
 
 #lesson{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s ease;pointer-events:none}
@@ -35,7 +36,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #ldots i{width:5px;height:5px;border-radius:50%;background:var(--dim)}#ldots i.on{background:var(--ink)}
 .why h2{font-weight:400;font-size:20px;margin:0 0 12px}
 .why p{margin:0 0 12px;color:var(--info);font-size:14px;line-height:1.45}.why b{color:var(--ink);font-weight:500}
-.dw{margin:0;font-weight:400;font-size:20px}.def{margin:2px 0 0;color:var(--info);font-style:italic;font-size:14px}
+.whole{display:flex;flex-direction:column;justify-content:center;padding-bottom:30px}.whole p{font-size:17px;margin:0 0 18px}.whole .intro{margin:0 0 18px}.defpg{display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}.defpg .dw{font-size:26px}.defpg .def{font-size:16px;margin-top:6px}.dw{margin:0;font-weight:400;font-size:20px}.def{margin:2px 0 0;color:var(--info);font-style:italic;font-size:14px}
 .ladder{display:block;width:150px;height:248px;margin:6px auto 0}
 .tri{display:block;width:200px;margin:0 auto 10px}.tri text{font-family:inherit}
 .lad p{margin:0 0 9px;color:var(--info);font-size:13px;line-height:1.45}.lad .w{color:var(--ink)}
@@ -77,8 +78,8 @@ function open(i){if(i===6)return done().every(Boolean);try{return parent.referen
    ever been opened, its first stage, as written here. Keep these in step with each practice's own howText and TIPS */
 /* a line on what each practice is for, above its how-to (Kevin, Dec 17); arrive's only, for now */
 const INTRO={arrive:'arrive helps you pause during your day.',begin:'become helps you give yourself fully to what you\'re doing.',
-  look:'notice helps you see what\'s in front of you.',rest:'know helps you rest in stillness.',ask:'wonder helps you change your mind.',
-  witness:'witness helps you be fully with another person.'};
+  look:'notice helps you see what\'s in front of you.',rest:'know helps you find stillness.',ask:'wonder helps you discover yourself.',
+  witness:'witness helps you discover another.'};
 const IDS=['arrive','begin','look','rest','ask','witness'];
 const FIRST={
   arrive:{stage:0,text:['To begin, press and hold the stone for your first 3-minute moment.'],tips:['Interrupted? Hold the stone again during a moment to undo it. It won\'t count.']},
@@ -87,7 +88,33 @@ const FIRST={
   rest:{stage:0,text:['Begin with 10 minutes of stillness.'],tips:['Hold the stone to begin.','Interrupted? Hold the stone again during a sit to end it. It won\'t count.']},
   ask:{stage:0,text:['Wonder for 30&nbsp;minutes, starting with the question ‘who am i?’'],tips:['Hold the stone to begin.','Interrupted? Hold the stone while you listen to end the session. Nothing is kept.']},
 };
-function how(i){const id=IDS[i];if(!id)return null;let h=null;try{h=parent.referentHow(id)}catch(e){}return h||FIRST[id]||null}
+/* the lesson text, stage by stage, written here (Kevin's review, Dec 17): the practice only says which stage it's at.
+   'To begin' for the first stage, 'To continue' after. Tips appear from stage 1 */
+const TEXT={
+  arrive:{st:['To begin, press and hold the stone for one 3-minute moment.','To continue, complete 7 moments in one day.',
+    'To continue, complete 7 moments a day for 3 weeks. If you miss a day, that week resets.',
+    'To continue, complete 7 moments a day, 21 days in a row. If you miss a day, the journey resets.'],
+    tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold the stone again during a moment to undo it. That moment won\'t count.']},
+  begin:{st:[['Choose 3 actions.','Give each one your undivided attention for 7&nbsp;minutes.','To begin, complete all 3 in one day.'],
+    'To continue, complete 3 actions a day for 7 days in a row.',
+    'To continue, complete 3 actions a day for 3 weeks. If you miss a day, that week resets.',
+    'To continue, complete 3 actions a day, 21 days in a row. If you miss a day, the journey resets.'],
+    tips:['Hold an action to begin it. Starting one locks in all 3.','Interrupted? Hold it again to undo it. It won\'t count.']},
+  look:{st:['To begin, open one window and note what you notice.','To continue, open one window a day. Your gallery develops 3 days after you fill all 21 windows.'],
+    tips:['Note one specific thing: something you see, hear, feel, taste or smell, within you or beyond you. Anything counts.']},
+  rest:{st:['To begin, be still for 10 minutes.','To continue, be still for 10 minutes, 2 times a day, 7 days in a row.',
+    'To continue, be still for 15 minutes, 2 times a day, 7 days in a row.','To continue, be still for 20 minutes, 2 times a day, 7 days in a row.',
+    'The minutes are yours. Tap the number to change them.'],
+    tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold the stone again during a sit to end it. It won\'t count.']},
+  ask:{st:q=>[q?'To begin, contemplate the question ‘'+q+'’ for 30&nbsp;minutes.':'To begin, contemplate the question ‘who am i?’ for 30&nbsp;minutes.',
+    'To continue, contemplate the question ‘'+(q||'who am i?')+'’ for 30&nbsp;minutes, 3 days in a row.'],
+    tips:['Ask the question, then notice what arises in response, and briefly name it.','Interrupted? Hold the stone while you listen to end the session. Nothing is kept.']},
+  witness:{st:['To begin, choose a practice.','To continue, complete all 7 practices.'],tips:[]},
+};
+function how(i){const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
+  const stage=h?h.stage:0,T=TEXT[id];let st=T.st;
+  if(typeof st==='function'){const m=h&&h.text&&String(h.text[0]).match(/‘([^’]+)’/);st=st(m?m[1]:null)}
+  const t=st[Math.min(stage,st.length-1)];return {stage,text:Array.isArray(t)?t:[t],tips:T.tips}}
 const seenKey=i=>'referent-home-seen-'+IDS[i];
 function seen(i){try{const v=localStorage.getItem(seenKey(i));return v==null?null:+v}catch(e){return null}}
 /* an asterisk on a lesson with something new: a how-to not yet read, or changed since */
@@ -149,29 +176,26 @@ const LADDER=`<svg viewBox="-24 -10 308 214" class="tri" aria-label="A triangle:
     <p>By asking <i class="w">what is this?</i>, we remember the difference.</p>
     <p>Turning from the shadows, we wake to the wonder of being.</p>`;
 const why=(ps)=>'<div class="why"><h2>by design</h2>'+ps.map(p=>'<p>'+p+'</p>').join('')+'</div>';
+/* the pages after the how-to: just the word (Kevin's review, Dec 17). by design, the sun/cube/shadow and the
+   triangle are out of the app for now, kept in WHAT, LADDER and the doc for a later home */
 const PAGES={
-  referent:['axes',WHAT,'<div class="lad">'+LADDER+'</div>'],
-  arrive:[why(['<b>3 minutes</b> — short enough to begin anywhere, long enough to arrive.','<b>7 times a day</b> — practice is about returning.','<b>21 days</b> — long enough to shift your perception.','No notifications. You choose it. <b>Remembering is the practice.</b>']),'word:ma'], /* what this is and the triangle moved to referent (Kevin, Dec 17) */
-  become:[why(['<b>3 things</b> — enough for a day.','<b>7 minutes</b> — long enough to become what you\'re doing.','<b>21 days</b> — long enough to change a habit.','The goal isn\'t to finish. It\'s to choose, and to begin. <b>Starting is the practice.</b>']),'word:narikiru'],
-  notice:[why(['<b>1 a day</b> — one time, one meeting.','<b>unseen</b> — so you look at the world, not the picture.','<b>3 days</b> — long enough to forget, and see again.']),'word:ichigo'],
-  know:['word:mu'],
-  wonder:['word:mondo'],
-  witness:[why(['<b>Listening without answering</b>: being heard is rare, and so is hearing.','<b>The same question again</b>: each answer goes a little further.','<b>Nothing is kept.</b> What\'s said stays between you.']),'word:funi'],
-  flow:['word:yugen'],
+  referent:['def','whole','axes'],
+  arrive:['word:ma'],become:['word:narikiru'],notice:['word:ichigo'],know:['word:mu'],wonder:['word:taigi'] /* 大疑, great doubt (Kevin, Dec 17) */,witness:['word:funi'],flow:['word:yugen'],
 };
 let cur=null,pg=0;
 /* the pages of a lesson: the how-to, the tips, then the about pages. The contemplation appears only once the
    21 days are complete; nothing hints at pages still to come (Kevin, Dec 17) */
 function pagesOf(){const h=cur.how,ps=[];if(h){ps.push('how');if(h.tips&&h.tips.length&&h.stage>0)ps.push('tips') /* tips only once the first moment is done (Kevin, Dec 17) */}
-  return ps.concat(PAGES[cur.name],cur.done?['cont']:[])}
+  return ps.concat(PAGES[cur.name])} /* no contemplation page for now (Kevin's review, Dec 17) */
 function showPage(i){const ps=pagesOf();pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
+  else if(p==='whole')b.innerHTML='<div class="pg how whole"><p>Words divide the world into pairs: being and doing, open and focused, alone and together.</p><p class="intro">What they point to is whole.</p><p>Each side deepens the other. Practice moves along each line until the two meet.</p></div>'; /* the bridge from the definition to the 3 dimensions (Kevin, Dec 17) */
+  else if(p==='def')b.innerHTML='<div class="pg defpg"><h3 class="dw">referent:</h3><p class="def">that which a sign / word points to</p></div>'; /* the definition first (Kevin's review, Dec 17) */
   else if(p==='axes'){const L=(()=>{try{return parent.referentLit()}catch(e){return [true,false,false,false,false,false]}})();
     /* the 3 pairs, white once open (Kevin, Dec 17): an axis opens with the first practice on it */
-    const ax=[['stillness','action',0],['openness','focus',2],['alone','together',4]];
+    const ax=[['being','doing',0,'body'],['open','focus',2,'mind'],['alone','together',4,'heart']]; /* the pairs alone, renamed (Kevin, Dec 17) */
     /* each word with its practice's sign beside it, shown once that practice is lit (Kevin, Dec 17) */
-    const sg=k=>L[k]?'<span class="ps">'+sign(k)+'</span>':'';
-    b.innerHTML='<div class="pg how axes"><p class="intro">referent helps you deepen your life in 3&nbsp;dimensions.</p>'+ax.map(([a,z,k])=>'<p class="ax'+(L[k]?' on':'')+'"><span class="h">'+sg(k)+'<span class="wd">'+a+'</span></span><span class="dt">·</span><span class="h"><span class="wd">'+z+'</span>'+sg(k+1)+'</span></p>').join('')+'</div>'}
+    b.innerHTML='<div class="pg how axes"><p class="intro">referent helps you deepen your life in 3&nbsp;dimensions.</p>'+ax.map(([a,z,k,w])=>'<p class="ax'+(L[k]?' on':'')+'"><span class="wd">'+a+'</span><i class="ln"></i><span class="mid">'+w+'</span><i class="ln"></i><span class="wd">'+z+'</span></p>').join('')+'</div>'}
   else if(p==='how')b.innerHTML='<div class="pg how">'+(INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='tips')b.innerHTML='<div class="pg how"><p class="tl">tips</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
