@@ -120,7 +120,7 @@ build("index.html", "arrive.html", [
      "const howStage=()=>!anySit()?0:J.learned===false?1:J.number>1?3:2;\n"
      "function howText(){const p=$('paneHow');if(!p)return;"
      "const t=['Hold to begin a 3-minute moment.','7 moments in one day.','Arrive 7 times a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.','Arrive 7 times a day, 21&nbsp;days in a row. Miss a day, and the journey resets.'][howStage()];"
-     "p.innerHTML='<p class=\"plain\">'+t+'</p><p class=\"plain undo\">Hold again to undo, if needed.</p>';"
+     "p.innerHTML='<p class=\"plain\">'+t+'</p>'+(howStage()?'<p class=\"plain undo\">Hold again to undo, if needed.</p>':'');"
      "if(J.seenHow&&J.howAt!==undefined)document.body.classList.toggle('fresh',J.howAt!==howStage())}\n"
      "function checkpoint(){"),
     ("let ch=false;if(r.moved){J.start=r.start;ch=true}", "let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}"),
