@@ -16,13 +16,14 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:17px/1.4 -a
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 [hidden]{display:none!important}
 #wrap{position:absolute;left:0;top:0;width:360px;height:413px}
-#list{position:absolute;left:44px;right:44px;top:52px;display:flex;flex-direction:column}
-#list button{display:flex;align-items:center;gap:14px;padding:8px 0;text-align:left;font-size:16px;transition:color .6s ease}
+#list{position:absolute;left:44px;right:44px;top:34px;display:flex;flex-direction:column}
+#list button{display:flex;align-items:center;gap:14px;padding:6px 0;text-align:left;font-size:16px;transition:color .6s ease}
 #list button .s{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease}
 #list button .s svg{width:26px;height:26px;overflow:visible}#list button .s svg line{stroke:var(--ink)!important}
 #list button.shut{color:var(--dim);pointer-events:none}#list button.shut .s{opacity:.25}
-#list button .new{color:var(--ink);margin-left:-8px;font-size:15px}
+#list button .new{display:flex;margin-left:-6px}#list button .new svg{width:9px;height:9px;overflow:visible}
 .how p{margin:0 0 14px;color:var(--info);font-size:16px;line-height:1.5}
+.how .intro{color:var(--ink);margin-bottom:22px}
 .how .tl{font-size:12px;opacity:.75;margin:0 0 10px}
 
 #lesson{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s ease;pointer-events:none}
@@ -63,15 +64,20 @@ const EMB=window.parent!==window;
 const LESSONS=[['arrive'],['become'],['notice'],['know'],['wonder'],['witness'],['flow']];
 const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-140+280*t,y=-58*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
   return `<svg viewBox="-200 -200 400 400"><path d="${d}" fill="none" stroke="#faf9f6" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>`})();
-function sign(i){try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}}
+/* referent comes first, as lesson 0: the philosophy of the whole (Kevin, Dec 17). Its sign is orient's own */
+const AXES='<svg viewBox="-200 -200 400 400">'+[-90,-30,30,90,150,210].map((d,i)=>{const x=(Math.cos(d*Math.PI/180)*170).toFixed(1),y=(Math.sin(d*Math.PI/180)*170).toFixed(1);
+  return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#faf9f6" stroke-width="24" stroke-linecap="round"${i%2?' stroke-dasharray="2 40"':''}/>`}).join('')+'</svg>';
+function sign(i){if(i<0)return AXES;try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}}
 function done(){try{return parent.referentDone()}catch(e){return [false,false,false,false,false,false]}}
 /* a lesson is there as soon as its practice is lit (Kevin, Dec 17) */
 function open(i){if(i===6)return done().every(Boolean);try{return parent.referentLit()[i]}catch(e){return false}}
 /* each practice's how-to: its current line(s) and its tips. The practice gives them (through home); before it has
    ever been opened, its first stage, as written here. Keep these in step with each practice's own howText and TIPS */
+/* a line on what each practice is for, above its how-to (Kevin, Dec 17); arrive's only, for now */
+const INTRO={arrive:'arrive helps you pause during your day.'};
 const IDS=['arrive','begin','look','rest','ask','witness'];
 const FIRST={
-  arrive:{stage:0,text:['Hold to begin a 3-minute moment.'],tips:['Interrupted? Hold the stone again during a moment to undo it. It won\'t count.']},
+  arrive:{stage:0,text:['To begin, press and hold the stone for your first 3-minute moment.'],tips:['Interrupted? Hold the stone again during a moment to undo it. It won\'t count.']},
   begin:{stage:0,text:['Choose 3 actions.','Give each one your undivided attention for 7&nbsp;minutes.'],tips:['Hold an action to begin it.','Interrupted? Hold it again to start it over.']},
   look:{stage:0,text:['Open one window a day, and notice.'],tips:['Hold to open a window. Hold again to notice.']},
   rest:{stage:0,text:['Begin with 10 minutes of stillness.'],tips:['Hold the stone to begin.','Interrupted? Hold the stone again during a sit to end it. It won\'t count.']},
@@ -81,8 +87,13 @@ function how(i){const id=IDS[i];if(!id)return null;let h=null;try{h=parent.refer
 const seenKey=i=>'referent-home-seen-'+IDS[i];
 function seen(i){try{const v=localStorage.getItem(seenKey(i));return v==null?null:+v}catch(e){return null}}
 /* an asterisk on a lesson with something new: a how-to not yet read, or changed since */
-function isNew(i){const h=how(i);return !!h&&seen(i)!==h.stage}
-window.render=()=>{$('list').innerHTML=LESSONS.map(([t],i)=>{const o=open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><span class="s">${sign(i)}</span>${t}${o&&isNew(i)?'<span class="new">*</span>':''}</button>`}).join('')};
+function isNew(i){if(i<0){try{return localStorage.getItem('referent-home-seen-referent')==null}catch(e){return false}}const h=how(i);return !!h&&seen(i)!==h.stage}
+/* lesson 0's name: orient, like its sign, with referent left to the corner (Kevin, Dec 17; to settle) */
+const L0='orient';
+/* the mark for something new: a small drawn asterisk of six even arms, right beside the name, as on the Light Phone (Kevin, Dec 17) */
+const NEW='<span class="new" aria-label="new"><svg viewBox="-5 -5 10 10">'+[0,60,120].map(d=>{const a=d*Math.PI/180,x=(Math.sin(a)*4).toFixed(2),y=(-Math.cos(a)*4).toFixed(2);
+  return `<line x1="${-x}" y1="${-y}" x2="${x}" y2="${y}" stroke="#faf9f6" stroke-width="1.25" stroke-linecap="round"/>`}).join('')+'</svg></span>';
+window.render=()=>{$('list').innerHTML=[[L0,-1]].concat(LESSONS.map(([t],i)=>[t,i])).map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><span class="s">${sign(i)}</span>${t}${o&&isNew(i)?NEW:''}</button>`}).join('')};
 
 /* each lesson: the pages moved here from its practice's "?" (Kevin, Dec 16), everything but how it works:
    by design, what this is (arrive), the word in Japanese, and a contemplation that opens once the 21 days are complete.
@@ -135,7 +146,8 @@ const LADDER=`<svg viewBox="-24 -10 308 214" class="tri" aria-label="A triangle:
     <p>Turning from the shadows, we wake to the wonder of being.</p>`;
 const why=(ps)=>'<div class="why"><h2>by design</h2>'+ps.map(p=>'<p>'+p+'</p>').join('')+'</div>';
 const PAGES={
-  arrive:[why(['<b>3 minutes</b> — short enough to begin anywhere, long enough to arrive.','<b>7 times a day</b> — practice is about returning.','<b>21 days</b> — long enough to shift your perception.','No notifications. You choose it. <b>Remembering is the practice.</b>']),WHAT,'<div class="lad">'+LADDER+'</div>','word:ma'],
+  referent:[WHAT,'<div class="lad">'+LADDER+'</div>'],
+  arrive:[why(['<b>3 minutes</b> — short enough to begin anywhere, long enough to arrive.','<b>7 times a day</b> — practice is about returning.','<b>21 days</b> — long enough to shift your perception.','No notifications. You choose it. <b>Remembering is the practice.</b>']),'word:ma'], /* what this is and the triangle moved to referent (Kevin, Dec 17) */
   become:[why(['<b>3 things</b> — enough for a day.','<b>7 minutes</b> — long enough to become what you\'re doing.','<b>21 days</b> — long enough to change a habit.','The goal isn\'t to finish. It\'s to choose, and to begin. <b>Starting is the practice.</b>']),'word:narikiru'],
   notice:[why(['<b>1 a day</b> — one time, one meeting.','<b>unseen</b> — so you look at the world, not the picture.','<b>3 days</b> — long enough to forget, and see again.']),'word:ichigo'],
   know:['word:mu'],
@@ -150,12 +162,13 @@ function pagesOf(){const h=cur.how,ps=[];if(h){ps.push('how');if(h.tips&&h.tips.
   return ps.concat(PAGES[cur.name],cur.done?['cont']:[])}
 function showPage(i){const ps=pagesOf();pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
-  else if(p==='how')b.innerHTML='<div class="pg how">'+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+'</div>';
+  else if(p==='how')b.innerHTML='<div class="pg how">'+(INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='tips')b.innerHTML='<div class="pg how"><p class="tl">tips</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
   else b.innerHTML='<div class="pg">'+p+'</div>';
   $('ldots').innerHTML=ps.map((_,k)=>'<i class="'+(k===pg?'on':'')+'"></i>').join('')}
-window.showLesson=i=>{const d=done(),h=how(i);cur={name:LESSONS[i][0],sign:sign(i),done:i<6?d[i]:d.every(Boolean),how:h};
+window.showLesson=i=>{const d=done(),h=i<0?null:how(i);cur={id:i<0?'referent':IDS[i],name:i<0?'referent':LESSONS[i][0],sign:sign(i),done:i<0?false:i<6?d[i]:d.every(Boolean),how:h};
+  if(i<0)try{localStorage.setItem('referent-home-seen-referent','0')}catch(e){}
   if(h)try{localStorage.setItem(seenKey(i),String(h.stage))}catch(e){}render();
   $('lhead').innerHTML='<span class="s" aria-label="'+cur.name+'">'+cur.sign+'</span>'; /* the sign alone (Kevin, Dec 16) */showPage(0);$('lesson').classList.add('on')};
 window.lessonPage=showPage;
