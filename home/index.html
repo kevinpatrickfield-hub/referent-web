@@ -69,7 +69,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <main id="stage" aria-label="referent">
   <div id="home">
     <button id="centre" aria-label="orient"></button>
-    <div id="pips"></div>
+    <div id="pips" hidden></div><!-- the small circles, gone: the axes show progress now (Kevin, Dec 17) -->
     <div id="signs"></div>
     <button id="name" aria-label="test settings"></button>
   </div>
@@ -90,7 +90,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.78'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.79'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -170,9 +170,9 @@ $('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,x=180+124
   return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?bare(a.sign):''}<span class="nm"></span></button>`}).join('');
 /* orient: six half-axes from the centre, one per practice. At the centre, in a small gap, a small asterisk of six even
    arms, always white: the still point (Kevin, Dec 17). New things are marked in orient's list. An axis turns white when both its practices are complete */
-const AR=34,AG=13,G0=AR+AG+5.5; /* the far halves are dashes, each as long as the centre's arms, so every arm starts from the still point (Kevin, Dec 17) */
+const AR=34,AG=13,G0=AR+AG+5.5; /* the near halves run on from the asterisk's arms, touching it (Kevin, Dec 17) */ /* the far halves are dashes, each as long as the centre's arms, so every arm starts from the still point (Kevin, Dec 17) */
 $('centre').innerHTML='<svg viewBox="-160 -160 320 320" aria-hidden="true">'+ANG.map((d,i)=>{const c=Math.cos(d*Math.PI/180),sn=Math.sin(d*Math.PI/180),x=(c*150).toFixed(1),y=(sn*150).toFixed(1),sw=11;
-  return `<line data-i="${i}" x1="${(c*G0).toFixed(1)}" y1="${(sn*G0).toFixed(1)}" x2="${x}" y2="${y}" stroke-width="${sw}" stroke-linecap="round"${i%2?` stroke-dasharray="${AR-sw} ${AG+sw}"`:''}/>`}).join('')+'<g class="nd">'+ANG.map(d=>{const r=AR-5.5,x=(Math.cos(d*Math.PI/180)*r).toFixed(1),y=(Math.sin(d*Math.PI/180)*r).toFixed(1);return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke-width="11" stroke-linecap="round"/>`}).join('')+'</g></svg>';
+  return `<line data-i="${i}" x1="${(c*(i%2?G0:AR-5.5)).toFixed(1)}" y1="${(sn*(i%2?G0:AR-5.5)).toFixed(1)}" x2="${x}" y2="${y}" stroke-width="${sw}" stroke-linecap="round"${i%2?` stroke-dasharray="${AR-sw} ${AG+sw}"`:''}/>`}).join('')+'<g class="nd">'+ANG.map(d=>{const r=AR-5.5,x=(Math.cos(d*Math.PI/180)*r).toFixed(1),y=(Math.sin(d*Math.PI/180)*r).toFixed(1);return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke-width="11" stroke-linecap="round"/>`}).join('')+'</g></svg>';
 /* a small circle on each axis, between orient and the sign (Kevin): it appears, empty, once the practice's first
    7 days are done (which opens the next one), and fills white with the line when the whole journey is complete */
 $('pips').innerHTML=ANG.map((d,i)=>{const a=d*Math.PI/180;return `<i class="pip" data-i="${i}" style="left:${(180+84*Math.cos(a)).toFixed(1)}px;top:${(196+84*Math.sin(a)).toFixed(1)}px"></i>`}).join('');
