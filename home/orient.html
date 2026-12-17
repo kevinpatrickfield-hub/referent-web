@@ -51,7 +51,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <body>
 <div id="wrap">
   <div id="list"></div>
-  <button id="home" aria-label="back">←</button>
+  <!-- no arrow on the list: orient is the centre, and the corner takes you home (Kevin, Dec 17) -->
   <section id="lesson"><div id="lbody"></div><div id="ldots"></div><button id="back" aria-label="back">←</button></section>
   <button id="name" aria-label="referent"><span class="s"></span><span class="t">referent</span></button>
 </div>
@@ -187,7 +187,6 @@ window.lessonPage=showPage;
  l.addEventListener('click',e=>{if(e.target.closest('button'))return;const r=l.getBoundingClientRect();showPage(pg+(e.clientX-r.left>r.width/2?1:-1))})}
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showLesson(+b.dataset.i)});
 $('back').onclick=e=>{e.stopPropagation();$('lesson').classList.remove('on');corner()};
-$('home').onclick=()=>{if(EMB)parent.referentHome()};
 $('name').onclick=()=>{$('lesson').classList.remove('on');corner();if(EMB)parent.referentHome()};
 render();corner();addEventListener('focus',render);
 }
