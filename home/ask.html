@@ -134,7 +134,7 @@ body.sitting #how,body.sitting #name{opacity:0;pointer-events:none}
 
 <script>
 {
-const VERSION='0.5';
+const VERSION='0.6';
 const EMB=window.parent!==window;
 function fit(){
   const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k));
@@ -143,10 +143,10 @@ function fit(){
 fit();addEventListener('resize',fit);
 
 /* the 7 questions, one for each group of 3 days; the first session asks the first */
-const QS=['who am I?','what is this?','what is my heart’s desire?','who is in control?','what is another?','what is love?','what is life?'];
+const QS=['who am i?','what is this?','what is my heart’s desire?','who is in control?','what is another?','what is love?','what is life?'];
 const PER=3,GROUPS=7,DAYS=21,FIRST_ROUNDS=3;
 const LISTEN_MS=5*60e3,ANSWER_MS=5*60e3,SHORT_LISTEN=10e3,SHORT_ANSWER=20e3;
-const HOLD_MS=3000,FIRST_HOLD_MS=6000,TEST_HOLD_MS=15000,INTRO_MS=3600,VEIL_MS=1150;
+const HOLD_MS=3000,BEGIN_HOLD_MS=4500,FIRST_HOLD_MS=6000,TEST_HOLD_MS=15000,INTRO_MS=3600,VEIL_MS=1150;
 const K='referent-home-ask';
 const $=id=>document.getElementById(id);
 const TESTER=EMB&&!!parent.referentTester;
@@ -198,7 +198,7 @@ const tring=p=>{}; // no timer ring: the one glowing dot is the session (Kevin, 
 /* a hold fills the 3 dots one at a time, each growing white from its centre (Kevin, Dec 16); let go and they empty */
 const ease=q=>1-Math.pow(1-q,3);
 function setW(n,s){$('w'+n).style.transform=`scale(${s.toFixed(3)})`}
-function setHold(p){for(let n=0;n<3;n++){const w=$('w'+n);w.classList.remove('br');w.style.opacity='';setW(n,ease(cl(p*3-n)))}}
+function setHold(p){for(let n=0;n<3;n++){const w=$('w'+n);w.classList.remove('br');w.style.opacity='';setW(n,cl(p*3-n))}} /* linear: the last dot is full only when the hold is done (Kevin, Dec 17) */
 /* the 3 grey dots: none before the ? has been read; closing it the first time drops them in, one at a time (Kevin, Dec 16) */
 let dropping=false;
 function signShown(on){for(let n=0;n<3;n++){const b=$('b'+n);b.style.transition='none';b.style.opacity=on?1:0;b.style.transform=''}}
@@ -225,11 +225,11 @@ let timer=0,raf=0;
 function render(){
   checkpoint();
   if(J.learned&&!J.closed&&J.start&&doneCount()>=DAYS){J.closed=true;save()}
-  document.body.classList.toggle('fresh',!J.seenHow);
+  document.body.classList.toggle('fresh',!J.seenHow||J.howAt!==undefined&&J.howAt!==(J.learned?1:0));
   document.body.classList.toggle('sitting',!!S);
   syncVis();drawRing();
   if(!S){setHold(0);tring(0)}
-  if(!dropping)signShown(J.seenHow||TESTER);
+  if(!dropping)signShown(J.seenHow);
   $('name').classList.toggle('hide',!EMB&&J.nameHidden);
   $('short').hidden=!short||EMB;
 }
@@ -265,7 +265,7 @@ const only=id=>pages.forEach(p=>{$(p).hidden=p!==id});
 
 function openDesc(){audio();
   $('descQ').textContent=QS[qNow()];
-  $('descP').textContent='Sit with the question for 5 minutes, then write to it for 5, 3 times. Each sentence disappears when you press enter. You read them all once at the end.';
+  $('descP').textContent='Listen for 5 minutes, then briefly note what arises for 5. 3 times. Each line disappears when you press enter; you read them all at the end.';
   through(()=>{$('desc').hidden=false;setHold(0)})}
 $('descBack').onclick=()=>through(()=>{$('desc').hidden=true;render()});
 $('dBegin').onclick=()=>beginSession();
@@ -330,7 +330,7 @@ function press(el,o){let t0=0,rf=0,on=false;
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up));
   el.addEventListener('contextmenu',e=>e.preventDefault())}
 press($('holdArea'),{
-  ms:()=>S?HOLD_MS:!J.learned?FIRST_HOLD_MS:HOLD_MS,
+  ms:()=>S?HOLD_MS:!J.learned?FIRST_HOLD_MS:BEGIN_HOLD_MS, /* a little slower to begin (Kevin, Dec 17) */
   ok:()=>S?S.phase==='listen':canSit(),
   progress:p=>{if(S){const w=$('w'+S.round);w.classList.remove('br');w.style.opacity=String(1-p);setW(S.round,1-p)}else setHold(p)},
   done:()=>{if(S){cancelSession();return}openDesc()}, // holding during a sit ends it: not counted, nothing kept
@@ -342,11 +342,12 @@ $('holdArea').addEventListener('click',()=>{if(J.closed&&!S)openReport()});
 {let t=0,held=false;const b=$('how');
   b.addEventListener('pointerdown',()=>{held=false;clearTimeout(t);t=setTimeout(()=>{held=true;openTest()},TEST_HOLD_MS)});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(t)));
-  b.addEventListener('click',()=>{if(held)return;$('ver').textContent='referent · wonder v'+VERSION;showHow(0);$('howPage').hidden=false});
+  b.addEventListener('click',()=>{if(held)return;J.howAt=J.learned?1:0;save();render();$('ver').textContent='referent · wonder v'+VERSION;showHow(0);$('howPage').hidden=false});
   b.addEventListener('contextmenu',e=>e.preventDefault())}
+/* the instructions doc (Kevin, Dec 17) */
 function howText(){return J.learned
-  ?'Each day, sit with the question for 30&nbsp;minutes: 5 minutes listening, 5 minutes writing, 3 times. Complete 3 days in a row to move to the next question.'
-  :'Press and hold the stone to sit with a question for 30&nbsp;minutes: 5 minutes listening, 5 minutes writing, 3 times. Each sentence disappears when you press enter.'}
+  ?'Wonder for 30&nbsp;minutes, 3 days in a row. Then begin the next question.'
+  :'Press and hold the stone to wonder for 30&nbsp;minutes. Pose the question, ‘'+QS[qNow()]+'’, and briefly note what arises.'}
 let hp=0;
 function showHow(t){hp=0; // one page: 問答 (mondō) moved to wonder's lesson under orient (Dec 16)
  $('howBody').innerHTML='<p class="plain">'+howText()+'</p>';$('howBody').hidden=hp!==0;$('hWord').hidden=hp!==1;
