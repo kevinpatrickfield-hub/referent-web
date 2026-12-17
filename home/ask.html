@@ -24,8 +24,10 @@ html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
 #ringG circle{transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.4,0,.2,1)}
 #sign .br{animation:dotbr 10s ease-in-out infinite}
 @keyframes dotbr{0%,100%{opacity:.15}50%{opacity:1}}
-/* in a session the sign goes: only the round you're in shows, one dot glowing and fading, in its place (Kevin, Dec 16) */
-body.sitting #sign circle[id^="b"]{opacity:0!important;transition:opacity 1s ease!important}
+/* in a session the stone goes and the sign guides it (Kevin, Dec 17): the 3 dots grow, the round you're in pulses,
+   the rounds still to come stay grey, the rounds done stay white */
+#stoneP{transition:opacity 1.4s ease}body.sitting #stoneP{opacity:0}
+#sign{transform-box:fill-box;transform-origin:center;transition:transform 1.4s cubic-bezier(.4,0,.2,1)}body.sitting #sign{transform:scale(1.7)}
 #miniDots{display:flex;justify-content:center;gap:14px;height:12px;margin:22px 0 0}
 #miniDots i{width:9px;height:9px;border-radius:50%;background:var(--ink);opacity:0}
 #miniDots i.on{animation:dotbr 10s ease-in-out infinite}
@@ -134,7 +136,7 @@ body.sitting #how,body.sitting #name{opacity:0;pointer-events:none}
 
 <script>
 {
-const VERSION='0.7';
+const VERSION='0.8';
 const EMB=window.parent!==window;
 function fit(){
   const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k));
@@ -190,7 +192,7 @@ const TR=48,TC=2*Math.PI*TR;
 const sign=[-1,0,1].map((i,n)=>{const x=(WX+i*WR*.82).toFixed(1),y=WY.toFixed(1),rr=(WR*.25).toFixed(1);
   return `<circle id="b${n}" cx="${x}" cy="${y}" r="${rr}" fill="#8a8784"/><circle id="w${n}" cx="${x}" cy="${y}" r="${rr}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`}).join('');
 $('stone').innerHTML=`<g id="ringG" style="opacity:0">${ring}</g>
-  <path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
+  <path id="stoneP" d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
   <g id="sign">${sign}</g>
   <circle id="tring" cx="${WX}" cy="${WY}" r="${TR}" fill="none" stroke="var(--ink)" stroke-width="3.4" stroke-dasharray="${TC} ${TC}" stroke-dashoffset="${TC}" transform="rotate(-90 ${WX} ${WY})"/>`;
 const cl=v=>Math.max(0,Math.min(1,v));
@@ -278,7 +280,7 @@ function phaseTimer(ms,done){clearInterval(timer);cancelAnimationFrame(raf);S.t0
   const tick=()=>{if(!S||S.dur!==ms)return;const p=cl((Date.now()-S.t0)/ms);if(S.phase==='listen')tring(1-p);if(p>=1){done();return}raf=requestAnimationFrame(tick)};
   raf=requestAnimationFrame(tick)}
 /* sitting: the stone alone, the 3 dots breathing, a thin ring around them that empties over the 5 minutes */
-function pulse(){for(let n=0;n<3;n++){const on=n===S.round;setW(n,on?1:0);$('w'+n).classList.toggle('br',on)}}
+function pulse(){for(let n=0;n<3;n++){const on=n===S.round;setW(n,on||n<S.round?1:0);$('w'+n).classList.toggle('br',on)}}
 function listen(){S.phase='listen';render();pulse();
   phaseTimer(short?SHORT_LISTEN:LISTEN_MS,()=>{bell();ringUntilTouched();through(answer)})}
 function answer(){S.phase='answer';
@@ -349,9 +351,11 @@ function howText(){return J.learned
   ?'Wonder for 30&nbsp;minutes, 3 days in a row. Then begin the next question.'
   :'Press and hold to wonder for 30&nbsp;minutes, starting with the question ‘'+QS[qNow()]+'’'}
 let hp=0;
-function showHow(t){hp=0; // one page: 問答 (mondō) moved to wonder's lesson under orient (Dec 16)
- $('howBody').innerHTML='<p class="plain">'+howText()+'</p>';$('howBody').hidden=hp!==0;$('hWord').hidden=hp!==1;
-  if(hp===1)referentWord($('hWord'),'mondo');$('hDots').innerHTML=''}
+/* the step, then tips, swiped to (Kevin, Dec 17); 問答 (mondō) lives in wonder's lesson under orient */
+const TIPS='<p class="plain" style="font-size:12px;opacity:.75;margin:0 0 10px">tips</p><p class="plain">Interrupted? Hold the stone while you listen to end the session. Nothing is kept.</p>';
+function showHow(t){hp=Math.max(0,Math.min(1,t||0));
+ $('howBody').innerHTML=hp?TIPS:'<p class="plain">'+howText()+'</p>';$('howBody').hidden=false;$('hWord').hidden=true;
+ $('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
 {let x0=null;const hb=$('howPage');hb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showHow(hp+1);else if(dx>60)showHow(hp-1);x0=null})}
 $('repBack').onclick=()=>{$('report').hidden=true};

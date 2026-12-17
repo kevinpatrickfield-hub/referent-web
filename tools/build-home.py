@@ -79,7 +79,7 @@ build("index.html", "arrive.html", [
     ("const t0=performance.now()+400,IN=3600,P=200,C=9600,H=600,F=3400,W=3.2;", "const t0=performance.now()+400,IN=3600,P=200,C=(" + EMB + ")?(willIntro()?1:4200):9600,H=600,F=3400,W=3.2;"),
     # the ? pages: no tab titles; one page, how this works
     ("</style>\n</head>", "html.in .tabs{display:none}\n</style>\n<script src=\"words.js\"></script>\n</head>"),
-    ("const PAGES=[['paneHow',0],['paneHow2',1],['paneWhat',2],['paneLadder',2]];", "const PAGES=[['paneHow',0]];"), # only how this works: by design, what this is and ma moved to arrive's lesson under orient (Kevin, Dec 16)
+    ("const PAGES=[['paneHow',0],['paneHow2',1],['paneWhat',2],['paneLadder',2]];", "const PAGES=[['paneHow',0],['paneTips',0]];"), # a second page of tips, swiped to (Kevin, Dec 17); only how this works: by design, what this is and ma moved to arrive's lesson under orient (Kevin, Dec 16)
     ("const sib=PAGES.filter(p=>p[1]===tab);", "const sib=" + EMB + "?PAGES:PAGES.filter(p=>p[1]===tab);"),
     ('  </div>\n  <div class="dots" id="dots"></div>', '  <div class="pane" id="paneWord" hidden style="position:relative;flex:1;min-height:300px"></div>\n  </div>\n  <div class="dots" id="dots"></div>'),
     ("\nrender();\n}\n</script>", "\nreferentWord($('paneWord'),'ma');\nrender();\n}\n</script>"),
@@ -120,7 +120,7 @@ build("index.html", "arrive.html", [
      "const howStage=()=>!anySit()?0:J.learned===false?1:J.number>1?3:2;\n"
      "function howText(){const p=$('paneHow');if(!p)return;"
      "const t=['Hold to begin a 3-minute moment.','7 moments in one day.','Arrive 7 times a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.','Arrive 7 times a day, 21&nbsp;days in a row. Miss a day, and the journey resets.'][howStage()];"
-     "p.innerHTML='<p class=\"plain\">'+t+'</p>'+(howStage()?'<p class=\"plain undo\">Hold again to undo, if needed.</p>':'');"
+     "p.innerHTML='<p class=\"plain\">'+t+'</p>';"
      "if(J.seenHow&&J.howAt!==undefined)document.body.classList.toggle('fresh',J.howAt!==howStage())}\n"
      "function checkpoint(){"),
     ("let ch=false;if(r.moved){J.start=r.start;ch=true}", "let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}"),
@@ -157,6 +157,9 @@ build("index.html", "arrive.html", [
      "if(fw)for(let i=0;i<SITS;i++){const s=$('s'+i);s.style.transition='none';s.style.opacity='0';void s.getBoundingClientRect();s.style.transition='opacity 1.6s ease '+(.6+i*.45)+'s';s.style.opacity='1'}"
      "setTimeout(()=>{if(fw)for(let i=0;i<SITS;i++){$('s'+i).style.transition='';$('s'+i).style.opacity=''}hideOne=false;render();"),
     (",900);return}", ",fw?5200:900);return}"),
+    # tips, a second page of the ?, swiped to (Kevin, Dec 17): the undo, with its context
+    ('  <div class="steps pane" id="paneHow">',
+     '  <div class="steps pane" id="paneTips" hidden><p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Interrupted? Hold the stone again during a moment to undo it. It won\'t count.</p></div>\n  <div class="steps pane" id="paneHow">'),
 ])
 
 # become (was begin) and glimpse (was look) were generated from begin/index.html and look/index.html until Dec 15.

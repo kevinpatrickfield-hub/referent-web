@@ -107,6 +107,7 @@ body.fresh #how span{color:var(--ink)}
   <div class="bar"><button id="howBack" aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><h2></h2><span></span></div>
   <nav class="tabs" role="tablist"><button data-p="paneHow" class="on">how this works</button><button data-p="paneHow2">why this</button><button data-p="paneWhat">what this is</button></nav>
   <div class="panes">
+  <div class="steps pane" id="paneTips" hidden><p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Interrupted? Hold the stone again during a moment to undo it. It won't count.</p></div>
   <div class="steps pane" id="paneHow">
     <h3>1 · Begin</h3><p>Press and hold the stone to start a <span style="white-space:nowrap">21-day</span> journey.</p>
     <h3>2 · Pause</h3><p>Each day, press and hold to begin 3 minutes of attention. 7 sits complete the day.</p>
@@ -307,7 +308,7 @@ function revealDays(from,to){const t0=performance.now(),N=to-from,W=3.2,T=1400+N
 function syncVis(){const t=visTarget();if(vis<0||t<vis){vis=t;return}if(t>vis&&!revealing&&!veiled&&!starting){const from=vis;revealing=true;setTimeout(()=>revealDays(from,t),from===0?2200:5200)}}
 const anySit=()=>!!J.start&&Object.values(J.sits).some(a=>a&&a.length);
 const howStage=()=>!anySit()?0:J.learned===false?1:J.number>1?3:2;
-function howText(){const p=$('paneHow');if(!p)return;const t=['Hold to begin a 3-minute moment.','7 moments in one day.','Arrive 7 times a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.','Arrive 7 times a day, 21&nbsp;days in a row. Miss a day, and the journey resets.'][howStage()];p.innerHTML='<p class="plain">'+t+'</p>'+(howStage()?'<p class="plain undo">Hold again to undo, if needed.</p>':'');if(J.seenHow&&J.howAt!==undefined)document.body.classList.toggle('fresh',J.howAt!==howStage())}
+function howText(){const p=$('paneHow');if(!p)return;const t=['Hold to begin a 3-minute moment.','7 moments in one day.','Arrive 7 times a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.','Arrive 7 times a day, 21&nbsp;days in a row. Miss a day, and the journey resets.'][howStage()];p.innerHTML='<p class="plain">'+t+'</p>';if(J.seenHow&&J.howAt!==undefined)document.body.classList.toggle('fresh',J.howAt!==howStage())}
 function checkpoint(){if(!(window.parent!==window)||!J.start||J.closed)return;const r=referentRebase({start:J.start,today:key(today()),maps:[J.sits,J.notes],complete:d=>(J.sits[d]||[]).length>=SITS});let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}
 window.completeDay=()=>{if(!J.start)return;const d=key(today());J.sits[d]=Array.from({length:SITS},(_,i)=>Date.now()-i*1000);save();render()};
 function checkEnd(){checkpoint();if(!J.start||J.closed)return;const i=dayIdx();if(i>=DAYS||(i===DAYS-1&&countAt(DAYS-1)>=SITS)){J.closed=true;save()}}
@@ -558,7 +559,7 @@ $('how').addEventListener('pointerdown',()=>{qOpened=false;clearTimeout(qTimer);
 $('how').onclick=()=>{if(qOpened){qOpened=false;return}if(window.parent!==window){J.howAt=howStage();save();document.body.classList.remove('fresh')}showPage(0);$('howPage').hidden=false};
 $('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render();if(window.parent!==window&&!J.start&&!starting&&!sitting){if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:7;save();lastCount=0;render()}}};
 /* the ? pages: three tabs, swipe through every page; dots show the pages within a tab */
-const PAGES=[['paneHow',0]];let pageAt=0;
+const PAGES=[['paneHow',0],['paneTips',0]];let pageAt=0;
 function showPage(i){pageAt=Math.max(0,Math.min(PAGES.length-1,i));const[id,tab]=PAGES[pageAt];
   document.querySelectorAll('.tabs button').forEach((x,j)=>x.classList.toggle('on',j===tab));
   document.querySelectorAll('.pane').forEach(x=>x.hidden=x.id!==id);document.querySelector('.panes').scrollTop=0;
