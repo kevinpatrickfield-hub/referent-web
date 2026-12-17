@@ -119,7 +119,7 @@ build("index.html", "arrive.html", [
      "const anySit=()=>!!J.start&&Object.values(J.sits).some(a=>a&&a.length);\n"
      "const howStage=()=>!anySit()?0:J.learned===false?1:J.number>1?3:2;\n"
      "function howText(){const p=$('paneHow');if(!p)return;"
-     "const t=['Hold to begin a 3-minute moment.','7 moments in one day.','Arrive 7 times a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.','Arrive 7 times a day, 21&nbsp;days in a row. Miss a day, and the journey resets.'][howStage()];"
+     "const t=['To begin, press and hold the stone for your first 3-minute moment.','7 moments in one day.','Arrive 7 times a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.','Arrive 7 times a day, 21&nbsp;days in a row. Miss a day, and the journey resets.'][howStage()];"
      "p.innerHTML='<p class=\"plain\">'+t+'</p>';"
      "if(J.seenHow&&J.howAt!==undefined)document.body.classList.toggle('fresh',J.howAt!==howStage())}\n"
      "function checkpoint(){"),
@@ -165,7 +165,7 @@ build("index.html", "arrive.html", [
     # them here and marks the stage it showed (referent-home-seen-arrive); reading that back turns the ? grey, and the
     # first time, once this page is showing, starts quietly as closing the ? used to
     ("\nrender();\n}\n</script>",
-     "\nwindow.referentHowNow=()=>({stage:howStage(),text:[['Hold to begin a 3-minute moment.','7 moments in one day.','Arrive 7 times a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.','Arrive 7 times a day, 21&nbsp;days in a row. Miss a day, and the journey resets.'][howStage()]],"
+     "\nwindow.referentHowNow=()=>({stage:howStage(),text:[['To begin, press and hold the stone for your first 3-minute moment.','7 moments in one day.','Arrive 7 times a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.','Arrive 7 times a day, 21&nbsp;days in a row. Miss a day, and the journey resets.'][howStage()]],"
      "tips:['Interrupted? Hold the stone again during a moment to undo it. It won\\'t count.']});\n"
      "function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-home-seen-arrive')}catch(e){}\n"
      "  if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full)firstSeen()}else if(full)render()}\n"

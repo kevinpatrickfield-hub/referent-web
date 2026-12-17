@@ -23,6 +23,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #list button.shut{color:var(--dim);pointer-events:none}#list button.shut .s{opacity:.25}
 #list button .new{color:var(--ink);margin-left:-8px;font-size:15px}
 .how p{margin:0 0 14px;color:var(--info);font-size:16px;line-height:1.5}
+.how .intro{color:var(--ink);margin-bottom:22px}
 .how .tl{font-size:12px;opacity:.75;margin:0 0 10px}
 
 #lesson{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s ease;pointer-events:none}
@@ -69,9 +70,11 @@ function done(){try{return parent.referentDone()}catch(e){return [false,false,fa
 function open(i){if(i===6)return done().every(Boolean);try{return parent.referentLit()[i]}catch(e){return false}}
 /* each practice's how-to: its current line(s) and its tips. The practice gives them (through home); before it has
    ever been opened, its first stage, as written here. Keep these in step with each practice's own howText and TIPS */
+/* a line on what each practice is for, above its how-to (Kevin, Dec 17); arrive's only, for now */
+const INTRO={arrive:'arrive helps you pause during your day.'};
 const IDS=['arrive','begin','look','rest','ask','witness'];
 const FIRST={
-  arrive:{stage:0,text:['Hold to begin a 3-minute moment.'],tips:['Interrupted? Hold the stone again during a moment to undo it. It won\'t count.']},
+  arrive:{stage:0,text:['To begin, press and hold the stone for your first 3-minute moment.'],tips:['Interrupted? Hold the stone again during a moment to undo it. It won\'t count.']},
   begin:{stage:0,text:['Choose 3 actions.','Give each one your undivided attention for 7&nbsp;minutes.'],tips:['Hold an action to begin it.','Interrupted? Hold it again to start it over.']},
   look:{stage:0,text:['Open one window a day, and notice.'],tips:['Hold to open a window. Hold again to notice.']},
   rest:{stage:0,text:['Begin with 10 minutes of stillness.'],tips:['Hold the stone to begin.','Interrupted? Hold the stone again during a sit to end it. It won\'t count.']},
@@ -150,12 +153,12 @@ function pagesOf(){const h=cur.how,ps=[];if(h){ps.push('how');if(h.tips&&h.tips.
   return ps.concat(PAGES[cur.name],cur.done?['cont']:[])}
 function showPage(i){const ps=pagesOf();pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
-  else if(p==='how')b.innerHTML='<div class="pg how">'+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+'</div>';
+  else if(p==='how')b.innerHTML='<div class="pg how">'+(INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='tips')b.innerHTML='<div class="pg how"><p class="tl">tips</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
   else b.innerHTML='<div class="pg">'+p+'</div>';
   $('ldots').innerHTML=ps.map((_,k)=>'<i class="'+(k===pg?'on':'')+'"></i>').join('')}
-window.showLesson=i=>{const d=done(),h=how(i);cur={name:LESSONS[i][0],sign:sign(i),done:i<6?d[i]:d.every(Boolean),how:h};
+window.showLesson=i=>{const d=done(),h=how(i);cur={id:IDS[i],name:LESSONS[i][0],sign:sign(i),done:i<6?d[i]:d.every(Boolean),how:h};
   if(h)try{localStorage.setItem(seenKey(i),String(h.stage))}catch(e){}render();
   $('lhead').innerHTML='<span class="s" aria-label="'+cur.name+'">'+cur.sign+'</span>'; /* the sign alone (Kevin, Dec 16) */showPage(0);$('lesson').classList.add('on')};
 window.lessonPage=showPage;
