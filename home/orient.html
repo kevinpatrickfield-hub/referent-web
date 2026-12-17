@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #list button .s{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease}
 #list button .s svg{width:26px;height:26px;overflow:visible}#list button .s svg line{stroke:var(--ink)!important}
 #list button.shut{color:var(--dim);pointer-events:none}#list button.shut .s{opacity:.25}
-#list button .new{color:var(--ink);margin-left:-8px;font-size:15px}
+#list button .new{display:flex;margin-left:-6px}#list button .new svg{width:9px;height:9px;overflow:visible}
 .how p{margin:0 0 14px;color:var(--info);font-size:16px;line-height:1.5}
 .how .intro{color:var(--ink);margin-bottom:22px}
 .how .tl{font-size:12px;opacity:.75;margin:0 0 10px}
@@ -90,7 +90,10 @@ function seen(i){try{const v=localStorage.getItem(seenKey(i));return v==null?nul
 function isNew(i){if(i<0){try{return localStorage.getItem('referent-home-seen-referent')==null}catch(e){return false}}const h=how(i);return !!h&&seen(i)!==h.stage}
 /* lesson 0's name: orient, like its sign, with referent left to the corner (Kevin, Dec 17; to settle) */
 const L0='orient';
-window.render=()=>{$('list').innerHTML=[[L0,-1]].concat(LESSONS.map(([t],i)=>[t,i])).map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><span class="s">${sign(i)}</span>${t}${o&&isNew(i)?'<span class="new">*</span>':''}</button>`}).join('')};
+/* the mark for something new: a small drawn asterisk of six even arms, right beside the name, as on the Light Phone (Kevin, Dec 17) */
+const NEW='<span class="new" aria-label="new"><svg viewBox="-5 -5 10 10">'+[0,60,120].map(d=>{const a=d*Math.PI/180,x=(Math.sin(a)*4).toFixed(2),y=(-Math.cos(a)*4).toFixed(2);
+  return `<line x1="${-x}" y1="${-y}" x2="${x}" y2="${y}" stroke="#faf9f6" stroke-width="1.25" stroke-linecap="round"/>`}).join('')+'</svg></span>';
+window.render=()=>{$('list').innerHTML=[[L0,-1]].concat(LESSONS.map(([t],i)=>[t,i])).map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><span class="s">${sign(i)}</span>${t}${o&&isNew(i)?NEW:''}</button>`}).join('')};
 
 /* each lesson: the pages moved here from its practice's "?" (Kevin, Dec 16), everything but how it works:
    by design, what this is (arrive), the word in Japanese, and a contemplation that opens once the 21 days are complete.
