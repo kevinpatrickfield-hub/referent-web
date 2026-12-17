@@ -96,7 +96,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.87'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.88'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -281,11 +281,11 @@ $('tClose').onclick=()=>{$('test').hidden=true};
   const standalone=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
   const SHARE='<svg class="shr" viewBox="0 0 20 24" aria-label="Share"><path d="M10 2v13M5.5 6.5 10 2l4.5 4.5M6.5 10H3v12h14V10h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
-  const VOL='<p class="sub">Make sure your volume is up.<br>A bell ends each sit.</p>';
+  const VOL='<p class="sub">Make sure your volume is up.</p>'; /* the shortest form (Kevin, Dec 17) */
   let seenVol=false;try{seenVol=localStorage.getItem('referent-home-vol')==='1'}catch(e){}
   const h=$('hint');
   if(ios&&!standalone){
-    h.innerHTML='<div class="hbox"><p>Tap '+SHARE+' Share, then <b>Add to Home Screen</b>, and open referent from there.</p>'+VOL+'<p class="ok">tap to close</p></div>';
+    h.innerHTML='<div class="hbox"><p>Tap '+SHARE+' Share, then <b>Add to Home Screen</b>, and open referent from there.</p><p class="ok">tap to close</p></div>';
     h.hidden=false;
   }else if(standalone&&!seenVol){
     h.innerHTML='<div class="hbox">'+VOL+'<p class="ok">tap to begin</p></div>';
