@@ -90,7 +90,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.80'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.81'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -170,11 +170,11 @@ $('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,x=180+124
   return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?bare(a.sign):''}<span class="nm"></span></button>`}).join('');
 /* orient: six half-axes from the centre, one per practice. At the centre, in a small gap, a small asterisk of six even
    arms, always white: the still point (Kevin, Dec 17). New things are marked in orient's list. An axis turns white when both its practices are complete */
-const AR=28,AG=12,AW=11,AL=4*AR+3*AG; /* the asterisk as thick as the axes; every half starts after the same gap (Kevin, Dec 17) */ /* each far half: 3 dashes as long as the asterisk's arms (Kevin, Dec 17) */ /* the asterisk a little smaller and thinner than the axes (Kevin, Dec 17) */ /* the near halves run on from the asterisk's arms, touching it (Kevin, Dec 17) */ /* the far halves are dashes, each as long as the centre's arms, so every arm starts from the still point (Kevin, Dec 17) */
+const AR=28,AG=12,AW=11,DW=8,AL=4*AR+3*AG; /* the far dashes a little thinner than the front lines, for depth (Kevin, Dec 17) */ /* the asterisk as thick as the axes; every half starts after the same gap (Kevin, Dec 17) */ /* each far half: 3 dashes as long as the asterisk's arms (Kevin, Dec 17) */ /* the asterisk a little smaller and thinner than the axes (Kevin, Dec 17) */ /* the near halves run on from the asterisk's arms, touching it (Kevin, Dec 17) */ /* the far halves are dashes, each as long as the centre's arms, so every arm starts from the still point (Kevin, Dec 17) */
 {const arm=(d,r,attr)=>{const x=(Math.cos(d*Math.PI/180)*r).toFixed(1),y=(Math.sin(d*Math.PI/180)*r).toFixed(1);return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke-width="${AW}" stroke-linecap="round"${attr||''}/>`};
- const seg=(c,sn,i,a,b)=>`<line data-i="${i}" x1="${(c*a).toFixed(1)}" y1="${(sn*a).toFixed(1)}" x2="${(c*b).toFixed(1)}" y2="${(sn*b).toFixed(1)}" stroke-width="11" stroke-linecap="round"/>`;
+ const seg=(c,sn,i,a,b,w=11)=>`<line data-i="${i}" x1="${(c*a).toFixed(1)}" y1="${(sn*a).toFixed(1)}" x2="${(c*b).toFixed(1)}" y2="${(sn*b).toFixed(1)}" stroke-width="${w}" stroke-linecap="round"/>`;
  const axis=(d,i)=>{const c=Math.cos(d*Math.PI/180),sn=Math.sin(d*Math.PI/180);
-  return i%2?[1,2,3].map(k=>{const a=k*(AR+AG);return seg(c,sn,i,a+5.5,a+AR-5.5)}).join(''):seg(c,sn,i,AR+AG+5.5,AL-5.5)};
+  return i%2?[1,2,3].map(k=>{const a=k*(AR+AG);return seg(c,sn,i,a+DW/2,a+AR-DW/2,DW)}).join(''):seg(c,sn,i,AR+AG+5.5,AL-5.5)};
  /* drawn back to front: the far (dashed) halves, then a thin black outline of the asterisk, so they pass behind it;
     then the near halves, touching it; then the asterisk (Kevin, Dec 17) */
  $('centre').innerHTML='<svg viewBox="-160 -160 320 320" aria-hidden="true">'+ANG.map((d,i)=>i%2?axis(d,i):'').join('')
