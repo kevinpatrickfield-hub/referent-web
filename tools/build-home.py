@@ -134,7 +134,8 @@ build("index.html", "arrive.html", [
     # no hold to begin the first journey: closing the ? pages the first time plays the opening (Kevin, Dec 16)
     ("$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render()}};",
      "$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save();render();"
-     "if(" + EMB + "&&!J.start&&!starting&&!sitting){starting=true;const t0=performance.now()+500;const f=t=>{const p=Math.max(0,Math.min(1,(t-t0)/1800));setHold(p*(2-p));if(p<1)requestAnimationFrame(f);else{starting=false;beginAnim()}};requestAnimationFrame(f)}}};"),
+     # Dec 17 (Kevin): no white ring or opening wave on closing; the grey dot simply appears, ready for the first hold
+     "if(" + EMB + "&&!J.start&&!starting&&!sitting){if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:7;save();lastCount=0;render()}}};"),
     ("J.start=key(today());J.closed=false;save();lastCount=0;starting=false;render()};",
      "if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:7;save();lastCount=0;starting=false;render()};"),
     # Dec 17 (Kevin): on the first journey's first day the 7 small circles stay hidden until the first sit is done,
@@ -150,6 +151,12 @@ build("index.html", "arrive.html", [
     ("if(i<Math.min(n,SITS)){d.setAttribute('r','4');", "if(i<Math.min(n,SITS)){d.setAttribute('r','4.6');"),
     ("else{d.setAttribute('r','3.2');", "else{d.setAttribute('r','3.7');"),
     ("d.setAttribute('r',(3.2+.8*lit).toFixed(2));", "d.setAttribute('r',(3.7+.9*lit).toFixed(2));"),
+    # Dec 17 (Kevin): after the very first moment the 7 circles appear slowly, one after another, then the first fills in
+    ("hideOne=true;render();const n=countToday(),fresh=n>lastCount;lastCount=n;setTimeout(()=>{hideOne=false;render();",
+     "hideOne=true;render();const n=countToday(),fresh=n>lastCount;lastCount=n;const fw=J.learned===false&&n===1&&fresh;"
+     "if(fw)for(let i=0;i<SITS;i++){const s=$('s'+i);s.style.transition='none';s.style.opacity='0';void s.getBoundingClientRect();s.style.transition='opacity 1.6s ease '+(.6+i*.45)+'s';s.style.opacity='1'}"
+     "setTimeout(()=>{if(fw)for(let i=0;i<SITS;i++){$('s'+i).style.transition='';$('s'+i).style.opacity=''}hideOne=false;render();"),
+    (",900);return}", ",fw?5200:900);return}"),
 ])
 
 # become (was begin) and glimpse (was look) were generated from begin/index.html and look/index.html until Dec 15.
