@@ -176,7 +176,7 @@ html.in #stage{outline:none}
 
 <script>
 {
-const VERSION='0.35';
+const VERSION='0.36';
 /* the Light-sized screen scales to fill the iPhone's width (or height, if that's tighter) */
 function fitStage(){
   const k=window.parent!==window?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))
@@ -344,7 +344,6 @@ function render(instant){checkpoint();
     r.b.classList.toggle('blank',!x.t.trim());
     r.b.classList.toggle('draft',draft);
     r.b.classList.toggle('run',running===i);
-    r.b.style.pointerEvents=draft?'none':'';
     r.b.setAttribute('aria-label',(x.t||'empty')+(x.d?', done':running===i?', filling':', hold to start 7 minutes'));
     if(!x.d)r.fill.style.clipPath='inset(0 '+(running===i?(100-progress()*100):100)+'% 0 0 round 4px)';
     else r.fill.style.clipPath='';
@@ -370,7 +369,7 @@ function show(m){
   stoneBox.style.opacity=ls?0:1;
   $('baseLines').style.opacity=m==='none'?0:1;
   litAll(m==='done'?1:0);
-  list.style.opacity=ls?1:0;list.style.pointerEvents=m==='placed'?'':'none';
+  list.style.opacity=ls?1:0;list.style.pointerEvents=m==='placed'||m==='draft'?'':'none';
   [...openDays.children].forEach((d,i)=>{d.style.transition='';d.style.opacity=grid&&i<vis?1:0});
   paintRowLines(grid,false);
   $('holdArea').hidden=!(m==='none'||m==='empty'||m==='draft');
@@ -395,7 +394,7 @@ function litAll(p){lit.forEach(ln=>{ln.style.strokeDashoffset=String(1-Math.max(
 let openOnUp=false;
 const holdMs=()=>!J.start?BEGIN_HOLD_MS:mode()==='draft'?LINES_MS:OPEN_MS;
 press($('holdArea'),{ms:holdMs,
-  can:()=>(canBeginJourney()||canWrite())&&!beginning,
+  can:()=>(canBeginJourney()||canWrite()&&mode()!=='draft')&&!beginning,
   draw:p=>{const m=mode();if(m==='draft')rows.forEach(r=>r.outline(p));else litLines(p)}, /* one line at a time, from the first touch (Kevin, Dec 17) */
   onHold:()=>{
     if(canBeginJourney()){openJourney();return}
@@ -478,7 +477,7 @@ $('wBack').addEventListener('click',()=>writeDone(null));
 
 /* ---- doing: a 3-second hold starts 7 minutes; the rectangle fills, then beeps and stays grey ---- */
 function canHold(i){
-  if(!active()||!setToday())return false;
+  if(!active()||!(setToday()||canSet()))return false; /* no separate hold to confirm the list: holding the first action sets it (Kevin, Dec 17) */
   const l=todayList();if(!allWritten(l))return false;
   return running===i||(!l[i].d&&running===null);
 }
@@ -486,6 +485,7 @@ function holdThing(i){
   if(!canHold(i))return;
   const l=editToday();
   if(running===i){stopTimer();buzz(30);save();render();return}           // interrupted: empty it, start again
+  if(!setToday())J.set.push(today());
   J.run={d:today(),i,t:Date.now()};save();buzz(120);startLoop();render();
 }
 function tapThing(i){
@@ -548,10 +548,10 @@ const WHY='<div class="why"><h2>by design</h2>'+
 let hp=0;const NP=2; /* the steps, then tips, swiped to (Kevin, Dec 17) */
 /* the first two lines show from the start (Kevin, Dec 17); the ? turns white whenever its words have changed since it was last opened (J.howAt) */
 const howStage=()=>!J.set.length?0:J.learned===false?1:J.number>1?3:2;
-function howText(){const A='Hold to choose 3 actions, then again to confirm the list.',B='Hold an action, and become it. Give it your undivided attention for 7&nbsp;minutes.';
+function howText(){const A='Choose 3 actions.',B='Give each one your undivided attention for 7&nbsp;minutes.'; /* the hold is taught once, in arrive; here it's in the tips (Kevin, Dec 17) */
   const t=[[A,B],[A,B,'Become 3 actions in one day.'],['Become 3 actions a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.'],['Become 3 actions a day, 21&nbsp;days in a row. Miss a day, and the journey resets.']][howStage()];
   return '<div class="plainwrap">'+t.map(x=>'<p class="plain">'+x+'</p>').join('')+'</div>'}
-const TIPS='<div class="plainwrap"><p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Interrupted? Hold the action again to start it over.</p></div>';
+const TIPS='<div class="plainwrap"><p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Hold an action to begin it.</p><p class="plain">Interrupted? Hold it again to start it over.</p></div>';
 function showTab(t){hp=Math.max(0,Math.min(NP-1,t));
   $('howBody').innerHTML=hp?TIPS:howText();
   $('hDots').innerHTML=NP<2?'':[...Array(NP)].map((_,k)=>'<i class="'+(k===hp?'on':'')+'"></i>').join('');
