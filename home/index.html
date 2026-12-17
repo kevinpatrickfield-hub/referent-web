@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
    so the whole thing reads in depth. A tap on orient opens the lessons */
 #signs{position:absolute;inset:0;pointer-events:none}.sign{pointer-events:auto}
 .sign{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px}
-#centre{position:absolute;left:calc(180px - var(--os,136px)/2);top:calc(196px - var(--os,136px)/2);width:var(--os,136px);height:var(--os,136px);overflow:visible;cursor:pointer;z-index:1}
+#centre{position:absolute;left:calc(180px - var(--os,148px)/2);top:calc(196px - var(--os,148px)/2);width:var(--os,148px);height:var(--os,148px);overflow:visible;cursor:pointer;z-index:1}
 #centre svg{width:100%;height:100%;overflow:visible}
 #centre line{stroke:#4a4845;transition:stroke 1.6s ease}#centre line.on{stroke:var(--ink)}
 #centre .nd line{stroke:var(--ink)}#centre .nd{opacity:1} /* a dot where the axes meet: something new inside (Kevin, Dec 17) */
@@ -69,7 +69,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <main id="stage" aria-label="referent">
   <div id="home">
     <button id="centre" aria-label="orient"></button>
-    <div id="pips"></div>
+    <div id="pips" hidden></div><!-- the small circles, gone: the axes show progress now (Kevin, Dec 17) -->
     <div id="signs"></div>
     <button id="name" aria-label="test settings"></button>
   </div>
@@ -90,7 +90,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.78'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.79'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -170,9 +170,16 @@ $('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,x=180+124
   return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?bare(a.sign):''}<span class="nm"></span></button>`}).join('');
 /* orient: six half-axes from the centre, one per practice. At the centre, in a small gap, a small asterisk of six even
    arms, always white: the still point (Kevin, Dec 17). New things are marked in orient's list. An axis turns white when both its practices are complete */
-const AR=34,AG=13,G0=AR+AG+5.5; /* the far halves are dashes, each as long as the centre's arms, so every arm starts from the still point (Kevin, Dec 17) */
-$('centre').innerHTML='<svg viewBox="-160 -160 320 320" aria-hidden="true">'+ANG.map((d,i)=>{const c=Math.cos(d*Math.PI/180),sn=Math.sin(d*Math.PI/180),x=(c*150).toFixed(1),y=(sn*150).toFixed(1),sw=11;
-  return `<line data-i="${i}" x1="${(c*G0).toFixed(1)}" y1="${(sn*G0).toFixed(1)}" x2="${x}" y2="${y}" stroke-width="${sw}" stroke-linecap="round"${i%2?` stroke-dasharray="${AR-sw} ${AG+sw}"`:''}/>`}).join('')+'<g class="nd">'+ANG.map(d=>{const r=AR-5.5,x=(Math.cos(d*Math.PI/180)*r).toFixed(1),y=(Math.sin(d*Math.PI/180)*r).toFixed(1);return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke-width="11" stroke-linecap="round"/>`}).join('')+'</g></svg>';
+const AR=28,AG=12,AW=9,AL=4*AR+3*AG; /* each far half: 3 dashes as long as the asterisk's arms (Kevin, Dec 17) */ /* the asterisk a little smaller and thinner than the axes (Kevin, Dec 17) */ /* the near halves run on from the asterisk's arms, touching it (Kevin, Dec 17) */ /* the far halves are dashes, each as long as the centre's arms, so every arm starts from the still point (Kevin, Dec 17) */
+{const arm=(d,r,attr)=>{const x=(Math.cos(d*Math.PI/180)*r).toFixed(1),y=(Math.sin(d*Math.PI/180)*r).toFixed(1);return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke-width="${AW}" stroke-linecap="round"${attr||''}/>`};
+ const seg=(c,sn,i,a,b)=>`<line data-i="${i}" x1="${(c*a).toFixed(1)}" y1="${(sn*a).toFixed(1)}" x2="${(c*b).toFixed(1)}" y2="${(sn*b).toFixed(1)}" stroke-width="11" stroke-linecap="round"/>`;
+ const axis=(d,i)=>{const c=Math.cos(d*Math.PI/180),sn=Math.sin(d*Math.PI/180);
+  return i%2?[1,2,3].map(k=>{const a=k*(AR+AG);return seg(c,sn,i,a+5.5,a+AR-5.5)}).join(''):seg(c,sn,i,AR-4.5,AL-5.5)};
+ /* drawn back to front: the far (dashed) halves, then a thin black outline of the asterisk, so they pass behind it;
+    then the near halves, touching it; then the asterisk (Kevin, Dec 17) */
+ $('centre').innerHTML='<svg viewBox="-160 -160 320 320" aria-hidden="true">'+ANG.map((d,i)=>i%2?axis(d,i):'').join('')
+  +'<g class="halo">'+ANG.map(d=>arm(d,AR-4.5,' style="stroke:#000;stroke-width:14"')).join('')+'</g>'
+  +ANG.map((d,i)=>i%2?'':axis(d,i)).join('')+'<g class="nd">'+ANG.map(d=>arm(d,AR-4.5)).join('')+'</g></svg>'}
 /* a small circle on each axis, between orient and the sign (Kevin): it appears, empty, once the practice's first
    7 days are done (which opens the next one), and fills white with the line when the whole journey is complete */
 $('pips').innerHTML=ANG.map((d,i)=>{const a=d*Math.PI/180;return `<i class="pip" data-i="${i}" style="left:${(180+84*Math.cos(a)).toFixed(1)}px;top:${(196+84*Math.sin(a)).toFixed(1)}px"></i>`}).join('');
