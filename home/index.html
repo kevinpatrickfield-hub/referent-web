@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sign{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px}
 #centre{position:absolute;left:calc(180px - var(--os,100px)/2);top:calc(196px - var(--os,100px)/2);width:var(--os,100px);height:var(--os,100px);overflow:visible;cursor:pointer;z-index:1}
 #centre svg{width:100%;height:100%;overflow:visible}
-#centre line{stroke:#4a4845;transition:stroke 1.6s ease}#centre line.on{stroke:var(--ink)}
+#centre line{stroke:#4a4845;transition:stroke 1.6s ease}#centre line.on,#centre.first line{stroke:var(--ink)}
 .pip{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;border:1.4px solid var(--grey);opacity:0;transition:opacity 1.2s ease,background 1.2s ease,border-color 1.2s ease;pointer-events:none}
 .pip.on{opacity:1}.pip.full{background:var(--ink);border-color:var(--ink)}
 .sign.near svg{transform:scale(1.14)}.sign.far svg{transform:scale(.86)}
@@ -89,7 +89,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='0.68'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='0.69'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -172,9 +172,25 @@ $('pips').innerHTML=ANG.map((d,i)=>{const a=d*Math.PI/180;return `<i class="pip"
 window.referentSigns=()=>APPS.map(a=>bare(a.sign));
 /* a lesson opens once its practice's first 7 days are done, as its small circle appears (Kevin, Dec 16) */
 window.referentOpen=()=>APPS.map(a=>H.all||passed[a.id]());
+/* the doorway (Kevin, Dec 17): each practice's "?" opens its lesson in orient, which holds the how-to and tips.
+   A lesson is there as soon as its practice is lit. Orient marks what it has shown (referent-home-seen-<id>, the stage);
+   the practice reads that, so its "?" turns grey, and the first time it starts quietly */
+window.referentLit=()=>APPS.map(lit);
+window.referentHow=id=>{let h=null;const f=frames[id];try{h=f&&f.contentWindow.referentHowNow&&f.contentWindow.referentHowNow()}catch(e){}
+  if(h){try{localStorage.setItem('referent-home-how-'+id,JSON.stringify(h))}catch(e){}return h}
+  return read('referent-home-how-'+id)};
+const seenOf=id=>{try{return localStorage.getItem('referent-home-seen-'+id)}catch(e){return null}};
+/* once: whoever had already read a practice's "?" before the doorway keeps it as read */
+if(!H.m69){H.m69=1;['arrive','begin','look','rest','ask'].forEach(id=>{const j=read('referent-home-'+id);
+  if(j&&j.seenHow&&seenOf(id)==null)try{localStorage.setItem('referent-home-seen-'+id,String(j.howAt!==undefined?j.howAt:0))}catch(e){}});save()}
+let lessonNext=null;
+window.referentLesson=id=>{const i=APPS.findIndex(a=>a.id===id);if(i<0)return;Object.values(frames).forEach(f=>f.classList.remove('on'));lessonNext=i;open(ORIENT)};
+/* before the first lesson has been read, orient is white and the circle isn't: that's where to press first */
+const first=()=>!H.all&&seenOf('arrive')==null;
 window.referentDone=()=>APPS.map(a=>!!complete[a.id]());
 function render(){
-  APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a))});
+  APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a)||a.id==='arrive'&&first())});
+  $('centre').classList.toggle('first',first());
   const done=window.referentDone();$('centre').querySelectorAll('line').forEach(l=>l.classList.toggle('on',done[+l.dataset.i]));
   $('pips').querySelectorAll('.pip').forEach(p=>{const a=APPS[+p.dataset.i],ok=done[+p.dataset.i]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[+p.dataset.i])});
   $('tAll').textContent=H.all?'light all: on':'light all: off';
@@ -200,7 +216,8 @@ function open(a){
     f.src=a.page+'?v='+VERSION;$('stage').appendChild(f);frames[a.id]=f}
   // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
   $('home').classList.add('away');H.open=a.id;save();
-  Promise.all([ready,new Promise(ok=>setTimeout(ok,700))]).then(()=>{f.classList.add("on");opening=false;bar();if(a.id==="orient")try{f.contentWindow.render()}catch(e){}
+  Promise.all([ready,new Promise(ok=>setTimeout(ok,700))]).then(()=>{if(a.id==="orient")try{f.contentWindow.render();if(lessonNext!=null)f.contentWindow.showLesson(lessonNext,true)}catch(e){}lessonNext=null;
+    f.classList.add("on");opening=false;bar();try{f.contentWindow.referentShown&&f.contentWindow.referentShown()}catch(e){}
     try{f.contentWindow.focus()}catch(e){}});
 }
 /* each practice's corner name calls this: back to the six */
@@ -210,7 +227,7 @@ $('centre').addEventListener('click',()=>open(ORIENT));
 $('signs').addEventListener('click',e=>{
   const b=e.target.closest('.sign');if(!b)return;const a=APPS.find(x=>x.id===b.dataset.id);
   // wordless: a lit sign opens; a dim one, or one not yet made, does nothing
-  if(!lit(a)||!a.page)return;
+  if(!lit(a)||!a.page||a.id==='arrive'&&first())return;
   open(a);
 });
 

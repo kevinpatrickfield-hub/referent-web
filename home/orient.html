@@ -21,6 +21,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #list button .s{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease}
 #list button .s svg{width:26px;height:26px;overflow:visible}#list button .s svg line{stroke:var(--ink)!important}
 #list button.shut{color:var(--dim);pointer-events:none}#list button.shut .s{opacity:.25}
+#list button .new{color:var(--ink);margin-left:-8px;font-size:15px}
+.how p{margin:0 0 14px;color:var(--info);font-size:16px;line-height:1.5}
+.how .tl{font-size:12px;opacity:.75;margin:0 0 10px}
 
 #lesson{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s ease;pointer-events:none}
 #lesson.on{opacity:1;pointer-events:auto}
@@ -62,8 +65,24 @@ const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-140+280*t,y=-58
   return `<svg viewBox="-200 -200 400 400"><path d="${d}" fill="none" stroke="#faf9f6" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>`})();
 function sign(i){try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}}
 function done(){try{return parent.referentDone()}catch(e){return [false,false,false,false,false,false]}}
-function open(i){if(i===6)return done().every(Boolean);try{return parent.referentOpen()[i]}catch(e){return false}}
-window.render=()=>{$('list').innerHTML=LESSONS.map(([t],i)=>`<button data-i="${i}" class="${open(i)?'':'shut'}"><span class="s">${sign(i)}</span>${t}</button>`).join('')};
+/* a lesson is there as soon as its practice is lit (Kevin, Dec 17) */
+function open(i){if(i===6)return done().every(Boolean);try{return parent.referentLit()[i]}catch(e){return false}}
+/* each practice's how-to: its current line(s) and its tips. The practice gives them (through home); before it has
+   ever been opened, its first stage, as written here. Keep these in step with each practice's own howText and TIPS */
+const IDS=['arrive','begin','look','rest','ask','witness'];
+const FIRST={
+  arrive:{stage:0,text:['Hold to begin a 3-minute moment.'],tips:['Interrupted? Hold the stone again during a moment to undo it. It won\'t count.']},
+  begin:{stage:0,text:['Choose 3 actions.','Give each one your undivided attention for 7&nbsp;minutes.'],tips:['Hold an action to begin it.','Interrupted? Hold it again to start it over.']},
+  look:{stage:0,text:['Open one window a day, and notice.'],tips:['Hold to open a window. Hold again to notice.']},
+  rest:{stage:0,text:['Begin with 10 minutes of stillness.'],tips:['Hold the stone to begin.','Interrupted? Hold the stone again during a sit to end it. It won\'t count.']},
+  ask:{stage:0,text:['Wonder for 30&nbsp;minutes, starting with the question ‘who am i?’'],tips:['Hold the stone to begin.','Interrupted? Hold the stone while you listen to end the session. Nothing is kept.']},
+};
+function how(i){const id=IDS[i];if(!id)return null;let h=null;try{h=parent.referentHow(id)}catch(e){}return h||FIRST[id]||null}
+const seenKey=i=>'referent-home-seen-'+IDS[i];
+function seen(i){try{const v=localStorage.getItem(seenKey(i));return v==null?null:+v}catch(e){return null}}
+/* an asterisk on a lesson with something new: a how-to not yet read, or changed since */
+function isNew(i){const h=how(i);return !!h&&seen(i)!==h.stage}
+window.render=()=>{$('list').innerHTML=LESSONS.map(([t],i)=>{const o=open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><span class="s">${sign(i)}</span>${t}${o&&isNew(i)?'<span class="new">*</span>':''}</button>`}).join('')};
 
 /* each lesson: the pages moved here from its practice's "?" (Kevin, Dec 16), everything but how it works:
    by design, what this is (arrive), the word in Japanese, and a contemplation that opens once the 21 days are complete.
@@ -125,12 +144,19 @@ const PAGES={
   flow:['word:yugen'],
 };
 let cur=null,pg=0;
-function showPage(i){const ps=PAGES[cur.name].concat(['cont']);pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');
+/* the pages of a lesson: the how-to, the tips, then the about pages. The contemplation appears only once the
+   21 days are complete; nothing hints at pages still to come (Kevin, Dec 17) */
+function pagesOf(){const h=cur.how,ps=[];if(h){ps.push('how');if(h.tips&&h.tips.length)ps.push('tips')}
+  return ps.concat(PAGES[cur.name],cur.done?['cont']:[])}
+function showPage(i){const ps=pagesOf();pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
+  else if(p==='how')b.innerHTML='<div class="pg how">'+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+'</div>';
+  else if(p==='tips')b.innerHTML='<div class="pg how"><p class="tl">tips</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
   else b.innerHTML='<div class="pg">'+p+'</div>';
   $('ldots').innerHTML=ps.map((_,k)=>'<i class="'+(k===pg?'on':'')+'"></i>').join('')}
-window.showLesson=i=>{const d=done();cur={name:LESSONS[i][0],sign:sign(i),done:i<6?d[i]:d.every(Boolean)};
+window.showLesson=i=>{const d=done(),h=how(i);cur={name:LESSONS[i][0],sign:sign(i),done:i<6?d[i]:d.every(Boolean),how:h};
+  if(h)try{localStorage.setItem(seenKey(i),String(h.stage))}catch(e){}render();
   $('lhead').innerHTML='<span class="s" aria-label="'+cur.name+'">'+cur.sign+'</span>'; /* the sign alone (Kevin, Dec 16) */showPage(0);$('lesson').classList.add('on')};
 window.lessonPage=showPage;
 {let x0=null;const l=$('lesson');l.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});

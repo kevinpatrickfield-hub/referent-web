@@ -344,7 +344,7 @@ $('holdArea').addEventListener('click',()=>{if(J.closed&&!S)openReport()});
 {let t=0,held=false;const b=$('how');
   b.addEventListener('pointerdown',()=>{held=false;clearTimeout(t);t=setTimeout(()=>{held=true;openTest()},TEST_HOLD_MS)});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(t)));
-  b.addEventListener('click',()=>{if(held)return;J.howAt=J.learned?1:0;save();render();$('ver').textContent='referent · wonder v'+VERSION;showHow(0);$('howPage').hidden=false});
+  b.addEventListener('click',()=>{if(held)return;if(window.parent!==window&&parent.referentLesson){parent.referentLesson('ask');return}J.howAt=J.learned?1:0;save();render();$('ver').textContent='referent · wonder v'+VERSION;showHow(0);$('howPage').hidden=false});
   b.addEventListener('contextmenu',e=>e.preventDefault())}
 /* the instructions doc (Kevin, Dec 17) */
 function howText(){return J.learned
@@ -360,6 +360,7 @@ function showHow(t){hp=Math.max(0,Math.min(1,t||0));
  hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showHow(hp+1);else if(dx>60)showHow(hp-1);x0=null})}
 $('repBack').onclick=()=>{$('report').hidden=true};
 $('howBack').onclick=()=>{$('howPage').hidden=true;const first=!J.seenHow;if(first){J.seenHow=true;save();dropDots()}render()};
+function firstSeen(){J.seenHow=true;save();dropDots();render()}
 $('name').onclick=()=>{if(EMB){parent.referentHome();return}J.nameHidden=!J.nameHidden;save();render()};
 
 /* ---- testing ---- */
@@ -377,6 +378,14 @@ $('tClose').onclick=()=>{$('test').hidden=true};
 window.demoSign=()=>{if(S)return;const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);setHold(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{if(!S)setHold(0)},1400)};requestAnimationFrame(step)};
 window.demoOpening=()=>{if(S)return;dropDots();if(J.learned){vis=0;$('ringG').style.transition='none';$('ringG').style.opacity=0;void document.body.offsetWidth;$('ringG').style.transition='';drawRing();syncVis()}};
 
+/* the doorway (Kevin, Dec 17): the ? opens this practice's lesson in orient, which holds the how-to and tips.
+   Orient reads them here, and marks the stage it showed (referent-home-seen-ask); reading it back turns the ? grey,
+   and the first time, once this page is showing, starts quietly as closing the ? used to */
+window.referentHowNow=()=>({stage:(J.learned?1:0),text:[howText()],tips:['Hold the stone to begin.','Interrupted? Hold the stone while you listen to end the session. Nothing is kept.']});
+function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-home-seen-ask')}catch(e){}
+  if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full){firstSeen()}}else if(full)render()}
+window.referentShown=()=>lessonSync(true);
+lessonSync(false);
 render();
 if(J.closed)openReport();
 }

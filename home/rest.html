@@ -137,7 +137,7 @@ const TIPS='<p class="plain undo" style="margin-bottom:10px">tips</p><p class="p
 let hp=0;function showHow(i){hp=Math.max(0,Math.min(1,i));$('howBody').innerHTML=hp?TIPS:howText();$('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
 {let x0=null;const hb=$('howPage');hb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showHow(hp+1);else if(dx>60)showHow(hp-1);x0=null})}
-$('how').onclick=()=>{if(R)return;J.howAt=howStage();save();showHow(0);$('howPage').hidden=false;render()};
+$('how').onclick=()=>{if(R)return;if(window.parent!==window&&parent.referentLesson){parent.referentLesson('rest');return}J.howAt=howStage();save();showHow(0);$('howPage').hidden=false;render()};
 $('hBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save()}render()};
 function week(){const w=$('week'),ds=[...w.children];const show=!!J.start&&!free();w.classList.toggle('on',show);if(!show)return;
   const t=today(),lv=levelOn(t),first=dayN(J.start)+lv*PER,ti=dayN(t)-first;
@@ -177,6 +177,14 @@ window.restShort=()=>{short=!short;render()};
 window.completeDay=()=>{if(free())return;const t=today();if(!J.start)J.start=t;J.days[t]=need(t);checkpoint();save();render()};
 window.nextDay=()=>{J.off=(J.off||0)+1;save();render()};
 window.resetRest=()=>{J={mins:20,start:null,days:{},cp:0,off:0,seenHow:!!J.seenHow};$('week').dataset.was='';save();render()};
+/* the doorway (Kevin, Dec 17): the ? opens this practice's lesson in orient, which holds the how-to and tips.
+   Orient reads them here, and marks the stage it showed (referent-home-seen-rest); reading it back turns the ? grey,
+   and the first time, once this page is showing, starts quietly as closing the ? used to */
+window.referentHowNow=()=>({stage:howStage(),text:[howText().replace(/<[^>]+>/g,'')],tips:['Hold the stone to begin.','Interrupted? Hold the stone again during a sit to end it. It won\'t count.']});
+function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-home-seen-rest')}catch(e){}
+  if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full){J.seenHow=true;save();render();}}else if(full)render()}
+window.referentShown=()=>lessonSync(true);
+lessonSync(false);
 render();
 }
 </script>
