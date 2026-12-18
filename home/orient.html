@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #ldots i{width:5px;height:5px;border-radius:50%;background:var(--dim)}#ldots i.on{background:var(--ink)}
 .why h2{font-weight:400;font-size:20px;margin:0 0 12px}
 .why p{margin:0 0 12px;color:var(--info);font-size:14px;line-height:1.45}.why b{color:var(--ink);font-weight:500}
-.whole{display:flex;flex-direction:column;justify-content:center;padding-bottom:30px}.whole p{font-size:17px;margin:0 0 18px}.whole .intro{margin:0 0 18px}.defpg .dstone{display:block;width:30px;height:40px;margin:0 0 22px}.defpg .dstone svg{width:30px;height:40px;overflow:visible}.defpg{display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}.defpg .dw{font-size:26px}.defpg .def{font-size:16px;margin-top:6px}.dw{margin:0;font-weight:400;font-size:20px}.def{margin:2px 0 0;color:var(--info);font-style:italic;font-size:14px}
+.whole{display:flex;flex-direction:column;justify-content:center;padding-bottom:30px}.whole p{font-size:17px;margin:0 0 18px}.whole .intro{margin:0 0 18px}.whole .wsym{display:block;width:56px;height:56px;margin:0 0 30px}.whole .wsym svg{width:56px;height:56px;overflow:visible}.defpg .dstone{display:block;width:30px;height:40px;margin:0 0 22px}.defpg .dstone svg{width:30px;height:40px;overflow:visible}.defpg{display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}.defpg .dw{font-size:26px}.defpg .def{font-size:16px;margin-top:6px}.dw{margin:0;font-weight:400;font-size:20px}.def{margin:2px 0 0;color:var(--info);font-style:italic;font-size:14px}
 .ladder{display:block;width:150px;height:248px;margin:6px auto 0}
 .tri{display:block;width:200px;margin:0 auto 10px}.tri text{font-family:inherit}
 .lad p{margin:0 0 9px;color:var(--info);font-size:13px;line-height:1.45}.lad .w{color:var(--ink)}
@@ -187,7 +187,7 @@ const why=(ps)=>'<div class="why"><h2>by design</h2>'+ps.map(p=>'<p>'+p+'</p>').
 /* the pages after the how-to: just the word (Kevin's review, Dec 17). by design, the sun/cube/shadow and the
    triangle are out of the app for now, kept in WHAT, LADDER and the doc for a later home */
 const PAGES={
-  referent:['def','whole','axes'],
+  referent:['def','w1','w2','w3','w4','axes'],
   arrive:['word:ma'],become:['word:narikiru'],notice:['word:ichigo'],know:['word:mu'],wonder:['word:taigi'] /* 大疑, great doubt (Kevin, Dec 17) */,witness:['word:funi'],flow:['word:yugen'],
 };
 let cur=null,pg=0;
@@ -195,9 +195,15 @@ let cur=null,pg=0;
    21 days are complete; nothing hints at pages still to come (Kevin, Dec 17) */
 function pagesOf(){const h=cur.how,ps=[];if(h){ps.push('how');if(h.tips&&h.tips.length&&h.stage>0)ps.push('tips') /* tips only once the first moment is done (Kevin, Dec 17) */}
   return ps.concat(PAGES[cur.name])} /* no contemplation page for now (Kevin's review, Dec 17) */
+const WS='stroke="#faf9f6" stroke-width="1.25" fill="none" stroke-linecap="round"';
+const WHOLE={
+ w1:['<circle cx="-16" r="2.6" fill="#faf9f6"/><circle cx="16" r="2.6" fill="#faf9f6"/>','<p>Words divide the world into opposites.</p>'], /* two poles, apart */
+ w2:['<circle r="24" '+WS+'/><line x1="-14" x2="14" '+WS+'/><circle cx="-14" r="2.6" fill="#faf9f6"/><circle cx="14" r="2.6" fill="#faf9f6"/>','<p>Each pair points to a whole.</p><p>Each side deepens the other.</p>'], /* the pair joined, inside its whole */
+ w3:[[0,60,120].map(d=>{const a=d*Math.PI/180,x=(Math.sin(a)*22).toFixed(2),y=(-Math.cos(a)*22).toFixed(2);return '<line x1="'+(-x)+'" y1="'+(-y)+'" x2="'+x+'" y2="'+y+'" '+WS+'/>'}).join(''),'<p>Where all opposites meet,<br>there is a wordless place</p>'], /* the 3 pairs meeting: referent's sign */
+ w4:['<circle r="2.6" fill="#faf9f6"/><circle r="24" stroke="#faf9f6" stroke-width="1.25" fill="none" stroke-dasharray="1 5" stroke-linecap="round" opacity=".55"/>','<p>whose center is everywhere,<br>and whose circumference is nowhere.</p>']}; /* a point, and a circle that isn't there */
 function showPage(i){const ps=pagesOf();pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
-  else if(p==='whole')b.innerHTML='<div class="pg how whole"><p>Words divide the world into opposites.</p><p>Each pair points to a whole.</p><p>Each side deepens the other.</p><p class="intro">Where all opposites meet, there is a wordless place whose center is everywhere and whose circumference is nowhere.</p></div>'; /* the bridge from the definition to the 3 dimensions (Kevin, Dec 17) */
+  else if(WHOLE[p])b.innerHTML='<div class="pg how whole"><span class="wsym"><svg viewBox="-30 -30 60 60">'+WHOLE[p][0]+'</svg></span>'+WHOLE[p][1]+'</div>'; /* the whole, over 4 pages, each with its own sign (Kevin, Dec 18: "break it into different pages with symbols") */
   else if(p==='def')b.innerHTML='<div class="pg defpg"><span class="dstone">'+STONE+'</span><h3 class="dw">referent:</h3><p class="def">that which a sign / word points to</p></div>'; /* the definition first (Kevin's review, Dec 17) */
   else if(p==='axes'){const L=(()=>{try{return parent.referentLit()}catch(e){return [true,false,false,false,false,false]}})();
     /* the 3 pairs, white once open (Kevin, Dec 17): an axis opens with the first practice on it */
