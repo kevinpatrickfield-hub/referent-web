@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #ldots i{width:5px;height:5px;border-radius:50%;background:var(--dim)}#ldots i.on{background:var(--ink)}
 .why h2{font-weight:400;font-size:20px;margin:0 0 12px}
 .why p{margin:0 0 12px;color:var(--info);font-size:14px;line-height:1.45}.why b{color:var(--ink);font-weight:500}
-.whole{display:flex;flex-direction:column;justify-content:flex-start;padding-top:20px} /* the sign, big (Kevin, Dec 18), stays stays in one place while it grows */.whole p{font-size:17px;margin:0 0 18px}.whole .intro{margin:0 0 18px}.whole .wsym{display:block;width:120px;height:120px;margin:0 auto 34px}.whole .wsym svg{width:120px;height:120px;overflow:visible}.whole .wpairs{display:grid;grid-template-columns:auto 22px auto 26px auto 22px auto;justify-content:start;align-items:center;gap:10px 8px;color:var(--info);font-size:15px;margin-top:4px}.whole .wpairs i{border-top:1px solid var(--dim)}.whole .wnew{animation:wnew 1.6s ease both}@keyframes wnew{from{opacity:0}to{opacity:1}}.defpg .dstone{display:block;width:30px;height:40px;margin:0 0 22px}.defpg .dstone svg{width:30px;height:40px;overflow:visible}.defpg{display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}.defpg .dw{font-size:26px}.defpg .def{font-size:16px;margin-top:6px}.dw{margin:0;font-weight:400;font-size:20px}.def{margin:2px 0 0;color:var(--info);font-style:italic;font-size:14px}
+.whole{display:flex;flex-direction:column;justify-content:flex-start;padding-top:20px} /* the sign, big (Kevin, Dec 18), stays stays in one place while it grows */.whole p{font-size:17px;margin:0 0 18px}.whole .intro{margin:0 0 18px}.whole .wsym{display:block;width:120px;height:120px;margin:0 auto 34px}.whole .wsym svg{width:120px;height:120px;overflow:visible}.whole .wpairs{display:grid;grid-template-columns:auto 22px auto 26px auto 22px auto;justify-content:start;align-items:center;gap:10px 8px;color:var(--info);font-size:15px;margin-top:4px}.whole .wpairs i{border-top:1px solid var(--dim)}.whole .wnew{animation:wnew 1.6s ease both}.whole .wdraw{stroke-dasharray:1;stroke-dashoffset:1;animation:wdraw 1.6s ease .3s forwards}@keyframes wdraw{to{stroke-dashoffset:0}}.whole .wfade{animation:wfade 1.2s ease forwards}@keyframes wfade{to{opacity:0}}.whole .wrot{transform:rotate(0);animation:wrot 1.8s cubic-bezier(.45,0,.2,1) .2s forwards}@keyframes wrot{to{transform:rotate(var(--r))}}@keyframes wnew{from{opacity:0}to{opacity:1}}.defpg .dstone{display:block;width:30px;height:40px;margin:0 0 22px}.defpg .dstone svg{width:30px;height:40px;overflow:visible}.defpg{display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}.defpg .dw{font-size:26px}.defpg .def{font-size:16px;margin-top:6px}.dw{margin:0;font-weight:400;font-size:20px}.def{margin:2px 0 0;color:var(--info);font-style:italic;font-size:14px}
 .ladder{display:block;width:150px;height:248px;margin:6px auto 0}
 .tri{display:block;width:200px;margin:0 auto 10px}.tri text{font-family:inherit}
 .lad p{margin:0 0 9px;color:var(--info);font-size:13px;line-height:1.45}.lad .w{color:var(--ink)}
@@ -203,12 +203,17 @@ const OANG=[-90,-30,30,90,150,210],OAR=28,OAG=12,ODW=8,OAL=4*OAR+3*OAG;
 const OSEG=(d,a,b,w)=>{const c=Math.cos(d*Math.PI/180),sn=Math.sin(d*Math.PI/180);return '<line x1="'+(c*a).toFixed(1)+'" y1="'+(sn*a).toFixed(1)+'" x2="'+(c*b).toFixed(1)+'" y2="'+(sn*b).toFixed(1)+'" stroke="#faf9f6" stroke-width="'+(w||11)+'" stroke-linecap="round"/>'};
 const ODOT=d=>{const r=OAL+30,c=Math.cos(d*Math.PI/180),sn=Math.sin(d*Math.PI/180);return '<circle cx="'+(c*r).toFixed(1)+'" cy="'+(sn*r).toFixed(1)+'" r="9" fill="#faf9f6"/>'};
 const OFULL=d=>OSEG(d,-(OAL-5.5),OAL-5.5);
-const WSIGN=n=>{const nw=m=>n===m?' class="wnew"':'';
-  if(n===1)return '<g class="wnew">'+ODOT(-90)+ODOT(90)+'</g>';
-  if(n===2)return ODOT(-90)+ODOT(90)+'<g class="wnew">'+OFULL(-90)+'</g>';
-  if(n===3)return OFULL(-90)+'<g class="wnew">'+OFULL(-30)+OFULL(30)+'</g>';
-  return OANG.map((d,i)=>i%2?[1,2,3].map(k=>{const a=k*(OAR+OAG);return OSEG(d,a+ODW/2,a+OAR-ODW/2,ODW)}).join(''):OSEG(d,OAR+OAG+5.5,OAL-5.5)).join('')
-    +'<g class="wnew">'+OANG.map(d=>OSEG(d,0,OAR-5.5)).join('')+'</g>'};
+/* animated (Kevin, Dec 18): the points sit side by side; the line draws across between them; on page 3 it turns into the 3 axes
+   (one copy swings up to vertical, two to 30°), so it lands on orient's sign; on page 4 the centre breaks open, with a small circle at the middle */
+const OH=(a,b,extra)=>'<line x1="'+a+'" y1="0" x2="'+b+'" y2="0" stroke="#faf9f6" stroke-width="11" stroke-linecap="round"'+(extra||'')+'/>';
+const OL=OAL-5.5,ODX=OAL+30;
+const WSIGN=n=>{
+  if(n===1)return '<g class="wnew"><circle cx="'+(-ODX)+'" r="9" fill="#faf9f6"/><circle cx="'+ODX+'" r="9" fill="#faf9f6"/></g>';
+  if(n===2)return '<circle cx="'+(-ODX)+'" r="9" fill="#faf9f6"/><circle cx="'+ODX+'" r="9" fill="#faf9f6"/>'+OH(-OL,OL,' pathLength="1" class="wdraw"');
+  if(n===3)return '<g class="wfade"><circle cx="'+(-ODX)+'" r="9" fill="#faf9f6"/><circle cx="'+ODX+'" r="9" fill="#faf9f6"/></g>'+[-90,-30,30].map((d,i)=>'<g class="wrot" style="--r:'+d+'deg;animation-delay:'+(i*0.15)+'s">'+OH(-OL,OL)+'</g>').join('');
+  return '<g class="wfade">'+[-90,-30,30].map(d=>'<g transform="rotate('+d+')">'+OH(-OL,OL)+'</g>').join('')+'</g><g class="wnew">'
+    +OANG.map((d,i)=>i%2?[1,2,3].map(k=>{const a=k*(OAR+OAG);return OSEG(d,a+ODW/2,a+OAR-ODW/2,ODW)}).join(''):OSEG(d,OAR+OAG+5.5,OAL-5.5)).join('')
+    +'<circle r="14" fill="none" stroke="#faf9f6" stroke-width="7"/></g>'};
 const WHOLE={
  w1:[WSIGN(1),'<p>Words divide the world into opposites:</p><div class="wpairs">'+[['black','white'],['up','down'],['me','you'],['this','that']].map(([a,b])=>'<span>'+a+'</span><i></i><span>'+b+'</span>').reduce((h,x,i)=>h+(i%2?'<b></b>':'')+x,'')+'</div>'], /* examples (Kevin, Dec 18) */
  w2:[WSIGN(2),'<p>Each word is defined by its opposite.</p><p>Each pair points to a whole.</p><p>Each side deepens the other.</p>'],
