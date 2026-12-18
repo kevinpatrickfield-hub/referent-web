@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #ldots i{width:5px;height:5px;border-radius:50%;background:var(--dim)}#ldots i.on{background:var(--ink)}
 .why h2{font-weight:400;font-size:20px;margin:0 0 12px}
 .why p{margin:0 0 12px;color:var(--info);font-size:14px;line-height:1.45}.why b{color:var(--ink);font-weight:500}
-.whole{display:flex;flex-direction:column;justify-content:flex-start;padding-top:20px} /* the sign, big (Kevin, Dec 18), stays stays in one place while it grows */.whole p{font-size:17px;margin:0 0 18px}.whole .intro{margin:0 0 18px}.whole .wsym{display:block;width:120px;height:120px;margin:0 auto 34px}.whole .wsym svg{width:120px;height:120px;overflow:visible}.whole .wsym svg line,.whole .wsym svg path{vector-effect:non-scaling-stroke;stroke-width:1.4}.whole .wpairs{display:grid;grid-template-columns:auto 22px auto 26px auto 22px auto;justify-content:start;align-items:center;gap:10px 8px;color:var(--info);font-size:15px;margin-top:4px}.whole .wpairs i{border-top:1px solid var(--dim)}.whole .wnew{animation:wnew 1.6s ease both}@keyframes wnew{from{opacity:0}to{opacity:1}}.defpg .dstone{display:block;width:30px;height:40px;margin:0 0 22px}.defpg .dstone svg{width:30px;height:40px;overflow:visible}.defpg{display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}.defpg .dw{font-size:26px}.defpg .def{font-size:16px;margin-top:6px}.dw{margin:0;font-weight:400;font-size:20px}.def{margin:2px 0 0;color:var(--info);font-style:italic;font-size:14px}
+.whole{display:flex;flex-direction:column;justify-content:flex-start;padding-top:20px} /* the sign, big (Kevin, Dec 18), stays stays in one place while it grows */.whole p{font-size:17px;margin:0 0 18px}.whole .intro{margin:0 0 18px}.whole .wsym{display:block;width:120px;height:120px;margin:0 auto 34px}.whole .wsym svg{width:120px;height:120px;overflow:visible}.whole .wpairs{display:grid;grid-template-columns:auto 22px auto 26px auto 22px auto;justify-content:start;align-items:center;gap:10px 8px;color:var(--info);font-size:15px;margin-top:4px}.whole .wpairs i{border-top:1px solid var(--dim)}.whole .wnew{animation:wnew 1.6s ease both}@keyframes wnew{from{opacity:0}to{opacity:1}}.defpg .dstone{display:block;width:30px;height:40px;margin:0 0 22px}.defpg .dstone svg{width:30px;height:40px;overflow:visible}.defpg{display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}.defpg .dw{font-size:26px}.defpg .def{font-size:16px;margin-top:6px}.dw{margin:0;font-weight:400;font-size:20px}.def{margin:2px 0 0;color:var(--info);font-style:italic;font-size:14px}
 .ladder{display:block;width:150px;height:248px;margin:6px auto 0}
 .tri{display:block;width:200px;margin:0 auto 10px}.tri text{font-family:inherit}
 .lad p{margin:0 0 9px;color:var(--info);font-size:13px;line-height:1.45}.lad .w{color:var(--ink)}
@@ -196,24 +196,27 @@ let cur=null,pg=0;
 function pagesOf(){const h=cur.how,ps=[];if(h){ps.push('how');if(h.tips&&h.tips.length&&h.stage>0)ps.push('tips') /* tips only once the first moment is done (Kevin, Dec 17) */}
   return ps.concat(PAGES[cur.name])} /* no contemplation page for now (Kevin's review, Dec 17) */
 const WS='stroke="#faf9f6" stroke-width="1.25" fill="none" stroke-linecap="round"';
-/* one sign, built up over the 4 pages: 2 points, joined as a line, the line becomes the 3 axes, then a dot at the centre and the circle that isn't there; each page's new part fades in (Kevin, Dec 18) */
-const WD=(x,y)=>'<circle cx="'+x+'" cy="'+(y||0)+'" r="2.6" fill="#faf9f6"/>';
-const WL=d=>{const a=d*Math.PI/180,x=(Math.sin(a)*22).toFixed(2),y=(-Math.cos(a)*22).toFixed(2);return '<line x1="'+(-x)+'" y1="'+(-y)+'" x2="'+x+'" y2="'+y+'" '+WS+'/>'};
-const WEND='circle';
-const WSIGN=n=>{const nw=m=>n===m?' class="wnew"':'';let g='';
-  if(n<=2)g+='<g'+(n===1?nw(1):'')+'>'+WD(-22)+WD(22)+'</g>';
-  if(n>=2)g+='<g'+nw(2)+'>'+WL(90)+'</g>';
-  if(n>=3)g+='<g'+nw(3)+'>'+WL(30)+WL(150)+'</g>';
-  if(n>=4)g+='<g'+nw(4)+'>'+'<circle r="3" fill="#faf9f6" stroke="#000" stroke-width="2.5"/>'+(WEND==='arrows'?[90,30,150,270,210,330].map(d=>{const a=d*Math.PI/180,x=Math.sin(a)*22,y=-Math.cos(a)*22,u=Math.sin(a+2.6)*5,v=-Math.cos(a+2.6)*5,u2=Math.sin(a-2.6)*5,v2=-Math.cos(a-2.6)*5;return '<path d="M'+(x+u).toFixed(2)+' '+(y+v).toFixed(2)+'L'+x.toFixed(2)+' '+y.toFixed(2)+'L'+(x+u2).toFixed(2)+' '+(y+v2).toFixed(2)+'" '+WS+'/>'}).join(''):'<circle r="29" stroke="#faf9f6" stroke-width="1.25" fill="none" stroke-dasharray="1 5" stroke-linecap="round" opacity=".55"/>')+'</g>';
-  return g};
+/* one sign, built up over the 4 pages, ending exactly on orient's sign (same geometry as the home screen): 2 points, up and down;
+   the line between them, not touching; the line becomes the 3 axes, meeting; then the centre opens to the still point and the far halves
+   break into dashes, so there is no edge (Kevin, Dec 18) */
+const OANG=[-90,-30,30,90,150,210],OAR=28,OAG=12,ODW=8,OAL=4*OAR+3*OAG;
+const OSEG=(d,a,b,w)=>{const c=Math.cos(d*Math.PI/180),sn=Math.sin(d*Math.PI/180);return '<line x1="'+(c*a).toFixed(1)+'" y1="'+(sn*a).toFixed(1)+'" x2="'+(c*b).toFixed(1)+'" y2="'+(sn*b).toFixed(1)+'" stroke="#faf9f6" stroke-width="'+(w||11)+'" stroke-linecap="round"/>'};
+const ODOT=d=>{const r=OAL+30,c=Math.cos(d*Math.PI/180),sn=Math.sin(d*Math.PI/180);return '<circle cx="'+(c*r).toFixed(1)+'" cy="'+(sn*r).toFixed(1)+'" r="9" fill="#faf9f6"/>'};
+const OFULL=d=>OSEG(d,-(OAL-5.5),OAL-5.5);
+const WSIGN=n=>{const nw=m=>n===m?' class="wnew"':'';
+  if(n===1)return '<g class="wnew">'+ODOT(-90)+ODOT(90)+'</g>';
+  if(n===2)return ODOT(-90)+ODOT(90)+'<g class="wnew">'+OFULL(-90)+'</g>';
+  if(n===3)return OFULL(-90)+'<g class="wnew">'+OFULL(-30)+OFULL(30)+'</g>';
+  return OANG.map((d,i)=>i%2?[1,2,3].map(k=>{const a=k*(OAR+OAG);return OSEG(d,a+ODW/2,a+OAR-ODW/2,ODW)}).join(''):OSEG(d,OAR+OAG+5.5,OAL-5.5)).join('')
+    +'<g class="wnew">'+OANG.map(d=>OSEG(d,0,OAR-5.5)).join('')+'</g>'};
 const WHOLE={
  w1:[WSIGN(1),'<p>Words divide the world into opposites:</p><div class="wpairs">'+[['black','white'],['up','down'],['me','you'],['this','that']].map(([a,b])=>'<span>'+a+'</span><i></i><span>'+b+'</span>').reduce((h,x,i)=>h+(i%2?'<b></b>':'')+x,'')+'</div>'], /* examples (Kevin, Dec 18) */
  w2:[WSIGN(2),'<p>Each word is defined by its opposite.</p><p>Each pair points to a whole.</p><p>Each side deepens the other.</p>'],
- w3:[WSIGN(3),'<p>Where all opposites meet,<br>there is a wordless place</p>'],
- w4:[WSIGN(4),'<p>whose center is everywhere,<br>and whose circumference is nowhere.</p>']};
+ w3:[WSIGN(3),'<p>Where all opposites meet,<br>there is a wordless place.</p>'],
+ w4:[WSIGN(4),'<p>The center is everywhere.<br>And the circumference is nowhere.</p>']};
 function showPage(i){TK=null;const ps=pagesOf();pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
-  else if(WHOLE[p])b.innerHTML='<div class="pg how whole"><span class="wsym"><svg viewBox="-30 -30 60 60">'+WHOLE[p][0]+'</svg></span>'+WHOLE[p][1]+'</div>'; /* the whole, over 4 pages, each with its own sign (Kevin, Dec 18: "break it into different pages with symbols") */
+  else if(WHOLE[p])b.innerHTML='<div class="pg how whole"><span class="wsym"><svg viewBox="-180 -180 360 360">'+WHOLE[p][0]+'</svg></span>'+WHOLE[p][1]+'</div>'; /* the whole, over 4 pages, each with its own sign (Kevin, Dec 18: "break it into different pages with symbols") */
   else if(p==='def')b.innerHTML='<div class="pg defpg"><span class="dstone">'+STONE+'</span><h3 class="dw">referent:</h3><p class="def">that which a sign / word points to</p></div>'; /* the definition first (Kevin's review, Dec 17) */
   else if(p==='axes'){const L=(()=>{try{return parent.referentLit()}catch(e){return [true,false,false,false,false,false]}})();
     /* the 3 pairs, white once open (Kevin, Dec 17): an axis opens with the first practice on it */
