@@ -118,7 +118,12 @@ const fillFromLeft=p=>{$('litR').setAttribute('x',String(cx-130));$('litR').setA
 
 /* sound, and the screen kept on */
 let ac=null,wl=null;
-function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+const SNDS=['know-start','know-end'];
+/* Kevin's sounds (Dec 18), from the Nord: loaded once audio is allowed; until a file is in, the old synthesized sound plays */
+const SND={},SNDB=/\/(home|colour)\//.test(location.pathname)?'../sounds/':'sounds/';
+function loadSnd(){if(!ac||loadSnd.on)return;loadSnd.on=1;SNDS.forEach(n=>fetch(SNDB+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(x=>{SND[n]=x}).catch(()=>{}))}
+function playSnd(n){if(!ac||!SND[n])return false;try{const s=ac.createBufferSource();s.buffer=SND[n];s.connect(ac.destination);s.start()}catch(e){return false}return true}
+function audio(){setTimeout(loadSnd,0);try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
 function bell(){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
@@ -152,10 +157,10 @@ $('mins').onclick=()=>{if(R||!free())return;J.mins=MINS[(MINS.indexOf(J.mins)+1)
 
 /* the sit: the ring the hold drew empties over the minutes; a bell at the start and at the end */
 let raf=0;
-function begin(){R={t0:Date.now(),dur:short?SHORT_MS:minsNow()*60e3};bell();wake(true);render();sitShow(true);
+function begin(){R={t0:Date.now(),dur:short?SHORT_MS:minsNow()*60e3};playSnd('know-start')||bell();wake(true);render();sitShow(true);
   const step=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
 function end(rang){cancelAnimationFrame(raf);R=null;
-  if(rang&&!free()){const t=today();if(!J.start)J.start=t;J.days[t]=(J.days[t]||0)+1;checkpoint();save()}wake(false);if(rang){bell();setTimeout(bell,2600);setTimeout(bell,5200)}
+  if(rang&&!free()){const t=today();if(!J.start)J.start=t;J.days[t]=(J.days[t]||0)+1;checkpoint();save()}wake(false);if(rang&&!playSnd('know-end')){bell();setTimeout(bell,2600);setTimeout(bell,5200)}
   setProg(0);sitShow(false);signFill(0);render()}
 
 /* touch: holding 3 s begins; during a sit, holding 3 s unwinds the ring and ends it */

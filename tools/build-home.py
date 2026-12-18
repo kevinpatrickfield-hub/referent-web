@@ -69,6 +69,12 @@ build("index.html", "arrive.html", [
      "c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';"
      "setTimeout(()=>{c.style.transition='';c.style.transform=''},1500);if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200)},900);return}\n"
      "  noteFor={k:kd,m};hideOne=true;veiled=true;\n"),
+    # Kevin's sounds (Dec 18): his bell after each pause, his 7th bell when the day is complete; a missed bell repeats every 9 s so it rings out
+    ("function audio(){", "const SNDS=['bell','arrive-day'];\n" + "/* Kevin's sounds (Dec 18), from the Nord: loaded once audio is allowed; until a file is in, the old synthesized sound plays */\nconst SND={},SNDB=/\\/(home|colour)\\//.test(location.pathname)?'../sounds/':'sounds/';\nfunction loadSnd(){if(!ac||loadSnd.on)return;loadSnd.on=1;SNDS.forEach(n=>fetch(SNDB+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(x=>{SND[n]=x}).catch(()=>{}))}\nfunction playSnd(n){if(!ac||!SND[n])return false;try{const s=ac.createBufferSource();s.buffer=SND[n];s.connect(ac.destination);s.start()}catch(e){return false}return true}\n" + "function audio(){setTimeout(loadSnd,0);"),
+    ("function bell(){if(!ac)return;", "function bell(n){if(playSnd(n||'bell'))return;if(!ac)return;"),
+    ("save();bell();buzz(400);if(!J.quick)ringUntilTouched();", "save();const dayDone=countToday()>=SITS;bell(dayDone?'arrive-day':'bell');buzz(400);if(!J.quick)ringUntilTouched(dayDone?'arrive-day':'bell');"),
+    ("function ringUntilTouched(){stopRing();let n=0;ringT=setInterval(()=>{if(document.hidden)return;if(++n>20){stopRing();return}bell();buzz(300)},3000)}",
+     "function ringUntilTouched(snd){stopRing();let n=0;ringT=setInterval(()=>{if(document.hidden)return;if(++n>6){stopRing();return}bell(snd);buzz(300)},9000)}"),
     # the corner shows just the practice's word
     ("<span>referent · arrive</span>", "<span>arrive</span>"),
     # let go of a hold and its white line winds back round the circle
