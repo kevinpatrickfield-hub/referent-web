@@ -255,11 +255,13 @@ function render(){
 /* sound, and keeping the screen on during a session */
 let ac=null,wl=null;
 const SNDS=['bell'];
-/* Kevin's sounds (Dec 18), from the Nord: loaded once audio is allowed; until a file is in, the old synthesized sound plays */
-const SND={},SNDB=/\/(home|colour)\//.test(location.pathname)?'../sounds/':'sounds/';
-function loadSnd(){if(!ac||loadSnd.on)return;loadSnd.on=1;SNDS.forEach(n=>fetch(SNDB+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(x=>{SND[n]=x}).catch(()=>{}))}
-function playSnd(n){if(!ac||!SND[n])return false;try{const s=ac.createBufferSource();s.buffer=SND[n];s.connect(ac.destination);s.start()}catch(e){return false}return true}
-function audio(){setTimeout(loadSnd,0);try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+/* Kevin's sounds (Dec 18), from the Nord. Played as plain audio, the way music plays, not through Web Audio (v0.97: Web Audio
+   sounded distorted on Kevin's iPhone). AAC where the browser has it, else MP3. The first touch starts and stops each one,
+   so iOS lets it play later on its own; until then the old synthesized sound plays */
+const SND={},SNDB=/\/(home|colour)\//.test(location.pathname)?'../sounds/':'sounds/',SNDX=(()=>{try{return document.createElement('audio').canPlayType('audio/mp4; codecs="mp4a.40.2"')?'.m4a':'.mp3'}catch(e){return '.mp3'}})();
+function loadSnd(){if(loadSnd.on)return;loadSnd.on=1;SNDS.forEach(n=>{try{const a=new Audio(SNDB+n+SNDX);a.preload='auto';a.setAttribute('playsinline','');SND[n]=a;const p=a.play();a.pause();a.currentTime=0;if(p&&p.catch)p.catch(()=>{})}catch(e){}})}
+function playSnd(n){const a=SND[n];if(!a||a.readyState<2)return false;try{a.pause();a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){return false}return true}
+function audio(){loadSnd();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
 function bell(){if(playSnd('bell'))return;if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
