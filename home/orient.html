@@ -45,12 +45,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .whole{display:flex;flex-direction:column;justify-content:flex-start;padding-top:20px} /* the sign, big (Kevin, Dec 18), stays stays in one place while it grows */.whole p{font-size:17px;margin:0 0 18px}.whole .intro{margin:0 0 18px}.whole .wsym{display:block;width:150px;height:150px;margin:0 auto 30px}.whole .wsym svg{width:150px;height:150px;overflow:visible}.whole .wpairs{display:grid;grid-template-columns:auto 12px auto 22px auto 12px auto;justify-content:start;align-items:center;gap:8px 6px;color:var(--info);font-size:15px;margin-top:4px}.whole .wpairs i{border-top:1px solid var(--dim)}.whole .wnew{animation:wnew 1.6s ease both}.whole .wgrow{opacity:0;stroke-dasharray:0 1;stroke-dashoffset:-.5;animation:wgrow 1.4s ease .3s both}@keyframes wgrow{0%{opacity:0;stroke-dasharray:0 1;stroke-dashoffset:-.5}6%{opacity:1}to{opacity:1;stroke-dasharray:1 0;stroke-dashoffset:0}}
 .whole.back *{animation-direction:reverse!important;animation-delay:0s!important}.whole.still .wfade,.whole.still .wnew{animation:none!important}.whole.still .wfade{opacity:0}
 .whole .wsplit{animation:wsplit 2s cubic-bezier(.5,0,.3,1) both}@keyframes wsplit{0%{transform:translateX(var(--x));opacity:0}25%{transform:translateX(var(--x));opacity:1}100%{transform:none;opacity:1}}
-.whole .wdot{opacity:0}
-/* past the last page: the lines dissolve as the asterisk shrinks into one dot, which then fades; coming back, the reverse (Kevin, Dec 18) */
-.whole.wzoom .wlines,.whole.unzoom .wlines{animation:wgone .8s ease forwards}@keyframes wgone{to{opacity:0}}
-.whole.wzoom .wast,.whole.unzoom .wast{animation:wshrink .8s ease-in forwards}@keyframes wshrink{to{transform:scale(0)}}
-.whole.wzoom .wdot,.whole.unzoom .wdot{animation:wdotk 1.6s ease forwards}@keyframes wdotk{0%,30%{opacity:0}50%,62%{opacity:1}100%{opacity:0}}
-.whole.unzoom .wlines,.whole.unzoom .wast,.whole.unzoom .wdot{animation-direction:reverse!important}.whole.unzoom .wlines,.whole.unzoom .wast{animation-delay:.8s!important;animation-fill-mode:both!important}.whole .wdraw{stroke-dasharray:1;stroke-dashoffset:1;animation:wdraw 1.6s ease .3s forwards}@keyframes wdraw{to{stroke-dashoffset:0}}.whole .wfade{animation:wfade 1.2s ease forwards}@keyframes wfade{to{opacity:0}}.whole .wrot{transform:rotate(0);animation:wrot 1.8s cubic-bezier(.45,0,.2,1) .2s forwards}@keyframes wrot{to{transform:rotate(var(--r))}}@keyframes wnew{from{opacity:0}to{opacity:1}}.defpg .dstone{display:block;width:30px;height:40px;margin:0 0 22px}.defpg .dstone svg{width:30px;height:40px;overflow:visible}.defpg{display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}.defpg .dw{font-size:26px}.defpg .def{font-size:16px;margin-top:6px}.dw{margin:0;font-weight:400;font-size:20px}.def{margin:2px 0 0;color:var(--info);font-style:italic;font-size:14px}
+.whole .wo .wlines{animation:wgone .9s ease forwards}@keyframes wgone{to{opacity:0}}
+.whole .wo .wast{animation:wshrink .9s ease-in forwards}@keyframes wshrink{to{transform:scale(0)}}
+.whole .wdot{animation:wdotin 1.3s ease both}@keyframes wdotin{0%,45%{opacity:0}75%,100%{opacity:1}}
+.whole.wzoom .wdot{transition:opacity .9s ease;opacity:0!important;animation:none}.whole.wzoom p{transition:opacity .9s ease;opacity:0}
+.whole.still .wo{opacity:0}.whole.still .wo *{animation:none!important}.whole.unzoom .wdot{animation:wnew 1.2s ease both!important}
+.whole .wq{color:var(--ink);text-align:center;font-size:20px}.whole .wq0{text-align:center}.whole .wdraw{stroke-dasharray:1;stroke-dashoffset:1;animation:wdraw 1.6s ease .3s forwards}@keyframes wdraw{to{stroke-dashoffset:0}}.whole .wfade{animation:wfade 1.2s ease forwards}@keyframes wfade{to{opacity:0}}.whole .wrot{transform:rotate(0);animation:wrot 1.8s cubic-bezier(.45,0,.2,1) .2s forwards}@keyframes wrot{to{transform:rotate(var(--r))}}@keyframes wnew{from{opacity:0}to{opacity:1}}.defpg .dstone{display:block;width:30px;height:40px;margin:0 0 22px}.defpg .dstone svg{width:30px;height:40px;overflow:visible}.defpg{display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}.defpg .dw{font-size:26px}.defpg .def{font-size:16px;margin-top:6px}.dw{margin:0;font-weight:400;font-size:20px}.def{margin:2px 0 0;color:var(--info);font-style:italic;font-size:14px}
 .ladder{display:block;width:150px;height:248px;margin:6px auto 0}
 .tri{display:block;width:200px;margin:0 auto 10px}.tri text{font-family:inherit}
 .lad p{margin:0 0 9px;color:var(--info);font-size:13px;line-height:1.45}.lad .w{color:var(--ink)}
@@ -195,7 +195,7 @@ const why=(ps)=>'<div class="why"><h2>by design</h2>'+ps.map(p=>'<p>'+p+'</p>').
 /* the pages after the how-to: just the word (Kevin's review, Dec 17). by design, the sun/cube/shadow and the
    triangle are out of the app for now, kept in WHAT, LADDER and the doc for a later home */
 const PAGES={
-  referent:['def','w1','w2','w3','w4','axes'],
+  referent:['def','w0','w1','w2','w3','w4','w5','axes'],
   arrive:['word:ma'],become:['word:narikiru'],notice:['word:ichigo'],know:['word:mu'],wonder:['word:taigi'] /* 大疑, great doubt (Kevin, Dec 17) */,witness:['word:funi'],flow:['word:yugen'],
 };
 let cur=null,pg=0;
@@ -215,27 +215,33 @@ const OFULL=d=>OSEG(d,-(OAL-5.5),OAL-5.5);
    (one copy swings up to vertical, two to 30°), so it lands on orient's sign; on page 4 the centre breaks open, with a small circle at the middle */
 const OH=(a,b,extra)=>'<line x1="'+a+'" y1="0" x2="'+b+'" y2="0" stroke="#faf9f6" stroke-width="11" stroke-linecap="round"'+(extra||'')+'/>';
 const OL=OAL-5.5,ODX=OAL+30;
+const WDOT0='<circle r="9" fill="#faf9f6"/>';
+const OFIN=()=>'<g class="wlines">'+OANG.map((d,i)=>i%2?[1,2,3].map(k=>{const a=k*(OAR+OAG);return OSEG(d,a+ODW/2,a+OAR-ODW/2,ODW)}).join(''):OSEG(d,OAR+OAG+5.5,OAL-5.5)).join('')+'</g><g class="wast">'+OANG.map(d=>OSEG(d,0,OAR-5.5)).join('')+'</g>';
 const WSIGN=n=>{
+  if(n===0)return '<g class="wnew">'+WDOT0+'</g>'; /* one dot to begin, and one to end (Kevin, Dec 18) */
+  if(n===5)return '<g class="wo">'+OFIN()+'</g><circle class="wdot" r="9" fill="#faf9f6"/>'; /* the asterisk shrinks into the dot as the lines dissolve */
   if(n===1)return '<circle class="wsplit" style="--x:'+ODX+'px" cx="'+(-ODX)+'" r="9" fill="#faf9f6"/><circle class="wsplit" style="--x:'+(-ODX)+'px" cx="'+ODX+'" r="9" fill="#faf9f6"/>'; /* one dot, splitting in two (Kevin, Dec 18) */
   if(n===2)return '<circle cx="'+(-ODX)+'" r="9" fill="#faf9f6"/><circle cx="'+ODX+'" r="9" fill="#faf9f6"/>'+OH(-OL,OL,' pathLength="1" class="wgrow"');
   if(n===3)return '<g class="wfade"><circle cx="'+(-ODX)+'" r="9" fill="#faf9f6"/><circle cx="'+ODX+'" r="9" fill="#faf9f6"/></g>'+[-90,-30,30].map((d,i)=>'<g class="wrot" style="--r:'+d+'deg;animation-delay:'+(i*0.15)+'s">'+OH(-OL,OL)+'</g>').join('');
   return '<g class="wfade">'+[-90,-30,30].map(d=>'<g transform="rotate('+d+')">'+OH(-OL,OL)+'</g>').join('')+'</g><g class="wnew"><g class="wlines">'
     +OANG.map((d,i)=>i%2?[1,2,3].map(k=>{const a=k*(OAR+OAG);return OSEG(d,a+ODW/2,a+OAR-ODW/2,ODW)}).join(''):OSEG(d,OAR+OAG+5.5,OAL-5.5)).join('')
-    +'</g><g class="wast">'+OANG.map(d=>OSEG(d,0,OAR-5.5)).join('')+'</g></g><circle class="wdot" r="9" fill="#faf9f6"/>'}; /* the centre opens to orient's asterisk, as on the home screen */
+    +'</g><g class="wast">'+OANG.map(d=>OSEG(d,0,OAR-5.5)).join('')+'</g></g>'}; /* the centre opens to orient's asterisk, as on the home screen */
 const WHOLE={
+ w0:[0,'<p class="wq0">Before any word, there is this.</p>'],
  w1:[1,'<p>Every word creates its opposite:</p><div class="wpairs">'+[['black','white'],['up','down'],['me','you'],['this','that']].map(([a,b])=>'<span>'+a+'</span><i></i><span>'+b+'</span>').reduce((h,x,i)=>h+(i%2?'<b></b>':'')+x,'')+'</div>'], /* examples (Kevin, Dec 18) */
  w2:[2,'<p>The world we name is made of pairs.</p><p>Each pair points to a whole.</p><p>Each side deepens the other.</p>'],
  w3:[3,'<p>Where all opposites meet,<br>there is a wordless place.</p>'],
- w4:[4,'<p>The center is everywhere.<br>And the circumference is nowhere.</p>']};
+ w4:[4,'<p>The center is everywhere.<br>And the circumference is nowhere.</p>'],
+ w5:[5,'<p class="wq">what is this?</p>']};
 /* leaving the centre page forward: its circle grows and fades first, then the next page (Kevin, Dec 18) */
 let wLeaving=false;
 function showPage(i){const c=$('lbody').querySelector('.whole .wsym');
-  if(c&&pagesOf()[pg]==='w4'&&i>pg&&TK==null){if(wLeaving)return;wLeaving=true;$('lbody').firstChild.classList.add('wzoom');setTimeout(()=>{wLeaving=false;showPage0(i)},1700);return}
+  if(c&&pagesOf()[pg]==='w5'&&i>pg&&TK==null){if(wLeaving)return;wLeaving=true;$('lbody').firstChild.classList.add('wzoom');setTimeout(()=>{wLeaving=false;showPage0(i)},1000);return}
   showPage0(i)}
 function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('lesson').classList.contains('on')&&!wasT?ps[pg]:null;pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
-  else if(WHOLE[p]){const n=WHOLE[p][0],back=was==='w'+(n+1),fromAxes=n===4&&was==='axes'; /* backwards, each step plays in reverse; back from the 3 dimensions, you come out through the dot (Kevin, Dec 18) */
-    b.innerHTML='<div class="pg how whole'+(back?' back':'')+(fromAxes?' still unzoom':'')+'"><span class="wsym"><svg viewBox="-180 -180 360 360">'+WSIGN(back?n+1:n)+'</svg></span>'+WHOLE[p][1]+'</div>'} /* the whole, over 4 pages, each with its own sign (Kevin, Dec 18: "break it into different pages with symbols") */
+  else if(WHOLE[p]){const n=WHOLE[p][0],back=was==='w'+(n+1),fromAxes=n===5&&was==='axes'; /* backwards, each step plays in reverse; back from the 3 dimensions, you come out through the dot (Kevin, Dec 18) */
+    b.innerHTML='<div class="pg how whole'+(back?' back':'')+(fromAxes?' still unzoom':'')+'"><span class="wsym"><svg viewBox="-180 -180 360 360">'+WSIGN(back?n+1:n)+(back&&n===0?WDOT0:'')+'</svg></span>'+WHOLE[p][1]+'</div>'} /* the whole, over 4 pages, each with its own sign (Kevin, Dec 18: "break it into different pages with symbols") */
   else if(p==='def')b.innerHTML='<div class="pg defpg"><span class="dstone">'+STONE+'</span><h3 class="dw">referent:</h3><p class="def">that which a sign / word points to</p></div>'; /* the definition first (Kevin's review, Dec 17) */
   else if(p==='axes'){const L=(()=>{try{return parent.referentLit()}catch(e){return [true,false,false,false,false,false]}})();
     /* the 3 pairs, white once open (Kevin, Dec 17): an axis opens with the first practice on it */
