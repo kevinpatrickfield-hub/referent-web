@@ -223,8 +223,8 @@ const WSIGN=n=>{
     +OANG.map((d,i)=>i%2?[1,2,3].map(k=>{const a=k*(OAR+OAG);return OSEG(d,a+ODW/2,a+OAR-ODW/2,ODW)}).join(''):OSEG(d,OAR+OAG+5.5,OAL-5.5)).join('')
     +'</g><g class="wast">'+OANG.map(d=>OSEG(d,0,OAR-5.5)).join('')+'</g></g><circle class="wdot" r="9" fill="#faf9f6"/>'}; /* the centre opens to orient's asterisk, as on the home screen */
 const WHOLE={
- w1:[1,'<p>Words divide the world into opposites:</p><div class="wpairs">'+[['black','white'],['up','down'],['me','you'],['this','that']].map(([a,b])=>'<span>'+a+'</span><i></i><span>'+b+'</span>').reduce((h,x,i)=>h+(i%2?'<b></b>':'')+x,'')+'</div>'], /* examples (Kevin, Dec 18) */
- w2:[2,'<p>Each word is defined by its opposite.</p><p>Each pair points to a whole.</p><p>Each side deepens the other.</p>'],
+ w1:[1,'<p>Every word creates its opposite:</p><div class="wpairs">'+[['black','white'],['up','down'],['me','you'],['this','that']].map(([a,b])=>'<span>'+a+'</span><i></i><span>'+b+'</span>').reduce((h,x,i)=>h+(i%2?'<b></b>':'')+x,'')+'</div>'], /* examples (Kevin, Dec 18) */
+ w2:[2,'<p>The world we name is made of pairs.</p><p>Each pair points to a whole.</p><p>Each side deepens the other.</p>'],
  w3:[3,'<p>Where all opposites meet,<br>there is a wordless place.</p>'],
  w4:[4,'<p>The center is everywhere.<br>And the circumference is nowhere.</p>']};
 /* leaving the centre page forward: its circle grows and fades first, then the next page (Kevin, Dec 18) */
