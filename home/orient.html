@@ -24,6 +24,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #list button .new{display:flex;margin-left:-6px}#list button .new svg{width:9px;height:9px;overflow:visible}
 .how p{margin:0 0 14px;color:var(--info);font-size:16px;line-height:1.5}
 .how .intro{color:var(--ink);margin-bottom:22px}
+/* each lesson opens on its word, bigger, with its phrase beneath (Kevin, Dec 18) */
+.how .pw{font-weight:400;font-size:24px;line-height:1.2;margin:0 0 6px;color:var(--ink)}.how .ph{color:var(--info);font-size:16px;margin:0 0 26px}
+#list button .ph{color:var(--dim);font-size:13px;margin-left:2px}
 .axes .intro{margin-bottom:34px}.axes .axw{color:var(--dim);font-size:17px;text-align:center;margin:0 18px 4px 0;transition:color .6s ease}.axes .axw.on{color:var(--ink)}.axes .ax{color:var(--dim);font-size:18px;margin:0 0 22px;transition:color .6s ease;display:grid;grid-template-columns:72px 1fr auto 1fr 72px;align-items:center}.axes .ax .mid{font-size:13px;color:var(--info)}.axes .ax:not(.on) .mid{color:var(--dim)} /* the dimension sits on the line between its poles, so each row reads as one (Kevin, Dec 17) */.axes .ax.on{color:var(--ink)}
 .axes .ax .wd:last-child{text-align:right}.axes .ax .ln{display:block;height:0;border-top:1px solid var(--dim);margin:2px 8px 0} /* two clusters, being open alone · doing focus together, a line joining each pair; no signs (Kevin, Dec 17) */
 .how .tl{font-size:12px;opacity:.75;margin:0 0 10px}
@@ -81,6 +84,8 @@ const INTRO={arrive:'arrive helps you pause during your day.',begin:'become help
   look:'notice helps you see what\'s in front of you.',rest:'know helps you find stillness.',ask:'wonder helps you discover yourself.',
   witness:'witness helps you discover another.'};
 const IDS=['arrive','begin','look','rest','ask','witness'];
+/* the six in a phrase each, in pairs: be / do, open / focus, yourself / another (Kevin, Dec 18) */
+const PHRASE={arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'focus your mind',ask:'find yourself',witness:'find another'};
 const FIRST={
   arrive:{stage:0,text:['To begin, press and hold the stone for your first 3-minute moment.'],tips:['Interrupted? Hold the stone again during a moment to undo it. It won\'t count.']},
   begin:{stage:0,text:['Choose 3 actions.','Give each one your undivided attention for 7&nbsp;minutes.'],tips:['Hold an action to begin it.','Interrupted? Hold it again to start it over.']},
@@ -124,7 +129,7 @@ const L0='orient';
 /* the mark for something new: a small drawn asterisk of six even arms, right beside the name, as on the Light Phone (Kevin, Dec 17) */
 const NEW='<span class="new" aria-label="new"><svg viewBox="-5 -5 10 10">'+[0,60,120].map(d=>{const a=d*Math.PI/180,x=(Math.sin(a)*4).toFixed(2),y=(-Math.cos(a)*4).toFixed(2);
   return `<line x1="${-x}" y1="${-y}" x2="${x}" y2="${y}" stroke="#faf9f6" stroke-width="1.25" stroke-linecap="round"/>`}).join('')+'</svg></span>';
-window.render=()=>{$('list').innerHTML=[[L0,-1]].concat(LESSONS.map(([t],i)=>[t,i])).map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><span class="s">${sign(i)}</span>${t}${o&&isNew(i)?NEW:''}</button>`}).join('')};
+window.render=()=>{$('list').innerHTML=[[L0,-1]].concat(LESSONS.map(([t],i)=>[t,i])).map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><span class="s">${sign(i)}</span>${t}${o&&isNew(i)?NEW:''}${i>=0&&PHRASE[IDS[i]]?'<span class="ph">'+PHRASE[IDS[i]]+'</span>':''}</button>`}).join('')};
 
 /* each lesson: the pages moved here from its practice's "?" (Kevin, Dec 16), everything but how it works:
    by design, what this is (arrive), the word in Japanese, and a contemplation that opens once the 21 days are complete.
@@ -196,7 +201,7 @@ function showPage(i){const ps=pagesOf();pg=Math.max(0,Math.min(ps.length-1,i));c
     const ax=[['being','doing',0,'body'],['open','focus',2,'mind'],['alone','together',4,'heart']]; /* the pairs alone, renamed (Kevin, Dec 17) */
     /* each word with its practice's sign beside it, shown once that practice is lit (Kevin, Dec 17) */
     b.innerHTML='<div class="pg how axes"><p class="intro">referent points to life, in 3&nbsp;dimensions.</p>'+ax.map(([a,z,k,w])=>'<p class="ax'+(L[k]?' on':'')+'"><span class="wd">'+a+'</span><i class="ln"></i><span class="mid">'+w+'</span><i class="ln"></i><span class="wd">'+z+'</span></p>').join('')+'</div>'}
-  else if(p==='how')b.innerHTML='<div class="pg how">'+(INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+'</div>';
+  else if(p==='how')b.innerHTML='<div class="pg how">'+(PHRASE[cur.id]?'<h3 class="pw">'+cur.name+'</h3><p class="ph">'+PHRASE[cur.id]+'</p>':INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='tips')b.innerHTML='<div class="pg how"><p class="tl">tips</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
   else b.innerHTML='<div class="pg">'+p+'</div>';
