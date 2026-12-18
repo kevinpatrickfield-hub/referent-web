@@ -22,7 +22,7 @@ html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
 /* the seven alone (Kevin, Dec 18): wonder mirrors witness, the same 7 names done alone; only witnessing (the question) is built.
    At home the stone sits smaller at the top with the wheel under it, as in witness */
 #stone{transform-origin:180px 180px;transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
-body:not(.sitting) #stone{transform:translateY(-25px) scale(.62)}
+body:not(.sitting) #stone{transform:translateY(-14.5px) scale(.866)}
 body:not(.sitting) #holdArea{bottom:auto;height:240px}
 #list{position:absolute;left:0;right:0;top:250px;height:80px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;z-index:3;scrollbar-width:none;transition:opacity .9s ease;-webkit-mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
 #list::-webkit-scrollbar{display:none}
@@ -34,6 +34,7 @@ body:not(.sitting) #holdArea{bottom:auto;height:240px}
 body.sitting #list,body.sitting #dots{opacity:0;pointer-events:none}
 #holdArea{position:absolute;left:0;right:0;top:0;bottom:48px;z-index:2;touch-action:none}
 #ringG{transition:opacity 1.8s ease .4s}
+#ringG{display:none!important} /* no ring of 21 days: wonder shows only its 7 below (Kevin, Dec 18) */
 #ringG circle{transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.4,0,.2,1)}
 #sign .br{animation:dotbr 10s ease-in-out infinite}
 @keyframes dotbr{0%,100%{opacity:.15}50%{opacity:1}}
