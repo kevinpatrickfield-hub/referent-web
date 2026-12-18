@@ -22,13 +22,13 @@ html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
 /* the seven alone (Kevin, Dec 18): wonder mirrors witness, the same 7 names done alone; only witnessing (the question) is built.
    At home the stone sits smaller at the top with the wheel under it, as in witness */
 #stone{transform-origin:180px 180px;transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
-body:not(.sitting) #stone{transform:translateY(-65px) scale(.62)}
-body:not(.sitting) #holdArea{bottom:auto;height:220px}
-#list{position:absolute;left:0;right:0;top:236px;height:80px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;z-index:3;scrollbar-width:none;transition:opacity .9s ease;-webkit-mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+body:not(.sitting) #stone{transform:translateY(-25px) scale(.62)}
+body:not(.sitting) #holdArea{bottom:auto;height:240px}
+#list{position:absolute;left:0;right:0;top:250px;height:80px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;z-index:3;scrollbar-width:none;transition:opacity .9s ease;-webkit-mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
 #list::-webkit-scrollbar{display:none}
 #list .in{display:flex;padding:0 110px;width:max-content}
 #list button{flex:none;width:140px;height:80px;display:grid;place-items:center;color:var(--grey);font-size:30px;scroll-snap-align:center;transform-origin:center;will-change:transform}
-#dots{position:absolute;left:0;right:0;top:326px;display:flex;justify-content:center;gap:16px;z-index:3;transition:opacity .9s ease}
+#dots{position:absolute;left:0;right:0;top:340px;display:flex;justify-content:center;gap:16px;z-index:3;transition:opacity .9s ease}
 #dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--dim);transition:background .6s ease,border-color .4s ease}
 #dots i.cur{outline:1.5px solid var(--grey);outline-offset:3px}
 body.sitting #list,body.sitting #dots{opacity:0;pointer-events:none}

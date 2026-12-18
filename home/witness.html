@@ -24,7 +24,7 @@ html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
 #wrap.flip{transform:rotate(180deg)}
 #stone{position:absolute;left:50%;overflow:visible;transition:width 1.4s cubic-bezier(.4,0,.2,1),top 1.4s cubic-bezier(.4,0,.2,1),margin 1.4s cubic-bezier(.4,0,.2,1)}
 /* where the stone sits: at home, small at the top; arriving and closing, alone in the middle; in a turn, above the question */
-body[data-at="home"] #stone,body[data-at="fresh"] #stone{width:122px;margin-left:-61px;top:54px}
+body[data-at="home"] #stone,body[data-at="fresh"] #stone{width:122px;margin-left:-61px;top:92px}
 body[data-at="still"] #stone{width:118px;margin-left:-59px;top:92px}
 body[data-at="turn"] #stone{width:62px;margin-left:-31px;top:46px}
 #shadow{position:absolute;left:50%;top:258px;width:78px;height:14px;margin-left:-39px;border-radius:50%;background:radial-gradient(closest-side,rgba(138,135,132,.42),rgba(138,135,132,0));pointer-events:none;transition:opacity 1s ease;opacity:0}
@@ -35,12 +35,12 @@ body[data-at="turn"] #stone{width:62px;margin-left:-31px;top:46px}
 #sets{display:none}
 /* the seven together: a sideways wheel under the stone, one name at a time, the neighbours smaller and greyer at the sides;
    7 dots below, one for each, white once done, the one you're on ringed; the goal is all 7 (Kevin, Dec 16) */
-#list{position:absolute;left:0;right:0;top:236px;height:80px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;z-index:3;scrollbar-width:none;transition:opacity .9s ease;-webkit-mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+#list{position:absolute;left:0;right:0;top:250px;height:80px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;z-index:3;scrollbar-width:none;transition:opacity .9s ease;-webkit-mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
 #list::-webkit-scrollbar{display:none}
 body:not([data-at="home"]) #list,body:not([data-at="home"]) #dots{opacity:0;pointer-events:none}
 #list .in{display:flex;padding:0 110px;width:max-content}
 #list button{flex:none;width:140px;height:80px;display:grid;place-items:center;color:var(--grey);font-size:30px;scroll-snap-align:center;transform-origin:center;will-change:transform}
-#dots{position:absolute;left:0;right:0;top:326px;display:flex;justify-content:center;gap:16px;z-index:3;transition:opacity .9s ease}
+#dots{position:absolute;left:0;right:0;top:340px;display:flex;justify-content:center;gap:16px;z-index:3;transition:opacity .9s ease}
 #dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--dim);transition:background .6s ease,border-color .4s ease}
 #dots i.cur{outline:1.5px solid var(--grey);outline-offset:3px} /* the one you're on: a circle around its circle, white or not (Kevin, Dec 16) */
 #dots i.done{background:var(--ink);border-color:var(--ink)}
