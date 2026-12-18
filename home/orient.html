@@ -26,7 +26,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .how .intro{color:var(--ink);margin-bottom:22px}
 /* a dimension's own page, from its word on the pairs page (mock-up, Dec 18): body opens on Kevin's poem */
 .axes .ax .mid.open{color:var(--ink);font:inherit;font-size:13px}
-.tens{display:flex;flex-direction:column;justify-content:center;padding-bottom:30px}.tens h3{font-weight:400;font-size:24px;margin:0 0 4px}.tens .pr{color:var(--info);font-size:15px;margin:0 0 28px}.tens .poem p{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .poem p.gap{height:16px}.tens .say{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .q{color:var(--dim);font-size:14px}
+.tens{display:flex;flex-direction:column;justify-content:center;padding-bottom:30px}.tens h3{font-weight:400;font-size:24px;margin:0 0 4px}.tens .pr{color:var(--info);font-size:15px;margin:0 0 28px}.tens .poem p{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .poem p.gap{height:16px}.tens .say{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .say.gap{margin-top:14px}.tens .q{color:var(--dim);font-size:14px}
 /* each lesson opens on its word, bigger, with its phrase beneath (Kevin, Dec 18) */
 .how .pw{font-weight:400;font-size:24px;line-height:1.2;margin:0 0 6px;color:var(--ink)}.how .ph{color:var(--info);font-size:16px;margin:0 0 26px}
 #list button .ph{color:var(--dim);font-size:13px;margin-left:2px}
@@ -227,7 +227,9 @@ window.lessonPage=showPage;
 const POEM=l=>'<div class="poem">'+l.split('|').map(x=>x?'<p>'+x+'</p>':'<p class="gap"></p>').join('')+'</div>';
 const TENS={
   0:[['body','being · doing',POEM('A leaf resting on the earth|does not will to be still.|It is simply unmoved.||When the breeze sends it into motion,|it does not will to move.|It is simply carried.')],
-     ['wu wei','無為 · effortless action','<p class="say">We are not separate from the world. Being present is not a posture to hold, but a yielding to the way life unfolds.</p>']],
+     ['wu wei','無為 · effortless action','<p class="say">Presence has no posture. It is our willingness to respond to life.</p>'],
+     ['being','arrive · be for one moment','<p class="say">When we pay attention, very little is asked of us. Notice how all things rest, surrendered to gravity.</p><p class="say gap">This recognition is the beginning of stillness.</p>'],
+     ['doing','become · do one thing','<p class="say">Our heart beats even while we sleep. Action does not have to be effortful.</p><p class="say gap">When we give ourselves to one thing at a time, we find ease.</p>']],
   2:[['mind','open · focus','<p class="q">to be written</p>']],
   4:[['heart','alone · together','<p class="q">to be written</p>']]};
 function tens(k,i){const t=TENS[k];if(i>=t.length){showPage(pg);return}const [w,pr,body]=t[i];
