@@ -182,15 +182,8 @@ function mode(){if(!J.start)return'none';if(ended())return'end';return J.shots[t
 
 /* ---- sound and touch: only a shutter click ---- */
 let ac=null;
-const SNDS=['notice-shutter'];
-/* Kevin's sounds (Dec 18), from the Nord. Played as plain audio, the way music plays, not through Web Audio (v0.97: Web Audio
-   sounded distorted on Kevin's iPhone). AAC where the browser has it, else MP3. The first touch starts and stops each one,
-   so iOS lets it play later on its own; until then the old synthesized sound plays */
-const SND={},SNDB=/\/(home|colour)\//.test(location.pathname)?'../sounds/':'sounds/',SNDX=(()=>{try{return document.createElement('audio').canPlayType('audio/mp4; codecs="mp4a.40.2"')?'.m4a':'.mp3'}catch(e){return '.mp3'}})();
-function loadSnd(){if(loadSnd.on)return;loadSnd.on=1;SNDS.forEach(n=>{try{const a=new Audio(SNDB+n+SNDX);a.preload='auto';a.setAttribute('playsinline','');SND[n]=a;const p=a.play();a.pause();a.currentTime=0;if(p&&p.catch)p.catch(()=>{})}catch(e){}})}
-function playSnd(n){const a=SND[n];if(!a||a.readyState<2)return false;try{a.pause();a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){return false}return true}
-function audio(){loadSnd();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
-function click(){if(playSnd('notice-shutter'))return;if(!ac)return;try{const n=ac.currentTime,len=.05,b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function click(){if(!ac)return;try{const n=ac.currentTime,len=.05,b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);
   for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,6);
   const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.5;s.buffer=b;s.connect(g).connect(ac.destination);s.start(n)}catch(e){}}
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
