@@ -69,12 +69,6 @@ build("index.html", "arrive.html", [
      "c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';"
      "setTimeout(()=>{c.style.transition='';c.style.transform=''},1500);if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200)},900);return}\n"
      "  noteFor={k:kd,m};hideOne=true;veiled=true;\n"),
-    # Kevin's sounds (Dec 18): his bell after each pause, his 7th bell when the day is complete; a missed bell repeats every 9 s so it rings out
-    ("function audio(){", "const SNDS=['bell','arrive-day'];\n" + '/* Kevin\'s sounds (Dec 18), from the Nord. Played as plain audio, the way music plays, not through Web Audio (v0.97: Web Audio\n   sounded distorted on Kevin\'s iPhone). AAC where the browser has it, else MP3. The first touch starts and stops each one,\n   so iOS lets it play later on its own; until then the old synthesized sound plays */\nconst SND={},SNDB=/\\/(home|colour)\\//.test(location.pathname)?\'../sounds/\':\'sounds/\',SNDX=(()=>{try{return document.createElement(\'audio\').canPlayType(\'audio/mp4; codecs="mp4a.40.2"\')?\'.m4a\':\'.mp3\'}catch(e){return \'.mp3\'}})();\nfunction loadSnd(){if(loadSnd.on)return;loadSnd.on=1;SNDS.forEach(n=>{try{const a=new Audio(SNDB+n+SNDX);a.preload=\'auto\';a.setAttribute(\'playsinline\',\'\');SND[n]=a;const p=a.play();a.pause();a.currentTime=0;if(p&&p.catch)p.catch(()=>{})}catch(e){}})}\nfunction playSnd(n){const a=SND[n];if(!a||a.readyState<2)return false;try{a.pause();a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){return false}return true}\n' + "function audio(){loadSnd();"),
-    ("function bell(){if(!ac)return;", "function bell(n){if(playSnd(n||'bell'))return;if(!ac)return;"),
-    ("save();bell();buzz(400);if(!J.quick)ringUntilTouched();", "save();const dayDone=countToday()>=SITS;bell(dayDone?'arrive-day':'bell');buzz(400);if(!J.quick)ringUntilTouched(dayDone?'arrive-day':'bell');"),
-    ("function ringUntilTouched(){stopRing();let n=0;ringT=setInterval(()=>{if(document.hidden)return;if(++n>20){stopRing();return}bell();buzz(300)},3000)}",
-     "function ringUntilTouched(snd){stopRing();let n=0;ringT=setInterval(()=>{if(document.hidden)return;if(++n>6){stopRing();return}bell(snd);buzz(300)},9000)}"),
     # the corner shows just the practice's word
     ("<span>referent · arrive</span>", "<span>arrive</span>"),
     # let go of a hold and its white line winds back round the circle
