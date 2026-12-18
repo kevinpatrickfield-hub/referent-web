@@ -404,8 +404,13 @@ function render(){
 }
 
 /* ---- sound and wake ---- */
-function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
-function bell(){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
+const SNDS=['bell','arrive-day'];
+/* Kevin's sounds (Dec 18), from the Nord: loaded once audio is allowed; until a file is in, the old synthesized sound plays */
+const SND={},SNDB=/\/(home|colour)\//.test(location.pathname)?'../sounds/':'sounds/';
+function loadSnd(){if(!ac||loadSnd.on)return;loadSnd.on=1;SNDS.forEach(n=>fetch(SNDB+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(x=>{SND[n]=x}).catch(()=>{}))}
+function playSnd(n){if(!ac||!SND[n])return false;try{const s=ac.createBufferSource();s.buffer=SND[n];s.connect(ac.destination);s.start()}catch(e){return false}return true}
+function audio(){setTimeout(loadSnd,0);try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function bell(n){if(playSnd(n||'bell'))return;if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
   o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
@@ -425,7 +430,7 @@ async function wake(on){noSleep(on);try{
 /* the bell rings again every 3 seconds, for up to a minute, until the phone is touched */
 let ringT=0;
 function stopRing(){clearInterval(ringT);ringT=0}
-function ringUntilTouched(){stopRing();let n=0;ringT=setInterval(()=>{if(document.hidden)return;if(++n>20){stopRing();return}bell();buzz(300)},3000)}
+function ringUntilTouched(snd){stopRing();let n=0;ringT=setInterval(()=>{if(document.hidden)return;if(++n>6){stopRing();return}bell(snd);buzz(300)},9000)}
 ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,stopRing,true));
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
@@ -439,7 +444,7 @@ function finish(at){
   clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;wake(false);releaseHold(1400);
   if(!J.start){J.start=key(today());J.closed=false}
   const kd=key(today()),m=at.getHours()*60+at.getMinutes();
-  (J.sits[kd]=J.sits[kd]||[]).push(m);save();bell();buzz(400);if(!J.quick)ringUntilTouched();
+  (J.sits[kd]=J.sits[kd]||[]).push(m);save();const dayDone=countToday()>=SITS;bell(dayDone?'arrive-day':'bell');buzz(400);if(!J.quick)ringUntilTouched(dayDone?'arrive-day':'bell');
   // the whole device fades to black, then the question appears
   if(window.parent!==window){hideOne=true;render();const n=countToday(),fresh=n>lastCount;lastCount=n;const fw=J.learned===false&&n===1&&fresh;if(fw)for(let i=0;i<SITS;i++){const s=$('s'+i);s.style.transition='none';s.style.opacity='0';void s.getBoundingClientRect();s.style.transition='opacity 1.6s ease '+(.6+i*.45)+'s';s.style.opacity='1'}setTimeout(()=>{if(fw)for(let i=0;i<SITS;i++){$('s'+i).style.transition='';$('s'+i).style.opacity=''}hideOne=false;render();if(J.closed||!fresh||n>SITS)return;const c=$('s'+(n-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';setTimeout(()=>{c.style.transition='';c.style.transform=''},1500);if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200)},fw?5200:900);return}
   noteFor={k:kd,m};hideOne=true;veiled=true;

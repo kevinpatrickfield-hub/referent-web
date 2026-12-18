@@ -254,8 +254,13 @@ function render(){
 
 /* sound, and keeping the screen on during a session */
 let ac=null,wl=null;
-function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
-function bell(){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
+const SNDS=['bell'];
+/* Kevin's sounds (Dec 18), from the Nord: loaded once audio is allowed; until a file is in, the old synthesized sound plays */
+const SND={},SNDB=/\/(home|colour)\//.test(location.pathname)?'../sounds/':'sounds/';
+function loadSnd(){if(!ac||loadSnd.on)return;loadSnd.on=1;SNDS.forEach(n=>fetch(SNDB+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(x=>{SND[n]=x}).catch(()=>{}))}
+function playSnd(n){if(!ac||!SND[n])return false;try{const s=ac.createBufferSource();s.buffer=SND[n];s.connect(ac.destination);s.start()}catch(e){return false}return true}
+function audio(){setTimeout(loadSnd,0);try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function bell(){if(playSnd('bell'))return;if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
   o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
@@ -272,7 +277,7 @@ async function wake(on){noSleep(on);try{
   else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
 let ringT=0;
 function stopRing(){clearInterval(ringT);ringT=0}
-function ringUntilTouched(){stopRing();if(short)return;let n=0;ringT=setInterval(()=>{if(document.hidden)return;if(++n>20){stopRing();return}bell()},3000)}
+function ringUntilTouched(){stopRing();if(short)return;let n=0;ringT=setInterval(()=>{if(document.hidden)return;if(++n>6){stopRing();return}bell()},9000)} /* every 9 s so Kevin's bell rings out (Dec 18) */
 ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,stopRing,true));
 
 /* every change of screen goes through black: the veil closes, the screen changes underneath, the veil opens */

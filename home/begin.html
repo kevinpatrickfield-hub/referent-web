@@ -235,9 +235,14 @@ const placed=()=>!!J.start&&setToday();
 
 /* ---- sound, light and touch ---- */
 let ac=null,wl=null;
-function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+const SNDS=['become-end'];
+/* Kevin's sounds (Dec 18), from the Nord: loaded once audio is allowed; until a file is in, the old synthesized sound plays */
+const SND={},SNDB=/\/(home|colour)\//.test(location.pathname)?'../sounds/':'sounds/';
+function loadSnd(){if(!ac||loadSnd.on)return;loadSnd.on=1;SNDS.forEach(n=>fetch(SNDB+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(x=>{SND[n]=x}).catch(()=>{}))}
+function playSnd(n){if(!ac||!SND[n])return false;try{const s=ac.createBufferSource();s.buffer=SND[n];s.connect(ac.destination);s.start()}catch(e){return false}return true}
+function audio(){setTimeout(loadSnd,0);try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
 /* the beep at the end of 7 minutes: two short, soft pips, as on the Light Phone */
-function beep(){if(!ac)return;try{const n=ac.currentTime;[0,.32].forEach(p=>{[[880,.8],[1760,.15]].forEach(([f,a])=>{
+function beep(){if(playSnd('become-end'))return;if(!ac)return;try{const n=ac.currentTime;[0,.32].forEach(p=>{[[880,.8],[1760,.15]].forEach(([f,a])=>{
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n+p);g.gain.linearRampToValueAtTime(a*.45,n+p+.008);g.gain.exponentialRampToValueAtTime(.0001,n+p+.22);
   o.connect(g).connect(ac.destination);o.start(n+p);o.stop(n+p+.25)})})}catch(e){}}
