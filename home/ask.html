@@ -19,6 +19,19 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #stage{position:fixed;left:50%;top:calc(50% - var(--lift,0px));width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));overflow:hidden}
 html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
 #stone{position:absolute;left:36px;top:36px;width:288px;height:288px;overflow:visible}
+/* the seven alone (Kevin, Dec 18): wonder mirrors witness, the same 7 names done alone; only witnessing (the question) is built.
+   At home the stone sits smaller at the top with the wheel under it, as in witness */
+#stone{transform-origin:180px 180px;transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
+body:not(.sitting) #stone{transform:translateY(-65px) scale(.62)}
+body:not(.sitting) #holdArea{bottom:auto;height:220px}
+#list{position:absolute;left:0;right:0;top:236px;height:80px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;z-index:3;scrollbar-width:none;transition:opacity .9s ease;-webkit-mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+#list::-webkit-scrollbar{display:none}
+#list .in{display:flex;padding:0 110px;width:max-content}
+#list button{flex:none;width:140px;height:80px;display:grid;place-items:center;color:var(--grey);font-size:30px;scroll-snap-align:center;transform-origin:center;will-change:transform}
+#dots{position:absolute;left:0;right:0;top:326px;display:flex;justify-content:center;gap:16px;z-index:3;transition:opacity .9s ease}
+#dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--dim);transition:background .6s ease,border-color .4s ease}
+#dots i.cur{outline:1.5px solid var(--grey);outline-offset:3px}
+body.sitting #list,body.sitting #dots{opacity:0;pointer-events:none}
 #holdArea{position:absolute;left:0;right:0;top:0;bottom:48px;z-index:2;touch-action:none}
 #ringG{transition:opacity 1.8s ease .4s}
 #ringG circle{transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.4,0,.2,1)}
@@ -93,6 +106,8 @@ body.sitting #how,body.sitting #name{opacity:0;pointer-events:none}
 <main id="stage" aria-label="referent · wonder">
   <svg id="stone" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
   <div id="holdArea"></div>
+  <div id="list"><div class="in"></div></div>
+  <div id="dots"></div>
   <button id="how" aria-label="How this works"><span>?</span></button>
   <button id="name" aria-label="referent · wonder"><span>wonder</span></button>
   <div id="short" hidden>short timers</div>
@@ -324,6 +339,21 @@ function openReport(){
     done:()=>{J=Object.assign(blank(),{number:J.number+1,seenHow:true,learned:true,start:today(),nameHidden:J.nameHidden});save();vis=-1;$('report').hidden=true;render()},
     cancel:()=>{$('again').querySelector('i').style.width='0'}})}
 
+/* ---- the seven alone: a sideways wheel under the stone, as in witness ---- */
+const ALONE=['gazing','listening','mirroring','opening','circling','exploring','witnessing']; // the solo side of witness's seven (Kevin, Dec 18): gazing = your own eyes in a mirror, listening = sounds as they come and go, mirroring = write, then read it back, opening = pause, relax, open, circling = name what's here now, exploring = questions answered in writing, witnessing = 'who am i?' (the one built)
+$('list').firstChild.innerHTML=ALONE.map(n=>`<button data-n="${n}">${n}</button>`).join('');
+$('dots').innerHTML=ALONE.map(()=>'<i></i>').join('');
+let wheelAt=0;
+function wheel(){const L=$('list'),c=L.scrollLeft+L.clientWidth/2;let best=0,bd=1e9;
+  L.querySelectorAll('button').forEach((b,i)=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-c)/b.offsetWidth,t=Math.min(d,1.2);
+    b.style.transform=`scale(${1-.42*Math.min(t,1)})`;b.style.color=t<.5?'var(--ink)':'var(--grey)';b.style.opacity=String(1-.45*Math.min(t,1));if(d<bd){bd=d;best=i}});
+  if(best!==wheelAt){wheelAt=best;dots()}}
+function dots(){document.querySelectorAll('#dots i').forEach((d,i)=>{d.classList.toggle('cur',i===wheelAt)})}
+$('list').addEventListener('scroll',wheel,{passive:true});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const bs=[...$('list').querySelectorAll('button')],i=bs.indexOf(b);
+  if(i!==wheelAt)$('list').scrollTo({left:b.offsetLeft+b.offsetWidth/2-$('list').clientWidth/2,behavior:'smooth'})});
+requestAnimationFrame(()=>{wheel();dots()});
+
 /* ---- holding ---- */
 function press(el,o){let t0=0,rf=0,on=false;
   const step=()=>{const p=(Date.now()-t0)/o.ms();o.progress&&o.progress(Math.min(1,p));if(p>=1){on=false;o.done()}else rf=requestAnimationFrame(step)};
@@ -333,7 +363,7 @@ function press(el,o){let t0=0,rf=0,on=false;
   el.addEventListener('contextmenu',e=>e.preventDefault())}
 press($('holdArea'),{
   ms:()=>S?HOLD_MS:!J.learned?FIRST_HOLD_MS:BEGIN_HOLD_MS, /* a little slower to begin (Kevin, Dec 17) */
-  ok:()=>S?S.phase==='listen':canSit(),
+  ok:()=>S?S.phase==='listen':canSit()&&ALONE[wheelAt]==='witnessing', /* only witnessing is built */
   progress:p=>{if(S){const w=$('w'+S.round);w.classList.remove('br');w.style.opacity=String(1-p);setW(S.round,1-p)}else setHold(p)},
   done:()=>{if(S){cancelSession();return}openDesc()}, // holding during a sit ends it: not counted, nothing kept
   cancel:()=>{if(S&&S.phase==='listen'){$('w'+S.round).style.opacity='';pulse()}else setHold(0)}
