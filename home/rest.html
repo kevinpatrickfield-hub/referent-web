@@ -95,7 +95,7 @@ const cx=350,cy=370,HR=200,HC=2*Math.PI*HR,PC=2*Math.PI*112;
 // know's sign (Kevin, Dec 16): arrive's circle with a filled centre
 const restSign=c=>`<circle cx="${cx}" cy="${cy}" r="112" fill="none" stroke="${c}" stroke-width="16"/><circle cx="${cx}" cy="${cy}" r="48" fill="${c}"/>`;
 $('stone').innerHTML=`<path id="stoneP" d="${STONE}" fill="none" stroke="#faf9f6" stroke-width="11"/>
-  <g id="signAll" style="transition:opacity 1.4s ease"><!-- nothing rests in the stone: the hold draws the sign in white (Kevin, Dec 19) -->
+  <g id="signAll" style="transition:opacity 1.4s ease"><g>${restSign('#4a4845')}</g><!-- the sign rests faint grey; the hold draws it in white (Kevin, Dec 19) -->
     <circle id="hRing" cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#faf9f6" stroke-width="16" transform="rotate(-90 ${cx} ${cy})" stroke-dasharray="0 ${PC}"/>
     <circle id="hDot" cx="${cx}" cy="${cy}" r="48" fill="#faf9f6" opacity="0"/></g>
   <g id="sitG" opacity="0">

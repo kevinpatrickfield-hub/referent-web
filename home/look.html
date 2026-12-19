@@ -224,8 +224,8 @@ function cornersPart(cx,cy,h,arm,p){if(p<=0)return'';let d='',left=p*8*arm; // o
     const f1=Math.min(1,left/arm);d+='M'+a[0]+' '+a[1]+'L'+(a[0]+(c[0]-a[0])*f1)+' '+(a[1]+(c[1]-a[1])*f1);left-=arm;
     if(left>0){const f2=Math.min(1,left/arm);d+='L'+(c[0]+(b[0]-c[0])*f2)+' '+(c[1]+(b[1]-c[1])*f2);left-=arm}}return d}
 function drawSign(p,rise){ // before a journey the stone is empty (Kevin, Dec 15); a hold draws the corners in white
-  if(p>=1){drawSquare(true,0);return}sign.innerHTML='';around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
-function drawSquare(white,p){sign.innerHTML=white?'<path d="'+cornersPath(CX,SQ_Y,CH,CA)+'" stroke="#faf9f6" stroke-width="3"/>':''; /* nothing rests in the stone: the hold sketches the corners in white (Kevin, Dec 19); white once today is done */
+  if(p>=1){drawSquare(true,0);return}drawSquare(false,0);around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
+function drawSquare(white,p){sign.innerHTML='<path d="'+cornersPath(CX,SQ_Y,CH,CA)+'" stroke="'+(white?'#faf9f6':'#4a4845')+'" stroke-width="3"/>'; /* the corners rest faint grey; the hold sketches them in white, one by one (Kevin, Dec 19); white once today is done */
   around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
 
 for(let i=0;i<DAYS;i++){const d=document.createElement('button');d.className='day';d.setAttribute('aria-label','day '+(i+1));d.onclick=()=>{if(mode()==='end'&&J.revealed)openOne(i)};daysEl.appendChild(d)}
