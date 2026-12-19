@@ -69,6 +69,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #carry tr.tot td{color:var(--ink);border-top:1px solid #333;padding-top:6px}
 #carry .pick{margin-top:6px;text-align:center}#carry .pv{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
 #carry input{width:100%;margin:2px 0 0;accent-color:#faf9f6}
+#carry .cdots{position:absolute;left:0;right:0;bottom:20px;display:flex;justify-content:center;gap:9px}#carry .cdots i{width:6px;height:6px;border-radius:3px;background:rgba(138,135,132,.4)}#carry .cdots i.on{background:var(--ink)}
+#carry .merch{display:flex;flex-direction:column;gap:4px;margin-top:8px}#carry .merch button{display:flex;align-items:center;gap:14px;padding:9px 0;color:var(--info);font-size:16px;text-align:left}#carry .merch button i{width:12px;height:12px;border-radius:50%;border:1.5px solid #4a4845;flex:none}#carry .merch button.on{color:var(--ink)}#carry .merch button.on i{background:var(--ink);border-color:var(--ink)}
 #carry .why{color:var(--info);font-size:12px;min-height:17px}
 #out{z-index:3;position:absolute;right:0;bottom:0;width:58px;height:54px;display:flex;align-items:center;justify-content:center}#out svg{width:20px;height:27px;overflow:visible}
 #name{position:absolute;bottom:0;left:2px;padding:12px;color:var(--info);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:9px;z-index:2}
@@ -103,12 +105,21 @@ window.COIN=COIN;
 /* ---- carry: the coin's page ---- */
 const PARTS=[['screen and chip (a round 1.75" display)',30],['battery',5],['the case, cast by hand in Jesmonite',4],['wireless charging coil',7],['its base, cast to match',10],['box and card',7],['shipping to you',10],['card fees',4]];
 const COST=PARTS.reduce((a,[,v])=>a+v,0),TOP=150;
-function openCarry(){const c=$('carry');
-  c.innerHTML=`<div class="cc">${COIN(46,34,14)}</div><p class="ln1">the practice, off the phone.</p>
+const MERCH=['beanie','t-shirt','the signs, a print','sign patches'];
+let cpg=0,cpick=new Set();
+function carryPage(i){cpg=Math.max(0,Math.min(1,i));const c=$('carry');
+  const dots=`<div class="cdots">${[0,1].map(k=>`<i class="${k===cpg?'on':''}"></i>`).join('')}</div>`;
+  if(cpg===0)c.innerHTML=`<div class="cc">${COIN(46,34,14)}</div><p class="ln1">the practice, off the phone.</p>
     <table>${PARTS.map(([t,v])=>`<tr><td>${t}</td><td>$${v}</td></tr>`).join('')}<tr class="tot"><td>what it costs to make</td><td>$${COST}</td></tr></table>
-    <div class="pick"><div class="pv" id="cv">$${COST}</div><input id="cr" type="range" min="${COST}" max="${TOP}" step="1" value="${COST}" aria-label="your price"><div class="why" id="cw">at cost</div></div>`;
-  const r=$('cr'),f=()=>{const v=+r.value;$('cv').textContent='$'+v;$('cw').textContent=v===COST?'at cost':'$'+(v-COST)+' beyond cost keeps referent going'};r.oninput=f;f();
-  c.classList.add('on');$('name').style.visibility='hidden'}
+    <div class="pick"><div class="pv" id="cv">$${COST}</div><input id="cr" type="range" min="${COST}" max="${TOP}" step="1" value="${c.dataset.v||COST}" aria-label="your price"><div class="why" id="cw"></div></div>`+dots;
+  else c.innerHTML=`<p class="ln1" style="margin-top:18px">with it, if you like</p><div class="merch">${MERCH.map((t,k)=>`<button data-k="${k}" class="${cpick.has(k)?'on':''}"><i></i>${t}</button>`).join('')}</div>
+    <p class="why" style="text-align:center;margin-top:18px">one order, sent together. prices to come</p>`+dots;
+  const r=$('cr');if(r){const f=()=>{const v=+r.value;c.dataset.v=v;$('cv').textContent='$'+v;$('cw').textContent=v===COST?'at cost':'$'+(v-COST)+' beyond cost keeps referent going'};r.oninput=f;f()}
+  c.querySelectorAll('.merch button').forEach(bt=>bt.onclick=()=>{const k=+bt.dataset.k;cpick.has(k)?cpick.delete(k):cpick.add(k);bt.classList.toggle('on')})}
+{let x0=null;const c=$('carry');c.addEventListener('touchstart',e=>{if(e.target.type==='range')return;x0=e.touches[0].clientX},{passive:true});
+ c.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(dx<-50)carryPage(cpg+1);else if(dx>50)carryPage(cpg-1)})}
+function openCarry(){carryPage(0);$('carry').classList.add('on');$('name').style.visibility='hidden'}
+window.carryPage=carryPage;
 function closeCarry(){$('carry').classList.remove('on');$('name').style.visibility=''}
 window.COIN_PAGE=openCarry;
 window.WAVE=WAVE;
