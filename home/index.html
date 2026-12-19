@@ -33,11 +33,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sign{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px}
 #centre{position:absolute;left:calc(180px - var(--os,148px)/2);top:calc(196px - var(--os,148px)/2);width:var(--os,148px);height:var(--os,148px);overflow:visible;cursor:pointer;z-index:1}
 #centre svg{width:100%;height:100%;overflow:visible}
-#centre line{stroke:#4a4845;transition:stroke 1.6s ease}#centre line.on{stroke:var(--ink)}
-#centre .nd line{stroke:var(--ink)}#centre .nd{opacity:1} /* a dot where the axes meet: something new inside (Kevin, Dec 17) */
+#centre path{fill:#4a4845;transition:fill 1.6s ease}#centre path.on{fill:var(--ink)}
+#centre .nd path{fill:var(--ink)}#centre .nd{opacity:1} /* a dot where the axes meet: something new inside (Kevin, Dec 17) */
 .pip{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;border:1.4px solid var(--grey);opacity:0;transition:opacity 1.2s ease,background 1.2s ease,border-color 1.2s ease;pointer-events:none}
 .pip.on{opacity:1}.pip.full{background:var(--ink);border-color:var(--ink)}
-.sign.near svg{transform:scale(1.14)}.sign.far svg{transform:scale(.86)}
+.sign.near svg{transform:scale(1.14)}.sign.far svg{transform:scale(.8)}
 .sign.empty{pointer-events:none}
 .sign svg{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;overflow:visible;transition:opacity .6s ease}
 .sign.dim svg{opacity:.22}
@@ -96,7 +96,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='1.19'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.20'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -168,19 +168,23 @@ const ANG=[-90,-30,30,90,150,210];
 /* the pairs (Kevin, Dec 17): each practice sits across orient from its partner, on one axis. arrive ↔ become (stillness ↔ action),
    notice ↔ know (openness ↔ focus), wonder ↔ witness (alone ↔ together). The first of each pair steps clockwise from the top;
    they still open one at a time, in the same order. POS: each practice's place on the six half-axes; AT: the practice at each place */
-const POS=[0,3,1,4,2,5],AT=ANG.map((_,p)=>POS.indexOf(p)); // screen degrees: top, then clockwise. Even ones sit on the solid (near) halves
+const POS=[0,3,2,5,4,1],AT=ANG.map((_,p)=>POS.indexOf(p));  /* depth (Kevin, Dec 19): the first of each pair in front (arrive, notice, wonder), its partner behind (become, know, witness); each triangle reads clockwise in the order they open; the round signs arc across the top */ // screen degrees: top, then clockwise. Even ones sit on the solid (near) halves
 /* tester mode no longer opens everything by itself (Kevin, Dec 16: a middle ground): it gives quick timers and the
    buttons under the screen, while the locks stay real unless "light all" is on */
 const lit=a=>H.all||!a.after||passed[a.after]();
-$('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,x=180+124*Math.cos(an),y=196+124*Math.sin(an);
+$('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,R=POS[i]===3?99:POS[i]%2?108:124,x=180+R*Math.cos(an),y=196+R*Math.sin(an); /* the far signs a little closer in, for depth (Kevin, Dec 19) */
   return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?bare(a.sign):''}<span class="nm"></span></button>`}).join('');
 /* orient: six half-axes from the centre, one per practice. At the centre, in a small gap, a small asterisk of six even
    arms, always white: the still point (Kevin, Dec 17). New things are marked in orient's list. An axis turns white when both its practices are complete */
 const AR=28,AG=12,AW=11,DW=8,AL=4*AR+3*AG; /* the far dashes a little thinner than the front lines, for depth (Kevin, Dec 17) */ /* the asterisk as thick as the axes; every half starts after the same gap (Kevin, Dec 17) */ /* each far half: 3 dashes as long as the asterisk's arms (Kevin, Dec 17) */ /* the asterisk a little smaller and thinner than the axes (Kevin, Dec 17) */ /* the near halves run on from the asterisk's arms, touching it (Kevin, Dec 17) */ /* the far halves are dashes, each as long as the centre's arms, so every arm starts from the still point (Kevin, Dec 17) */
-{const arm=(d,r,attr)=>{const x=(Math.cos(d*Math.PI/180)*r).toFixed(1),y=(Math.sin(d*Math.PI/180)*r).toFixed(1);return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke-width="${AW}" stroke-linecap="round"${attr||''}/>`};
- const seg=(c,sn,i,a,b,w=11)=>`<line data-i="${i}" x1="${(c*a).toFixed(1)}" y1="${(sn*a).toFixed(1)}" x2="${(c*b).toFixed(1)}" y2="${(sn*b).toFixed(1)}" stroke-width="${w}" stroke-linecap="round"/>`;
+const TAPER=(x1,y1,x2,y2,w1,w2,attr)=>{const L=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/L,ny=(x2-x1)/L,a=w1/2,c=w2/2,P=(x,y)=>x.toFixed(2)+' '+y.toFixed(2);
+ return `<path${attr||''} d="M${P(x1+nx*a,y1+ny*a)}L${P(x2+nx*c,y2+ny*c)}A${c.toFixed(2)} ${c.toFixed(2)} 0 0 0 ${P(x2-nx*c,y2-ny*c)}L${P(x1-nx*a,y1-ny*a)}A${a.toFixed(2)} ${a.toFixed(2)} 0 0 0 ${P(x1+nx*a,y1+ny*a)}Z"/>`}; /* a tapered rod with round ends */
+/* depth (Kevin, Dec 19): each axis is one rod through the centre, tapering 24% along its whole length: wider toward you on the near half, thinner as the far half recedes; the asterisk's arms and the dashes follow the same rod */
+const TK=.24,TW=(r,near)=>AW*(1+(near?1:-1)*TK*r/AL);
+{const NEAR=d=>[-90,30,150].includes(d),arm=(d,r,attr)=>{const c=Math.cos(d*Math.PI/180),sn=Math.sin(d*Math.PI/180);return TAPER(0,0,c*r,sn*r,AW,TW(r,NEAR(d)),attr)};
+ const seg=(c,sn,i,a,b)=>TAPER(c*a,sn*a,c*b,sn*b,TW(a,!(i%2)),TW(b,!(i%2)),` data-i="${i}"`);
  const axis=(d,i)=>{const c=Math.cos(d*Math.PI/180),sn=Math.sin(d*Math.PI/180);
-  return i%2?[1,2,3].map(k=>{const a=k*(AR+AG);return seg(c,sn,i,a+DW/2,a+AR-DW/2,DW)}).join(''):seg(c,sn,i,AR+AG+5.5,AL-5.5)};
+  return i%2?[1,2,3].map(k=>{const a=k*(AR+AG);return seg(c,sn,i,a+DW/2,a+AR-DW/2)}).join(''):seg(c,sn,i,AR+AG+5.5,AL-5.5)};
  /* drawn back to front: the far (dashed) halves, then a thin black outline of the asterisk, so they pass behind it;
     then the near halves, touching it; then the asterisk (Kevin, Dec 17) */
  $('centre').innerHTML='<svg viewBox="-160 -160 320 320" aria-hidden="true">'+ANG.map((d,i)=>i%2?axis(d,i):'').join('')
@@ -214,7 +218,7 @@ window.referentDone=()=>APPS.map(a=>!!complete[a.id]());
 function render(){
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a)||a.id==='arrive'&&first())});
   $('centre').classList.toggle('first',first()||anyNew());
-  const done=window.referentDone();$('centre').querySelectorAll('line').forEach(l=>{const q=+l.dataset.i;l.classList.toggle('on',done[AT[q]]&&done[AT[(q+3)%6]])});
+  const done=window.referentDone();$('centre').querySelectorAll('[data-i]').forEach(l=>{const q=+l.dataset.i;l.classList.toggle('on',done[AT[q]]&&done[AT[(q+3)%6]])});
   $('pips').querySelectorAll('.pip').forEach(p=>{const k=AT[+p.dataset.i],a=APPS[k],ok=done[k]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[k])});
   $('tAll').textContent=H.all?'light all: on':'light all: off';
   $('ver').textContent='referent v'+VERSION;$('build').textContent='v'+VERSION;
