@@ -236,8 +236,8 @@ const WDEFS='<defs>'+WLG('wrain',-OL,0,OL,0,WC)
 const WAX={'-90':-90,'90':-90,'-30':-30,'150':-30,'30':30,'210':30};
 const WK=d=>'url(#wa'+WAX[d]+')';
 const WSTONE='<g transform="translate(-44 -60) scale(.126)"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#9a9a9a" stroke-width="2" vector-effect="non-scaling-stroke"/></g>';
-const WDOT0='<circle r="7" fill="'+WONE+'"/>';
-const WB='<circle cx="'+(-ODX)+'" r="7" fill="#faf9f6"/>',WW='<circle cx="'+ODX+'" r="7" fill="#fff"/>';
+const WDOT0='<circle r="9" fill="'+WONE+'"/>';
+const WB='<circle cx="'+(-ODX)+'" r="9" fill="#faf9f6"/>',WW='<circle cx="'+ODX+'" r="9" fill="#fff"/>'; /* the dots a touch wider than the lines, since a dot reads smaller than a line of the same width (Kevin, Dec 19) */
 const OHG=(a,b,extra,g)=>'<line x1="'+a+'" y1="0" x2="'+b+'" y2="0" stroke="url(#'+(g||'wrain')+')" stroke-width="14" stroke-linecap="round"'+(extra||'')+'/>';
 const OFIN=()=>'<g class="wlines">'+OANG.map((d,i)=>i%2?[1,2,3].map(k=>{const a=k*(OAR+OAG);return OSEG(d,a+ODW/2,a+OAR-ODW/2,ODW,WK(d))}).join(''):OSEG(d,OAR+OAG+5.5,OAL-5.5,14,WK(d))).join('')+'</g><g class="wast">'+OANG.map(d=>OSEG(d,0,OAR-5.5,14,WONE)).join('')+'</g>';
 const WSL=x=>'<line x1="-22" y1="38" x2="22" y2="-38" stroke="#808080" stroke-width="14" stroke-linecap="round"'+x+'/>';
@@ -250,7 +250,7 @@ function CIRC(r){const cx=350,cy=480;let a=SPTS.map(([x,y])=>Math.atan2(y-cy,x-c
     d+='C'+[p1[0]-k*Math.sin(t1),p1[1]+k*Math.cos(t1),p2[0]+k*Math.sin(t2),p2[1]-k*Math.cos(t2),p2[0],p2[1]].map(f).join(' ')}
   return d+'Z'}
 const SD='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
-function MORPH(back){const R=330,S=(7/.126/R).toFixed(4),sh=[SD,CIRC(R),CIRC(R)],o=back?[...sh].reverse():sh,kt=back?'0;.4;1':'0;.6;1';
+function MORPH(back){const R=330,S=(9/.126/R).toFixed(4),sh=[SD,CIRC(R),CIRC(R)],o=back?[...sh].reverse():sh,kt=back?'0;.4;1':'0;.6;1';
   /* the shape rounds while the whole shrinks at a steady pace, both at once, so there's no pause at the circle (Kevin, Dec 19) */
   const A=(n,vals,k,sp)=>'<animate attributeName="'+n+'" values="'+vals+'" keyTimes="'+k+'" dur="2.8s" begin="indefinite" fill="freeze" calcMode="spline" keySplines="'+sp+'"/>',E2='.4 0 .6 1;.4 0 .6 1';
   const FO=back?'1;0;0':'0;0;1',SO=back?'0;1;1':'1;1;0',fk=back?'0;.12;1':'0;.88;1',C=back?'#faf9f6;#faf9f6;#9a9a9a':'#9a9a9a;#faf9f6;#faf9f6';
@@ -259,16 +259,16 @@ function MORPH(back){const R=330,S=(7/.126/R).toFixed(4),sh=[SD,CIRC(R),CIRC(R)]
 /* stages: 0 one dot · 1 it splits · 2 the two, apart (we grasp one side) · 3 the line · 4 the axes · 5 the centre opens · 6 one dot */
 const WSIGN=n=>WDEFS+(()=>{
   if(n===0)return WFROMDEF?MORPH(false):'<g class="wnew">'+WDOT0+'</g>';
-  if(n===1)return '<circle class="wsplit" style="--x:'+ODX+'px;--f:#faf9f6" cx="'+(-ODX)+'" r="7" fill="#faf9f6"/><circle class="wsplit" style="--x:'+(-ODX)+'px;--f:#faf9f6" cx="'+ODX+'" r="7" fill="#faf9f6"/>';
+  if(n===1)return '<circle class="wsplit" style="--x:'+ODX+'px;--f:#faf9f6" cx="'+(-ODX)+'" r="9" fill="#faf9f6"/><circle class="wsplit" style="--x:'+(-ODX)+'px;--f:#faf9f6" cx="'+ODX+'" r="9" fill="#faf9f6"/>';
   if(n===2)return WB+'<g class="wdim">'+WW+'</g>'+WSL(' pathLength="1" class="wslash"'); /* a grey slash between them, and the other side goes dark: we've lost sight of it (Kevin, Dec 19) */
   if(n===3)return WSL(' pathLength="1" class="wslout"')+WB+'<g class="wundim">'+WW+'</g>'+(WBACK?OHG(-OL,0,' pathLength="1" class="wret"')+'<line x1="'+OL+'" y1="0" x2="0" y2="0" stroke="#faf9f6" stroke-width="14" stroke-linecap="round" pathLength="1" class="wret"/>':OHG(-OL,OL,' pathLength="1" class="wgrow" style="animation-delay:1s"')); /* one thing at a time: the slash shrinks away and the dot returns, then the line grows */
   if(n===4)return '<g class="wfade wquick">'+WB+WW+'</g>'+[-90,-30,30].map((d,i)=>'<g class="wrot" style="--r:'+d+'deg;animation-delay:'+(0.5+i*0.15)+'s">'+OHG(-OL,OL)+'</g>').join(''); /* the axes, all one thickness; no dashes, no opening: the sign stays simple (Kevin, Dec 19) */
-  return OANG.map(d=>{const [x,y]=WP(d,OL);return '<line x1="0" y1="0" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#faf9f6" stroke-width="14" stroke-linecap="round" pathLength="1" class="win"/>'}).join('')+'<circle r="7" fill="'+WONE+'"/>'})(); /* the lines draw back into the centre, one thickness all the way, and the dot is what remains (Kevin, Dec 19) */
+  return OANG.map(d=>{const [x,y]=WP(d,OL);return '<line x1="0" y1="0" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#faf9f6" stroke-width="14" stroke-linecap="round" pathLength="1" class="win"/>'}).join('')+'<circle r="9" fill="'+WONE+'"/>'})(); /* the lines draw back into the centre, one thickness all the way, and the dot is what remains (Kevin, Dec 19) */
 const WHOLE={
  w0:[0,''], /* before words: the dot, and no words (Kevin, Dec 19) */
  w1:[1,'<p>Language divides, and a world appears, made of opposites:</p><div class="wpairs">'+[['dreaming','waking'],['birth','death'],['light','dark'],['right','wrong'],['inside','outside'],['me','you']].map(([a,b])=>'<span class="wa">'+a+'</span><i></i><span>'+b+'</span>').reduce((h,x,i)=>h+(i%2?'<b></b>':'')+x,'')+'</div>'],
- w2:[2,'<p>Grasping one side and resisting the other, we become lost.</p>'],
- w3:[3,'<p>Yet each side is defined by its opposite. Together, depth emerges.</p>'],
+ w2:[2,'<p>Grasping one side and resisting the other, we become separated.</p>'],
+ w3:[3,'<p>Yet there is no separation.<br>Each word is defined by its opposite.<br>Between each pair, depth emerges.</p>'],
  w4:[4,'<p>Realizing the unity of opposites, we arrive at the origin.</p>'],
  w5:[5,'<p class="wq0">This is our home.<br>Its center is everywhere,<br>and its circumference is nowhere.</p>']};
 /* leaving the centre page forward: its circle grows and fades first, then the next page (Kevin, Dec 18) */
@@ -279,7 +279,7 @@ function showPage(i){const c=$('lbody').querySelector('.whole .wsym');
 function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('lesson').classList.contains('on')&&!wasT?ps[pg]:null;pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');if(p==='w5')try{localStorage.setItem('referent-home-seen-whole','1')}catch(e){}
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
   else if(WHOLE[p]){const n=WHOLE[p][0],back=was==='w'+(n+1),fromAxes=n===5&&was==='axes'; /* backwards, each step plays in reverse; back from the 3 dimensions, you come out through the dot (Kevin, Dec 18) */
-    b.innerHTML='<div class="pg how whole'+(back?' back':'')+(fromAxes?' still unzoom':'')+'"><span class="wsym"><svg viewBox="-180 -180 360 360">'+(WBACK=back,WFROMDEF=(n===0&&was==='def'),WSIGN(back?n+1:n))+(back&&n===0?'<circle class="wmerge" r="9" fill="'+WONE+'"/>':'')+'</svg></span><div class="wtx">'+WHOLE[p][1]+'</div></div>'} /* the whole, over 4 pages, each with its own sign (Kevin, Dec 18: "break it into different pages with symbols") */
+    b.innerHTML='<div class="pg how whole'+(back?' back':'')+(fromAxes?' still unzoom':'')+'"><span class="wsym"><svg viewBox="-180 -180 360 360">'+(WBACK=back,WFROMDEF=(n===0&&was==='def'),WSIGN(back?n+1:n))+(back&&n===0?'<circle class="wmerge" r="10.5" fill="'+WONE+'"/>':'')+'</svg></span><div class="wtx">'+WHOLE[p][1]+'</div></div>'} /* the whole, over 4 pages, each with its own sign (Kevin, Dec 18: "break it into different pages with symbols") */
   else if(p==='def')b.innerHTML='<div class="pg how whole defw"><span class="wsym"><svg viewBox="-180 -180 360 360">'+(was==='w0'?MORPH(true):'<g class="wnew">'+WSTONE+'</g>')+'</svg></span><div class="wtx"><h3 class="dw">referent:</h3><p class="def">that which every sign / word points to</p></div></div>'; /* the definition in the same place as the loop: the stone sits where the dot will be, and shrinks into it (Kevin, Dec 19) */
   else if(p==='axes'){const L=(()=>{try{return parent.referentLit()}catch(e){return [true,false,false,false,false,false]}})();
     /* the 3 pairs, white once open (Kevin, Dec 17): an axis opens with the first practice on it */
