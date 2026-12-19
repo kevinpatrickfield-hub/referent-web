@@ -139,7 +139,7 @@ function how(i){const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=p
 const seenKey=i=>'referent-home-seen-'+IDS[i];
 function seen(i){try{const v=localStorage.getItem(seenKey(i));return v==null?null:+v}catch(e){return null}}
 /* an asterisk on a lesson with something new: a how-to not yet read, or changed since */
-function isNew(i){if(i===-2)return false;if(i<0){try{return localStorage.getItem('referent-home-seen-referent')==null}catch(e){return false}}const h=how(i);return !!h&&seen(i)!==h.stage}
+function isNew(i){if(i<0){try{return localStorage.getItem(i===-2?'referent-home-seen-dims':'referent-home-seen-referent')==null}catch(e){return false}} /* each of orient's lessons keeps its own mark until opened (Kevin, Dec 19) */const h=how(i);return !!h&&seen(i)!==h.stage}
 /* lesson 0's name: orient, like its sign, with referent left to the corner (Kevin, Dec 17; to settle) */
 const L0='origin';
 /* the mark for something new: a small drawn asterisk of six even arms, right beside the name, as on the Light Phone (Kevin, Dec 17) */
@@ -308,7 +308,7 @@ function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('less
   else b.innerHTML='<div class="pg">'+p+'</div>';
   $('ldots').innerHTML=ps.length<2?'':ps.map((_,k)=>'<i class="'+(k===pg?'on':'')+'"></i>').join('')}
 window.showLesson=i=>{const d=done(),h=i<0?null:how(i);cur={id:i===-2?'dims':i<0?'referent':IDS[i],name:i===-2?'dims':i<0?'referent':LESSONS[i][0],sign:sign(i),done:i<0?false:i<6?d[i]:d.every(Boolean),how:h};
-  if(i<0)try{localStorage.setItem('referent-home-seen-referent','0')}catch(e){}
+  if(i<0)try{localStorage.setItem(i===-2?'referent-home-seen-dims':'referent-home-seen-referent','0')}catch(e){}
   if(h)try{localStorage.setItem(seenKey(i),String(h.stage))}catch(e){}render();
   /* the loop plays in full the first time; after that, referent opens on the 3 dimensions, the loop a swipe back (Kevin, Dec 19) */
   const start=0; /* origin always plays from its start now that it's its own lesson */
