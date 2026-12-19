@@ -26,7 +26,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .how .intro{color:var(--ink);margin-bottom:22px}
 /* a dimension's own page, from its word on the pairs page (mock-up, Dec 18): body opens on Kevin's poem */
 .axes .ax .mid.open{color:var(--ink);font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:3px}.axes .ax[data-k]{cursor:pointer}.axes .ax .new{display:flex}.axes .ax .new svg{width:8px;height:8px;overflow:visible}
-.tcard{inset:-10px -12px 0!important;border:1px solid #4a4a4a;border-radius:16px}.tcard .tens{position:absolute;inset:0 22px 30px;display:flex;flex-direction:column;justify-content:center}.tcard .tx{position:absolute;top:6px;right:6px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;z-index:1}.tcard .tx svg{width:14px;height:14px}.tcard .tx line{stroke:var(--info);stroke-width:1.2;stroke-linecap:round}.tdots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px}.tdots i{width:5px;height:5px;border-radius:50%;background:var(--dim)}.tdots i.on{background:var(--ink)}.axes .axt{font-weight:400;font-size:24px;line-height:1.25;color:var(--ink);margin:0 0 40px}.tens h3{font-weight:400;font-size:24px;margin:0 0 4px}.tens .pr{color:var(--info);font-size:15px;margin:0 0 28px}.tens .poem p{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .poem p.gap{height:16px}.tens .say{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .say.gap{margin-top:14px}.tens .q{color:var(--dim);font-size:14px}
+.tcard{inset:-10px -12px 0!important;border:1px solid #4a4a4a;border-radius:16px}.tcard .tens{position:absolute;inset:0 22px 30px;display:flex;flex-direction:column;justify-content:flex-start;padding-top:46px} /* body and its pair stay put from page to page (Kevin, Dec 19) */.tcard .tx{position:absolute;top:6px;right:6px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;z-index:1}.tcard .tx svg{width:14px;height:14px}.tcard .tx line{stroke:var(--info);stroke-width:1.2;stroke-linecap:round}.tdots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px}.tdots i{width:5px;height:5px;border-radius:50%;background:var(--dim)}.tdots i.on{background:var(--ink)}.axes .axt{font-weight:400;font-size:24px;line-height:1.25;color:var(--ink);margin:0 0 40px}.tens h3{font-weight:400;font-size:24px;margin:0 0 4px}.tens .tl{display:flex;align-items:center;color:var(--dim);font-size:15px;margin:2px 0 30px}.tens .tl span{display:flex;align-items:center;gap:6px;transition:color .6s ease}.tens .tl span.on{color:var(--ink)}.tens .tl .m{font-size:13px}.tens .tl .ln{flex:1;height:0;border-top:1px solid var(--dim);margin:2px 10px 0}.tens .tl .sg{display:inline-flex;width:14px;height:14px;flex:none;opacity:.35}.tens .tl .sg svg{width:14px;height:14px;overflow:visible}.tens .tl .on .sg{opacity:1}.tens .poem p{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .poem p.gap{height:16px}.tens .say{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .say.gap{margin-top:14px}.tens .q{color:var(--dim);font-size:14px}
 /* each lesson opens on its word, bigger, with its phrase beneath (Kevin, Dec 18) */
 .how .pw{font-weight:400;font-size:24px;line-height:1.2;margin:0 0 6px;color:var(--ink)}.how .ph{color:var(--info);font-size:16px;margin:0 0 26px}.how .pp{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin:-12px 0 28px}.how .pp i{width:22px;border-top:1px solid var(--dim)}
 #list button .ph{color:var(--dim);font-size:13px;margin-left:2px}
@@ -272,7 +272,6 @@ function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('less
     const ax=[['being','doing',0,'body'],['open','focus',2,'mind'],['alone','together',4,'heart']];
     for(const k of [0,2,4])if(!TENS[k]||TENS[k].length<2)L[k]=false; /* a dimension is white only once its pages are written; for now only body (Kevin, Dec 18: "Only body is white at first") */ /* the pairs alone, renamed (Kevin, Dec 17) */
     /* each word with its practice's sign beside it, shown once that practice is lit (Kevin, Dec 17) */
-    const SG=n=>{try{return '<i class="sg">'+parent.referentSigns()[n]+'</i>'}catch(e){return ''}}; /* each word with its practice's sign (Kevin, Dec 19) */
     b.innerHTML='<div class="pg how axes"><h3 class="axt">the 3 dimensions<br>of practice</h3>'+ax.map(([a,z,k,w])=>'<p class="ax'+(L[k]?' on':'')+'"'+(L[k]?' data-k="'+k+'"':'')+'><span class="wd">'+SG(k)+a+'</span><i class="ln"></i>'+(L[k]?'<button class="mid open" data-k="'+k+'">'+w+(TENS[k]&&TENS[k].length>1&&!tensSeen(k)?NEW:'')+'</button>':'<span class="mid">'+w+'</span>')+'<i class="ln"></i><span class="wd">'+z+SG(k+1)+'</span></p>').join('')+'</div>'}
   else if(p==='how')b.innerHTML='<div class="pg how">'+(PHRASE[cur.id]?'<h3 class="pw">'+cur.name+'</h3><p class="ph">'+PHRASE[cur.id]+'</p>'+(PAIR[cur.id]?'<p class="pp"><span>'+PAIR[cur.id][0]+'</span><i></i><span>'+PAIR[cur.id][1]+'</span></p>':''):INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='tips')b.innerHTML='<div class="pg how"><p class="tl">tips</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>';
@@ -296,22 +295,25 @@ window.lessonPage=showPage;
  /* a tap on the right half goes on, on the left half goes back */
  l.addEventListener('click',e=>{if(e.target.closest('button'))return;const r=l.getBoundingClientRect();showPage(pg+(e.clientX-r.left>r.width/2?1:-1))})}
 /* a dimension's own pages, from its word on the pairs page (mock-up, Dec 18). A tap goes on; after the last, back to the pairs */
+const SG=n=>{try{return '<i class="sg">'+parent.referentSigns()[n]+'</i>'}catch(e){return ''}}; /* each word with its practice's sign (Kevin, Dec 19) */
 const POEM=l=>'<div class="poem">'+l.split('|').map(x=>x?'<p>'+x+'</p>':'<p class="gap"></p>').join('')+'</div>';
 const TENS={
-  0:[['body','being · doing',POEM('A leaf resting quietly on the earth|does not will to be still.|It is simply unmoved.||When the breeze lifts it,|it does not will to move.|It is simply carried.')],
-     ['being','arrive · be for one moment','<p class="say">Notice how all things rest, surrendered to gravity.</p><p class="say gap">Being is the practice of not trying.</p>'],
-     ['doing','become · do one thing','<p class="say">A bird does not need a reason to sing.<br>A river does not ask which way leads to the sea.</p><p class="say gap">Neither do we.</p>'],
-     ['wu wei','無為 · effortless action','<p class="say">Stillness does not have to be effortful.<br>Action does not have to be effortful.</p><p class="say gap">The effortless way:<br>no resistance to what is,<br>no grasping at what comes.</p>']],
-  2:[['mind','open · focus','<p class="q">to be written</p>']],
-  4:[['heart','alone · together','<p class="q">to be written</p>']]};
+  /* body stays the title on every page; being and doing sit beneath it with their signs, each white on its own page, both on wu wei; the practice phrases are gone, the signs carry them (Kevin, Dec 19) */
+  0:[[0,POEM('A leaf resting quietly on the earth|does not will to be still.|It is simply unmoved.||When the breeze lifts it,|a leaf does not will to move.|It is simply carried.')],
+     [1,'<p class="say">Notice how all things rest, surrendered to gravity.</p><p class="say gap">Being is the practice of not trying.</p>'],
+     [2,'<p class="say">A bird does not need<br>a reason to sing.</p><p class="say gap">A river does not ask<br>which way leads to the sea.</p><p class="say gap">Neither do we.</p>'],
+     [3,'<p class="say">Stillness does not have<br>to be effortful.<br>Action does not have<br>to be effortful.</p><p class="say gap">The effortless way:<br>no resistance to what is,<br>no grasping at what comes.</p>']],
+  2:[[0,'<p class="q">to be written</p>']],
+  4:[[0,'<p class="q">to be written</p>']]};
+const TDIM={0:['body','being','doing','wu wei'],2:['mind','open','focus',''],4:['heart','alone','together','']};
 /* body's pages, easy to find: the whole lit row opens them, an asterisk marks them until first opened, and dots show the pages (Kevin, Dec 18: "I don't see any way to explore or expand those") */
 function tensSeen(k){try{return localStorage.getItem('referent-home-seen-tens-'+k)!=null}catch(e){return true}}
 /* a dimension's pages sit on a card, with its own close, so it's clear you've stepped into a section and how to get out; the pairs page stays the fork (Kevin, Dec 18) */
 let TK=null,TI=0;
 const TX='<svg viewBox="-6 -6 12 12"><line x1="-4" y1="-4" x2="4" y2="4"/><line x1="4" y1="-4" x2="-4" y2="4"/></svg>';
-function tens(k,i){const t=TENS[k];if(i<0||i>=t.length){showPage(pg);return}TK=k;TI=i;const [w,pr,body]=t[i];
+function tens(k,i){const t=TENS[k];if(i<0||i>=t.length){showPage(pg);return}TK=k;TI=i;const [lit,body]=t[i],[w,a,z,mid]=TDIM[k];
   try{localStorage.setItem('referent-home-seen-tens-'+k,'1')}catch(e){}
-  $('lbody').innerHTML='<div class="pg tcard"><button class="tx" aria-label="close">'+TX+'</button><div class="how tens"><h3>'+w+'</h3><p class="pr">'+pr+'</p>'+body+'</div>'+(t.length>1?'<div class="tdots">'+t.map((_,j)=>'<i class="'+(j===i?'on':'')+'"></i>').join('')+'</div>':'')+'</div>';
+  $('lbody').innerHTML='<div class="pg tcard"><button class="tx" aria-label="close">'+TX+'</button><div class="how tens"><h3>'+w+'</h3><p class="tl"><span class="'+(lit&1?'on':'')+'">'+SG(k)+a+'</span><i class="ln"></i>'+(lit===3&&mid?'<span class="on m">'+mid+'</span><i class="ln"></i>':'')+'<span class="'+(lit&2?'on':'')+'">'+z+SG(k+1)+'</span></p>'+body+'</div>'+(t.length>1?'<div class="tdots">'+t.map((_,j)=>'<i class="'+(j===i?'on':'')+'"></i>').join('')+'</div>':'')+'</div>';
   $('ldots').innerHTML='';
   const c=$('lbody').firstChild;c.querySelector('.tx').onclick=ev=>{ev.stopPropagation();showPage(pg)};
   c.onclick=ev=>{ev.stopPropagation();const r=c.getBoundingClientRect();tens(k,i+(ev.clientX-r.left>r.width/2?1:-1))}}
