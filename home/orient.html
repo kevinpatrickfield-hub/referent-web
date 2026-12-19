@@ -316,12 +316,11 @@ const TENS={
   /* body stays the title on every page; being and doing sit beneath it with their signs, each white on its own page, both on wu wei; the practice phrases are gone, the signs carry them (Kevin, Dec 19) */
   0:[[0,POEM('A leaf resting quietly on the earth|does not will to be still.|It is simply unmoved.||When the breeze lifts it,|a leaf does not will to move.|It is simply carried.')],
      /* being lets go, doing meets life without resistance (Kevin, Dec 19) */
-     [1,'<p class="say">A river does not ask<br>which way leads to the sea.</p><p class="say gap">Letting go of trying,<br>we arrive at the source.</p>'],
-     [2,'<p class="say">A bird does not need<br>a reason to sing.</p><p class="say gap">Without resistance,<br>we become the song.</p>'],
-     [3,'<p class="say">Stillness does not have<br>to be effortful.<br>Action does not have<br>to be effortful.</p><p class="say gap">The effortless way:<br>no resistance to what is,<br>no grasping at what comes.</p>']],
+     [1,'<p class="say">A river does not ask<br>which way leads to the sea.<br>Falling, it finds its way.</p><p class="say gap">Letting go of trying,<br>we arrive at the source.</p>'],
+     [2,'<p class="say">A bird does not need<br>a reason to sing.<br>Opening, it is the song.</p><p class="say gap">Without resistance,<br>doing does itself.</p>']], /* wu wei taken out (Kevin, Dec 19) */
   2:[[0,'<p class="q">to be written</p>']],
   4:[[0,'<p class="q">to be written</p>']]};
-const TDIM={0:['body','being','doing','wu wei'],2:['mind','open','focus',''],4:['heart','alone','together','']};
+const TDIM={0:['body','being','doing',''],2:['mind','open','focus',''],4:['heart','alone','together','']};
 /* body's pages, easy to find: the whole lit row opens them, an asterisk marks them until first opened, and dots show the pages (Kevin, Dec 18: "I don't see any way to explore or expand those") */
 function tensSeen(k){try{return localStorage.getItem('referent-home-seen-tens-'+k)!=null}catch(e){return true}}
 /* a dimension's pages sit on a card, with its own close, so it's clear you've stepped into a section and how to get out; the pairs page stays the fork (Kevin, Dec 18) */
