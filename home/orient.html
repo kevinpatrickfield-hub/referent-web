@@ -17,7 +17,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 [hidden]{display:none!important}
 #wrap{position:absolute;left:0;top:0;width:360px;height:413px}
 #list{position:absolute;left:44px;right:44px;top:34px;display:flex;flex-direction:column}
-#list button{display:flex;align-items:center;gap:14px;padding:6px 0;text-align:left;font-size:16px;transition:color .6s ease}
+#list .mk{display:inline-flex;width:14px;height:14px;flex:none}#list .mk svg{width:14px;height:14px}#list button{display:flex;align-items:center;gap:14px;padding:6px 0;text-align:left;font-size:16px;transition:color .6s ease}
 #list button .s{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease}
 #list button .s svg{width:26px;height:26px;overflow:visible}#list button .s svg line{stroke:var(--ink)!important}
 #list button.shut{color:var(--dim);pointer-events:none}#list button.shut .s{opacity:.25}
@@ -146,7 +146,7 @@ const L0='origin';
 const NEW='<span class="new" aria-label="new"><svg viewBox="-5 -5 10 10">'+[0,60,120].map(d=>{const a=d*Math.PI/180,x=(Math.sin(a)*4).toFixed(2),y=(-Math.cos(a)*4).toFixed(2);
   return `<line x1="${-x}" y1="${-y}" x2="${x}" y2="${y}" stroke="#faf9f6" stroke-width="1.25" stroke-linecap="round"/>`}).join('')+'</svg></span>';
 /* orient holds only its 2 lessons: origin (the loop) and the 3 dimensions; each practice's lesson opens from its own "?" (Kevin, Dec 19) */
-window.render=()=>{$('list').innerHTML=[['origin',-1],['the 3 dimensions',-2]].map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}">${t}${o&&isNew(i)?NEW:''}</button>`}).join('')};
+window.render=()=>{$('list').innerHTML=[['origin',-1],['the 3 dimensions',-2]].map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}">${MK(i)}${t}${o&&isNew(i)?NEW:''}</button>`}).join('')};
 
 /* each lesson: the pages moved here from its practice's "?" (Kevin, Dec 16), everything but how it works:
    by design, what this is (arrive), the word in Japanese, and a contemplation that opens once the 21 days are complete.
@@ -317,7 +317,7 @@ window.showLesson=i=>{const d=done(),h=i<0?null:how(i);cur={id:i===-2?'dims':i<0
    no sign at the top (Kevin, Dec 17) */
 /* the stone: orient's way out, bottom left (Kevin, Dec 17) */
 const STONE='<svg viewBox="-10 -2 720 954" class="stone"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#808080" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
-function corner(i){const n=i==null?'orient':i===-2?'the 3 dimensions':i<0?L0:LESSONS[i][0]; /* the 3 dimensions name their own corner, not origin (Kevin, Dec 19) */$('name').querySelector('.s').hidden=true;if(i!=null)$('back').innerHTML=sign(i); /* names bottom right, symbols bottom left: the lesson's sign takes you back to the list, the stone back home (Kevin, Dec 17) */$('back').innerHTML=DOTB;$('name').querySelector('.t').textContent=n;$('name').setAttribute('aria-label',n)}
+function corner(i){const n=i==null?'orient':i===-2?'the 3 dimensions':i<0?L0:LESSONS[i][0]; /* the 3 dimensions name their own corner, not origin (Kevin, Dec 19) */$('name').querySelector('.s').hidden=true;if(i!=null)$('back').innerHTML=sign(i); /* names bottom right, symbols bottom left: the lesson's sign takes you back to the list, the stone back home (Kevin, Dec 17) */$('back').innerHTML=i===-2?DIMB:DOTB;$('name').querySelector('.t').textContent=n;$('name').setAttribute('aria-label',n)}
 window.lessonPage=showPage;
 new MutationObserver(()=>$('lbody').querySelectorAll('animate[begin=indefinite],animateTransform[begin=indefinite]').forEach(x=>{if(!x.dataset.go){x.dataset.go=1;try{x.beginElement()}catch(e){}}})).observe($('lbody'),{childList:true,subtree:true}); /* the stone-and-dot morph starts as its page appears */
 {let x0=null;const l=$('lesson');l.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
@@ -330,7 +330,9 @@ const DSIGN=c=>'<svg viewBox="0 -5 56 10"><circle cx="3" cy="0" r="3" fill="'+c+
 function DOOR(){const pr=PAIR[cur.id];if(!pr)return '';const on=!!(TENS[cur.id]&&cur.how&&cur.how.stage>0);
   return '<button class="door'+(on?'':' off')+'"'+(on?' data-k="'+cur.id+'"':' disabled')+'>'+pr[0]+DSIGN(on?'#faf9f6':'#4a4a4a')+pr[1]+'</button>'}
 /* one way back, everywhere: the dot, the origin; each tap steps back toward the centre (Kevin, Dec 19) */
-const DOTB='<svg viewBox="-10 -10 20 20" class="dotb"><circle r="5" fill="#9a9a9a"/></svg>'; /* inside orient, the dot takes you back to the list; orient's own sign only on its list (Kevin, Dec 19) */
+const DOTB='<svg viewBox="-10 -10 20 20" class="dotb"><circle r="5" fill="#9a9a9a"/></svg>';
+const DIMG=[-5,0,5].map(y=>'<line x1="-8" y1="'+y+'" x2="-2.2" y2="'+y+'" stroke="#9a9a9a" stroke-width="2.2" stroke-linecap="round"/><line x1="2.2" y1="'+y+'" x2="8" y2="'+y+'" stroke="#9a9a9a" stroke-width="2.2" stroke-linecap="round"/>').join(''),DIMB='<svg viewBox="-10 -10 20 20" class="dotb">'+DIMG+'</svg>'; /* the 3 dimensions' own sign: its three rows, each opened in the middle (Kevin, Dec 19) */
+const MK=i=>'<i class="mk"><svg viewBox="-10 -10 20 20">'+(i===-2?DIMG:'<circle r="4" fill="#9a9a9a"/>')+'</svg></i>'; /* each lesson on orient's list with its own sign (Kevin, Dec 19) */ /* inside orient, the dot takes you back to the list; orient's own sign only on its list (Kevin, Dec 19) */
 const ASTB='<svg viewBox="-10 -10 20 20" class="dotb">'+[-90,-30,30,90,150,210].map(d=>'<line x1="0" y1="0" x2="'+(8*Math.cos(d*Math.PI/180)).toFixed(2)+'" y2="'+(8*Math.sin(d*Math.PI/180)).toFixed(2)+'" stroke="#9a9a9a" stroke-width="2.2" stroke-linecap="round"/>').join('')+'</svg>';
 const SG=n=>{try{return '<i class="sg">'+parent.referentSigns()[n]+'</i>'}catch(e){return ''}}; /* each word with its practice's sign (Kevin, Dec 19) */
 const POEM=l=>'<div class="poem">'+l.split('|').map(x=>x?'<p>'+x+'</p>':'<p class="gap"></p>').join('')+'</div>';
