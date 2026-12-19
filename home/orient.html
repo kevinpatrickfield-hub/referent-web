@@ -348,7 +348,7 @@ $('lbody').addEventListener('click',e=>{const m=e.target.closest('.ax[data-k],.d
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showLesson(+b.dataset.i)});
 $('back').onclick=e=>{e.stopPropagation();if(TK!=null){showPage(pg);return}$('lesson').classList.remove('on');corner()};
 /* the words never take you out; only the symbol does (Kevin, Dec 19) */
-$('out').innerHTML=DOTB;$('out').onclick=()=>{if(EMB)parent.referentHome()};
+$('out').innerHTML='<svg viewBox="-10 -10 20 20" class="astb">'+[-90,-30,30,90,150,210].map(d=>'<line x1="0" y1="0" x2="'+(8*Math.cos(d*Math.PI/180)).toFixed(2)+'" y2="'+(8*Math.sin(d*Math.PI/180)).toFixed(2)+'" stroke="#9a9a9a" stroke-width="2.2" stroke-linecap="round"/>').join('')+'</svg>'; /* on orient's list, orient's own sign bottom right: back to the six (Kevin, Dec 19) */$('out').onclick=()=>{if(EMB)parent.referentHome()};
 render();corner();addEventListener('focus',render);
 }
 </script>
