@@ -84,6 +84,7 @@ body.fresh #how span{color:var(--ink)}
 #test{z-index:7;display:flex;align-items:center;justify-content:center}
 #test div{display:flex;flex-direction:column;align-items:flex-start}
 #test button{padding:11px 0;font-size:16px}
+body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease} /* during a practice the corners go; its sign is the only one on screen (Kevin, Dec 19) */
 </style>
 <script src="words.js"></script>
 </head>
@@ -283,16 +284,17 @@ function beginJourney(){
 let stream=null;const video=$('video');
 function vfDraw(p){drawCorners($('vfC'),180,194.5,90+26*(1-p)-1,24,mix(GREY,INK,p),2.5)}
 vfDraw(0);
+function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}} /* the corners fade while a practice runs (Kevin, Dec 19) */
 async function openCam(){
-  camOpen=true;drawSquare(false,0);
+  camOpen=true;BUSY(true);$('cBack').hidden=true; /* once a window opens, the only way out is to notice (Kevin, Dec 19) */drawSquare(false,0);
   $('cam').hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>$('cam').classList.add('on')));
   $('camMsg').textContent='';vfDraw(0);
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},audio:false});
     video.srcObject=stream;await video.play()}
-  catch(e){$('camMsg').textContent='notice needs the camera'}
+  catch(e){$('camMsg').textContent='notice needs the camera';$('cBack').hidden=false} /* without a camera, the way back stays */
 }
 function closeCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;$('cam').hidden=true;$('cam').classList.remove('on');camOpen=false}
-$('cBack').onclick=()=>{closeCam();render()};
+$('cBack').onclick=()=>{closeCam();BUSY(false);render()};
 let pending=null;
 press($('camHold'),{ms:SHOT_MS,wait:0,back:300,can:()=>camOpen&&!pending,draw:vfDraw,onHold:take});
 async function take(){
@@ -317,9 +319,9 @@ function closeNotice(keep){
   const d=pending;pending=null;
   if(d&&J.shots[d]&&keep)J.shots[d].note=$('nIn').value.trim().replace(/\s+/g,' ').slice(0,NOTE_MAX);
   save();$('nIn').blur();$('notice').classList.add('out');$('notice').classList.remove('on');
-  setTimeout(()=>{$('notice').hidden=true;render();$('black').classList.remove('on')},1100);
+  setTimeout(()=>{$('notice').hidden=true;render();$('black').classList.remove('on');BUSY(false)},1100);
 }
-$('nKeep').onclick=()=>closeNotice(true);
+$('nKeep').hidden=true;$('nSkip').hidden=true; /* just the words and enter (Kevin, Dec 19) */$('nKeep').onclick=()=>closeNotice(true);
 $('nSkip').onclick=()=>closeNotice(false);
 $('nIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();closeNotice(true)}});
 

@@ -68,6 +68,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hbox{max-width:300px}.hbox p{margin:0 0 22px;font-size:19px;line-height:1.5}.hbox b{font-weight:500}
 .hbox .sub{color:var(--grey);font-size:16px}.hbox .ok{color:var(--dim);font-size:13px;margin:10px 0 0}
 .shr{width:17px;height:21px;vertical-align:-3px;margin:0 2px}
+#out.busy{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease}
 </style>
 </head>
 <body>
@@ -96,7 +97,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='1.21'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.22'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -243,7 +244,7 @@ function open(a){
     f.src=a.page+'?v='+VERSION;$('stage').appendChild(f);frames[a.id]=f}
   // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
   $('home').classList.add('away');H.open=a.id;save();
-  Promise.all([ready,new Promise(ok=>setTimeout(ok,700))]).then(()=>{if(a.id==="orient")try{f.contentWindow.render();if(lessonNext!=null)f.contentWindow.showLesson(lessonNext,true)}catch(e){}lessonNext=null;
+  Promise.all([ready,new Promise(ok=>setTimeout(ok,700))]).then(()=>{if(a.id==="orient")try{if(lessonNext==null&&f.contentWindow.referentTop)f.contentWindow.referentTop();f.contentWindow.render();if(lessonNext!=null)f.contentWindow.showLesson(lessonNext,true)}catch(e){}lessonNext=null;
     f.classList.add("on");outFor(a);opening=false;bar();try{f.contentWindow.referentShown&&f.contentWindow.referentShown()}catch(e){}
     try{f.contentWindow.focus()}catch(e){}});
 }
@@ -255,7 +256,8 @@ function outFor(a){const k=APPS.indexOf(a);if(k<0)return;const d=ANG[POS[k]]+180
   $('out').innerHTML=bare(a.sign).replace('<svg ','<svg class="own" ');
   $('out').classList.add('on')}
 $('out').addEventListener('click',()=>window.referentHome());
-window.referentHome=()=>{$('out').classList.remove('on');setTimeout(()=>checkUpdate(true),900);Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>$('home').classList.remove('away'),650);
+window.referentBusy=on=>$('out').classList.toggle('busy',!!on); /* a practice running: its sign leaves the corner (Kevin, Dec 19) */
+window.referentHome=()=>{$('out').classList.remove('busy');$('out').classList.remove('on');setTimeout(()=>checkUpdate(true),900);Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>$('home').classList.remove('away'),650);
   document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render()};
 $('centre').addEventListener('click',()=>open(ORIENT));
 $('signs').addEventListener('click',e=>{

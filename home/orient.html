@@ -17,7 +17,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 [hidden]{display:none!important}
 #wrap{position:absolute;left:0;top:0;width:360px;height:413px}
 #list{position:absolute;left:44px;right:44px;top:34px;display:flex;flex-direction:column}
-#list .mk{display:inline-flex;width:14px;height:14px;flex:none}#list .mk svg{width:14px;height:14px}#list button{display:flex;align-items:center;gap:14px;padding:6px 0;text-align:left;font-size:16px;transition:color .6s ease}
+#list .mk{display:inline-flex;width:14px;height:14px;flex:none;align-items:center;justify-content:center}#list .mk svg{width:14px;height:14px;overflow:visible}#list .mk.ps svg{width:20px;height:20px}#list button.shut .mk{opacity:.35}.stoneb{width:16px!important;height:21px!important}#list button{display:flex;align-items:center;gap:14px;padding:6px 0;text-align:left;font-size:16px;transition:color .6s ease}
 #list button .s{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease}
 #list button .s svg{width:26px;height:26px;overflow:visible}#list button .s svg line{stroke:var(--ink)!important}
 #list button.shut{color:var(--dim);pointer-events:none}#list button.shut .s{opacity:.25}
@@ -146,7 +146,15 @@ const L0='origin';
 const NEW='<span class="new" aria-label="new"><svg viewBox="-5 -5 10 10">'+[0,60,120].map(d=>{const a=d*Math.PI/180,x=(Math.sin(a)*4).toFixed(2),y=(-Math.cos(a)*4).toFixed(2);
   return `<line x1="${-x}" y1="${-y}" x2="${x}" y2="${y}" stroke="#faf9f6" stroke-width="1.25" stroke-linecap="round"/>`}).join('')+'</svg></span>';
 /* orient holds only its 2 lessons: origin (the loop) and the 3 dimensions; each practice's lesson opens from its own "?" (Kevin, Dec 19) */
-window.render=()=>{$('list').innerHTML=[['origin',-1],['the 3 dimensions',-2]].map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}">${MK(i)}${t}${o&&isNew(i)?NEW:''}</button>`}).join('')};
+/* two lists (Kevin, Dec 19): the referent page (orient, the six, flow; the stone bottom right, back home) and, inside orient, origin and the 3 dimensions (the asterisk bottom right, back to referent) */
+let LV='top';
+window.referentTop=()=>{LV='top';try{$('lesson').classList.remove('on')}catch(e){}render();corner()};
+const SGM=i=>{try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}};
+window.render=()=>{
+  if(LV==='top'){const on=(isNew(-1)||isNew(-2));
+    $('list').innerHTML='<button data-i="o"><i class="mk">'+ASTB.replace('class="dotb"','')+'</i>orient'+(on?NEW:'')+'</button>'+LESSONS.map(([t],i)=>{const o=open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><i class="mk ps">${SGM(i)}</i>${t}${o&&isNew(i)?NEW:''}</button>`}).join('')}
+  else $('list').innerHTML=[['origin',-1],['the 3 dimensions',-2]].map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}">${MK(i)}${t}${o&&isNew(i)?NEW:''}</button>`}).join('');
+  $('out').innerHTML=LV==='top'?STONE.replace('class="stone"','class="dotb stoneb"'):ASTB};
 
 /* each lesson: the pages moved here from its practice's "?" (Kevin, Dec 16), everything but how it works:
    by design, what this is (arrive), the word in Japanese, and a contemplation that opens once the 21 days are complete.
@@ -317,7 +325,7 @@ window.showLesson=i=>{const d=done(),h=i<0?null:how(i);cur={id:i===-2?'dims':i<0
    no sign at the top (Kevin, Dec 17) */
 /* the stone: orient's way out, bottom left (Kevin, Dec 17) */
 const STONE='<svg viewBox="-10 -2 720 954" class="stone"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#808080" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
-function corner(i){const n=i==null?'orient':i===-2?'the 3 dimensions':i<0?L0:LESSONS[i][0]; /* the 3 dimensions name their own corner, not origin (Kevin, Dec 19) */$('name').querySelector('.s').hidden=true;if(i!=null)$('back').innerHTML=sign(i); /* names bottom right, symbols bottom left: the lesson's sign takes you back to the list, the stone back home (Kevin, Dec 17) */$('back').innerHTML=i===-2?DIMB:DOTB;$('name').querySelector('.t').textContent=n;$('name').setAttribute('aria-label',n)}
+function corner(i){const n=i==null?(LV==='top'?'referent':'orient'):i===-2?'the 3 dimensions':i<0?L0:LESSONS[i][0]; /* the 3 dimensions name their own corner, not origin (Kevin, Dec 19) */$('name').querySelector('.s').hidden=true;if(i!=null)$('back').innerHTML=sign(i); /* names bottom right, symbols bottom left: the lesson's sign takes you back to the list, the stone back home (Kevin, Dec 17) */$('back').innerHTML=i===-2?DIMB:DOTB;$('name').querySelector('.t').textContent=n;$('name').setAttribute('aria-label',n)}
 window.lessonPage=showPage;
 new MutationObserver(()=>$('lbody').querySelectorAll('animate[begin=indefinite],animateTransform[begin=indefinite]').forEach(x=>{if(!x.dataset.go){x.dataset.go=1;try{x.beginElement()}catch(e){}}})).observe($('lbody'),{childList:true,subtree:true}); /* the stone-and-dot morph starts as its page appears */
 {let x0=null;const l=$('lesson');l.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
@@ -359,10 +367,10 @@ function tens(k,i){const t=TENS[k];if(i<0||i>=t.length){showPage(pg);return}TK=k
   const c=$('lbody').firstChild;c.querySelectorAll('.wordc').forEach(el=>{try{referentWord(el,el.dataset.w)}catch(e){}});c.querySelector('.tx').onclick=ev=>{ev.stopPropagation();showPage(pg)};
   c.onclick=ev=>{ev.stopPropagation();const r=c.getBoundingClientRect();tens(k,i+(ev.clientX-r.left>r.width/2?1:-1))}}
 $('lbody').addEventListener('click',e=>{const m=e.target.closest('.ax[data-k],.door[data-k]');if(!m)return;e.stopPropagation();const k=m.dataset.k;tens(isNaN(k)?k:+k,0)},true);
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showLesson(+b.dataset.i)});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i==='o'){LV='orient';render();corner();return}showLesson(+b.dataset.i)});
 $('back').onclick=e=>{e.stopPropagation();if(TK!=null){showPage(pg);return}$('lesson').classList.remove('on');corner()};
 /* the words never take you out; only the symbol does (Kevin, Dec 19) */
-$('out').innerHTML=ASTB; /* on orient's list, orient's own sign bottom right: back to the six (Kevin, Dec 19) */$('out').onclick=()=>{if(EMB)parent.referentHome()};
+$('out').onclick=()=>{if(LV==='orient'){LV='top';$('lesson').classList.remove('on');render();corner();return}if(EMB)parent.referentHome()}; /* the asterisk steps back to referent; the stone goes home (Kevin, Dec 19) */
 render();corner();addEventListener('focus',render);
 }
 
