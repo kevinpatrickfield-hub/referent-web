@@ -44,6 +44,7 @@ body.sit #how,body.sit #week{opacity:0;pointer-events:none}
 .rip{transform-box:fill-box;transform-origin:center;transform:scale(.43);opacity:0}
 .rip.go{animation:rip 10s ease-out infinite}.rip.r2.go{animation-delay:5s}
 @keyframes rip{0%{transform:scale(.43);opacity:.5}100%{transform:scale(1);opacity:0}}
+body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease} /* during a practice the corners go; its sign is the only one on screen (Kevin, Dec 19) */
 </style>
 </head>
 <body>
@@ -123,7 +124,8 @@ function bell(){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
   o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
-async function wake(on){try{
+function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}} /* the corners fade while a practice runs (Kevin, Dec 19) */
+async function wake(on){BUSY(on);try{
   if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen')}
   else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
 
