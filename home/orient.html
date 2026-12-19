@@ -277,7 +277,7 @@ const WHOLE={
 /* leaving the centre page forward: its circle grows and fades first, then the next page (Kevin, Dec 18) */
 let wLeaving=false;
 function showPage(i){const c=$('lbody').querySelector('.whole .wsym');
-  if(c&&pagesOf()[pg]==='w5'&&i>pg&&TK==null)return; /* the loop ends on the dot */
+  if(c&&pagesOf()[pg]==='w5'&&i>pg&&TK==null){showPage0(pagesOf().indexOf('w0'));return} /* origin is a loop: past home, the story begins again at the dot (Kevin, Dec 19) */
   showPage0(i)}
 function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('lesson').classList.contains('on')&&!wasT?ps[pg]:null;pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');if(p==='w5')try{localStorage.setItem('referent-home-seen-whole','1')}catch(e){}
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
