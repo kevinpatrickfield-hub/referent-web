@@ -26,7 +26,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .how .intro{color:var(--ink);margin-bottom:22px}
 /* a dimension's own page, from its word on the pairs page (mock-up, Dec 18): body opens on Kevin's poem */
 .axes .ax .mid.open{color:var(--ink);font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:3px}.axes .ax[data-k]{cursor:pointer}.axes .ax .new{display:flex}.axes .ax .new svg{width:8px;height:8px;overflow:visible}
-.tcard{inset:-10px -12px 0!important;border:1px solid #4a4a4a;border-radius:16px}.tcard .tens{position:absolute;inset:0 22px 30px;display:flex;flex-direction:column;justify-content:center}.tcard .tx{position:absolute;top:6px;right:6px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;z-index:1}.tcard .tx svg{width:14px;height:14px}.tcard .tx line{stroke:var(--info);stroke-width:1.2;stroke-linecap:round}.tdots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px}.tdots i{width:5px;height:5px;border-radius:50%;background:var(--dim)}.tdots i.on{background:var(--ink)}.axes .axt{font-weight:400;font-size:24px;line-height:1.25;color:var(--ink);margin:0 0 40px}.tens h3{font-weight:400;font-size:24px;margin:0 0 4px}.tens .pr{color:var(--info);font-size:15px;margin:0 0 28px}.tens .poem p{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .poem p.gap{height:16px}.tens .say{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .say.gap{margin-top:14px}.tens .q{color:var(--dim);font-size:14px}
+.tcard{inset:-10px -12px 0!important;border:1px solid #4a4a4a;border-radius:16px}.tcard .tens{position:absolute;inset:0 22px 30px;display:flex;flex-direction:column;justify-content:flex-start;padding-top:46px} /* body and its pair stay put from page to page (Kevin, Dec 19) */.tcard .tx{position:absolute;top:6px;right:6px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;z-index:1}.tcard .tx svg{width:14px;height:14px}.tcard .tx line{stroke:var(--info);stroke-width:1.2;stroke-linecap:round}.tdots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px}.tdots i{width:5px;height:5px;border-radius:50%;background:var(--dim)}.tdots i.on{background:var(--ink)}.axes .axt{font-weight:400;font-size:24px;line-height:1.25;color:var(--ink);margin:0 0 40px}.tens h3{font-weight:400;font-size:24px;margin:0 0 4px}.tens .tl{display:flex;align-items:center;color:var(--dim);font-size:15px;margin:2px 0 30px}.tens .tl span{display:flex;align-items:center;gap:6px;transition:color .6s ease}.tens .tl span.on{color:var(--ink)}.tens .tl .m{font-size:13px}.tens .tl .ln{flex:1;height:0;border-top:1px solid var(--dim);margin:2px 10px 0}.tens .tl .sg{display:inline-flex;width:14px;height:14px;flex:none;opacity:.35}.tens .tl .sg svg{width:14px;height:14px;overflow:visible}.tens .tl .on .sg{opacity:1}.tens .poem p{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .poem p.gap{height:16px}.tens .say{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .say.gap{margin-top:14px}.tens .q{color:var(--dim);font-size:14px}
 /* each lesson opens on its word, bigger, with its phrase beneath (Kevin, Dec 18) */
 .how .pw{font-weight:400;font-size:24px;line-height:1.2;margin:0 0 6px;color:var(--ink)}.how .ph{color:var(--info);font-size:16px;margin:0 0 26px}.how .pp{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin:-12px 0 28px}.how .pp i{width:22px;border-top:1px solid var(--dim)}
 #list button .ph{color:var(--dim);font-size:13px;margin-left:2px}
@@ -242,9 +242,21 @@ const OHG=(a,b,extra,g)=>'<line x1="'+a+'" y1="0" x2="'+b+'" y2="0" stroke="url(
 const OFIN=()=>'<g class="wlines">'+OANG.map((d,i)=>i%2?[1,2,3].map(k=>{const a=k*(OAR+OAG);return OSEG(d,a+ODW/2,a+OAR-ODW/2,ODW,WK(d))}).join(''):OSEG(d,OAR+OAG+5.5,OAL-5.5,14,WK(d))).join('')+'</g><g class="wast">'+OANG.map(d=>OSEG(d,0,OAR-5.5,14,WONE)).join('')+'</g>';
 const WSL=x=>'<line x1="-22" y1="38" x2="22" y2="-38" stroke="#808080" stroke-width="14" stroke-linecap="round"'+x+'/>';
 let WBACK=false,WFROMDEF=false;
+/* the stone becomes a circle, and the circle shrinks into the dot, one shape throughout; backwards the dot grows into the stone (Kevin, Dec 19) */
+const SPTS=[[350,8],[160,40],[6,300],[30,432],[268,900],[432,900],[670,432],[694,300],[540,40],[350,8]];
+function CIRC(r){const cx=350,cy=480;let a=SPTS.map(([x,y])=>Math.atan2(y-cy,x-cx));for(let i=1;i<a.length;i++)while(a[i]>a[i-1])a[i]-=2*Math.PI;
+  const P=t=>[cx+r*Math.cos(t),cy+r*Math.sin(t)],f=v=>v.toFixed(1);let d='M'+P(a[0]).map(f).join(' ');
+  for(let i=1;i<a.length;i++){const t1=a[i-1],t2=a[i],k=4/3*Math.tan((t2-t1)/4)*r,p1=P(t1),p2=P(t2);
+    d+='C'+[p1[0]-k*Math.sin(t1),p1[1]+k*Math.cos(t1),p2[0]+k*Math.sin(t2),p2[1]-k*Math.cos(t2),p2[0],p2[1]].map(f).join(' ')}
+  return d+'Z'}
+const SD='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
+function MORPH(back){const v=[SD,CIRC(300),CIRC(7/.126)],o=back?[...v].reverse():v,FT=back?'1;0;0':'0;0;1',ST=back?'0;1;1':'1;1;0',C=back?'#faf9f6;#faf9f6;#9a9a9a':'#9a9a9a;#faf9f6;#faf9f6';
+  const A=(n,vals,kt)=>'<animate attributeName="'+n+'" values="'+vals+'" keyTimes="'+kt+'" dur="1.8s" begin="indefinite" fill="freeze" calcMode="spline" keySplines=".4 0 .4 1;.5 0 .3 1"/>';
+  return '<g transform="translate(-44 -60) scale(.126)"><path class="wmorph" d="'+o[0]+'" fill="#faf9f6" fill-opacity="'+(back?1:0)+'" stroke="'+(back?'#faf9f6':'#9a9a9a')+'" stroke-opacity="1" stroke-width="2" vector-effect="non-scaling-stroke">'
+    +A('d',o.join(';'),'0;.5;1')+A('fill-opacity',FT,back?'0;.15;1':'0;.85;1')+A('stroke-opacity',ST,back?'0;.15;1':'0;.85;1')+A('stroke',C,'0;.5;1')+'</path></g>'}
 /* stages: 0 one dot · 1 it splits · 2 the two, apart (we grasp one side) · 3 the line · 4 the axes · 5 the centre opens · 6 one dot */
 const WSIGN=n=>WDEFS+(()=>{
-  if(n===0)return (WFROMDEF?'<g class="wstone">'+WSTONE+'</g>':'')+'<g class="wnew"'+(WFROMDEF?' style="animation-delay:.5s"':'')+'>'+WDOT0+'</g>';
+  if(n===0)return WFROMDEF?MORPH(false):'<g class="wnew">'+WDOT0+'</g>';
   if(n===1)return '<circle class="wsplit" style="--x:'+ODX+'px;--f:#faf9f6" cx="'+(-ODX)+'" r="7" fill="#faf9f6"/><circle class="wsplit" style="--x:'+(-ODX)+'px;--f:#faf9f6" cx="'+ODX+'" r="7" fill="#faf9f6"/>';
   if(n===2)return WB+'<g class="wdim">'+WW+'</g>'+WSL(' pathLength="1" class="wslash"'); /* a grey slash between them, and the other side goes dark: we've lost sight of it (Kevin, Dec 19) */
   if(n===3)return WSL(' pathLength="1" class="wslout"')+WB+'<g class="wundim">'+WW+'</g>'+(WBACK?OHG(-OL,0,' pathLength="1" class="wret"')+'<line x1="'+OL+'" y1="0" x2="0" y2="0" stroke="#faf9f6" stroke-width="14" stroke-linecap="round" pathLength="1" class="wret"/>':OHG(-OL,OL,' pathLength="1" class="wgrow" style="animation-delay:1s"')); /* one thing at a time: the slash shrinks away and the dot returns, then the line grows */
@@ -266,13 +278,12 @@ function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('less
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
   else if(WHOLE[p]){const n=WHOLE[p][0],back=was==='w'+(n+1),fromAxes=n===5&&was==='axes'; /* backwards, each step plays in reverse; back from the 3 dimensions, you come out through the dot (Kevin, Dec 18) */
     b.innerHTML='<div class="pg how whole'+(back?' back':'')+(fromAxes?' still unzoom':'')+'"><span class="wsym"><svg viewBox="-180 -180 360 360">'+(WBACK=back,WFROMDEF=(n===0&&was==='def'),WSIGN(back?n+1:n))+(back&&n===0?'<circle class="wmerge" r="9" fill="'+WONE+'"/>':'')+'</svg></span><div class="wtx">'+WHOLE[p][1]+'</div></div>'} /* the whole, over 4 pages, each with its own sign (Kevin, Dec 18: "break it into different pages with symbols") */
-  else if(p==='def')b.innerHTML='<div class="pg how whole defw"><span class="wsym"><svg viewBox="-180 -180 360 360"><g class="wnew">'+WSTONE+'</g></svg></span><div class="wtx"><h3 class="dw">referent:</h3><p class="def">that which a sign / word points to</p></div></div>'; /* the definition in the same place as the loop: the stone sits where the dot will be, and shrinks into it (Kevin, Dec 19) */
+  else if(p==='def')b.innerHTML='<div class="pg how whole defw"><span class="wsym"><svg viewBox="-180 -180 360 360">'+(was==='w0'?MORPH(true):'<g class="wnew">'+WSTONE+'</g>')+'</svg></span><div class="wtx"><h3 class="dw">referent:</h3><p class="def">that which a sign / word points to</p></div></div>'; /* the definition in the same place as the loop: the stone sits where the dot will be, and shrinks into it (Kevin, Dec 19) */
   else if(p==='axes'){const L=(()=>{try{return parent.referentLit()}catch(e){return [true,false,false,false,false,false]}})();
     /* the 3 pairs, white once open (Kevin, Dec 17): an axis opens with the first practice on it */
     const ax=[['being','doing',0,'body'],['open','focus',2,'mind'],['alone','together',4,'heart']];
     for(const k of [0,2,4])if(!TENS[k]||TENS[k].length<2)L[k]=false; /* a dimension is white only once its pages are written; for now only body (Kevin, Dec 18: "Only body is white at first") */ /* the pairs alone, renamed (Kevin, Dec 17) */
     /* each word with its practice's sign beside it, shown once that practice is lit (Kevin, Dec 17) */
-    const SG=n=>{try{return '<i class="sg">'+parent.referentSigns()[n]+'</i>'}catch(e){return ''}}; /* each word with its practice's sign (Kevin, Dec 19) */
     b.innerHTML='<div class="pg how axes"><h3 class="axt">the 3 dimensions<br>of practice</h3>'+ax.map(([a,z,k,w])=>'<p class="ax'+(L[k]?' on':'')+'"'+(L[k]?' data-k="'+k+'"':'')+'><span class="wd">'+SG(k)+a+'</span><i class="ln"></i>'+(L[k]?'<button class="mid open" data-k="'+k+'">'+w+(TENS[k]&&TENS[k].length>1&&!tensSeen(k)?NEW:'')+'</button>':'<span class="mid">'+w+'</span>')+'<i class="ln"></i><span class="wd">'+z+SG(k+1)+'</span></p>').join('')+'</div>'}
   else if(p==='how')b.innerHTML='<div class="pg how">'+(PHRASE[cur.id]?'<h3 class="pw">'+cur.name+'</h3><p class="ph">'+PHRASE[cur.id]+'</p>'+(PAIR[cur.id]?'<p class="pp"><span>'+PAIR[cur.id][0]+'</span><i></i><span>'+PAIR[cur.id][1]+'</span></p>':''):INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='tips')b.innerHTML='<div class="pg how"><p class="tl">tips</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>';
@@ -291,27 +302,32 @@ window.showLesson=i=>{const d=done(),h=i<0?null:how(i);cur={id:i<0?'referent':ID
 const STONE='<svg viewBox="-10 -2 720 954" class="stone"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#808080" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
 function corner(i){const n=i==null?'referent':i<0?L0:LESSONS[i][0];$('name').querySelector('.s').hidden=true;if(i!=null)$('back').innerHTML=sign(i); /* names bottom right, symbols bottom left: the lesson's sign takes you back to the list, the stone back home (Kevin, Dec 17) */$('name').querySelector('.t').textContent=n;$('name').setAttribute('aria-label',n)}
 window.lessonPage=showPage;
+new MutationObserver(()=>$('lbody').querySelectorAll('animate[begin=indefinite]').forEach(x=>{if(!x.dataset.go){x.dataset.go=1;try{x.beginElement()}catch(e){}}})).observe($('lbody'),{childList:true,subtree:true}); /* the stone-and-dot morph starts as its page appears */
 {let x0=null;const l=$('lesson');l.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  l.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(TK!=null){if(dx<-50)tens(TK,TI+1);else if(dx>50)tens(TK,TI-1);return}if(dx<-50)showPage(pg+1);else if(dx>50)showPage(pg-1)});
  /* a tap on the right half goes on, on the left half goes back */
  l.addEventListener('click',e=>{if(e.target.closest('button'))return;const r=l.getBoundingClientRect();showPage(pg+(e.clientX-r.left>r.width/2?1:-1))})}
 /* a dimension's own pages, from its word on the pairs page (mock-up, Dec 18). A tap goes on; after the last, back to the pairs */
+const SG=n=>{try{return '<i class="sg">'+parent.referentSigns()[n]+'</i>'}catch(e){return ''}}; /* each word with its practice's sign (Kevin, Dec 19) */
 const POEM=l=>'<div class="poem">'+l.split('|').map(x=>x?'<p>'+x+'</p>':'<p class="gap"></p>').join('')+'</div>';
 const TENS={
-  0:[['body','being · doing',POEM('A leaf resting quietly on the earth|does not will to be still.|It is simply unmoved.||When the breeze lifts it,|it does not will to move.|It is simply carried.')],
-     ['being','arrive · be for one moment','<p class="say">Notice how all things rest, surrendered to gravity.</p><p class="say gap">Being is the practice of not trying.</p>'],
-     ['doing','become · do one thing','<p class="say">A bird does not need a reason to sing.<br>A river does not ask which way leads to the sea.</p><p class="say gap">Neither do we.</p>'],
-     ['wu wei','無為 · effortless action','<p class="say">Stillness does not have to be effortful.<br>Action does not have to be effortful.</p><p class="say gap">The effortless way:<br>no resistance to what is,<br>no grasping at what comes.</p>']],
-  2:[['mind','open · focus','<p class="q">to be written</p>']],
-  4:[['heart','alone · together','<p class="q">to be written</p>']]};
+  /* body stays the title on every page; being and doing sit beneath it with their signs, each white on its own page, both on wu wei; the practice phrases are gone, the signs carry them (Kevin, Dec 19) */
+  0:[[0,POEM('A leaf resting quietly on the earth|does not will to be still.|It is simply unmoved.||When the breeze lifts it,|a leaf does not will to move.|It is simply carried.')],
+     /* being lets go, doing meets life without resistance (Kevin, Dec 19) */
+     [1,'<p class="say">A river does not ask<br>which way leads to the sea.</p><p class="say gap">Letting go of trying,<br>we arrive at the source.</p>'],
+     [2,'<p class="say">A bird does not need<br>a reason to sing.</p><p class="say gap">Without resistance,<br>we become the song.</p>'],
+     [3,'<p class="say">Stillness does not have<br>to be effortful.<br>Action does not have<br>to be effortful.</p><p class="say gap">The effortless way:<br>no resistance to what is,<br>no grasping at what comes.</p>']],
+  2:[[0,'<p class="q">to be written</p>']],
+  4:[[0,'<p class="q">to be written</p>']]};
+const TDIM={0:['body','being','doing','wu wei'],2:['mind','open','focus',''],4:['heart','alone','together','']};
 /* body's pages, easy to find: the whole lit row opens them, an asterisk marks them until first opened, and dots show the pages (Kevin, Dec 18: "I don't see any way to explore or expand those") */
 function tensSeen(k){try{return localStorage.getItem('referent-home-seen-tens-'+k)!=null}catch(e){return true}}
 /* a dimension's pages sit on a card, with its own close, so it's clear you've stepped into a section and how to get out; the pairs page stays the fork (Kevin, Dec 18) */
 let TK=null,TI=0;
 const TX='<svg viewBox="-6 -6 12 12"><line x1="-4" y1="-4" x2="4" y2="4"/><line x1="4" y1="-4" x2="-4" y2="4"/></svg>';
-function tens(k,i){const t=TENS[k];if(i<0||i>=t.length){showPage(pg);return}TK=k;TI=i;const [w,pr,body]=t[i];
+function tens(k,i){const t=TENS[k];if(i<0||i>=t.length){showPage(pg);return}TK=k;TI=i;const [lit,body]=t[i],[w,a,z,mid]=TDIM[k];
   try{localStorage.setItem('referent-home-seen-tens-'+k,'1')}catch(e){}
-  $('lbody').innerHTML='<div class="pg tcard"><button class="tx" aria-label="close">'+TX+'</button><div class="how tens"><h3>'+w+'</h3><p class="pr">'+pr+'</p>'+body+'</div>'+(t.length>1?'<div class="tdots">'+t.map((_,j)=>'<i class="'+(j===i?'on':'')+'"></i>').join('')+'</div>':'')+'</div>';
+  $('lbody').innerHTML='<div class="pg tcard"><button class="tx" aria-label="close">'+TX+'</button><div class="how tens"><h3>'+w+'</h3><p class="tl"><span class="'+(lit&1?'on':'')+'">'+SG(k)+a+'</span><i class="ln"></i>'+(lit===3&&mid?'<span class="on m">'+mid+'</span><i class="ln"></i>':'')+'<span class="'+(lit&2?'on':'')+'">'+z+SG(k+1)+'</span></p>'+body+'</div>'+(t.length>1?'<div class="tdots">'+t.map((_,j)=>'<i class="'+(j===i?'on':'')+'"></i>').join('')+'</div>':'')+'</div>';
   $('ldots').innerHTML='';
   const c=$('lbody').firstChild;c.querySelector('.tx').onclick=ev=>{ev.stopPropagation();showPage(pg)};
   c.onclick=ev=>{ev.stopPropagation();const r=c.getBoundingClientRect();tens(k,i+(ev.clientX-r.left>r.width/2?1:-1))}}
