@@ -96,7 +96,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='1.15'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.16'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -248,7 +248,7 @@ function open(a){
 /* in a practice the way out is an arrow pointing back toward the centre along its axis, bottom right (Kevin, Dec 17) */
 function outFor(a){const k=APPS.indexOf(a);if(k<0)return;const d=ANG[POS[k]]+180;
   /* the way out is the dot, the origin, as everywhere (Kevin, Dec 19) */
-  $('out').innerHTML='<svg viewBox="-10 -10 20 20" class="arr"><circle r="5" fill="#9a9a9a"/></svg>';
+  $('out').innerHTML='<svg viewBox="-10 -10 20 20" class="arr">'+[-90,-30,30,90,150,210].map(d=>'<line x1="0" y1="0" x2="'+(8*Math.cos(d*Math.PI/180)).toFixed(2)+'" y2="'+(8*Math.sin(d*Math.PI/180)).toFixed(2)+'" stroke="#9a9a9a" stroke-width="2.2" stroke-linecap="round"/>').join('')+'</svg>'; /* orient's sign, bottom right: the way back to the six (Kevin, Dec 19) */
   $('out').classList.add('on')}
 $('out').addEventListener('click',()=>window.referentHome());
 window.referentHome=()=>{$('out').classList.remove('on');setTimeout(()=>checkUpdate(true),900);Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>$('home').classList.remove('away'),650);
