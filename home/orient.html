@@ -61,7 +61,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #back{position:absolute;right:0;bottom:0;width:58px;height:54px;display:flex;align-items:center;justify-content:center}#back svg{width:32px;height:32px;overflow:visible;opacity:.6}#back svg line{stroke:var(--ink)!important}
 /* carry (Kevin, Dec 19): the coin's page. It opens with flow. What the puck is, what each part costs, and a price you choose
    from cost to $150. Numbers are the Dec 18 estimates from "referent puck: first run of 12", rounded; a mock, nothing is sold */
-#carry{position:absolute;inset:0;background:#000;z-index:1;opacity:0;pointer-events:none;transition:opacity .5s ease;padding:12px 30px 0;display:flex;flex-direction:column}
+#carry{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease;padding:12px 30px 0;display:flex;flex-direction:column}
 #carry.on{opacity:1;pointer-events:auto}
 #carry .cc{width:52px;height:52px;margin:0 auto 2px}#carry .cc svg{width:52px;height:52px;overflow:visible}
 #carry .ln1{text-align:center;color:var(--ink);font-size:15px;margin:0 0 8px}
@@ -72,7 +72,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #carry .cdots{position:absolute;left:0;right:0;bottom:20px;display:flex;justify-content:center;gap:9px}#carry .cdots i{width:6px;height:6px;border-radius:3px;background:rgba(138,135,132,.4)}#carry .cdots i.on{background:var(--ink)}
 #carry .merch{display:flex;flex-direction:column;gap:4px;margin-top:8px}#carry .merch button{display:flex;align-items:center;gap:14px;padding:9px 0;color:var(--info);font-size:16px;text-align:left}#carry .merch button i{width:12px;height:12px;border-radius:50%;border:1.5px solid #4a4845;flex:none}#carry .merch button.on{color:var(--ink)}#carry .merch button.on i{background:var(--ink);border-color:var(--ink)}
 #carry .why{color:var(--info);font-size:12px;min-height:17px}
-#out{z-index:3;position:absolute;right:0;bottom:0;width:58px;height:54px;display:flex;align-items:center;justify-content:center}#out svg{width:20px;height:27px;overflow:visible}
+#out{position:absolute;right:0;bottom:0;width:58px;height:54px;display:flex;align-items:center;justify-content:center}#out svg{width:20px;height:27px;overflow:visible}
 #name{position:absolute;bottom:0;left:2px;padding:12px;color:var(--info);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:9px;z-index:2}
 #name .s{width:28px;height:28px;display:flex}#name .s svg{width:28px;height:28px;overflow:visible} /* bigger in the lessons (Kevin, Dec 17) */#name .s svg line{stroke:var(--ink)!important}#name .s svg.stone{width:15px;height:20px;margin:-2px auto 0}
 body:has(#lesson.grey) #name{color:#6b655c}body:has(#lesson.grey) #back svg *{stroke:#333!important} /* the corner name readable on the warm ground */
@@ -366,7 +366,7 @@ window.showLesson=i=>{const d=done(),h=i<0?null:how(i);cur={id:i===-2?'dims':i<0
    no sign at the top (Kevin, Dec 17) */
 /* the stone: orient's way out, bottom left (Kevin, Dec 17) */
 const STONE='<svg viewBox="-10 -2 720 954" class="stone"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#808080" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
-function corner(i){const n=i==null?(LV==='top'?'referent':'orient'):i===-2?'the 3 dimensions':i<0?L0:LESSONS[i][0]; /* the 3 dimensions name their own corner, not origin (Kevin, Dec 19) */$('name').querySelector('.s').hidden=true;if(i!=null)$('back').innerHTML=sign(i); /* names bottom right, symbols bottom left: the lesson's sign takes you back to the list, the stone back home (Kevin, Dec 17) */$('back').innerHTML=i===-2?DIMB:DOTB;$('name').querySelector('.t').textContent=n;$('name').setAttribute('aria-label',n)}
+function corner(i){const n=i==null?(LV==='top'?'referent':'orient'):i===-2?'the 3 dimensions':i<0?L0:LESSONS[i][0]; /* the 3 dimensions name their own corner, not origin (Kevin, Dec 19) */$('name').querySelector('.s').hidden=true;if(i!=null)$('back').innerHTML=sign(i); /* names bottom right, symbols bottom left: the lesson's sign takes you back to the list, the stone back home (Kevin, Dec 17) */$('back').innerHTML=i!=null&&i<0?ASTB:STONE.replace('class="stone"','class="dotb stoneb"'); /* origin's and the 3 dimensions' corner is orient's asterisk (back to orient); a practice's lesson shows the stone (back to referent) (Kevin, Dec 19) */$('name').querySelector('.t').textContent=n;$('name').setAttribute('aria-label',n)}
 window.lessonPage=showPage;
 new MutationObserver(()=>$('lbody').querySelectorAll('animate[begin=indefinite],animateTransform[begin=indefinite]').forEach(x=>{if(!x.dataset.go){x.dataset.go=1;try{x.beginElement()}catch(e){}}})).observe($('lbody'),{childList:true,subtree:true}); /* the stone-and-dot morph starts as its page appears */
 {let x0=null;const l=$('lesson');l.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
