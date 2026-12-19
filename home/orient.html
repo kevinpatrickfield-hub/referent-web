@@ -85,7 +85,8 @@ const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-140+280*t,y=-58
 /* referent comes first, as lesson 0: the philosophy of the whole (Kevin, Dec 17). Its sign is the asterisk alone */
 const AXES='<svg viewBox="-200 -200 400 400">'+[-90,-30,30,90,150,210].map((d,i)=>{const x=(Math.cos(d*Math.PI/180)*140).toFixed(1),y=(Math.sin(d*Math.PI/180)*140).toFixed(1);
   return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#faf9f6" stroke-width="30" stroke-linecap="round"/>`}).join('')+'</svg>';
-function sign(i){if(i<0)return AXES;try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}}
+const DOTS='<svg viewBox="-200 -200 400 400"><circle r="42" fill="#faf9f6"/></svg>';
+function sign(i){if(i===-1)return DOTS;if(i<0)return AXES;try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}}
 function done(){try{return parent.referentDone()}catch(e){return [false,false,false,false,false,false]}}
 /* a lesson is there as soon as its practice is lit (Kevin, Dec 17) */
 function open(i){if(i===6)return done().every(Boolean);try{return parent.referentLit()[i]}catch(e){return false}}
@@ -137,13 +138,14 @@ function how(i){const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=p
 const seenKey=i=>'referent-home-seen-'+IDS[i];
 function seen(i){try{const v=localStorage.getItem(seenKey(i));return v==null?null:+v}catch(e){return null}}
 /* an asterisk on a lesson with something new: a how-to not yet read, or changed since */
-function isNew(i){if(i<0){try{return localStorage.getItem('referent-home-seen-referent')==null}catch(e){return false}}const h=how(i);return !!h&&seen(i)!==h.stage}
+function isNew(i){if(i===-2)return false;if(i<0){try{return localStorage.getItem('referent-home-seen-referent')==null}catch(e){return false}}const h=how(i);return !!h&&seen(i)!==h.stage}
 /* lesson 0's name: orient, like its sign, with referent left to the corner (Kevin, Dec 17; to settle) */
-const L0='orient';
+const L0='origin';
 /* the mark for something new: a small drawn asterisk of six even arms, right beside the name, as on the Light Phone (Kevin, Dec 17) */
 const NEW='<span class="new" aria-label="new"><svg viewBox="-5 -5 10 10">'+[0,60,120].map(d=>{const a=d*Math.PI/180,x=(Math.sin(a)*4).toFixed(2),y=(-Math.cos(a)*4).toFixed(2);
   return `<line x1="${-x}" y1="${-y}" x2="${x}" y2="${y}" stroke="#faf9f6" stroke-width="1.25" stroke-linecap="round"/>`}).join('')+'</svg></span>';
-window.render=()=>{$('list').innerHTML=[[L0,-1]].concat(LESSONS.map(([t],i)=>[t,i])).map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><span class="s">${sign(i)}</span>${t}${o&&isNew(i)?NEW:''}</button>`}).join('')};
+/* orient holds only its 2 lessons: origin (the loop) and the 3 dimensions; each practice's lesson opens from its own "?" (Kevin, Dec 19) */
+window.render=()=>{$('list').innerHTML=[['origin',-1],['the 3 dimensions',-2]].map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><span class="s">${sign(i)}</span>${t}${o&&isNew(i)?NEW:''}</button>`}).join('')};
 
 /* each lesson: the pages moved here from its practice's "?" (Kevin, Dec 16), everything but how it works:
    by design, what this is (arrive), the word in Japanese, and a contemplation that opens once the 21 days are complete.
@@ -198,7 +200,7 @@ const why=(ps)=>'<div class="why"><h2>by design</h2>'+ps.map(p=>'<p>'+p+'</p>').
 /* the pages after the how-to: just the word (Kevin's review, Dec 17). by design, the sun/cube/shadow and the
    triangle are out of the app for now, kept in WHAT, LADDER and the doc for a later home */
 const PAGES={
-  referent:['def','w0','w1','w2','w3','w4','w5','axes'],
+  referent:['def','w0','w1','w2','w3','w4','w5'],dims:['axes'],
   arrive:[],become:['word:narikiru'],notice:['word:ichigo'],know:['word:mu'],wonder:['word:taigi'] /* 大疑, great doubt (Kevin, Dec 17) */,witness:['word:funi'],flow:['word:yugen'],
 };
 let cur=null,pg=0;
@@ -274,7 +276,7 @@ const WHOLE={
 /* leaving the centre page forward: its circle grows and fades first, then the next page (Kevin, Dec 18) */
 let wLeaving=false;
 function showPage(i){const c=$('lbody').querySelector('.whole .wsym');
-  if(c&&pagesOf()[pg]==='w5'&&i>pg&&TK==null){if(wLeaving)return;wLeaving=true;$('lbody').firstChild.classList.add('wzoom');setTimeout(()=>{wLeaving=false;showPage0(i)},1000);return}
+  if(c&&pagesOf()[pg]==='w5'&&i>pg&&TK==null)return; /* the loop ends on the dot */
   showPage0(i)}
 function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('lesson').classList.contains('on')&&!wasT?ps[pg]:null;pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');if(p==='w5')try{localStorage.setItem('referent-home-seen-whole','1')}catch(e){}
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
@@ -292,12 +294,12 @@ function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('less
   else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
   else b.innerHTML='<div class="pg">'+p+'</div>';
   $('ldots').innerHTML=ps.length<2?'':ps.map((_,k)=>'<i class="'+(k===pg?'on':'')+'"></i>').join('')}
-window.showLesson=i=>{const d=done(),h=i<0?null:how(i);cur={id:i<0?'referent':IDS[i],name:i<0?'referent':LESSONS[i][0],sign:sign(i),done:i<0?false:i<6?d[i]:d.every(Boolean),how:h};
+window.showLesson=i=>{const d=done(),h=i<0?null:how(i);cur={id:i===-2?'dims':i<0?'referent':IDS[i],name:i===-2?'dims':i<0?'referent':LESSONS[i][0],sign:sign(i),done:i<0?false:i<6?d[i]:d.every(Boolean),how:h};
   if(i<0)try{localStorage.setItem('referent-home-seen-referent','0')}catch(e){}
   if(h)try{localStorage.setItem(seenKey(i),String(h.stage))}catch(e){}render();
   /* the loop plays in full the first time; after that, referent opens on the 3 dimensions, the loop a swipe back (Kevin, Dec 19) */
-  let start=0;if(i<0)try{if(localStorage.getItem('referent-home-seen-whole'))start=pagesOf().indexOf('axes')}catch(e){}
-  corner(i);showPage(start);$('lesson').classList.toggle('lsn',i>=0);$('lesson').classList.add('on')};
+  const start=0; /* origin always plays from its start now that it's its own lesson */
+  corner(i);showPage(start);$('lesson').classList.toggle('lsn',i!==-1);$('lesson').classList.add('on')};
 /* the corner names where you are, with its sign above: referent on the list, the lesson's name in a lesson;
    no sign at the top (Kevin, Dec 17) */
 /* the stone: orient's way out, bottom left (Kevin, Dec 17) */
