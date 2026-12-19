@@ -34,7 +34,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .axes .ax .wd:last-child{text-align:right}.axes .ax .ln{display:block;height:0;border-top:1px solid var(--dim);margin:2px 8px 0} /* two clusters, being open alone · doing focus together, a line joining each pair; no signs (Kevin, Dec 17) */
 .how .tl{font-size:12px;opacity:.75;margin:0 0 10px}
 
-#lesson{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s ease,background-color .9s ease;pointer-events:none}#lesson.grey{background:#8a7d6b}#lesson.grey .whole p{color:#f3eee6}#lesson.grey .whole .wq{color:#fff}#lesson.grey .whole .wpairs{color:#f3eee6}#lesson.grey .whole .wpairs i{border-color:rgba(255,255,255,.35)}#lesson.grey #ldots i{background:rgba(255,255,255,.35)}#lesson.grey #ldots i.on{background:#fff}
+#lesson{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s ease,background-color .9s ease;pointer-events:none}#lesson.grey{background:#ece4d6}#lesson.grey .whole p{color:#3d3a35}#lesson.grey .whole .wq{color:#111}#lesson.grey .whole .wpairs{color:#3d3a35}#lesson.grey .whole .wpairs i{border-color:rgba(0,0,0,.3)}#lesson.grey #ldots i{background:rgba(0,0,0,.2)}#lesson.grey #ldots i.on{background:#222}
 #lesson.on{opacity:1;pointer-events:auto}
 #lbody{position:absolute;left:30px;right:30px;top:40px;bottom:46px}
 #lbody .pg{position:absolute;inset:0}
@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .why p{margin:0 0 12px;color:var(--info);font-size:14px;line-height:1.45}.why b{color:var(--ink);font-weight:500}
 .whole{display:flex;flex-direction:column;justify-content:flex-start;padding-top:4px} /* the sign, big (Kevin, Dec 18), stays stays in one place while it grows */.whole p{font-size:17px;margin:0 0 18px}.whole .intro{margin:0 0 18px}.whole .wsym{display:block;width:184px;height:184px;margin:0 auto 16px}.whole .wsym svg{width:184px;height:184px;overflow:visible}.whole .wpairs{display:grid;grid-template-columns:auto 12px auto 22px auto 12px auto;justify-content:start;align-items:center;gap:8px 6px;color:var(--info);font-size:15px;margin-top:4px}.whole .wpairs i{border-top:1px solid var(--dim)}.whole .wnew{animation:wnew 1.6s ease both}.whole .wgrow{opacity:0;stroke-dasharray:0 1;stroke-dashoffset:-.5;animation:wgrow 1.4s ease .3s both}@keyframes wgrow{0%{opacity:0;stroke-dasharray:0 1;stroke-dashoffset:-.5}6%{opacity:1}to{opacity:1;stroke-dasharray:1 0;stroke-dashoffset:0}}
 .whole.back *{animation-direction:reverse!important;animation-delay:0s!important}.whole .wmerge{animation:wmerge 2s ease both!important;animation-direction:normal!important}@keyframes wmerge{0%,70%{opacity:0}85%,100%{opacity:1}} /* going back to the first page, the centre dot shows only once the two have met (Kevin, Dec 18) */.whole .wret{stroke-dasharray:1;animation:wret 1.2s ease both!important;animation-direction:normal!important}@keyframes wret{0%{stroke-dashoffset:0;opacity:1}85%{opacity:1}100%{stroke-dashoffset:1;opacity:0}} /* going back, the line draws back into its two dots, so only the first page is one dot (Kevin, Dec 18) */.whole.still .wfade,.whole.still .wnew{animation:none!important}.whole.still .wfade{opacity:0}
-.whole .wsplit{animation:wsplit 2s cubic-bezier(.5,0,.3,1) both}@keyframes wsplit{0%{transform:translateX(var(--x));opacity:0;fill:#c9bda9}25%{transform:translateX(var(--x));opacity:1;fill:#c9bda9}100%{transform:none;opacity:1;fill:var(--f)}}
+.whole .wsplit{animation:wsplit 2s cubic-bezier(.5,0,.3,1) both}@keyframes wsplit{0%{transform:translateX(var(--x));opacity:0;fill:#4a4a4a}25%{transform:translateX(var(--x));opacity:1;fill:#4a4a4a}100%{transform:none;opacity:1;fill:var(--f)}}
 .whole .wo .wlines{animation:wgone .9s ease forwards}@keyframes wgone{to{opacity:0}}
 .whole .wo .wast{animation:wshrink .9s ease-in forwards}@keyframes wshrink{to{transform:scale(0)}}
 .whole .wdot{animation:wdotin 1.3s ease both}@keyframes wdotin{0%,45%{opacity:0}75%,100%{opacity:1}}
@@ -62,7 +62,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #out{position:absolute;right:0;bottom:0;width:58px;height:54px;display:flex;align-items:center;justify-content:center}#out svg{width:20px;height:27px;overflow:visible}
 #name{position:absolute;bottom:0;left:2px;padding:12px;color:var(--info);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:9px;z-index:2}
 #name .s{width:28px;height:28px;display:flex}#name .s svg{width:28px;height:28px;overflow:visible} /* bigger in the lessons (Kevin, Dec 17) */#name .s svg line{stroke:var(--ink)!important}#name .s svg.stone{width:15px;height:20px;margin:-2px auto 0}
-body:has(#lesson.grey) #name{color:#e8e1d6} /* the corner name readable on the warm ground */
+body:has(#lesson.grey) #name{color:#6b655c}body:has(#lesson.grey) #back svg *{stroke:#333!important} /* the corner name readable on the warm ground */
 </style>
 </head>
 <body>
@@ -218,14 +218,22 @@ const OH=(a,b,extra)=>'<line x1="'+a+'" y1="0" x2="'+b+'" y2="0" stroke="#faf9f6
 const OL=OAL-5.5,ODX=OAL+30;
 /* the ground (Kevin, Dec 19): these pages sit on a warm mid-tone. The one is a lighter tone; language splits it into black and white; the line
    between them is the continuum, black through the ground's own tone to white, so at the centre the sign disappears into the page */
-const WBG='#8a7d6b',WONE='#c9bda9';
-const WGR=r=>{const c=Math.cos(r*Math.PI/180),sn=Math.sin(r*Math.PI/180);return '<linearGradient id="wg'+(r+90)+'" gradientUnits="userSpaceOnUse" x1="'+(-c*OL).toFixed(1)+'" y1="'+(-sn*OL).toFixed(1)+'" x2="'+(c*OL).toFixed(1)+'" y2="'+(sn*OL).toFixed(1)+'"><stop offset="0" stop-color="#000"/><stop offset=".5" stop-color="'+WBG+'"/><stop offset="1" stop-color="#fff"/></linearGradient>'};
-const WDEFS='<defs>'+[0,-90,-30,30].map(WGR).join('')+'</defs>';
+/* the spectrum (Kevin, Dec 19): a light tan ground. The one is dark grey; language splits it into black and white; the line between
+   them is the spectrum, red to violet, no green; opening into depth, each axis keeps one stretch of it: red to orange (body: arrive, become),
+   yellow to blue (mind: notice, know), indigo to violet (heart: wonder, witness), each colour at its practice's end */
+const WBG='#ece4d6',WONE='#4a4a4a';
+const WC=['#d8342c','#ee7a22','#e9b824','#2f6fd6','#3a3aa8','#8a4fc8'];
+const WLG=(id,x1,y1,x2,y2,cs)=>'<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'">'+cs.map((c,i)=>'<stop offset="'+(i/(cs.length-1)).toFixed(3)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>';
+const WP=(a,r)=>[Math.cos(a*Math.PI/180)*r,Math.sin(a*Math.PI/180)*r];
+const WAXES={'-90':[-90,WC[0],WC[1]],'-30':[-30,WC[2],WC[3]],'30':[30,WC[4],WC[5]]};
+const WDEFS='<defs>'+WLG('wrain',-OL,0,OL,0,WC)
+  +Object.entries(WAXES).map(([k,[a,c1,c2]])=>{const [x,y]=WP(a,OL);return WLG('wa'+k,x,y,-x,-y,[c1,c2])}).join('')
+  +Object.keys(WAXES).map(k=>WLG('wl'+k,OL,0,-OL,0,[WAXES[k][1],WAXES[k][2]])).join('')+'</defs>';
 const WAX={'-90':-90,'90':-90,'-30':-30,'150':-30,'30':30,'210':30};
-const WK=d=>'url(#wg'+(WAX[d]+90)+')';
+const WK=d=>'url(#wa'+WAX[d]+')';
 const WDOT0='<circle r="9" fill="'+WONE+'"/>';
-const WB='<circle cx="'+(-ODX)+'" r="9" fill="#000"/>',WW='<circle cx="'+ODX+'" r="9" fill="#faf9f6"/>';
-const OHG=(a,b,extra)=>'<line x1="'+a+'" y1="0" x2="'+b+'" y2="0" stroke="url(#wg90)" stroke-width="11" stroke-linecap="round"'+(extra||'')+'/>';
+const WB='<circle cx="'+(-ODX)+'" r="9" fill="#111"/>',WW='<circle cx="'+ODX+'" r="9" fill="#fff"/>';
+const OHG=(a,b,extra,g)=>'<line x1="'+a+'" y1="0" x2="'+b+'" y2="0" stroke="url(#'+(g||'wrain')+')" stroke-width="11" stroke-linecap="round"'+(extra||'')+'/>';
 const OFIN=()=>'<g class="wlines">'+OANG.map((d,i)=>i%2?[1,2,3].map(k=>{const a=k*(OAR+OAG);return OSEG(d,a+ODW/2,a+OAR-ODW/2,ODW,WK(d))}).join(''):OSEG(d,OAR+OAG+5.5,OAL-5.5,11,WK(d))).join('')+'</g><g class="wast">'+OANG.map(d=>OSEG(d,0,OAR-5.5,11,WONE)).join('')+'</g>';
 let WBACK=false;
 /* stages: 0 one dot · 1 it splits · 2 the two, apart (we grasp one side) · 3 the line · 4 the axes · 5 the centre opens · 6 one dot */
@@ -234,12 +242,12 @@ const WSIGN=n=>WDEFS+(()=>{
   if(n===1)return '<circle class="wsplit" style="--x:'+ODX+'px;--f:#000" cx="'+(-ODX)+'" r="9" fill="#000"/><circle class="wsplit" style="--x:'+(-ODX)+'px;--f:#faf9f6" cx="'+ODX+'" r="9" fill="#faf9f6"/>';
   if(n===2)return WB+WW;
   if(n===3)return WB+WW+(WBACK?OHG(-OL,0,' pathLength="1" class="wret"')+'<line x1="'+OL+'" y1="0" x2="0" y2="0" stroke="url(#wg90)" stroke-width="11" stroke-linecap="round" pathLength="1" class="wret"/>':OHG(-OL,OL,' pathLength="1" class="wgrow"'));
-  if(n===4)return '<g class="wfade">'+WB+WW+'</g>'+[-90,-30,30].map((d,i)=>'<g class="wrot" style="--r:'+d+'deg;animation-delay:'+(i*0.15)+'s">'+OHG(-OL,OL)+'</g>').join('');
-  if(n===5)return '<g class="wfade">'+[-90,-30,30].map(d=>'<g transform="rotate('+d+')">'+OHG(-OL,OL)+'</g>').join('')+'</g><g class="wnew">'+OFIN()+'</g>';
+  if(n===4)return '<g class="wfade">'+WB+WW+'</g>'+[-90,-30,30].map((d,i)=>'<g class="wrot" style="--r:'+d+'deg;animation-delay:'+(i*0.15)+'s"><g class="wfade">'+OHG(-OL,OL)+'</g><g class="wnew">'+OHG(-OL,OL,'','wl'+d)+'</g></g>').join('');
+  if(n===5)return '<g class="wfade">'+[-90,-30,30].map(d=>'<g transform="rotate('+d+')">'+OHG(-OL,OL,'','wl'+d)+'</g>').join('')+'</g><g class="wnew">'+OFIN()+'</g>';
   return '<g class="wo">'+OFIN()+'</g><circle class="wdot" r="9" fill="'+WONE+'"/>'})();
 const WHOLE={
  w0:[0,'<p class="wq0">Before words, there is only this.</p>'],
- w1:[1,'<p>Language divides, and a world appears, made of opposites:</p><div class="wpairs">'+[['black','white'],['up','down'],['me','you'],['this','that']].map(([a,b])=>'<span>'+a+'</span><i></i><span>'+b+'</span>').reduce((h,x,i)=>h+(i%2?'<b></b>':'')+x,'')+'</div>'],
+ w1:[1,'<p>Language divides, and a world appears, made of opposites:</p><div class="wpairs">'+[['light','dark'],['asleep','awake'],['me','you'],['right','wrong']].map(([a,b])=>'<span>'+a+'</span><i></i><span>'+b+'</span>').reduce((h,x,i)=>h+(i%2?'<b></b>':'')+x,'')+'</div>'],
  w2:[2,'<p>We grasp one side and resist the other, and lose our balance.</p>'],
  w3:[3,'<p>Yet each side is defined by its opposite. They were never apart.</p>'],
  w4:[4,'<p>When we see these connections,<br>we find the center.</p>'],
