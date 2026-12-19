@@ -84,7 +84,7 @@ const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-140+280*t,y=-58
   return `<svg viewBox="-200 -200 400 400"><path d="${d}" fill="none" stroke="#faf9f6" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>`})();
 /* the coin (Kevin, Dec 19): last on the list, below flow. The puck itself, seen at an angle: a flat cylinder, the one
    sign drawn as an object. It's where you carry the practice off the phone (and where the puck and merch live). Name to settle */
-const COIN=`<svg viewBox="-200 -200 400 400"><path d="M-140 -28A140 58 0 1 1 140 -28A140 58 0 1 1 -140 -28ZM-140 -28V28A140 58 0 0 0 140 28V-28" fill="none" stroke="#faf9f6" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const COIN=`<svg viewBox="-200 -200 400 400"><g transform="rotate(-18)"><path d="M-140 -26A140 62 0 1 1 140 -26A140 62 0 1 1 -140 -26ZM-140 -26V26A140 62 0 0 0 140 26V-26" fill="none" stroke="#faf9f6" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`; /* thinner, and tilted (Kevin, Dec 19) */
 const COIN_NAME='carry';
 /* referent comes first, as lesson 0: the philosophy of the whole (Kevin, Dec 17). Its sign is the asterisk alone */
 const AXES='<svg viewBox="-200 -200 400 400">'+[-90,-30,30,90,150,210].map((d,i)=>{const x=(Math.cos(d*Math.PI/180)*140).toFixed(1),y=(Math.sin(d*Math.PI/180)*140).toFixed(1);
