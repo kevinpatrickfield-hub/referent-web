@@ -225,7 +225,9 @@ const WBG='#ece4d6',WONE='#4a4a4a';
 const WC=['#d8342c','#ee7a22','#e9b824','#2f6fd6','#3a3aa8','#8a4fc8'];
 const WLG=(id,x1,y1,x2,y2,cs)=>'<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'">'+cs.map((c,i)=>'<stop offset="'+(i/(cs.length-1)).toFixed(3)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>';
 const WP=(a,r)=>[Math.cos(a*Math.PI/180)*r,Math.sin(a*Math.PI/180)*r];
-const WAXES={'-90':[-90,WC[0],WC[1]],'-30':[-30,WC[2],WC[3]],'30':[30,WC[4],WC[5]]};
+/* opening into depth, each axis one colour, softened primaries (Kevin, Dec 19): burnt orange (body), faded yellow (mind), turquoise (heart) */
+const WPRI=['#c4602e','#e8cc6e','#3d9fa3'];
+const WAXES={'-90':[-90,WPRI[0],WPRI[0]],'-30':[-30,WPRI[1],WPRI[1]],'30':[30,WPRI[2],WPRI[2]]};
 const WDEFS='<defs>'+WLG('wrain',-OL,0,OL,0,WC)
   +Object.entries(WAXES).map(([k,[a,c1,c2]])=>{const [x,y]=WP(a,OL);return WLG('wa'+k,x,y,-x,-y,[c1,c2])}).join('')
   +Object.keys(WAXES).map(k=>WLG('wl'+k,OL,0,-OL,0,[WAXES[k][1],WAXES[k][2]])).join('')+'</defs>';
