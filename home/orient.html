@@ -84,7 +84,9 @@ const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-140+280*t,y=-58
   return `<svg viewBox="-200 -200 400 400"><path d="${d}" fill="none" stroke="#faf9f6" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>`})();
 /* the coin (Kevin, Dec 19): last on the list, below flow. The puck itself, seen at an angle: a flat cylinder, the one
    sign drawn as an object. It's where you carry the practice off the phone (and where the puck and merch live). Name to settle */
-const COIN=`<svg viewBox="-200 -200 400 400"><g transform="rotate(14)"><path d="M-140 -26A140 62 0 1 1 140 -26A140 62 0 1 1 -140 -26ZM-140 -26V26A140 62 0 0 0 140 26V-26" fill="none" stroke="#faf9f6" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M-96 31.1V59.1M-48 44.2V72.2M0 48.0V76.0M48 44.2V72.2M96 31.1V59.1" stroke="#faf9f6" stroke-width="12" stroke-linecap="round"/></g></svg>`; /* thinner, tilted 14° like the Bitcoin mark, with a milled rim: a quiet nod (Kevin, Dec 19) */
+const COIN=(w=24,tw=7,inset=22)=>{let t='';for(const x of [-96,-48,0,48,96]){const y=62*Math.sqrt(1-(x/140)**2);t+=`M${x} ${(-26+y+inset).toFixed(1)}V${(26+y-inset).toFixed(1)}`}
+  return `<svg viewBox="-200 -200 400 400"><g transform="rotate(14)"><path d="M-140 -26A140 62 0 1 1 140 -26A140 62 0 1 1 -140 -26ZM-140 -26V26A140 62 0 0 0 140 26V-26" fill="none" stroke="#faf9f6" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${t}" stroke="#faf9f6" stroke-width="${tw}" stroke-linecap="round"/></g></svg>`}; /* tilted 14° like the Bitcoin mark, with a fine milled rim: a quiet nod (Kevin, Dec 19) */
+window.COIN=COIN;window.WAVE=WAVE;
 const COIN_NAME='carry';
 /* referent comes first, as lesson 0: the philosophy of the whole (Kevin, Dec 17). Its sign is the asterisk alone */
 const AXES='<svg viewBox="-200 -200 400 400">'+[-90,-30,30,90,150,210].map((d,i)=>{const x=(Math.cos(d*Math.PI/180)*140).toFixed(1),y=(Math.sin(d*Math.PI/180)*140).toFixed(1);
@@ -155,7 +157,7 @@ window.referentTop=()=>{LV='top';try{$('lesson').classList.remove('on')}catch(e)
 const SGM=i=>{try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}};
 window.render=()=>{
   if(LV==='top'){const on=(isNew(-1)||isNew(-2));
-    $('list').innerHTML='<button data-i="o"><i class="mk">'+ASTB.replace('class="dotb"','')+'</i>orient'+(on?NEW:'')+'</button>'+LESSONS.map(([t],i)=>{const o=open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><i class="mk ps">${SGM(i)}</i>${t}${o&&isNew(i)?NEW:''}</button>`}).join('')+`<button data-i="c" class="${open(6)?'':'shut'}"><i class="mk ps">${COIN}</i>${COIN_NAME}</button>`}
+    $('list').innerHTML='<button data-i="o"><i class="mk">'+ASTB.replace('class="dotb"','')+'</i>orient'+(on?NEW:'')+'</button>'+LESSONS.map(([t],i)=>{const o=open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><i class="mk ps">${SGM(i)}</i>${t}${o&&isNew(i)?NEW:''}</button>`}).join('')+`<button data-i="c" class="${open(6)?'':'shut'}"><i class="mk ps">${COIN()}</i>${COIN_NAME}</button>`}
   else $('list').innerHTML=[['origin',-1],['the 3 dimensions',-2]].map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}">${MK(i)}${t}${o&&isNew(i)?NEW:''}</button>`}).join('');
   $('out').innerHTML=LV==='top'?STONE.replace('class="stone"','class="dotb stoneb"'):ASTB};
 
