@@ -44,7 +44,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .why p{margin:0 0 12px;color:var(--info);font-size:14px;line-height:1.45}.why b{color:var(--ink);font-weight:500}
 .whole{display:flex;flex-direction:column;justify-content:flex-start;padding-top:4px} /* the sign, big (Kevin, Dec 18), stays stays in one place while it grows */.whole p{font-size:17px;margin:0 0 18px}.whole .intro{margin:0 0 18px}.whole .wsym{display:block;width:164px;height:164px;margin:0 auto 12px}.whole .wsym svg{width:164px;height:164px;overflow:visible}.whole .wpairs{display:grid;grid-template-columns:auto 12px auto 22px auto 12px auto;justify-content:start;align-items:center;gap:5px 6px;color:var(--info);font-size:14px;margin-top:0}.whole .wpairs i{border-top:1px solid var(--dim)}.whole .wnew{animation:wnew 1.6s ease both}.whole .wgrow{opacity:0;stroke-dasharray:0 1;stroke-dashoffset:-.5;animation:wgrow 1.4s ease .3s both}@keyframes wgrow{0%{opacity:0;stroke-dasharray:0 1;stroke-dashoffset:-.5}6%{opacity:1}to{opacity:1;stroke-dasharray:1 0;stroke-dashoffset:0}}
 .whole.back *{animation-direction:reverse!important;animation-delay:0s!important}.whole .wmerge{animation:wmerge 2s ease both!important;animation-direction:normal!important}@keyframes wmerge{0%,70%{opacity:0}85%,100%{opacity:1}} /* going back to the first page, the centre dot shows only once the two have met (Kevin, Dec 18) */.whole .wret{stroke-dasharray:1;animation:wret 1.2s ease both!important;animation-direction:normal!important}@keyframes wret{0%{stroke-dashoffset:0;opacity:1}85%{opacity:1}100%{stroke-dashoffset:1;opacity:0}} /* going back, the line draws back into its two dots, so only the first page is one dot (Kevin, Dec 18) */.whole.still .wfade,.whole.still .wnew{animation:none!important}.whole.still .wfade{opacity:0}
-.whole .wsplit{animation:wsplit 2s cubic-bezier(.5,0,.3,1) both}@keyframes wsplit{0%{transform:translateX(var(--x));opacity:0;fill:#4a4a4a}25%{transform:translateX(var(--x));opacity:1;fill:#4a4a4a}100%{transform:none;opacity:1;fill:var(--f)}}
+.whole .wsplit{animation:wsplit 2s cubic-bezier(.5,0,.3,1) both}@keyframes wsplit{0%{transform:translateX(var(--x));opacity:0;fill:#faf9f6}25%{transform:translateX(var(--x));opacity:1;fill:#faf9f6}100%{transform:none;opacity:1;fill:var(--f)}}
 .whole .wo .wlines{animation:wgone .9s ease forwards}@keyframes wgone{to{opacity:0}}
 .whole .wo .wast{animation:wshrink .9s ease-in forwards}@keyframes wshrink{to{transform:scale(0)}}
 .whole .wdot{animation:wdotin 1.3s ease both}@keyframes wdotin{0%,45%{opacity:0}75%,100%{opacity:1}}
@@ -221,12 +221,12 @@ const OL=OAL-5.5,ODX=OAL+30;
 /* the spectrum (Kevin, Dec 19): a light tan ground. The one is dark grey; language splits it into black and white; the line between
    them is the spectrum, red to violet, no green; opening into depth, each axis keeps one stretch of it: red to orange (body: arrive, become),
    yellow to blue (mind: notice, know), indigo to violet (heart: wonder, witness), each colour at its practice's end */
-const WBG='#d4bd96',WONE='#4a4a4a';
-const WC=['#d8342c','#ee7a22','#e9b824','#2f6fd6','#3a3aa8','#8a4fc8'];
+const WBG='#000',WONE='#faf9f6'; /* back to black and white (Kevin, Dec 19: easy on the eyes, and the same on the Light Phone); the sand and colour version is kept aside for merch */
+const WC=Array(6).fill('#faf9f6');
 const WLG=(id,x1,y1,x2,y2,cs)=>'<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'">'+cs.map((c,i)=>'<stop offset="'+(i/(cs.length-1)).toFixed(3)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>';
 const WP=(a,r)=>[Math.cos(a*Math.PI/180)*r,Math.sin(a*Math.PI/180)*r];
 /* opening into depth, each axis one colour, softened primaries (Kevin, Dec 19): burnt orange (body), faded yellow (mind), turquoise (heart) */
-const WPRI=['#bf5f34','#c9a23e','#55609f'];
+const WPRI=Array(3).fill('#faf9f6');
 const WAXES={'-90':[-90,WPRI[0],WPRI[0]],'-30':[-30,WPRI[1],WPRI[1]],'30':[30,WPRI[2],WPRI[2]]};
 const WDEFS='<defs>'+WLG('wrain',-OL,0,OL,0,WC)
   +Object.entries(WAXES).map(([k,[a,c1,c2]])=>{const [x,y]=WP(a,OL);return WLG('wa'+k,x,y,-x,-y,[c1,c2])}).join('')
@@ -234,14 +234,14 @@ const WDEFS='<defs>'+WLG('wrain',-OL,0,OL,0,WC)
 const WAX={'-90':-90,'90':-90,'-30':-30,'150':-30,'30':30,'210':30};
 const WK=d=>'url(#wa'+WAX[d]+')';
 const WDOT0='<circle r="9" fill="'+WONE+'"/>';
-const WB='<circle cx="'+(-ODX)+'" r="9" fill="#111"/>',WW='<circle cx="'+ODX+'" r="9" fill="#fff"/>';
+const WB='<circle cx="'+(-ODX)+'" r="9" fill="#faf9f6"/>',WW='<circle cx="'+ODX+'" r="9" fill="#fff"/>';
 const OHG=(a,b,extra,g)=>'<line x1="'+a+'" y1="0" x2="'+b+'" y2="0" stroke="url(#'+(g||'wrain')+')" stroke-width="11" stroke-linecap="round"'+(extra||'')+'/>';
 const OFIN=()=>'<g class="wlines">'+OANG.map((d,i)=>i%2?[1,2,3].map(k=>{const a=k*(OAR+OAG);return OSEG(d,a+ODW/2,a+OAR-ODW/2,ODW,WK(d))}).join(''):OSEG(d,OAR+OAG+5.5,OAL-5.5,11,WK(d))).join('')+'</g><g class="wast">'+OANG.map(d=>OSEG(d,0,OAR-5.5,11,WONE)).join('')+'</g>';
 let WBACK=false;
 /* stages: 0 one dot · 1 it splits · 2 the two, apart (we grasp one side) · 3 the line · 4 the axes · 5 the centre opens · 6 one dot */
 const WSIGN=n=>WDEFS+(()=>{
   if(n===0)return '<g class="wnew">'+WDOT0+'</g>';
-  if(n===1)return '<circle class="wsplit" style="--x:'+ODX+'px;--f:#000" cx="'+(-ODX)+'" r="9" fill="#000"/><circle class="wsplit" style="--x:'+(-ODX)+'px;--f:#faf9f6" cx="'+ODX+'" r="9" fill="#faf9f6"/>';
+  if(n===1)return '<circle class="wsplit" style="--x:'+ODX+'px;--f:#faf9f6" cx="'+(-ODX)+'" r="9" fill="#000"/><circle class="wsplit" style="--x:'+(-ODX)+'px;--f:#faf9f6" cx="'+ODX+'" r="9" fill="#faf9f6"/>';
   if(n===2)return WB+WW;
   if(n===3)return WB+WW+(WBACK?OHG(-OL,0,' pathLength="1" class="wret"')+'<line x1="'+OL+'" y1="0" x2="0" y2="0" stroke="url(#wg90)" stroke-width="11" stroke-linecap="round" pathLength="1" class="wret"/>':OHG(-OL,OL,' pathLength="1" class="wgrow"'));
   if(n===4)return '<g class="wfade">'+WB+WW+'</g>'+[-90,-30,30].map((d,i)=>'<g class="wrot" style="--r:'+d+'deg;animation-delay:'+(i*0.15)+'s"><g class="wfade">'+OHG(-OL,OL)+'</g><g class="wnew">'+OHG(-OL,OL,'','wl'+d)+'</g></g>').join('');
@@ -260,7 +260,7 @@ let wLeaving=false;
 function showPage(i){const c=$('lbody').querySelector('.whole .wsym');
   if(c&&pagesOf()[pg]==='w6'&&i>pg&&TK==null){if(wLeaving)return;wLeaving=true;$('lbody').firstChild.classList.add('wzoom');setTimeout(()=>{wLeaving=false;showPage0(i)},1000);return}
   showPage0(i)}
-function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('lesson').classList.contains('on')&&!wasT?ps[pg]:null;pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');$('lesson').classList.toggle('grey',!!WHOLE[p]);
+function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('lesson').classList.contains('on')&&!wasT?ps[pg]:null;pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
   else if(WHOLE[p]){const n=WHOLE[p][0],back=was==='w'+(n+1),fromAxes=n===6&&was==='axes'; /* backwards, each step plays in reverse; back from the 3 dimensions, you come out through the dot (Kevin, Dec 18) */
     b.innerHTML='<div class="pg how whole'+(back?' back':'')+(fromAxes?' still unzoom':'')+'"><span class="wsym"><svg viewBox="-180 -180 360 360">'+(WBACK=back,WSIGN(back?n+1:n))+(back&&n===0?'<circle class="wmerge" r="9" fill="'+WONE+'"/>':'')+'</svg></span>'+WHOLE[p][1]+'</div>'} /* the whole, over 4 pages, each with its own sign (Kevin, Dec 18: "break it into different pages with symbols") */
