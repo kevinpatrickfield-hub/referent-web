@@ -394,7 +394,7 @@ function render(){
   for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','4.6');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
     else{d.setAttribute('r','3.7');d.setAttribute('fill','none');d.setAttribute('stroke',i===n&&J.start&&!J.closed?'var(--ink)':'var(--dim)');d.setAttribute('stroke-width','1.4')}} /* the next sit: a white rim, as today on the ring (v0.68) */
   /* arrive's mark (v0.70): a dot where the window ring was; grey, white once the day is complete; it gives way to the breath during a sit, and to the colour in stone mode */
-  $('winLine').style.stroke=full?'var(--ink)':'#4a4845';$('winLine').style.opacity=sitting||J.stone||(window.parent!==window&&!J.start)?0:1;
+  $('winLine').style.stroke=full?'var(--ink)':'#4a4845';$('winLine').style.opacity=sitting||J.stone||window.parent!==window?0:1; /* in the app the stone rests empty: a sign never shows twice on a page, so arrive's circle is only in the corner until the hold draws it (Kevin, Dec 19) */
   if(!starting){const pre=!J.start?'0':'1';for(let i=0;i<DAYS;i++){const h=window.parent!==window&&i>=vis;$('d'+i).setAttribute('opacity',h?'0':pre);if(h){$('g'+i).setAttribute('opacity','0');$('t'+i).setAttribute('opacity','0')}}const sp=window.parent!==window&&J.learned===false&&!anySit()?'0':pre;for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',sp)}
   $('quick').hidden=!(J.quick&&J.start&&!sitting&&!J.closed);
   $('qSit').hidden=full;

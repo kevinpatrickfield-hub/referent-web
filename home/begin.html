@@ -370,7 +370,7 @@ let lastMode=null,layoutT=[];
 function show(m){
   const ls=isList(m),grid=m==='empty'||m==='done';
   stoneBox.style.opacity=ls?0:1;
-  $('baseLines').style.opacity=1; /* the sign rests faint grey in the stone, and the hold draws it in white, in every practice (Kevin, Dec 19) */
+  $('baseLines').style.opacity=0; /* the stone rests empty: a sign never shows twice on a page; the hold draws the 3 bars in white (Kevin, Dec 19) */
   litAll(m==='done'?1:0);
   list.style.opacity=ls?1:0;list.style.pointerEvents=m==='placed'||m==='draft'?'':'none';
   [...openDays.children].forEach((d,i)=>{d.style.transition='';d.style.opacity=grid&&i<vis?1:0});
