@@ -96,7 +96,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='1.11'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.12'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -247,7 +247,8 @@ function open(a){
 /* the way out is the practice's own sign, bottom left, mirroring its name bottom right: you step back out through it (Kevin, Dec 17) */
 /* in a practice the way out is an arrow pointing back toward the centre along its axis, bottom right (Kevin, Dec 17) */
 function outFor(a){const k=APPS.indexOf(a);if(k<0)return;const d=ANG[POS[k]]+180;
-  $('out').innerHTML='<svg viewBox="-10 -10 20 20" class="arr"><g transform="rotate('+d+')" fill="none" stroke="#808080" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="-7.5" y1="0" x2="7.5" y2="0"/><polyline points="2.5,-5 7.5,0 2.5,5"/></g></svg>';
+  /* the way out is the dot, the origin, as everywhere (Kevin, Dec 19) */
+  $('out').innerHTML='<svg viewBox="-10 -10 20 20" class="arr"><circle r="5" fill="#9a9a9a"/></svg>';
   $('out').classList.add('on')}
 $('out').addEventListener('click',()=>window.referentHome());
 window.referentHome=()=>{$('out').classList.remove('on');setTimeout(()=>checkUpdate(true),900);Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>$('home').classList.remove('away'),650);
