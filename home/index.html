@@ -37,7 +37,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #centre .nd path{fill:var(--ink)}#centre .nd{opacity:1} /* a dot where the axes meet: something new inside (Kevin, Dec 17) */
 .pip{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;border:1.4px solid var(--grey);opacity:0;transition:opacity 1.2s ease,background 1.2s ease,border-color 1.2s ease;pointer-events:none}
 .pip.on{opacity:1}.pip.full{background:var(--ink);border-color:var(--ink)}
-.sign.near svg{transform:scale(1.14)}.sign.far svg{transform:scale(.8)}.sign.near[data-id="witness"] svg{transform:scale(.97)} /* the rings are the widest sign: a little smaller near, so they weigh the same as the others (Kevin, Dec 19) */
+.sign.near svg{transform:scale(1.14)}.sign.far svg{transform:scale(.8)}
 .sign.empty{pointer-events:none}
 .sign svg{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;overflow:visible;transition:opacity .6s ease}
 .sign.dim svg{opacity:.22}
@@ -168,7 +168,7 @@ const ANG=[-90,-30,30,90,150,210];
 /* the pairs (Kevin, Dec 17): each practice sits across orient from its partner, on one axis. arrive ↔ become (stillness ↔ action),
    notice ↔ know (openness ↔ focus), wonder ↔ witness (alone ↔ together). The first of each pair steps clockwise from the top;
    they still open one at a time, in the same order. POS: each practice's place on the six half-axes; AT: the practice at each place */
-const POS=[0,3,1,4,5,2],AT=ANG.map((_,p)=>POS.indexOf(p));  /* wonder and witness swapped: witness near, wonder far (Kevin, Dec 19) */ // screen degrees: top, then clockwise. Even ones sit on the solid (near) halves
+const POS=[0,3,2,5,4,1],AT=ANG.map((_,p)=>POS.indexOf(p));  /* depth (Kevin, Dec 19): the first of each pair in front (arrive, notice, wonder), its partner behind (become, know, witness); each triangle reads clockwise in the order they open; the round signs arc across the top */ // screen degrees: top, then clockwise. Even ones sit on the solid (near) halves
 /* tester mode no longer opens everything by itself (Kevin, Dec 16: a middle ground): it gives quick timers and the
    buttons under the screen, while the locks stay real unless "light all" is on */
 const lit=a=>H.all||!a.after||passed[a.after]();
