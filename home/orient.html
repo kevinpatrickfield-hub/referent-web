@@ -143,8 +143,7 @@ function isNew(i){if(i<0){try{return localStorage.getItem(i===-2?'referent-home-
 /* lesson 0's name: orient, like its sign, with referent left to the corner (Kevin, Dec 17; to settle) */
 const L0='origin';
 /* the mark for something new: a small drawn asterisk of six even arms, right beside the name, as on the Light Phone (Kevin, Dec 17) */
-const NEW='<span class="new" aria-label="new"><svg viewBox="-5 -5 10 10">'+[0,60,120].map(d=>{const a=d*Math.PI/180,x=(Math.sin(a)*4).toFixed(2),y=(-Math.cos(a)*4).toFixed(2);
-  return `<line x1="${-x}" y1="${-y}" x2="${x}" y2="${y}" stroke="#faf9f6" stroke-width="1.25" stroke-linecap="round"/>`}).join('')+'</svg></span>';
+const NEW=''; /* no new marks anywhere: things open one at a time by turning white (Kevin, Dec 19) */
 /* orient holds only its 2 lessons: origin (the loop) and the 3 dimensions; each practice's lesson opens from its own "?" (Kevin, Dec 19) */
 /* two lists (Kevin, Dec 19): the referent page (orient, the six, flow; the stone bottom right, back home) and, inside orient, origin and the 3 dimensions (the asterisk bottom right, back to referent) */
 let LV='top';
