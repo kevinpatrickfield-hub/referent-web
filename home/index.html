@@ -97,7 +97,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='1.23'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.24'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -123,7 +123,7 @@ const W=18,WW=15,WC=21,WV=30; // the rings a little bolder than the signs sheet 
 const G={
  open:k=>ring(cx,cy,100*k,W),
  begin:k=>ln(cx-150*k,cy-80*k,cx+150*k,cy-80*k,W)+ln(cx-150*k,cy,cx+150*k,cy,W)+ln(cx-150*k,cy+80*k,cx+150*k,cy+80*k,W),
- corners:k=>{const h=100*k,a=70*k;return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([sx,sy])=>`<path d="M${cx+sx*h} ${cy+sy*(h-a)}L${cx+sx*h} ${cy+sy*h}L${cx+sx*(h-a)} ${cy+sy*h}" fill="none" stroke="${C}" stroke-width="${WC}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')},
+ corners:k=>{const h=100*k;return `<rect x="${cx-h}" y="${cy-h}" width="${2*h}" height="${2*h}" rx="${6*k}" fill="none" stroke="${C}" stroke-width="${WC}"/>`}, /* notice: just a square (Kevin, Dec 19) */
  dots:k=>dot(cx-100*k,cy,30*k)+dot(cx,cy,30*k)+dot(cx+100*k,cy,30*k),
  wave:k=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=cx-140*k+280*k*t,y=cy-58*k*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return `<path d="${d}" fill="none" stroke="${C}" stroke-width="${WV}" stroke-linecap="round" stroke-linejoin="round"/>`},
  know:k=>ring(cx,cy,100*k,W)+dot(cx,cy,42*k),
