@@ -170,7 +170,7 @@ function end(rang){cancelAnimationFrame(raf);R=null;
     else signFill(0)};
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up));
   el.addEventListener('contextmenu',e=>e.preventDefault())}
-$('name').onclick=()=>{if(EMB&&!R)parent.referentHome()};
+/* the words never take you out; only the symbol does (Kevin, Dec 19) */
 /* the tester's buttons */
 window.demoSign=()=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/3000);signFill(p);if(p<1)requestAnimationFrame(st);else setTimeout(()=>signFill(0),1400)};requestAnimationFrame(st)};
 window.restShort=()=>{short=!short;render()};

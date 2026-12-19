@@ -351,7 +351,7 @@ press($('again'),{ms:AGAIN_MS,wait:0,back:300,draw:p=>{againP=p;drawCorners($('a
     [...daysEl.children].forEach(d=>d.innerHTML='');J.start=null;J.shots={};J.revealed=false;J.number++;J.off=0;save();render()}});
 
 /* ---- the name goes home; the ? opens the pages ---- */
-$('name').onclick=()=>{if(EMB&&parent.referentHome)parent.referentHome()};
+/* the words never take you out; only the symbol does (Kevin, Dec 19) */
 const HOW=[['1 · Look','Each day, press and hold the screen, and the camera opens. Hold again: as the corners close in, the photo is taken.'],
   ['2 · Notice','Then write one line about what you noticed, or skip.'],
   ['3 · Let it go','You won\'t see the photo, only its frame filled in. The roll has 21 frames.'],

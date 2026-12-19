@@ -491,7 +491,7 @@ function closeNote(keep){
 $('noteKeep').onclick=()=>closeNote(true);
 $('noteSkip').onclick=()=>closeNote(false);
 $('noteBack').onclick=()=>closeNote(true); /* going back keeps what was written (v0.65) */
-$('name').onclick=()=>{if(window.parent!==window){parent.referentHome();return}J.nameHidden=!J.nameHidden;save();render()};
+$('name').onclick=()=>{if(window.parent!==window)return; /* the words never take you out; only the symbol does (Kevin, Dec 19) */J.nameHidden=!J.nameHidden;save();render()};
 
 /* ---- beginning a journey: the ring lights one day at a time, then settles ---- */
 let starting=false;

@@ -336,7 +336,7 @@ function tens(k,i){const t=TENS[k];if(i<0||i>=t.length){showPage(pg);return}TK=k
 $('lbody').addEventListener('click',e=>{const m=e.target.closest('.ax[data-k]');if(!m)return;e.stopPropagation();tens(+m.dataset.k,0)},true);
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showLesson(+b.dataset.i)});
 $('back').onclick=e=>{e.stopPropagation();if(TK!=null){showPage(pg);return}$('lesson').classList.remove('on');corner()};
-$('name').onclick=()=>{$('lesson').classList.remove('on');corner();if(EMB)parent.referentHome()};
+/* the words never take you out; only the symbol does (Kevin, Dec 19) */
 $('out').innerHTML=STONE;$('out').onclick=()=>{if(EMB)parent.referentHome()};
 render();corner();addEventListener('focus',render);
 }
