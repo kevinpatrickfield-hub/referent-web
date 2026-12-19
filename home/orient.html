@@ -149,7 +149,7 @@ window.render=()=>{$('list').innerHTML=[[L0,-1]].concat(LESSONS.map(([t],i)=>[t,
    by design, what this is (arrive), the word in Japanese, and a contemplation that opens once the 21 days are complete.
    know, witness and flow had no word: mu, funi and yūgen for now (to settle with Kevin) */
 const WHAT=`<h3 class="dw">referent:</h3>
-    <p class="def">that which a sign / word points to</p>
+    <p class="def">that which every sign / word points to</p>
     <svg viewBox="80 0 200 330" class="ladder" aria-label="A sun above, a cube in the middle in white, its shadow below; the sun and the shadow in grey.">
       <polygon points="160.8,235.9 263.2,266 199.2,314.1 96.8,284" fill="none" stroke="var(--soft)" stroke-width="1.0" stroke-linejoin="round"/>
       <polygon points="173.4,261.6 208.6,271.9 186.6,288.4 151.4,278.1" fill="var(--soft)" opacity=".4"/>
@@ -280,7 +280,7 @@ function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('less
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
   else if(WHOLE[p]){const n=WHOLE[p][0],back=was==='w'+(n+1),fromAxes=n===5&&was==='axes'; /* backwards, each step plays in reverse; back from the 3 dimensions, you come out through the dot (Kevin, Dec 18) */
     b.innerHTML='<div class="pg how whole'+(back?' back':'')+(fromAxes?' still unzoom':'')+'"><span class="wsym"><svg viewBox="-180 -180 360 360">'+(WBACK=back,WFROMDEF=(n===0&&was==='def'),WSIGN(back?n+1:n))+(back&&n===0?'<circle class="wmerge" r="9" fill="'+WONE+'"/>':'')+'</svg></span><div class="wtx">'+WHOLE[p][1]+'</div></div>'} /* the whole, over 4 pages, each with its own sign (Kevin, Dec 18: "break it into different pages with symbols") */
-  else if(p==='def')b.innerHTML='<div class="pg how whole defw"><span class="wsym"><svg viewBox="-180 -180 360 360">'+(was==='w0'?MORPH(true):'<g class="wnew">'+WSTONE+'</g>')+'</svg></span><div class="wtx"><h3 class="dw">referent:</h3><p class="def">that which a sign / word points to</p></div></div>'; /* the definition in the same place as the loop: the stone sits where the dot will be, and shrinks into it (Kevin, Dec 19) */
+  else if(p==='def')b.innerHTML='<div class="pg how whole defw"><span class="wsym"><svg viewBox="-180 -180 360 360">'+(was==='w0'?MORPH(true):'<g class="wnew">'+WSTONE+'</g>')+'</svg></span><div class="wtx"><h3 class="dw">referent:</h3><p class="def">that which every sign / word points to</p></div></div>'; /* the definition in the same place as the loop: the stone sits where the dot will be, and shrinks into it (Kevin, Dec 19) */
   else if(p==='axes'){const L=(()=>{try{return parent.referentLit()}catch(e){return [true,false,false,false,false,false]}})();
     /* the 3 pairs, white once open (Kevin, Dec 17): an axis opens with the first practice on it */
     const ax=[['being','doing',0,'body'],['open','focus',2,'mind'],['alone','together',4,'heart']];
