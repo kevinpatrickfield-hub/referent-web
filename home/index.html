@@ -97,7 +97,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='1.24'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.25'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -105,7 +105,11 @@ function fit(){
   /* centred on the whole screen, even if a home-screen app starts below the status bar */
   const gap=navigator.standalone?Math.max(0,Math.min(80,screen.height-innerHeight)):0;
   document.documentElement.style.setProperty('--lift',(gap/2)+'px');
-  document.documentElement.style.setProperty('--sx',((innerWidth-360*k)/2/k)+'px');document.documentElement.style.setProperty('--sy',((innerHeight-413*k)/2-gap/2)/k+'px')}
+  /* browsers differ on whether a zoomed element's own left/top are zoomed too (Safari and Chromium disagree), so measure
+     how a test offset lands and place the stage from that (v1.25: the screen was off centre on iPhone) */
+  const de=document.documentElement.style,st=$('stage');de.setProperty('--sx','100px');de.setProperty('--sy','100px');
+  const r=st.getBoundingClientRect(),fx=(r.left/100)||1,fy=(r.top/100)||1;
+  de.setProperty('--sx',((innerWidth-r.width)/2/fx)+'px');de.setProperty('--sy',(((innerHeight-r.height)/2-gap/2)/fy)+'px')}
 fit();addEventListener('resize',fit);
 
 let H={all:false,tester:false}; // a fresh install starts as a real user (for Tyler, Dec 19): no tester bar, real timers. Testers turn it on by holding the bottom-right corner 5 s
