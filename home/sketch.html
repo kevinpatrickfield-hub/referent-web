@@ -25,6 +25,7 @@ body.busy #name{opacity:0!important;pointer-events:none!important;transition:opa
 .pane.on{opacity:1;pointer-events:auto}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:6px}.top button{display:flex;width:30px;height:30px}.top svg{width:30px;height:30px;overflow:visible}
 .top .t{font-size:18px}.top .sub{color:var(--info);font-size:12px;margin-left:auto}
+#modes{padding-top:20px}.pn{position:absolute;left:2px;bottom:0;padding:12px;color:var(--info);font-size:12px}.ps{position:absolute;right:0;bottom:0;width:58px;height:54px;display:flex;align-items:center;justify-content:center}.ps svg{width:30px;height:30px;overflow:visible;opacity:.6}
 #modes button.m{display:block;width:100%;text-align:left;padding:3px 0;font-size:15px}
 #modes button.m small{display:block;color:var(--info);font-size:11px;margin-top:0}
 #steps .line{position:relative;padding-left:22px;margin-top:4px}
@@ -35,9 +36,11 @@ body.busy #name{opacity:0!important;pointer-events:none!important;transition:opa
 #steps .st.q{color:var(--grey)}
 #steps .line:before{content:'';position:absolute;left:3.5px;top:16px;bottom:16px;width:1px;background:#333}
 #steps .note{color:var(--info);font-size:11.5px;margin-top:8px;line-height:1.5}
+html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
 </style>
 </head>
 <body>
+<script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
 <script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
 <main id="stage">
   <svg id="stone" viewBox="-30 -20 760 990" aria-hidden="true"></svg>
@@ -95,15 +98,15 @@ let inside=false;
 function enter(){inside=true;BUSY(true);$('stone').style.opacity=0;setTimeout(()=>{showModes()},900)}
 function leave(){$('modes').classList.remove('on');$('steps').classList.remove('on');setTimeout(()=>{draw(0);$('stone').style.opacity=1;inside=false;BUSY(false)},500)}
 
+const corners=id=>`<span class="pn">${P}</span><button class="ps" id="${id}" aria-label="back">${smallSign()}</button>`;
 function showModes(){const m=$('modes');
-  m.innerHTML=`<div class="top"><button id="mBack" aria-label="leave">${smallSign()}</button><span class="sub">${MODES.sub}</span></div>`+
-    MODES.list.map(([t,s],i)=>`<button class="m" data-i="${i}">${t}<small>${s}</small></button>`).join('');
+  m.innerHTML=MODES.list.map(([t,s],i)=>`<button class="m" data-i="${i}">${t}<small>${s}</small></button>`).join('')+corners('mBack'); /* the practice's name bottom left, its sign bottom right, as everywhere (Kevin, Dec 19) */
   m.classList.add('on');$('steps').classList.remove('on');
   $('mBack').onclick=leave;m.querySelectorAll('.m').forEach(b=>b.onclick=()=>showSteps(+b.dataset.i))}
 function showSteps(i){const [t,s,st,note]=MODES.list[i],e=$('steps');
-  e.innerHTML=`<div class="top"><button id="sBack" aria-label="back">${smallSign()}</button><span class="t">${t}</span></div>
+  e.innerHTML=`<div class="top"><span class="t">${t}</span></div>
     <div class="line">${st.map(x=>`<div class="st${x.q?' q':''}"><i></i>${x.t}${x.m?`<b>${x.m} min</b>`:''}</div>`).join('')}</div>
-    ${note?`<p class="note">${note}</p>`:''}<p class="note">a sketch: no timer yet. grey lines are still to shape.</p>`;
+    ${note?`<p class="note">${note}</p>`:''}<p class="note">a sketch: no timer yet. grey lines are still to shape.</p>`+corners('sBack');
   $('modes').classList.remove('on');e.classList.add('on');$('sBack').onclick=showModes}
 window.sketchEnter=()=>{draw(1);enter()};window.sketchSteps=i=>showSteps(i);
 }

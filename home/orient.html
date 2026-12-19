@@ -76,9 +76,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #name{position:absolute;bottom:0;left:2px;padding:12px;color:var(--info);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:9px;z-index:2}
 #name .s{width:28px;height:28px;display:flex}#name .s svg{width:28px;height:28px;overflow:visible} /* bigger in the lessons (Kevin, Dec 17) */#name .s svg line{stroke:var(--ink)!important}#name .s svg.stone{width:15px;height:20px;margin:-2px auto 0}
 body:has(#lesson.grey) #name{color:#6b655c}body:has(#lesson.grey) #back svg *{stroke:#333!important} /* the corner name readable on the warm ground */
+html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
+#list.two{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);column-gap:18px;left:30px;right:20px;top:60px}#list.two button{padding:12px 0} /* the referent list in two columns, orient to know, then wonder to carry (Kevin, Dec 19) */
 </style>
 </head>
 <body>
+<script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
 <div id="wrap">
   <div id="list"></div>
   <!-- the way out of orient, where the practices have their arrows: the stone, since orient is the centre (Kevin, Dec 17) -->
@@ -191,7 +194,7 @@ const NEW=''; /* no new marks anywhere: things open one at a time by turning whi
 let LV='top';
 window.referentTop=()=>{LV='top';try{$('lesson').classList.remove('on')}catch(e){}render();corner()};
 const SGM=i=>{try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}};
-window.render=()=>{
+window.render=()=>{$('list').classList.toggle('two',LV==='top');
   if(LV==='top'){const on=(isNew(-1)||isNew(-2));
     $('list').innerHTML='<button data-i="o"><i class="mk">'+ASTB.replace('class="dotb"','')+'</i>orient'+(on?NEW:'')+'</button>'+LESSONS.map(([t],i)=>{const o=open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><i class="mk ps">${SGM(i)}</i>${t}${o&&isNew(i)?NEW:''}</button>`}).join('')+`<button data-i="c" class="${open(6)?'':'shut'}"><i class="mk ps">${COIN()}</i>${COIN_NAME}</button>`}
   else $('list').innerHTML=[['origin',-1],['the 3 dimensions',-2]].map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}">${MK(i)}${t}${o&&isNew(i)?NEW:''}</button>`}).join('');
@@ -420,7 +423,8 @@ render();corner();addEventListener('focus',render);
 function dimsIntro(pgEl){
   if(!pgEl||!pgEl.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const rows=[...pgEl.querySelectorAll('.ax')];if(rows.length!==3)return;
-  const P=pgEl.getBoundingClientRect(),geo=rows.map(r=>{const l=r.querySelectorAll('.ln'),a=l[0].getBoundingClientRect(),z=l[l.length-1].getBoundingClientRect();return {x:(a.left+z.right)/2-P.left,y:(a.top+a.bottom)/2-P.top,h:(z.right-a.left)/2,ga:(a.left+z.right)/2-a.right,gz:z.left-(a.left+z.right)/2,wa:a.width,wz:z.width}});
+  const P0=pgEl.getBoundingClientRect(),S=(P0.width/pgEl.offsetWidth)||1,P={left:P0.left,top:P0.top,width:pgEl.offsetWidth,height:pgEl.offsetHeight}; /* screen px back to the page's own px (the page is scaled to its frame, v1.28) */
+  const geo=rows.map(r=>{const l=r.querySelectorAll('.ln'),a=l[0].getBoundingClientRect(),z=l[l.length-1].getBoundingClientRect();return {x:((a.left+z.right)/2-P.left)/S,y:((a.top+a.bottom)/2-P.top)/S,h:(z.right-a.left)/2/S,ga:((a.left+z.right)/2-a.right)/S,gz:(z.left-(a.left+z.right)/2)/S,wa:a.width/S,wz:z.width/S}});
   const HL=68,TH=getComputedStyle(rows[0].querySelector('.ln')).height,col=getComputedStyle(rows[0].querySelector('.ln')).backgroundColor;
   const cx=P.width/2,cy=geo[1].y,ANG=[-90,-30,30];
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
