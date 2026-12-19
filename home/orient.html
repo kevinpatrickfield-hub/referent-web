@@ -17,7 +17,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 [hidden]{display:none!important}
 #wrap{position:absolute;left:0;top:0;width:360px;height:413px}
 #list{position:absolute;left:44px;right:44px;top:34px;display:flex;flex-direction:column}
-#list .mk{display:inline-flex;width:14px;height:14px;flex:none;align-items:center;justify-content:center}#list .mk svg{width:14px;height:14px;overflow:visible}#list .mk.ps svg{width:20px;height:20px}#list button.shut .mk{opacity:.35}.stoneb{width:16px!important;height:21px!important}#list button{display:flex;align-items:center;gap:14px;padding:6px 0;text-align:left;font-size:16px;transition:color .6s ease}
+#list .mk{display:inline-flex;width:14px;height:14px;flex:none;align-items:center;justify-content:center}#list .mk svg{width:14px;height:14px;overflow:visible}#list .mk.ps svg{width:20px;height:20px}#list button.shut .mk{opacity:.35}.stoneb{width:16px!important;height:21px!important}#list button{display:flex;align-items:center;gap:14px;padding:8px 0;text-align:left;font-size:16px;transition:color .6s ease}
 #list button .s{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease}
 #list button .s svg{width:26px;height:26px;overflow:visible}#list button .s svg line{stroke:var(--ink)!important}
 #list button.shut{color:var(--dim);pointer-events:none}#list button.shut .s{opacity:.25}
@@ -59,7 +59,20 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .cont.open{color:var(--info)}
 #home{position:absolute;left:0;bottom:0;padding:14px 16px;color:var(--info);font-size:20px}
 #back{position:absolute;right:0;bottom:0;width:58px;height:54px;display:flex;align-items:center;justify-content:center}#back svg{width:32px;height:32px;overflow:visible;opacity:.6}#back svg line{stroke:var(--ink)!important}
-#out{position:absolute;right:0;bottom:0;width:58px;height:54px;display:flex;align-items:center;justify-content:center}#out svg{width:20px;height:27px;overflow:visible}
+/* carry (Kevin, Dec 19): the coin's page. It opens with flow. What the puck is, what each part costs, and a price you choose
+   from cost to $150. Numbers are the Dec 18 estimates from "referent puck: first run of 12", rounded; a mock, nothing is sold */
+#carry{position:absolute;inset:0;background:#000;z-index:1;opacity:0;pointer-events:none;transition:opacity .5s ease;padding:12px 30px 0;display:flex;flex-direction:column}
+#carry.on{opacity:1;pointer-events:auto}
+#carry .cc{width:52px;height:52px;margin:0 auto 2px}#carry .cc svg{width:52px;height:52px;overflow:visible}
+#carry .ln1{text-align:center;color:var(--ink);font-size:15px;margin:0 0 8px}
+#carry table{width:100%;border-collapse:collapse;font-size:12.5px;color:var(--info)}#carry td{padding:1.5px 0}#carry td+td{text-align:right;font-variant-numeric:tabular-nums}
+#carry tr.tot td{color:var(--ink);border-top:1px solid #333;padding-top:6px}
+#carry .pick{margin-top:6px;text-align:center}#carry .pv{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+#carry input{width:100%;margin:2px 0 0;accent-color:#faf9f6}
+#carry .cdots{position:absolute;left:0;right:0;bottom:20px;display:flex;justify-content:center;gap:9px}#carry .cdots i{width:6px;height:6px;border-radius:3px;background:rgba(138,135,132,.4)}#carry .cdots i.on{background:var(--ink)}
+#carry .merch{display:flex;flex-direction:column;gap:4px;margin-top:8px}#carry .merch button{display:flex;align-items:center;gap:14px;padding:9px 0;color:var(--info);font-size:16px;text-align:left}#carry .merch button i{width:12px;height:12px;border-radius:50%;border:1.5px solid #4a4845;flex:none}#carry .merch button.on{color:var(--ink)}#carry .merch button.on i{background:var(--ink);border-color:var(--ink)}
+#carry .why{color:var(--info);font-size:12px;min-height:17px}
+#out{z-index:3;position:absolute;right:0;bottom:0;width:58px;height:54px;display:flex;align-items:center;justify-content:center}#out svg{width:20px;height:27px;overflow:visible}
 #name{position:absolute;bottom:0;left:2px;padding:12px;color:var(--info);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:9px;z-index:2}
 #name .s{width:28px;height:28px;display:flex}#name .s svg{width:28px;height:28px;overflow:visible} /* bigger in the lessons (Kevin, Dec 17) */#name .s svg line{stroke:var(--ink)!important}#name .s svg.stone{width:15px;height:20px;margin:-2px auto 0}
 body:has(#lesson.grey) #name{color:#6b655c}body:has(#lesson.grey) #back svg *{stroke:#333!important} /* the corner name readable on the warm ground */
@@ -69,6 +82,7 @@ body:has(#lesson.grey) #name{color:#6b655c}body:has(#lesson.grey) #back svg *{st
 <div id="wrap">
   <div id="list"></div>
   <!-- the way out of orient, where the practices have their arrows: the stone, since orient is the centre (Kevin, Dec 17) -->
+  <section id="carry" aria-label="carry"></section>
   <button id="out" aria-label="back"></button>
   <section id="lesson"><div id="lbody"></div><div id="ldots"></div><button id="back" aria-label="back"></button></section>
   <button id="name" aria-label="orient"><span class="s"></span><span class="t">orient</span></button>
@@ -82,6 +96,34 @@ const EMB=window.parent!==window;
 const LESSONS=[['arrive'],['become'],['notice'],['know'],['wonder'],['witness'],['flow']];
 const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-140+280*t,y=-58*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
   return `<svg viewBox="-200 -200 400 400"><path d="${d}" fill="none" stroke="#faf9f6" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>`})();
+/* the coin (Kevin, Dec 19): last on the list, below flow. The puck itself, seen at an angle: a flat cylinder, the one
+   sign drawn as an object. It's where you carry the practice off the phone (and where the puck and merch live). Name to settle */
+/* the coin is arrive's circle become an object (Kevin, Dec 19): the same circle and line, tipped back and given an edge;
+   tilted 14°, the tilt of the Bitcoin mark, a quiet nod */
+const COIN=(ry=46,depth=34,tilt=14)=>{const R=111.7;return `<svg viewBox="-200 -200 400 400"><g transform="rotate(${tilt})"><path d="M${-R} ${-depth/2}A${R} ${ry} 0 1 1 ${R} ${-depth/2}A${R} ${ry} 0 1 1 ${-R} ${-depth/2}ZM${-R} ${-depth/2}V${depth/2}A${R} ${ry} 0 0 0 ${R} ${depth/2}V${-depth/2}" fill="none" stroke="#faf9f6" stroke-width="15.7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`};
+window.COIN=COIN;
+/* ---- carry: the coin's page ---- */
+const PARTS=[['screen and chip (a round 1.75" display)',30],['battery',5],['the case, cast by hand in Jesmonite',4],['wireless charging coil',7],['its base, cast to match',10],['box and card',7],['shipping to you',10],['card fees',4]];
+const COST=PARTS.reduce((a,[,v])=>a+v,0),TOP=150;
+const MERCH=['beanie','t-shirt','the signs, a print','sign patches'];
+let cpg=0,cpick=new Set();
+function carryPage(i){cpg=Math.max(0,Math.min(1,i));const c=$('carry');
+  const dots=`<div class="cdots">${[0,1].map(k=>`<i class="${k===cpg?'on':''}"></i>`).join('')}</div>`;
+  if(cpg===0)c.innerHTML=`<div class="cc">${COIN(46,34,14)}</div><p class="ln1">the practice, off the phone.</p>
+    <table>${PARTS.map(([t,v])=>`<tr><td>${t}</td><td>$${v}</td></tr>`).join('')}<tr class="tot"><td>what it costs to make</td><td>$${COST}</td></tr></table>
+    <div class="pick"><div class="pv" id="cv">$${COST}</div><input id="cr" type="range" min="${COST}" max="${TOP}" step="1" value="${c.dataset.v||COST}" aria-label="your price"><div class="why" id="cw"></div></div>`+dots;
+  else c.innerHTML=`<p class="ln1" style="margin-top:18px">with it, if you like</p><div class="merch">${MERCH.map((t,k)=>`<button data-k="${k}" class="${cpick.has(k)?'on':''}"><i></i>${t}</button>`).join('')}</div>
+    <p class="why" style="text-align:center;margin-top:18px">one order, sent together. prices to come</p>`+dots;
+  const r=$('cr');if(r){const f=()=>{const v=+r.value;c.dataset.v=v;$('cv').textContent='$'+v;$('cw').textContent=v===COST?'at cost':'$'+(v-COST)+' beyond cost keeps referent going'};r.oninput=f;f()}
+  c.querySelectorAll('.merch button').forEach(bt=>bt.onclick=()=>{const k=+bt.dataset.k;cpick.has(k)?cpick.delete(k):cpick.add(k);bt.classList.toggle('on')})}
+{let x0=null;const c=$('carry');c.addEventListener('touchstart',e=>{if(e.target.type==='range')return;x0=e.touches[0].clientX},{passive:true});
+ c.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(dx<-50)carryPage(cpg+1);else if(dx>50)carryPage(cpg-1)})}
+function openCarry(){carryPage(0);$('carry').classList.add('on');$('name').style.visibility='hidden'}
+window.carryPage=carryPage;
+function closeCarry(){$('carry').classList.remove('on');$('name').style.visibility=''}
+window.COIN_PAGE=openCarry;
+window.WAVE=WAVE;
+const COIN_NAME='carry';
 /* referent comes first, as lesson 0: the philosophy of the whole (Kevin, Dec 17). Its sign is the asterisk alone */
 const AXES='<svg viewBox="-200 -200 400 400">'+[-90,-30,30,90,150,210].map((d,i)=>{const x=(Math.cos(d*Math.PI/180)*140).toFixed(1),y=(Math.sin(d*Math.PI/180)*140).toFixed(1);
   return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#faf9f6" stroke-width="30" stroke-linecap="round"/>`}).join('')+'</svg>';
@@ -151,7 +193,7 @@ window.referentTop=()=>{LV='top';try{$('lesson').classList.remove('on')}catch(e)
 const SGM=i=>{try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}};
 window.render=()=>{
   if(LV==='top'){const on=(isNew(-1)||isNew(-2));
-    $('list').innerHTML='<button data-i="o"><i class="mk">'+ASTB.replace('class="dotb"','')+'</i>orient'+(on?NEW:'')+'</button>'+LESSONS.map(([t],i)=>{const o=open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><i class="mk ps">${SGM(i)}</i>${t}${o&&isNew(i)?NEW:''}</button>`}).join('')}
+    $('list').innerHTML='<button data-i="o"><i class="mk">'+ASTB.replace('class="dotb"','')+'</i>orient'+(on?NEW:'')+'</button>'+LESSONS.map(([t],i)=>{const o=open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><i class="mk ps">${SGM(i)}</i>${t}${o&&isNew(i)?NEW:''}</button>`}).join('')+`<button data-i="c" class="${open(6)?'':'shut'}"><i class="mk ps">${COIN()}</i>${COIN_NAME}</button>`}
   else $('list').innerHTML=[['origin',-1],['the 3 dimensions',-2]].map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}">${MK(i)}${t}${o&&isNew(i)?NEW:''}</button>`}).join('');
   $('out').innerHTML=LV==='top'?STONE.replace('class="stone"','class="dotb stoneb"'):ASTB};
 
@@ -366,10 +408,10 @@ function tens(k,i){const t=TENS[k];if(i<0||i>=t.length){showPage(pg);return}TK=k
   const c=$('lbody').firstChild;c.querySelectorAll('.wordc').forEach(el=>{try{referentWord(el,el.dataset.w)}catch(e){}});c.querySelector('.tx').onclick=ev=>{ev.stopPropagation();showPage(pg)};
   c.onclick=ev=>{ev.stopPropagation();const r=c.getBoundingClientRect();tens(k,i+(ev.clientX-r.left>r.width/2?1:-1))}}
 $('lbody').addEventListener('click',e=>{const m=e.target.closest('.ax[data-k],.door[data-k]');if(!m)return;e.stopPropagation();const k=m.dataset.k;tens(isNaN(k)?k:+k,0)},true);
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i==='o'){LV='orient';render();corner();return}showLesson(+b.dataset.i)});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i==='o'){LV='orient';render();corner();return}if(b.dataset.i==='c'){if(!b.classList.contains('shut'))openCarry();return} /* the coin opens with flow */showLesson(+b.dataset.i)});
 $('back').onclick=e=>{e.stopPropagation();if(TK!=null){showPage(pg);return}$('lesson').classList.remove('on');corner()};
 /* the words never take you out; only the symbol does (Kevin, Dec 19) */
-$('out').onclick=()=>{if(LV==='orient'){LV='top';$('lesson').classList.remove('on');render();corner();return}if(EMB)parent.referentHome()}; /* the asterisk steps back to referent; the stone goes home (Kevin, Dec 19) */
+$('out').onclick=()=>{if($('carry').classList.contains('on')){closeCarry();return}if(LV==='orient'){LV='top';$('lesson').classList.remove('on');render();corner();return}if(EMB)parent.referentHome()}; /* the asterisk steps back to referent; the stone goes home (Kevin, Dec 19) */
 render();corner();addEventListener('focus',render);
 }
 

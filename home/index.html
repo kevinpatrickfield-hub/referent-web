@@ -22,7 +22,7 @@ html,body{height:100%;margin:0;background:#000}
 body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 [hidden]{display:none!important}
-#stage{position:fixed;left:50%;top:calc(50% - var(--lift,0px));width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));outline:1px solid #161616;outline-offset:2px;overflow:hidden}
+#stage{position:fixed;left:var(--sx,0px);top:var(--sy,0px);width:360px;height:413px;zoom:var(--k,1); /* zoom, not a scale transform: iOS mis-aims taps inside iframes under a transform (Kevin, Dec 19) */outline:1px solid #161616;outline-offset:2px;overflow:hidden}
 #home{position:absolute;inset:0;transition:opacity .6s ease}
 #home.away{opacity:0;pointer-events:none}
 /* orient in the middle, the other 6 signs on the ends of its three axes (Kevin, Dec 16, "E"; orient 100 px, a little smaller than the mock-up): drawn like the corner
@@ -97,14 +97,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='1.23'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.24'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
   const k=Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k));
   /* centred on the whole screen, even if a home-screen app starts below the status bar */
   const gap=navigator.standalone?Math.max(0,Math.min(80,screen.height-innerHeight)):0;
-  document.documentElement.style.setProperty('--lift',(gap/2)+'px')}
+  document.documentElement.style.setProperty('--lift',(gap/2)+'px');
+  document.documentElement.style.setProperty('--sx',((innerWidth-360*k)/2/k)+'px');document.documentElement.style.setProperty('--sy',((innerHeight-413*k)/2-gap/2)/k+'px')}
 fit();addEventListener('resize',fit);
 
 let H={all:false,tester:false}; // a fresh install starts as a real user (for Tyler, Dec 19): no tester bar, real timers. Testers turn it on by holding the bottom-right corner 5 s
@@ -256,8 +257,10 @@ function outFor(a){const k=APPS.indexOf(a);if(k<0)return;const d=ANG[POS[k]]+180
   $('out').innerHTML=bare(a.sign).replace('<svg ','<svg class="own" ');
   $('out').classList.add('on')}
 $('out').addEventListener('click',()=>window.referentHome());
-window.referentBusy=on=>$('out').classList.toggle('busy',!!on); /* a practice running: its sign leaves the corner (Kevin, Dec 19) */
+window.referentBusy=on=>{$('out').classList.toggle('busy',!!on);$('out').style.opacity='';$('out').style.transition=''};
+window.referentFade=p=>{const o=$('out');if(o.classList.contains('busy'))return;o.style.transition=p>0?'none':'';o.style.opacity=p>0?String(1-p):''}; /* a practice's hold: its sign leaves the corner as the hold draws in, and comes back if you let go (Kevin, Dec 19) */ /* a practice running: its sign leaves the corner (Kevin, Dec 19) */
 window.referentHome=()=>{$('out').classList.remove('busy');$('out').classList.remove('on');setTimeout(()=>checkUpdate(true),900);Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>$('home').classList.remove('away'),650);
+  if(H.walk&&H.open){const a=APPS.find(x=>x.id===H.open);if(a&&!passed[a.id]())pass7(a.id)} /* test: leaving a practice counts as its 7 days (Kevin, Dec 19) */
   document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render()};
 $('centre').addEventListener('click',()=>open(ORIENT));
 $('signs').addEventListener('click',e=>{
@@ -303,8 +306,9 @@ $('tClose').onclick=()=>{$('test').hidden=true};
 
 /* ---- tester mode (on unless turned off in the test settings): everything lit, quick timers inside each
    practice, and these buttons under the screen. Each presses the practice's own test setting. ---- */
+function pass7(id){const k='referent-home-'+id,j=read(k)||{};if(id==='witness')j.done={gazing:1};else j.cp=Math.max(1,j.cp||0);try{localStorage.setItem(k,JSON.stringify(j))}catch(e){}}
 const TB={
-  home:[[()=>H.all?'locks: off':'locks: on',()=>{H.all=!H.all;save();render()}],['7 days in one more',()=>{const n=APPS.findIndex(a=>!passed[a.id]());if(n<0)return;const k='referent-home-'+APPS[n].id,j=read(k)||{};if(APPS[n].id==='witness')j.done={gazing:1};else j.cp=Math.max(1,j.cp||0);try{localStorage.setItem(k,JSON.stringify(j))}catch(e){}render()}],['complete one more',()=>{const n=window.referentDone().indexOf(false);if(n>=0){tComplete(APPS[n].id);render()}}],['undo all',()=>{APPS.forEach(a=>tComplete(a.id,true));render()}],['reset everything',()=>$('tReset').click()]],
+  home:[[()=>H.all?'locks: off':'locks: on',()=>{H.all=!H.all;save();render()}],[()=>H.walk?'walk the order: on':'walk the order: off',()=>{H.walk=!H.walk;if(H.walk)H.all=false;save();render()}],['7 days in one more',()=>{const n=APPS.findIndex(a=>!passed[a.id]());if(n<0)return;pass7(APPS[n].id);render()}],['complete one more',()=>{const n=window.referentDone().indexOf(false);if(n>=0){tComplete(APPS[n].id);render()}}],['undo all',()=>{APPS.forEach(a=>tComplete(a.id,true));render()}],['reset everything',()=>$('tReset').click()]],
   arrive:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.arrive.contentWindow.completeDay()}catch(e){}}],['complete a sit','qSit'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
   begin:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.begin.contentWindow.completeDay()}catch(e){}}],['fill today’s list','tFill'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
   look:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.look.contentWindow.completeDay()}catch(e){}}],['next day','tNext'],['skip to the end','tEnd'],['develop now','tDev'],['reset','tReset']],
