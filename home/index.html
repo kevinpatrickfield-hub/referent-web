@@ -172,7 +172,7 @@ const POS=[0,3,1,4,2,5],AT=ANG.map((_,p)=>POS.indexOf(p)); // screen degrees: to
 /* tester mode no longer opens everything by itself (Kevin, Dec 16: a middle ground): it gives quick timers and the
    buttons under the screen, while the locks stay real unless "light all" is on */
 const lit=a=>H.all||!a.after||passed[a.after]();
-$('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,R=POS[i]%2?108:124,x=180+R*Math.cos(an),y=196+R*Math.sin(an); /* the far signs a little closer in, for depth (Kevin, Dec 19) */
+$('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,R=POS[i]===3?99:POS[i]%2?108:124,x=180+R*Math.cos(an),y=196+R*Math.sin(an); /* the far signs a little closer in, for depth (Kevin, Dec 19) */
   return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?bare(a.sign):''}<span class="nm"></span></button>`}).join('');
 /* orient: six half-axes from the centre, one per practice. At the centre, in a small gap, a small asterisk of six even
    arms, always white: the still point (Kevin, Dec 17). New things are marked in orient's list. An axis turns white when both its practices are complete */
