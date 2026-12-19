@@ -132,7 +132,7 @@ const DOTS='<svg viewBox="-200 -200 400 400"><circle r="42" fill="#faf9f6"/></sv
 function sign(i){if(i===-1)return DOTS;if(i<0)return TRI3;try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}}
 function done(){try{return parent.referentDone()}catch(e){return [false,false,false,false,false,false]}}
 /* a lesson is there as soon as its practice is lit (Kevin, Dec 17) */
-function open(i){if(i===6)return done().every(Boolean);try{return parent.referentLit()[i]}catch(e){return false}}
+function open(i){if(i===6){try{if(parent.referentAllOn())return true}catch(e){}return done().every(Boolean)}try{return parent.referentLit()[i]}catch(e){return false}}
 /* each practice's how-to: its current line(s) and its tips. The practice gives them (through home); before it has
    ever been opened, its first stage, as written here. Keep these in step with each practice's own howText and TIPS */
 /* a line on what each practice is for, above its how-to (Kevin, Dec 17); arrive's only, for now */

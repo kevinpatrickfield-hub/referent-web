@@ -98,7 +98,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 
 <script>
 {
-const VERSION='1.26'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.27'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -163,8 +163,8 @@ const APPS=[ // in the order they open; where each sits is POS above (Kevin, Dec
   {id:'begin',sign:'begin',page:'begin.html',after:'arrive'},
   {id:'look',sign:'corners',page:'look.html',after:'begin'},
   {id:'rest',sign:'know',page:'rest.html',after:'look'},
-  {id:'ask',sign:'dots',page:'ask.html',after:'rest'},
-  {id:'witness',sign:'rings',page:'witness.html',after:'ask'},
+  {id:'ask',sign:'dots',page:'sketch.html?p=wonder',after:'rest'}, /* wonder and witness are sketches for now (Kevin, Dec 19); ask.html and witness.html are kept */
+  {id:'witness',sign:'rings',page:'sketch.html?p=witness',after:'ask'},
 ];
 const ORIENT={id:'orient',page:'orient.html'}; // the lessons
 const ANG=[-90,-30,30,90,150,210];
@@ -198,6 +198,7 @@ const TK=.24,TW=(r,near)=>AW*(1+(near?1:-1)*TK*r/AL);
 $('pips').innerHTML=ANG.map((d,i)=>{const a=d*Math.PI/180;return `<i class="pip" data-i="${i}" style="left:${(180+84*Math.cos(a)).toFixed(1)}px;top:${(196+84*Math.sin(a)).toFixed(1)}px"></i>`}).join('');
 window.referentSigns=()=>APPS.map(a=>bare(a.sign));
 /* a lesson opens once its practice's first 7 days are done, as its small circle appears (Kevin, Dec 16) */
+window.referentAllOn=()=>!!H.all; /* locks off opens flow and carry too, for testing (Kevin, Dec 19) */
 window.referentOpen=()=>APPS.map(a=>H.all||passed[a.id]());
 /* the doorway (Kevin, Dec 17): each practice's "?" opens its lesson in orient, which holds the how-to and tips.
    A lesson is there as soon as its practice is lit. Orient marks what it has shown (referent-home-seen-<id>, the stage);
@@ -243,7 +244,7 @@ function open(a){
   if(!f){f=document.createElement('iframe');f.className='frame';f.title='referent · '+a.id;
     f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');
     ready=new Promise(ok=>{f.addEventListener('load',()=>{try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}#name{right:auto!important;left:2px!important}' /* names bottom left, the way out bottom right (Kevin, Dec 17) */;f.contentDocument.head.appendChild(st)}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
-    f.src=a.page+'?v='+VERSION;$('stage').appendChild(f);frames[a.id]=f}
+    f.src=a.page+(a.page.includes('?')?'&':'?')+'v='+VERSION;$('stage').appendChild(f);frames[a.id]=f}
   // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
   $('home').classList.add('away');H.open=a.id;save();
   Promise.all([ready,new Promise(ok=>setTimeout(ok,700))]).then(()=>{if(a.id==="orient")try{if(lessonNext==null&&f.contentWindow.referentTop)f.contentWindow.referentTop();f.contentWindow.render();if(lessonNext!=null)f.contentWindow.showLesson(lessonNext,true)}catch(e){}lessonNext=null;
