@@ -7,9 +7,9 @@
 <title>referent · notice</title>
 <style>
 /* referent · look (look Dec 15, look again Dec 16) inside the combined app, matching the Light tester 0.12 (Dec 15). Before a journey
-   the sign alone; a hold draws its corners into a square, which rises as the 21 days come up beneath it. Each day a
-   hold runs a white line around the square and the camera opens; a hold anywhere takes the photo. At the end the
-   square goes, the days grow, count down to developing, and the photos come up one at a time.
+   the sign alone; a hold draws its four corners in white, which rise as the 21 days come up beneath it. Each day a
+   hold draws the corners in white and the camera opens; a hold anywhere takes the photo. At the end the
+   corners go, the days grow, count down to developing, and the photos come up one at a time.
    Edited by hand (no longer generated from look/index.html). */
 :root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -91,7 +91,7 @@ body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important
 <body>
 <main id="home" class="stage" aria-label="referent · notice">
   <div id="holdArea" aria-label="press and hold"></div>
-  <svg id="art" viewBox="0 0 360 413" aria-hidden="true"><path id="stoneP" d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" transform="translate(117.08 93.7) scale(0.17978)" fill="none" stroke="#faf9f6" stroke-width="10.57" style="transition:opacity .9s ease"/><g id="sign" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><path id="around" fill="none" stroke="#faf9f6" stroke-width="3" stroke-linecap="square"/></svg>
+  <svg id="art" viewBox="0 0 360 413" aria-hidden="true"><path id="stoneP" d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" transform="translate(117.08 93.7) scale(0.17978)" fill="none" stroke="#faf9f6" stroke-width="10.57" style="transition:opacity .9s ease"/><g id="sign" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><path id="around" fill="none" stroke="#faf9f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <div id="days"></div>
   <div id="dev"></div>
   <button id="again" hidden aria-label="hold to begin another journey"><svg viewBox="0 0 40 40"><g id="againG" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></g></svg></button>
@@ -216,10 +216,16 @@ function aroundPath(cx,cy,s,p){if(p<=0)return'';const h=s/2,pt=[[cx-h,cy-h],[cx+
 /* the stone's centre at y 180 (as in arrive and become); its window's centre at y 160.5, where the sign sits */
 const SIGN=44,SQ=44,CX=180,SQ_Y=160.5,MID=206.5;
 const sign=$('sign'),around=$('around'),daysEl=$('days');
-function drawSign(p,rise){ // before a journey the stone is empty (Kevin, Dec 15); a hold draws the square in white
-  if(p>=1){drawSquare(true,0);return}sign.innerHTML='';around.setAttribute('d',aroundPath(CX,SQ_Y,40,p))}
-function drawSquare(white,p){sign.innerHTML='<rect x="'+(CX-20)+'" y="'+(SQ_Y-20)+'" width="40" height="40" stroke="'+(white?'#faf9f6':'rgb(110,107,104)')+'" stroke-width="3"/>';
-  around.setAttribute('d',aroundPath(CX,SQ_Y,40,p))}
+/* notice's sign is the four corners, as on the home (Kevin, Dec 19: back from the square); a hold draws all four in white at once */
+const CH=20,CA=14;
+function cornersPart(cx,cy,h,arm,p){if(p<=0)return'';let d='';const L=2*arm;for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+  const a=[cx+sx*h,cy+sy*(h-arm)],c=[cx+sx*h,cy+sy*h],b=[cx+sx*(h-arm),cy+sy*h];let left=p*L;
+  d+='M'+a[0]+' '+a[1];const f1=Math.min(1,left/arm);d+='L'+(a[0]+(c[0]-a[0])*f1)+' '+(a[1]+(c[1]-a[1])*f1);left-=arm;
+  if(left>0){const f2=Math.min(1,left/arm);d+='L'+(c[0]+(b[0]-c[0])*f2)+' '+(c[1]+(b[1]-c[1])*f2)}}return d}
+function drawSign(p,rise){ // before a journey the stone is empty (Kevin, Dec 15); a hold draws the corners in white
+  if(p>=1){drawSquare(true,0);return}sign.innerHTML='';around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
+function drawSquare(white,p){sign.innerHTML='<path d="'+cornersPath(CX,SQ_Y,CH,CA)+'" stroke="'+(white?'#faf9f6':'rgb(110,107,104)')+'" stroke-width="3"/>';
+  around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
 
 for(let i=0;i<DAYS;i++){const d=document.createElement('button');d.className='day';d.setAttribute('aria-label','day '+(i+1));d.onclick=()=>{if(mode()==='end'&&J.revealed)openOne(i)};daysEl.appendChild(d)}
 let daysShown=null,opening=false,hold=0,camOpen=false,lastMode=null,reveal=null;
