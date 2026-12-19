@@ -22,7 +22,8 @@ html,body{height:100%;margin:0;background:#000}
 body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 [hidden]{display:none!important}
-#stage{position:fixed;left:var(--sx,0px);top:var(--sy,0px);width:360px;height:413px;zoom:var(--k,1); /* zoom, not a scale transform: iOS mis-aims taps inside iframes under a transform (Kevin, Dec 19) */outline:1px solid #161616;outline-offset:2px;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;padding-bottom:var(--gapb,0px);box-sizing:border-box} /* the stage centred by the page itself, so no left/top meets zoom (v1.26: Safari went white) */
+#stage{position:relative;flex:none;width:360px;height:413px;zoom:var(--k,1); /* zoom, not a scale transform: iOS mis-aims taps inside iframes under a transform (Kevin, Dec 19) */outline:1px solid #161616;outline-offset:2px;overflow:hidden}
 #home{position:absolute;inset:0;transition:opacity .6s ease}
 #home.away{opacity:0;pointer-events:none}
 /* orient in the middle, the other 6 signs on the ends of its three axes (Kevin, Dec 16, "E"; orient 100 px, a little smaller than the mock-up): drawn like the corner
@@ -97,7 +98,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='1.25'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.26'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -105,11 +106,7 @@ function fit(){
   /* centred on the whole screen, even if a home-screen app starts below the status bar */
   const gap=navigator.standalone?Math.max(0,Math.min(80,screen.height-innerHeight)):0;
   document.documentElement.style.setProperty('--lift',(gap/2)+'px');
-  /* browsers differ on whether a zoomed element's own left/top are zoomed too (Safari and Chromium disagree), so measure
-     how a test offset lands and place the stage from that (v1.25: the screen was off centre on iPhone) */
-  const de=document.documentElement.style,st=$('stage');de.setProperty('--sx','100px');de.setProperty('--sy','100px');
-  const r=st.getBoundingClientRect(),fx=(r.left/100)||1,fy=(r.top/100)||1;
-  de.setProperty('--sx',((innerWidth-r.width)/2/fx)+'px');de.setProperty('--sy',(((innerHeight-r.height)/2-gap/2)/fy)+'px')}
+  document.documentElement.style.setProperty('--gapb',gap+'px')}
 fit();addEventListener('resize',fit);
 
 let H={all:false,tester:false}; // a fresh install starts as a real user (for Tyler, Dec 19): no tester bar, real timers. Testers turn it on by holding the bottom-right corner 5 s
