@@ -31,8 +31,8 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
    turns white once the practice it points to is complete (all 21 days); the signs on the solid halves a little bigger,
    so the whole thing reads in depth. A tap on orient opens the lessons */
 #signs{position:absolute;inset:0;pointer-events:none}.sign{pointer-events:auto}
-.sign{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px}
-#centre{position:absolute;left:calc(180px - var(--os,148px)/2);top:calc(196px - var(--os,148px)/2);width:var(--os,148px);height:var(--os,148px);overflow:visible;cursor:pointer;z-index:1}
+.sign{position:absolute;width:88px;height:88px;margin:-44px 0 0 -44px}
+#centre{position:absolute;left:calc(180px - var(--os,170px)/2);top:calc(222px - var(--os,170px)/2);width:var(--os,170px);height:var(--os,170px);overflow:visible;cursor:pointer;z-index:1}
 #centre svg{width:100%;height:100%;overflow:visible}
 #centre path{fill:#4a4845;transition:fill 1.6s ease}#centre path.on{fill:var(--ink)}
 #centre .nd path{fill:var(--ink)}#centre .nd{opacity:1} /* a dot where the axes meet: something new inside (Kevin, Dec 17) */
@@ -40,9 +40,9 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 .pip.on{opacity:1}.pip.full{background:var(--ink);border-color:var(--ink)}
 .sign.near svg{transform:scale(1.14)}.sign.far svg{transform:scale(.8)}
 .sign.empty{pointer-events:none}
-.sign svg{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;overflow:visible;transition:opacity .6s ease}
+.sign svg{position:absolute;left:50%;top:50%;width:69px;height:69px;margin:-34.5px 0 0 -34.5px;overflow:visible;transition:opacity .6s ease}
 .sign.dim svg{opacity:.22}
-.sign .nm{position:absolute;left:50%;top:calc(50% + 46px);transform:translateX(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
+.sign .nm{position:absolute;left:50%;top:calc(50% + 50px);transform:translateX(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .sign .nm.on{opacity:1}
 /* wordless: the corner is empty; holding it 5 s opens the test settings */
 #name{position:absolute;bottom:0;right:0;width:96px;height:44px}
@@ -98,15 +98,15 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 
 <script>
 {
-const VERSION='1.28'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.29'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
   const k=Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k));
   /* centred on the whole screen, even if a home-screen app starts below the status bar */
   const gap=navigator.standalone?Math.max(0,Math.min(80,screen.height-innerHeight)):0;
-  document.documentElement.style.setProperty('--lift',(gap/2)+'px');
-  document.documentElement.style.setProperty('--gapb',gap+'px')}
+  /* v1.29: no lift. With the translucent status bar the page already fills the whole screen, and lifting by the gap put home too high (Kevin, Dec 19) */
+  void gap}
 fit();addEventListener('resize',fit);
 
 let H={all:false,tester:false}; // a fresh install starts as a real user (for Tyler, Dec 19): no tester bar, real timers. Testers turn it on by holding the bottom-right corner 5 s
@@ -175,7 +175,7 @@ const POS=[0,3,2,5,4,1],AT=ANG.map((_,p)=>POS.indexOf(p));  /* depth (Kevin, Dec
 /* tester mode no longer opens everything by itself (Kevin, Dec 16: a middle ground): it gives quick timers and the
    buttons under the screen, while the locks stay real unless "light all" is on */
 const lit=a=>H.all||!a.after||passed[a.after]();
-$('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,R=POS[i]===3?99:POS[i]%2?108:124,x=180+R*Math.cos(an),y=196+R*Math.sin(an); /* the far signs a little closer in, for depth (Kevin, Dec 19) */
+$('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,R=POS[i]===3?114:POS[i]%2?124:143,x=180+R*Math.cos(an),y=222+R*Math.sin(an); /* v1.29: the whole figure 15% bigger, to fill the screen, and centred in it (Kevin, Dec 19) */ /* the far signs a little closer in, for depth (Kevin, Dec 19) */
   return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?bare(a.sign):''}<span class="nm"></span></button>`}).join('');
 /* orient: six half-axes from the centre, one per practice. At the centre, in a small gap, a small asterisk of six even
    arms, always white: the still point (Kevin, Dec 17). New things are marked in orient's list. An axis turns white when both its practices are complete */
@@ -195,7 +195,7 @@ const TK=.24,TW=(r,near)=>AW*(1+(near?1:-1)*TK*r/AL);
   +ANG.map((d,i)=>i%2?'':axis(d,i)).join('')+'<g class="nd">'+ANG.map(d=>arm(d,AR-5.5)).join('')+'</g></svg>'}
 /* a small circle on each axis, between orient and the sign (Kevin): it appears, empty, once the practice's first
    7 days are done (which opens the next one), and fills white with the line when the whole journey is complete */
-$('pips').innerHTML=ANG.map((d,i)=>{const a=d*Math.PI/180;return `<i class="pip" data-i="${i}" style="left:${(180+84*Math.cos(a)).toFixed(1)}px;top:${(196+84*Math.sin(a)).toFixed(1)}px"></i>`}).join('');
+$('pips').innerHTML=ANG.map((d,i)=>{const a=d*Math.PI/180;return `<i class="pip" data-i="${i}" style="left:${(180+106*Math.cos(a)).toFixed(1)}px;top:${(222+106*Math.sin(a)).toFixed(1)}px"></i>`}).join('');
 window.referentSigns=()=>APPS.map(a=>bare(a.sign));
 /* a lesson opens once its practice's first 7 days are done, as its small circle appears (Kevin, Dec 16) */
 window.referentAllOn=()=>!!H.all; /* locks off opens flow and carry too, for testing (Kevin, Dec 19) */
