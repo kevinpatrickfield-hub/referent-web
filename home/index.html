@@ -96,7 +96,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 <script>
 {
-const VERSION='1.21'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.22'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -243,7 +243,7 @@ function open(a){
     f.src=a.page+'?v='+VERSION;$('stage').appendChild(f);frames[a.id]=f}
   // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
   $('home').classList.add('away');H.open=a.id;save();
-  Promise.all([ready,new Promise(ok=>setTimeout(ok,700))]).then(()=>{if(a.id==="orient")try{f.contentWindow.render();if(lessonNext!=null)f.contentWindow.showLesson(lessonNext,true)}catch(e){}lessonNext=null;
+  Promise.all([ready,new Promise(ok=>setTimeout(ok,700))]).then(()=>{if(a.id==="orient")try{if(lessonNext==null&&f.contentWindow.referentTop)f.contentWindow.referentTop();f.contentWindow.render();if(lessonNext!=null)f.contentWindow.showLesson(lessonNext,true)}catch(e){}lessonNext=null;
     f.classList.add("on");outFor(a);opening=false;bar();try{f.contentWindow.referentShown&&f.contentWindow.referentShown()}catch(e){}
     try{f.contentWindow.focus()}catch(e){}});
 }
