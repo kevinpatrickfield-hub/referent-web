@@ -85,10 +85,12 @@ body.fresh #how span{color:var(--ink)}
 #test div{display:flex;flex-direction:column;align-items:flex-start}
 #test button{padding:11px 0;font-size:16px}
 body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease} /* during a practice the corners go; its sign is the only one on screen (Kevin, Dec 19) */
+html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
 </style>
 <script src="words.js"></script>
 </head>
 <body>
+<script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
 <main id="home" class="stage" aria-label="referent · notice">
   <div id="holdArea" aria-label="press and hold"></div>
   <svg id="art" viewBox="0 0 360 413" aria-hidden="true"><path id="stoneP" d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" transform="translate(117.08 93.7) scale(0.17978)" fill="none" stroke="#faf9f6" stroke-width="10.57" style="transition:opacity .9s ease"/><g id="sign" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><path id="around" fill="none" stroke="#faf9f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
