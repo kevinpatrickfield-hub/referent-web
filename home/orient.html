@@ -249,7 +249,7 @@ const WSIGN=n=>WDEFS+(()=>{
   return '<g class="wshr">'+[-90,-30,30].map(d=>'<g transform="rotate('+d+')">'+OHG(-OL,OL)+'</g>').join('')+'</g><circle class="wdot" r="9" fill="'+WONE+'"/>'})(); /* the asterisk shrinks back into the one dot */
 const WHOLE={
  w0:[0,''], /* before words: the dot, and no words (Kevin, Dec 19) */
- w1:[1,'<p>Language divides, and a world appears, made of opposites:</p><div class="wpairs">'+[['light','dark'],['birth','death'],['inside','outside'],['asleep','awake'],['me','you'],['right','wrong']].map(([a,b])=>'<span>'+a+'</span><i></i><span>'+b+'</span>').reduce((h,x,i)=>h+(i%2?'<b></b>':'')+x,'')+'</div>'],
+ w1:[1,'<p>Language divides, and a world appears, made of opposites:</p><div class="wpairs">'+[['light','dark'],['birth','death'],['inside','outside'],['dreaming','waking'],['me','you'],['right','wrong']].map(([a,b])=>'<span>'+a+'</span><i></i><span>'+b+'</span>').reduce((h,x,i)=>h+(i%2?'<b></b>':'')+x,'')+'</div>'],
  w2:[2,'<p>We forget. Grasping one side and resisting the other, we become lost.</p>'],
  w3:[3,'<p>We remember. Each side is defined by its opposite.</p>'],
  w4:[4,'<p>Rediscovering these connections, we arrive at the origin.</p>'],
