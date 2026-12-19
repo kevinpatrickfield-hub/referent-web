@@ -296,7 +296,8 @@ function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('less
     const ax=[['being','doing',0,'body'],['open','focus',2,'mind'],['alone','together',4,'heart']];
     for(const k of [0,2,4])if(!TENS[k]||/to be written/.test(TENS[k][0][1]))L[k]=false; /* a dimension is white only once its pages are written; for now only body (Kevin, Dec 18: "Only body is white at first") */ /* the pairs alone, renamed (Kevin, Dec 17) */
     /* each word with its practice's sign beside it, shown once that practice is lit (Kevin, Dec 17) */
-    b.innerHTML='<div class="pg how axes"><h3 class="axt">the 3 dimensions<br>of practice</h3>'+ax.map(([a,z,k,w])=>'<p class="ax'+(L[k]?' on':'')+'"'+(L[k]?' data-k="'+k+'"':'')+'><span class="wd">'+SG(k)+'</span><i class="ln"></i>'+(L[k]?'<button class="mid open" data-k="'+k+'">'+w+(TENS[k]&&!/to be written/.test(TENS[k][0][1])&&!tensSeen(k)?NEW:'')+'</button>':'<span class="mid">'+w+'</span>')+'<i class="ln"></i><span class="wd">'+SG(k+1)+'</span></p>').join('')+'</div>'}
+    b.innerHTML='<div class="pg how axes"><h3 class="axt">the 3 dimensions<br>of practice</h3>'+ax.map(([a,z,k,w])=>'<p class="ax'+(L[k]?' on':'')+'"'+(L[k]?' data-k="'+k+'"':'')+'><span class="wd">'+SG(k)+'</span><i class="ln"></i>'+(L[k]?'<button class="mid open" data-k="'+k+'">'+w+(TENS[k]&&!/to be written/.test(TENS[k][0][1])&&!tensSeen(k)?NEW:'')+'</button>':'<span class="mid">'+w+'</span>')+'<i class="ln"></i><span class="wd">'+SG(k+1)+'</span></p>').join('')+'</div>'
+    if(!wasT&&was!=='axes')dimsIntro(b.querySelector('.axes'))}
   else if(p==='how')b.innerHTML='<div class="pg how lp'+(ps.length>1?' md':'')+'">'+(PHRASE[cur.id]?'<h3 class="pw"><i class="tsg">'+cur.sign+'</i>'+cur.name+'</h3><p class="ph">'+PHRASE[cur.id]+'</p>'+'':INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+(cur.how.tips&&cur.how.tips.length&&cur.how.stage>0?'<div class="tip"><p class="tt">tip'+(cur.how.tips.length>1?'s':'')+'</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>':'')+DOOR()+'</div>';
   else if(p==='tips')b.innerHTML='<div class="pg how"><p class="tl">tips</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
@@ -358,6 +359,30 @@ $('back').onclick=e=>{e.stopPropagation();if(TK!=null){showPage(pg);return}$('le
 $('out').innerHTML=ASTB; /* on orient's list, orient's own sign bottom right: back to the six (Kevin, Dec 19) */$('out').onclick=()=>{if(EMB)parent.referentHome()};
 render();corner();addEventListener('focus',render);
 }
+
+/* the 3 dimensions open as the front page's asterisk, growing from the centre, near halves solid and far halves dashed;
+   then its 3 lines become whole (the dashes filled), separate, turn level the shortest way and become the 3 lines of body, mind and heart (Kevin, Dec 19) */
+function dimsIntro(pgEl){
+  if(!pgEl||!pgEl.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const rows=[...pgEl.querySelectorAll('.ax')];if(rows.length!==3)return;
+  const P=pgEl.getBoundingClientRect(),geo=rows.map(r=>{const l=r.querySelectorAll('.ln'),a=l[0].getBoundingClientRect(),z=l[l.length-1].getBoundingClientRect();return {x:(a.left+z.right)/2-P.left,y:a.top-P.top,h:(z.right-a.left)/2}});
+  const u=148/320,AR=28,AG=12,AW=11,DW=8,AL=4*AR+3*AG,HL=(AL-5.5)*u,dim=getComputedStyle(rows[0].querySelector('.ln')).borderTopColor;
+  const ln=(a,b,w,attr)=>'<line x1="'+(a*u).toFixed(1)+'" y1="0" x2="'+(b*u).toFixed(1)+'" y2="0" stroke="#faf9f6" stroke-width="'+(w*u).toFixed(2)+'" stroke-linecap="round" vector-effect="non-scaling-stroke"'+(attr||'')+'/>';
+  const ax=()=>'<g class="parts">'+ln(-(AL-5.5),-(AR+AG+5.5),AW)+[1,2,3].map(k=>{const a=k*(AR+AG);return ln(a+DW/2,a+AR-DW/2,DW)}).join('')+ln(-(AR-5.5),AR-5.5,AW)+'</g>'+ln(-(AL-5.5),AL-5.5,AW,' class="full" opacity="0"');
+  const cx=P.width/2,cy=geo[1].y,ANG=[-90,-30,30];
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('style','position:absolute;left:0;top:0;width:'+P.width+'px;height:'+P.height+'px;overflow:visible;pointer-events:none');
+  svg.innerHTML=ANG.map(()=>'<g>'+ax()+'</g>').join('');pgEl.appendChild(svg);
+  const hide=[...pgEl.querySelectorAll('.ax .wd,.ax .mid')],lns=[...pgEl.querySelectorAll('.ax .ln')];
+  hide.forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:800,delay:3300,fill:'both',easing:'ease'}));
+  lns.forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:1,delay:3400,fill:'both'}));
+  const E='cubic-bezier(.45,0,.25,1)';
+  [...svg.children].forEach((g,k)=>{let r=ANG[k]-180;if(r<=-180)r+=360;const G=geo[k],at=(x,y,rot,sx,sy)=>'translate('+x+'px,'+y+'px) rotate('+rot+'deg) scale('+sx+','+sy+')';
+    g.animate([{transform:at(cx,cy,r,0,0),offset:0},{transform:at(cx,cy,r,1,1),offset:.3,easing:E},{transform:at(cx,cy,r,1,1),offset:.5,easing:E},{transform:at(G.x,G.y,Math.abs(r)>90?Math.sign(r)*180:0,G.h/HL,1),offset:1}],{duration:3200,delay:200,fill:'both',easing:'linear'});
+    g.querySelector('.parts').animate([{opacity:1},{opacity:0}],{duration:600,delay:1800,fill:'both',easing:'ease'});
+    const f=g.querySelector('.full');f.animate([{opacity:0},{opacity:1}],{duration:600,delay:1800,fill:'both',easing:'ease'});
+    f.animate([{strokeWidth:(AW*u)+'px',stroke:'#faf9f6'},{strokeWidth:'1px',stroke:dim}],{duration:1600,delay:1800,fill:'both',easing:E})});
+  setTimeout(()=>svg.remove(),3450)}
 </script>
 </body>
 </html>
