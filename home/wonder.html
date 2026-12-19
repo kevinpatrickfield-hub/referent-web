@@ -49,7 +49,7 @@ const lit=p=>$('lit').setAttribute('stroke-dashoffset',String(1-Math.max(0,Math.
   el.addEventListener('contextmenu',e=>e.preventDefault())}
 /* the tester's 'play the sign': the hold's animation on its own, then back */
 window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(lit)(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{$('lit').style.transition='stroke-dashoffset 1.6s ease';lit(0);setTimeout(()=>$('lit').style.transition='',1700)},1400)};requestAnimationFrame(step)};
-$('name').onclick=()=>{if(EMB)parent.referentHome()};
+/* the words never take you out; only the symbol does (Kevin, Dec 19) */
 }
 </script>
 </body>

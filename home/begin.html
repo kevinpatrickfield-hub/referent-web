@@ -515,7 +515,7 @@ function resumeTimer(){
 }
 
 /* ---- the name: a tap hides it; a tap on the same corner brings it back ---- */
-$('name').addEventListener('click',()=>{if(window.parent!==window){parent.referentHome();return}J.nameHidden=!J.nameHidden;save();render()});
+$('name').addEventListener('click',()=>{if(window.parent!==window)return; /* the words never take you out; only the symbol does (Kevin, Dec 19) */J.nameHidden=!J.nameHidden;save();render()});
 
 /* ---- the ? : a tap opens the pages; 5 quick taps, or holding it 15 seconds, opens the test settings ---- */
 let qTimer=0,qOpened=false;

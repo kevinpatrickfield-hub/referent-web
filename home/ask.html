@@ -392,7 +392,7 @@ function showHow(t){hp=Math.max(0,Math.min(1,t||0));
 $('repBack').onclick=()=>{$('report').hidden=true};
 $('howBack').onclick=()=>{$('howPage').hidden=true;const first=!J.seenHow;if(first){J.seenHow=true;save();dropDots()}render()};
 function firstSeen(){J.seenHow=true;save();dropDots();render()}
-$('name').onclick=()=>{if(EMB){parent.referentHome();return}J.nameHidden=!J.nameHidden;save();render()};
+$('name').onclick=()=>{if(EMB)return; /* the words never take you out; only the symbol does (Kevin, Dec 19) */J.nameHidden=!J.nameHidden;save();render()};
 
 /* ---- testing ---- */
 function openTest(){$('tShort').textContent='short timers: '+(short?'on':'off');$('test').hidden=false}

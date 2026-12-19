@@ -425,7 +425,7 @@ $('q36Back').onclick=()=>{clearInterval(qTimer);if(Q){Q=null;wake(false);open36(
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('#howPage .pane').forEach(p=>p.hidden=p.id!==b.dataset.p)});
 $('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save()}render()};
-$('name').onclick=()=>{if(EMB){parent.referentHome();return}J.nameHidden=!J.nameHidden;save();render()};
+$('name').onclick=()=>{if(EMB)return; /* the words never take you out; only the symbol does (Kevin, Dec 19) */J.nameHidden=!J.nameHidden;save();render()};
 function openTest(){$('tShort').textContent='short turns: '+(short?'on':'off');$('test').hidden=false}
 $('tShort').onclick=()=>{short=!short;openTest();render()};
 $('tUndone').onclick=()=>{J.done={};save();$('test').hidden=true;render()};
