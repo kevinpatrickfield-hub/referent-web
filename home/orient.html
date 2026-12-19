@@ -26,7 +26,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .how .intro{color:var(--ink);margin-bottom:22px}
 /* a dimension's own page, from its word on the pairs page (mock-up, Dec 18): body opens on Kevin's poem */
 .axes .ax .mid.open{color:var(--ink);font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:3px}.axes .ax[data-k]{cursor:pointer}.axes .ax .new{display:flex}.axes .ax .new svg{width:8px;height:8px;overflow:visible}
-.tcard{inset:-10px -12px 0!important;border:1px solid #4a4a4a;border-radius:16px}.tcard .tens{position:absolute;inset:0 22px 30px;display:flex;flex-direction:column;justify-content:flex-start;padding-top:46px} /* body and its pair stay put from page to page (Kevin, Dec 19) */.tcard .tx{position:absolute;top:6px;right:6px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;z-index:1}.tcard .tx svg{width:14px;height:14px}.tcard .tx line{stroke:var(--info);stroke-width:1.2;stroke-linecap:round}.tdots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px}.tdots i{width:5px;height:5px;border-radius:50%;background:var(--dim)}.tdots i.on{background:var(--ink)}.axes .axt{font-weight:400;font-size:24px;line-height:1.25;color:var(--ink);margin:0 0 40px}.tens h3{font-weight:400;font-size:24px;margin:0 0 4px}.tens .tl{display:flex;align-items:center;color:var(--dim);font-size:15px;margin:2px 0 30px}.tens .tl span{display:flex;align-items:center;gap:6px;transition:color .6s ease}.tens .tl span.on{color:var(--ink)}.tens .tl .m{font-size:13px}.tens .tl .ln{flex:1;height:0;border-top:1px solid var(--dim);margin:2px 10px 0}.tens .tl .sg{display:inline-flex;width:14px;height:14px;flex:none;opacity:.35}.tens .tl .sg svg{width:14px;height:14px;overflow:visible}.tens .tl .on .sg{opacity:1}.tens .poem p{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .poem p.gap{height:16px}.tens .say{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .say.gap{margin-top:14px}.tens .q{color:var(--dim);font-size:14px}
+.tcard{inset:-10px -12px 0!important;border:1px solid #4a4a4a;border-radius:16px}.tcard .tens{position:absolute;inset:0 22px 30px;display:flex;flex-direction:column;justify-content:flex-start;padding-top:46px} /* body and its pair stay put from page to page (Kevin, Dec 19) */.tcard .tx{position:absolute;top:6px;right:6px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;z-index:1}.tcard .tx svg{width:14px;height:14px}.tcard .tx line{stroke:var(--info);stroke-width:1.2;stroke-linecap:round}.tdots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px}.tdots i{width:5px;height:5px;border-radius:50%;background:var(--dim)}.tdots i.on{background:var(--ink)}.axes .axt{font-weight:400;font-size:24px;line-height:1.25;color:var(--ink);margin:0 0 40px}.tens h3{font-weight:400;font-size:24px;margin:0 0 4px}.tens .tl{display:flex;align-items:center;color:var(--dim);font-size:14px;margin:0 0 30px}.tens .tl .m{color:var(--ink);font-size:26px}.tcard .tens{text-align:center}.tcard .tens .poem p{text-align:center}.pp[data-k]{cursor:pointer}.pp .new{display:flex;margin-left:2px}.pp .new svg{width:8px;height:8px;overflow:visible}.wordc{position:relative;flex:1;margin:-20px -22px 0}.tens .tl span{display:flex;align-items:center;gap:6px;transition:color .6s ease}.tens .tl span.on{color:var(--ink)}.tens .tl .ln{flex:1;height:0;border-top:1px solid var(--dim);margin:2px 10px 0}.tens .tl .sg{display:inline-flex;width:14px;height:14px;flex:none;opacity:.35}.tens .tl .sg svg{width:14px;height:14px;overflow:visible}.tens .tl .on .sg{opacity:1}.tens .poem p{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .poem p.gap{height:16px}.tens .say{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .say.gap{margin-top:14px}.tens .q{color:var(--dim);font-size:14px}
 /* each lesson opens on its word, bigger, with its phrase beneath (Kevin, Dec 18) */
 .how .pw{font-weight:400;font-size:24px;line-height:1.2;margin:0 0 6px;color:var(--ink)}.how .ph{color:var(--info);font-size:16px;margin:0 0 26px}.how .pp{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin:-12px 0 28px}.how .pp i{width:22px;border-top:1px solid var(--dim)}
 #list button .ph{color:var(--dim);font-size:13px;margin-left:2px}
@@ -93,13 +93,13 @@ function open(i){if(i===6)return done().every(Boolean);try{return parent.referen
    ever been opened, its first stage, as written here. Keep these in step with each practice's own howText and TIPS */
 /* a line on what each practice is for, above its how-to (Kevin, Dec 17); arrive's only, for now */
 const INTRO={arrive:'arrive helps you pause during your day.',begin:'become helps you give yourself fully to what you\'re doing.',
-  look:'notice helps you see what\'s in front of you.',rest:'know helps you find stillness.',ask:'wonder helps you discover yourself.',
+  look:'notice helps you see what\'s in front of you.',rest:'know helps you find stillness.',ask:'wonder helps you discover your self.',
   witness:'witness helps you discover another.'};
 const IDS=['arrive','begin','look','rest','ask','witness'];
 /* the six in a phrase each, in pairs: be / do, open / focus, yourself / another (Kevin, Dec 18) */
 /* each practice's pair: the practice stands where the two meet (Kevin, Dec 19) */
 const PAIR={arrive:['dreaming','waking'],begin:['birth','death'],look:['light','dark'],rest:['right','wrong'],ask:['inside','outside'],witness:['me','you']};
-const PHRASE={arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'focus your mind',ask:'find yourself',witness:'find another'};
+const PHRASE={arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'focus your mind',ask:'find your self',witness:'find another'};
 const FIRST={
   arrive:{stage:0,text:['To begin, press and hold the stone for your first 3-minute moment.'],tips:['Interrupted? Hold the stone again during a moment to undo it. It won\'t count.']},
   begin:{stage:0,text:['Choose 3 actions.','Give each one your undivided attention for 7&nbsp;minutes.'],tips:['Hold an action to begin it.','Interrupted? Hold it again to start it over.']},
@@ -199,7 +199,7 @@ const why=(ps)=>'<div class="why"><h2>by design</h2>'+ps.map(p=>'<p>'+p+'</p>').
    triangle are out of the app for now, kept in WHAT, LADDER and the doc for a later home */
 const PAGES={
   referent:['def','w0','w1','w2','w3','w4','w5','axes'],
-  arrive:['word:ma'],become:['word:narikiru'],notice:['word:ichigo'],know:['word:mu'],wonder:['word:taigi'] /* 大疑, great doubt (Kevin, Dec 17) */,witness:['word:funi'],flow:['word:yugen'],
+  arrive:[],become:['word:narikiru'],notice:['word:ichigo'],know:['word:mu'],wonder:['word:taigi'] /* 大疑, great doubt (Kevin, Dec 17) */,witness:['word:funi'],flow:['word:yugen'],
 };
 let cur=null,pg=0;
 /* the pages of a lesson: the how-to, the tips, then the about pages. The contemplation appears only once the
@@ -236,8 +236,8 @@ const WDEFS='<defs>'+WLG('wrain',-OL,0,OL,0,WC)
 const WAX={'-90':-90,'90':-90,'-30':-30,'150':-30,'30':30,'210':30};
 const WK=d=>'url(#wa'+WAX[d]+')';
 const WSTONE='<g transform="translate(-44 -60) scale(.126)"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#9a9a9a" stroke-width="2" vector-effect="non-scaling-stroke"/></g>';
-const WDOT0='<circle r="7" fill="'+WONE+'"/>';
-const WB='<circle cx="'+(-ODX)+'" r="7" fill="#faf9f6"/>',WW='<circle cx="'+ODX+'" r="7" fill="#fff"/>';
+const WDOT0='<circle r="9" fill="'+WONE+'"/>';
+const WB='<circle cx="'+(-ODX)+'" r="9" fill="#faf9f6"/>',WW='<circle cx="'+ODX+'" r="9" fill="#fff"/>'; /* the dots a touch wider than the lines, since a dot reads smaller than a line of the same width (Kevin, Dec 19) */
 const OHG=(a,b,extra,g)=>'<line x1="'+a+'" y1="0" x2="'+b+'" y2="0" stroke="url(#'+(g||'wrain')+')" stroke-width="14" stroke-linecap="round"'+(extra||'')+'/>';
 const OFIN=()=>'<g class="wlines">'+OANG.map((d,i)=>i%2?[1,2,3].map(k=>{const a=k*(OAR+OAG);return OSEG(d,a+ODW/2,a+OAR-ODW/2,ODW,WK(d))}).join(''):OSEG(d,OAR+OAG+5.5,OAL-5.5,14,WK(d))).join('')+'</g><g class="wast">'+OANG.map(d=>OSEG(d,0,OAR-5.5,14,WONE)).join('')+'</g>';
 const WSL=x=>'<line x1="-22" y1="38" x2="22" y2="-38" stroke="#808080" stroke-width="14" stroke-linecap="round"'+x+'/>';
@@ -250,7 +250,7 @@ function CIRC(r){const cx=350,cy=480;let a=SPTS.map(([x,y])=>Math.atan2(y-cy,x-c
     d+='C'+[p1[0]-k*Math.sin(t1),p1[1]+k*Math.cos(t1),p2[0]+k*Math.sin(t2),p2[1]-k*Math.cos(t2),p2[0],p2[1]].map(f).join(' ')}
   return d+'Z'}
 const SD='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
-function MORPH(back){const R=330,S=(7/.126/R).toFixed(4),sh=[SD,CIRC(R),CIRC(R)],o=back?[...sh].reverse():sh,kt=back?'0;.4;1':'0;.6;1';
+function MORPH(back){const R=330,S=(9/.126/R).toFixed(4),sh=[SD,CIRC(R),CIRC(R)],o=back?[...sh].reverse():sh,kt=back?'0;.4;1':'0;.6;1';
   /* the shape rounds while the whole shrinks at a steady pace, both at once, so there's no pause at the circle (Kevin, Dec 19) */
   const A=(n,vals,k,sp)=>'<animate attributeName="'+n+'" values="'+vals+'" keyTimes="'+k+'" dur="2.8s" begin="indefinite" fill="freeze" calcMode="spline" keySplines="'+sp+'"/>',E2='.4 0 .6 1;.4 0 .6 1';
   const FO=back?'1;0;0':'0;0;1',SO=back?'0;1;1':'1;1;0',fk=back?'0;.12;1':'0;.88;1',C=back?'#faf9f6;#faf9f6;#9a9a9a':'#9a9a9a;#faf9f6;#faf9f6';
@@ -259,16 +259,16 @@ function MORPH(back){const R=330,S=(7/.126/R).toFixed(4),sh=[SD,CIRC(R),CIRC(R)]
 /* stages: 0 one dot · 1 it splits · 2 the two, apart (we grasp one side) · 3 the line · 4 the axes · 5 the centre opens · 6 one dot */
 const WSIGN=n=>WDEFS+(()=>{
   if(n===0)return WFROMDEF?MORPH(false):'<g class="wnew">'+WDOT0+'</g>';
-  if(n===1)return '<circle class="wsplit" style="--x:'+ODX+'px;--f:#faf9f6" cx="'+(-ODX)+'" r="7" fill="#faf9f6"/><circle class="wsplit" style="--x:'+(-ODX)+'px;--f:#faf9f6" cx="'+ODX+'" r="7" fill="#faf9f6"/>';
+  if(n===1)return '<circle class="wsplit" style="--x:'+ODX+'px;--f:#faf9f6" cx="'+(-ODX)+'" r="9" fill="#faf9f6"/><circle class="wsplit" style="--x:'+(-ODX)+'px;--f:#faf9f6" cx="'+ODX+'" r="9" fill="#faf9f6"/>';
   if(n===2)return WB+'<g class="wdim">'+WW+'</g>'+WSL(' pathLength="1" class="wslash"'); /* a grey slash between them, and the other side goes dark: we've lost sight of it (Kevin, Dec 19) */
   if(n===3)return WSL(' pathLength="1" class="wslout"')+WB+'<g class="wundim">'+WW+'</g>'+(WBACK?OHG(-OL,0,' pathLength="1" class="wret"')+'<line x1="'+OL+'" y1="0" x2="0" y2="0" stroke="#faf9f6" stroke-width="14" stroke-linecap="round" pathLength="1" class="wret"/>':OHG(-OL,OL,' pathLength="1" class="wgrow" style="animation-delay:1s"')); /* one thing at a time: the slash shrinks away and the dot returns, then the line grows */
   if(n===4)return '<g class="wfade wquick">'+WB+WW+'</g>'+[-90,-30,30].map((d,i)=>'<g class="wrot" style="--r:'+d+'deg;animation-delay:'+(0.5+i*0.15)+'s">'+OHG(-OL,OL)+'</g>').join(''); /* the axes, all one thickness; no dashes, no opening: the sign stays simple (Kevin, Dec 19) */
-  return OANG.map(d=>{const [x,y]=WP(d,OL);return '<line x1="0" y1="0" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#faf9f6" stroke-width="14" stroke-linecap="round" pathLength="1" class="win"/>'}).join('')+'<circle r="7" fill="'+WONE+'"/>'})(); /* the lines draw back into the centre, one thickness all the way, and the dot is what remains (Kevin, Dec 19) */
+  return OANG.map(d=>{const [x,y]=WP(d,OL);return '<line x1="0" y1="0" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#faf9f6" stroke-width="14" stroke-linecap="round" pathLength="1" class="win"/>'}).join('')+'<circle r="9" fill="'+WONE+'"/>'})(); /* the lines draw back into the centre, one thickness all the way, and the dot is what remains (Kevin, Dec 19) */
 const WHOLE={
  w0:[0,''], /* before words: the dot, and no words (Kevin, Dec 19) */
  w1:[1,'<p>Language divides, and a world appears, made of opposites:</p><div class="wpairs">'+[['dreaming','waking'],['birth','death'],['light','dark'],['right','wrong'],['inside','outside'],['me','you']].map(([a,b])=>'<span class="wa">'+a+'</span><i></i><span>'+b+'</span>').reduce((h,x,i)=>h+(i%2?'<b></b>':'')+x,'')+'</div>'],
- w2:[2,'<p>Grasping one side and resisting the other, we become lost.</p>'],
- w3:[3,'<p>Yet each side is defined by its opposite. Together, depth emerges.</p>'],
+ w2:[2,'<p>Grasping one side and resisting the other, we become separated.</p>'],
+ w3:[3,'<p>Yet there is no separation.<br>Each word is defined by its opposite.<br>Between each pair, depth emerges.</p>'],
  w4:[4,'<p>Realizing the unity of opposites, we arrive at the origin.</p>'],
  w5:[5,'<p class="wq0">This is our home.<br>Its center is everywhere,<br>and its circumference is nowhere.</p>']};
 /* leaving the centre page forward: its circle grows and fades first, then the next page (Kevin, Dec 18) */
@@ -279,7 +279,7 @@ function showPage(i){const c=$('lbody').querySelector('.whole .wsym');
 function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('lesson').classList.contains('on')&&!wasT?ps[pg]:null;pg=Math.max(0,Math.min(ps.length-1,i));const p=ps[pg],b=$('lbody');if(p==='w5')try{localStorage.setItem('referent-home-seen-whole','1')}catch(e){}
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
   else if(WHOLE[p]){const n=WHOLE[p][0],back=was==='w'+(n+1),fromAxes=n===5&&was==='axes'; /* backwards, each step plays in reverse; back from the 3 dimensions, you come out through the dot (Kevin, Dec 18) */
-    b.innerHTML='<div class="pg how whole'+(back?' back':'')+(fromAxes?' still unzoom':'')+'"><span class="wsym"><svg viewBox="-180 -180 360 360">'+(WBACK=back,WFROMDEF=(n===0&&was==='def'),WSIGN(back?n+1:n))+(back&&n===0?'<circle class="wmerge" r="9" fill="'+WONE+'"/>':'')+'</svg></span><div class="wtx">'+WHOLE[p][1]+'</div></div>'} /* the whole, over 4 pages, each with its own sign (Kevin, Dec 18: "break it into different pages with symbols") */
+    b.innerHTML='<div class="pg how whole'+(back?' back':'')+(fromAxes?' still unzoom':'')+'"><span class="wsym"><svg viewBox="-180 -180 360 360">'+(WBACK=back,WFROMDEF=(n===0&&was==='def'),WSIGN(back?n+1:n))+(back&&n===0?'<circle class="wmerge" r="10.5" fill="'+WONE+'"/>':'')+'</svg></span><div class="wtx">'+WHOLE[p][1]+'</div></div>'} /* the whole, over 4 pages, each with its own sign (Kevin, Dec 18: "break it into different pages with symbols") */
   else if(p==='def')b.innerHTML='<div class="pg how whole defw"><span class="wsym"><svg viewBox="-180 -180 360 360">'+(was==='w0'?MORPH(true):'<g class="wnew">'+WSTONE+'</g>')+'</svg></span><div class="wtx"><h3 class="dw">referent:</h3><p class="def">that which every sign / word points to</p></div></div>'; /* the definition in the same place as the loop: the stone sits where the dot will be, and shrinks into it (Kevin, Dec 19) */
   else if(p==='axes'){const L=(()=>{try{return parent.referentLit()}catch(e){return [true,false,false,false,false,false]}})();
     /* the 3 pairs, white once open (Kevin, Dec 17): an axis opens with the first practice on it */
@@ -287,7 +287,7 @@ function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('less
     for(const k of [0,2,4])if(!TENS[k]||TENS[k].length<2)L[k]=false; /* a dimension is white only once its pages are written; for now only body (Kevin, Dec 18: "Only body is white at first") */ /* the pairs alone, renamed (Kevin, Dec 17) */
     /* each word with its practice's sign beside it, shown once that practice is lit (Kevin, Dec 17) */
     b.innerHTML='<div class="pg how axes"><h3 class="axt">the 3 dimensions<br>of practice</h3>'+ax.map(([a,z,k,w])=>'<p class="ax'+(L[k]?' on':'')+'"'+(L[k]?' data-k="'+k+'"':'')+'><span class="wd">'+SG(k)+a+'</span><i class="ln"></i>'+(L[k]?'<button class="mid open" data-k="'+k+'">'+w+(TENS[k]&&TENS[k].length>1&&!tensSeen(k)?NEW:'')+'</button>':'<span class="mid">'+w+'</span>')+'<i class="ln"></i><span class="wd">'+z+SG(k+1)+'</span></p>').join('')+'</div>'}
-  else if(p==='how')b.innerHTML='<div class="pg how">'+(PHRASE[cur.id]?'<h3 class="pw">'+cur.name+'</h3><p class="ph">'+PHRASE[cur.id]+'</p>'+(PAIR[cur.id]?'<p class="pp"><span>'+PAIR[cur.id][0]+'</span><i></i><span>'+PAIR[cur.id][1]+'</span></p>':''):INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+'</div>';
+  else if(p==='how')b.innerHTML='<div class="pg how">'+(PHRASE[cur.id]?'<h3 class="pw">'+cur.name+'</h3><p class="ph">'+PHRASE[cur.id]+'</p>'+(PAIR[cur.id]?'<p class="pp"'+(TENS[cur.id]?' data-k="'+cur.id+'" role="button"':'')+'><span>'+PAIR[cur.id][0]+'</span><i></i><span>'+PAIR[cur.id][1]+'</span>'+(TENS[cur.id]&&!tensSeen(cur.id)?NEW:'')+'</p>':''):INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='tips')b.innerHTML='<div class="pg how"><p class="tl">tips</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
   else b.innerHTML='<div class="pg">'+p+'</div>';
@@ -316,12 +316,14 @@ const TENS={
   /* body stays the title on every page; being and doing sit beneath it with their signs, each white on its own page, both on wu wei; the practice phrases are gone, the signs carry them (Kevin, Dec 19) */
   0:[[0,POEM('A leaf resting quietly on the earth|does not will to be still.|It is simply unmoved.||When the breeze lifts it,|a leaf does not will to move.|It is simply carried.')],
      /* being lets go, doing meets life without resistance (Kevin, Dec 19) */
-     [1,'<p class="say">A river does not ask<br>which way leads to the sea.</p><p class="say gap">Letting go of trying,<br>we arrive at the source.</p>'],
-     [2,'<p class="say">A bird does not need<br>a reason to sing.</p><p class="say gap">Without resistance,<br>we become the song.</p>'],
-     [3,'<p class="say">Stillness does not have<br>to be effortful.<br>Action does not have<br>to be effortful.</p><p class="say gap">The effortless way:<br>no resistance to what is,<br>no grasping at what comes.</p>']],
+     [1,'<p class="say">A river does not ask<br>which way leads to the sea.<br>Falling, it finds its way.</p><p class="say gap">Letting go of trying,<br>we arrive at the source.</p>'],
+     [2,'<p class="say">A bird does not need<br>a reason to sing.<br>Opening, it is the song.</p><p class="say gap">Without resistance,<br>doing does itself.</p>']], /* wu wei taken out (Kevin, Dec 19) */
+  /* arrive's teaching on its own cards, opened from its pair (Kevin, Dec 19); its word moves here from the lesson */
+  arrive:[[3,'<p class="say">Between dreaming and waking,<br>we arrive.</p>'],[3,'<div class="wordc" data-w="ma"></div>']],
   2:[[0,'<p class="q">to be written</p>']],
   4:[[0,'<p class="q">to be written</p>']]};
-const TDIM={0:['body','being','doing','wu wei'],2:['mind','open','focus',''],4:['heart','alone','together','']};
+/* the name between its pair, larger (Kevin, Dec 19: B, "the title still needs to be more prominent") */
+const TDIM={arrive:['arrive','dreaming','waking',''],0:['body','being','doing',''],2:['mind','open','focus',''],4:['heart','alone','together','']};
 /* body's pages, easy to find: the whole lit row opens them, an asterisk marks them until first opened, and dots show the pages (Kevin, Dec 18: "I don't see any way to explore or expand those") */
 function tensSeen(k){try{return localStorage.getItem('referent-home-seen-tens-'+k)!=null}catch(e){return true}}
 /* a dimension's pages sit on a card, with its own close, so it's clear you've stepped into a section and how to get out; the pairs page stays the fork (Kevin, Dec 18) */
@@ -329,11 +331,11 @@ let TK=null,TI=0;
 const TX='<svg viewBox="-6 -6 12 12"><line x1="-4" y1="-4" x2="4" y2="4"/><line x1="4" y1="-4" x2="-4" y2="4"/></svg>';
 function tens(k,i){const t=TENS[k];if(i<0||i>=t.length){showPage(pg);return}TK=k;TI=i;const [lit,body]=t[i],[w,a,z,mid]=TDIM[k];
   try{localStorage.setItem('referent-home-seen-tens-'+k,'1')}catch(e){}
-  $('lbody').innerHTML='<div class="pg tcard"><button class="tx" aria-label="close">'+TX+'</button><div class="how tens"><h3>'+w+'</h3><p class="tl"><span class="'+(lit&1?'on':'')+'">'+SG(k)+a+'</span><i class="ln"></i>'+(lit===3&&mid?'<span class="on m">'+mid+'</span><i class="ln"></i>':'')+'<span class="'+(lit&2?'on':'')+'">'+z+SG(k+1)+'</span></p>'+body+'</div>'+(t.length>1?'<div class="tdots">'+t.map((_,j)=>'<i class="'+(j===i?'on':'')+'"></i>').join('')+'</div>':'')+'</div>';
+  $('lbody').innerHTML='<div class="pg tcard"><button class="tx" aria-label="close">'+TX+'</button><div class="how tens"><p class="tl"><span class="'+(lit&1?'on':'')+'">'+(typeof k==='number'?SG(k):'')+a+'</span><i class="ln"></i><span class="m on">'+w+'</span><i class="ln"></i><span class="'+(lit&2?'on':'')+'">'+z+(typeof k==='number'?SG(k+1):'')+'</span></p>'+body+'</div>'+(t.length>1?'<div class="tdots">'+t.map((_,j)=>'<i class="'+(j===i?'on':'')+'"></i>').join('')+'</div>':'')+'</div>';
   $('ldots').innerHTML='';
-  const c=$('lbody').firstChild;c.querySelector('.tx').onclick=ev=>{ev.stopPropagation();showPage(pg)};
+  const c=$('lbody').firstChild;c.querySelectorAll('.wordc').forEach(el=>{try{referentWord(el,el.dataset.w)}catch(e){}});c.querySelector('.tx').onclick=ev=>{ev.stopPropagation();showPage(pg)};
   c.onclick=ev=>{ev.stopPropagation();const r=c.getBoundingClientRect();tens(k,i+(ev.clientX-r.left>r.width/2?1:-1))}}
-$('lbody').addEventListener('click',e=>{const m=e.target.closest('.ax[data-k]');if(!m)return;e.stopPropagation();tens(+m.dataset.k,0)},true);
+$('lbody').addEventListener('click',e=>{const m=e.target.closest('.ax[data-k],.pp[data-k]');if(!m)return;e.stopPropagation();const k=m.dataset.k;tens(isNaN(k)?k:+k,0)},true);
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;showLesson(+b.dataset.i)});
 $('back').onclick=e=>{e.stopPropagation();if(TK!=null){showPage(pg);return}$('lesson').classList.remove('on');corner()};
 /* the words never take you out; only the symbol does (Kevin, Dec 19) */
