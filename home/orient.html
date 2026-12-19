@@ -35,7 +35,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .how .tl{font-size:12px;opacity:.75;margin:0 0 10px}
 
 #lesson{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s ease,background-color .9s ease;pointer-events:none}#lesson.grey{background:#d4bd96}#lesson.grey .whole p{color:#3d3a35}#lesson.grey .whole .wq{color:#111}#lesson.grey .whole .wpairs{color:#3d3a35}#lesson.grey .whole .wpairs i{border-color:rgba(0,0,0,.3)}#lesson.grey #ldots i{background:rgba(0,0,0,.2)}#lesson.grey #ldots i.on{background:#222}
-#lesson.on{opacity:1;pointer-events:auto}
+#lesson.on{opacity:1;pointer-events:auto}#lesson.on{transition:opacity .45s ease .35s,background-color .9s ease}#lesson:not(.on){transition:opacity .35s ease,background-color .9s ease}#list{transition:opacity .45s ease .35s}#wrap:has(#lesson.on) #list{opacity:0;transition:opacity .35s ease} /* through black: the list fades out before a lesson fades in, and back, so words never overlap (Kevin, Dec 19) */
 #lbody{position:absolute;left:30px;right:30px;top:40px;bottom:46px}
 #lbody .pg{position:absolute;inset:0}
 #ldots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px}
