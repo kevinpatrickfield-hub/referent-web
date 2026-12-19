@@ -250,10 +250,12 @@ function CIRC(r){const cx=350,cy=480;let a=SPTS.map(([x,y])=>Math.atan2(y-cy,x-c
     d+='C'+[p1[0]-k*Math.sin(t1),p1[1]+k*Math.cos(t1),p2[0]+k*Math.sin(t2),p2[1]-k*Math.cos(t2),p2[0],p2[1]].map(f).join(' ')}
   return d+'Z'}
 const SD='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
-function MORPH(back){const v=[SD,CIRC(270),CIRC(7/.126)],o=back?[...v].reverse():v,FT=back?'1;0;0':'0;0;1',ST=back?'0;1;1':'1;1;0',C=back?'#faf9f6;#faf9f6;#9a9a9a':'#9a9a9a;#faf9f6;#faf9f6';
-  const A=(n,vals,kt)=>'<animate attributeName="'+n+'" values="'+vals+'" keyTimes="'+kt+'" dur="2.8s" begin="indefinite" fill="freeze" calcMode="spline" keySplines=".45 0 .75 .75;.25 .25 .55 1"/>';
-  return '<g transform="translate(-44 -60) scale(.126)"><path class="wmorph" d="'+o[0]+'" fill="#faf9f6" fill-opacity="'+(back?1:0)+'" stroke="'+(back?'#faf9f6':'#9a9a9a')+'" stroke-opacity="1" stroke-width="2" vector-effect="non-scaling-stroke">'
-    +A('d',o.join(';'),'0;.5;1')+A('fill-opacity',FT,back?'0;.15;1':'0;.85;1')+A('stroke-opacity',ST,back?'0;.15;1':'0;.85;1')+A('stroke',C,'0;.5;1')+'</path></g>'}
+function MORPH(back){const R=330,S=(7/.126/R).toFixed(4),sh=[SD,CIRC(R),CIRC(R)],o=back?[...sh].reverse():sh,kt=back?'0;.4;1':'0;.6;1';
+  /* the shape rounds while the whole shrinks at a steady pace, both at once, so there's no pause at the circle (Kevin, Dec 19) */
+  const A=(n,vals,k,sp)=>'<animate attributeName="'+n+'" values="'+vals+'" keyTimes="'+k+'" dur="2.8s" begin="indefinite" fill="freeze" calcMode="spline" keySplines="'+sp+'"/>',E2='.4 0 .6 1;.4 0 .6 1';
+  const FO=back?'1;0;0':'0;0;1',SO=back?'0;1;1':'1;1;0',fk=back?'0;.12;1':'0;.88;1',C=back?'#faf9f6;#faf9f6;#9a9a9a':'#9a9a9a;#faf9f6;#faf9f6';
+  return '<g><animateTransform attributeName="transform" type="scale" values="'+(back?S+';1':'1;'+S)+'" dur="2.8s" begin="indefinite" fill="freeze" calcMode="spline" keySplines=".35 0 .65 1"/><g transform="translate(-44.1 -60.5) scale(.126)"><path class="wmorph" d="'+o[0]+'" fill="#faf9f6" fill-opacity="'+(back?1:0)+'" stroke="'+(back?'#faf9f6':'#9a9a9a')+'" stroke-width="2" vector-effect="non-scaling-stroke">'
+    +A('d',o.join(';'),kt,E2)+A('fill-opacity',FO,fk,E2)+A('stroke-opacity',SO,fk,E2)+A('stroke',C,kt,E2)+'</path></g></g>'}
 /* stages: 0 one dot · 1 it splits · 2 the two, apart (we grasp one side) · 3 the line · 4 the axes · 5 the centre opens · 6 one dot */
 const WSIGN=n=>WDEFS+(()=>{
   if(n===0)return WFROMDEF?MORPH(false):'<g class="wnew">'+WDOT0+'</g>';
@@ -302,7 +304,7 @@ window.showLesson=i=>{const d=done(),h=i<0?null:how(i);cur={id:i<0?'referent':ID
 const STONE='<svg viewBox="-10 -2 720 954" class="stone"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#808080" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
 function corner(i){const n=i==null?'referent':i<0?L0:LESSONS[i][0];$('name').querySelector('.s').hidden=true;if(i!=null)$('back').innerHTML=sign(i); /* names bottom right, symbols bottom left: the lesson's sign takes you back to the list, the stone back home (Kevin, Dec 17) */$('name').querySelector('.t').textContent=n;$('name').setAttribute('aria-label',n)}
 window.lessonPage=showPage;
-new MutationObserver(()=>$('lbody').querySelectorAll('animate[begin=indefinite]').forEach(x=>{if(!x.dataset.go){x.dataset.go=1;try{x.beginElement()}catch(e){}}})).observe($('lbody'),{childList:true,subtree:true}); /* the stone-and-dot morph starts as its page appears */
+new MutationObserver(()=>$('lbody').querySelectorAll('animate[begin=indefinite],animateTransform[begin=indefinite]').forEach(x=>{if(!x.dataset.go){x.dataset.go=1;try{x.beginElement()}catch(e){}}})).observe($('lbody'),{childList:true,subtree:true}); /* the stone-and-dot morph starts as its page appears */
 {let x0=null;const l=$('lesson');l.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  l.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(TK!=null){if(dx<-50)tens(TK,TI+1);else if(dx>50)tens(TK,TI-1);return}if(dx<-50)showPage(pg+1);else if(dx>50)showPage(pg-1)});
  /* a tap on the right half goes on, on the left half goes back */
