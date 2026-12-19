@@ -295,7 +295,8 @@ function bell(){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
   o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
-function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}} /* the corners fade while a practice runs (Kevin, Dec 19) */
+function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition='';e.style.opacity=''}});parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}}
+function FADE(p){if(document.body.classList.contains('busy'))return;['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition=p>0?'none':'';e.style.opacity=p>0?String(1-p):''}});try{parent!==window&&parent.referentFade&&parent.referentFade(p)}catch(e){}} /* the hold draws the sign in as the corners fade; let go and they come back (Kevin, Dec 19) */ /* the corners fade while a practice runs (Kevin, Dec 19) */
 async function wake(on){BUSY(on);try{
   if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen');
     wl.addEventListener('release',()=>{if(R&&!document.hidden)wake(true)})}

@@ -323,7 +323,7 @@ let dots='';
 for(let i=0;i<DAYS;i++){const x=(RING*Math.cos(ang(i))).toFixed(1),y=(RING*Math.sin(ang(i))).toFixed(1);
   dots+=`<circle id="d${i}" cx="${x}" cy="${y}" r="${DOT}"/><circle id="g${i}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/><circle id="t${i}" cx="${x}" cy="${y}" r="${DOT-.8}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity="0"/>`}
 $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
-  <path d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
+  <path id="stP" style="transition:opacity 1.6s ease" d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
   <circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="#4a4845" stroke-width="3.4" style="transition:opacity .9s ease,stroke .9s ease"/>
   <circle id="wFill" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0" style="transform-box:fill-box;transform-origin:center"/>
   <circle id="wBreath" cx="${WX}" cy="${WY}" r="${DOTR-3}" fill="var(--ink)" opacity="0"/>
@@ -348,7 +348,7 @@ function paintRing(growToday){
 }
 let holdP=0;
 function windBack(){const from=holdP,t0=performance.now();const f=t=>{if(holding)return;const e=Math.min(1,(t-t0)/(500*from+80));setHold(from*(1-e*(2-e)));if(e<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-function setHold(p){holdP=p;
+function setHold(p){holdP=p;if(!sitting)FADE(p); /* the hold fades the corners with it (Kevin, Dec 19) */
   const g=$('wGrow');
   if(!J.stone){$('wHold').setAttribute('stroke-dashoffset',(CIRC*(1-p)).toFixed(2));g.style.opacity=0;return}
   $('wHold').setAttribute('stroke-dashoffset',CIRC.toFixed(2));
@@ -419,7 +419,8 @@ function noSleep(on){try{
     nsv.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';nsv.src=NOSLEEP;
     nsv.addEventListener('timeupdate',()=>{if(nsv.currentTime>.5)nsv.currentTime=Math.random()});document.body.appendChild(nsv)}
   if(on){const q=nsv.play();if(q&&q.catch)q.catch(()=>{})}else nsv.pause()}catch(e){}}
-function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}} /* the corners fade while a practice runs (Kevin, Dec 19) */
+function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition='';e.style.opacity=''}});parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}}
+function FADE(p){if(document.body.classList.contains('busy'))return;['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition=p>0?'none':'';e.style.opacity=p>0?String(1-p):''}});try{parent!==window&&parent.referentFade&&parent.referentFade(p)}catch(e){}} /* the hold draws the sign in as the corners fade; let go and they come back (Kevin, Dec 19) */ /* the corners fade while a practice runs (Kevin, Dec 19) */
 async function wake(on){BUSY(on);noSleep(on);try{
   if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen');
     wl.addEventListener('release',()=>{if(sitting&&!document.hidden)wake(true)})}
@@ -433,12 +434,13 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 /* ---- the sit ---- */
 function beginSit(){
+  $('stP').style.opacity=0; /* locked in: the stone goes, the window stays (Kevin, Dec 19) */
   sitting=true;t0=Date.now();dur=J.short?10e3:180e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);buzz(120);render();if(J.stone)setHold(0);
   timer=setInterval(()=>{if(Date.now()-t0>=dur)finish(new Date(t0))},250);
 }
-function cancelSit(){clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;save();wake(false);setHold(0);render()}
+function cancelSit(){$('stP').style.opacity=1;clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;save();wake(false);setHold(0);render()}
 function finish(at){
-  clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;wake(false);releaseHold(1400);
+  $('stP').style.opacity=1;clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;wake(false);releaseHold(1400);
   if(!J.start){J.start=key(today());J.closed=false}
   const kd=key(today()),m=at.getHours()*60+at.getMinutes();
   (J.sits[kd]=J.sits[kd]||[]).push(m);save();bell();buzz(400);if(!J.quick)ringUntilTouched();
@@ -648,7 +650,7 @@ setInterval(()=>{if(!sitting&&!holding&&!starting)render()},60000);
    reopened, it carries on, or ends as it would have, so today's count is kept (v0.66) */
 if(J.sitT0&&J.start){t0=J.sitT0;dur=J.sitDur||180e3;
   if(Date.now()-t0>=dur)finish(new Date(t0));
-  else{sitting=true;wake(true);render();setHold(J.stone?0:1);timer=setInterval(()=>{if(Date.now()-t0>=dur)finish(new Date(t0))},250)}}
+  else{sitting=true;$('stP').style.opacity=0;wake(true);render();setHold(J.stone?0:1);timer=setInterval(()=>{if(Date.now()-t0>=dur)finish(new Date(t0))},250)}}
 /* the tester's 'play the sign': the hold's animation on its own, then back */
 window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>{if(!sitting)setHold(p)})(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{if(!sitting)setHold(0)},1400)};requestAnimationFrame(step)};
 /* the tester's 'play the opening': the hold that begins a journey, then the opening. A journey under way is set aside for it and put back afterwards */

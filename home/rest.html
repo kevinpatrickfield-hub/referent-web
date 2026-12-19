@@ -95,27 +95,39 @@ const cx=350,cy=370,HR=200,HC=2*Math.PI*HR,PC=2*Math.PI*112;
 // know's sign (Kevin, Dec 16): arrive's circle with a filled centre
 const restSign=c=>`<circle cx="${cx}" cy="${cy}" r="112" fill="none" stroke="${c}" stroke-width="16"/><circle cx="${cx}" cy="${cy}" r="48" fill="${c}"/>`;
 $('stone').innerHTML=`<path id="stoneP" d="${STONE}" fill="none" stroke="#faf9f6" stroke-width="11"/>
-  <defs><clipPath id="lit" clipPathUnits="userSpaceOnUse"><rect id="litR" x="${cx-130}" y="${cy-130}" width="0" height="260"/></clipPath></defs>
-  <g id="signAll" style="transition:opacity 1.4s ease"><g>${restSign('#4a4845')}</g><g clip-path="url(#lit)">${restSign('#faf9f6')}</g></g>
-  <g id="sitG">${[0,1,2].map(i=>`<circle id="pu${i}" cx="${cx}" cy="${cy}" r="0" fill="none" stroke="#faf9f6" stroke-width="2" vector-effect="non-scaling-stroke" opacity="0"/>`).join('')}</g>
+  <g id="signAll" style="transition:opacity 1.4s ease"><!-- nothing rests in the stone: the hold draws the sign in white (Kevin, Dec 19) -->
+    <circle id="hRing" cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#faf9f6" stroke-width="16" transform="rotate(-90 ${cx} ${cy})" stroke-dasharray="0 ${PC}"/>
+    <circle id="hDot" cx="${cx}" cy="${cy}" r="48" fill="#faf9f6" opacity="0"/></g>
+  <g id="sitG" opacity="0">
+    ${[0,1,2].map(i=>`<circle id="pu${i}" cx="${cx}" cy="${cy}" r="0" fill="none" stroke="#faf9f6" stroke-width="1.5" vector-effect="non-scaling-stroke" opacity="0"/>`).join('')}
+    <circle id="bigR" cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#4a4845" stroke-width="16"/>
+    <circle id="bigW" cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#faf9f6" stroke-width="16" transform="rotate(-90 ${cx} ${cy})" stroke-dasharray="0 9999"/>
+    <circle id="bigD" cx="${cx}" cy="${cy}" r="48" fill="#faf9f6"/>
+  </g>
 `;
 const cl=v=>Math.max(0,Math.min(1,v));
-const signFill=p=>fillFromLeft(p);
-// only the sign moves (Kevin, Dec 15): the hold fills it white from the left; through the sit the white drains away to the right
-/* the sit (Kevin, Dec 16): the outer circle fills slowly with white, clockwise from the top, over the minutes; from the
-   centre, faint ripples open outward every 10 seconds and fade into the circle, to show the sit is still going */
-/* v0.43 (Kevin, Dec 16): the sign and the stone go; only circles pulse out from the centre, nothing solid left. How far
-   they reach is the timer: small at the start, wide across the screen by the end */
-let prog=0,pulseRaf=0,pulseT0=0;
-const PULSE=9000,R0=150,R1=950;
-const setProg=p=>{prog=cl(p)};
-function pulses(){const t=performance.now()-pulseT0,reach=R0+(R1-R0)*prog;
-  for(let i=0;i<3;i++){const c=$('pu'+i),u=t/PULSE-i/3,q=((u%1)+1)%1,e=1-Math.pow(1-q,2);
-    c.setAttribute('r',String((reach*e).toFixed(1)));c.setAttribute('opacity',String((u<0?0:.75*(1-q)).toFixed(3)))}
+/* the hold draws know's sign in white: the ring round from the top, the centre filling (Kevin, Dec 19). Let go and it goes back */
+const signFill=p=>{p=cl(p);$('hRing').setAttribute('stroke-dasharray',(PC*p).toFixed(1)+' '+PC);$('hDot').setAttribute('opacity',String(p));FADE(p)};
+/* the sit (Kevin, Dec 19): locked in, the stone fades and the sign's ring opens out into a large grey circle. Over the
+   minutes white fills around it, clockwise from the top. Inside, faint circles close slowly in toward the centre and
+   fade there, one every 6 seconds: slow and calm, nothing flying outward (replaces the outward pulses of v0.43) */
+const BIG=612,CONTRACT=18000,EVERY=6000;
+let prog=0,pulseRaf=0,pulseT0=0,openT0=0;
+const ease=q=>q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
+const setProg=p=>{prog=cl(p);$('bigW').setAttribute('stroke-dasharray',(2*Math.PI*BIG*prog).toFixed(1)+' '+(2*Math.PI*BIG).toFixed(1))};
+function pulses(){const now=performance.now(),o=cl((now-openT0)/2600),e=ease(o),r=112+(BIG-112)*e;
+  $('bigR').setAttribute('r',r.toFixed(1));$('bigW').setAttribute('r',r.toFixed(1));
+  $('bigR').setAttribute('stroke',o<1?`rgb(${Math.round(250-176*e)},${Math.round(249-177*e)},${Math.round(246-177*e)})`:'#4a4845');
+  const dq=cl((now-openT0)/5000);$('bigD').setAttribute('opacity',String((1-dq).toFixed(3)));$('bigD').setAttribute('r',String((48*(1-.7*dq)).toFixed(1)));
+  const t=now-pulseT0;
+  for(let i=0;i<3;i++){const c=$('pu'+i),u=(t-i*EVERY)/CONTRACT,q=((u%1)+1)%1,k=Math.sin(Math.PI*q);
+    c.setAttribute('r',String((BIG*.92*(1-ease(q))).toFixed(1)));c.setAttribute('opacity',String((u<0?0:.42*k*k).toFixed(3)))}
   pulseRaf=requestAnimationFrame(pulses)}
-const sitShow=on=>{$('signAll').style.opacity=on?0:1;$('stoneP').style.transition='opacity 1.4s ease';$('stoneP').style.opacity=on?0:1;
-  cancelAnimationFrame(pulseRaf);if(on){fillFromLeft(0);pulseT0=performance.now();pulses()}else for(let i=0;i<3;i++)$('pu'+i).setAttribute('opacity',0)};
-const fillFromLeft=p=>{$('litR').setAttribute('x',String(cx-130));$('litR').setAttribute('width',String(260*cl(p)))};
+const sitShow=on=>{cancelAnimationFrame(pulseRaf);$('stoneP').style.transition='opacity 1.4s ease';
+  if(on){$('signAll').style.transition='none';$('signAll').style.opacity=0;$('stoneP').style.opacity=0;setProg(0);
+    $('sitG').style.transition='none';$('sitG').setAttribute('opacity','1');$('sitG').style.opacity=1;openT0=performance.now();pulseT0=openT0+2600;pulses()}
+  else{$('sitG').style.transition='opacity 1.4s ease';$('sitG').style.opacity=0;
+    setTimeout(()=>{if(R)return;signFill(0);$('signAll').style.transition='opacity 1.4s ease';$('signAll').style.opacity=1;$('stoneP').style.opacity=1},1200)}};
 
 /* sound, and the screen kept on */
 let ac=null,wl=null;
@@ -124,7 +136,8 @@ function bell(){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
   o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
-function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}} /* the corners fade while a practice runs (Kevin, Dec 19) */
+function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition='';e.style.opacity=''}});parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}}
+function FADE(p){if(document.body.classList.contains('busy'))return;['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition=p>0?'none':'';e.style.opacity=p>0?String(1-p):''}});try{parent!==window&&parent.referentFade&&parent.referentFade(p)}catch(e){}} /* the hold draws the sign in as the corners fade; let go and they come back (Kevin, Dec 19) */ /* the corners fade while a practice runs (Kevin, Dec 19) */
 async function wake(on){BUSY(on);try{
   if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen')}
   else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
@@ -158,7 +171,7 @@ function begin(){R={t0:Date.now(),dur:short?SHORT_MS:minsNow()*60e3};bell();wake
   const step=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
 function end(rang){cancelAnimationFrame(raf);R=null;
   if(rang&&!free()){const t=today();if(!J.start)J.start=t;J.days[t]=(J.days[t]||0)+1;checkpoint();save()}wake(false);if(rang){bell();setTimeout(bell,2600);setTimeout(bell,5200)}
-  setProg(0);sitShow(false);signFill(0);render()}
+  sitShow(false);render()}
 
 /* touch: holding 3 s begins; during a sit, holding 3 s unwinds the ring and ends it */
 {const el=$('holdArea');let t0=0,on=false,f=0,base=0;

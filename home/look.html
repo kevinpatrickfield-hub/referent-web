@@ -62,7 +62,7 @@ body.fresh #how span{color:var(--ink)}
 #notice.on{opacity:1}
 #notice.out{transition:opacity 1s ease}
 #notice .ask{margin:56px 24px 0;color:var(--info);font-size:16px}
-#nIn{display:block;width:calc(100% - 48px);margin:10px 24px 0;background:none;border:0;border-bottom:1px solid var(--dim);color:var(--ink);font:inherit;font-size:18px;padding:8px 0;outline:none;resize:none;caret-color:var(--ink);-webkit-user-select:text;user-select:text;height:5.4em}
+#nIn{display:block;width:calc(100% - 48px);margin:66px 24px 0;background:none;border:0;color:var(--ink);font:inherit;font-size:18px;padding:8px 0;outline:none;resize:none;caret-color:var(--ink);-webkit-user-select:text;user-select:text;height:5.4em}
 #notice .btns{display:flex;justify-content:space-between;margin:18px 24px 0}
 #notice .btns button{padding:12px 4px;font-size:15px;letter-spacing:.06em}
 
@@ -111,7 +111,7 @@ body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important
 <div id="black"></div>
 
 <section id="notice" class="page framed" hidden>
-  <p class="ask">what do you notice?</p>
+  <p class="ask" hidden>what do you notice?</p>
   <textarea id="nIn" maxlength="200" rows="3" autocomplete="off" autocapitalize="none" aria-label="a short note"></textarea>
   <div class="btns"><button id="nSkip">SKIP</button><button id="nKeep">KEEP</button></div>
 </section>
@@ -218,13 +218,14 @@ const SIGN=44,SQ=44,CX=180,SQ_Y=160.5,MID=206.5;
 const sign=$('sign'),around=$('around'),daysEl=$('days');
 /* notice's sign is the four corners, as on the home (Kevin, Dec 19: back from the square); a hold draws all four in white at once */
 const CH=20,CA=14;
-function cornersPart(cx,cy,h,arm,p){if(p<=0)return'';let d='';const L=2*arm;for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
-  const a=[cx+sx*h,cy+sy*(h-arm)],c=[cx+sx*h,cy+sy*h],b=[cx+sx*(h-arm),cy+sy*h];let left=p*L;
-  d+='M'+a[0]+' '+a[1];const f1=Math.min(1,left/arm);d+='L'+(a[0]+(c[0]-a[0])*f1)+' '+(a[1]+(c[1]-a[1])*f1);left-=arm;
-  if(left>0){const f2=Math.min(1,left/arm);d+='L'+(c[0]+(b[0]-c[0])*f2)+' '+(c[1]+(b[1]-c[1])*f2)}}return d}
+function cornersPart(cx,cy,h,arm,p){if(p<=0)return'';let d='',left=p*8*arm; // one corner after another, clockwise from the upper left, as if sketched
+  for(const [sx,sy,flip] of [[-1,-1,0],[1,-1,1],[1,1,0],[-1,1,1]]){if(left<=0)break;
+    let a=[cx+sx*h,cy+sy*(h-arm)],c=[cx+sx*h,cy+sy*h],b=[cx+sx*(h-arm),cy+sy*h];if(flip)[a,b]=[b,a];
+    const f1=Math.min(1,left/arm);d+='M'+a[0]+' '+a[1]+'L'+(a[0]+(c[0]-a[0])*f1)+' '+(a[1]+(c[1]-a[1])*f1);left-=arm;
+    if(left>0){const f2=Math.min(1,left/arm);d+='L'+(c[0]+(b[0]-c[0])*f2)+' '+(c[1]+(b[1]-c[1])*f2);left-=arm}}return d}
 function drawSign(p,rise){ // before a journey the stone is empty (Kevin, Dec 15); a hold draws the corners in white
   if(p>=1){drawSquare(true,0);return}sign.innerHTML='';around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
-function drawSquare(white,p){sign.innerHTML='<path d="'+cornersPath(CX,SQ_Y,CH,CA)+'" stroke="'+(white?'#faf9f6':'rgb(110,107,104)')+'" stroke-width="3"/>';
+function drawSquare(white,p){sign.innerHTML=white?'<path d="'+cornersPath(CX,SQ_Y,CH,CA)+'" stroke="#faf9f6" stroke-width="3"/>':''; /* nothing rests in the stone: the hold sketches the corners in white (Kevin, Dec 19); white once today is done */
   around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
 
 for(let i=0;i<DAYS;i++){const d=document.createElement('button');d.className='day';d.setAttribute('aria-label','day '+(i+1));d.onclick=()=>{if(mode()==='end'&&J.revealed)openOne(i)};daysEl.appendChild(d)}
@@ -273,8 +274,8 @@ function render(){checkpoint();
 const canBegin=()=>mode()==='none'&&(J.seenHow||TESTER)&&!opening;
 const canLook=()=>mode()==='look'&&!camOpen;
 press($('holdArea'),{ms:()=>mode()==='none'?BEGIN_MS:DAY_MS,can:()=>canBegin()||canLook(),
-  draw:p=>{hold=p;if(mode()==='none')drawSign(p,0);else drawSquare(false,p)},
-  onHold:()=>{hold=0;if(mode()==='none')beginJourney();else openCam()}});
+  draw:p=>{hold=p;FADE(p);if(mode()==='none')drawSign(p,0);else drawSquare(false,p)},
+  onHold:()=>{hold=0;if(mode()==='none'){FADE(0);beginJourney()}else openCam()}});
 function beginJourney(){
   opening=true;buzz(200);
   const ds=[...daysEl.children];ds.forEach(d=>{d.className='day';d.style.opacity=0});
@@ -290,14 +291,22 @@ function beginJourney(){
 let stream=null;const video=$('video');
 function vfDraw(p){drawCorners($('vfC'),180,194.5,90+26*(1-p)-1,24,mix(GREY,INK,p),2.5)}
 vfDraw(0);
-function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}} /* the corners fade while a practice runs (Kevin, Dec 19) */
+function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition='';e.style.opacity=''}});parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}}
+function FADE(p){if(document.body.classList.contains('busy'))return;['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition=p>0?'none':'';e.style.opacity=p>0?String(1-p):''}});try{parent!==window&&parent.referentFade&&parent.referentFade(p)}catch(e){}} /* the hold draws the sign in as the corners fade; let go and they come back (Kevin, Dec 19) */ /* the corners fade while a practice runs (Kevin, Dec 19) */
 async function openCam(){
-  camOpen=true;BUSY(true);$('cBack').hidden=true; /* once a window opens, the only way out is to notice (Kevin, Dec 19) */drawSquare(false,0);
-  $('cam').hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>$('cam').classList.add('on')));
+  camOpen=true;BUSY(true);$('cBack').hidden=true; /* once a window opens, the only way out is to notice (Kevin, Dec 19) */
   $('camMsg').textContent='';vfDraw(0);
-  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},audio:false});
-    video.srcObject=stream;await video.play()}
-  catch(e){$('camMsg').textContent='notice needs the camera';$('cBack').hidden=false} /* without a camera, the way back stays */
+  const got=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},audio:false}).then(s=>s,()=>null):Promise.resolve(null);
+  // locked in: the stone fades and the corners grow out into the window (Kevin, Dec 19)
+  const sp=$('stoneP');sp.style.transition='opacity 1.2s ease';sp.style.opacity=0;around.setAttribute('d','');
+  await new Promise(ok=>{const t0=performance.now(),D=1500;const st=()=>{const q=Math.min(1,(performance.now()-t0)/D),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
+    const h=CH+(115-CH)*e,arm=CA+(24-CA)*e,cy=SQ_Y+(194.5-SQ_Y)*e,w=3+(2.5-3)*e;
+    sign.innerHTML='<path d="'+cornersPath(CX,cy,h,arm)+'" stroke="'+mix(INK,GREY,e)+'" stroke-width="'+w+'"/>';
+    if(q<1)requestAnimationFrame(st);else ok()};requestAnimationFrame(st)});
+  stream=await got;
+  if(!stream){closeCam();camOpen=false;pending=today();J.shots[today()]={id:null,t:Date.now(),note:''};save();openNotice();return} /* no camera: straight to the words */
+  video.srcObject=stream;try{await video.play()}catch(e){}
+  $('cam').hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('cam').classList.add('on');setTimeout(()=>{sign.innerHTML=''},900)}));
 }
 function closeCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;$('cam').hidden=true;$('cam').classList.remove('on');camOpen=false}
 $('cBack').onclick=()=>{closeCam();BUSY(false);render()};
@@ -325,7 +334,7 @@ function closeNotice(keep){
   const d=pending;pending=null;
   if(d&&J.shots[d]&&keep)J.shots[d].note=$('nIn').value.trim().replace(/\s+/g,' ').slice(0,NOTE_MAX);
   save();$('nIn').blur();$('notice').classList.add('out');$('notice').classList.remove('on');
-  setTimeout(()=>{$('notice').hidden=true;render();$('black').classList.remove('on');BUSY(false)},1100);
+  setTimeout(()=>{$('notice').hidden=true;$('stoneP').style.transition='opacity 1.6s ease';render();$('black').classList.remove('on');BUSY(false)},1100);
 }
 $('nKeep').hidden=true;$('nSkip').hidden=true; /* just the words and enter (Kevin, Dec 19) */$('nKeep').onclick=()=>closeNotice(true);
 $('nSkip').onclick=()=>closeNotice(false);
