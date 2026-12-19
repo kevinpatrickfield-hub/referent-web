@@ -248,7 +248,7 @@ const WSIGN=n=>WDEFS+(()=>{
   if(n===4)return '<g class="wfade wquick">'+WB+WW+'</g>'+[-90,-30,30].map((d,i)=>'<g class="wrot" style="--r:'+d+'deg;animation-delay:'+(0.5+i*0.15)+'s">'+OHG(-OL,OL)+'</g>').join(''); /* the axes, all one thickness; no dashes, no opening: the sign stays simple (Kevin, Dec 19) */
   return '<g class="wshr">'+[-90,-30,30].map(d=>'<g transform="rotate('+d+')">'+OHG(-OL,OL)+'</g>').join('')+'</g><circle class="wdot" r="9" fill="'+WONE+'"/>'})(); /* the asterisk shrinks back into the one dot */
 const WHOLE={
- w0:[0,'<p class="wq0">Before words, there is only this.</p>'],
+ w0:[0,''], /* before words: the dot, and no words (Kevin, Dec 19) */
  w1:[1,'<p>Language divides, and a world appears, made of opposites:</p><div class="wpairs">'+[['light','dark'],['birth','death'],['inside','outside'],['asleep','awake'],['me','you'],['right','wrong']].map(([a,b])=>'<span>'+a+'</span><i></i><span>'+b+'</span>').reduce((h,x,i)=>h+(i%2?'<b></b>':'')+x,'')+'</div>'],
  w2:[2,'<p>We forget. Grasping one side and resisting the other, we lose balance.</p>'],
  w3:[3,'<p>We remember. Each side is defined by its opposite, and balance returns.</p>'],
