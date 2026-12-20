@@ -140,7 +140,7 @@ const DEFAULTS=[
   Object.assign(P('ask1','ask · set 1','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[0]}),
   Object.assign(P('ask2','ask · set 2','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[1]}),
   Object.assign(P('ask3','ask · set 3','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[2]}),
-  P('stream','stream','','',3,[S('respond',7),S('quiet',3)],0,12),
+  P('stream','pour','','',3,[S('respond',7),S('quiet',3)],0,12),
   P('note','name',SIX,'',1,[S('note',20),S('listen',5),S('quiet',5)]),
   P('sharew','dwell, written','what is this?','',3,[S('quiet',5),S('write',7)]),
   Object.assign(P('sharev','dwell, with video','what is this?','',3,[S('respond',5),S('listen',5)]),{video:true}),
@@ -148,7 +148,7 @@ const DEFAULTS=[
   P('sharet','dwell, together','what is this?','',3,[S('a',5),S('b',5)]),
   Object.assign(P('echot','echo, together','what matters most to you right now?','',2,[S('b',3),S('a',2),S('b',1),S('a',3),S('b',2),S('a',1)]),{rp:0}),
   P('driftt','drift, together',"what\u2019s on your mind?",'free associate',4,[S('a',3),S('quiet',1),S('b',3),S('quiet',1)]),
-  P('followt','stream, together','what\u2019s here?','what\u2019s under that?',1,[S('a',4),S('b',2),S('a',4),S('b',2),S('a',4),S('b',4),S('a',2),S('b',4),S('a',2),S('b',4)]),
+  P('followt','pour, together','what\u2019s here?','what\u2019s under that?',1,[S('a',4),S('b',2),S('a',4),S('b',2),S('a',4),S('b',4),S('a',2),S('b',4),S('a',2),S('b',4)]),
   P('notet','name, together',SIX,'',5,[S('a',3),S('b',3)]),
   Object.assign(P('askt','ask, together','','',12,[S('a',2),S('b',2)]),{qs:ASK[0]}),
   Object.assign(P('gazet','gaze, together','','',1,[S('quiet',7)]),{w:1})
@@ -160,7 +160,7 @@ let list;try{list=JSON.parse(localStorage.getItem(KEY)).list}catch(e){}
 if(!Array.isArray(list)){try{const old=JSON.parse(localStorage.getItem('referent-timer-3')).list.filter(p=>!p.id);if(old.length)list=clone(DEFAULTS).concat(old)}catch(e){}}
 if(!Array.isArray(list))list=clone(DEFAULTS);
 DEFAULTS.forEach(d=>{if(!list.some(p=>p.id===d.id))list.push(clone(d))});  
-/* the new names reach a saved list, unless you renamed it yourself (Kevin, Dec 20): share is dwell, the stream and follow are stream, labeling and note are name */
+/* the new names reach a saved list, unless you renamed it yourself (Kevin, Dec 20): share is dwell, the stream and follow are pour, labeling and note are name */
 {const OLD={share:'share',stream:'the stream',note:'labeling',sharew:'share, written',sharev:'share, with video',sharet:'share, together',followt:'follow, together',notet:'note, together'};
  list.forEach(p=>{if(OLD[p.id]&&p.name===OLD[p.id]){const d=DEFAULTS.find(x=>x.id===p.id);if(d)p.name=d.name}})}  /* new presets reach a saved list */
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({list}))}catch(e){}};
@@ -382,7 +382,7 @@ if(localStorage.getItem('referent-timer-real')){$('run').classList.add('real');$
 const WON=['gaze','note','stream','share','echo','drift','ask1'],WIT=['gazet','notet','followt','sharet','echot','driftt','askt']; /* from wordless to the most words (Kevin, Dec 20) */
 const IDS7=NOW_P==='witness'?WIT:WON;
 const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean);
-const NAMES={gaze:'gaze',note:'name',stream:'stream',share:'dwell',echo:'echo',drift:'drift',ask1:'ask'}; /* Kevin, Dec 20: share is dwell, labeling is name */
+const NAMES={gaze:'gaze',note:'name',stream:'pour',share:'dwell',echo:'echo',drift:'drift',ask1:'ask'}; /* Kevin, Dec 20: share is dwell, labeling is name */
 const NM=p=>NAMES[(NOW_P==='witness'?p.id.replace(/t$/,''):p.id).replace('follow','stream').replace(/^ask$/,'ask1')]||String(p.name).replace(/, together$/,'');
 const NOTE={gaze:'a mirror'}; /* a practice that needs something says so, briefly, by its time (Kevin, Dec 20) */
 const fm=p=>fmt(total(p))+'m'+(NOTE[p.id]?' · '+NOTE[p.id]:'');

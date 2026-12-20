@@ -24,7 +24,7 @@ APP=r'''
 const WON=['gaze','note','stream','share','echo','drift','ask1'],WIT=['gazet','notet','followt','sharet','echot','driftt','askt']; /* from wordless to the most words (Kevin, Dec 20) */
 const IDS7=NOW_P==='witness'?WIT:WON;
 const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean);
-const NAMES={gaze:'gaze',note:'name',stream:'stream',share:'dwell',echo:'echo',drift:'drift',ask1:'ask'}; /* Kevin, Dec 20: share is dwell, labeling is name */
+const NAMES={gaze:'gaze',note:'name',stream:'pour',share:'dwell',echo:'echo',drift:'drift',ask1:'ask'}; /* Kevin, Dec 20: share is dwell, labeling is name */
 const NM=p=>NAMES[(NOW_P==='witness'?p.id.replace(/t$/,''):p.id).replace('follow','stream').replace(/^ask$/,'ask1')]||String(p.name).replace(/, together$/,'');
 const NOTE={gaze:'a mirror'}; /* a practice that needs something says so, briefly, by its time (Kevin, Dec 20) */
 const fm=p=>fmt(total(p))+'m'+(NOTE[p.id]?' · '+NOTE[p.id]:'');
