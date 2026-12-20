@@ -162,6 +162,7 @@ function sits(){const out={};
     if(j.number)o.journey=j.number;if(j.done)o.done=Object.keys(j.done).length;if(j.cp)o.cp=j.cp;out[id]=o});
   return out}
 
+const lit=()=>{if(TRIAL)return;try{window.referentRender&&window.referentRender()}catch(e){}};
 /* ---- the opt-in ---- */
 function optIn(cont){
   const pick={q:!!R.q,s:!!R.s};
@@ -170,8 +171,8 @@ function optIn(cont){
     <button class="opt${pick.q?' on':''}" data-a="q"><i></i><span><b>spoken questions</b><span class="g sm">a conversation of about 20 minutes to begin, then about 5 minutes once a week. You answer aloud, or write.</span></span></button>
     <button class="opt${pick.s?' on':''}" data-a="s"><i></i><span><b>scales</b><span class="g sm">7 short ratings, now, on day 11 and on day 21. About 2 minutes.</span></span></button></div>`+btns('NOT NOW','CONTINUE',!(pick.q||pick.s)&&'off'),{
     q:()=>{pick.q=!pick.q;draw()},s:()=>{pick.s=!pick.s;draw()},
-    l:()=>{R.asked=Date.now();if(!R.joined){R.q=false;R.s=false}save();cont()},
-    r:()=>{const first=!R.joined;R.asked=Date.now();R.q=pick.q;R.s=pick.s;if(first)R.joined=Date.now();R.c=R.c||{};save();
+    l:()=>{R.asked=Date.now();if(!R.joined){R.q=false;R.s=false}save();lit();cont()},
+    r:()=>{const first=!R.joined;R.asked=Date.now();R.q=pick.q;R.s=pick.s;if(first)R.joined=Date.now();R.c=R.c||{};save();lit();
       if(first)offerPage(1,cont);else cont()}});
   draw()}
 
@@ -358,11 +359,12 @@ function liftBar(){const t=$('tbar'),el=$('rhome');if(!t||!el)return;t.style.bot
 addEventListener('resize',()=>setTimeout(liftBar,50));
 /* the sign on the home: white, with a dot for each check-in once taking part; the next one due has a white rim */
 function paintHome(){const h=$('home');if(!h)return;let el=$('rhome');
-  if(!el){el=document.createElement('button');el.id='rhome';el.setAttribute('aria-label','reflect');el.onclick=()=>{if(curHome)curHome();else if(!box.classList.contains('on'))reflect(close)};h.appendChild(el)}
+  if(!el){el=document.createElement('button');el.id='rhome';el.setAttribute('aria-label','reflect');el.onclick=()=>{if(curHome)curHome();else if(!box.classList.contains('on')){if(R.asked)reflect(close);else optIn(close)}};h.appendChild(el)}
   const c=on()?todo():null; /* white only while there's something to do (Kevin, Dec 20) */
   setTimeout(liftBar,0);
-  el.classList.toggle('off',!on());
-  el.innerHTML=SAW(c?'#faf9f6':'#9a9a9a')+(on()?`<span class="ds">${days().map(d=>`<i class="${R.c&&R.c[d]&&R.c[d].done?'f':d===c?'n':''}"></i>`).join('')}</span>`:'')}
+  /* reflect comes first (Kevin, Dec 20): until the opt-in is decided the sign is white and opens it; after, it shows only while taking part */
+  el.classList.toggle('off',!!R.asked&&!on());
+  el.innerHTML=SAW(c||!R.asked?'#faf9f6':'#9a9a9a')+(on()?`<span class="ds">${days().map(d=>`<i class="${R.c&&R.c[d]&&R.c[d].done?'f':d===c?'n':''}"></i>`).join('')}</span>`:'')}
 
 /* ---- developer settings → research: where things stand, and a tester that opens every research page
    (Kevin, Dec 20: "I need to be able to go through all those"). The tester runs on a copy: the real
