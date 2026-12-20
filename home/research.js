@@ -185,12 +185,14 @@ function checkIn(day,cont){
   if(hasS(day))rec.scales=rec.scales||Array(SCALES.length).fill(null);if(hasV(day)){rec.words=rec.words||{};rec.voice=rec.voice||{}}
   const keep=()=>{R.c=R.c||{};R.c[day]=rec;save()};
   let k=0,t=0,stopRec=null;
-  const go=n=>{clearTimeout(t);if(stopRec)stopRec();k=Math.max(0,n);rec.pos=k;keep();if(k>=steps.length){finish();return}draw()};
+  const again=!!rec.done; /* back for what was left blank: only those, one after another */
+  const go=n=>{clearTimeout(t);if(stopRec)stopRec();if(again&&n>k){const g=gaps(day);n=g.find(x=>x>=n);if(n==null)n=steps.length}
+    k=Math.max(0,n);rec.pos=k;keep();if(k>=steps.length){finish();return}draw()};
   /* back to reflect's page: everything so far is kept, and the next time picks up at this page */
   const pause=()=>{clearTimeout(t);if(stopRec)stopRec();micOff();rec.pos=k;keep();if(TRIAL)cont();else reflect(close)}; /* its way out goes home (a tester's run ends instead) */
-  const finish=()=>{micOff();rec.done=true;keep();if(day===21)thanks(cont);else cont()};
+  const finish=()=>{micOff();const was=again;rec.done=true;keep();if(day===21&&!was)thanks(cont);else cont()};
   if(!steps.length){finish();return}
-  const resume=Math.min(rec.pos||0,steps.length-1);
+  const resume=again?(gaps(day)[0]??0):Math.min(rec.pos||0,steps.length-1);
   function draw(){const [kind,i]=steps[k];
     if(kind==='s'){const it=SCALES[i],v=rec.scales[i],nS=SCALES.length;
       show(bar(it.h,k>0)+`<div class="rx"><p class="it">${esc(it.t)}</p>
@@ -259,7 +261,15 @@ function checkIn(day,cont){
 
 /* ---- the offer, on the home: no notification, just this page in place of the home, for 3 days ---- */
 function due(){if(!on()||!R.joined)return null;const d=dayNow();
-  for(const c of CHECKS){if(!(hasS(c)||hasV(c)))continue;const open=c===1?d<7:d>=c&&d<c+WINDOW;if(open&&!(R.c&&R.c[c]&&R.c[c].done))return c}return null}
+  for(const c of CHECKS){if(!(hasS(c)||hasV(c)))continue;if(isOpen(c)&&!(R.c&&R.c[c]&&R.c[c].done))return c}return null}
+const isOpen=c=>{const d=dayNow();return c===1?d<7:d>=c&&d<c+WINDOW};
+/* skipped questions (Kevin, Dec 20): they can be answered later, while that check-in is still open */
+function gaps(c){const r=R.c&&R.c[c]||{},out=[];let j=0;
+  if(hasS(c))SCALES.forEach((_,i)=>{if(!(r.scales&&r.scales[i]!=null))out.push(j);j++});
+  if(hasV(c))QS[c].forEach(q=>{if(!((r.voice&&r.voice[q.k])||(r.words&&r.words[q.k])))out.push(j);j++});return out}
+/* something to do: a check-in that's due, or one still open with questions left blank */
+function todo(){if(!on()||!R.joined)return null;const c=due();if(c!=null)return c;
+  for(const d of CHECKS)if((hasS(d)||hasV(d))&&isOpen(d)&&R.c&&R.c[d]&&R.c[d].done&&gaps(d).length)return d;return null}
 function what(c){const s=hasS(c),v=hasV(c),r=R.c&&R.c[c];if(r&&r.pos)return 'picking up where you left off';
   if(c===1)return s&&v?'7 ratings, then a conversation of 14 questions, about 20 minutes':v?'a conversation of 14 questions, about 20 minutes':'7 short ratings, about 2 minutes';return s&&v?'7 ratings and a few spoken questions, about 7 minutes':s?'7 short ratings, about 2 minutes':'a few spoken questions, about 5 minutes'}
 function offerPage(c,cont){
@@ -320,7 +330,7 @@ function tally(c){const r=R.c&&R.c[c]||{},n=(hasS(c)?SCALES.length:0)+(hasV(c)?Q
   if(hasV(c))QS[c].forEach(q=>{if((r.voice&&r.voice[q.k])||(r.words&&r.words[q.k]))f++});
   return {n,f,done:!!r.done}}
 function reflect(cont){cont=cont||close;
-  const back=()=>reflect(cont),c=due(),any=R.c&&Object.keys(R.c).length;
+  const back=()=>reflect(cont),c=todo(),any=R.c&&Object.keys(R.c).length;
   const top=`<div style="position:absolute;left:0;right:0;top:22px;text-align:center"><span style="display:inline-block;width:46px;height:46px">${SAW()}</span><div class="g sm">reflect</div></div>`;
   if(!on()){
     show(top+`<div class="rx" style="top:118px"><p class="g">reflect is referent’s research: a small study of attention, in your own words. A conversation to begin, then a few questions once a week.</p><p class="g sm">Taking part is your choice, and you can stop at any time. Nothing leaves your phone until you press send.</p>
@@ -331,7 +341,7 @@ function reflect(cont){cont=cont||close;
     return `<div class="rec-row${t.done?' done':''}${now?' now':''}"><span>${d===1?'to begin':'day '+d}</span><span>${Array.from({length:t.n},(_,k)=>`<i class="${k<t.f?'f':now&&k===t.f?'n':''}"></i>`).join('')}</span></div>`}).join('');
   const next=days().find(d=>!(R.c&&R.c[d]&&R.c[d].done)&&d>dayNow());
   const nextT=c?'':next?`<p class="g sm" style="margin-top:10px">next: day ${next}, ${fmt(R.joined+(next-1)*DAY).replace(/, \d{4}$/,'')}</p>`:'';
-  const go=c?(R.c&&R.c[c]&&R.c[c].pos?'CONTINUE ':'BEGIN ')+(c===1?'':'DAY '+c):'';
+  const go=c?(R.c&&R.c[c]&&R.c[c].done?'ANSWER WHAT’S LEFT':(R.c&&R.c[c]&&R.c[c].pos?'CONTINUE ':'BEGIN ')+(c===1?'':'DAY '+c)):'';
   show(top+`<div class="rx" style="top:110px;left:34px">${rows}${nextT}
     <p class="g sm" style="margin:8px 0 0">Nothing leaves your phone until you press send.</p>
     <div style="display:flex;gap:16px"><button class="lk" style="padding-left:0;margin-top:0" data-a="stop">stop</button>${any?'<button class="lk" style="padding-left:0;margin-top:0" data-a="del">delete everything</button>':''}</div></div>
@@ -349,7 +359,7 @@ addEventListener('resize',()=>setTimeout(liftBar,50));
 /* the sign on the home: white, with a dot for each check-in once taking part; the next one due has a white rim */
 function paintHome(){const h=$('home');if(!h)return;let el=$('rhome');
   if(!el){el=document.createElement('button');el.id='rhome';el.setAttribute('aria-label','reflect');el.onclick=()=>{if(curHome)curHome();else if(!box.classList.contains('on'))reflect(close)};h.appendChild(el)}
-  const c=on()?due():null;
+  const c=on()?todo():null; /* white only while there's something to do (Kevin, Dec 20) */
   setTimeout(liftBar,0);
   el.classList.toggle('off',!on());
   el.innerHTML=SAW(c?'#faf9f6':'#9a9a9a')+(on()?`<span class="ds">${days().map(d=>`<i class="${R.c&&R.c[d]&&R.c[d].done?'f':d===c?'n':''}"></i>`).join('')}</span>`:'')}
