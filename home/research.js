@@ -10,7 +10,7 @@
    index.html calls referentResearch.before() as a practice opens, .offer() when the home shows,
    and .page() from the developer settings. */
 (function(){
-const K='referent-home-research',DAY=864e5,WINDOW=3,S_DAYS=[1,11,21],V_DAYS=[7,14,21],CHECKS=[1,7,11,14,21];
+const K='referent-home-research',DAY=864e5,WINDOW=3,S_DAYS=[1,11,21],V_DAYS=[1,7,14,21],CHECKS=[1,7,11,14,21];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))||null}catch(e){return null}};
@@ -39,7 +39,27 @@ const HARD='If sitting makes you feel further from the world, open your eyes, pu
 /* the spoken questions, once a week: about 5 minutes, one at a time (to workshop) */
 const WEEK=[{k:'like',t:'what has the practice been like this week?'},{k:'noticed',t:'what have you noticed, in the practice or between?'},
   {k:'hard',t:'has anything felt hard?',n:HARD},{k:'changed',t:'has anything changed, in you or around you?'}];
-const QS={7:WEEK,14:WEEK,21:WEEK.concat([{k:'tell',t:'what would you tell someone about to begin?'}])};
+/* the opening interview, before day 1: about 20 minutes, a section at a time; it can stop and pick up where it left off (Kevin, Dec 20) */
+const OPEN=[
+  {h:'to begin',k:'meditation',t:'what is meditation, to you?'},
+  {h:'to begin',k:'contemplation',t:'what is contemplation, to you?'},
+  {h:'your practice now',k:'practice',t:'do you have a practice of any kind right now, such as meditation, prayer, yoga, walking or journaling? What is it like, and how often?'},
+  {h:'your practice now',k:'lapsed',t:'have you tried practices that didn’t last? What got in the way?'},
+  {h:'your practice now',k:'familiar',t:'which practices are you familiar with, even just by name?'},
+  {h:'background',k:'tradition',t:'did you grow up with a religious or spiritual tradition? What’s your relationship to it now?'},
+  {h:'background',k:'worldview',t:'how would you describe what you believe about life, meaning or what’s real, in whatever words fit?'},
+  {h:'background',k:'shaped',t:'is there a teacher, book or experience that shaped how you see things?'},
+  {h:'attention',k:'day',t:'describe an ordinary day. Where does your attention go?'},
+  {h:'attention',k:'phone',t:'how would you describe your relationship with your phone?'},
+  {h:'attention',k:'present',t:'when do you feel most present, and when least?'},
+  {h:'coming to referent',k:'hoping',t:'what brought you here, and what are you hoping for?'},
+  {h:'coming to referent',k:'worried',t:'is there anything you’re unsure or worried about, including any hard experiences with meditation before?'},
+  {h:'coming to referent',k:'else',t:'is there anything else you’d like to say before you begin?'}];
+/* the first week (Kevin, Dec 20) */
+const WEEK1=[{k:'first',t:'what was your first impression?'},{k:'confusing',t:'was anything confusing?'},
+  {k:'changing',t:'have you noticed anything changing in yourself?'},{k:'helped',t:'have the practices themselves helped? How, or how not?'},
+  {k:'hard',t:'has anything felt hard or negative?',n:HARD},{k:'else',t:'is there anything else?'}];
+const QS={1:OPEN,7:WEEK1,14:WEEK,21:WEEK.concat([{k:'tell',t:'what would you tell someone about to begin?'}])};
 const hasS=d=>R.s&&S_DAYS.includes(d),hasV=d=>R.q&&V_DAYS.includes(d);
 
 /* ---- recordings: one per answer, kept in IndexedDB until sent or deleted ---- */
@@ -63,7 +83,7 @@ st.textContent=`
 #rs.on{opacity:1}
 #rs .rb{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:48px}
 #rs .rb h2{margin:0;text-align:center;font-weight:500;font-size:16px}
-#rs .rb button{height:44px;display:grid;place-items:center}#rs .rb svg{width:11px;height:18px}
+#rs .rb button{height:44px;display:grid;place-items:center}#rs .rb .lt{font-size:13px;color:var(--info);width:auto;padding-right:10px;justify-self:end}#rs .rb{grid-template-columns:52px 1fr 52px}#rs .rb svg{width:11px;height:18px}
 #rs .rx{position:absolute;left:26px;right:26px;top:52px;bottom:66px}
 #rs p{margin:0 0 12px}#rs .g{color:var(--info)}#rs .sm{font-size:13px;line-height:1.45}
 #rs .opt{display:flex;gap:12px;width:100%;text-align:left;margin:0 0 14px;align-items:flex-start}
@@ -109,7 +129,7 @@ function show(html,acts){box.innerHTML=html;box.hidden=false;void box.offsetWidt
   box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>acts[b.dataset.a](b))}
 function close(){box.classList.remove('on');setTimeout(()=>{if(!box.classList.contains('on')){box.hidden=true;box.innerHTML=''}},600);
   const f=onDone;onDone=null;if(f)setTimeout(f,350)}
-const bar=(title,back)=>`<div class="rb">${back?`<button data-a="back" aria-label="back">${BACK}</button>`:'<span></span>'}<h2>${esc(title)}</h2><span></span></div>`;
+const bar=(title,back,lat)=>`<div class="rb">${back?`<button data-a="back" aria-label="back">${BACK}</button>`:'<span></span>'}<h2>${esc(title)}</h2>${lat?'<button data-a="later" class="lt">later</button>':'<span></span>'}</div>`;
 const btns=(l,r,roff)=>`<div class="nb"><button data-a="l">${l}</button><button data-a="r"${roff?' class="off"':''}>${r}</button></div>`;
 const dots=(n,i)=>n>1?`<div class="dots">${Array.from({length:n},(_,k)=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>`:'';
 
@@ -125,13 +145,13 @@ function optIn(cont){
   const pick={q:!!R.q,s:!!R.s};
   const draw=()=>show(bar('before you begin')+`<div class="rx">
     <p class="g">referent is also a small study of attention. You can take part, or not. The practice is the same either way.</p>
-    <button class="opt${pick.q?' on':''}" data-a="q"><i></i><span><b>spoken questions</b><span class="g sm">once a week, about 5 minutes. You answer aloud, or write.</span></span></button>
+    <button class="opt${pick.q?' on':''}" data-a="q"><i></i><span><b>spoken questions</b><span class="g sm">a conversation of about 20 minutes to begin, then about 5 minutes once a week. You answer aloud, or write.</span></span></button>
     <button class="opt${pick.s?' on':''}" data-a="s"><i></i><span><b>scales</b><span class="g sm">7 short ratings, now, on day 11 and on day 21. About 2 minutes.</span></span></button>
     <p class="g sm" style="color:var(--dim)">Recordings and answers stay on your phone until you send them, and you can delete them.</p></div>`+btns('NOT NOW','CONTINUE',!(pick.q||pick.s)),{
     q:()=>{pick.q=!pick.q;draw()},s:()=>{pick.s=!pick.s;draw()},
     l:()=>{R.asked=Date.now();if(!R.joined){R.q=false;R.s=false}save();cont()},
     r:()=>{const first=!R.joined;R.asked=Date.now();R.q=pick.q;R.s=pick.s;if(first)R.joined=Date.now();R.c=R.c||{};save();
-      if(first&&R.s)checkIn(1,cont);else cont()}});
+      if(first)offerPage(1,cont);else cont()}});
   draw()}
 
 /* ---- a check-in: the ratings (on scale days), then the spoken questions (on week days), each on its own page ---- */
@@ -144,16 +164,19 @@ function checkIn(day,cont){
   if(hasS(day))rec.scales=rec.scales||Array(SCALES.length).fill(null);if(hasV(day)){rec.words=rec.words||{};rec.voice=rec.voice||{}}
   const keep=()=>{R.c=R.c||{};R.c[day]=rec;save()};
   let k=0,t=0,stopRec=null;
-  const go=n=>{clearTimeout(t);if(stopRec)stopRec();keep();k=Math.max(0,n);if(k>=steps.length){finish();return}draw()};
+  const go=n=>{clearTimeout(t);if(stopRec)stopRec();k=Math.max(0,n);rec.pos=k;keep();if(k>=steps.length){finish();return}draw()};
+  /* later: everything so far is kept, and the next open picks up at this page */
+  const pause=()=>{clearTimeout(t);if(stopRec)stopRec();micOff();rec.pos=k;keep();cont()};
   const finish=()=>{micOff();rec.done=true;keep();if(day===21)thanks(cont);else cont()};
   if(!steps.length){finish();return}
+  const resume=Math.min(rec.pos||0,steps.length-1);
   function draw(){const [kind,i]=steps[k];
     if(kind==='s'){const it=SCALES[i],v=rec.scales[i],nS=SCALES.length;
-      show(bar(it.h,k>0)+`<div class="rx"><p class="it">${esc(it.t)}</p>
+      show(bar(it.h,k>0,true)+`<div class="rx"><p class="it">${esc(it.t)}</p>
         <div class="sc">${it.o.map((_,n)=>`<button data-a="v" data-v="${n}" class="${v===n?'on':''}" aria-label="${esc(it.o[n])}"><i></i></button>`).join('')}</div>
         <div class="lb"><span>${esc(it.o[0])}</span><span>${esc(it.o[it.o.length-1])}</span></div>
         <div class="ch">${v==null?'':esc(it.o[v])}</div></div>`+dots(nS,i)+btns('SKIP','NEXT',v==null),{
-        back:()=>go(k-1),l:()=>{rec.scales[i]=null;go(k+1)},r:()=>go(k+1),
+        back:()=>go(k-1),later:pause,l:()=>{rec.scales[i]=null;go(k+1)},r:()=>go(k+1),
         v:b=>{rec.scales[i]=+b.dataset.v;keep();box.querySelectorAll('.sc button').forEach(x=>x.classList.toggle('on',x===b));
           box.querySelector('.ch').textContent=it.o[+b.dataset.v];box.querySelector('[data-a="r"]').classList.remove('off');
           clearTimeout(t);t=setTimeout(()=>go(k+1),700)}})} /* a tap answers and moves on; back goes to the one before */
@@ -162,13 +185,13 @@ function checkIn(day,cont){
   function voice(q,i,n){
     const key=day+'-'+q.k;let writing=!!rec.words[q.k]&&!rec.voice[q.k];
     const draw2=()=>{const has=!!rec.voice[q.k];
-      show(bar('day '+day,k>0)+`<div class="rx"><p style="margin-top:4px">${esc(q.t)}</p>
+      show(bar(q.h||'day '+day,k>0,true)+`<div class="rx"><p style="margin-top:4px">${esc(q.t)}</p>
         ${writing?`<textarea maxlength="600" aria-label="${esc(q.t)}">${esc(rec.words[q.k]||'')}</textarea><button class="wr" data-a="speak">or speak instead</button>`
         :`<div class="mic"><button class="rec${has?' has':''}" data-a="rec" aria-label="${has?'say it again':'speak'}"><i></i></button>
           <div class="tm">${has?mmss(rec.voice[q.k].ms):'tap to speak'}</div>
           ${has?'<div class="pr"><button data-a="play">play</button><button data-a="redo">say it again</button></div>':'<button class="wr" data-a="write">or write instead</button>'}</div>`}
         ${q.n?`<p class="g sm note">${esc(q.n)}</p>`:''}</div>`+dots(n,i)+btns('SKIP','KEEP',!has&&!writing),{
-        back:()=>{grab();go(k-1)},
+        back:()=>{grab();go(k-1)},later:()=>{grab();pause()},
         l:()=>{delete rec.words[q.k];delete rec.voice[q.k];delClip(key).catch(()=>{});go(k+1)},
         r:()=>{grab();go(k+1)},
         write:()=>{writing=true;draw2()},speak:()=>{grab();writing=false;draw2()},
@@ -190,14 +213,15 @@ function checkIn(day,cont){
         stopRec=()=>{if(r.state!=='inactive')r.stop()}})
       .catch(()=>{writing=true;draw2();flash('the microphone is off, so write instead')})}
     draw2()}
-  go(0)}
+  go(resume)}
 
 /* ---- the offer, on the home: no notification, just this page in place of the home, for 3 days ---- */
 function due(){if(!on()||!R.joined)return null;const d=dayNow();
-  for(const c of CHECKS){if(c===1)continue;if(!(hasS(c)||hasV(c)))continue;if(d>=c&&d<c+WINDOW&&!(R.c&&R.c[c]&&R.c[c].done))return c}return null}
-function what(c){const s=hasS(c),v=hasV(c);return s&&v?'7 ratings and a few spoken questions, about 7 minutes':s?'7 short ratings, about 2 minutes':'a few spoken questions, about 5 minutes'}
+  for(const c of CHECKS){if(!(hasS(c)||hasV(c)))continue;const open=c===1?d<7:d>=c&&d<c+WINDOW;if(open&&!(R.c&&R.c[c]&&R.c[c].done))return c}return null}
+function what(c){const s=hasS(c),v=hasV(c),r=R.c&&R.c[c];if(r&&r.pos)return 'picking up where you left off';
+  if(c===1)return s&&v?'7 ratings, then a conversation of 14 questions, about 20 minutes':v?'a conversation of 14 questions, about 20 minutes':'7 short ratings, about 2 minutes';return s&&v?'7 ratings and a few spoken questions, about 7 minutes':s?'7 short ratings, about 2 minutes':'a few spoken questions, about 5 minutes'}
 function offerPage(c,cont){
-  show(`<div class="rx" style="top:0;bottom:56px"><div class="ctr"><i class="d"></i><p>day ${c}</p><p class="g">${what(c)}</p>
+  show(`<div class="rx" style="top:0;bottom:56px"><div class="ctr"><i class="d"></i><p>${c===1?'to begin':'day '+c}</p><p class="g">${what(c)}</p>
     <button class="lk" data-a="stop">or stop taking part</button></div></div>`+btns('LATER','BEGIN'),{
     l:()=>{later=true;cont()},r:()=>checkIn(c,cont),stop:()=>stop(cont,()=>offerPage(c,cont))})}
 function offer(){
@@ -252,8 +276,8 @@ function page(){
       <button class="ln" data-a="send">send answers</button>
       <span class="ln h">tester: each page as it appears</span>
       <button class="ln" data-a="t" data-t="optin">the opt-in, before the first practice</button>
-      <button class="ln" data-a="t" data-t="base">day 1: the baseline ratings</button>
-      <button class="ln" data-a="t" data-t="7">day 7: spoken questions</button>
+      <button class="ln" data-a="t" data-t="base">day 1: ratings and the opening interview</button>
+      <button class="ln" data-a="t" data-t="7">day 7: the first week</button>
       <button class="ln" data-a="t" data-t="11">day 11: ratings</button>
       <button class="ln" data-a="t" data-t="14">day 14: spoken questions</button>
       <button class="ln" data-a="t" data-t="21">day 21: ratings, spoken, thank you</button>
@@ -273,7 +297,7 @@ function trial(t,back){
   const c=+t||1;R={asked:Date.now(),q:true,s:true,joined:Date.now()-(c-1)*DAY,c:{}};
   const end=()=>{micOff();TRIAL=null;R=real;later=realLater;back()};
   if(t==='optin'){R={};optIn(end)}
-  else if(t==='base')checkIn(1,end);
+  else if(t==='base')offerPage(1,end);
   else if(t==='thanks'){R.c={21:{at:Date.now(),day:21,scales:[3,3,4,2,3,2,4],done:true}};thanks(end)}
   else if(t==='stop')stop(end,end);
   else offerPage(c,end)}
