@@ -45,24 +45,34 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 #sizes{margin-top:18px}
 #sizes span,.sw span{cursor:pointer;padding:4px 0;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
 #sizes span.on,.sw span.on{color:var(--ink);border-color:var(--ink)}
-#seq{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 16px;margin-top:38px;max-width:340px}
+#seq{cursor:pointer;display:flex;flex-wrap:wrap;justify-content:center;gap:16px 16px;margin-top:38px;max-width:340px}
 #seq .b{display:flex;flex-direction:column;align-items:center;gap:5px}
 #seq .b svg{width:40px;height:40px}
 #seq .b i{font-style:normal;font-size:11px;color:var(--info)}
 #seq .b .k{display:flex;align-items:center;gap:2px;font-size:11px;color:var(--info);margin-top:-2px}#seq .b .k svg{width:11px;height:11px}
 #seq.many{gap:10px 9px}#seq.many .b svg{width:26px;height:26px}
-#pstart{position:relative;margin-top:26px;display:flex;align-items:center;gap:10px;font-size:16px;color:var(--info)}
-#pstart.set{color:var(--ink)}#ptxt{border-bottom:1px solid #333;padding:4px 0}
-#ptime{position:absolute;left:0;top:0;height:100%;width:calc(100% - 28px);opacity:0;color-scheme:dark;cursor:pointer}
-#pclear{color:var(--info);font-size:18px;padding:4px 6px;cursor:pointer}
+/* the start, top right on the page and the schedule: "starts now" or "starts 4:20"; a tap opens the picker */
+.when{position:absolute;top:var(--st);right:0;height:54px;padding:0 20px;display:flex;align-items:center;font-size:14px;color:var(--info);cursor:pointer;z-index:4}
+.when b{font-weight:400;color:var(--ink);margin-left:6px}
+#pbegin{margin-top:24px;font-size:16px;color:var(--ink);min-height:22px}
 #total{margin-top:22px;font-size:15px;color:var(--info)}
 #count{margin-top:6px;font-size:22px;letter-spacing:.04em;color:var(--ink);font-variant-numeric:tabular-nums;min-height:0}
-#more{margin-top:18px;font-size:14px;color:var(--info);padding:6px 10px;cursor:pointer;border-bottom:1px solid #333}
 /* the schedule (Kevin, Dec 20): the times down the left, each sign with what it is and for how long */
 #sched{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 40px) 26px calc(var(--sb) + 90px)}
-#shead{display:flex;align-items:baseline;margin-bottom:18px}#sname{font-size:20px;cursor:pointer;padding:6px 10px 6px 0}#sname b{font-weight:400;color:var(--info);margin-right:10px}
-#sstart{margin-left:auto;font-size:14px;color:var(--info)}
-#stime{background:none;border:0;border-bottom:1px solid #444;color:var(--ink);font:inherit;font-size:15px;padding:2px 0;color-scheme:dark;width:118px}
+#shead{display:flex;align-items:baseline;margin-bottom:18px;padding-right:110px}#sname{font-size:20px;cursor:pointer;padding:6px 10px 6px 0}#sname b{font-weight:400;color:var(--info);margin-right:10px}
+/* the picker: three wheels, hours, minutes by 5, am/pm (Kevin, Dec 20: not the iPhone's own) */
+#pick{position:fixed;inset:0;background:#000;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
+#pick.on{opacity:1;pointer-events:auto}
+#pick .q{font-size:15px;color:var(--info);margin-bottom:26px}
+#wheels{position:relative;display:flex;gap:6px;height:180px}
+#wheels::before{content:"";position:absolute;left:-10px;right:-10px;top:60px;height:60px;border-top:1px solid #262626;border-bottom:1px solid #262626;pointer-events:none}
+.wh{width:76px;height:180px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.wh::-webkit-scrollbar{display:none}
+.wh div{height:60px;line-height:60px;text-align:center;font-size:30px;color:#555;scroll-snap-align:center;font-variant-numeric:tabular-nums;transition:color .2s}
+.wh div.on{color:var(--ink)}.wh .pad{scroll-snap-align:none}
+#ap div{font-size:20px}
+#pbtn{display:flex;gap:44px;margin-top:34px;font-size:16px}
+#pbtn span{cursor:pointer;padding:8px 4px;color:var(--info)}#pbtn #pset{color:var(--ink);border-bottom:1px solid var(--ink)}
 .sr{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid #151515}
 .sr .tm{width:56px;flex:none;font-size:14px;color:var(--info);font-variant-numeric:tabular-nums}
 .sr svg{width:26px;height:26px;flex:none}
@@ -98,18 +108,20 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
   <div id="go"><div class="big" id="gobig"></div></div>
   <div id="ptitle"></div>
   <div id="pline"></div>
-  <div id="pstart"><span id="ptxt"></span><input type="time" id="ptime" aria-label="start time"><span id="pclear">×</span></div>
+  <div id="pbegin"></div>
   <div id="count"></div>
   <div id="seq"></div>
   <div id="total"></div>
   <div id="sizes"></div>
-  <div id="more">schedule</div>
   <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div></div>
 </div>
 <div id="sched" class="view">
-  <div id="shead"><span id="sname"></span><label id="sstart">starts <input type="time" id="stime"></label></div>
+  <div id="shead"><span id="sname"></span></div>
   <div id="srows"></div>
 </div>
+<div id="when" class="when"></div>
+<div id="pick"><div class="q">starts</div><div id="wheels"><div class="wh" id="hh"></div><div class="wh" id="mm"></div><div class="wh" id="ap"></div></div>
+  <div id="pbtn"><span id="pnow">now</span><span id="pset">set</span></div></div>
 <div id="run" class="view">
   <div class="bigwrap"><div id="rbig"><svg id="rsit" viewBox="-50 -50 100 100"></svg></div></div>
   <div id="rrow"></div>
@@ -120,7 +132,7 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 <div id="cover"></div>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.5';
+const VERSION='0.6';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4a4845', INK='#faf9f6';
 /* ?quick: every minute lasts a second, for testing */
@@ -182,6 +194,7 @@ const pick=i=>(st.pick[i]=st.pick[i]||{size:0,tog:0,tl:0});
 /* ---- views ---- */
 let cur=-1, running=false;
 function show(id){['list','page','sched','run'].forEach(v=>$(v).classList.toggle('on',v===id));
+  $('when').style.display=id==='page'||id==='sched'?'':'none';if(cur>=0)whenTxt();
   document.body.classList.toggle('run',id==='run');
   $('name').textContent=id==='list'?'flow':id==='page'||id==='sched'?FLOWS[cur].n:'';}
 
@@ -194,31 +207,32 @@ function renderList(){
 }
 function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L=labels(f,b);
   $('sname').innerHTML='<b>‹</b>'+esc(f.n+(f.sizes?' · '+f.sizes[p.size].n:''));
-  const now=new Date(),st=p.start?(()=>{const [h,m]=p.start.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);return d.getTime()})():now.getTime();
-  $('stime').value=p.start||String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const st=startAt(p)||Date.now();
   let t=st;$('srows').innerHTML=b.map((x,i)=>{const h=`<div class="sr${x[0]==='become'&&L[i]!=='become'?' br':''}"><span class="tm">${clock(t)}</span>${sv(x[0],INK)}<span class="w">${L[i]}</span><span class="d">${x[1]}m</span></div>`;t+=x[1]*60000;return h}).join('')+
     `<div class="sr end"><span class="tm">${clock(t)}</span><span class="w">the end</span></div>`;
   show('sched')}
-$('stime').addEventListener('change',e=>{pick(cur).start=e.target.value;save();openSched()});
-/* the start is chosen on the flow's own page (Kevin, Dec 20); × takes it away */
-$('ptime').addEventListener('change',e=>{pick(cur).start=e.target.value||undefined;save();renderPage();countdown()});
-$('pclear').onclick=()=>{delete pick(cur).start;save();renderPage();countdown()};
-$('more').onclick=openSched;
+$('seq').onclick=openSched; /* the signs open the schedule (Kevin, Dec 20: the page was crowded) */
 $('sname').onclick=()=>{renderPage();show('page');countdown()}; /* back to the flow's page (Kevin, Dec 20: no way back) */
 /* a set start time: the flow's page counts down to it, and a chime rings when it's time; nothing is sent (Kevin, Dec 20) */
-const startAt=p=>{if(!p.start)return 0;const [h,m]=p.start.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);return d.getTime()};
+const startAt=p=>{if(!p.start)return 0;const [h,m]=p.start.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);
+  if(d.getTime()<Date.now()-60e3)d.setDate(d.getDate()+1);return d.getTime()}; /* the next 4:20, today or tomorrow */
 /* the 15 minutes before: the wave fills white, left to right, so the time coming is seen; a countdown beneath,
    always (Kevin, Dec 20: no timeless mode) */
 const LEAD=15*60e3;
 const mmss=ms=>{const t=Math.ceil(ms/1e3),h=Math.floor(t/3600),m=Math.floor(t/60)%60,ss=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')};
-function cdFill(){if(cur<0)return 0;const s=startAt(pick(cur)),left=s-Date.now();
-  const f=!s?0:left<=0?(left>-30*60e3?1:0):Math.max(0,1-left/LEAD);
+/* holding the wave with a start time set arms the flow: the countdown runs, the wave fills white over the last
+   15 minutes, and at the time the flow begins by itself, with a chime. Holding again lets it go. Nothing is sent:
+   you have to show up (Kevin, Dec 20) */
+const armed=()=>st.arm&&st.arm.f===cur?st.arm:null;
+function cdFill(){if(cur<0)return 0;const A=armed(),left=A?A.at-Date.now():1;
+  const f=A?Math.max(0,Math.min(1,1-left/LEAD)):0;
   let h=0;try{h=goHold.p}catch(e){}if(!h)big('gobig','flow',f);return f}
-let cdT=0,cdRang=0;function countdown(){clearInterval(cdT);const tickC=()=>{if(cur<0||!$('page').classList.contains('on')){$('count').textContent='';return}
-  const p=pick(cur),s=startAt(p),left=s-Date.now();cdFill();
-  if(s&&left>0&&left<12*3600e3&&1)$('count').textContent=mmss(left);
-  else{$('count').textContent=s&&left<=0&&left>-30*60e3?'now':''}
-  if(s&&left<=0&&left>-2000&&cdRang!==s){cdRang=s;chime()}};tickC();cdT=setInterval(tickC,250)}
+let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
+  const A=st.arm;
+  if(A&&!running&&A.at-Date.now()<=0){st.arm=null;save();chime();cur=A.f;
+    const p=pick(cur);R={f:cur,size:p.size,tog:p.tog,t0:A.at};st.run=R;save();startRun(true);return}
+  if(cur<0||!$('page').classList.contains('on'))return;
+  cdFill();const a=armed();$('count').textContent=a?mmss(a.at-Date.now()):''};tickC();cdT=setInterval(tickC,250)}
 function openFlow(i){cur=i;renderPage();show('page');countdown()}
 function renderPage(){
   const f=FLOWS[cur],p=pick(cur),{b,br}=blocks(f,p.size,p.tog);
@@ -234,8 +248,7 @@ function renderPage(){
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
   /* together matters only where there is wonder to swap for witness */
   $('who').style.visibility=f.sizes||f.b.some(x=>x[0]==='wonder')?'':'hidden';
-  $('ptxt').textContent=p.start?'begins '+clock(startAt(p)):'choose a start time';$('ptime').value=p.start||'';
-  $('pclear').style.display=p.start?'':'none';$('pstart').classList.toggle('set',!!p.start);
+  const A=armed();$('pbegin').textContent=A?'begins '+clock(A.at):p.start?'begins '+clock(startAt(p)):'';
   big('gobig','flow',0); /* the page's own sign to hold, flow's wave, not the first practice's (Kevin, Dec 20) */
   if(typeof cdFill==='function')cdFill();
 }
@@ -272,7 +285,9 @@ function holdOn(el,id,get,done){
 let R=null,tick=0,lastI=-1,lastP=-1,ringT=0;
 function plan(){const f=FLOWS[R.f],{b}=blocks(f,R.size,R.tog);let t=R.t0;const L=labels(f,b);return b.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,lab:L[j]};t+=x[1]*MIN;s.z=t;return s})}
 function begin(){
-  const p=pick(cur);R={f:cur,size:p.size,tog:p.tog,t0:Date.now()};st.run=R;save();
+  const p=pick(cur);
+  if(armed()){st.arm=null;save();renderPage();return}
+  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={f:cur,size:p.size,tog:p.tog,t0:Date.now()};st.run=R;save();
   startRun(true);
 }
 function startRun(fresh){
@@ -373,6 +388,25 @@ function sitLoop(){if(SEC){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),
   R.marks=R.marks||{};const m=R.marks[SEC.i]||0;if(m<SEC.k){R.marks[SEC.i]=m+1;st.run=R;save();buzzT()}})}
 const buzzT=()=>{try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}};
 
+/* ---- the start, and its picker ---- */
+function whenTxt(){const p=pick(cur),A=armed();$('when').innerHTML='starts<b>'+(A?clock(A.at):p.start?clock(startAt(p)):'now')+'</b>'}
+const fill=(id,vals)=>{$(id).innerHTML='<div class="pad"></div>'+vals.map(v=>`<div>${v}</div>`).join('')+'<div class="pad"></div>'};
+fill('hh',[1,2,3,4,5,6,7,8,9,10,11,12]);fill('mm',Array.from({length:12},(_,i)=>String(i*5).padStart(2,'0')));fill('ap',['am','pm']);
+const whIdx=id=>Math.round($(id).scrollTop/60);
+const whSet=(id,i)=>{$(id).scrollTop=i*60;whMark(id)};
+const whMark=id=>{const i=whIdx(id);[...$(id).children].forEach((e,j)=>e.classList.toggle('on',j===i+1))};
+['hh','mm','ap'].forEach(id=>{$(id).addEventListener('scroll',()=>whMark(id));
+  $(id).addEventListener('click',e=>{const j=[...$(id).children].indexOf(e.target);if(j>0&&j<=$(id).children.length-2)$(id).scrollTo({top:(j-1)*60,behavior:'smooth'})})});
+function openPick(){if(armed())return; /* armed: hold the wave to let it go first */
+  const p=pick(cur);let h,m;if(p.start)[h,m]=p.start.split(':').map(Number);
+  else{const d=new Date(Date.now()+15*60e3);h=d.getHours();m=Math.ceil(d.getMinutes()/5)*5;if(m===60){m=0;h=(h+1)%24}}
+  $('pick').classList.add('on');requestAnimationFrame(()=>{whSet('hh',(h%12||12)-1);whSet('mm',Math.round(m/5)%12);whSet('ap',h>=12?1:0)})}
+$('when').onclick=openPick;
+const after=()=>{$('pick').classList.remove('on');save();if($('sched').classList.contains('on'))openSched();else renderPage();whenTxt()};
+$('pset').onclick=()=>{let h=whIdx('hh')+1;const m=whIdx('mm')*5,pm=whIdx('ap')===1;h=h%12+(pm?12:0);
+  pick(cur).start=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');after()};
+$('pnow').onclick=()=>{delete pick(cur).start;after()};
+
 /* ---- corners ---- */
 $('out').innerHTML=S.svg('origin','#9a9a9a');
 $('out').onclick=()=>{location.href='../home/'};
@@ -404,6 +438,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){
 
 /* ---- open: carry on a flow that was running, as a sit survives a reload ---- */
 renderList();
-if(st.run&&FLOWS[st.run.f]){R=st.run;cur=R.f;startRun(false)}else show('list');
+if(st.run&&FLOWS[st.run.f]){R=st.run;cur=R.f;startRun(false)}
+else if(st.arm&&FLOWS[st.arm.f]){openFlow(st.arm.f)}else show('list');
+countdown();
 </script>
 </body></html>
