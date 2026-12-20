@@ -1,0 +1,31 @@
+/* the signs, all at one stroke weight (Tyler, Dec 20): drawn in a 100-unit square centred on 0, every line 5 units,
+   filled dots sized to sit with the lines. One source for the home figure, the lists, the corners and the lessons. */
+(function(){
+const SW=5,A=` stroke-width="${SW}" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
+const L=(c,x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}"${A}/>`;
+const P=(c,d)=>`<path d="${d}" stroke="${c}"${A}/>`;
+const O=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}"${A}/>`;
+const D=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+let uid=0;
+const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
+const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-36+72*t,y=-16*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}return d})();
+const G={
+  what:c=>`<g transform="translate(-29.04 -39.66) scale(0.08298)"><path d="${STONE}" fill="none" stroke="${c}" stroke-width="60.26" stroke-linejoin="round"/></g>`,
+  origin:c=>[-90,-30,30,90,150,210].map(d=>L(c,0,0,(32*Math.cos(d*Math.PI/180)).toFixed(2),(32*Math.sin(d*Math.PI/180)).toFixed(2))).join(''),
+  eye:c=>`<g transform="translate(0 4)">${P(c,'M-36 6C-22 -16 22 -16 36 6')+D(c,0,7,8)+L(c,-24.48,-6.56,-28.68,-17.56)+L(c,-8.64,-11.84,-10.04,-22.84)+L(c,8.64,-11.84,10.04,-22.84)+L(c,24.48,-6.56,28.68,-17.56)}</g>`, /* open, with dream's lashes mirrored (Kevin, Dec 20) */
+  dims:c=>[-18,0,18].map(y=>L(c,-30,y,-9,y)+L(c,9,y,30,y)).join(''),
+  begin:c=>D(c,0,0,10),
+  arrive:c=>O(c,0,0,32),
+  become:c=>[-20,0,20].map(y=>L(c,-36,y,36,y)).join(''),
+  notice:c=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
+  know:c=>O(c,0,0,32)+D(c,0,0,12),
+  wonder:c=>D(c,-24,0,7)+D(c,0,0,7)+D(c,24,0,7),
+  witness:(c,bg)=>{const k=++uid,b=bg||'#000';return `<defs><clipPath id="swt${k}"><circle cx="0" cy="-22.45" r="9"/></clipPath><clipPath id="swb${k}"><circle cx="0" cy="22.45" r="9"/></clipPath></defs>`+
+    O(c,-15,0,27)+O(c,15,0,27)+`<g clip-path="url(#swt${k})"><circle cx="-15" cy="0" r="27" stroke="${b}" stroke-width="13" fill="none"/>${O(c,15,0,27)}</g><g clip-path="url(#swb${k})"><circle cx="15" cy="0" r="27" stroke="${b}" stroke-width="13" fill="none"/>${O(c,-15,0,27)}</g>`},
+  flow:c=>P(c,WAVE),
+  carry:c=>`<g transform="rotate(14)">${P(c,'M-34 -5.0A34 14 0 1 1 34 -5.0A34 14 0 1 1 -34 -5.0ZM-34 -5.0V5.0A34 14 0 0 0 34 5.0V-5.0')}</g>`,
+  dream:c=>P(c,'M-36 -6C-22 14 22 14 36 -6')+L(c,-24.48,5.6,-28.68,16.6)+L(c,-8.64,10.4,-10.04,21.4)+L(c,8.64,10.4,10.04,21.4)+L(c,24.48,5.6,28.68,16.6),
+};
+/* g(name, colour): the sign's shapes; svg(name, colour, class): the sign in its own 100-unit svg */
+window.referentSign={g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
+})();

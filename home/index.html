@@ -55,7 +55,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 #out.on{opacity:1;pointer-events:auto}
 #out.on{transition:opacity .45s ease .55s}#out:not(.on){transition:opacity .3s ease} /* the way out fades in only once the page before has gone, so corner signs never blend (Kevin, Dec 20) */
 #hname{position:absolute;left:14px;bottom:14px;color:var(--info);font-size:12px;pointer-events:none}
-#out svg{width:34px;height:34px;overflow:visible;opacity:.6}#out svg.arr{width:20px;height:20px;opacity:1}#out svg.own{width:30px;height:30px;opacity:.6}
+#out svg{width:34px;height:34px;overflow:visible;opacity:.6}#out svg.arr{width:30px;height:30px;opacity:1}#out svg.own{width:30px;height:30px;opacity:.6}
 /* test settings: hold the corner name 5 s */
 #test{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1));transform-origin:0 0;background:#000;z-index:5;display:flex;align-items:center;justify-content:center}
 #test div{display:flex;flex-direction:column;align-items:flex-start}
@@ -98,9 +98,10 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <div id="build"></div>
 <div id="hint" hidden role="dialog"></div>
 
+<script src="signs.js"></script>
 <script>
 {
-const VERSION='1.42'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.43'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;
@@ -147,7 +148,8 @@ const G={
   `<g clip-path="url(#wb)"><circle cx="${cx+o}" cy="${cy}" r="${r}" fill="none" stroke="#000" stroke-width="${WW+22}"/>${ring(cx-o,cy,r,WW)}</g>`}
 };
 const KS={open:1.284,begin:0.848,corners:1.126,dots:1.312,wave:1.225,rings:1.07,rest:1.1,know:1.284,axes:1};
-const bare=g=>`<svg viewBox="${cx-230} ${cy-230} 460 460" aria-hidden="true">${G[g](KS[g])}</svg>`;
+const SN={open:'arrive',begin:'become',corners:'notice',dots:'wonder',know:'know',rings:'witness'};
+const bare=g=>referentSign.svg(SN[g]); /* every sign at one stroke weight, from signs.js (Tyler, Dec 20) */
 
 /* ---- the practices, in order (Kevin, Dec 16): each one's first checkpoint opens the next.
    arrive → become → notice → know → wonder (ask) → witness, with orient (the lessons) in the middle. A checkpoint is 7 days in a row (3 for wonder) ---- */
@@ -270,7 +272,7 @@ function open(a){
 function outFor(a){const k=APPS.indexOf(a);if(k<0)return;const d=ANG[POS[k]]+180;
   /* the way out is the practice's own sign, bottom right (Kevin, Dec 19: "Arrive should be the circle. Orient is only in the bottom corner one time.") */
   /* rooms and doors (Kevin, Dec 20): the way home from a practice is an arrow pointing back along its axis to the centre, the direction you came from (arrive down, become up) */
-  $('out').innerHTML=`<svg class="arr" viewBox="-10 -10 20 20"><g transform="rotate(${d})"><path d="M-7 0H7M2 -5L7 0L2 5" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+  void d;$('out').innerHTML=referentSign.svg('origin','#9a9a9a','arr'); /* doors open outward (Kevin, Dec 20): bottom right is always origin, the way home */
   $('out').classList.add('on')}
 $('out').addEventListener('click',()=>window.referentHome());
 window.referentBusy=on=>{$('out').classList.toggle('busy',!!on);$('out').style.opacity='';$('out').style.transition=''};
