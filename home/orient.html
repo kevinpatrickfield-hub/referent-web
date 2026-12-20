@@ -82,7 +82,7 @@ body:has(#lesson.grey) #name{color:#6b655c}body:has(#lesson.grey) #back svg *{st
 #list:not(.two){top:70px;left:30px}#list:not(.two) .mk{width:40px;height:40px}#list:not(.two) .mk svg{width:36px;height:36px} /* origin's and the 3 dimensions' signs bigger here (Kevin, Dec 20) */#list:not(.two) button{font-size:24px;padding:12px 0;white-space:nowrap} /* begin's rows, origin and the 3 dimensions, much bigger (Kevin, Dec 20) */
 #name .t{display:none} /* names are titles at the top now, not bottom left (Kevin, Dec 20) */
 html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
-#list.two{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);column-gap:18px;left:30px;right:20px;top:60px}#list.two button{padding:8px 0;gap:16px}#list.two .mk{width:34px;height:34px}#list.two .mk svg{width:28px;height:28px}#list.two .mk.ps svg{width:40px;height:40px} /* the signs much bigger here (Kevin, Dec 19, v1.29) */ /* the referent list in two columns, orient to know, then wonder to carry (Kevin, Dec 19) */
+#list.two{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);column-gap:18px;left:30px;right:20px;top:60px}#list.two button{padding:8px 0;gap:16px}#list.two button[data-i="4"],#list.two button[data-i="5"],#list.two button[data-i="6"],#list.two button[data-i="c"]{transform:translateY(50%)} /* woven: the right column half a row down (Kevin, Dec 20) */#list.two .mk{width:34px;height:34px}#list.two .mk svg{width:28px;height:28px}#list.two .mk.ps svg{width:40px;height:40px} /* the signs much bigger here (Kevin, Dec 19, v1.29) */ /* the referent list in two columns, orient to know, then wonder to carry (Kevin, Dec 19) */
 </style>
 </head>
 <body>
@@ -140,7 +140,7 @@ const DOTS='<svg viewBox="-200 -200 400 400"><circle r="42" fill="#faf9f6"/></sv
 function sign(i){if(i===-1)return DOTS;if(i<0)return TRI3;try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}}
 function done(){try{return parent.referentDone()}catch(e){return [false,false,false,false,false,false]}}
 /* a lesson is there as soon as its practice is lit (Kevin, Dec 17) */
-function open(i){if(i===6){try{if(parent.referentAllOn())return true}catch(e){}return done().every(Boolean)}try{return parent.referentLit()[i]}catch(e){return false}}
+function open(i){if(i===6){try{if(parent.referentAllOn())return true}catch(e){}return done()[4]} /* flow and carry open with all 7 of wonder's practices; witness is a bonus and never blocks (Kevin, Dec 20) */try{return parent.referentLit()[i]}catch(e){return false}}
 /* each practice's how-to: its current line(s) and its tips. The practice gives them (through home); before it has
    ever been opened, its first stage, as written here. Keep these in step with each practice's own howText and TIPS */
 /* a line on what each practice is for, above its how-to (Kevin, Dec 17); arrive's only, for now */
@@ -176,10 +176,10 @@ const TEXT={
   rest:{st:['To begin, complete one 10-minute rest.','To continue, complete 2 rests in one day.',
     'To continue, complete 2 rests a day for 7 days in a row.','To continue, complete 2 rests a day. Each full day adds up toward 21.'],
     tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold the stone again during a rest to end it. It won\'t count.']},
-  ask:{st:q=>[q?'To begin, contemplate the question ‘'+q+'’ for 30&nbsp;minutes.':'To begin, contemplate the question ‘who am i?’ for 30&nbsp;minutes.',
-    'To continue, contemplate the question ‘'+(q||'who am i?')+'’ for 30&nbsp;minutes, 3 days in a row.'],
-    tips:['Ask the question, then notice what arises in response, and briefly name it.','Interrupted? Hold the stone while you listen to end the session. Nothing is kept.']},
-  witness:{st:['To begin, choose a practice.','To continue, complete all 7 practices.'],tips:[]},
+  ask:{st:['To begin, tap to select a practice, then press and hold the stone.','To continue, complete 3 different practices.','To continue, complete all 7 practices.'],
+    tips:['Turn up your volume. A bell begins the practice, a softer one marks each change, and two bells end it.','What you say is kept only until it is played back, then deleted.']},
+  witness:{st:['To begin, tap to select a practice, then press and hold the stone together.','To continue, complete all 7 practices.'],
+    tips:['Turn up your volume. A bell begins the practice, a softer one marks each change, and two bells end it.']}, /* Kevin, Dec 20 */
 };
 function how(i){const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
   const stage=h?h.stage:0,T=TEXT[id];let st=T.st;
