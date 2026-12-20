@@ -87,6 +87,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
       <span class="h">test settings</span>
       <button id="tTester"></button>
       <button id="tAll"></button>
+      <button id="tResearch">research</button>
       <button id="tReset">reset everything</button>
       <button id="tClose">close</button>
       <span class="ver" id="ver"></span>
@@ -99,9 +100,10 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <div id="hint" hidden role="dialog"></div>
 
 <script src="signs.js"></script>
+<script src="research.js"></script>
 <script>
 {
-const VERSION='1.48'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.49'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;
@@ -253,7 +255,9 @@ function say(el,txt,ms){document.querySelectorAll('.nm.on').forEach(n=>n.classLi
   const n=el.querySelector('.nm');n.textContent=txt;void n.offsetWidth;n.classList.add('on');nameT=setTimeout(()=>n.classList.remove('on'),ms)}
 const frames={};
 function open(a){
-  if(opening)return;opening=true;
+  if(opening)return;
+  if(a!==ORIENT&&H.open!==a.id&&window.referentResearch&&referentResearch.before(()=>open(a)))return; /* research: asked once, before the first practice (Kevin, Dec 20) */
+  opening=true;
   let f=frames[a.id];
   let ready=Promise.resolve();
   if(!f){f=document.createElement('iframe');f.className='frame';f.title='referent · '+a.id;
@@ -277,7 +281,7 @@ function outFor(a){const k=APPS.indexOf(a);if(k<0)return;const d=ANG[POS[k]]+180
 $('out').addEventListener('click',()=>window.referentHome());
 window.referentBusy=on=>{$('out').classList.toggle('busy',!!on);$('out').style.opacity='';$('out').style.transition=''};
 window.referentFade=p=>{const o=$('out');if(o.classList.contains('busy'))return;o.style.transition=p>0?'none':'';o.style.opacity=p>0?String(1-p):''}; /* a practice's hold: its sign leaves the corner as the hold draws in, and comes back if you let go (Kevin, Dec 19) */ /* a practice running: its sign leaves the corner (Kevin, Dec 19) */
-window.referentHome=()=>{$('out').classList.remove('busy');$('out').classList.remove('on');setTimeout(()=>checkUpdate(true),900);Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>$('home').classList.remove('away'),650);
+window.referentHome=()=>{$('out').classList.remove('busy');$('out').classList.remove('on');setTimeout(()=>checkUpdate(true),900);Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>{$('home').classList.remove('away');window.referentResearch&&referentResearch.offer()},650);
   if(H.walk&&H.open){const a=APPS.find(x=>x.id===H.open);if(a&&!passed[a.id]())pass7(a.id)} /* test: leaving a practice counts as its 7 days (Kevin, Dec 19) */
   document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render()};
 $('centre').addEventListener('click',()=>open(ORIENT));
@@ -301,8 +305,9 @@ $('tReset').onclick=async()=>{
   Object.values(frames).forEach(f=>f.remove());for(const k in frames)delete frames[k];
   try{Object.keys(localStorage).filter(k=>k.startsWith('referent-home')).forEach(k=>localStorage.removeItem(k))}catch(e){}
   try{indexedDB.deleteDatabase('referent-home-look')}catch(e){}
-  H={all:false,tester:true};save();$('test').hidden=true;window.referentHome()};
+  H={all:false,tester:true};save();referentResearch.reset();$('test').hidden=true;window.referentHome()};
 $('tClose').onclick=()=>{$('test').hidden=true};
+$('tResearch').onclick=()=>{$('test').hidden=true;referentResearch.page()};
 
 /* ---- first visit: in Safari, how to add referent to the home screen; at home, the bell ---- */
 {
@@ -355,6 +360,7 @@ function bar(){
 
 /* opened again with a practice open (a sit running, say): go straight back into it */
 render();
+if(!H.open)setTimeout(()=>referentResearch.offer(),300); /* a check-in that's due, on the home as it opens */
 if(H.open){const a=H.open==='orient'?ORIENT:APPS.find(x=>x.id===H.open);if(a&&a.page&&(a===ORIENT||lit(a))){opening=false;open(a)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();checkUpdate()}});
 /* updates: Safari and GitHub Pages can keep an old copy for a while. On opening (and on coming back to the six),
