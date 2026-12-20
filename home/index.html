@@ -101,7 +101,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="signs.js"></script>
 <script>
 {
-const VERSION='1.44'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.45'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;
@@ -330,8 +330,8 @@ const TB={
   arrive:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.arrive.contentWindow.completeDay()}catch(e){}}],['complete a sit','qSit'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
   begin:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.begin.contentWindow.completeDay()}catch(e){}}],['fill today’s list','tFill'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
   look:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.look.contentWindow.completeDay()}catch(e){}}],['next day','tNext'],['skip to the end','tEnd'],['develop now','tDev'],['reset','tReset']],
-  ask:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.ask.contentWindow.completeDay()}catch(e){}}],['next day',()=>{try{frames.ask.contentWindow.nextDay()}catch(e){}}],['skip to the last','tEnd'],['reset','tReset']],
-  witness:[['play the sign','demo'],['mark all undone','tUndone'],['reset','tReset']],
+  ask:[['play the sign','demo'],['mark all done',()=>{tComplete('ask');reloadFrame('ask')}],['mark all undone',()=>{tComplete('ask',1);reloadFrame('ask')}]], /* wonder's buttons match witness's now they share a page (Dec 20) */
+  witness:[['play the sign','demo'],['mark all done',()=>{tComplete('witness');reloadFrame('witness')}],['mark all undone',()=>{tComplete('witness',1);reloadFrame('witness')}]],
   orient:[['complete one more',()=>{const n=window.referentDone().indexOf(false);if(n<0)return;tComplete(APPS[n].id);try{frames.orient.contentWindow.render()}catch(e){}}],['undo all',()=>{APPS.forEach(a=>tComplete(a.id,true));try{frames.orient.contentWindow.render()}catch(e){}}]],
   rest:[['play the sign','demo'],['short sits',()=>{try{frames.rest.contentWindow.restShort()}catch(e){}}],['complete today',()=>{try{frames.rest.contentWindow.completeDay()}catch(e){}}],['next day',()=>{try{frames.rest.contentWindow.nextDay()}catch(e){}}],['reset',()=>{try{frames.rest.contentWindow.resetRest()}catch(e){}}]],
 };
@@ -341,6 +341,7 @@ function tComplete(id,undo){const k='referent-home-'+id,j=read(k)||{};
   else if(id==='look'){j.number=undo?1:2}else{j.number=undo?1:2;j.closed=false}
   try{localStorage.setItem(k,JSON.stringify(j))}catch(e){}}
 window.referentTComplete=tComplete;
+const reloadFrame=id=>{try{frames[id].contentWindow.room()}catch(e){}}; /* wonder and witness read their done list on load */
 function bar(){
   const nb=$('tbar');nb.hidden=!H.tester;if(!H.tester)return;
   const where=H.open||'home';nb.innerHTML='';

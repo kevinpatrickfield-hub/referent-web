@@ -12,14 +12,14 @@ const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-36+72*t,y=-16*M
 const G={
   what:c=>`<g transform="translate(-29.04 -39.66) scale(0.08298)"><path d="${STONE}" fill="none" stroke="${c}" stroke-width="60.26" stroke-linejoin="round"/></g>`,
   origin:c=>[-90,-30,30,90,150,210].map(d=>L(c,0,0,(32*Math.cos(d*Math.PI/180)).toFixed(2),(32*Math.sin(d*Math.PI/180)).toFixed(2))).join(''),
-  eye:c=>`<g transform="translate(0 4)">${P(c,'M-36 6C-22 -16 22 -16 36 6')+D(c,0,7,8)+L(c,-24.48,-6.56,-28.68,-17.56)+L(c,-8.64,-11.84,-10.04,-22.84)+L(c,8.64,-11.84,10.04,-22.84)+L(c,24.48,-6.56,28.68,-17.56)}</g>`, /* open, with dream's lashes mirrored (Kevin, Dec 20) */
+  eye:c=>`<g transform="translate(0 4)">${P(c,'M-36 6C-22 -16 22 -16 36 6')+D(c,0,13,8)+L(c,-24.48,-6.56,-28.68,-17.56)+L(c,-8.64,-11.84,-10.04,-22.84)+L(c,8.64,-11.84,10.04,-22.84)+L(c,24.48,-6.56,28.68,-17.56)}</g>`, /* open, with dream's lashes mirrored (Kevin, Dec 20) */
   dims:c=>[-18,0,18].map(y=>L(c,-30,y,-9,y)+L(c,9,y,30,y)).join(''),
   begin:c=>D(c,0,0,10),
   arrive:c=>O(c,0,0,32),
-  become:c=>[-20,0,20].map(y=>L(c,-36,y,36,y)).join(''),
+  become:c=>L(c,-36,18,12,18)+L(c,-24,0,24,0)+L(c,-12,-18,36,-18), /* 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20) */
   notice:c=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
-  know:c=>O(c,0,0,32)+D(c,0,0,12),
-  wonder:c=>D(c,-24,0,7)+D(c,0,0,7)+D(c,24,0,7),
+  know:c=>`<circle r="32" stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none" stroke-dasharray="37.98 12.29" transform="rotate(-79)"/>`+D(c,0,0,12), /* 4 arcs on the diagonals, like notice's corners closed round a point (Kevin, Dec 20) */
+  wonder:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
   witness:(c,bg)=>{const k=++uid,b=bg||'#000';return `<defs><clipPath id="swt${k}"><circle cx="0" cy="-22.45" r="9"/></clipPath><clipPath id="swb${k}"><circle cx="0" cy="22.45" r="9"/></clipPath></defs>`+
     O(c,-15,0,27)+O(c,15,0,27)+`<g clip-path="url(#swt${k})"><circle cx="-15" cy="0" r="27" stroke="${b}" stroke-width="13" fill="none"/>${O(c,15,0,27)}</g><g clip-path="url(#swb${k})"><circle cx="15" cy="0" r="27" stroke="${b}" stroke-width="13" fill="none"/>${O(c,-15,0,27)}</g>`},
   flow:c=>P(c,WAVE),

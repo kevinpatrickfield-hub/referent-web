@@ -49,15 +49,17 @@ function FADE(p){if(document.body.classList.contains('busy'))return;document.que
 /* the stone and its sign, as in every practice */
 const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
 {const cx=350,cy=370,INK='#faf9f6';let sg='';
- if(NOW_P==='wonder')sg=[-1,0,1].map(i=>`<circle class="pc" cx="${cx+i*96}" cy="${cy}" r="28" fill="${INK}" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`).join('');
+ if(NOW_P==='wonder')sg=[-1,0,1].map(i=>`<circle class="pc" cx="${cx+i*124}" cy="${cy}" r="28" fill="${INK}" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`).join('');
  else{const r=104,o=58,W=19.3,C=2*Math.PI*r,y=Math.sqrt(r*r-o*o),GAP=5;
   const ar=(s,col,w)=>`<circle class="pr" cx="${cx+s*o}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="0 ${C}" transform="rotate(${s<0?-90:90} ${cx+s*o} ${cy})" data-c="${C}"/>`;
   const over=(id,yc,s)=>`<clipPath id="${id}k" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${yc}" r="22"/></clipPath><clipPath id="${id}" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${yc}" r="30"/></clipPath><g clip-path="url(#${id}k)">${ar(s,'#000',W+2*GAP)}</g><g clip-path="url(#${id})">${ar(s,INK,W)}</g>`;
   sg=ar(-1,INK,W)+ar(1,INK,W)+over('wvT',cy-y,1)+over('wvB',cy+y,-1)}
- const GR='#4a4845',grey=NOW_P==='wonder'?[-1,0,1].map(i=>`<circle cx="${cx+i*96}" cy="${cy}" r="28" fill="${GR}"/>`).join(''):[-1,1].map(s=>`<circle cx="${cx+s*58}" cy="${cy}" r="104" fill="none" stroke="${GR}" stroke-width="19.3"/>`).join(''); /* the sign rests grey; the hold draws it white (Kevin, Dec 20) */
+ const GR='#4a4845',grey=NOW_P==='wonder'?[-1,0,1].map(i=>`<circle cx="${cx+i*124}" cy="${cy}" r="28" fill="${GR}"/>`).join(''):[-1,1].map(s=>`<circle cx="${cx+s*58}" cy="${cy}" r="104" fill="none" stroke="${GR}" stroke-width="19.3"/>`).join(''); /* the sign rests grey; the hold draws it white (Kevin, Dec 20) */
  $('stoneS').innerHTML=`<g transform="translate(350 480) scale(2.5) translate(-350 -370)"><g>${grey}</g><g>${sg}</g></g>`} /* no stone in the practices: the sign alone, much bigger, where the stone was; the stone is the logo now (Kevin, Dec 20) */
 function sDraw(p){if(NOW_P==='wonder')document.querySelectorAll('.pc').forEach((c,i)=>{const q=Math.max(0,Math.min(1,p*3-i));c.style.transform='scale('+(q*(2-q)).toFixed(3)+')'});
   else document.querySelectorAll('.pr').forEach(c=>{const C=+c.dataset.c;c.setAttribute('stroke-dasharray',(C*p).toFixed(1)+' '+C)})}
+/* the tester's 'play the sign': the hold's drawing on its own, then back */
+window.demoSign=window.demoOpening=()=>{if(running)return;const t0=performance.now(),run=n=>{const t=(n-t0)/1000,p=t<3?t/3:t<4?1:Math.max(0,1-(t-4)/.6);sDraw(p);if(t<4.6)requestAnimationFrame(run);else sDraw(0)};requestAnimationFrame(run)};
 
 /* the room */
 function dots7(at){const d=rd().done||{};$('pdots').innerHTML=PRAC().map((q,j)=>`<i class="${d[q.id]?'dn':''}${j===at?' on':''}"></i>`).join('')}
@@ -111,10 +113,11 @@ body.picking #stoneS{opacity:0;pointer-events:none;transition:opacity .35s ease}
 body.busy #stoneS{transition:opacity .9s ease} /* through black: one fades out before the other fades in, so they never overlap (Kevin, Dec 20) */
 #holdS{position:absolute;left:0;right:0;top:0;height:282px;z-index:2;touch-action:none}
 body.picking #holdS{display:none}
-#pkb{position:absolute;left:0;right:0;top:282px;height:62px;z-index:3;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1.4}
+/* on iPhone the name, time and marks sit lower, with more air under the sign; on the Light Phone --cy is 0, so they stay put (Kevin, Dec 20) */
+#pkb{position:absolute;left:0;right:0;top:calc(282px + var(--cy,0px)*.4);height:62px;z-index:3;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1.4}
 #pk{display:block;font-size:18px;line-height:25px;height:25px;transition:opacity .4s}
 #pkm{display:block;color:var(--info);font-size:13px;margin-top:4px;height:18px}
-#nmrow{position:absolute;left:180px;top:282px;height:30px;z-index:4}
+#nmrow{position:absolute;left:180px;top:calc(282px + var(--cy,0px)*.4);height:30px;z-index:4}
 #nmrow span{position:absolute;top:0;line-height:25px;transform:translateX(-50%);white-space:nowrap;font-size:18px;color:var(--ink);transition:left .35s ease,color .35s ease,opacity .35s ease;cursor:pointer}
 #nmrow span.nb{color:var(--info)}#nmrow span.far{color:#3a3a3a}
 #nmrow span:not(.on){opacity:1;transition:left .35s ease,color .35s ease,opacity .4s ease .4s}body:not(.picking) #nmrow{pointer-events:none}body.picking #nmrow span.on{opacity:1;transition:left .35s ease,color .35s ease}body:not(.picking) #nmrow span.on{opacity:0;transition:none}body:not(.picking) #nmrow span:not(.on){opacity:0;transition:opacity .35s ease}
@@ -124,7 +127,7 @@ body.picking #vShow{touch-action:none} /* the swipe is ours, not the page's */
 #pd{position:absolute;top:92px;left:40px;right:40px;text-align:center;color:var(--info);font-style:italic;font-size:15px;line-height:1.35}
 #pb{position:absolute;top:168px;left:50px;right:50px}#pb svg{margin:0!important;max-width:none!important}
 #pt{position:absolute;top:206px;left:0;right:0;text-align:center;color:var(--info);font-size:13px}
-#pdots{position:absolute;bottom:62px;left:60px;right:60px;text-align:center;line-height:0;z-index:4;transition:opacity .6s}#pdots i{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.2px solid #4a4845;margin:0 5px}#pdots i.dn{background:var(--ink);border-color:var(--ink)}#pdots i.on{box-shadow:0 0 0 1.6px #000,0 0 0 2.4px #8a8784} /* bigger dots, a fainter, thinner ring (Kevin, Dec 20) */ /* the 7: done white, not yet an empty circle; the chosen one ringed, as today is on arrive's ring (Kevin, Dec 20) */body.busy #pdots{opacity:0}
+#pdots{position:absolute;bottom:calc(62px - var(--cy,0px)*.4);left:60px;right:60px;text-align:center;line-height:0;z-index:4;transition:opacity .6s}#pdots i{display:inline-block;width:20px;height:3px;border-radius:2px;background:#4a4845;margin:0 5px;vertical-align:middle}#pdots i.dn{background:var(--ink)}#pdots i.on{height:5px}#pdots i.on:not(.dn){background:#8a8784} /* the 7 as short marks, so they don't echo wonder's 3 dots (Kevin, Dec 20); the chosen one a little thicker */ /* bigger dots, a fainter, thinner ring (Kevin, Dec 20) */ /* the 7: done white, not yet an empty circle; the chosen one ringed, as today is on arrive's ring (Kevin, Dec 20) */body.busy #pdots{opacity:0}
 #edit{position:absolute;top:8px;right:10px;padding:10px;color:var(--info);font-size:13px}
 #name{position:absolute;bottom:0;left:2px;padding:12px;z-index:5;color:var(--info);font-size:12px}
 body.busy #name{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease}
