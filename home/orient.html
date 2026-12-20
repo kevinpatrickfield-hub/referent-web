@@ -76,7 +76,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #name{position:absolute;bottom:0;left:2px;padding:12px;color:var(--info);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:9px;z-index:2}
 #name .s{width:28px;height:28px;display:flex}#name .s svg{width:28px;height:28px;overflow:visible} /* bigger in the lessons (Kevin, Dec 17) */#name .s svg line{stroke:var(--ink)!important}#name .s svg.stone{width:15px;height:20px;margin:-2px auto 0}
 body:has(#lesson.grey) #name{color:#6b655c}body:has(#lesson.grey) #back svg *{stroke:#333!important} /* the corner name readable on the warm ground */
-body.going #wrap,body.going #name,body.going #back{opacity:0!important;transition:opacity .45s ease!important}.how .pw.go{cursor:pointer} /* going into the practice: everything but the travelling sign fades */
+.how .pw.go{cursor:pointer} 
 html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
 #list.two{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);column-gap:18px;left:30px;right:20px;top:82px}#list.two button{padding:8px 0;gap:16px}#list.two .mk{width:34px;height:34px}#list.two .mk svg{width:28px;height:28px}#list.two .mk.ps svg{width:40px;height:40px} /* the signs much bigger here (Kevin, Dec 19, v1.29) */ /* the referent list in two columns, orient to know, then wonder to carry (Kevin, Dec 19) */
 </style>
@@ -199,7 +199,7 @@ window.render=()=>{$('list').classList.toggle('two',LV==='top');
   if(LV==='top'){const on=(isNew(-1)||isNew(-2));
     $('list').innerHTML='<button data-i="o"><i class="mk">'+ASTB.replace('class="dotb"','')+'</i>orient'+(on?NEW:'')+'</button>'+LESSONS.map(([t],i)=>{const o=open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><i class="mk ps">${SGM(i)}</i>${t}${o&&isNew(i)?NEW:''}</button>`}).join('')+`<button data-i="c" class="${open(6)?'':'shut'}"><i class="mk ps">${COIN()}</i>${COIN_NAME}</button>`}
   else $('list').innerHTML=[['origin',-1],['the 3 dimensions',-2]].map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}">${MK(i)}${t}${o&&isNew(i)?NEW:''}</button>`}).join('');
-  $('out').innerHTML=LV==='top'?STONE.replace('class="stone"','class="dotb stoneb"'):ASTB};
+  $('out').innerHTML=STONE.replace('class="stone"','class="dotb stoneb"')}; /* the corner shows where it goes (Kevin, Dec 20): from orient's list it's back to referent, so the stone, not orient's own sign */
 
 /* each lesson: the pages moved here from its practice's "?" (Kevin, Dec 16), everything but how it works:
    by design, what this is (arrive), the word in Japanese, and a contemplation that opens once the 21 days are complete.
@@ -361,15 +361,9 @@ function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('less
   else b.innerHTML='<div class="pg">'+p+'</div>';
   $('ldots').innerHTML=ps.length<2?'':ps.map((_,k)=>'<i class="'+(k===pg?'on':'')+'"></i>').join('');
   const pw=b.querySelector('.pw');if(pw&&EMB&&IDS.includes(cur.id)&&parent.referentCanGo&&parent.referentCanGo(cur.id)){pw.classList.add('go');pw.onclick=ev=>{ev.stopPropagation();goIn(pw,cur.id)}}}
-/* from a practice's lesson, a tap on its sign or name goes into the practice (Kevin, Dec 20): the words fade, the sign travels
-   down to where the practice's stone will be and grows, then the practice fades in around it. Forward, not round: its way out goes home */
-function goIn(pw,id){if(document.body.classList.contains('going'))return;const g=pw.querySelector('.tsg'),r=g.getBoundingClientRect(),br=document.body.getBoundingClientRect(),k=br.width/360;
-  const c=g.cloneNode(true);c.className='goSg';const x=(r.left-br.left)/k,y=(r.top-br.top)/k,w=r.width/k,h=r.height/k;
-  c.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:9;transition:transform 1.1s cubic-bezier(.45,0,.2,1),opacity .5s ease;display:flex`;
-  document.body.appendChild(c);document.body.classList.add('going');g.style.visibility='hidden';
-  const S=84/Math.max(w,h);requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${180-(x+w/2)}px,${180-(y+h/2)}px) scale(${S})`}));
-  setTimeout(()=>{try{parent.referentGo(id)}catch(e){}},150); /* the practice loads underneath while the sign travels; this page then fades away over it */
-  setTimeout(()=>{c.remove();document.body.classList.remove('going');g.style.visibility='';$('lesson').classList.remove('on');try{LV='top';render();corner()}catch(e){}},2900)}
+/* from a practice's lesson, a tap on its sign or name goes straight into the practice (Kevin, Dec 20: no travelling sign);
+   the practice's name, bottom left, comes back here */
+function goIn(pw,id){try{parent.referentGo(id)}catch(e){}setTimeout(()=>{$('lesson').classList.remove('on');try{LV='top';render();corner()}catch(e){}},900)}
 window.showLesson=i=>{const d=done(),h=i<0?null:how(i);cur={id:i===-2?'dims':i<0?'referent':IDS[i],name:i===-2?'dims':i<0?'referent':LESSONS[i][0],sign:sign(i),done:i<0?false:i<6?d[i]:d.every(Boolean),how:h};
   if(i<0)try{localStorage.setItem(i===-2?'referent-home-seen-dims':'referent-home-seen-referent','0')}catch(e){}
   if(h)try{localStorage.setItem(seenKey(i),String(h.stage))}catch(e){}render();
