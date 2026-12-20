@@ -52,7 +52,7 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
 .qs{color:var(--ink);font-size:17px;margin:18px 0 2px}
 .rec{animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
-#rCtl{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 30px);left:0;right:0;display:flex;justify-content:space-around;color:var(--info);font-size:15px}
+#rCtl{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 30px);left:0;right:0;max-width:420px;margin:0 auto;display:flex;justify-content:space-around;color:var(--info);font-size:15px}
 #rCtl button{padding:12px 20px}
 #tapListen{display:none;margin-top:16px;border:1px solid var(--ink);border-radius:24px;padding:10px 26px}
 </style>
@@ -88,8 +88,10 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
   <div id="eSteps"></div>
   <button class="act quiet" id="addStep">+ step</button>
   <div class="field"><span>rounds</span><input id="rounds" type="number" inputmode="numeric" min="1" max="50"></div>
+  <div class="field"><span>first sit, minutes</span><input id="pre" type="number" inputmode="decimal" min="0" step="0.5"></div>
   <div class="field"><span>then sit, minutes</span><input id="close" type="number" inputmode="decimal" min="0" step="0.5"></div>
   <div class="field"><span>a pause this long ends it, seconds</span><input id="gap" type="number" inputmode="numeric" min="0"></div>
+  <div class="field"><span>end listen back when the recording ends</span><input id="skip" type="checkbox" style="width:22px;height:22px;-webkit-appearance:checkbox;appearance:auto"></div>
   <button class="act main" id="saveBtn">save</button>
   <button class="act quiet" id="resetBtn"></button>
 </section>
@@ -121,7 +123,7 @@ const SIX=QS[19];
 const DEFAULTS=[
   P('share','share','what is this?','',3,[S('respond',4),S('listen',4),S('quiet',4)]),
   P('echo','echo','what is this?','',3,[S('respond',3),S('listen',3),S('respond',2),S('listen',2),S('respond',1),S('listen',1)]),
-  P('drift','drift',"what\u2019s on your mind?",'free associate',4,[S('respond',4),S('listen',4)]),
+  Object.assign(P('drift','drift',"what\u2019s on your mind?",'free associate',4,[S('respond',4),S('listen',4)],1),{pre:1}),
   P('feel','feel',"what\u2019s alive for you right now?",'what do you feel now?',6,[S('respond',4),S('quiet',1)],0,12),
   P('gaze','gaze','','',1,[S('quiet',7)]),
   P('stream','the stream','','',3,[S('respond',7),S('quiet',3)],0,12),
@@ -138,7 +140,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({list}))}catch(e){}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=m=>{const w=Math.floor(m);return Math.abs(m-w-.5)<.01?(w||'')+'½':String(Math.round(m*100)/100)};
-const total=p=>(p.video?+p.open||0:0)+p.rounds*p.steps.reduce((a,s)=>a+(+s.min||0),0)+(+p.close||0);
+const total=p=>(p.video?+p.open||0:0)+(+p.pre||0)+p.rounds*p.steps.reduce((a,s)=>a+(+s.min||0),0)+(+p.close||0);
 let cur=null;
 function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id===v));scrollTo(0,0)}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{go(b.dataset.go);if(b.dataset.go==='vList')renderList()}));
@@ -146,8 +148,8 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 function renderList(){$('list').innerHTML=list.map((p,i)=>`<button class="row" data-i="${i}"><span>${esc(p.name)}</span><small>${fmt(total(p))} min</small></button>`).join('');
   $('list').querySelectorAll('.row').forEach(b=>b.addEventListener('click',()=>show(list[+b.dataset.i])))}
 function show(p){cur=p;$('sName').textContent=p.name;$('sTotal').textContent=fmt(total(p))+' minutes';$('sQ').textContent=p.q||'';$('sSub').textContent=p.q2?'then: '+p.q2:'';
-  $('sSteps').innerHTML=p.steps.map(s=>`<b>${KINDS[s.kind]}</b> ${fmt(s.min)}`).join('<br>')+(p.rounds>1?`<br>× ${p.rounds}`:'')+(+p.close?`<br>then <b>silence</b> ${fmt(p.close)}`:'')+
-    (+p.gap?`<br>a pause of ${p.gap} seconds ends it`:'');go('vShow')}
+  $('sSteps').innerHTML=(+p.pre?`<b>silence</b> ${fmt(p.pre)}, then<br>`:'')+p.steps.map(s=>`<b>${KINDS[s.kind]}</b> ${fmt(s.min)}`).join('<br>')+(p.rounds>1?`<br>× ${p.rounds}`:'')+(+p.close?`<br>then <b>silence</b> ${fmt(p.close)}`:'')+
+    (p.skip?'<br>listen back ends with the recording':'')+(+p.gap?`<br>a pause of ${p.gap} seconds ends it`:'');go('vShow')}
 
 /* ---- editing ---- */
 const opts=QS.map((q,i)=>`<option value="${i}">${esc(q)}</option>`).join('')+'<option value="o">another question…</option>';
@@ -160,7 +162,7 @@ function edRow(s){const d=document.createElement('div');d.className='ed';
   <input class="m" type="number" inputmode="decimal" min="0.25" step="0.5"><button class="x" aria-label="remove">×</button>`;
   d.querySelector('.m').value=s.min;d.querySelector('.x').addEventListener('click',()=>d.remove());$('eSteps').appendChild(d)}
 function edit(p){$('name').value=p.name;qSet('q',p.q);qSet('q2',p.q2);
-  $('eSteps').innerHTML='';p.steps.forEach(edRow);$('rounds').value=p.rounds;$('close').value=p.close||0;$('gap').value=p.gap||0;
+  $('eSteps').innerHTML='';p.steps.forEach(edRow);$('rounds').value=p.rounds;$('close').value=p.close||0;$('pre').value=p.pre||0;$('skip').checked=!!p.skip;$('gap').value=p.gap||0;
   $('resetBtn').textContent=p.id&&DEFAULTS.some(d=>d.id===p.id)?'restore the original':'delete';go('vEdit')}
 $('editBtn').addEventListener('click',()=>edit(cur));
 $('addBtn').addEventListener('click',()=>{cur=P('','','what is this?','',1,[S('respond',3),S('listen',3)]);cur.isNew=true;edit(cur)});
@@ -169,7 +171,7 @@ $('cancelBtn').addEventListener('click',()=>{if(cur.isNew){renderList();go('vLis
 $('saveBtn').addEventListener('click',()=>{const steps=[...$('eSteps').children].map(d=>S(d.querySelector('select').value,Math.max(.25,+d.querySelector('.m').value||1)));
   if(!steps.length)return;cur.q=qGet('q');cur.q2=qGet('q2');
   cur.name=$('name').value.trim()||cur.q||'practice';cur.steps=steps;cur.rounds=Math.max(1,Math.round(+$('rounds').value||1));
-  cur.close=Math.max(0,+$('close').value||0);cur.gap=Math.max(0,Math.round(+$('gap').value||0));
+  cur.close=Math.max(0,+$('close').value||0);cur.pre=Math.max(0,+$('pre').value||0);cur.skip=$('skip').checked;cur.gap=Math.max(0,Math.round(+$('gap').value||0));
   if(cur.isNew){delete cur.isNew;list.push(cur)}save();show(cur)});
 $('resetBtn').addEventListener('click',()=>{const d=DEFAULTS.find(x=>x.id===cur.id);const i=list.indexOf(cur);
   if(d){if(i>=0)list[i]=clone(d);save();show(list[i>=0?i:0])}else{if(i>=0)list.splice(i,1);save();renderList();go('vList')}});
@@ -212,7 +214,7 @@ function forgetGaze(){vid.classList.remove('on');try{vid.pause()}catch(e){}vid.s
 function forget(){listening=false;try{player.pause()}catch(e){}player.onended=null;player.removeAttribute('src');try{player.load()}catch(e){}
   if(recURL)URL.revokeObjectURL(recURL);recURL='';recs=[];chunks=[];$('tapListen').style.display='none'}
 function playNext(){if(!listening)return;if(recURL){URL.revokeObjectURL(recURL);recURL=''}
-  const b=recs.shift();if(!b){listening=false;return}recURL=URL.createObjectURL(b);player.src=recURL;player.onended=playNext;
+  const b=recs.shift();if(!b){listening=false;if(cur.skip&&running&&seq[idx].kind==='listen'&&!busy)advance();return}recURL=URL.createObjectURL(b);player.src=recURL;player.onended=playNext;
   const q=player.play();if(q&&q.catch)q.catch(()=>{$('tapListen').style.display='inline-block'})}
 function listen(){session('playback');if(!recs.length){$('sub').textContent='nothing was recorded';return}listening=true;playNext()}
 $('tapListen').addEventListener('click',()=>{$('tapListen').style.display='none';player.play().catch(()=>{})});
@@ -230,7 +232,7 @@ function buildDial(){const tot=seq.reduce((a,s)=>a+s.min,0),g=seq.length>1?GAP:0
   const ks=Object.keys(KINDS).filter(k=>seq.some(s=>s.kind===k));
   $('words').className=ks.every(k=>k==='a'||k==='b')?'ab':'';$('words').innerHTML=ks.length>1?ks.map(k=>`<span data-k="${k}">${KINDS[k]}</span>`).join(''):''}
 function fill(i,f){const p=$('prog').children[i];if(!p)return;const[a,b]=arcs[i];p.setAttribute('d',f>0?arc(a,a+(b-a)*Math.min(1,f)):'')}
-function flatten(p){const out=p.video&&+p.open?[{kind:'gaze',min:+p.open,r:0}]:[];for(let r=0;r<p.rounds;r++)p.steps.forEach(s=>out.push({kind:s.kind,min:+s.min,r}));if(+p.close)out.push({kind:'quiet',min:+p.close,r:p.rounds});
+function flatten(p){const out=p.video&&+p.open?[{kind:'gaze',min:+p.open,r:0}]:[];if(+p.pre)out.push({kind:'quiet',min:+p.pre,r:0});for(let r=0;r<p.rounds;r++)p.steps.forEach(s=>out.push({kind:s.kind,min:+s.min,r}));if(+p.close)out.push({kind:'quiet',min:+p.close,r:p.rounds});
   out.forEach((s,i)=>{if(s.kind!=='respond')return;for(let j=i+1;j<out.length;j++){if(out[j].kind==='listen'){s.rec=true;break}if(out[j].kind==='respond'||out[j].kind==='note')break}});return out}
 
 $('beginBtn').addEventListener('click',async()=>{audio();wake(true);player=cur.video?vid:audioEl;
