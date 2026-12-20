@@ -164,7 +164,9 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({list}))}catch(e){}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=m=>{const w=Math.floor(m);return Math.abs(m-w-.5)<.01?(w||'')+'½':String(Math.round(m*100)/100)};
-const total=p=>(p.video?+p.open||0:0)+(+p.pre||0)+p.rounds*p.steps.reduce((a,s)=>a+(+s.min||0),0)+(+p.close||0);
+/* the opening gaze (video) is as long as the longest respond */
+const gazeMin=p=>p.video?Math.max(0,...p.steps.filter(s=>s.kind==='respond').map(s=>+s.min)):0;
+const total=p=>gazeMin(p)+(+p.pre||0)+p.rounds*p.steps.reduce((a,s)=>a+(+s.min||0),0)+(+p.close||0);
 let cur=null;
 function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id===v));scrollTo(0,0)}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{go(b.dataset.go);if(b.dataset.go==='vList')renderList()}));
@@ -178,7 +180,7 @@ function renderList(){const row=(p,i)=>`<button class="row${p===cur?' sel':''}" 
   $('list').querySelectorAll('.row').forEach(b=>b.addEventListener('click',()=>show(list[+b.dataset.i])))}
 const wide=()=>matchMedia('(min-width:760px)').matches;
 function show(p){cur=p;renderList();$('sName').textContent=p.name;$('sTotal').textContent=fmt(total(p))+' minutes';$('sQ').textContent=p.q||'';$('sSub').textContent=p.q2?'then: '+p.q2:'';
-  $('sSteps').innerHTML=(p.video&&+p.open?`<b>gaze</b> ${fmt(p.open)}, on camera, then<br>`:'')+(+p.pre?`<b>silence</b> ${fmt(p.pre)}, then<br>`:'')+p.steps.map(s=>`<b>${KINDS[s.kind]}</b> ${fmt(s.min)}`).join('<br>')+(p.rounds>1?`<br>× ${p.rounds}`:'')+(+p.close?`<br>then <b>silence</b> ${fmt(p.close)}`:'')+
+  $('sSteps').innerHTML=(gazeMin(p)?`<b>gaze</b> ${fmt(gazeMin(p))}, on camera, then<br>`:'')+(+p.pre?`<b>silence</b> ${fmt(p.pre)}, then<br>`:'')+p.steps.map(s=>`<b>${KINDS[s.kind]}</b> ${fmt(s.min)}`).join('<br>')+(p.rounds>1?`<br>× ${p.rounds}`:'')+(+p.close?`<br>then <b>silence</b> ${fmt(p.close)}`:'')+
     (p.talk?'<br>only the time you speak counts':+p.gap?`<br>a pause of ${p.gap} seconds ends it`:'');$('skipBtn').style.display=p.steps.some(s=>s.kind==='listen')?'block':'none';$('skipBtn').textContent='cut the silences: '+(p.skip?'on':'off');go('vShow')}
 
 /* ---- editing ---- */
@@ -263,7 +265,7 @@ function buildDial(){const tot=seq.reduce((a,s)=>a+s.min,0),g=seq.length>1?GAP:0
   const ks=Object.keys(KINDS).filter(k=>seq.some(s=>s.kind===k));
   $('words').className=ks.every(k=>k==='a'||k==='b')?'ab':'';$('words').innerHTML=ks.length>1?ks.map(k=>`<span data-k="${k}">${KINDS[k]}</span>`).join(''):''}
 function fill(i,f){const p=$('prog').children[i];if(!p)return;const[a,b]=arcs[i];p.setAttribute('d',f>0?arc(a,a+(b-a)*Math.min(1,f)):'')}
-function flatten(p){const out=p.video&&+p.open?[{kind:'gaze',min:+p.open,r:0}]:[];if(+p.pre)out.push({kind:'quiet',min:+p.pre,r:0});for(let r=0;r<p.rounds;r++)p.steps.forEach(s=>out.push({kind:s.kind,min:+s.min,r}));if(+p.close)out.push({kind:'quiet',min:+p.close,r:p.rounds});
+function flatten(p){const out=gazeMin(p)?[{kind:'gaze',min:gazeMin(p),r:0}]:[];if(+p.pre)out.push({kind:'quiet',min:+p.pre,r:0});for(let r=0;r<p.rounds;r++)p.steps.forEach(s=>out.push({kind:s.kind,min:+s.min,r}));if(+p.close)out.push({kind:'quiet',min:+p.close,r:p.rounds});
   out.forEach((s,i)=>{if(s.kind!=='respond')return;for(let j=i+1;j<out.length;j++){if(out[j].kind==='listen'){s.rec=true;break}if(out[j].kind==='respond'||out[j].kind==='note')break}});return out}
 
 $('beginBtn').addEventListener('click',async()=>{audio();wake(true);player=cur.video?vid:audioEl;
