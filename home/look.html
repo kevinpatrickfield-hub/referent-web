@@ -22,8 +22,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 #holdArea{position:absolute;inset:0;z-index:1;touch-action:none}
 #art{position:absolute;inset:0;width:360px;height:413px;pointer-events:none;z-index:2}
-/* the days: a column of 3 squares for each day's 3 windows, 7 columns spread apart (Kevin, Dec 20); at the end they grow to the size of the photos they'll hold */
-#days{position:absolute;left:0;right:0;top:282px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,17px);grid-template-columns:repeat(7,17px);gap:7px 17px;justify-content:center;z-index:2;pointer-events:none;
+/* the days: a column of 3 squares for each day's 3 windows, filled downward, evenly spaced (Kevin, Dec 20); at the end they grow to the size of the photos they'll hold */
+#days{position:absolute;left:0;right:0;top:292px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,17px);grid-template-columns:repeat(7,17px);gap:9px;justify-content:center;z-index:2;pointer-events:none;
   transition:top 2.4s cubic-bezier(.4,0,.2,1),gap 2.4s cubic-bezier(.4,0,.2,1),grid-template-columns 2.4s cubic-bezier(.4,0,.2,1)}
 .day{width:17px;height:17px;border:1.5px solid var(--grey);position:relative;overflow:hidden;padding:0;opacity:0;
   transition:opacity 1s ease,border-color 1s ease,background 1.4s ease,width 2.4s cubic-bezier(.4,0,.2,1),height 2.4s cubic-bezier(.4,0,.2,1)}
