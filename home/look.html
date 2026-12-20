@@ -270,7 +270,7 @@ function render(){checkpoint();
     dv.classList.add('on');
     if(J.revealed)showPhotos(lastMode==='end'&&reveal);
   }else{dv.classList.remove('on');dv.innerHTML=''}
-  $('again').hidden=!(m==='end'&&J.revealed);
+  $('again').hidden=!(m==='end'&&J.revealed)||paused();
   $('how').hidden=m==='end'&&J.revealed;
   if(m==='end'&&J.revealed)drawCorners($('againG'),20,20,10,7,mix(DIM,INK,againP),2);
   $('holdArea').hidden=!(m==='none'||m==='look');
@@ -280,6 +280,7 @@ function render(){checkpoint();
 /* ---- before a journey: hold anywhere, and a white line runs around the sign's square, and the days come
    up beneath it in a wave ---- */
 const canBegin=()=>mode()==='none'&&(J.seenHow||TESTER)&&!opening;
+const paused=()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}};window.referentPaused=paused; /* the 21 noticings done, notice rests until all the 7-day series are through; then the next roll opens (Kevin, Dec 20) */
 const canLook=()=>mode()==='look'&&!camOpen;
 press($('holdArea'),{ms:()=>mode()==='none'?BEGIN_MS:DAY_MS,can:()=>canBegin()||canLook(),
   draw:p=>{hold=p;FADE(p);if(mode()==='none')drawSign(p,0);else drawSquare(false,p)},
