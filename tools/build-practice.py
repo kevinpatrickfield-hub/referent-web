@@ -181,8 +181,8 @@ HTML=f'''<!DOCTYPE html>
 </section>
 <section id="vEdit" class="v">{EDIT}</section>
 {RUN}
-<button id="name" class="fd"></button>
 </main>
+<button id="name" class="fd"></button>
 <audio id="player" playsinline></audio>
 <div id="dummy"><div id="stage"></div><div id="list"></div><button id="prevBtn"></button><button id="nextPBtn"></button><button id="toList"></button><div id="hold"><svg id="sign"></svg></div>
 <div id="pName"></div><div id="pDesc"></div><div id="pTime"></div><div id="pBars"></div><div id="pDots"></div><button id="rpBtn"></button><button id="skipBtn"></button>
