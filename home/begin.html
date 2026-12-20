@@ -217,7 +217,10 @@ const dateAt=i=>J.start?addDays(J.start,i):null;
 const listAt=d=>J.lists[d]||Array.from({length:THINGS},()=>({t:'',d:false,m:false}));
 const todayList=()=>listAt(today());
 const editToday=()=>{const d=today();if(!J.lists[d])J.lists[d]=listAt(d);return J.lists[d]};
-const allWritten=l=>l.length===THINGS&&l.every(x=>x.t.trim());
+/* one bar to begin; once one action has had its 7 minutes, two more appear (Kevin, Dec 20) */
+const everDone=()=>Object.values(J.lists).some(l=>l.some(x=>x.d));
+const shown=()=>everDone()?THINGS:1;
+const allWritten=l=>l.length===THINGS&&l.slice(0,shown()).every(x=>x.t.trim());
 const doneCount=i=>{const d=dateAt(i);return d&&J.lists[d]?J.lists[d].filter(x=>x.d).length:0};
 const completeAt=i=>doneCount(i)>=THINGS;
 const completeToday=()=>!!J.start&&completeAt(dayIndex());
@@ -230,7 +233,7 @@ const active=()=>J.start&&!J.closed&&!completeToday();
 const setToday=()=>J.set.includes(today());
 /* the list can be written until the day is set; before a journey, the first list is how it begins. Nothing waits
    on the ? pages: the white ? only invites */
-const canWrite=()=>!J.closed&&!setToday()&&active();
+const canWrite=()=>!J.closed&&active(); /* the bars are always editable, except the one running (Kevin, Dec 20) */
 const TESTER=window.parent!==window&&!!parent.referentTester;
 const canBeginJourney=()=>!J.start&&!J.closed&&(J.seenHow||TESTER);
 const canSet=()=>canWrite()&&allWritten(todayList());
@@ -343,7 +346,7 @@ function render(instant){checkpoint();
   list.classList.toggle('busy',running!==null);
   const draft=m==='draft';
   rows.forEach((r,i)=>{
-    const x=l[i];
+    const x=l[i];r.b.style.display=i<shown()?'':'none';
     r.words.forEach(s=>s.textContent=x.t);
     r.b.classList.toggle('done',!!x.d);
     r.b.classList.toggle('blank',!x.t.trim());
@@ -366,7 +369,7 @@ const progress=()=>J.run?Math.min(1,(Date.now()-J.run.t)/timerMs()):0;
    stone and the 21 days beneath it. draft: the 5 written, not yet set, dashed, alone in the middle (a tap on a line
    rewrites it). placed: the day set, the list solid. done: the day complete: the stone and the days again, today's
    filled. Between the list and the stone the screen goes to black and back, with no movement (tester 0.12, Kevin) */
-const mode=()=>J.closed?'closed':!J.start?'none':completeToday()?'done':setToday()?'placed':allWritten(todayList())?'draft':'empty';
+const mode=()=>J.closed?'closed':!J.start?'none':completeToday()?'done':setToday()?'placed':todayList().slice(0,shown()).some(x=>x.t.trim())?'draft':'empty';
 const isList=m=>m==='draft'||m==='placed';
 let lastMode=null,layoutT=[];
 function show(m){
@@ -444,7 +447,7 @@ function edit(i){
   if(!canWrite())return;
   const l=todayList();
   if(l[i].d||running===i)return;
-  editing=allWritten(l)?i:Math.max(0,l.findIndex(x=>!x.t.trim()));
+  if(i>=shown())return;editing=i;
   openWrite();
 }
 /* a few faint examples just below the line, never in it, so they read as examples and not as what to write; different for each of the 3 lines and each day (Kevin, Dec 17) */
@@ -454,7 +457,7 @@ function openWrite(){
   const l=todayList(),i=editing;
   $('wTitle').textContent=(i+1)+' of '+THINGS;
   const inp=$('wIn');inp.value=l[i].t;$('wEx').textContent='for example: '+[0,1,2].map(j=>example(i*3+j)).join(' · ');$('wEx').classList.toggle('off',!!inp.value.trim());
-  const last=allWritten(l)?true:(l.filter(x=>!x.t.trim()).length<=1&&!l[i].t.trim());
+  const last=true; /* one bar at a time */
   $('wGo').textContent=last?'DONE':'NEXT';
   inp.enterKeyHint=last?'done':'next';
   $('write').hidden=false;inp.focus();
@@ -471,7 +474,7 @@ function writeDone(text){
   }
   const l=editToday(),wasWhole=allWritten(l);l[i].t=text.trim().replace(/\n/g,' ').slice(0,ITEM_MAX);save();
   // a line rewritten in a whole list (before it's set): DONE goes back to the list
-  const next=wasWhole?-1:l.findIndex(x=>!x.t.trim());
+  const next=-1; /* one bar at a time: DONE goes back to the bars */
   if(next>=0){editing=next;openWrite()}else{editing=null;$('write').hidden=true;$('wIn').blur();buzz(120)}
   render();
 }
@@ -483,7 +486,7 @@ $('wBack').addEventListener('click',()=>writeDone(null));
 /* ---- doing: a 3-second hold starts 7 minutes; the rectangle fills, then beeps and stays grey ---- */
 function canHold(i){
   if(!active()||!(setToday()||canSet()))return false; /* no separate hold to confirm the list: holding the first action sets it (Kevin, Dec 17) */
-  const l=todayList();if(!allWritten(l))return false;
+  const l=todayList();if(i>=shown()||!l[i].t.trim())return false;
   return running===i||(!l[i].d&&running===null);
 }
 function holdThing(i){
@@ -552,7 +555,7 @@ const WHY='<div class="why"><h2>by design</h2>'+
 /* one page, one step: the ? says only what comes next, and changes as you go (Kevin's wording, instructions doc, Dec 17) */
 let hp=0;const NP=2; /* the steps, then tips, swiped to (Kevin, Dec 17) */
 /* the first two lines show from the start (Kevin, Dec 17); the ? turns white whenever its words have changed since it was last opened (J.howAt) */
-const howStage=()=>!J.set.length?0:J.learned===false?1:J.number>1?3:2;
+const howStage=()=>!everDone()?0:!Object.keys(J.lists).some(d=>J.lists[d].filter(x=>x.d).length>=THINGS)?1:((J.cp||0)>=1||J.number>1)?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
 function howText(){const A='Choose 3 actions.',B='Give each one your undivided attention for 7&nbsp;minutes.'; /* the hold is taught once, in arrive; here it's in the tips (Kevin, Dec 17) */
   const t=[[A,B],[A,B,'Become 3 actions in one day.'],['Become 3 actions a day, 3&nbsp;weeks in a row. Miss a day, and that week resets.'],['Become 3 actions a day, 21&nbsp;days in a row. Miss a day, and the journey resets.']][howStage()];
   return '<div class="plainwrap">'+t.map(x=>'<p class="plain">'+x+'</p>').join('')+'</div>'}
