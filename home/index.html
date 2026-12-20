@@ -100,7 +100,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 
 <script>
 {
-const VERSION='1.36'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.37'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -147,7 +147,7 @@ const passed={
   arrive:()=>{const j=read('referent-home-arrive');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)},
   begin:()=>{const j=read('referent-home-begin');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)},
   look:()=>{const j=read('referent-home-look');return !!j&&((j.cp||0)>=1||j.number>1)},
-  ask:()=>{const j=read('referent-home-ask');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)}, // the first 3 days in a row, after the first session
+  ask:()=>{const j=read('referent-home-ask');return !!j&&Object.keys(j.done||{}).length>=3}, // 3 different practices (Kevin, Dec 20) // the first 3 days in a row, after the first session
   rest:()=>cpOf('rest')>=1,
   witness:()=>{const j=read('referent-home-witness');return !!j&&Object.keys(j.done||{}).length>=1},
 };
@@ -157,7 +157,7 @@ const complete={
   begin:()=>{const j=read('referent-home-begin');return !!j&&(!!j.closed||j.number>1)},
   look:()=>{const j=read('referent-home-look');return !!j&&(j.number>1||Object.keys(j.shots||{}).length>=(j.len||21))},
   rest:()=>cpOf('rest')>=3,
-  ask:()=>{const j=read('referent-home-ask');return !!j&&(!!j.closed||j.number>1)},
+  ask:()=>{const j=read('referent-home-ask');return !!j&&Object.keys(j.done||{}).length>=7}, // all 7
   witness:()=>{const j=read('referent-home-witness');return !!j&&Object.keys(j.done||{}).length>=7},
 };
 const APPS=[ // in the order they open; where each sits is POS above (Kevin, Dec 17). ask is shown as wonder, rest as know, look as notice; ids and storage stay
@@ -165,8 +165,8 @@ const APPS=[ // in the order they open; where each sits is POS above (Kevin, Dec
   {id:'begin',sign:'begin',page:'begin.html',after:'arrive'},
   {id:'look',sign:'corners',page:'look.html',after:'begin'},
   {id:'rest',sign:'know',page:'rest.html',after:'look'},
-  {id:'ask',sign:'dots',page:'sketch.html?p=wonder',after:'rest'}, /* wonder and witness are sketches for now (Kevin, Dec 19); ask.html and witness.html are kept */
-  {id:'witness',sign:'rings',page:'sketch.html?p=witness',after:'ask'},
+  {id:'ask',sign:'dots',page:'practice.html?p=wonder',after:'rest'}, /* wonder and witness: the timer's practices, in the app (Kevin, Dec 20) */ /* wonder and witness are sketches for now (Kevin, Dec 19); ask.html and witness.html are kept */
+  {id:'witness',sign:'rings',page:'practice.html?p=witness',after:'rest'}, /* wonder and witness open together, a pair (Kevin, Dec 20) */
 ];
 const ORIENT={id:'orient',page:'orient.html'}; // the lessons
 const ANG=[-90,-30,30,90,150,210];
@@ -313,7 +313,7 @@ $('tClose').onclick=()=>{$('test').hidden=true};
 
 /* ---- tester mode (on unless turned off in the test settings): everything lit, quick timers inside each
    practice, and these buttons under the screen. Each presses the practice's own test setting. ---- */
-function pass7(id){const k='referent-home-'+id,j=read(k)||{};if(id==='witness')j.done={gazing:1};else j.cp=Math.max(1,j.cp||0);try{localStorage.setItem(k,JSON.stringify(j))}catch(e){}}
+function pass7(id){const k='referent-home-'+id,j=read(k)||{};if(id==='witness')j.done={sharet:1};else if(id==='ask')j.done={share:1,echo:1,drift:1};else j.cp=Math.max(1,j.cp||0);try{localStorage.setItem(k,JSON.stringify(j))}catch(e){}}
 const TB={
   home:[[()=>H.all?'locks: off':'locks: on',()=>{H.all=!H.all;save();render()}],[()=>H.walk?'walk the order: on':'walk the order: off',()=>{H.walk=!H.walk;if(H.walk)H.all=false;save();render()}],['7 days in one more',()=>{const n=APPS.findIndex(a=>!passed[a.id]());if(n<0)return;pass7(APPS[n].id);render()}],['complete one more',()=>{const n=window.referentDone().indexOf(false);if(n>=0){tComplete(APPS[n].id);render()}}],['undo all',()=>{APPS.forEach(a=>tComplete(a.id,true));render()}],['reset everything',()=>$('tReset').click()]],
   arrive:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.arrive.contentWindow.completeDay()}catch(e){}}],['complete a sit','qSit'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
@@ -326,7 +326,7 @@ const TB={
 };
 /* tester: mark a practice's whole journey complete (or not), for the lines and the lessons */
 function tComplete(id,undo){const k='referent-home-'+id,j=read(k)||{};
-  if(id==='rest')j.cp=undo?0:3;else if(id==='witness'){j.done={};if(!undo)['gazing','listening','mirroring','opening','circling','exploring','witnessing'].forEach(n=>j.done[n]=1)}
+  if(id==='rest')j.cp=undo?0:3;else if(id==='witness'||id==='ask'){j.done={};if(!undo)(id==='ask'?['share','echo','drift','gaze','ask1','stream','note']:['sharet','echot','driftt','followt','notet','askt','gazet']).forEach(n=>j.done[n]=1)}
   else if(id==='look'){j.number=undo?1:2}else{j.number=undo?1:2;j.closed=false}
   try{localStorage.setItem(k,JSON.stringify(j))}catch(e){}}
 window.referentTComplete=tComplete;
