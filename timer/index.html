@@ -72,6 +72,7 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
   #rCtl{font-size:16px}
 }
 #run.real #dw{width:var(--pw);height:var(--pw)}#run.real #bezel{display:none}
+#q.long{font-size:14px;max-width:74%}@media (min-width:760px){#q.long{font-size:22px}}#run.real #q.long{font-size:calc(var(--pw)*.048);max-width:84%}#q.xlong{font-size:13px}#run.real #q.xlong{font-size:calc(var(--pw)*.039);max-width:80%}
 #run.real #q{font-size:calc(var(--pw)*.065);font-weight:400}#run.real #sub{font-size:calc(var(--pw)*.045)}
 #run.real #viz{width:calc(var(--pw)*.2);height:calc(var(--pw)*.2);margin:6% 0 4%}#run.real #words{font-size:calc(var(--pw)*.045)}#run.real #words.ab{font-size:calc(var(--pw)*.12)}
 #cal{margin-top:34px;color:var(--info);font-size:13px}#card{height:2px;background:var(--info);margin:10px 0}#cal button{color:var(--ink);font-size:24px;padding:6px 22px;border:1px solid #333;border-radius:20px;margin-right:10px}
@@ -274,7 +275,7 @@ $('beginBtn').addEventListener('click',async()=>{audio();wake(true);player=cur.v
   if(seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&gapS))){await micOn();micOff()}
   if(running){startStep();requestAnimationFrame(frame)}});
 const needsMic=s=>s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec||gapS>0));
-function showQ(r){const q=(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').style.fontSize=q.length>40?'14px':'';$('q').style.maxWidth=q.length>40?'74%':''}
+function showQ(r){const q=(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').classList.toggle('long',q.length>40);$('q').classList.toggle('xlong',q.length>85)}
 async function startStep(){const s=seq[idx];bell();showQ(s.r);if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
   document.querySelectorAll('#words span').forEach(e=>e.classList.toggle('on',e.dataset.k===s.kind));
   t0=Date.now();tEnd=t0+s.min*60000;lastTick=0;lastVoice=t0;clearInterval(tick);tick=setInterval(step,200);
