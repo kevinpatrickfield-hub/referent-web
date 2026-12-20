@@ -107,6 +107,7 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
   <div class="field"><span>first sit, minutes</span><input id="pre" type="number" inputmode="decimal" min="0" step="0.5"></div>
   <div class="field"><span>then sit, minutes</span><input id="close" type="number" inputmode="decimal" min="0" step="0.5"></div>
   <div class="field"><span>a pause this long ends it, seconds</span><input id="gap" type="number" inputmode="numeric" min="0"></div>
+  <div class="field"><span>or: count only the time you speak</span><input id="talk" type="checkbox" style="width:22px;height:22px;-webkit-appearance:checkbox;appearance:auto"></div>
   <div class="field"><span>cut the silences (in and after recordings)</span><input id="skip" type="checkbox" style="width:22px;height:22px;-webkit-appearance:checkbox;appearance:auto"></div>
   <button class="act main" id="saveBtn">save</button>
   <button class="act quiet" id="resetBtn"></button>
@@ -116,7 +117,7 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
   <div id="dw">
     <svg id="dial" viewBox="-112 -112 224 224" aria-hidden="true">
       <circle r="108" fill="none" stroke="#161616" stroke-width="5"/>
-      <g id="segs"></g><g id="prog"></g>
+      <g id="segs"></g><g id="prog"></g><path id="pz" fill="none" stroke="#808080" stroke-width="1.2" stroke-linecap="round"/>
     </svg>
     <video id="vid" playsinline muted></video><div id="ov"><div id="q"></div><div id="sub"></div><svg id="viz" viewBox="-32 -32 64 64"></svg><div id="words"></div></div>
   </div>
@@ -167,7 +168,7 @@ function renderList(){$('list').innerHTML=list.map((p,i)=>`<button class="row${p
 const wide=()=>matchMedia('(min-width:900px)').matches;
 function show(p){cur=p;renderList();$('sName').textContent=p.name;$('sTotal').textContent=fmt(total(p))+' minutes';$('sQ').textContent=p.q||'';$('sSub').textContent=p.q2?'then: '+p.q2:'';
   $('sSteps').innerHTML=(p.video&&+p.open?`<b>gaze</b> ${fmt(p.open)}, on camera, then<br>`:'')+(+p.pre?`<b>silence</b> ${fmt(p.pre)}, then<br>`:'')+p.steps.map(s=>`<b>${KINDS[s.kind]}</b> ${fmt(s.min)}`).join('<br>')+(p.rounds>1?`<br>× ${p.rounds}`:'')+(+p.close?`<br>then <b>silence</b> ${fmt(p.close)}`:'')+
-    (+p.gap?`<br>a pause of ${p.gap} seconds ends it`:'');$('skipBtn').style.display=p.steps.some(s=>s.kind==='listen')?'block':'none';$('skipBtn').textContent='cut the silences: '+(p.skip?'on':'off');go('vShow')}
+    (p.talk?'<br>only the time you speak counts':+p.gap?`<br>a pause of ${p.gap} seconds ends it`:'');$('skipBtn').style.display=p.steps.some(s=>s.kind==='listen')?'block':'none';$('skipBtn').textContent='cut the silences: '+(p.skip?'on':'off');go('vShow')}
 
 /* ---- editing ---- */
 const opts=QS.map((q,i)=>`<option value="${i}">${esc(q)}</option>`).join('')+'<option value="o">another question…</option>';
@@ -180,7 +181,7 @@ function edRow(s){const d=document.createElement('div');d.className='ed';
   <input class="m" type="number" inputmode="decimal" min="0.25" step="0.5"><button class="x" aria-label="remove">×</button>`;
   d.querySelector('.m').value=s.min;d.querySelector('.x').addEventListener('click',()=>d.remove());$('eSteps').appendChild(d)}
 function edit(p){$('name').value=p.name;qSet('q',p.q);qSet('q2',p.q2);
-  $('eSteps').innerHTML='';p.steps.forEach(edRow);$('rounds').value=p.rounds;$('close').value=p.close||0;$('pre').value=p.pre||0;$('skip').checked=!!p.skip;$('gap').value=p.gap||0;
+  $('eSteps').innerHTML='';p.steps.forEach(edRow);$('rounds').value=p.rounds;$('close').value=p.close||0;$('pre').value=p.pre||0;$('skip').checked=!!p.skip;$('talk').checked=!!p.talk;$('gap').value=p.gap||0;
   $('resetBtn').textContent=p.id&&DEFAULTS.some(d=>d.id===p.id)?'restore the original':'delete';go('vEdit')}
 $('skipBtn').addEventListener('click',()=>{cur.skip=!cur.skip;save();show(cur)});
 $('editBtn').addEventListener('click',()=>edit(cur));
@@ -190,7 +191,7 @@ $('cancelBtn').addEventListener('click',()=>{if(cur.isNew){if(wide())show(list[0
 $('saveBtn').addEventListener('click',()=>{const steps=[...$('eSteps').children].map(d=>S(d.querySelector('select').value,Math.max(.25,+d.querySelector('.m').value||1)));
   if(!steps.length)return;cur.q=qGet('q');cur.q2=qGet('q2');
   cur.name=$('name').value.trim()||cur.q||'practice';cur.steps=steps;cur.rounds=Math.max(1,Math.round(+$('rounds').value||1));
-  cur.close=Math.max(0,+$('close').value||0);cur.pre=Math.max(0,+$('pre').value||0);cur.skip=$('skip').checked;cur.gap=Math.max(0,Math.round(+$('gap').value||0));
+  cur.close=Math.max(0,+$('close').value||0);cur.pre=Math.max(0,+$('pre').value||0);cur.skip=$('skip').checked;cur.talk=$('talk').checked;cur.gap=Math.max(0,Math.round(+$('gap').value||0));
   if(cur.isNew){delete cur.isNew;list.push(cur)}save();show(cur)});
 $('resetBtn').addEventListener('click',()=>{const d=DEFAULTS.find(x=>x.id===cur.id);const i=list.indexOf(cur);
   if(d){if(i>=0)list[i]=clone(d);save();show(list[i>=0?i:0])}else{if(i>=0)list.splice(i,1);save();if(wide()&&list.length)show(list[0]);else{renderList();go('vList')}}});
@@ -263,7 +264,7 @@ const needsMic=s=>s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec|
 function showQ(r){const q=(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').style.fontSize=q.length>40?'14px':'';$('q').style.maxWidth=q.length>40?'74%':''}
 async function startStep(){const s=seq[idx];bell();showQ(s.r);if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
   document.querySelectorAll('#words span').forEach(e=>e.classList.toggle('on',e.dataset.k===s.kind));
-  t0=Date.now();tEnd=t0+s.min*60000;lastVoice=t0;clearInterval(tick);tick=setInterval(step,200);
+  t0=Date.now();tEnd=t0+s.min*60000;lastTick=0;lastVoice=t0;clearInterval(tick);tick=setInterval(step,200);
   if(cur.video)showVid(s);
   if(needsMic(s)){if(await micOn()&&running&&seq[idx]===s){if(s.kind==='gaze'){startRec(true);showVid(s)}else if(s.kind==='respond'&&s.rec)startRec()}}
   else if(s.kind==='listen')listen()}
@@ -273,9 +274,12 @@ function showVid(s){vid.loop=false;vid.muted=true;
   else if(s.kind==='respond'&&gazeBlob){vid.srcObject=null;if(!gazeURL)gazeURL=URL.createObjectURL(gazeBlob);vid.src=gazeURL;vid.loop=true;vid.classList.add('on');vid.play().catch(()=>{})}
   else if(s.kind==='listen'){vid.srcObject=null;vid.muted=false;vid.classList.add('on')}
   else{vid.classList.remove('on');try{vid.pause()}catch(e){}}}
-function step(){if(!running||busy)return;const now=Date.now();fill(idx,(now-t0)/(tEnd-t0));
+let lastTick=0;
+const talking=()=>cur.talk&&seq[idx].kind==='respond'&&stream;
+function step(){if(!running||busy)return;const now=Date.now();
+  if(talking()&&lastTick&&now-lastVoice>1200){t0+=now-lastTick;tEnd+=now-lastTick}lastTick=now;fill(idx,(now-t0)/(tEnd-t0));
   if(noteT0&&now-noteT0>=NOTE_MS)endNote();
-  if(seq[idx].kind==='respond'&&gapS&&stream&&now-lastVoice>gapS*1000){stopEarly();return}
+  if(!cur.talk&&seq[idx].kind==='respond'&&gapS&&stream&&now-lastVoice>gapS*1000){stopEarly();return}
   if(now>=tEnd)advance()}
 async function advance(){busy=true;const s=seq[idx];fill(idx,1);noteT0=0;
   await stopRec();if(!seq[idx+1]||!needsMic(seq[idx+1]))micOff();if(s.kind==='listen')forget();
@@ -283,7 +287,7 @@ async function advance(){busy=true;const s=seq[idx];fill(idx,1);noteT0=0;
 function finish(){clearInterval(tick);bell();bell(1.6);bell(3.2);running=false;$('viz').innerHTML='';
   document.querySelectorAll('#words span').forEach(e=>e.classList.remove('on'));setTimeout(stopAll,5200)}
 async function stopEarly(){running=false;clearInterval(tick);bell();await stopRec();micOff();forget();$('viz').innerHTML='';$('sub').textContent='the pause ended it';setTimeout(stopAll,4000)}
-async function stopAll(){running=false;clearInterval(tick);await stopRec();micOff();forget();forgetGaze();wake(false);$('run').classList.remove('on');show(cur)}
+async function stopAll(){$('pz').setAttribute('d','');running=false;clearInterval(tick);await stopRec();micOff();forget();forgetGaze();wake(false);$('run').classList.remove('on');show(cur)}
 $('endBtn').addEventListener('click',()=>stopAll());
 $('nextBtn').addEventListener('click',()=>{if(running&&!busy)advance()});
 
@@ -299,6 +303,8 @@ function frame(){if(!running)return;const s=seq[idx],now=Date.now();let h='';
   if(stream){const l=level();if(l>VOICE)lastVoice=now;lvl=lvl*.7+Math.min(1,l*12)*.3}
   /* cutting the silences: the recording pauses after 1.2 seconds without voice, and resumes when you speak again */
   if(cur.skip&&mr&&!mr._g&&s.kind==='respond'){const q=now-lastVoice>1200;try{if(q&&mr.state==='recording')mr.pause();else if(!q&&mr.state==='paused')mr.resume()}catch(e){}}
+  /* a pause shows as a thin line drawing round inside the ring; when it closes, the practice ends */
+  const pd=now-lastVoice-1500;$('pz').setAttribute('d',s.kind==='respond'&&gapS&&!cur.talk&&stream&&pd>0?arc(0,360*Math.min(1,pd/(gapS*1000-1500)),80):'');
   if(s.kind==='respond'){const fade=gapS&&stream?Math.max(.15,1-(now-lastVoice)/(gapS*1000)):1;
     h=saw(stream?lvl:0,fade)}
   else if(s.kind==='note'){h=`<circle r="22" fill="none" stroke="#555" stroke-width="2"/>`;
