@@ -132,23 +132,24 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 <div id="cover"></div>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.6';
+const VERSION='0.7';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4a4845', INK='#faf9f6';
 /* ?quick: every minute lasts a second, for testing */
 const QUICK=/[?&]quick\b/.test(location.search), MIN=QUICK?1000:60000;
 
 /* ---- the flows: [sign, minutes]. become between two sits is the open time: a walk, tea, nothing in particular ---- */
-const AN=[['arrive',3],['notice',1]];
+const AN=[['arrive',3],['notice',3,{k:1}]]; /* one noticing on arriving */
 const RW=(k,b,w)=>[...AN,['know',k],['become',b],['wonder',w]];
 const SH=(b,k)=>[...AN,['become',b],['know',k]];
 const rep=(n,a,join)=>{let r=[];for(let i=0;i<n;i++){r=r.concat(a);if(join&&i<n-1)r=r.concat(join)}return r};
+/* notice: {k:n} noticings in its minutes, 3 unless just one, longer than before (Kevin, Dec 20) */
 /* the 7 (Kevin, Dec 20). A third item {k:n} on a become: n noticings along the way, each prompted by a soft chime,
    notice's sign shown for 30 seconds, then back to the walk */
 const FLOWS=[
-  {n:'woven',t:'five threads, one cloth.',b:[['arrive',3],['become',21],['notice',7],['know',20],['wonder',30]]}, /* one of each; wonder is ask, the core question */
+  {n:'woven',t:'five threads, one cloth.',b:[['arrive',3],['become',21],['notice',12,{k:3}],['know',20],['wonder',30]]}, /* one of each; wonder is ask, the core question */
   {n:'still · moving',t:'stillness gives rise to movement; movement returns to stillness.',b:rep(3,[['become',7],['know',5]])},
-  {n:'tide',t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',5],['know',10]])},
+  {n:'tide',t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',9,{k:3}],['know',10]])},
   {n:'wander',t:'walking, the eyes open by themselves.',b:[['know',10],['become',20,{k:5}],['know',10]]}, /* a walk, noting 5 things on the way */
   {n:'settle',t:'muddy water, left still, becomes clear.',b:rep(3,[['know',25]],[['become',5]])}, /* the Zen shape: sits with walking between; stretches with tea */
   {n:'dissolve',t:'seven ways to wonder, until the one who wonders is gone.',b:[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',30],['become',5],['wonder',7]]}, /* all 7 of wonder's practices, gaze first and last, become between */
@@ -242,7 +243,7 @@ function renderPage(){
     $('sizes').querySelectorAll('span').forEach(e=>e.onclick=()=>{p.size=+e.dataset.v;save();renderPage()})}
   /* a long flow (as one, whole day) wraps in smaller signs */
   $('seq').classList.toggle('many',b.length>12);
-  $('seq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k?`<span class="k">${sv('notice','#808080')}×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */
+  $('seq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k&&x[0]!=='notice'?`<span class="k">${sv('notice','#808080')}×${x[2].k}</span>`:''}${x[0]==='notice'&&x[2]&&x[2].k>1?`<span class="k">×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */
   $('total').textContent=len(total(b));$('pline').textContent=f.t||'';
   [['who','tog']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
@@ -305,7 +306,7 @@ function step(fresh){
   if(i<0){finish(now-B[B.length-1].z<5000);return}
   /* a walk with noticings: a soft chime, and notice's sign for 30 seconds, k times spread through the walk */
   const s=B[i],pk=-1; /* the walk's noticings are windows on its bar now, not prompts (Kevin, Dec 20) */
-  SEC={n:s.n,a:s.a,z:s.z,i,k:s.n==='notice'?Math.min(7,s.k||s.m):s.k,lab:s.lab};
+  SEC={n:s.n,a:s.a,z:s.z,i,k:s.n==='notice'?(s.k||1):s.k,lab:s.lab};
   if(i===lastI&&pk!==lastP){if(pk>=0)chime();lastP=pk}
   if(i!==lastI){lastP=pk;
     /* a chime as each new section begins (not when reopened long after it began) */
@@ -362,7 +363,7 @@ const SIT={
   /* become: what you're doing, by name, and a bar loading across; a walk's noticings are windows on it (Kevin, Dec 20) */
   become:(q,t)=>`<g transform="translate(0 -22) scale(.42)">${S.g('become',W)}</g><text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+bar(q,SEC.k),
   /* notice: open; the bar shows the time to notice, its windows how many, each filled with a tap */
-  notice:(q,t)=>`<g transform="translate(0 -14) scale(.5)">${S.g('notice',W)}</g>`+bar(q,SEC.k,24),
+  notice:(q,t)=>`<g transform="translate(0 -24) scale(.42)">${S.g('notice',W)}</g><text y="7" text-anchor="middle" font-size="7.5" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(prompt())}</text>`+bar(q,SEC.k,24),
   /* know: as in the app, the ring opens out large; white fills round it over the minutes; faint circles close in to the centre */
   know:(q,t)=>{const o=eio(cl(t/2600)),r=32+12*o,dot=1-cl(t/5000);let rip='';
     for(let i=0;i<3;i++){const u=(t-2600-i*6000)/18000,k=((u%1)+1)%1,s=Math.sin(Math.PI*k);if(u>0)rip+=`<circle r="${(r*.92*(1-eio(k))).toFixed(2)}" fill="none" stroke="${W}" stroke-width=".35" opacity="${(.42*s*s).toFixed(3)}"/>`}
@@ -374,6 +375,9 @@ const SIT={
   witness:(q,t)=>[-12,12].map((x,i)=>{const u=cl(q*2-i),C=2*Math.PI*24;return `<circle cx="${x}" r="24" fill="none" stroke="${G}" stroke-width="5"/><circle cx="${x}" r="24" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 ${x} 0)" stroke-dasharray="${(C*u).toFixed(2)} ${C.toFixed(2)}" opacity="${u>0?1:0}"/>`}).join('')
 };
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* a prompt for each noticing, as notice is now heard, not photographed (Kevin, Dec 20): it moves on with each tap */
+const PROMPTS=['what do you hear?','what is moving?','what is closest?','what is the light doing?','what is still?','what is underfoot?','what is this?'];
+const prompt=()=>{const m=(R&&R.marks&&R.marks[SEC.i])||0,n=(SEC.i*3+Math.min(m,SEC.k-1))%PROMPTS.length;return PROMPTS[n]};
 function bar(q,k,y=22){const x0=-40,x1=40,x=x0+(x1-x0)*q,m=(R&&R.marks&&R.marks[SEC.i])||0;let w='';
   for(let j=0;j<(k||0);j++){const cx=x0+(x1-x0)*(j+.5)/k;w+=`<rect x="${(cx-2.6).toFixed(2)}" y="${y-2.6}" width="5.2" height="5.2" fill="${j<m?W:'#000'}" stroke="${j<m?W:G}" stroke-width="1.1"/>`}
   return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`+(q>0?`<line x1="${x0}" y1="${y}" x2="${x.toFixed(2)}" y2="${y}" stroke="${W}" stroke-width="2" stroke-linecap="round"/>`:'')+w}
