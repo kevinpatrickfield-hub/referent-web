@@ -98,7 +98,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 
 <script>
 {
-const VERSION='1.29'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.30'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
@@ -212,6 +212,8 @@ const seenOf=id=>{try{return localStorage.getItem('referent-home-seen-'+id)}catc
 if(!H.m69){H.m69=1;['arrive','begin','look','rest','ask'].forEach(id=>{const j=read('referent-home-'+id);
   if(j&&j.seenHow&&seenOf(id)==null)try{localStorage.setItem('referent-home-seen-'+id,String(j.howAt!==undefined?j.howAt:0))}catch(e){}});save()}
 let lessonNext=null;
+window.referentCanGo=id=>{const a=APPS.find(x=>x.id===id);return !!a&&lit(a)};
+window.referentGo=id=>{const a=APPS.find(x=>x.id===id);if(!a||!lit(a))return;const o=frames.orient;if(o)o.style.zIndex='2';opening=false;open(a);setTimeout(()=>{if(!o)return;o.classList.remove('on');setTimeout(()=>o.style.zIndex='',800)},1550)}; /* from a lesson straight into its practice (Kevin, Dec 20) */
 window.referentLesson=id=>{const i=APPS.findIndex(a=>a.id===id);if(i<0)return;Object.values(frames).forEach(f=>f.classList.remove('on'));lessonNext=i;open(ORIENT)};
 /* before the first lesson has been read, orient is white and the circle isn't: that's where to press first */
 const first=()=>!H.all&&seenOf('arrive')==null;
