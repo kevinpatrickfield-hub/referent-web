@@ -227,12 +227,12 @@ function drawHome(){
   document.body.classList.toggle('fresh',!J.seenHow);
 }
 
-/* ---- press and hold: in the morning the eye opens; at night it stays closed and only brightens ---- */
+/* ---- press and hold: the eye opens; that is the whole animation (Kevin, Dec 20) ---- */
 let holding=false,hRaf=0;
 $('stone').addEventListener('pointerdown',e=>{
   if(!J.seenHow)return; /* the white ? is the way in, as in arrive */
   audio();holding=true;const t0=performance.now(),D=J.start?HOLD:BEGIN_HOLD,night=J.start&&isNight();
-  const f=t=>{if(!holding)return;const p=Math.min(1,(t-t0)/D);eyeLight=p;eyeOpen=night?0:p;setEye(eyeOpen,eyeLight);
+  const f=t=>{if(!holding)return;const p=Math.min(1,(t-t0)/D);eyeLight=p;eyeOpen=p;setEye(eyeOpen,eyeLight);
     if(p>=1){holding=false;if(!J.start)beginJourney();else if(night)openNight();else openTell();return}
     hRaf=requestAnimationFrame(f)};
   hRaf=requestAnimationFrame(f)});
