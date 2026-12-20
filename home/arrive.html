@@ -528,6 +528,7 @@ function beginAnim(){
 
 /* ---- press and hold anywhere ---- */
 let holdRaf=0,holding=false;
+const openAny=()=>{try{return window.parent!==window&&(!!parent.referentTester||!!(parent.referentAllOn&&parent.referentAllOn()))}catch(e){return false}};
 function holdStart(e){
   if(e.target.closest('button')||starting||veiled)return;
   const canBegin=!J.start, canSit=J.start&&!J.closed&&countToday()<SITS&&!paused(); /* after the 7th sit the stone rests until tomorrow (v0.61) */
@@ -535,7 +536,9 @@ function holdStart(e){
   audio();noSleep(true);holding=true;const h0=performance.now(); /* the silent video starts with the touch, as iPhone requires */
   const was=sitting;
   /* before the ? pages have been seen, the stone does nothing: the white ? is the way in. After that, one slow circle begins the journey */
-  if(!J.start&&!J.seenHow){holding=false;return}
+  /* testers and locks off can open arrive before its lesson (there's no ? inside the app), so the hold must work for them too:
+     it didn't (Kevin, Dec 20), as arrive was the one practice without the tester exception */
+  if(!J.start&&!J.seenHow&&!openAny()){holding=false;return}
   const D=!J.start?BEGIN_HOLD:HOLD;
   const f=t=>{if(!holding)return;const p=Math.min(1,(t-h0)/D);setHold(was?1-p:p);
     if(p>=1){holding=false;
