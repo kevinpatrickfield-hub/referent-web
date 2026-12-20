@@ -72,7 +72,7 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
   #rCtl{font-size:16px}
 }
 #run.real #dw{width:var(--pw);height:var(--pw)}#run.real #bezel{display:none}
-#q.long{font-size:14px;max-width:74%}@media (min-width:760px){#q.long{font-size:22px}}#run.real #q.long{font-size:calc(var(--pw)*.048);max-width:84%}#q.xlong{font-size:13px}#run.real #q.xlong{font-size:calc(var(--pw)*.039);max-width:80%}
+#q.long{font-size:14px;max-width:74%}@media (min-width:760px){#q.long{font-size:22px}}#run.real #q.long{font-size:calc(var(--pw)*.048);max-width:84%}#q.xlong{font-size:13px}#run.real #q.xlong{font-size:calc(var(--pw)*.039);max-width:80%}#q.xxlong{font-size:12px}#run.real #q.xxlong{font-size:calc(var(--pw)*.034);max-width:78%}
 #run.real #q{font-size:calc(var(--pw)*.065);font-weight:400}#run.real #sub{font-size:calc(var(--pw)*.045)}
 #run.real #viz{width:calc(var(--pw)*.2);height:calc(var(--pw)*.2);margin:6% 0 4%}#run.real #words{font-size:calc(var(--pw)*.045)}#run.real #words.ab{font-size:calc(var(--pw)*.12)}
 #cal{margin-top:34px;color:var(--info);font-size:13px}#card{height:2px;background:var(--info);margin:10px 0}#cal button{color:var(--ink);font-size:24px;padding:6px 22px;border:1px solid #333;border-radius:20px;margin-right:10px}
@@ -143,6 +143,8 @@ const QS=['what is this?','who am I?','why am I here?','what do I desire?','who 
 const S=(kind,min)=>({kind,min});
 const P=(id,name,q,q2,rounds,steps,close,gap)=>({id,name,q,q2,rounds,steps,close:close||0,gap:gap||0});
 const SIX=QS[19];
+/* ask: 36 questions in three sets of 12, deepening (in the spirit of Aron's study, written for asking yourself); one set a sitting */
+const ASK=[["who would I most like to sit across a table from tonight, and why them?", "what would an ordinary day look like if it were exactly right?", "when did I last sing, and who heard it?", "what do I rehearse in my head before I say it out loud?", "what quality would I most like to wake up with tomorrow?", "what am I quietly most grateful for this week?", "if I could keep either a young mind or a young body for the rest of my life, which would I choose?", "what would I change about how I was raised, if I could change one thing?", "what do I secretly suspect about how my life will end?", "what would I like to be known for?", "what does my life story sound like in four minutes?", "what do I share with the people I love most?"], ["if something could tell me the whole truth about myself, my life and what's ahead, what would I ask it?", "what have I wanted to do for years, and what has stopped me?", "what am I proudest of having done?", "what do I need most from a friend?", "what memory do I return to when I want to feel held?", "what memory do I still avoid?", "if I knew I had one year left, what would I stop doing tomorrow, and what would I start?", "what does love do in my life, day to day?", "how warm was the home I grew up in?", "what is unfinished between me and my mother?", "what is unfinished between me and my father?", "what do I admire in someone close to me that I have never told them?"], ["what am I feeling right now, in this room?", "I wish I had someone I could share … with. what fills the gap?", "what would a new close friend need to know about me?", "when did I last cry in front of someone? and alone?", "what embarrasses me still, years later?", "what is too serious, for me, to joke about?", "if I died this evening without speaking to anyone, what would I most regret leaving unsaid, and to whom, and why haven't I said it?", "if my home were burning and everyone I love were safe, what one thing would I go back for?", "whose death would undo me most?", "what problem am I carrying, and what would I tell a friend who carried it?", "how do I think others see me when I'm struggling?", "what do I like about myself already?"]];
 /* four patterns (share, echo, drift, feel) and three distinct practices (gaze, the stream, labeling); the 36 questions wait */
 const DEFAULTS=[
   P('share','share','what is this?','',3,[S('respond',4),S('listen',4),S('quiet',4)]),
@@ -150,6 +152,10 @@ const DEFAULTS=[
   Object.assign(P('drift','drift',"what\u2019s on your mind?",'free associate',4,[S('respond',4),S('listen',4)],1),{pre:1}),
   P('feel','feel',"what\u2019s alive for you right now?",'what do you feel now?',6,[S('respond',4),S('quiet',1)],0,12),
   P('gaze','gaze','','',1,[S('quiet',7)]),
+  Object.assign(P('ask1','ask · set 1','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[0]}),
+  Object.assign(P('ask2','ask · set 2','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[1]}),
+  Object.assign(P('ask3','ask · set 3','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[2]}),
+
   P('stream','the stream','','',3,[S('respond',7),S('quiet',3)],0,12),
   P('note','labeling',SIX,'',1,[S('note',20),S('listen',5),S('quiet',5)]),
   P('sharew','share, written','what is this?','',3,[S('quiet',5),S('write',7)]),
@@ -180,7 +186,7 @@ function renderList(){const row=(p,i)=>`<button class="row${p===cur?' sel':''}" 
   $('list').innerHTML=['wonder','witness'].map(w=>{const ps=g(w);return ps.length?`<div class="grp">${SIGN[w]}<span>${w}</span></div>`+ps.map(([p,i])=>row(p,i)).join(''):''}).join('');
   $('list').querySelectorAll('.row').forEach(b=>b.addEventListener('click',()=>show(list[+b.dataset.i])))}
 const wide=()=>matchMedia('(min-width:760px)').matches;
-function show(p){cur=p;renderList();$('sName').textContent=p.name;$('sTotal').textContent=fmt(total(p))+' minutes';$('sQ').textContent=p.q||'';$('sSub').textContent=p.q2?'then: '+p.q2:'';
+function show(p){cur=p;renderList();$('sName').textContent=p.name;$('sTotal').textContent=fmt(total(p))+' minutes';$('sQ').innerHTML=p.qs?'<ol style="font-size:15px;color:var(--info);padding-left:20px;line-height:1.5">'+p.qs.map(q=>'<li style="margin:6px 0">'+esc(q)+'</li>').join('')+'</ol>':esc(p.q||'');$('sSub').textContent=p.q2?'then: '+p.q2:'';
   $('sSteps').innerHTML=(gazeMin(p)?`<b>gaze</b> ${fmt(gazeMin(p))}, on camera, then<br>`:'')+(+p.pre?`<b>silence</b> ${fmt(p.pre)}, then<br>`:'')+p.steps.map(s=>`<b>${KINDS[s.kind]}</b> ${fmt(s.min)}`).join('<br>')+(p.rounds>1?`<br>× ${p.rounds}`:'')+(+p.close?`<br>then <b>silence</b> ${fmt(p.close)}`:'')+
     (p.talk?'<br>only the time you speak counts':+p.gap?`<br>a pause of ${p.gap} seconds ends it`:'');$('skipBtn').style.display=p.steps.some(s=>s.kind==='listen')?'block':'none';$('skipBtn').textContent='cut the silences: '+(p.skip?'on':'off');go('vShow')}
 
@@ -275,7 +281,7 @@ $('beginBtn').addEventListener('click',async()=>{audio();wake(true);player=cur.v
   if(seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&gapS))){await micOn();micOff()}
   if(running){startStep();requestAnimationFrame(frame)}});
 const needsMic=s=>s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec||gapS>0));
-function showQ(r){const q=(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').classList.toggle('long',q.length>40);$('q').classList.toggle('xlong',q.length>85)}
+function showQ(r){const q=cur.qs?cur.qs[Math.min(r,cur.qs.length-1)]:(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').classList.toggle('long',q.length>40);$('q').classList.toggle('xlong',q.length>85);$('q').classList.toggle('xxlong',q.length>130)}
 async function startStep(){const s=seq[idx];bell();showQ(s.r);if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
   document.querySelectorAll('#words span').forEach(e=>e.classList.toggle('on',e.dataset.k===s.kind));
   t0=Date.now();tEnd=t0+s.min*60000;lastTick=0;lastVoice=t0;clearInterval(tick);tick=setInterval(step,200);
