@@ -100,7 +100,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 
 <script>
 {
-const VERSION='1.41'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.42'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;
@@ -256,7 +256,7 @@ function open(a){
   let ready=Promise.resolve();
   if(!f){f=document.createElement('iframe');f.className='frame';f.title='referent · '+a.id;
     f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');
-    ready=new Promise(ok=>{f.addEventListener('load',()=>{try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}#name{right:auto!important;left:2px!important}html.emb{overflow:hidden}html.emb body{transform:scale(var(--fk,1))!important;translate:var(--fx,0px) var(--fy,0px);overflow:visible!important}#name,#again{translate:var(--cl,0px) var(--cy,0px)}#back,#out{translate:var(--cr,0px) var(--cy,0px)}';fitFrame(f) /* names bottom left, the way out bottom right (Kevin, Dec 17) */;f.contentDocument.head.appendChild(st);if(a.id!=='orient'){const nm=f.contentDocument.getElementById('name');if(nm)nm.addEventListener('click',e=>{if(f.contentDocument.body.classList.contains('busy'))return;e.stopImmediatePropagation();e.preventDefault();window.referentLesson(a.id)},true)} /* a practice's name, bottom left, opens its lesson (Kevin, Dec 20) */}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
+    ready=new Promise(ok=>{f.addEventListener('load',()=>{try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}#name{right:auto!important;left:2px!important}html.emb{overflow:hidden}html.emb body{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fk,1))!important;overflow:visible!important}#name,#again{margin-left:var(--cl,0px)!important;margin-bottom:calc(-1 * var(--cy,0px))!important}#back,#out{margin-right:calc(-1 * var(--cr,0px))!important;margin-bottom:calc(-1 * var(--cy,0px))!important}';fitFrame(f) /* names bottom left, the way out bottom right (Kevin, Dec 17) */;f.contentDocument.head.appendChild(st);if(a.id!=='orient'){const nm=f.contentDocument.getElementById('name');if(nm)nm.addEventListener('click',e=>{if(f.contentDocument.body.classList.contains('busy'))return;e.stopImmediatePropagation();e.preventDefault();window.referentLesson(a.id)},true)} /* a practice's name, bottom left, opens its lesson (Kevin, Dec 20) */}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
     f.src=a.page+(a.page.includes('?')?'&':'?')+'v='+VERSION;$('stage').appendChild(f);frames[a.id]=f}
   // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
   $('home').classList.add('away');H.open=a.id;save();if(a.id==='orient')$('out').classList.remove('on'); /* orient keeps its own corner: a practice's sign must not stay over its lesson (Dec 20) */
