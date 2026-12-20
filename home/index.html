@@ -64,7 +64,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 #test .ver{color:var(--dim);font-size:11px;margin-top:14px}
 /* tester mode: a row of test buttons under the screen, outside the Light-sized frame */
 #build{display:none;position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);text-align:center;color:#4a4845;font-size:11px;pointer-events:none;z-index:4}
-#tbar{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 2px);display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;padding:0 16px;z-index:4}
+#tbar{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 58px);display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;padding:0 16px;z-index:4}
 #tbar button{color:var(--dim);font-size:13px;padding:8px 2px}
 #tbar button:active{color:var(--grey)}
 #hint{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:32px;text-align:center}
@@ -101,7 +101,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="signs.js"></script>
 <script>
 {
-const VERSION='1.50'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.51'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;
@@ -261,7 +261,7 @@ function open(a){
   let ready=Promise.resolve();
   if(!f){f=document.createElement('iframe');f.className='frame';f.title='referent · '+a.id;
     f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');
-    ready=new Promise(ok=>{f.addEventListener('load',()=>{try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}#name{right:auto!important;left:2px!important}html.emb{overflow:hidden}html.emb body{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fk,1))!important;overflow:visible!important}#name,#again{margin-left:var(--cl,0px)!important;margin-bottom:calc(-1 * var(--cy,0px))!important}#back,#out{margin-right:calc(-1 * var(--cr,0px))!important;margin-bottom:calc(-1 * var(--cy,0px))!important}';fitFrame(f) /* names bottom left, the way out bottom right (Kevin, Dec 17) */;f.contentDocument.head.appendChild(st);if(a.id!=='orient'){const nm=f.contentDocument.getElementById('name');if(nm)nm.addEventListener('click',e=>{if(f.contentDocument.body.classList.contains('busy'))return;e.stopImmediatePropagation();e.preventDefault();window.referentLesson(a.id)},true)} /* a practice's name, bottom left, opens its lesson (Kevin, Dec 20) */}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
+    ready=new Promise(ok=>{f.addEventListener('load',()=>{try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}#name{right:auto!important;left:2px!important}html.emb{overflow:hidden}html.emb body{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fk,1))!important;overflow:visible!important}#holdArea::before,#camHold::before,#home.screen::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(var(--cy,0px)*-1)}html.emb #stage,html.emb #stg{overflow:visible!important}#holdS::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(282px - 413px - var(--cy,0px))}#holdArea:has(~#mins)::before{bottom:calc(var(--cy,0px)*-1 - 46px)}#name,#again{margin-left:var(--cl,0px)!important;margin-bottom:calc(-1 * var(--cy,0px))!important}#back,#out{margin-right:calc(-1 * var(--cr,0px))!important;margin-bottom:calc(-1 * var(--cy,0px))!important}';fitFrame(f) /* names bottom left, the way out bottom right (Kevin, Dec 17) */;f.contentDocument.head.appendChild(st);if(a.id!=='orient'){const nm=f.contentDocument.getElementById('name');if(nm)nm.addEventListener('click',e=>{if(f.contentDocument.body.classList.contains('busy'))return;e.stopImmediatePropagation();e.preventDefault();window.referentLesson(a.id)},true)} /* a practice's name, bottom left, opens its lesson (Kevin, Dec 20) */}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
     f.src=a.page+(a.page.includes('?')?'&':'?')+'v='+VERSION;$('stage').appendChild(f);frames[a.id]=f}
   // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
   $('home').classList.add('away');H.open=a.id;save();if(a.id==='orient')$('out').classList.remove('on'); /* orient keeps its own corner: a practice's sign must not stay over its lesson (Dec 20) */
