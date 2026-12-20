@@ -35,7 +35,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .how .tl{font-size:12px;opacity:.75;margin:0 0 10px}
 
 #lesson{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s ease,background-color .9s ease;pointer-events:none}#lesson.grey{background:#d4bd96}#lesson.grey .whole p{color:#3d3a35}#lesson.grey .whole .wq{color:#111}#lesson.grey .whole .wpairs{color:#3d3a35}#lesson.grey .whole .wpairs i{border-color:rgba(0,0,0,.3)}#lesson.grey #ldots i{background:rgba(0,0,0,.2)}#lesson.grey #ldots i.on{background:#222}
-#lesson.on{opacity:1;pointer-events:auto}#lesson.on{transition:opacity .45s ease .35s,background-color .9s ease}#lesson:not(.on){transition:opacity .35s ease,background-color .9s ease}#list{transition:opacity .45s ease .35s}#wrap:has(#lesson.on) #list{opacity:0;transition:opacity .35s ease} /* through black: the list fades out before a lesson fades in, and back, so words never overlap (Kevin, Dec 19) */
+#lesson.on{opacity:1;pointer-events:auto}html.snap *{transition:none!important}#lesson.on{transition:opacity .45s ease .35s,background-color .9s ease}#lesson:not(.on){transition:opacity .35s ease,background-color .9s ease}#list{transition:opacity .45s ease .35s}#wrap:has(#lesson.on) #list{opacity:0;transition:opacity .35s ease} /* through black: the list fades out before a lesson fades in, and back, so words never overlap (Kevin, Dec 19) */
 #lbody{position:absolute;left:30px;right:30px;top:40px;bottom:46px}
 #lbody .pg{position:absolute;inset:0}
 #ldots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px}
@@ -370,7 +370,7 @@ function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('less
 /* from a practice's lesson, a tap on its sign or name goes straight into the practice (Kevin, Dec 20: no travelling sign);
    the practice's name, bottom left, comes back here */
 function goIn(pw,id){try{parent.referentGo(id)}catch(e){}setTimeout(()=>{$('lesson').classList.remove('on');try{LV='top';render();corner()}catch(e){}},900)}
-window.showLesson=i=>{const d=done(),h=i<0?null:how(i);cur={id:i===-2?'dims':i===-3?'what':i<0?'referent':IDS[i],name:i===-2?'dims':i===-3?'what':i<0?'referent':LESSONS[i][0],sign:sign(i),done:i<0?false:i<6?d[i]:d.every(Boolean),how:h};
+window.showLesson=(i,now)=>{if(now){const d=document.documentElement;d.classList.add('snap');requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('snap')))} /* opened from a practice's name: the lesson is there at once, so the list never shows through first (Kevin, Dec 20) */const d=done(),h=i<0?null:how(i);cur={id:i===-2?'dims':i===-3?'what':i<0?'referent':IDS[i],name:i===-2?'dims':i===-3?'what':i<0?'referent':LESSONS[i][0],sign:sign(i),done:i<0?false:i<6?d[i]:d.every(Boolean),how:h};
   if(i<0)try{localStorage.setItem((i===-2?'referent-home-seen-dims':i===-3?'referent-home-seen-what':'referent-home-seen-referent'),'0')}catch(e){}
   if(h)try{localStorage.setItem(seenKey(i),String(h.stage))}catch(e){}render();
   /* the loop plays in full the first time; after that, referent opens on the 3 dimensions, the loop a swipe back (Kevin, Dec 19) */
