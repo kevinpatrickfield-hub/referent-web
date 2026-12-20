@@ -197,7 +197,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.3';
+const VERSION='0.4';
 const $=id=>document.getElementById(id);
 const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
 const MAX_N=5,MAX_V=2,MAX_ALL=8,PASSES=3,N_SEC=20,V_SEC=10,BARE_SEC=3;
@@ -225,7 +225,7 @@ function bell(v=1){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,
   o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
 let wl=null;async function wake(on){try{if(on&&navigator.wakeLock){if(!wl||wl.released)wl=await navigator.wakeLock.request('screen')}else if(!on&&wl){await wl.release();wl=null}}catch(e){}}
 
-/* ---- home: the closed eye on its own, large, inside a ring of 21 dreams (Kevin, Dec 20: out of the stone, much bigger) ---- */
+/* ---- home: the closed eye on its own, large, inside a ring of 21 z's, one per dream (Kevin, Dec 20: out of the stone, much bigger) ---- */
 /* the eye is drawn as in home/signs.js (one stroke weight, 5 in 100); holding opens it: the lid turns over, the lashes lift, the pupil comes */
 const RING=158,EK=2.7;
 const CL={lid:[-36,-6,-22,14,22,14,36,-6],lash:[[-24.48,5.6,-28.68,16.6],[-8.64,10.4,-10.04,21.4],[8.64,10.4,10.04,21.4],[24.48,5.6,28.68,16.6]]};
@@ -246,7 +246,8 @@ function drawHome(){
   let s=`<circle r="150" fill="transparent"/><g id="eyeG"></g>`; /* the whole round is the place to hold */
   for(let i=0;i<DREAMS;i++){const a=-Math.PI/2+(i+.5)/DREAMS*2*Math.PI,x=RING*Math.cos(a),y=RING*Math.sin(a);
     const f=i<done,next=started&&i===done&&done<DREAMS;
-    s+=`<circle id="d${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.2" fill="${f?'var(--ink)':'none'}" stroke="${f||next?'var(--ink)':'var(--dim)'}" stroke-width="${next?2:1.5}" opacity="${started?1:0}"/>`}
+    /* a small z for each dream: grey, the next one lighter, a told dream white and bolder (Kevin, Dec 20) */
+    s+=`<path id="d${i}" d="M${(x-5).toFixed(1)} ${(y-5).toFixed(1)}H${(x+5).toFixed(1)}L${(x-5).toFixed(1)} ${(y+5).toFixed(1)}H${(x+5).toFixed(1)}" fill="none" stroke="${f?'var(--ink)':next?'var(--soft)':'var(--dim)'}" stroke-width="${f?2.6:1.6}" stroke-linecap="round" stroke-linejoin="round" opacity="${started?1:0}"/>`}
   $('stone').innerHTML=s;eyeOpen=0;eyeLight=0;setEye(0,0);
   document.body.classList.toggle('fresh',!J.seenHow);
 }
