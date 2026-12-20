@@ -39,25 +39,28 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 
 /* one flow */
 #page{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 30px) 22px calc(var(--sb) + 70px)}
-#ptitle{font-size:22px;text-align:center;margin-top:26px}
-#pline{font-size:15px;line-height:1.5;color:var(--info);font-style:italic;text-align:center;max-width:300px;margin-top:8px;min-height:22px}
+#ptitle{font-size:22px;text-align:center;margin-top:34px}
+#pline{font-size:15px;line-height:1.5;color:var(--info);font-style:italic;text-align:center;max-width:300px;margin-top:10px;min-height:22px}
 #sizes,.sw{display:flex;justify-content:center;gap:20px;font-size:14px;color:var(--info)}
 #sizes{margin-top:18px}
 #sizes span,.sw span{cursor:pointer;padding:4px 0;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
 #sizes span.on,.sw span.on{color:var(--ink);border-color:var(--ink)}
-#seq{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 16px;margin-top:30px;max-width:340px}
+#seq{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 16px;margin-top:38px;max-width:340px}
 #seq .b{display:flex;flex-direction:column;align-items:center;gap:5px}
 #seq .b svg{width:40px;height:40px}
 #seq .b i{font-style:normal;font-size:11px;color:var(--info)}
 #seq .b .k{display:flex;align-items:center;gap:2px;font-size:11px;color:var(--info);margin-top:-2px}#seq .b .k svg{width:11px;height:11px}
 #seq.many{gap:10px 9px}#seq.many .b svg{width:26px;height:26px}
+#pstart{position:relative;margin-top:26px;display:flex;align-items:center;gap:10px;font-size:16px;color:var(--info)}
+#pstart.set{color:var(--ink)}#ptxt{border-bottom:1px solid #333;padding:4px 0}
+#ptime{position:absolute;left:0;top:0;height:100%;width:calc(100% - 28px);opacity:0;color-scheme:dark;cursor:pointer}
+#pclear{color:var(--info);font-size:18px;padding:4px 6px;cursor:pointer}
 #total{margin-top:22px;font-size:15px;color:var(--info)}
-#count{margin-top:8px;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;min-height:0}
-#cal{margin:-6px 0 16px;text-align:right}#cal a{font-size:13px;color:var(--info);text-decoration:none;border-bottom:1px solid #333;cursor:pointer}
-#more{margin-top:10px;font-size:14px;color:var(--info);padding:6px 10px;cursor:pointer;border-bottom:1px solid #333}
+#count{margin-top:6px;font-size:22px;letter-spacing:.04em;color:var(--ink);font-variant-numeric:tabular-nums;min-height:0}
+#more{margin-top:18px;font-size:14px;color:var(--info);padding:6px 10px;cursor:pointer;border-bottom:1px solid #333}
 /* the schedule (Kevin, Dec 20): the times down the left, each sign with what it is and for how long */
 #sched{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 40px) 26px calc(var(--sb) + 90px)}
-#shead{display:flex;align-items:baseline;margin-bottom:18px}#sname{font-size:20px}
+#shead{display:flex;align-items:baseline;margin-bottom:18px}#sname{font-size:20px;cursor:pointer;padding:6px 10px 6px 0}#sname b{font-weight:400;color:var(--info);margin-right:10px}
 #sstart{margin-left:auto;font-size:14px;color:var(--info)}
 #stime{background:none;border:0;border-bottom:1px solid #444;color:var(--ink);font:inherit;font-size:15px;padding:2px 0;color-scheme:dark;width:118px}
 .sr{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid #151515}
@@ -83,7 +86,7 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 #rrow svg{width:32px;height:32px}
 #rrow .s i{width:12px;height:2px;border-radius:1px;background:transparent}
 #rrow .s.now i{background:var(--ink)}
-#ends{margin-top:28px;font-size:15px;color:var(--info);min-height:18px;transition:opacity .6s}
+#rleft{margin-top:26px;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;min-height:28px;letter-spacing:.04em}
 #run .bigwrap{transition:opacity 1.2s ease}
 #run.fade .bigwrap{opacity:0}
 #cover{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.4s ease;z-index:9}
@@ -95,28 +98,29 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
   <div id="go"><div class="big" id="gobig"></div></div>
   <div id="ptitle"></div>
   <div id="pline"></div>
+  <div id="pstart"><span id="ptxt"></span><input type="time" id="ptime" aria-label="start time"><span id="pclear">×</span></div>
+  <div id="count"></div>
   <div id="seq"></div>
   <div id="total"></div>
   <div id="sizes"></div>
-  <div id="count"></div>
   <div id="more">schedule</div>
   <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div></div>
 </div>
 <div id="sched" class="view">
   <div id="shead"><span id="sname"></span><label id="sstart">starts <input type="time" id="stime"></label></div>
-  <div id="cal"><a id="ics">add to calendar · a reminder 15 minutes before</a></div>
   <div id="srows"></div>
 </div>
 <div id="run" class="view">
   <div class="bigwrap"><div id="rbig"><svg id="rsit" viewBox="-50 -50 100 100"></svg></div></div>
   <div id="rrow"></div>
+  <div id="rleft"></div>
 </div>
 <div id="name"></div>
 <div id="out" aria-label="home"></div>
 <div id="cover"></div>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.3';
+const VERSION='0.5';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4a4845', INK='#faf9f6';
 /* ?quick: every minute lasts a second, for testing */
@@ -145,8 +149,8 @@ const FLOWS=[
 function blocks(f,size,tog){
   let b,br=[];
   if(f.sizes){b=[];f.sizes[size].g.forEach(g=>{b=b.concat(g);br.push(b.length)});br.pop()}else b=f.b;
-  /* arrive opens every flow, a few minutes breathing along, and comes nowhere else (Kevin, Dec 20) */
-  b=[['arrive',3],...b.filter(x=>x[0]!=='arrive')];
+  /* no arrive in flow: know carries the sitting; arrive stays the practice of remembering through the day (Kevin, Dec 20) */
+  b=b.filter(x=>x[0]!=='arrive');
   if(tog)b=b.map(x=>x[0]==='wonder'?['witness',x[1]]:x);
   return {b,br};
 }
@@ -155,7 +159,7 @@ const WN7=['gaze','dwell','echo','drift','ask','pour','name','gaze'];
 function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
   if(x[0]==='wonder'||x[0]==='witness')return f.n==='dissolve'?WN7[w++]:f.n==='woven'?'ask':x[0];
   if(x[0]!=='become')return x[0];
-  if(x[2]&&x[2].k)return 'walk, noticing '+x[2].k+' things';
+  if(x[2]&&x[2].k)return 'walk';
   if(f.n==='woven'||f.n==='still · moving')return 'become';
   if(x[1]>=60)return 'lunch';
   if(f.n==='retreat')return (k++)%2?'walk':'tea';
@@ -189,27 +193,32 @@ function renderList(){
   $('list').querySelectorAll('.it').forEach(e=>e.onclick=()=>openFlow(+e.dataset.i));
 }
 function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L=labels(f,b);
-  $('sname').textContent=f.n+(f.sizes?' · '+f.sizes[p.size].n:'');
+  $('sname').innerHTML='<b>‹</b>'+esc(f.n+(f.sizes?' · '+f.sizes[p.size].n:''));
   const now=new Date(),st=p.start?(()=>{const [h,m]=p.start.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);return d.getTime()})():now.getTime();
   $('stime').value=p.start||String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   let t=st;$('srows').innerHTML=b.map((x,i)=>{const h=`<div class="sr${x[0]==='become'&&L[i]!=='become'?' br':''}"><span class="tm">${clock(t)}</span>${sv(x[0],INK)}<span class="w">${L[i]}</span><span class="d">${x[1]}m</span></div>`;t+=x[1]*60000;return h}).join('')+
     `<div class="sr end"><span class="tm">${clock(t)}</span><span class="w">the end</span></div>`;
   show('sched')}
 $('stime').addEventListener('change',e=>{pick(cur).start=e.target.value;save();openSched()});
+/* the start is chosen on the flow's own page (Kevin, Dec 20); × takes it away */
+$('ptime').addEventListener('change',e=>{pick(cur).start=e.target.value||undefined;save();renderPage();countdown()});
+$('pclear').onclick=()=>{delete pick(cur).start;save();renderPage();countdown()};
 $('more').onclick=openSched;
+$('sname').onclick=()=>{renderPage();show('page');countdown()}; /* back to the flow's page (Kevin, Dec 20: no way back) */
 /* a set start time: the flow's page counts down to it, and a chime rings when it's time; nothing is sent (Kevin, Dec 20) */
 const startAt=p=>{if(!p.start)return 0;const [h,m]=p.start.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);return d.getTime()};
+/* the 15 minutes before: the wave fills white, left to right, so the time coming is seen; a countdown beneath,
+   always (Kevin, Dec 20: no timeless mode) */
+const LEAD=15*60e3;
+const mmss=ms=>{const t=Math.ceil(ms/1e3),h=Math.floor(t/3600),m=Math.floor(t/60)%60,ss=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')};
+function cdFill(){if(cur<0)return 0;const s=startAt(pick(cur)),left=s-Date.now();
+  const f=!s?0:left<=0?(left>-30*60e3?1:0):Math.max(0,1-left/LEAD);
+  let h=0;try{h=goHold.p}catch(e){}if(!h)big('gobig','flow',f);return f}
 let cdT=0,cdRang=0;function countdown(){clearInterval(cdT);const tickC=()=>{if(cur<0||!$('page').classList.contains('on')){$('count').textContent='';return}
-  const s=startAt(pick(cur)),left=s-Date.now();
-  if(s&&left>0&&left<12*3600e3){const h=Math.floor(left/3600e3),m=Math.floor(left/6e4)%60,ss=Math.floor(left/1e3)%60;
-    $('count').textContent='begins in '+(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')}
-  else{if(s&&left<=0&&left>-2000&&cdRang!==s){cdRang=s;chime()}$('count').textContent=''}};tickC();cdT=setInterval(tickC,1000)}
-/* the reminder lives in your own calendar, which you choose to add: a .ics with an alarm 15 minutes before */
-$('ics').onclick=()=>{const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),s=startAt(p)||Date.now(),e=s+total(b)*60000;
-  const z=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//referent//flow//EN','BEGIN:VEVENT','UID:flow-'+s+'@referent','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(s),'DTEND:'+z(e),
-    'SUMMARY:'+f.n,'DESCRIPTION:'+(f.t||''),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+f.n,'TRIGGER:-PT15M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download=f.n.replace(/[^a-z]+/g,'-')+'.ics';document.body.appendChild(a);a.click();a.remove()};
+  const p=pick(cur),s=startAt(p),left=s-Date.now();cdFill();
+  if(s&&left>0&&left<12*3600e3&&1)$('count').textContent=mmss(left);
+  else{$('count').textContent=s&&left<=0&&left>-30*60e3?'now':''}
+  if(s&&left<=0&&left>-2000&&cdRang!==s){cdRang=s;chime()}};tickC();cdT=setInterval(tickC,250)}
 function openFlow(i){cur=i;renderPage();show('page');countdown()}
 function renderPage(){
   const f=FLOWS[cur],p=pick(cur),{b,br}=blocks(f,p.size,p.tog);
@@ -225,7 +234,10 @@ function renderPage(){
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
   /* together matters only where there is wonder to swap for witness */
   $('who').style.visibility=f.sizes||f.b.some(x=>x[0]==='wonder')?'':'hidden';
+  $('ptxt').textContent=p.start?'begins '+clock(startAt(p)):'choose a start time';$('ptime').value=p.start||'';
+  $('pclear').style.display=p.start?'':'none';$('pstart').classList.toggle('set',!!p.start);
   big('gobig','flow',0); /* the page's own sign to hold, flow's wave, not the first practice's (Kevin, Dec 20) */
+  if(typeof cdFill==='function')cdFill();
 }
 
 /* a big sign: the grey sign, with a white copy revealed from the centre by a circle of radius p */
@@ -258,7 +270,7 @@ function holdOn(el,id,get,done){
 
 /* ---- running a flow ---- */
 let R=null,tick=0,lastI=-1,lastP=-1,ringT=0;
-function plan(){const f=FLOWS[R.f],{b}=blocks(f,R.size,R.tog);let t=R.t0;return b.map(x=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0};t+=x[1]*MIN;s.z=t;return s})}
+function plan(){const f=FLOWS[R.f],{b}=blocks(f,R.size,R.tog);let t=R.t0;const L=labels(f,b);return b.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,lab:L[j]};t+=x[1]*MIN;s.z=t;return s})}
 function begin(){
   const p=pick(cur);R={f:cur,size:p.size,tog:p.tog,t0:Date.now()};st.run=R;save();
   startRun(true);
@@ -277,8 +289,8 @@ function step(fresh){
   let i=B.findIndex(x=>now<x.z);
   if(i<0){finish(now-B[B.length-1].z<5000);return}
   /* a walk with noticings: a soft chime, and notice's sign for 30 seconds, k times spread through the walk */
-  const s=B[i];let pk=-1;if(s.k){const g=(s.z-s.a)/s.k;for(let j=0;j<s.k;j++){const t=s.a+(j+.5)*g;if(now>=t&&now<t+Math.min(30000,g*.5))pk=j}}
-  SEC={n:pk>=0?'notice':s.n,a:pk>=0?s.a+(pk+.5)*(s.z-s.a)/s.k:s.a,z:pk>=0?s.a+(pk+.5)*(s.z-s.a)/s.k+Math.min(30000,(s.z-s.a)/s.k*.5):s.z};
+  const s=B[i],pk=-1; /* the walk's noticings are windows on its bar now, not prompts (Kevin, Dec 20) */
+  SEC={n:s.n,a:s.a,z:s.z,i,k:s.n==='notice'?Math.min(7,s.k||s.m):s.k,lab:s.lab};
   if(i===lastI&&pk!==lastP){if(pk>=0)chime();lastP=pk}
   if(i!==lastI){lastP=pk;
     /* a chime as each new section begins (not when reopened long after it began) */
@@ -327,11 +339,15 @@ function cornersRun(h,arm,q){if(q<=0)return'';const L=q*8*h,V=[[-h,-h+arm],[-h,-
 const SIT={
   /* arrive: the bold ring, and a light breathing in the window */
   arrive:(q,t)=>{const b=.5-.5*Math.cos(2*Math.PI*t/10000);return `<circle r="${(6+16*b).toFixed(2)}" fill="${W}" opacity="${(.12+.3*b).toFixed(3)}"/><circle r="32" fill="none" stroke="${W}" stroke-width="5.5"/>`},
-  /* become: the 3 lines, drawn white one after another over the minutes, bottom first */
-  become:(q,t)=>{const L=[[-36,18,12,18],[-24,0,24,0],[-12,-18,36,-18]];return L.map(([x1,y1,x2,y2],i)=>{const u=cl(q*3-i);
+  /* become (old): the 3 lines, drawn white one after another */
+  become0:(q,t)=>{const L=[[-36,18,12,18],[-24,0,24,0],[-12,-18,36,-18]];return L.map(([x1,y1,x2,y2],i)=>{const u=cl(q*3-i);
     return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${G}" stroke-width="5" stroke-linecap="round"/>`+(u>0?`<line x1="${x1}" y1="${y1}" x2="${(x1+(x2-x1)*u).toFixed(2)}" y2="${y2}" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`:'')}).join('')},
-  /* notice: the corners, white running round them over the minutes */
-  notice:(q,t)=>S.g('notice',G)+`<path d="${cornersRun(30,20,q)}" stroke="${W}" stroke-width="5" stroke-linecap="round" fill="none"/>`,
+  /* notice (old): the corners, white running round them */
+  notice0:(q,t)=>S.g('notice',G)+`<path d="${cornersRun(30,20,q)}" stroke="${W}" stroke-width="5" stroke-linecap="round" fill="none"/>`,
+  /* become: what you're doing, by name, and a bar loading across; a walk's noticings are windows on it (Kevin, Dec 20) */
+  become:(q,t)=>`<g transform="translate(0 -22) scale(.42)">${S.g('become',W)}</g><text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+bar(q,SEC.k),
+  /* notice: open; the bar shows the time to notice, its windows how many, each filled with a tap */
+  notice:(q,t)=>`<g transform="translate(0 -14) scale(.5)">${S.g('notice',W)}</g>`+bar(q,SEC.k,24),
   /* know: as in the app, the ring opens out large; white fills round it over the minutes; faint circles close in to the centre */
   know:(q,t)=>{const o=eio(cl(t/2600)),r=32+12*o,dot=1-cl(t/5000);let rip='';
     for(let i=0;i<3;i++){const u=(t-2600-i*6000)/18000,k=((u%1)+1)%1,s=Math.sin(Math.PI*k);if(u>0)rip+=`<circle r="${(r*.92*(1-eio(k))).toFixed(2)}" fill="none" stroke="${W}" stroke-width=".35" opacity="${(.42*s*s).toFixed(3)}"/>`}
@@ -342,7 +358,20 @@ const SIT={
   /* witness: two rings drawn one after the other over the minutes, as its hold draws them */
   witness:(q,t)=>[-12,12].map((x,i)=>{const u=cl(q*2-i),C=2*Math.PI*24;return `<circle cx="${x}" r="24" fill="none" stroke="${G}" stroke-width="5"/><circle cx="${x}" r="24" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 ${x} 0)" stroke-dasharray="${(C*u).toFixed(2)} ${C.toFixed(2)}" opacity="${u>0?1:0}"/>`}).join('')
 };
-function sitLoop(){if(SEC){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t)}sitRaf=requestAnimationFrame(sitLoop)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function bar(q,k,y=22){const x0=-40,x1=40,x=x0+(x1-x0)*q,m=(R&&R.marks&&R.marks[SEC.i])||0;let w='';
+  for(let j=0;j<(k||0);j++){const cx=x0+(x1-x0)*(j+.5)/k;w+=`<rect x="${(cx-2.6).toFixed(2)}" y="${y-2.6}" width="5.2" height="5.2" fill="${j<m?W:'#000'}" stroke="${j<m?W:G}" stroke-width="1.1"/>`}
+  return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`+(q>0?`<line x1="${x0}" y1="${y}" x2="${x.toFixed(2)}" y2="${y}" stroke="${W}" stroke-width="2" stroke-linecap="round"/>`:'')+w}
+let lastL='';
+function sitLoop(){if(SEC){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
+    /* what's left of this practice, as a countdown (Kevin, Dec 20) */
+    const L=R?mmss(Math.max(0,SEC.z-now)):'';if(L!==lastL){lastL=L;$('rleft').textContent=L}}
+  sitRaf=requestAnimationFrame(sitLoop)}
+
+/* a tap during notice (or a walk with noticings) fills the next window */
+{let d0=0;$('rbig').addEventListener('pointerdown',()=>{d0=Date.now()});$('rbig').addEventListener('pointerup',()=>{if(!running||!SEC||!SEC.k||Date.now()-d0>400)return;
+  R.marks=R.marks||{};const m=R.marks[SEC.i]||0;if(m<SEC.k){R.marks[SEC.i]=m+1;st.run=R;save();buzzT()}})}
+const buzzT=()=>{try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}};
 
 /* ---- corners ---- */
 $('out').innerHTML=S.svg('origin','#9a9a9a');
