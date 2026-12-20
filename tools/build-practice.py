@@ -55,7 +55,7 @@ const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C
   const over=(id,yc,s)=>`<clipPath id="${id}k" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${yc}" r="22"/></clipPath><clipPath id="${id}" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${yc}" r="30"/></clipPath><g clip-path="url(#${id}k)">${ar(s,'#000',W+2*GAP)}</g><g clip-path="url(#${id})">${ar(s,INK,W)}</g>`;
   sg=ar(-1,INK,W)+ar(1,INK,W)+over('wvT',cy-y,1)+over('wvB',cy+y,-1)}
  const GR='#4a4845',grey=NOW_P==='wonder'?[-1,0,1].map(i=>`<circle cx="${cx+i*96}" cy="${cy}" r="28" fill="${GR}"/>`).join(''):[-1,1].map(s=>`<circle cx="${cx+s*58}" cy="${cy}" r="104" fill="none" stroke="${GR}" stroke-width="19.3"/>`).join(''); /* the sign rests grey; the hold draws it white (Kevin, Dec 20) */
- $('stoneS').innerHTML=`<path d="${STONE}" fill="none" stroke="${INK}" stroke-width="11"/><g>${grey}</g><g>${sg}</g>`}
+ $('stoneS').innerHTML=`<g transform="translate(350 480) scale(2.5) translate(-350 -370)"><g>${grey}</g><g>${sg}</g></g>`} /* no stone in the practices: the sign alone, much bigger, where the stone was; the stone is the logo now (Kevin, Dec 20) */
 function sDraw(p){if(NOW_P==='wonder')document.querySelectorAll('.pc').forEach((c,i)=>{const q=Math.max(0,Math.min(1,p*3-i));c.style.transform='scale('+(q*(2-q)).toFixed(3)+')'});
   else document.querySelectorAll('.pr').forEach(c=>{const C=+c.dataset.c;c.setAttribute('stroke-dasharray',(C*p).toFixed(1)+' '+C)})}
 
