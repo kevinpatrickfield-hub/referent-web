@@ -411,11 +411,11 @@ function FADE(p){if(document.body.classList.contains('busy'))return;document.que
 const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
 {const cx=350,cy=370,INK='#faf9f6';let sg='';
  if(NOW_P==='wonder')sg=[-1,0,1].map(i=>`<circle class="pc" cx="${cx+i*124}" cy="${cy}" r="28" fill="${INK}" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`).join('');
- else{const r=104,o=58,W=19.3,C=2*Math.PI*r,y=Math.sqrt(r*r-o*o),GAP=5;
-  const ar=(s,col,w)=>`<circle class="pr" cx="${cx+s*o}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="0 ${C}" transform="rotate(${s<0?-90:90} ${cx+s*o} ${cy})" data-c="${C}"/>`;
+ else{const r=92,o=46,W=19.2,C=2*Math.PI*r,y=Math.sqrt(r*r-o*o),GAP=5;
+  const ar=(s,col,w)=>`<circle class="pr" cx="${cx+s*o}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="0 ${C}" transform="rotate(-90 ${cx+s*o} ${cy})" data-c="${C}"/>`;
   const over=(id,yc,s)=>`<clipPath id="${id}k" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${yc}" r="22"/></clipPath><clipPath id="${id}" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${yc}" r="30"/></clipPath><g clip-path="url(#${id}k)">${ar(s,'#000',W+2*GAP)}</g><g clip-path="url(#${id})">${ar(s,INK,W)}</g>`;
-  sg=ar(-1,INK,W)+ar(1,INK,W)+over('wvT',cy-y,1)+over('wvB',cy+y,-1)}
- const GR='#4a4845',grey=NOW_P==='wonder'?[-1,0,1].map(i=>`<circle cx="${cx+i*124}" cy="${cy}" r="28" fill="${GR}"/>`).join(''):[-1,1].map(s=>`<circle cx="${cx+s*58}" cy="${cy}" r="104" fill="none" stroke="${GR}" stroke-width="19.3"/>`).join(''); /* the sign rests grey; the hold draws it white (Kevin, Dec 20) */
+  sg=ar(-1,INK,W)+ar(1,INK,W)} /* witness: two circles, simply overlapping (Kevin, Dec 20) */
+ const GR='#4a4845',grey=NOW_P==='wonder'?[-1,0,1].map(i=>`<circle cx="${cx+i*124}" cy="${cy}" r="28" fill="${GR}"/>`).join(''):[-1,1].map(s=>`<circle cx="${cx+s*46}" cy="${cy}" r="92" fill="none" stroke="${GR}" stroke-width="19.2"/>`).join(''); /* the sign rests grey; the hold draws it white (Kevin, Dec 20) */
  $('stoneS').innerHTML=`<g transform="translate(350 480) scale(2.5) translate(-350 -370)"><g>${grey}</g><g>${sg}</g></g>`} /* no stone in the practices: the sign alone, much bigger, where the stone was; the stone is the logo now (Kevin, Dec 20) */
 function sDraw(p){if(NOW_P==='wonder')document.querySelectorAll('.pc').forEach((c,i)=>{const q=Math.max(0,Math.min(1,p*3-i));c.style.transform='scale('+(q*(2-q)).toFixed(3)+')'});
   else document.querySelectorAll('.pr').forEach(c=>{const C=+c.dataset.c;c.setAttribute('stroke-dasharray',(C*p).toFixed(1)+' '+C)})}

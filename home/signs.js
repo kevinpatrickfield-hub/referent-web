@@ -20,8 +20,7 @@ const G={
   notice:c=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
   know:c=>`<circle r="32" stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none" stroke-dasharray="37.98 12.29" transform="rotate(-79)"/>`+D(c,0,0,12), /* 4 arcs on the diagonals, like notice's corners closed round a point (Kevin, Dec 20) */
   wonder:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
-  witness:(c,bg)=>{const k=++uid,b=bg||'#000';return `<defs><clipPath id="swt${k}"><circle cx="0" cy="-22.45" r="9"/></clipPath><clipPath id="swb${k}"><circle cx="0" cy="22.45" r="9"/></clipPath></defs>`+
-    O(c,-15,0,27)+O(c,15,0,27)+`<g clip-path="url(#swt${k})"><circle cx="-15" cy="0" r="27" stroke="${b}" stroke-width="13" fill="none"/>${O(c,15,0,27)}</g><g clip-path="url(#swb${k})"><circle cx="15" cy="0" r="27" stroke="${b}" stroke-width="13" fill="none"/>${O(c,-15,0,27)}</g>`},
+  witness:c=>O(c,-12,0,24)+O(c,12,0,24), /* two of arrive's circles, simply overlapping: arriving together; calmer and no wider than the rest (Kevin, Dec 20) */
   flow:c=>P(c,WAVE),
   carry:c=>`<g transform="rotate(14)">${P(c,'M-34 -5.0A34 14 0 1 1 34 -5.0A34 14 0 1 1 -34 -5.0ZM-34 -5.0V5.0A34 14 0 0 0 34 5.0V-5.0')}</g>`,
   dream:c=>P(c,'M-36 -6C-22 14 22 14 36 -6')+L(c,-24.48,5.6,-28.68,16.6)+L(c,-8.64,10.4,-10.04,21.4)+L(c,8.64,10.4,10.04,21.4)+L(c,24.48,5.6,28.68,16.6),
