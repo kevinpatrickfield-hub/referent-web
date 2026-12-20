@@ -19,7 +19,7 @@ const G={
   become:c=>L(c,-36,18,12,18)+L(c,-24,0,24,0)+L(c,-12,-18,36,-18), /* 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20) */
   notice:c=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
   know:c=>O(c,0,0,32)+D(c,0,0,12),
-  wonder:c=>D(c,-24,0,7)+D(c,0,0,7)+D(c,24,0,7),
+  wonder:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
   witness:(c,bg)=>{const k=++uid,b=bg||'#000';return `<defs><clipPath id="swt${k}"><circle cx="0" cy="-22.45" r="9"/></clipPath><clipPath id="swb${k}"><circle cx="0" cy="22.45" r="9"/></clipPath></defs>`+
     O(c,-15,0,27)+O(c,15,0,27)+`<g clip-path="url(#swt${k})"><circle cx="-15" cy="0" r="27" stroke="${b}" stroke-width="13" fill="none"/>${O(c,15,0,27)}</g><g clip-path="url(#swb${k})"><circle cx="15" cy="0" r="27" stroke="${b}" stroke-width="13" fill="none"/>${O(c,-15,0,27)}</g>`},
   flow:c=>P(c,WAVE),
