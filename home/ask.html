@@ -193,7 +193,7 @@ const doneToday=()=>!!J.days[today()];
 const doneCount=()=>!J.start?0:Math.max(0,Math.min(DAYS,dayIdx()+(doneToday()?1:0)));
 const group=()=>Math.min(GROUPS-1,J.cp||0);
 const qNow=()=>J.learned?group():0;
-const canSit=()=>J.seenHow&&!J.closed&&(!J.learned||(dnum(today())>=dnum(J.start)&&!doneToday()));
+const canSit=()=>(J.seenHow||TESTER)&&!J.closed&&(!J.learned||(dnum(today())>=dnum(J.start)&&!doneToday()));
 
 /* ---- the stone: arrive's outline and size, ask's sign (3 dots) in the window; 21 days around it in 7 groups of 3,
    with a small hash between the groups so the shape of the journey shows from the start (Kevin, Dec 16) ---- */

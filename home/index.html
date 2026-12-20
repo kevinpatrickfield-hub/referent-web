@@ -108,6 +108,13 @@ const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;
 /* each page keeps its own 360 x 413 layout, placed like home; its corners move out to the screen's corners */
+/* a practice never scrolls: iPhone can leave a page shifted up after the keyboard closes (Kevin, Dec 20: arrive drifted up),
+   so whenever a frame or the app is scrolled and no text box is in use, it goes back to the top */
+function pin(f){const w=f.contentWindow,d=f.contentDocument,typing=()=>{const a=d.activeElement;return a&&/^(TEXTAREA|INPUT)$/.test(a.tagName)};
+  const back=()=>{if(typing())return;if(w.scrollY||w.scrollX)w.scrollTo(0,0);if(d.scrollingElement&&d.scrollingElement.scrollTop)d.scrollingElement.scrollTop=0;
+    if(scrollY||scrollX)scrollTo(0,0);const st=$('stage');if(st&&st.scrollTop)st.scrollTop=0};
+  w.addEventListener('scroll',back);d.addEventListener('focusout',()=>setTimeout(back,60));d.addEventListener('focusout',()=>setTimeout(back,400))}
+addEventListener('scroll',()=>{const a=document.activeElement;if(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName))return;if(scrollY)scrollTo(0,0)});
 function fitFrame(f){if(!FIT)return;try{const d=f.contentDocument.documentElement,{k,fx,fy,H,sb}=FIT;
   d.style.setProperty('--fk',String(k));d.style.setProperty('--fx',fx+'px');d.style.setProperty('--fy',fy+'px');
   d.style.setProperty('--cl',(-fx/k)+'px');d.style.setProperty('--cr',(fx/k)+'px');d.style.setProperty('--cy',((H-sb-fy)/k-413)+'px')}catch(e){}}
@@ -182,6 +189,7 @@ const APPS=[ // in the order they open; where each sits is POS above (Kevin, Dec
   {id:'witness',sign:'rings',page:'practice.html?p=witness',after:'rest'}, /* wonder and witness open together, a pair (Kevin, Dec 20) */
 ];
 const ORIENT={id:'orient',page:'orient.html'}; // the lessons
+const FLOW={id:'flow',page:'../flow/index.html'}; /* flow (Dec 20): its own full-screen page in a frame, opened from its lesson once wonder's 7 are through; /flow/ still works alone */
 const ANG=[-90,-30,30,90,150,210];
 /* the pairs (Kevin, Dec 17): each practice sits across orient from its partner, on one axis. arrive ↔ become (stillness ↔ action),
    notice ↔ know (openness ↔ focus), wonder ↔ witness (alone ↔ together). The first of each pair steps clockwise from the top;
@@ -230,8 +238,8 @@ const seenOf=id=>{try{return localStorage.getItem('referent-home-seen-'+id)}catc
 if(!H.m69){H.m69=1;['arrive','begin','look','rest','ask'].forEach(id=>{const j=read('referent-home-'+id);
   if(j&&j.seenHow&&seenOf(id)==null)try{localStorage.setItem('referent-home-seen-'+id,String(j.howAt!==undefined?j.howAt:0))}catch(e){}});save()}
 let lessonNext=null;
-window.referentCanGo=id=>{const a=APPS.find(x=>x.id===id);return !!a&&lit(a)};
-window.referentGo=id=>{const a=APPS.find(x=>x.id===id);if(!a||!lit(a))return;const o=frames.orient;opening=false;if(o)o.classList.remove('on');open(a)}; /* from a lesson straight into its practice (Kevin, Dec 20) */
+window.referentCanGo=id=>{if(id==='flow')return !!window.referentSevenAll();const a=APPS.find(x=>x.id===id);return !!a&&lit(a)};
+window.referentGo=id=>{const a=id==='flow'?FLOW:APPS.find(x=>x.id===id);if(!a||!window.referentCanGo(id))return;const o=frames.orient;opening=false;if(o)o.classList.remove('on');open(a)}; /* from a lesson straight into its practice (Kevin, Dec 20) */
 window.referentLesson=id=>{const i=APPS.findIndex(a=>a.id===id);if(i<0)return;Object.values(frames).forEach(f=>f.classList.remove('on'));lessonNext=i;open(ORIENT)};
 /* before the first lesson has been read, orient is white and the circle isn't: that's where to press first */
 const first=()=>!H.all&&seenOf('arrive')==null;
@@ -265,7 +273,7 @@ function open(a){
   let ready=Promise.resolve();
   if(!f){f=document.createElement('iframe');f.className='frame';f.title='referent · '+a.id;
     f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');
-    ready=new Promise(ok=>{f.addEventListener('load',()=>{try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}#name{right:auto!important;left:2px!important}html.emb{overflow:hidden}html.emb body{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fk,1))!important;overflow:visible!important}#holdArea::before,#camHold::before,#home.screen::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(var(--cy,0px)*-1)}html.emb #stage,html.emb #stg{overflow:visible!important}#holdS::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(282px - 413px - var(--cy,0px))}#holdArea:has(~#mins)::before{bottom:calc(var(--cy,0px)*-1 - 46px)}#name,#again{margin-left:var(--cl,0px)!important;margin-bottom:calc(-1 * var(--cy,0px))!important}#back,#out{margin-right:calc(-1 * var(--cr,0px))!important;margin-bottom:calc(-1 * var(--cy,0px))!important}';fitFrame(f) /* names bottom left, the way out bottom right (Kevin, Dec 17) */;f.contentDocument.head.appendChild(st);if(a.id!=='orient'){const nm=f.contentDocument.getElementById('name');if(nm)nm.addEventListener('click',e=>{if(f.contentDocument.body.classList.contains('busy'))return;e.stopImmediatePropagation();e.preventDefault();window.referentLesson(a.id)},true)} /* a practice's name, bottom left, opens its lesson (Kevin, Dec 20) */}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
+    ready=new Promise(ok=>{f.addEventListener('load',()=>{if(a.id==='flow'){setTimeout(ok,120);return} /* flow lays itself out on the whole screen */try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}#name{right:auto!important;left:2px!important}html.emb{overflow:hidden}html.emb body{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fk,1))!important;overflow:visible!important}#holdArea::before,#camHold::before,#home.screen::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(var(--cy,0px)*-1)}html.emb #stage,html.emb #stg{overflow:visible!important}#holdS::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(282px - 413px - var(--cy,0px))}#holdArea:has(~#mins)::before{bottom:calc(var(--cy,0px)*-1 - 46px)}#name,#again{margin-left:var(--cl,0px)!important;margin-bottom:calc(-1 * var(--cy,0px))!important}#back,#out{margin-right:calc(-1 * var(--cr,0px))!important;margin-bottom:calc(-1 * var(--cy,0px))!important}';fitFrame(f);pin(f) /* names bottom left, the way out bottom right (Kevin, Dec 17) */;f.contentDocument.head.appendChild(st);if(a.id!=='orient'){const nm=f.contentDocument.getElementById('name');if(nm)nm.addEventListener('click',e=>{if(f.contentDocument.body.classList.contains('busy'))return;e.stopImmediatePropagation();e.preventDefault();window.referentLesson(a.id)},true)} /* a practice's name, bottom left, opens its lesson (Kevin, Dec 20) */}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
     f.src=a.page+(a.page.includes('?')?'&':'?')+'v='+VERSION;$('stage').appendChild(f);frames[a.id]=f}
   // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
   $('home').classList.add('away');H.open=a.id;save();if(a.id==='orient')$('out').classList.remove('on'); /* orient keeps its own corner: a practice's sign must not stay over its lesson (Dec 20) */
@@ -364,7 +372,7 @@ function bar(){
 /* opened again with a practice open (a sit running, say): go straight back into it */
 render();
 if(!H.open)setTimeout(()=>referentResearch.offer(),300); /* a check-in that's due, on the home as it opens */
-if(H.open){const a=H.open==='orient'?ORIENT:APPS.find(x=>x.id===H.open);if(a&&a.page&&(a===ORIENT||lit(a))){opening=false;open(a)}}
+if(H.open){const a=H.open==='orient'?ORIENT:H.open==='flow'?FLOW:APPS.find(x=>x.id===H.open);if(a&&a.page&&(a===ORIENT||(a===FLOW?window.referentCanGo('flow'):lit(a)))){opening=false;open(a)}} /* a running flow carries on after a reload, as a sit does */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();checkUpdate()}});
 /* updates: Safari and GitHub Pages can keep an old copy for a while. On opening (and on coming back to the six),
    ask the server for the latest page, uncached; if its version is newer, load it at a fresh address. Never mid-practice */
@@ -373,8 +381,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();
    later it waits until no practice is open, and checks again on the way back home */
 function checkUpdate(force){if(!force&&H.open&&frames[H.open]&&frames[H.open].classList.contains('on'))return;
   fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION='([^']+)'/);
-    if(m&&m[1]!==VERSION)location.replace('./?v='+m[1])}).catch(()=>{})}
+    /* a newer version: fade to black first, so the reload isn't a flash (Kevin, Dec 20) */
+    if(m&&m[1]!==VERSION){const c=document.createElement('div');c.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s ease;z-index:99';
+      document.body.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.opacity='1'}));setTimeout(()=>location.replace('./?v='+m[1]),560)}}).catch(()=>{})}
 checkUpdate(true);
+/* just updated: the home fades in from the black it left on */
+if(/[?&]v=/.test(location.search)&&!H.open){const h=$('home');h.style.transition='none';h.style.opacity='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{h.style.transition='opacity .8s ease';h.style.opacity='';setTimeout(()=>{h.style.transition=''},900)}))}
 }
 </script>
 </body>
