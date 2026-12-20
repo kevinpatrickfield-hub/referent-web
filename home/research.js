@@ -88,7 +88,7 @@ st.textContent=`
 #rs p{margin:0 0 12px}#rs .g{color:var(--info)}#rs .sm{font-size:13px;line-height:1.45}
 #rs .opt{display:flex;gap:12px;width:100%;text-align:left;margin:0 0 14px;align-items:flex-start}
 #rs .opt i{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--ink);margin-top:3px;transition:background .3s ease}
-#rs .opt.on i{background:var(--ink)}#rs .opt b{font-weight:500;display:block}
+#rs .opt.on i{background:var(--ink)}#rs .opt b{font-weight:500;display:block}#rs .opt .sm{display:block;line-height:1.4}
 #rs .nb{position:absolute;left:18px;right:18px;bottom:10px;display:flex;justify-content:space-between}
 #rs .nb button{min-height:44px;padding:0 8px;font-weight:600;letter-spacing:.04em;font-size:15px;transition:opacity .3s ease}
 #rs .nb button.off{opacity:.25;pointer-events:none}
@@ -134,7 +134,7 @@ st.textContent=`
 #rs .rec-row i.f{background:var(--ink);border-color:var(--ink)}#rs .rec-row i.n{border-color:var(--ink)}
 #rs .out{position:absolute;right:0;bottom:0;width:58px;height:54px;display:grid;place-items:center;opacity:.6}#rs .out svg{width:30px;height:30px;overflow:visible}
 #rhome{transition:opacity .5s ease;position:absolute;left:180px;top:448px;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;z-index:2;padding:10px}
-#rhome.aside{opacity:0;pointer-events:none}#rhome svg{width:38px;height:38px;overflow:visible}#rhome .ds{display:flex;align-items:center}
+#rhome.aside{opacity:0;pointer-events:none}#rhome.off{display:none}#rhome svg{width:38px;height:38px;overflow:visible}#rhome .ds{display:flex;align-items:center}
 #rhome .ds i{display:inline-block;width:7px;height:7px;border-radius:50%;border:1.4px solid #5a5855;margin-left:6px}
 #rhome .ds i.f{background:var(--ink);border-color:var(--ink)}#rhome .ds i.n{border-color:var(--ink)}`;
 document.head.appendChild(st);
@@ -165,11 +165,10 @@ function sits(){const out={};
 /* ---- the opt-in ---- */
 function optIn(cont){
   const pick={q:!!R.q,s:!!R.s};
-  const draw=()=>show(bar('before you begin')+`<div class="rx">
-    <p class="g">referent is also a small study of attention, called reflect. You can take part, or not. The practice is the same either way.</p>
+  const draw=()=>show(`<div style="position:absolute;left:0;right:0;top:14px;text-align:center"><span style="display:inline-block;width:40px;height:40px">${SAW()}</span><div class="g sm">reflect</div></div><div class="rx" style="top:92px">
+    <p class="g sm">referent is also a small study of attention, called reflect. Taking part is your choice, and nothing leaves your phone until you press send. The practice is the same either way.</p>
     <button class="opt${pick.q?' on':''}" data-a="q"><i></i><span><b>spoken questions</b><span class="g sm">a conversation of about 20 minutes to begin, then about 5 minutes once a week. You answer aloud, or write.</span></span></button>
-    <button class="opt${pick.s?' on':''}" data-a="s"><i></i><span><b>scales</b><span class="g sm">7 short ratings, now, on day 11 and on day 21. About 2 minutes.</span></span></button>
-    <p class="g sm">Nothing leaves your phone until you press send. Stop or delete everything at any time, under reflect.</p></div>`+btns('NOT NOW','CONTINUE',!(pick.q||pick.s)&&'off'),{
+    <button class="opt${pick.s?' on':''}" data-a="s"><i></i><span><b>scales</b><span class="g sm">7 short ratings, now, on day 11 and on day 21. About 2 minutes.</span></span></button></div>`+btns('NOT NOW','CONTINUE',!(pick.q||pick.s)&&'off'),{
     q:()=>{pick.q=!pick.q;draw()},s:()=>{pick.s=!pick.s;draw()},
     l:()=>{R.asked=Date.now();if(!R.joined){R.q=false;R.s=false}save();cont()},
     r:()=>{const first=!R.joined;R.asked=Date.now();R.q=pick.q;R.s=pick.s;if(first)R.joined=Date.now();R.c=R.c||{};save();
@@ -319,7 +318,7 @@ function reflect(cont){cont=cont||close;
   if(!on()){
     show(top+`<div class="rx" style="top:118px"><p class="g">reflect is referent’s research: a small study of attention, in your own words. A conversation to begin, then a few questions once a week.</p><p class="g sm">Taking part is your choice, and you can stop at any time. Nothing leaves your phone until you press send.</p>
       ${any?'<div style="display:flex;gap:16px"><button class="lk" style="padding-left:0;margin-top:0" data-a="send">send what you gave</button><button class="lk" style="padding-left:0;margin-top:0" data-a="del">delete everything</button></div>':''}</div>
-      <div class="nb"><button data-a="r">${R.stopped?'TAKE PART AGAIN':'TAKE PART'}</button></div><button class="out" data-a="out" aria-label="back">${ORIGIN}</button>`,{
+      <div class="nb" style="justify-content:center"><button data-a="r">${R.stopped?'TAKE PART AGAIN':'TAKE PART'}</button></div><button class="out" data-a="out" aria-label="back">${ORIGIN}</button>`,{
       r:()=>optIn(back),send:()=>send().then(back),del:()=>wipe(back),out:cont});return}
   const rows=days().map(d=>{const t=tally(d),now=d===c;
     return `<div class="rec-row${t.done?' done':''}${now?' now':''}"><span>${d===1?'to begin':'day '+d}</span><span>${Array.from({length:t.n},(_,k)=>`<i class="${k<t.f?'f':now&&k===t.f?'n':''}"></i>`).join('')}</span></div>`}).join('');
@@ -345,7 +344,8 @@ function paintHome(){const h=$('home');if(!h)return;let el=$('rhome');
   if(!el){el=document.createElement('button');el.id='rhome';el.setAttribute('aria-label','reflect');el.onclick=()=>{if(curHome)curHome();else if(!box.classList.contains('on'))reflect(close)};h.appendChild(el)}
   const c=on()?due():null;
   setTimeout(liftBar,0);
-  el.innerHTML=SAW()+(on()?`<span class="ds">${days().map(d=>`<i class="${R.c&&R.c[d]&&R.c[d].done?'f':d===c?'n':''}"></i>`).join('')}</span>`:'')}
+  el.classList.toggle('off',!on());
+  el.innerHTML=SAW(c?'#faf9f6':'#9a9a9a')+(on()?`<span class="ds">${days().map(d=>`<i class="${R.c&&R.c[d]&&R.c[d].done?'f':d===c?'n':''}"></i>`).join('')}</span>`:'')}
 
 /* ---- developer settings → research: where things stand, and a tester that opens every research page
    (Kevin, Dec 20: "I need to be able to go through all those"). The tester runs on a copy: the real
@@ -389,7 +389,7 @@ function trial(t,back){
 window.referentResearch={
   /* as a practice opens: the opt-in once, before the first; true while it's showing */
   before(cont){if(R.asked)return false;onDone=null;optIn(()=>{close();setTimeout(cont,650)});return true},
-  offer,page,send,report,reflect:()=>{if(box.hidden)reflect(close)},
+  offer,page,send,report,reflect:()=>{if(!box.hidden)return;const h=$('home');if(h&&h.classList.contains('away')&&window.referentHome)window.referentHome();reflect(close)},
   reset(){R={};later=false;clearClips();paintHome()}
 };
 paintHome();
