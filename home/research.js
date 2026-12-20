@@ -111,12 +111,14 @@ st.textContent=`
 #rs .ln{display:block;padding:8px 0;font-size:15px;text-align:left}
 #rs .ln.h{color:var(--info);font-size:13px;padding:14px 0 2px;pointer-events:none}
 #rs .mic{display:flex;flex-direction:column;align-items:center;margin-top:26px}
-#rs .rec{width:74px;height:74px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center}
-#rs .rec i{width:16px;height:16px;border-radius:50%;background:var(--ink);transition:transform .3s ease}
-#rs .rec.on i{border-radius:3px;animation:rsb 2.4s ease-in-out infinite}
-@keyframes rsb{0%,100%{transform:scale(1)}50%{transform:scale(1.5)}}
-#rs .rec.has{border-color:var(--grey)}#rs .rec.has i{background:var(--grey)}
-#rs .tm{font-size:14px;color:var(--info);margin-top:10px;min-height:20px;font-variant-numeric:tabular-nums}
+#rs .rec{width:74px;height:74px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;color:var(--ink);transition:background .4s ease,color .4s ease}
+#rs .rec svg{width:30px;height:30px}
+#rs .rec.on{background:var(--ink);color:#000;animation:rsb 3s ease-in-out infinite}
+@keyframes rsb{0%,100%{box-shadow:0 0 0 0 rgba(250,249,246,.25)}50%{box-shadow:0 0 0 10px rgba(250,249,246,0)}}
+#rs .rec.has{border-color:var(--grey);color:var(--grey)}
+#rs .fl{width:200px;height:2px;background:var(--dim);margin-top:18px;overflow:hidden}#rs .fl i{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
+#rs .hn{font-size:12px;color:var(--dim);min-height:17px}
+#rs .tm{font-size:14px;color:var(--info);margin-top:8px;min-height:20px;font-variant-numeric:tabular-nums}
 #rs .pr{display:flex;gap:26px;margin-top:4px}#rs .pr button{font-size:14px;color:var(--ink);padding:8px 4px}
 #rs .wr{color:var(--dim);font-size:13px;padding:8px;margin-top:2px}
 #rs .tst{overflow:auto;-webkit-overflow-scrolling:touch}`;
@@ -182,35 +184,51 @@ function checkIn(day,cont){
           clearTimeout(t);t=setTimeout(()=>go(k+1),700)}})} /* a tap answers and moves on; back goes to the one before */
     else voice(QS[day][i],i,QS[day].length)}
   /* a spoken answer: tap the circle to speak, tap again to stop; play it back or say it again; or write instead */
+  /* a spoken answer (Kevin, Dec 20): the speaking icon, and under it a line that fills over the time we hope for.
+     Tap to speak, tap to pause, tap to go on. The next question opens once the line has filled; speaking can
+     go on past it, as long as there's more to say. Or write instead (no line then) */
   function voice(q,i,n){
-    const key=day+'-'+q.k;let writing=!!rec.words[q.k]&&!rec.voice[q.k];
+    const key=day+'-'+q.k,goal=(q.s||(day===1?80:60))*1000;let writing=!!rec.words[q.k]&&!rec.voice[q.k];
+    let r=null,acc=0,t0=0,tick=0,cap=0,keepAfter=null;
+    const el=()=>acc+(r&&r.state==='recording'?Date.now()-t0:0);
+    const paint=()=>{const b=box.querySelector('.rec');if(!b)return;const ms=r?el():(rec.voice[q.k]?Math.max(goal,rec.voice[q.k].ms):0),f=Math.min(1,ms/goal);
+      const fl=box.querySelector('.fl i');if(fl)fl.style.transform='scaleX('+f+')';
+      const tm=box.querySelector('.tm');if(tm)tm.textContent=r?mmss(ms):rec.voice[q.k]?mmss(rec.voice[q.k].ms):'tap to speak';
+      const hn=box.querySelector('.hn');if(hn)hn.textContent=!r?'':r.state==='recording'?(f>=1?'keep going if there’s more':'tap to pause'):'tap to go on';
+      const kp=box.querySelector('[data-a="r"]');if(kp)kp.classList.toggle('off',!(f>=1||writing))};
+    const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
     const draw2=()=>{const has=!!rec.voice[q.k];
       show(bar(q.h||'day '+day,k>0,true)+`<div class="rx"><p style="margin-top:4px">${esc(q.t)}</p>
         ${writing?`<textarea maxlength="600" aria-label="${esc(q.t)}">${esc(rec.words[q.k]||'')}</textarea><button class="wr" data-a="speak">or speak instead</button>`
-        :`<div class="mic"><button class="rec${has?' has':''}" data-a="rec" aria-label="${has?'say it again':'speak'}"><i></i></button>
-          <div class="tm">${has?mmss(rec.voice[q.k].ms):'tap to speak'}</div>
-          ${has?'<div class="pr"><button data-a="play">play</button><button data-a="redo">say it again</button></div>':'<button class="wr" data-a="write">or write instead</button>'}</div>`}
-        ${q.n?`<p class="g sm note">${esc(q.n)}</p>`:''}</div>`+dots(n,i)+btns('SKIP','KEEP',!has&&!writing),{
-        back:()=>{grab();go(k-1)},later:()=>{grab();pause()},
-        l:()=>{delete rec.words[q.k];delete rec.voice[q.k];delClip(key).catch(()=>{});go(k+1)},
-        r:()=>{grab();go(k+1)},
+        :`<div class="mic"><button class="rec${r&&r.state==='recording'?' on':''}${has&&!r?' has':''}" data-a="rec" aria-label="speak">${MIC}</button>
+          <div class="fl"><i></i></div><div class="tm"></div><div class="hn"></div>
+          ${has&&!r?'<div class="pr"><button data-a="play">play</button><button data-a="redo">say it again</button></div>':r?'':'<button class="wr" data-a="write">or write instead</button>'}</div>`}
+        ${q.n?`<p class="g sm note">${esc(q.n)}</p>`:''}</div>`+dots(n,i)+btns('SKIP','KEEP',true),{
+        back:()=>{grab();finishRec(()=>go(k-1))},later:()=>{grab();finishRec(pause)},
+        l:()=>{discard();delete rec.words[q.k];delete rec.voice[q.k];delClip(key).catch(()=>{});go(k+1)},
+        r:()=>{grab();finishRec(()=>go(k+1))},
         write:()=>{writing=true;draw2()},speak:()=>{grab();writing=false;draw2()},
-        rec:b=>{if(b.classList.contains('on')){stopRec&&stopRec();return}if(has){return}start(b)},
-        redo:()=>{delete rec.voice[q.k];keep();delClip(key).catch(()=>{});draw2();const b=box.querySelector('.rec');if(b)start(b)},
-        play:()=>getClip(key).then(bl=>{if(!bl)return;const a=new Audio(URL.createObjectURL(bl));a.play().catch(()=>{})}).catch(()=>{})})};
+        rec:()=>{if(!r){if(!rec.voice[q.k])start();return}
+          if(r.state==='recording'){acc+=Date.now()-t0;r.pause()}else if(r.state==='paused'){t0=Date.now();r.resume()}
+          box.querySelector('.rec').classList.toggle('on',r.state==='recording');paint()},
+        redo:()=>{delete rec.voice[q.k];keep();delClip(key).catch(()=>{});start()},
+        play:()=>getClip(key).then(bl=>{if(!bl)return;const a=new Audio(URL.createObjectURL(bl));a.play().catch(()=>{})}).catch(()=>{})});
+      paint()};
     const grab=()=>{const ta=box.querySelector('textarea');if(ta){const v=ta.value.trim();if(v)rec.words[q.k]=v;else delete rec.words[q.k]}};
-    function start(b){
+    /* leaving the page while speaking keeps what was said */
+    const finishRec=then=>{if(!r){then();return}keepAfter=then;if(r.state==='recording')acc+=Date.now()-t0;r.stop()};
+    const discard=()=>{if(r){keepAfter=null;r.onstop=null;clearInterval(tick);clearTimeout(cap);if(r.state!=='inactive')r.stop();r=null;stopRec=null}};
+    function start(){
       const M=MIME();if(M==null){writing=true;draw2();flash('recording isn’t available here, so write instead');return}
       (mic?Promise.resolve(mic):navigator.mediaDevices.getUserMedia({audio:true})).then(st=>{mic=st;
-        const r=new MediaRecorder(st,M?{mimeType:M}:undefined),parts=[],t0=Date.now();let tick=0,cap=0;
+        const parts=[];r=new MediaRecorder(st,M?{mimeType:M}:undefined);acc=0;t0=Date.now();
         r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
         r.onstop=()=>{clearInterval(tick);clearTimeout(cap);stopRec=null;const bl=new Blob(parts,{type:r.mimeType||M||'audio/mp4'});
-          rec.voice[q.k]={ms:Date.now()-t0,type:bl.type};keep();putClip(key,bl).catch(()=>{}).then(()=>{if(steps[k]&&steps[k][1]===i&&steps[k][0]==='q')draw2()})};
-        r.start(1000);b.classList.add('on');b.setAttribute('aria-label','stop');
-        const tm=box.querySelector('.tm');tick=setInterval(()=>{if(tm)tm.textContent=mmss(Date.now()-t0)},250);if(tm)tm.textContent='0:00';
-        const w=box.querySelector('.wr');if(w)w.style.visibility='hidden';
-        cap=setTimeout(()=>r.state!=='inactive'&&r.stop(),180000); /* 3 minutes an answer at most */
-        stopRec=()=>{if(r.state!=='inactive')r.stop()}})
+          rec.voice[q.k]={ms:acc,type:bl.type};r=null;keep();const f=keepAfter;keepAfter=null;
+          putClip(key,bl).catch(()=>{}).then(()=>{if(f)f();else if(steps[k]&&steps[k][1]===i&&steps[k][0]==='q')draw2()})};
+        r.start(1000);draw2();tick=setInterval(paint,200);
+        cap=setTimeout(()=>finishRec(()=>draw2()),600000); /* 10 minutes an answer at most */
+        stopRec=()=>{if(r&&r.state!=='inactive'){if(r.state==='recording')acc+=Date.now()-t0;r.stop()}}})
       .catch(()=>{writing=true;draw2();flash('the microphone is off, so write instead')})}
     draw2()}
   go(resume)}
