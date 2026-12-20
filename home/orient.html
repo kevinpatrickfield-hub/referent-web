@@ -79,7 +79,7 @@ body:has(#lesson.grey) #name{color:#6b655c}body:has(#lesson.grey) #back svg *{st
 .how .pw.go{cursor:pointer} 
 #out{transition:opacity .35s ease .35s}body:has(#lesson.on) #out{opacity:0;transition:opacity .3s ease;pointer-events:none} /* the list's corner fades fully out before the lesson's fades in, so two signs never blend (Kevin, Dec 20) */
 #ttl{position:absolute;left:30px;top:40px;font-size:24px;line-height:1.2;color:var(--ink);pointer-events:none;z-index:3;transition:opacity .35s ease}#ttl.off{opacity:0}#ttl.go{pointer-events:auto;cursor:pointer} /* referent, the list's title, opens origin and the 3 dimensions (Kevin, Dec 20: it replaces begin) */
-#list:not(.two){top:70px;left:30px}#list:not(.two) .mk{width:40px;height:40px}#list:not(.two) .mk svg{width:36px;height:36px} /* origin's and the 3 dimensions' signs bigger here (Kevin, Dec 20) */#list:not(.two) button{font-size:24px;padding:12px 0} /* begin's rows, origin and the 3 dimensions, much bigger (Kevin, Dec 20) */
+#list:not(.two){top:70px;left:30px}#list:not(.two) .mk{width:40px;height:40px}#list:not(.two) .mk svg{width:36px;height:36px} /* origin's and the 3 dimensions' signs bigger here (Kevin, Dec 20) */#list:not(.two) button{font-size:24px;padding:12px 0;white-space:nowrap} /* begin's rows, origin and the 3 dimensions, much bigger (Kevin, Dec 20) */
 #name .t{display:none} /* names are titles at the top now, not bottom left (Kevin, Dec 20) */
 html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
 #list.two{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);column-gap:18px;left:30px;right:20px;top:60px}#list.two button{padding:8px 0;gap:16px}#list.two .mk{width:34px;height:34px}#list.two .mk svg{width:28px;height:28px}#list.two .mk.ps svg{width:40px;height:40px} /* the signs much bigger here (Kevin, Dec 19, v1.29) */ /* the referent list in two columns, orient to know, then wonder to carry (Kevin, Dec 19) */
@@ -190,7 +190,7 @@ function seen(i){try{const v=localStorage.getItem(seenKey(i));return v==null?nul
 /* an asterisk on a lesson with something new: a how-to not yet read, or changed since */
 function isNew(i){if(i<0){try{return localStorage.getItem(i===-2?'referent-home-seen-dims':'referent-home-seen-referent')==null}catch(e){return false}} /* each of orient's lessons keeps its own mark until opened (Kevin, Dec 19) */const h=how(i);return !!h&&seen(i)!==h.stage}
 /* lesson 0's name: orient, like its sign, with referent left to the corner (Kevin, Dec 17; to settle) */
-const L0='origin';
+const L0='the 2 ways of knowing';
 /* the mark for something new: a small drawn asterisk of six even arms, right beside the name, as on the Light Phone (Kevin, Dec 17) */
 const NEW=''; /* no new marks anywhere: things open one at a time by turning white (Kevin, Dec 19) */
 /* orient holds only its 2 lessons: origin (the loop) and the 3 dimensions; each practice's lesson opens from its own "?" (Kevin, Dec 19) */
@@ -201,7 +201,7 @@ const SGM=i=>{try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}}
 window.render=()=>{$('list').classList.toggle('two',LV==='top');
   if(LV==='top'){const on=(isNew(-1)||isNew(-2));
     $('list').innerHTML='<button data-i="o"><i class="mk ps">'+BEGS.replace('class="dotb"','').replace(/#9a9a9a/g,'#faf9f6')+'</i>begin</button>'+(on?NEW:'')+'</button>'+LESSONS.map(([t],i)=>{const o=open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><i class="mk ps">${SGM(i)}</i>${t}${o&&isNew(i)?NEW:''}</button>`}).join('')+`<button data-i="c" class="${open(6)?'':'shut'}"><i class="mk ps">${COIN()}</i>${COIN_NAME}</button>`}
-  else $('list').innerHTML=[['origin',-1],['the 3 dimensions',-2]].map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}">${MK(i)}${t}${o&&isNew(i)?NEW:''}</button>`}).join('');
+  else $('list').innerHTML=[['the 2 ways of knowing',-1],['the 3 dimensions',-2]].map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}">${MK(i)}${t}${o&&isNew(i)?NEW:''}</button>`}).join('');
   setOut(LV==='top'?STONE.replace('class="stone"','class="dotb stoneb"'):ASTB)};
 /* a corner sign changes through black: the old one fades out, then the new one fades in */
 function setOut(h){const o=$('out');if(o.dataset.h===h)return;const first=o.dataset.h==null;o.dataset.h=h;if(first){o.innerHTML=h;return}o.style.transition='opacity .3s ease';o.style.opacity='0';clearTimeout(o._t);o._t=setTimeout(()=>{o.innerHTML=h;o.style.opacity='';setTimeout(()=>{o.style.transition=''},400)},320)} /* orient (the list, unnamed) goes home with the stone; begin goes back to orient with the asterisk */ /* the corner shows where it goes (Kevin, Dec 20): from orient's list it's back to referent, so the stone, not orient's own sign */
