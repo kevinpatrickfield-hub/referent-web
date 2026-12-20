@@ -31,42 +31,56 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 #list .it{padding:15px 0 16px;border-bottom:1px solid #1a1a1a;cursor:pointer}
 #list .it:first-child{border-top:1px solid #1a1a1a}
 #list .hd{display:flex;align-items:baseline}
-#list .nm{font-size:17px}
-#list .ln{margin-left:auto;color:var(--info);font-size:13px}
-#list .sq{display:flex;gap:7px;margin-top:9px;flex-wrap:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
-#list .sq svg{width:17px;height:17px;flex:none}
+#list .nm{font-size:20px}
+#list .ln{margin-left:auto;color:var(--info);font-size:14px}
+#list .sq{display:flex;gap:12px;margin-top:12px;flex-wrap:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
+#list .sq svg{width:26px;height:26px;flex:none}
 #compose{margin-top:30px;color:#3a3a3a;font-size:15px;text-align:center}
 
 /* one flow */
-#page{display:flex;flex-direction:column;align-items:center;padding:calc(var(--st) + 44px) 22px calc(var(--sb) + 64px)}
-#ptitle{font-size:19px;text-align:center}
+#page{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 30px) 22px calc(var(--sb) + 70px)}
+#ptitle{font-size:22px;text-align:center;margin-top:26px}
+#pline{font-size:15px;line-height:1.5;color:var(--info);font-style:italic;text-align:center;max-width:300px;margin-top:8px;min-height:22px}
 #sizes,.sw{display:flex;justify-content:center;gap:20px;font-size:14px;color:var(--info)}
-#sizes{margin-top:14px}
+#sizes{margin-top:18px}
 #sizes span,.sw span{cursor:pointer;padding:4px 0;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
 #sizes span.on,.sw span.on{color:var(--ink);border-color:var(--ink)}
-#seq{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;margin-top:22px;max-width:340px}
-#seq .b{display:flex;flex-direction:column;align-items:center;gap:5px;width:30px}
-#seq .b svg{width:26px;height:26px}
+#seq{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 16px;margin-top:30px;max-width:340px}
+#seq .b{display:flex;flex-direction:column;align-items:center;gap:5px}
+#seq .b svg{width:40px;height:40px}
 #seq .b i{font-style:normal;font-size:11px;color:var(--info)}
 #seq .b .k{display:flex;align-items:center;gap:2px;font-size:11px;color:var(--info);margin-top:-2px}#seq .b .k svg{width:11px;height:11px}
-#seq.many{gap:10px 6px}#seq.many .b{width:27px;gap:3px}#seq.many .b svg{width:19px;height:19px}#seq.many .b i{font-size:10px}
-#total{margin-top:16px;font-size:13px;color:var(--info)}
+#seq.many{gap:10px 9px}#seq.many .b svg{width:26px;height:26px}
+#total{margin-top:22px;font-size:15px;color:var(--info)}
+#more{margin-top:10px;font-size:14px;color:var(--info);padding:6px 10px;cursor:pointer;border-bottom:1px solid #333}
+/* the schedule (Kevin, Dec 20): the times down the left, each sign with what it is and for how long */
+#sched{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 40px) 26px calc(var(--sb) + 90px)}
+#shead{display:flex;align-items:baseline;margin-bottom:18px}#sname{font-size:20px}
+#sstart{margin-left:auto;font-size:14px;color:var(--info)}
+#stime{background:none;border:0;border-bottom:1px solid #444;color:var(--ink);font:inherit;font-size:15px;padding:2px 0;color-scheme:dark;width:118px}
+.sr{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid #151515}
+.sr .tm{width:56px;flex:none;font-size:14px;color:var(--info);font-variant-numeric:tabular-nums}
+.sr svg{width:26px;height:26px;flex:none}
+.sr .w{font-size:16px}.sr.br .w{color:var(--info)}
+.sr .d{margin-left:auto;font-size:14px;color:var(--info)}
+.sr.end .w{color:var(--info)}
 #sws{display:flex;flex-direction:column;gap:8px;margin-top:18px}
-#go{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:150px;cursor:pointer}
+#go{display:flex;align-items:center;justify-content:center;width:100%;cursor:pointer}
 
 /* the big sign, drawn white by the hold */
 .big{width:min(46vw,190px);height:min(46vw,190px);position:relative}
+#gobig{width:min(40vw,160px);height:min(40vw,160px)}
 .big svg{position:absolute;inset:0;width:100%;height:100%}
 
 /* running */
 #run{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 40px) 22px calc(var(--sb) + 60px)}
 #rbig{cursor:pointer}
-#rrow{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 9px;margin-top:56px;max-width:330px;min-height:20px}
+#rrow{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px;margin-top:56px;max-width:340px;min-height:20px}
 #rrow .s{display:flex;flex-direction:column;align-items:center;gap:6px}
-#rrow svg{width:17px;height:17px}
+#rrow svg{width:24px;height:24px}
 #rrow .s i{width:12px;height:2px;border-radius:1px;background:transparent}
 #rrow .s.now i{background:var(--ink)}
-#ends{margin-top:26px;font-size:13px;color:var(--info);min-height:18px;transition:opacity .6s}
+#ends{margin-top:28px;font-size:15px;color:var(--info);min-height:18px;transition:opacity .6s}
 #run .bigwrap{transition:opacity 1.2s ease}
 #run.fade .bigwrap{opacity:0}
 #cover{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.4s ease;z-index:9}
@@ -75,15 +89,18 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 <body>
 <div id="list" class="view"></div>
 <div id="page" class="view">
+  <div id="go"><div class="big" id="gobig"></div></div>
   <div id="ptitle"></div>
-  <div id="sizes"></div>
+  <div id="pline"></div>
   <div id="seq"></div>
   <div id="total"></div>
-  <div id="sws">
-    <div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div>
-    <div class="sw" id="how"><span data-v="0">timed</span><span data-v="1">timeless</span></div>
-  </div>
-  <div id="go"><div class="big" id="gobig"></div></div>
+  <div id="sizes"></div>
+  <div id="more">schedule</div>
+  <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div></div>
+</div>
+<div id="sched" class="view">
+  <div id="shead"><span id="sname"></span><label id="sstart">starts <input type="time" id="stime"></label></div>
+  <div id="srows"></div>
 </div>
 <div id="run" class="view">
   <div class="bigwrap"><div class="big" id="rbig"></div></div>
@@ -95,7 +112,7 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 <div id="cover"></div>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.1';
+const VERSION='0.3';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4a4845', INK='#faf9f6';
 /* ?quick: every minute lasts a second, for testing */
@@ -109,13 +126,13 @@ const rep=(n,a,join)=>{let r=[];for(let i=0;i<n;i++){r=r.concat(a);if(join&&i<n-
 /* the 7 (Kevin, Dec 20). A third item {k:n} on a become: n noticings along the way, each prompted by a soft chime,
    notice's sign shown for 30 seconds, then back to the walk */
 const FLOWS=[
-  {n:'woven',b:[['arrive',3],['become',21],['notice',7],['know',20],['wonder',30]]}, /* one of each; wonder is ask, the core question */
-  {n:'still · moving',b:[...rep(3,[['arrive',3],['become',7]]),['arrive',3]]},
-  {n:'tide',b:rep(3,[['notice',5],['know',10]])},
-  {n:'wander',b:[['know',10],['become',20,{k:5}],['know',10]]}, /* a walk, noting 5 things on the way */
-  {n:'settle',b:rep(3,[['know',25]],[['become',5]])}, /* the Zen shape: sits with walking between; stretches with tea */
-  {n:'dissolve',b:[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',30],['become',5],['wonder',7]]}, /* all 7 of wonder's practices, gaze first and last, become between */
-  {n:'retreat',sizes:[
+  {n:'woven',t:'five threads, one cloth.',b:[['arrive',3],['become',21],['notice',7],['know',20],['wonder',30]]}, /* one of each; wonder is ask, the core question */
+  {n:'still · moving',t:'stillness gives rise to movement; movement returns to stillness.',b:[...rep(3,[['arrive',3],['become',7]]),['arrive',3]]},
+  {n:'tide',t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',5],['know',10]])},
+  {n:'wander',t:'walking, the eyes open by themselves.',b:[['know',10],['become',20,{k:5}],['know',10]]}, /* a walk, noting 5 things on the way */
+  {n:'settle',t:'muddy water, left still, becomes clear.',b:rep(3,[['know',25]],[['become',5]])}, /* the Zen shape: sits with walking between; stretches with tea */
+  {n:'dissolve',t:'seven ways to wonder, until the one who wonders is gone.',b:[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',30],['become',5],['wonder',7]]}, /* all 7 of wonder's practices, gaze first and last, become between */
+  {n:'retreat',t:'the day itself becomes the practice.',sizes:[
     {n:'short',g:[RW(10,7,30),[...AN,['know',10]]]},
     {n:'half day',g:[RW(20,15,40),SH(21,20),SH(21,20)]},
     {n:'whole day',g:[RW(10,7,40),SH(7,10),SH(7,10),[['become',60]],RW(10,7,40),SH(7,10),SH(7,10),[...AN,['know',20]]]}]}
@@ -127,6 +144,17 @@ function blocks(f,size,tog){
   if(tog)b=b.map(x=>x[0]==='wonder'?['witness',x[1]]:x);
   return {b,br};
 }
+/* what a block is, for the schedule: a practice by its name (wonder by which of its 7), a become between sits by what you do */
+const WN7=['gaze','dwell','echo','drift','ask','pour','name','gaze'];
+function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
+  if(x[0]==='wonder'||x[0]==='witness')return f.n==='dissolve'?WN7[w++]:f.n==='woven'?'ask':x[0];
+  if(x[0]!=='become')return x[0];
+  if(x[2]&&x[2].k)return 'walk, noticing '+x[2].k+' things';
+  if(f.n==='woven'||f.n==='still · moving')return 'become';
+  if(x[1]>=60)return 'lunch';
+  if(f.n==='retreat')return (k++)%2?'walk':'tea';
+  if(f.n==='dissolve')return (k++)%2?'tea':'walk';
+  return 'walk'})}
 const total=b=>b.reduce((a,x)=>a+x[1],0);
 const len=m=>m<60?m+'m':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'');
 const clock=t=>{const d=new Date(t);let h=d.getHours()%12||12;return h+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -141,9 +169,9 @@ const pick=i=>(st.pick[i]=st.pick[i]||{size:0,tog:0,tl:0});
 
 /* ---- views ---- */
 let cur=-1, running=false;
-function show(id){['list','page','run'].forEach(v=>$(v).classList.toggle('on',v===id));
+function show(id){['list','page','sched','run'].forEach(v=>$(v).classList.toggle('on',v===id));
   document.body.classList.toggle('run',id==='run');
-  $('name').textContent=id==='list'?'flow':id==='page'?FLOWS[cur].n:'';}
+  $('name').textContent=id==='list'?'flow':id==='page'||id==='sched'?FLOWS[cur].n:'';}
 
 function renderList(){
   $('list').innerHTML=FLOWS.map((f,i)=>{const {b}=blocks(f,f.sizes?pick(i).size:0,pick(i).tog);
@@ -152,6 +180,15 @@ function renderList(){
     `<div id="compose">compose</div>`;
   $('list').querySelectorAll('.it').forEach(e=>e.onclick=()=>openFlow(+e.dataset.i));
 }
+function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L=labels(f,b);
+  $('sname').textContent=f.n+(f.sizes?' · '+f.sizes[p.size].n:'');
+  const now=new Date(),st=p.start?(()=>{const [h,m]=p.start.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);return d.getTime()})():now.getTime();
+  $('stime').value=p.start||String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  let t=st;$('srows').innerHTML=b.map((x,i)=>{const h=`<div class="sr${x[0]==='become'&&L[i]!=='become'?' br':''}"><span class="tm">${clock(t)}</span>${sv(x[0],INK)}<span class="w">${L[i]}</span><span class="d">${x[1]}m</span></div>`;t+=x[1]*60000;return h}).join('')+
+    `<div class="sr end"><span class="tm">${clock(t)}</span><span class="w">the end</span></div>`;
+  show('sched')}
+$('stime').addEventListener('change',e=>{pick(cur).start=e.target.value;save();openSched()});
+$('more').onclick=openSched;
 function openFlow(i){cur=i;renderPage();show('page')}
 function renderPage(){
   const f=FLOWS[cur],p=pick(cur),{b,br}=blocks(f,p.size,p.tog);
@@ -161,9 +198,9 @@ function renderPage(){
     $('sizes').querySelectorAll('span').forEach(e=>e.onclick=()=>{p.size=+e.dataset.v;save();renderPage()})}
   /* a long flow (as one, whole day) wraps in smaller signs */
   $('seq').classList.toggle('many',b.length>12);
-  $('seq').innerHTML=b.map(x=>`<div class="b">${sv(x[0],INK)}<i>${x[1]}m</i>${x[2]&&x[2].k?`<span class="k">${sv('notice','#808080')}${x[2].k}</span>`:''}</div>`).join('');
-  $('total').textContent=p.tl?'':len(total(b));
-  [['who','tog'],['how','tl']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
+  $('seq').innerHTML=b.map(x=>`<div class="b">${sv(x[0],INK)}${x[2]&&x[2].k?`<span class="k">${sv('notice','#808080')}${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */
+  $('total').textContent=len(total(b));$('pline').textContent=f.t||'';
+  [['who','tog']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
   /* together matters only where there is wonder to swap for witness */
   $('who').style.visibility=f.sizes||f.b.some(x=>x[0]==='wonder')?'':'hidden';
@@ -173,6 +210,10 @@ function renderPage(){
 /* a big sign: the grey sign, with a white copy revealed from the centre by a circle of radius p */
 function big(id,n,p){
   const el=$(id);
+  /* flow's wave is traced along its line, left to right, as water runs (Kevin, Dec 20: the sweep was awkward) */
+  if(n==='flow'){if(el.dataset.n!==n){el.dataset.n=n;
+      el.innerHTML=`<svg viewBox="-50 -50 100 100">${S.g(n,GREY)}${S.g(n,INK).replace('<path','<path class="tr" pathLength="1" stroke-dasharray="1 1"')}</svg>`}
+    const t=el.querySelector('.tr');t.setAttribute('stroke-dashoffset',String(1-p));t.style.opacity=p>0?1:0;return}
   if(el.dataset.n!==n){el.dataset.n=n;
     el.innerHTML=`<svg viewBox="-50 -50 100 100"><defs><clipPath id="${id}c"><path d=""/></clipPath></defs>${S.g(n,GREY)}<g clip-path="url(#${id}c)">${S.g(n,INK)}</g></svg>`}
   /* swept clockwise from the top, as the hold ring draws in arrive */
@@ -198,14 +239,14 @@ function holdOn(el,id,get,done){
 let R=null,tick=0,lastI=-1,lastP=-1,ringT=0;
 function plan(){const f=FLOWS[R.f],{b}=blocks(f,R.size,R.tog);let t=R.t0;return b.map(x=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0};t+=x[1]*MIN;s.z=t;return s})}
 function begin(){
-  const p=pick(cur);R={f:cur,size:p.size,tog:p.tog,tl:p.tl,t0:Date.now()};st.run=R;save();
+  const p=pick(cur);R={f:cur,size:p.size,tog:p.tog,t0:Date.now()};st.run=R;save();
   startRun(true);
 }
 function startRun(fresh){
   running=true;wake(true);lastI=-1;
   const B=plan();
   $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(x.n,GREY)}<i></i></div>`).join('');
-  $('ends').textContent=R.tl?'':'ends '+clock(B[B.length-1].z);
+  $('ends').textContent='ends '+clock(B[B.length-1].z);
   $('run').classList.remove('fade');
   show('run');runHold.reset();
   clearInterval(tick);tick=setInterval(()=>step(),250);step(fresh);
@@ -257,7 +298,7 @@ const runHold=(()=>{let raf=0,dir=0,p=0,last=0;const el=$('rbig');
 /* ---- corners ---- */
 $('out').innerHTML=S.svg('origin','#9a9a9a');
 $('out').onclick=()=>{location.href='../home/'};
-$('name').onclick=()=>{if(running)return;if($('page').classList.contains('on')){renderList();show('list')}};
+$('name').onclick=()=>{if(running)return;if($('sched').classList.contains('on')){renderPage();show('page');return}if($('page').classList.contains('on')){renderList();show('list')}};
 
 /* ---- sound and wake (bell, chime and keep-awake as in the main app) ---- */
 let ac=null,wl=null;
