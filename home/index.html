@@ -380,8 +380,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();
    later it waits until no practice is open, and checks again on the way back home */
 function checkUpdate(force){if(!force&&H.open&&frames[H.open]&&frames[H.open].classList.contains('on'))return;
   fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION='([^']+)'/);
-    if(m&&m[1]!==VERSION)location.replace('./?v='+m[1])}).catch(()=>{})}
+    /* a newer version: fade to black first, so the reload isn't a flash (Kevin, Dec 20) */
+    if(m&&m[1]!==VERSION){const c=document.createElement('div');c.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s ease;z-index:99';
+      document.body.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.opacity='1'}));setTimeout(()=>location.replace('./?v='+m[1]),560)}}).catch(()=>{})}
 checkUpdate(true);
+/* just updated: the home fades in from the black it left on */
+if(/[?&]v=/.test(location.search)&&!H.open){const h=$('home');h.style.transition='none';h.style.opacity='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{h.style.transition='opacity .8s ease';h.style.opacity='';setTimeout(()=>{h.style.transition=''},900)}))}
 }
 </script>
 </body>
