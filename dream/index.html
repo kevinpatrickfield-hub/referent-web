@@ -47,11 +47,22 @@ body.fresh #how span{color:var(--ink)}
 #tellT{flex:1;margin:0 26px 12px;resize:none;font-size:18px;line-height:1.5}
 
 /* the words */
-#scatter{position:relative;flex:1;margin:0 18px}
-#scatter button{position:absolute;transform:translate(-50%,-50%);font-size:21px;padding:8px 10px;transition:opacity .6s ease,color .6s ease;white-space:nowrap}
-#scatter button.act-v{color:var(--soft);font-style:italic}
-#scatter button.off{color:var(--dim);text-decoration:line-through}
-#scHint{color:var(--info);font-size:13px;text-align:center;padding:10px 0 18px}
+/* recording: the speaking sign, its height the voice (home/signs.js) */
+#rec{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#speak{width:min(64vw,280px);height:auto;overflow:visible}
+#recT{color:var(--info);font-size:14px;font-variant-numeric:tabular-nums;min-height:20px}
+#tellAlt{color:var(--info);font-size:14px;padding:14px;align-self:center;margin-bottom:10px}
+body.typing #rec,body.typing #tellAlt{display:none}
+body:not(.typing) #tellT{display:none}
+#writing{justify-content:center;align-items:center;gap:14px;text-align:center}
+#wrSign{width:min(50vw,220px);height:auto;overflow:visible}
+#wrMsg{color:var(--ink);font-size:17px}#wrSub{color:var(--info);font-size:13px;min-height:19px;padding:0 30px}
+/* choosing the images: the dream as text; suggested words lit; tap any word */
+#pick{flex:1;overflow-y:auto;padding:4px 26px 10px;font-size:19px;line-height:1.75;color:var(--dim);-webkit-overflow-scrolling:touch}
+#pick span{cursor:pointer;transition:color .4s ease}
+#pick span.sel{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#pick span.sel.act{font-style:italic}
+#scHint{color:var(--info);font-size:13px;text-align:center;padding:10px 20px 18px}
 
 /* a visit */
 #visitTop{position:relative;flex:1;min-height:0;max-height:380px}
@@ -65,7 +76,7 @@ body.bare #lineIn{opacity:.15}
 /* gathered */
 #gather{flex:1;overflow-y:auto;padding:4px 26px 10px;color:var(--soft);font-size:16px;line-height:1.5;-webkit-overflow-scrolling:touch}
 #gather p{margin:0 0 4px}
-#gather u{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:3px}
+#gather i{color:var(--ink)}#gather u{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:3px}
 #gather .as{font-size:13.5px;color:#9a9794;margin:0 0 14px 12px;line-height:1.5}#gather .as br+span,#gather .as span:first-child{display:inline-block;margin-top:3px}
 #gather .as .gn{color:var(--ink)}#gather .as .gv{color:var(--ink);font-style:italic}#gather .as span{margin-right:4px}
 #partQ{color:var(--ink);text-align:center;font-size:16px;padding:14px 26px 4px;border-top:1px solid var(--line);margin:0 22px}
@@ -110,14 +121,22 @@ body.bare #lineIn{opacity:.15}
 <div id="ver"></div>
 
 <section id="tell" class="v">
-  <div class="bar"><button id="tellBack" aria-label="back">‹</button><span></span><button id="tellKeep" class="act">KEEP</button></div>
+  <div class="bar"><button id="tellBack" aria-label="back">‹</button><span></span><button id="tellKeep" class="act">DONE</button></div>
   <div id="tellQ">tell it as if it’s happening now</div>
-  <textarea id="tellT" maxlength="4000" autocapitalize="sentences" spellcheck="false" placeholder="type, or tap the microphone on the keyboard"></textarea>
+  <div id="rec"><svg id="speak" viewBox="-50 -50 100 100" aria-hidden="true"></svg><div id="recT"></div></div>
+  <textarea id="tellT" maxlength="6000" autocapitalize="sentences" spellcheck="false" placeholder="tell it here"></textarea>
+  <button id="tellAlt">type instead</button>
+</section>
+
+<section id="writing" class="v">
+  <svg id="wrSign" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+  <div id="wrMsg">writing it out</div>
+  <div id="wrSub"></div>
 </section>
 
 <section id="words" class="v">
   <div class="bar"><button id="wBack" aria-label="back">‹</button><span></span><button id="wKeep" class="act">BEGIN</button></div>
-  <div id="scatter"></div>
+  <div id="pick"></div>
   <div id="scHint">tap a word to set it aside</div>
 </section>
 
@@ -148,9 +167,10 @@ body.bare #lineIn{opacity:.15}
   <div id="aboutPages">
     <div class="pg"><div class="kanji">夢</div><p style="text-align:center"><b>yume</b><br>a dream</p></div>
     <div class="pg">
-      <p><b>1 · Tell</b> When you wake with a dream, press and hold the eye; it opens. Tell it as if it’s happening now.</p>
-      <p><b>2 · Return</b> Its images come back one at a time, shuffled, 3 times each. Write whatever each brings, starting fresh from the word.</p>
-      <p><b>3 · Gather</b> The dream returns with your words beneath it.</p>
+      <p><b>1 · Tell</b> When you wake with a dream, press and hold the eye; it opens. Speak the dream as if it’s happening now. It’s written out on this phone.</p>
+      <p><b>2 · Choose</b> The most particular things are lit. Tap any word to add it or let it go.</p>
+      <p><b>3 · Return</b> Each comes back one at a time, shuffled, 3 times. Write whatever each brings, starting fresh from the word.</p>
+      <p><b>4 · Gather</b> The dream returns with your words beneath it.</p>
     </div>
     <div class="pg">
       <p><b>At night</b> Press and hold the eye and say your intention aloud, 3 times. Then let the screen go dark.</p>
@@ -166,6 +186,7 @@ body.bare #lineIn{opacity:.15}
 <div id="test" hidden>
   <button id="tQuick"></button>
   <button id="tNight"></button>
+  <button id="tModel"></button>
   <button id="tFill">fill 20 dreams</button>
   <button id="tReset" class="dim">reset everything</button>
   <button id="tClose" class="dim">close</button>
@@ -173,11 +194,13 @@ body.bare #lineIn{opacity:.15}
 </div>
 
 <script src="compromise.js"></script>
+<script src="lexicon.js"></script>
+<script src="../home/signs.js"></script>
 <script>
-const VERSION='0.2';
+const VERSION='0.3';
 const $=id=>document.getElementById(id);
 const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
-const MAX_N=7,MAX_V=3,PASSES=3,N_SEC=20,V_SEC=10,BARE_SEC=3;
+const MAX_N=5,MAX_V=2,MAX_ALL=8,PASSES=3,N_SEC=20,V_SEC=10,BARE_SEC=3;
 const INTENTS=['I will remember my dreams'];
 let J;try{J=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!J||typeof J!=='object')J={};
@@ -208,12 +231,13 @@ const RING=158,EK=2.7;
 const CL={lid:[-36,-6,-22,14,22,14,36,-6],lash:[[-24.48,5.6,-28.68,16.6],[-8.64,10.4,-10.04,21.4],[8.64,10.4,10.04,21.4],[24.48,5.6,28.68,16.6]]};
 const OP={lid:[-36,10,-22,-12,22,-12,36,10],lash:[[-24.48,-2.56,-28.68,-13.56],[-8.64,-7.84,-10.04,-18.84],[8.64,-7.84,10.04,-18.84],[24.48,-2.56,28.68,-13.56]]};
 const mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
-function eyeAt(open,light){const t=ease(Math.max(0,Math.min(1,open))),l=Math.max(0,Math.min(1,light));
+function eyeAt(open,light){const t=ease(Math.max(0,Math.min(1,open/.55))), /* the lid is up by just over half the hold */l=Math.max(0,Math.min(1,light));
   const c=`rgb(${[138,135,132].map((v,i)=>Math.round(mix(v,[250,249,246][i],l))).join(',')})`,A=`stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none"`;
   const L=CL.lid.map((v,i)=>mix(v,OP.lid[i],t).toFixed(2));
   let s=`<path d="M${L[0]} ${L[1]}C${L[2]} ${L[3]} ${L[4]} ${L[5]} ${L[6]} ${L[7]}" ${A}/>`;
   CL.lash.forEach((q,j)=>{const r=q.map((v,i)=>mix(v,OP.lash[j][i],t).toFixed(2));s+=`<line x1="${r[0]}" y1="${r[1]}" x2="${r[2]}" y2="${r[3]}" ${A}/>`});
-  const pr=8*ease(Math.max(0,(t-.45)/.55));if(pr>.2)s+=`<circle cx="0" cy="11" r="${pr.toFixed(2)}" fill="${c}"/>`;
+  /* the pupil comes after the lid: it fades in and grows a little (Kevin, Dec 20) */
+  const q=ease(Math.max(0,Math.min(1,(open-.55)/.45)));if(q>.01)s+=`<circle cx="0" cy="11" r="${(5.5+2.5*q).toFixed(2)}" fill="${c}" opacity="${q.toFixed(3)}"/>`;
   return `<g transform="scale(${EK})">${s}</g>`}
 const setEye=(open,light)=>{const g=$('eyeG');if(g)g.innerHTML=eyeAt(open,light)};
 let eyeOpen=0,eyeLight=0;
@@ -247,21 +271,83 @@ function beginJourney(){J.start=key(new Date());save();const o=eyeOpen,l=eyeLigh
   for(let i=0;i<DREAMS;i++){const d=$('d'+i);d.setAttribute('opacity',0);d.style.transition='opacity 1.6s ease '+(i*.12)+'s';requestAnimationFrame(()=>requestAnimationFrame(()=>d.setAttribute('opacity',1)))}
   setTimeout(()=>settle(1800),2600)}
 
-/* ---- 1 · tell ---- */
-function openTell(){$('tellT').value=J.draft||'';show('tell');setTimeout(()=>{try{$('tellT').focus({preventScroll:true})}catch(e){}},50);setTimeout(()=>drawHome(),1300)}
+/* ---- 1 · tell: you speak; it records on the phone; a small Whisper model on the phone writes it out ---- */
+/* nothing leaves the phone: the recording is kept in this phone's storage; only the model itself is downloaded, once */
+const MODELS={base:'Xenova/whisper-base.en',tiny:'Xenova/whisper-tiny.en'};
+let rec=null,recStream=null,recChunks=[],recT0=0,recRaf=0,recAn=null,recBuf=null,recLv=0;
+const speakSvg=(lv,c)=>window.referentSign?referentSign.speak(lv,c):'';
+function typing(on){document.body.classList.toggle('typing',on)}
+function openTell(){cur={};typing(false);$('tellQ').textContent='tell it as if it’s happening now';$('tellKeep').textContent='DONE';
+  $('tellT').value='';$('recT').textContent='';$('speak').innerHTML=speakSvg(0,'var(--soft)');show('tell');setTimeout(()=>drawHome(),1300);startRec()}
+async function startRec(){
+  try{recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e){toTyping('the microphone isn’t available here; you can type it instead');return}
+  const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+  try{rec=new MediaRecorder(recStream,mt?{mimeType:mt}:undefined)}catch(e){toTyping('recording isn’t available here; you can type it instead');return}
+  recChunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};rec.start(1000);recT0=Date.now();wake(true);
+  /* the voice's level, on the bell's audio context (opened by the hold), eased as in home/signs.js meter() */
+  try{audio();recAn=ac.createAnalyser();recAn.fftSize=1024;ac.createMediaStreamSource(recStream).connect(recAn);recBuf=new Float32Array(recAn.fftSize)}catch(e){recAn=null}
+  const f=()=>{if(!rec)return;let t=0;if(recAn){recAn.getFloatTimeDomainData(recBuf);let q=0;for(let i=0;i<recBuf.length;i++)q+=recBuf[i]*recBuf[i];t=Math.min(1.25,Math.max(0,(Math.sqrt(q/recBuf.length)-.008)/.07))}
+    recLv+=(t-recLv)*(t>recLv?.35:.1);$('speak').innerHTML=speakSvg(recLv,'var(--ink)');
+    const s=Math.floor((Date.now()-recT0)/1000);$('recT').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+    if(s>=600){stopRec(true);return} /* 10 minutes at most */
+    recRaf=requestAnimationFrame(f)};recRaf=requestAnimationFrame(f)}
+function stopRec(use){cancelAnimationFrame(recRaf);const r=rec;rec=null;
+  return new Promise(res=>{if(!r||r.state==='inactive'){endStream();res(null);return}
+    r.onstop=()=>{endStream();res(use&&recChunks.length?new Blob(recChunks,{type:r.mimeType||'audio/mp4'}):null)};try{r.stop()}catch(e){endStream();res(null)}})}
+function endStream(){if(recStream)recStream.getTracks().forEach(t=>t.stop());recStream=null;recAn=null;wake(false)}
+function toTyping(msg){typing(true);$('tellQ').textContent=msg||'tell it as if it’s happening now';$('tellKeep').textContent='KEEP';
+  if(!$('tellT').value&&J.draft)$('tellT').value=J.draft;setTimeout(()=>{try{$('tellT').focus({preventScroll:true})}catch(e){}},60)}
+$('tellAlt').onclick=async()=>{await stopRec(false);toTyping()};
 $('tellT').addEventListener('input',()=>{J.draft=$('tellT').value;save()}); /* a dream half-told is never lost */
-$('tellBack').onclick=()=>{$('tellT').blur();show('home')};
-$('tellKeep').onclick=()=>{const t=$('tellT').value.trim();if(!t)return;cur={text:t};openWords()};
+$('tellBack').onclick=async()=>{await stopRec(false);$('tellT').blur();show('home')};
+$('tellKeep').onclick=async()=>{
+  if(!document.body.classList.contains('typing')){const blob=await stopRec(true);if(!blob){toTyping();return}
+    cur.audio='a'+Date.now();await idbPut(cur.audio,blob); /* the recording is kept before anything else happens */
+    writeOut(blob);return}
+  const t=$('tellT').value.trim();if(!t)return;$('tellT').blur();cur.text=t;openWords()};
 
-/* ---- finding the images (nouns) and actions (verbs), on the phone ---- */
-const NSTOP=new Set('thing things something anything nothing everything someone anyone everyone somebody nobody way time times lot kind sort part bit there here moment point side end'.split(' '));
-const VSTOP=new Set('be have do keep get seem try start begin let can will would could should may might must go come say think know want'.split(' '));
-const POSS=new Set('my your his her our their its'.split(' '));
-function findWords(text){const N=[],V=[];const d=nlp(text);d.compute('root');
-  d.json().forEach(s=>s.terms.forEach(t=>{const tg=t.tags,w=(t.normal||t.text||'').replace(/[’']s$/,'').replace(/[^a-z\- ]/g,'');if(!w||w.length<2)return;
-    if(tg.includes('Noun')&&!tg.includes('Pronoun')&&!POSS.has(w)&&!NSTOP.has(w)){if(!N.includes(w))N.push(w)}
-    else if(tg.includes('Verb')&&!tg.includes('Auxiliary')&&!tg.includes('Copula')&&!tg.includes('Modal')){const r=(t.root||w).replace(/[^a-z\-]/g,'');if(r&&!VSTOP.has(r)&&!V.includes(r))V.push(r)}}));
-  return {N,V}}
+/* writing it out */
+let asr=null,asrFor='';
+async function getASR(onp){const m=MODELS[J.model||'base'];if(asr&&asrFor===m)return asr;
+  const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');T.env.allowLocalModels=false;
+  const files={};asr=await T.pipeline('automatic-speech-recognition',m,{device:'wasm',dtype:'q8',progress_callback:e=>{
+    if(e&&e.status==='progress'&&e.total){files[e.file]=[e.loaded,e.total];let a=0,b=0;Object.values(files).forEach(([x,y])=>{a+=x;b+=y});onp(a/b)}}});
+  asrFor=m;return asr}
+async function to16k(blob){const buf=await blob.arrayBuffer();audio();const ctx=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const dec=await new Promise((ok,no)=>{const pr=ctx.decodeAudioData(buf,ok,no);if(pr&&pr.then)pr.then(ok,no)});
+  const off=new OfflineAudioContext(1,Math.ceil(dec.duration*16000),16000),src=off.createBufferSource();src.buffer=dec;src.connect(off.destination);src.start();
+  return (await off.startRendering()).getChannelData(0)}
+async function writeOut(blob){show('writing');wake(true);const t0=performance.now();let wr=true;
+  const pulse=()=>{if(!wr)return;const k=.25+.2*Math.sin((performance.now()-t0)/700);$('wrSign').innerHTML=speakSvg(k,'var(--soft)');requestAnimationFrame(pulse)};pulse();
+  $('wrMsg').textContent='writing it out';$('wrSub').textContent='';
+  try{const pcm=await to16k(blob);
+    const a=await getASR(p=>{$('wrSub').textContent='getting ready, the first time only · '+Math.round(p*100)+'%'});
+    $('wrSub').textContent='';const out=await a(pcm,{chunk_length_s:30,stride_length_s:5});
+    const text=(Array.isArray(out)?out.map(o=>o.text).join(' '):out.text||'').replace(/\s+/g,' ').trim();
+    wr=false;wake(false);typing(true);$('tellT').value=text;J.draft=text;save();
+    $('tellQ').textContent=text?'change anything that isn’t right':'nothing came through; you can type it instead';$('tellKeep').textContent='KEEP';show('tell')}
+  catch(e){wr=false;wake(false);toTyping('it couldn’t be written out this time; your recording is kept, and you can type it');show('tell');console.error(e)}}
+
+/* the recordings, in this phone's own storage (IndexedDB) */
+function idb(){return new Promise((ok,no)=>{const r=indexedDB.open('referent-dream',1);r.onupgradeneeded=()=>r.result.createObjectStore('audio');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function idbPut(k,v){try{const d=await idb();await new Promise((ok,no)=>{const t=d.transaction('audio','readwrite');t.objectStore('audio').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}catch(e){}}
+
+/* ---- finding the specific things: physical nouns, bodily and sensory verbs, the rarest first (lexicon.js) ---- */
+const unpack=s=>{const m=new Map();(s||'').split(' ').forEach(t=>{const k=t.match(/^([a-z\-]+)(\d+)$/);if(k)m.set(k[1],+k[2])});return m};
+const LN=unpack(window.DREAM_LEX&&DREAM_LEX.n),LV=unpack(window.DREAM_LEX&&DREAM_LEX.v);
+const sing=w=>[w.replace(/ies$/,'y'),w.replace(/(ch|sh|s|x|z)es$/,'$1'),w.replace(/s$/,''),w].find(x=>LN.has(x));
+const AUX=['Auxiliary','Copula','Modal'];
+const isNoun=t=>t.tags.includes('Noun')&&!t.tags.includes('Pronoun');
+const isVerb=t=>t.tags.includes('Verb')&&!t.tags.some(x=>AUX.includes(x));
+const clean=t=>(t.normal||'').replace(/[’']s$/,'').replace(/[^a-z\-]/g,'');
+function readDream(text){const d=nlp(text);d.compute('root');const toks=[];d.json().forEach((s,si)=>s.terms.forEach(t=>toks.push({text:t.text,pre:t.pre||'',post:t.post||'',normal:t.normal,root:t.root,tags:t.tags||[],si,i:toks.length})));
+  const cand=[];
+  toks.forEach(t=>{const w=clean(t);if(w.length<2)return;
+    if(isNoun(t)){const l=sing(w);let sc=l?LN.get(l):0;if(t.tags.includes('ProperNoun'))sc=Math.max(sc,12);if(sc)cand.push({i:t.i,lemma:l||w,sc,v:false})}
+    else if(isVerb(t)){const r=(t.root||w).replace(/[^a-z\-]/g,'');if(LV.has(r))cand.push({i:t.i,lemma:r,sc:LV.get(r),v:true})}});
+  const seen=new Set(),pick=(v,min,n)=>cand.filter(c=>c.v===v&&c.sc>=min).sort((a,b)=>b.sc-a.sc||a.i-b.i).filter(c=>!seen.has(c.lemma)&&seen.add(c.lemma)).slice(0,n);
+  return {toks,sel:new Set(pick(false,9,MAX_N).concat(pick(true,11,MAX_V)).map(c=>c.i))}}
 function gerund(v){let g='';try{g=nlp(v).verbs().toGerund().text().replace(/^(is|are|am)\s+/,'')}catch(e){}
   if(g&&/ing$/.test(g))return g;
   if(/ie$/.test(v))return v.slice(0,-2)+'ying';
@@ -270,26 +356,35 @@ function gerund(v){let g='';try{g=nlp(v).verbs().toGerund().text().replace(/^(is
   return v+'ing'}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
-/* ---- 2 · the words come apart: shown shuffled, bare, with no trace of where they sat ---- */
+/* ---- 2 · choosing: the dream as text, the specific things lit; tap any word to add it or let it go ---- */
 let cur=null,items=[];
-function openWords(){$('tellT').blur();const {N,V}=findWords(cur.text);
-  items=shuffle(N.map(w=>({w,v:false})).concat(V.map(w=>({w,v:true}))));
-  const box=$('scatter');box.innerHTML='';
-  /* a loose grid, jittered, so nothing lines up into a sentence */
-  const n=items.length,cols=n>12?3:2,rows=Math.ceil(n/cols);
-  items.forEach((it,i)=>{const b=document.createElement('button');b.textContent=it.w;if(it.v)b.classList.add('act-v');
-    const c=i%cols,r=Math.floor(i/cols),jx=(Math.random()-.5)*12,jy=(Math.random()-.5)*(40/rows);
-    b.style.left=((c+.5)/cols*100+jx+(r%2?6:-6)*(cols===2?1:.5))+'%';b.style.top=((r+.5)/rows*100+jy)+'%';
-    b.onclick=()=>{it.off=!it.off;b.classList.toggle('off',!!it.off);count()};box.appendChild(b)});
-  if(!n)box.innerHTML='<div style="color:var(--info);text-align:center;padding-top:30%">no images found yet; go back and tell a little more</div>';
-  count();show('words')}
-function count(){const on=items.filter(i=>!i.off),nn=on.filter(i=>!i.v).length,nv=on.filter(i=>i.v).length;
-  $('scHint').textContent=nn>MAX_N||nv>MAX_V?`tap a word to set it aside · ${Math.min(nn,MAX_N)+Math.min(nv,MAX_V)} will be kept`:'tap a word to set it aside';
-  $('wKeep').style.visibility=on.length?'visible':'hidden'}
-$('wBack').onclick=()=>show('tell');
+/* the chosen words, as phrases: each suggestion is its own; a word you tap joins the chosen word right beside it, or starts a new one.
+   a phrase with a verb and no noun is an action; anything else is an image */
+function runs(){const T=cur.toks,g=new Map();
+  [...cur.sel.entries()].sort((a,b)=>a[0]-b[0]).forEach(([i,id])=>{if(!g.has(id))g.set(id,[]);g.get(id).push(i)});
+  const out=[...g.values()].map(toks=>{const ts=toks.map(i=>T[i]),vb=ts.find(isVerb),v=!!vb&&!ts.some(isNoun);
+    const w=ts.map(t=>t.tags.includes('ProperNoun')?t.text.replace(/[^\p{L}’'\-]/gu,''):clean(t)).filter(Boolean).join(' ');
+    return {toks,v,w,lemma:v?(vb.root||clean(vb)):w}});
+  return out.sort((a,b)=>a.toks[0]-b.toks[0])}
+let gid=0;
+function openWords(){if(!cur.toks){const r=readDream(cur.text);cur.toks=r.toks;cur.sel=new Map([...r.sel].map(i=>[i,++gid]))}
+  const box=$('pick');box.innerHTML='';
+  cur.toks.forEach(t=>{if(t.pre)box.appendChild(document.createTextNode(t.pre));const sp=document.createElement('span');sp.textContent=t.text;sp.dataset.i=t.i;box.appendChild(sp);if(t.post)box.appendChild(document.createTextNode(t.post))});
+  box.onclick=e=>{const sp=e.target.closest('span');if(!sp)return;const i=+sp.dataset.i;
+    if(cur.sel.has(i)){const id=cur.sel.get(i);[...cur.sel.keys()].forEach(k=>{if(cur.sel.get(k)===id)cur.sel.delete(k)})}
+    else{const T=cur.toks;if(!clean(T[i]))return;
+      const near=[i-1,i+1].find(k=>cur.sel.has(k)&&T[k].si===T[i].si&&!/[.,;:!?]/.test(T[Math.min(i,k)].post));
+      cur.sel.set(i,near!=null?cur.sel.get(near):++gid);if(runs().length>MAX_ALL){cur.sel.delete(i);hint(`${MAX_ALL} at most`);return}}
+    paint()};
+  paint();show('words')}
+function paint(){const rs=runs(),act=new Set();rs.forEach(r=>{if(r.v)r.toks.forEach(i=>act.add(i))});
+  $('pick').querySelectorAll('span').forEach(sp=>{const i=+sp.dataset.i;sp.classList.toggle('sel',cur.sel.has(i));sp.classList.toggle('act',act.has(i))});
+  hint();$('wKeep').style.visibility=rs.length?'visible':'hidden'}
+function hint(extra){const rs=runs(),n=rs.filter(r=>!r.v).length,v=rs.length-n;
+  $('scHint').textContent=extra||(rs.length?`${n} ${n===1?'image':'images'}${v?` · ${v} ${v===1?'action':'actions'}`:''} · tap any word to add it or let it go`:'tap the words that matter')}
+$('wBack').onclick=()=>{typing(true);$('tellT').value=cur.text;$('tellQ').textContent='change anything that isn’t right';$('tellKeep').textContent='KEEP';delete cur.toks;show('tell')};
 $('wKeep').onclick=()=>{audio();
-  const on=items.filter(i=>!i.off),ns=shuffle(on.filter(i=>!i.v)).slice(0,MAX_N),vs=shuffle(on.filter(i=>i.v)).slice(0,MAX_V);
-  const pool=ns.concat(vs).map(i=>({w:i.w,v:i.v,lines:[]}));if(!pool.length)return;
+  const pool=runs().map(r=>({w:r.w,v:r.v,lemma:r.lemma,toks:r.toks,lines:[]}));if(!pool.length)return;
   cur.items=pool;cur.plan=passes(pool.length);cur.step=0;cur.t=Date.now();
   wake(true);show('visit');try{$('lineIn').focus({preventScroll:true})}catch(e){} /* the keyboard opens from this tap and stays */
   setTimeout(()=>visit(0),900)};
@@ -303,8 +398,10 @@ function ringSvg(word,p,dots,bare){const R=64,C=2*Math.PI*R; /* the word in the 
   let s=`<circle r="${R}" fill="none" stroke="var(--line)" stroke-width="1"/>`;
   if(!bare&&p>.004)s+=`<circle r="${R}" fill="none" stroke="var(--ink)" stroke-width="2.4" transform="rotate(-90)" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}"/>`;
   dots.forEach(a=>{const r=-Math.PI/2+a*2*Math.PI;s+=`<circle cx="${(R*Math.cos(r)).toFixed(1)}" cy="${(R*Math.sin(r)).toFixed(1)}" r="4" fill="var(--ink)"/>`});
-  const fs=Math.min(26,Math.round(200/Math.max(1,word.length)));
-  s+=`<text y="${(fs*.34).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="${fs}" font-family="-apple-system,Helvetica Neue,Arial,sans-serif">${word.replace(/[<&]/g,'')}</text>`;
+  /* a phrase wraps onto up to 3 lines inside the ring */
+  const ws=word.replace(/[<&]/g,'').split(' '),ls=[];ws.forEach(w=>{const l=ls[ls.length-1];if(l&&(l+' '+w).length<=12)ls[ls.length-1]=l+' '+w;else ls.push(w)});
+  const fs=Math.min(26,Math.round(190/Math.max(...ls.map(l=>l.length),4)),Math.round(84/ls.length)),lh=fs*1.15;
+  ls.forEach((l,j)=>{s+=`<text y="${(fs*.34+(j-(ls.length-1)/2)*lh).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="${fs}" font-family="-apple-system,Helvetica Neue,Arial,sans-serif">${l}</text>`});
   return s}
 let vDots=[];
 function visit(k){cancelAnimationFrame(vRaf);clearTimeout(vT);
@@ -312,7 +409,7 @@ function visit(k){cancelAnimationFrame(vRaf);clearTimeout(vT);
   cur.step=k;vIdx=cur.plan[k];const it=cur.items[vIdx];vDots=[];
   $('vCount').textContent=(k+1)+' of '+cur.plan.length;
   $('lines').innerHTML='';$('lineIn').value='';
-  $('vPrompt').textContent=it.v?`where else in your life is there ${gerund(it.w)}?`:'';
+  $('vPrompt').textContent=it.v?`where else in your life is there ${gerund(it.lemma||it.w)}?`:'';
   vPhase='bare';document.body.classList.add('bare');$('ring').innerHTML=ringSvg(it.w,0,[],true);
   const bareMs=(J.quick?1:BARE_SEC)*1000;
   vT=setTimeout(()=>{vPhase='open';document.body.classList.remove('bare');vStart=performance.now();vDur=(J.quick?4:(it.v?V_SEC:N_SEC))*1000;
@@ -330,19 +427,16 @@ $('vSkip').onclick=()=>{commit();visit(cur.step+1)};
 /* ---- 4 · gathered: the dream back, your words beneath each image ---- */
 function esc(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
 function finishVisits(){cancelAnimationFrame(vRaf);clearTimeout(vT);bell(1);$('lineIn').blur();wake(false);
-  const byW={};cur.items.forEach(i=>byW[i.w]=i);
-  const dd=nlp(cur.text);dd.compute('root');const sents=dd.json().map(s=>({text:s.text,terms:s.terms}));
-  let h='';sents.forEach(s=>{let txt='';const seen=[];
-    s.terms.forEach(t=>{const w=(t.normal||'').replace(/[’']s$/,'').replace(/[^a-z\- ]/g,''),r=(t.root||w);
-      const hit=byW[w]&&!byW[w].v?byW[w]:(byW[r]&&byW[r].v?byW[r]:null);
-      const word=esc(t.pre||'')+(hit&&!hit.v?'<u>'+esc(t.text)+'</u>':esc(t.text))+esc(t.post||'');txt+=word;
-      if(hit&&!seen.includes(hit))seen.push(hit)});
+  const at={};cur.items.forEach(it=>it.toks.forEach(i=>at[i]=it));
+  const bys={};cur.toks.forEach(t=>(bys[t.si]=bys[t.si]||[]).push(t));
+  let h='';Object.keys(bys).forEach(si=>{let txt='';const seen=[];
+    bys[si].forEach(t=>{const it=at[t.i];txt+=esc(t.pre)+(it&&!it.v?'<u>'+esc(t.text)+'</u>':it?'<i>'+esc(t.text)+'</i>':esc(t.text))+esc(t.post);if(it&&!seen.includes(it))seen.push(it)});
     h+='<p>'+txt.trim()+'</p>';
     const as=seen.filter(i=>i.lines.length).map(i=>'<span class="'+(i.v?'gv':'gn')+'">'+esc(i.w)+'</span> '+i.lines.map(esc).join(' · '));
-    if(as.length)h+='<div class="as">'+as.join('<br>')+'</div>';else h+='<div class="as"></div>'});
+    h+='<div class="as">'+as.join('<br>')+'</div>'});
   $('gather').innerHTML=h;$('partIn').value='';show('gathered')}
 function keepDream(part){
-  J.dreams.push({at:Date.now(),text:cur.text,words:cur.items.map(i=>({w:i.w,v:i.v,lines:i.lines})),part:part||'',intent:!!J.nights[nightKey()]});
+  J.dreams.push({at:Date.now(),text:cur.text,audio:cur.audio||null,words:cur.items.map(i=>({w:i.w,v:i.v,lines:i.lines})),part:part||'',intent:!!J.nights[nightKey()]});
   delete J.draft;save();cur=null;$('partIn').blur();drawHome();show('home');
   const n=(J.dreams.length-1)%DREAMS,d=$('d'+n);if(d){d.style.transformBox='fill-box';d.style.transformOrigin='center';d.style.transition='none';d.style.transform='scale(0)';
     setTimeout(()=>{d.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';d.style.transform='scale(1)'},1300)}}
@@ -369,8 +463,9 @@ const closeAbout=()=>{if(!J.seenHow){J.seenHow=true;save()}drawHome();show('home
 $('aName').onclick=closeAbout;$('aOrigin').onclick=closeAbout;
 $('aOrigin').querySelector('svg').innerHTML=[-90,-30,30,90,150,210].map(d=>`<line x1="0" y1="0" x2="${(32*Math.cos(d*Math.PI/180)).toFixed(2)}" y2="${(32*Math.sin(d*Math.PI/180)).toFixed(2)}" stroke="rgba(138,135,131,.85)" stroke-width="7" stroke-linecap="round"/>`).join('');
 $('aboutPages').addEventListener('scroll',()=>{const p=Math.round($('aboutPages').scrollLeft/$('aboutPages').clientWidth);[...$('aDots').children].forEach((d,i)=>d.classList.toggle('on',i===p))});
-function testLabels(){$('tQuick').textContent='quick test: '+(J.quick?'on':'off');$('tNight').textContent='time: '+(J.force==='night'?'night':J.force==='day'?'morning':'as it is')}
+function testLabels(){$('tModel').textContent='speech model: '+(J.model==='tiny'?'tiny (faster)':'base');$('tQuick').textContent='quick test: '+(J.quick?'on':'off');$('tNight').textContent='time: '+(J.force==='night'?'night':J.force==='day'?'morning':'as it is')}
 function openTest(){testLabels();$('test').hidden=false}
+$('tModel').onclick=()=>{J.model=J.model==='tiny'?'base':'tiny';save();testLabels()};
 $('tQuick').onclick=()=>{J.quick=!J.quick;testLabels()};
 $('tNight').onclick=()=>{J.force=J.force==='night'?'day':J.force==='day'?undefined:'night';save();testLabels()};
 $('tFill').onclick=()=>{if(!J.start)J.start=key(new Date());while(J.dreams.length<20)J.dreams.push({at:Date.now(),text:'',words:[],part:'',test:true});save();drawHome()};
