@@ -410,11 +410,12 @@ function FADE(p){if(document.body.classList.contains('busy'))return;document.que
 const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
 {const cx=350,cy=370,INK='#faf9f6';let sg='';
  if(NOW_P==='wonder')sg=[-1,0,1].map(i=>`<circle class="pc" cx="${cx+i*96}" cy="${cy}" r="28" fill="${INK}" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`).join('');
- else{const r=104,o=60,C=2*Math.PI*r,y=Math.sqrt(r*r-o*o),GAP=5;
+ else{const r=104,o=58,W=19.3,C=2*Math.PI*r,y=Math.sqrt(r*r-o*o),GAP=5;
   const ar=(s,col,w)=>`<circle class="pr" cx="${cx+s*o}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="0 ${C}" transform="rotate(${s<0?-90:90} ${cx+s*o} ${cy})" data-c="${C}"/>`;
-  const over=(id,yc,s)=>`<clipPath id="${id}k" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${yc}" r="22"/></clipPath><clipPath id="${id}" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${yc}" r="30"/></clipPath><g clip-path="url(#${id}k)">${ar(s,'#000',16+2*GAP)}</g><g clip-path="url(#${id})">${ar(s,INK,16)}</g>`;
-  sg=ar(-1,INK,16)+ar(1,INK,16)+over('wvT',cy-y,1)+over('wvB',cy+y,-1)}
- $('stoneS').innerHTML=`<path d="${STONE}" fill="none" stroke="${INK}" stroke-width="11"/><g>${sg}</g>`}
+  const over=(id,yc,s)=>`<clipPath id="${id}k" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${yc}" r="22"/></clipPath><clipPath id="${id}" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${yc}" r="30"/></clipPath><g clip-path="url(#${id}k)">${ar(s,'#000',W+2*GAP)}</g><g clip-path="url(#${id})">${ar(s,INK,W)}</g>`;
+  sg=ar(-1,INK,W)+ar(1,INK,W)+over('wvT',cy-y,1)+over('wvB',cy+y,-1)}
+ const GR='#4a4845',grey=NOW_P==='wonder'?[-1,0,1].map(i=>`<circle cx="${cx+i*96}" cy="${cy}" r="28" fill="${GR}"/>`).join(''):[-1,1].map(s=>`<circle cx="${cx+s*58}" cy="${cy}" r="104" fill="none" stroke="${GR}" stroke-width="19.3"/>`).join(''); /* the sign rests grey; the hold draws it white (Kevin, Dec 20) */
+ $('stoneS').innerHTML=`<path d="${STONE}" fill="none" stroke="${INK}" stroke-width="11"/><g>${grey}</g><g>${sg}</g>`}
 function sDraw(p){if(NOW_P==='wonder')document.querySelectorAll('.pc').forEach((c,i)=>{const q=Math.max(0,Math.min(1,p*3-i));c.style.transform='scale('+(q*(2-q)).toFixed(3)+')'});
   else document.querySelectorAll('.pr').forEach(c=>{const C=+c.dataset.c;c.setAttribute('stroke-dasharray',(C*p).toFixed(1)+' '+C)})}
 

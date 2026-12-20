@@ -93,7 +93,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
 <main id="home" class="stage" aria-label="referent · notice">
   <div id="holdArea" aria-label="press and hold"></div>
-  <svg id="art" viewBox="0 0 360 413" aria-hidden="true"><path id="stoneP" d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" transform="translate(117.08 93.7) scale(0.17978)" fill="none" stroke="#faf9f6" stroke-width="10.57" style="transition:opacity .9s ease"/><g id="sign" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><path id="around" fill="none" stroke="#faf9f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg id="art" viewBox="0 0 360 413" aria-hidden="true"><path id="stoneP" d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" transform="translate(117.08 93.7) scale(0.17978)" fill="none" stroke="#faf9f6" stroke-width="10.57" style="transition:opacity .9s ease"/><g id="sign" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><path id="around" fill="none" stroke="#faf9f6" stroke-width="3.33" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <div id="days"></div>
   <div id="dev"></div>
   <button id="again" hidden aria-label="hold to begin another journey"><svg viewBox="0 0 40 40"><g id="againG" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></g></svg></button>
@@ -233,7 +233,7 @@ function cornersPart(cx,cy,h,arm,p){if(p<=0)return'';let d='',left=p*8*arm; // o
     if(left>0){const f2=Math.min(1,left/arm);d+='L'+(c[0]+(b[0]-c[0])*f2)+' '+(c[1]+(b[1]-c[1])*f2);left-=arm}}return d}
 function drawSign(p,rise){ // before a journey the stone is empty (Kevin, Dec 15); a hold draws the corners in white
   if(p>=1){drawSquare(true,0);return}drawSquare(false,0);around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
-function drawSquare(white,p){sign.innerHTML=''; /* the stone rests empty (a sign never twice on a page); the hold sketches the corners in white, one by one (Kevin, Dec 19) */
+function drawSquare(white,p){sign.innerHTML='<path d="'+cornersPath(CX,SQ_Y,CH,CA)+'" stroke="'+(white?'#faf9f6':'#4a4845')+'" stroke-width="3.33"/>'; /* the corners rest grey; the hold sketches them white (Kevin, Dec 20) */
   around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
 
 for(let i=0;i<DAYS;i++){const d=document.createElement('button');d.className='day';d.setAttribute('aria-label','day '+(i+1));d.onclick=()=>{if(mode()==='end'&&J.revealed)openOne(i)};daysEl.appendChild(d)}
