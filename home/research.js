@@ -102,7 +102,7 @@ st.textContent=`
 #rs .ch{text-align:center;font-size:14px;color:var(--ink);min-height:20px;margin-top:14px}
 #rs textarea{width:100%;height:150px;margin-top:6px;resize:none;background:transparent;border:0;outline:none;color:var(--ink);font:16px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:text;user-select:text;caret-color:var(--ink)}
 #rs .note{position:absolute;left:0;right:0;bottom:0}
-#rs .dots{position:absolute;left:0;right:0;bottom:56px;display:flex;gap:7px;justify-content:center}
+#rs .rx:has(~.dots)>:first-child{margin-top:26px!important}#rs .dots{position:absolute;left:0;right:0;top:44px;display:flex;gap:7px;justify-content:center}
 #rs .dots i{width:6px;height:6px;border-radius:50%;background:var(--dim)}#rs .dots i.on{background:var(--ink)}
 #rs .ctr{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center}
 #rs .ctr .d{width:14px;height:14px;border-radius:50%;background:var(--ink);margin-bottom:16px}
@@ -124,7 +124,7 @@ st.textContent=`
 #rs .tst{overflow:auto;-webkit-overflow-scrolling:touch}
 #rs .nb .mid{position:absolute;left:50%;top:0;transform:translateX(-50%);min-height:44px;width:56px;padding:0;display:grid;place-items:center}
 #rs .nb .mid svg{width:34px;height:34px;overflow:visible}
-#rs .nb button.hid{opacity:0;pointer-events:none}
+#rs .nb button.hid{opacity:0;pointer-events:none}#rs .nb.lt button[data-a="r"]{font-weight:500;letter-spacing:.03em;font-size:14px}
 #rs .saw{display:grid;place-items:center;width:200px;height:80px;margin-top:6px}#rs .saw svg{width:104px;height:104px;overflow:visible}#rs .saw path{transition:stroke .5s ease}
 #rs .rd{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-right:7px;vertical-align:1px;animation:rsr 1.6s ease-in-out infinite}
 @keyframes rsr{50%{opacity:.25}}
@@ -212,8 +212,8 @@ function checkIn(day,cont){
     const el=()=>acc+(r&&r.state==='recording'?Date.now()-t0:0);
     const paint=()=>{if(!box.querySelector('.saw'))return;const ms=r?el():(rec.voice[q.k]?Math.max(goal,rec.voice[q.k].ms):0),f=Math.min(1,ms/goal);
       const fl=box.querySelector('.fl i');if(fl)fl.style.transform='scaleX('+f+')';
-      const tm=box.querySelector('.tm');if(tm)tm.innerHTML=r?(r.state==='recording'?'<i class="rd"></i>':'')+mmss(ms):rec.voice[q.k]?mmss(rec.voice[q.k].ms):'tap to speak';
-      const hn=box.querySelector('.hn');if(hn)hn.textContent=!r?'':r.state==='recording'?(f>=1?'keep going if there’s more':'tap to pause'):'tap to go on';
+      const tm=box.querySelector('.tm');if(tm)tm.innerHTML=r?(r.state==='recording'?'<i class="rd"></i>':'')+mmss(ms):rec.voice[q.k]?mmss(rec.voice[q.k].ms):'tap to start';
+      const hn=box.querySelector('.hn');if(hn)hn.textContent='';
       const kp=box.querySelector('[data-a="r"]');if(kp&&!writing)kp.classList.toggle('hid',!(f>=1||(r&&r.state==='paused')||(!r&&rec.voice[q.k])));
       /* once something is said, SKIP would throw it away: it steps aside, and pausing lets you go on (Kevin lost a recording to SKIP) */
       const sk=box.querySelector('[data-a="l"]');if(sk)sk.classList.toggle('hid',!!(r||rec.voice[q.k]))};
@@ -228,13 +228,13 @@ function checkIn(day,cont){
         :`<div class="mic"><button class="saw" data-a="rec" aria-label="speak"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SPKD(lv)}" fill="none" stroke="#9a9a9a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="fl"><i></i></div><div class="tm"></div><div class="hn"></div>
           ${has&&!r?'<div class="pr"><button data-a="play">play</button><button data-a="redo">say it again</button></div>':r?'':'<button class="wr" data-a="write">or write instead</button>'}</div>`}
-        ${q.n?`<p class="g sm note">${esc(q.n)}</p>`:''}</div>`+dots(n,i)+btns('SKIP',writing?'CONTINUE':'CONTINUE WHEN READY',writing?'':'hid'),{
+        ${q.n?`<p class="g sm note">${esc(q.n)}</p>`:''}</div>`+dots(n,i)+btns('SKIP',writing?'CONTINUE':'CONTINUE WHEN READY',writing?'':'hid').replace('class="nb"','class="nb lt"'),{
         back:()=>{grab();finishRec(()=>go(k-1))},home:()=>{grab();finishRec(pause)},
         l:()=>{discard();delete rec.words[q.k];delete rec.voice[q.k];delClip(key).catch(()=>{});go(k+1)},
         r:()=>{grab();finishRec(()=>go(k+1))},
         write:()=>{writing=true;draw2()},speak:()=>{grab();writing=false;draw2()},
         rec:()=>{if(!r){if(!rec.voice[q.k])start();return}
-          if(r.state==='recording'){acc+=Date.now()-t0;r.pause()}else if(r.state==='paused'){t0=Date.now();r.resume()}paint()},
+          if(r.state==='paused'){t0=Date.now();r.resume()}paint()}, /* no pause (Kevin, Dec 20): once started, it records until CONTINUE */
         redo:()=>{delete rec.voice[q.k];keep();delClip(key).catch(()=>{});start()},
         play:()=>getClip(key).then(bl=>{if(!bl)return;const a=new Audio(URL.createObjectURL(bl));a.play().catch(()=>{})}).catch(()=>{})});
       paint();if(!writing)requestAnimationFrame(wave)};
