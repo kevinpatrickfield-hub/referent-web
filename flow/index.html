@@ -52,7 +52,7 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 #seq .b .k{display:flex;align-items:center;gap:2px;font-size:11px;color:var(--info);margin-top:-2px}#seq .b .k svg{width:11px;height:11px}
 #seq.many{gap:10px 9px}#seq.many .b svg{width:26px;height:26px}
 #total{margin-top:22px;font-size:15px;color:var(--info)}
-#count{margin-top:8px;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;min-height:0}
+#count{margin-top:8px;font-size:22px;letter-spacing:.04em;color:var(--ink);font-variant-numeric:tabular-nums;min-height:0}
 #cal{margin:-6px 0 16px;text-align:right}#cal a{font-size:13px;color:var(--info);text-decoration:none;border-bottom:1px solid #333;cursor:pointer}
 #more{margin-top:10px;font-size:14px;color:var(--info);padding:6px 10px;cursor:pointer;border-bottom:1px solid #333}
 /* the schedule (Kevin, Dec 20): the times down the left, each sign with what it is and for how long */
@@ -83,7 +83,7 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 #rrow svg{width:32px;height:32px}
 #rrow .s i{width:12px;height:2px;border-radius:1px;background:transparent}
 #rrow .s.now i{background:var(--ink)}
-#ends{margin-top:28px;font-size:15px;color:var(--info);min-height:18px;transition:opacity .6s}
+#rleft{margin-top:26px;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;min-height:28px;letter-spacing:.04em}
 #run .bigwrap{transition:opacity 1.2s ease}
 #run.fade .bigwrap{opacity:0}
 #cover{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.4s ease;z-index:9}
@@ -100,7 +100,7 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
   <div id="sizes"></div>
   <div id="count"></div>
   <div id="more">schedule</div>
-  <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div></div>
+  <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="clk"><span data-v="0">countdown</span><span data-v="1">wave only</span></div></div>
 </div>
 <div id="sched" class="view">
   <div id="shead"><span id="sname"></span><label id="sstart">starts <input type="time" id="stime"></label></div>
@@ -110,13 +110,14 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 <div id="run" class="view">
   <div class="bigwrap"><div id="rbig"><svg id="rsit" viewBox="-50 -50 100 100"></svg></div></div>
   <div id="rrow"></div>
+  <div id="rleft"></div>
 </div>
 <div id="name"></div>
 <div id="out" aria-label="home"></div>
 <div id="cover"></div>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.3';
+const VERSION='0.4';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4a4845', INK='#faf9f6';
 /* ?quick: every minute lasts a second, for testing */
@@ -199,11 +200,18 @@ $('stime').addEventListener('change',e=>{pick(cur).start=e.target.value;save();o
 $('more').onclick=openSched;
 /* a set start time: the flow's page counts down to it, and a chime rings when it's time; nothing is sent (Kevin, Dec 20) */
 const startAt=p=>{if(!p.start)return 0;const [h,m]=p.start.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);return d.getTime()};
+/* the 15 minutes before: the wave fills white, left to right, so the time coming is seen; a countdown beneath,
+   unless "wave only" is chosen (Kevin, Dec 20) */
+const LEAD=15*60e3;
+const mmss=ms=>{const t=Math.ceil(ms/1e3),h=Math.floor(t/3600),m=Math.floor(t/60)%60,ss=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')};
+function cdFill(){if(cur<0)return 0;const s=startAt(pick(cur)),left=s-Date.now();
+  const f=!s?0:left<=0?(left>-30*60e3?1:0):Math.max(0,1-left/LEAD);
+  let h=0;try{h=goHold.p}catch(e){}if(!h)big('gobig','flow',f);return f}
 let cdT=0,cdRang=0;function countdown(){clearInterval(cdT);const tickC=()=>{if(cur<0||!$('page').classList.contains('on')){$('count').textContent='';return}
-  const s=startAt(pick(cur)),left=s-Date.now();
-  if(s&&left>0&&left<12*3600e3){const h=Math.floor(left/3600e3),m=Math.floor(left/6e4)%60,ss=Math.floor(left/1e3)%60;
-    $('count').textContent='begins in '+(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')}
-  else{if(s&&left<=0&&left>-2000&&cdRang!==s){cdRang=s;chime()}$('count').textContent=''}};tickC();cdT=setInterval(tickC,1000)}
+  const p=pick(cur),s=startAt(p),left=s-Date.now();cdFill();
+  if(s&&left>0&&left<12*3600e3&&!p.tl)$('count').textContent=(left>LEAD?'begins in ':'')+mmss(left);
+  else{$('count').textContent=s&&left<=0&&left>-30*60e3&&!p.tl?'now':''}
+  if(s&&left<=0&&left>-2000&&cdRang!==s){cdRang=s;chime()}};tickC();cdT=setInterval(tickC,250)}
 /* the reminder lives in your own calendar, which you choose to add: a .ics with an alarm 15 minutes before */
 $('ics').onclick=()=>{const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),s=startAt(p)||Date.now(),e=s+total(b)*60000;
   const z=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
@@ -221,11 +229,13 @@ function renderPage(){
   $('seq').classList.toggle('many',b.length>12);
   $('seq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k?`<span class="k">${sv('notice','#808080')}×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */
   $('total').textContent=len(total(b));$('pline').textContent=f.t||'';
-  [['who','tog']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
+  [['who','tog'],['clk','tl']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
   /* together matters only where there is wonder to swap for witness */
   $('who').style.visibility=f.sizes||f.b.some(x=>x[0]==='wonder')?'':'hidden';
+  $('clk').style.display=p.start?'':'none'; /* countdown or wave only: matters only once a start time is set */
   big('gobig','flow',0); /* the page's own sign to hold, flow's wave, not the first practice's (Kevin, Dec 20) */
+  if(typeof cdFill==='function')cdFill();
 }
 
 /* a big sign: the grey sign, with a white copy revealed from the centre by a circle of radius p */
@@ -350,7 +360,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function bar(q,k,y=22){const x0=-40,x1=40,x=x0+(x1-x0)*q,m=(R&&R.marks&&R.marks[SEC.i])||0;let w='';
   for(let j=0;j<(k||0);j++){const cx=x0+(x1-x0)*(j+.5)/k;w+=`<rect x="${(cx-2.6).toFixed(2)}" y="${y-2.6}" width="5.2" height="5.2" fill="${j<m?W:'#000'}" stroke="${j<m?W:G}" stroke-width="1.1"/>`}
   return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`+(q>0?`<line x1="${x0}" y1="${y}" x2="${x.toFixed(2)}" y2="${y}" stroke="${W}" stroke-width="2" stroke-linecap="round"/>`:'')+w}
-function sitLoop(){if(SEC){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t)}sitRaf=requestAnimationFrame(sitLoop)}
+let lastL='';
+function sitLoop(){if(SEC){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
+    /* what's left of this practice, as a countdown, unless "wave only" (Kevin, Dec 20) */
+    const L=R&&!pick(R.f).tl?mmss(Math.max(0,SEC.z-now)):'';if(L!==lastL){lastL=L;$('rleft').textContent=L}}
+  sitRaf=requestAnimationFrame(sitLoop)}
 
 /* a tap during notice (or a walk with noticings) fills the next window */
 {let d0=0;$('rbig').addEventListener('pointerdown',()=>{d0=Date.now()});$('rbig').addEventListener('pointerup',()=>{if(!running||!SEC||!SEC.k||Date.now()-d0>400)return;
