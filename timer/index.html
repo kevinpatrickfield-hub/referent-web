@@ -71,6 +71,10 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
   #words{font-size:18px}#words.ab{font-size:56px}
   #rCtl{font-size:16px}
 }
+#run.real #dw{width:var(--pw);height:var(--pw)}
+#run.real #q{font-size:calc(var(--pw)*.065);font-weight:400}#run.real #sub{font-size:calc(var(--pw)*.045)}
+#run.real #viz{width:calc(var(--pw)*.2);height:calc(var(--pw)*.2);margin:6% 0 4%}#run.real #words{font-size:calc(var(--pw)*.045)}#run.real #words.ab{font-size:calc(var(--pw)*.12)}
+#cal{margin-top:34px;color:var(--info);font-size:13px}#card{height:2px;background:var(--info);margin:10px 0}#cal button{color:var(--info);font-size:18px;padding:2px 10px}
 </style>
 </head>
 <body>
@@ -78,6 +82,7 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
   <div class="title">referent · timer</div>
   <div id="list"></div>
   <button class="act quiet" id="addBtn">+ new practice</button>
+  <div id="cal">for real size: hold a bank card's long edge to this line<div id="card"></div><button id="calM">−</button><button id="calP">+</button></div>
   <p class="muted" style="margin-top:30px">What you say is kept only until it is listened to, then deleted. Nothing is saved or sent.</p>
 </section>
 
@@ -118,12 +123,12 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
   <div id="dw">
     <svg id="dial" viewBox="-112 -112 224 224" aria-hidden="true">
       <circle r="108" fill="none" stroke="#161616" stroke-width="5"/>
-      <g id="segs"></g><g id="prog"></g><path id="pz" fill="none" stroke="#faf9f6" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+      <g id="segs"></g><g id="prog"></g><path id="pz" fill="none" stroke="#faf9f6" stroke-width="2" stroke-linecap="round" opacity="0"/>
     </svg>
     <video id="vid" playsinline muted></video><div id="ov"><div id="q"></div><div id="sub"></div><svg id="viz" viewBox="-32 -32 64 64"></svg><div id="words"></div></div>
   </div>
   <button id="tapListen">tap to listen</button>
-  <div id="rCtl"><button id="endBtn">end</button><button id="nextBtn">next</button></div>
+  <div id="rCtl"><button id="endBtn">end</button><button id="sizeBtn">real size</button><button id="nextBtn">next</button></div>
 </div>
 <audio id="player" playsinline></audio>
 
@@ -311,7 +316,7 @@ function frame(){if(!running)return;const s=seq[idx],now=Date.now();let h='';
   /* cutting the silences: the recording pauses after 1.2 seconds without voice, and resumes when you speak again */
   if(cur.skip&&mr&&!mr._g&&s.kind==='respond'){const q=now-lastVoice>1200;try{if(q&&mr.state==='recording')mr.pause();else if(!q&&mr.state==='paused')mr.resume()}catch(e){}}
   /* a pause shows as a thin line drawing round inside the ring; when it closes, the practice ends */
-  const pd=now-lastVoice-1000;$('pz').setAttribute('d',s.kind==='respond'&&gapS&&!cur.talk&&stream&&pd>0?arc(0,360*Math.min(1,pd/(gapS*1000-1000)),80):'');
+  const pd=now-lastVoice-250,pzOn=s.kind==='respond'&&gapS&&!cur.talk&&stream&&pd>0;$('pz').setAttribute('d',pzOn?arc(0,360*Math.min(1,pd/(gapS*1000-250)),80):'');$('pz').setAttribute('opacity',pzOn?(.8*Math.min(1,pd/2500)).toFixed(2):0);
   if(s.kind==='respond'){const fade=gapS&&stream?Math.max(.15,1-(now-lastVoice)/(gapS*1000)):1;
     h=saw(stream?lvl:0,fade)}
   else if(s.kind==='note'){h=`<circle r="22" fill="none" stroke="#555" stroke-width="2"/>`;
@@ -319,6 +324,13 @@ function frame(){if(!running)return;const s=seq[idx],now=Date.now();let h='';
     else h+=`<circle r="5" fill="#555"/>`}
   else if(s.kind==='listen')h=`<circle r="14" fill="none" stroke="#faf9f6" stroke-width="2.5" opacity="${listening?.4+.6*Math.abs(Math.sin(now/900)):.3}"/>`;
   $('viz').innerHTML=h;requestAnimationFrame(frame)}
+/* real size: the puck's round 1.75-inch screen, about 44.5 mm across; the screen's own scale is set once against a bank card (85.6 mm) */
+let ppm=+localStorage.getItem('referent-timer-ppm')||5.03;
+function setScale(){$('card').style.width=(85.6*ppm).toFixed(0)+'px';$('run').style.setProperty('--pw',(44.45*224/216*ppm).toFixed(1)+'px')}
+[['calM',-1],['calP',1]].forEach(([id,d])=>$(id).addEventListener('click',()=>{ppm=Math.max(2,ppm*(1+d*.01));try{localStorage.setItem('referent-timer-ppm',ppm)}catch(e){}setScale()}));
+$('sizeBtn').addEventListener('click',()=>{const r=$('run').classList.toggle('real');$('sizeBtn').textContent=r?'full size':'real size';try{localStorage.setItem('referent-timer-real',r?'1':'')}catch(e){}});
+if(localStorage.getItem('referent-timer-real')){$('run').classList.add('real');$('sizeBtn').textContent='full size'}
+setScale();
 renderList();if(wide())show(list[0]);
 </script>
 </body>
