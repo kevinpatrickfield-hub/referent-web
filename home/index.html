@@ -53,6 +53,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
    practice's own axis, so leaving reads as returning down the dimension you came out along (Kevin, Dec 17) */
 #out{position:absolute;right:0;bottom:0;width:58px;height:54px;z-index:3;transform:scale(var(--k,1));transform-origin:100% 100%;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s ease}
 #out.on{opacity:1;pointer-events:auto}
+#out.on{transition:opacity .45s ease .55s}#out:not(.on){transition:opacity .3s ease} /* the way out fades in only once the page before has gone, so corner signs never blend (Kevin, Dec 20) */
 #hname{position:absolute;left:14px;bottom:14px;color:var(--info);font-size:12px;pointer-events:none}
 #out svg{width:34px;height:34px;overflow:visible;opacity:.6}#out svg.arr{width:20px;height:20px;opacity:1}#out svg.own{width:30px;height:30px;opacity:.6}
 /* test settings: hold the corner name 5 s */
@@ -75,7 +76,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 </head>
 <body>
 <main id="stage" aria-label="referent">
-  <div id="home"><span id="hname">referent</span><!-- home is the referent room: its name bottom left (Kevin, Dec 20) -->
+  <div id="home"><span id="hname" hidden>referent</span><!-- the name moved to the list's title (Kevin, Dec 20) -->
     <button id="centre" aria-label="orient"></button>
     <div id="pips" hidden></div><!-- the small circles, gone: the axes show progress now (Kevin, Dec 17) -->
     <div id="signs"></div>
@@ -99,7 +100,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 
 <script>
 {
-const VERSION='1.32'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.33'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 function fit(){
