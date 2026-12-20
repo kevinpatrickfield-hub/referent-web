@@ -56,6 +56,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .lad p{margin:0 0 9px;color:var(--info);font-size:13px;line-height:1.45}.lad .w{color:var(--ink)}
 .cont{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;color:var(--dim);font-size:14px;gap:14px;padding-bottom:20px}
 .cont svg{width:34px;height:34px;overflow:visible}
+.flowgo{position:absolute;left:50%;top:300px;width:64px;height:64px;margin-left:-32px;display:grid;place-items:center;cursor:pointer;animation:fgo 4s ease-in-out infinite}.flowgo svg{width:46px;height:46px;overflow:visible}@keyframes fgo{0%,100%{opacity:.55}50%{opacity:1}}
 .cont.open{color:var(--info)}
 #home{position:absolute;left:0;bottom:0;padding:14px 16px;color:var(--info);font-size:20px}
 #back{position:absolute;right:0;bottom:0;width:58px;height:54px;display:flex;align-items:center;justify-content:center}#back svg{width:32px;height:32px;overflow:visible;opacity:.6}#back svg line{stroke:var(--ink)!important}
@@ -366,7 +367,10 @@ function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('less
   else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
   else b.innerHTML='<div class="pg">'+p+'</div>';
   $('ldots').innerHTML=ps.length<2?'':ps.map((_,k)=>'<i class="'+(k===pg?'on':'')+'"></i>').join('');
-  const pw=b.querySelector('.pw');if(pw&&EMB&&IDS.includes(cur.id)&&parent.referentCanGo&&parent.referentCanGo(cur.id)){pw.classList.add('go');pw.onclick=ev=>{ev.stopPropagation();goIn(pw,cur.id)}}}
+  const pw=b.querySelector('.pw');if(pw&&EMB&&IDS.includes(cur.id)&&parent.referentCanGo&&parent.referentCanGo(cur.id)){pw.classList.add('go');pw.onclick=ev=>{ev.stopPropagation();goIn(pw,cur.id)}}
+  /* flow, once open: its wave under the word, held or tapped, goes into flow itself (Dec 20: flow joins the app, behind its unlock) */
+  if(cur.name==='flow'&&EMB&&parent.referentCanGo&&parent.referentCanGo('flow')){const g=document.createElement('button');g.className='flowgo';g.setAttribute('aria-label','begin flow');g.innerHTML=WAVE;
+    g.onclick=ev=>{ev.stopPropagation();goIn(g,'flow')};b.appendChild(g)}}
 /* from a practice's lesson, a tap on its sign or name goes straight into the practice (Kevin, Dec 20: no travelling sign);
    the practice's name, bottom left, comes back here */
 function goIn(pw,id){try{parent.referentGo(id)}catch(e){}setTimeout(()=>{$('lesson').classList.remove('on');try{LV='top';render();corner()}catch(e){}},900)}

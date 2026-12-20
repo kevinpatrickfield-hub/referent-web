@@ -413,7 +413,11 @@ $('pnow').onclick=()=>{delete pick(cur).start;after()};
 
 /* ---- corners ---- */
 $('out').innerHTML=S.svg('origin','#9a9a9a');
-$('out').onclick=()=>{location.href='../home/'};
+const EMBED=window.parent!==window;
+/* inside the app's frame, iPhone gives the frame no safe areas: take the app's own, so the corners clear the home bar */
+if(EMBED)try{const pd=parent.document,pr=pd.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
+  pd.body.appendChild(pr);const cs=parent.getComputedStyle(pr);document.documentElement.style.setProperty('--st',cs.paddingTop);document.documentElement.style.setProperty('--sb',cs.paddingBottom);pr.remove()}catch(e){}
+$('out').onclick=()=>{if(EMBED&&parent.referentHome){parent.referentHome();return}location.href='../home/'}; /* inside the app, home is the app's */
 $('name').onclick=()=>{if(running)return;if($('sched').classList.contains('on')){renderPage();show('page');return}if($('page').classList.contains('on')){renderList();show('list')}};
 
 /* ---- sound and wake (bell, chime and keep-awake as in the main app) ---- */
