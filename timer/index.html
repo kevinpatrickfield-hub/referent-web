@@ -165,23 +165,23 @@ const SIX=QS[19];
 const ASK=[["who would I most like to sit across a table from tonight, and why them?", "what would an ordinary day look like if it were exactly right?", "when did I last sing, and who heard it?", "what do I rehearse in my head before I say it out loud?", "what quality would I most like to wake up with tomorrow?", "what am I quietly most grateful for this week?", "if I could keep either a young mind or a young body for the rest of my life, which would I choose?", "what would I change about how I was raised, if I could change one thing?", "what do I secretly suspect about how my life will end?", "what would I like to be known for?", "what does my life story sound like in four minutes?", "what do I share with the people I love most?"], ["if something could tell me the whole truth about myself, my life and what's ahead, what would I ask it?", "what have I wanted to do for years, and what has stopped me?", "what am I proudest of having done?", "what do I need most from a friend?", "what memory do I return to when I want to feel held?", "what memory do I still avoid?", "if I knew I had one year left, what would I stop doing tomorrow, and what would I start?", "what does love do in my life, day to day?", "how warm was the home I grew up in?", "what is unfinished between me and my mother?", "what is unfinished between me and my father?", "what do I admire in someone close to me that I have never told them?"], ["what am I feeling right now, in this room?", "I wish I had someone I could share … with. what fills the gap?", "what would a new close friend need to know about me?", "when did I last cry in front of someone? and alone?", "what embarrasses me still, years later?", "what is too serious, for me, to joke about?", "if I died this evening without speaking to anyone, what would I most regret leaving unsaid, and to whom, and why haven't I said it?", "if my home were burning and everyone I love were safe, what one thing would I go back for?", "whose death would undo me most?", "what problem am I carrying, and what would I tell a friend who carried it?", "how do I think others see me when I'm struggling?", "what do I like about myself already?"]];
 /* four patterns (share, echo, drift, feel) and three distinct practices (gaze, the stream, labeling); the 36 questions wait */
 const DEFAULTS=[
-  P('share','share','what is this?','',3,[S('respond',5),S('listen',5)]),
+  P('share','dwell','what is this?','',3,[S('respond',5),S('listen',5)]),
   Object.assign(P('echo','echo','what is this?','',3,[S('respond',3),S('listen',3),S('reflect',2),S('listen',2),S('reflect',1),S('listen',1)]),{rp:0}),
   Object.assign(P('drift','drift',"what\u2019s on your mind?",'free associate',3,[S('respond',3),S('listen',3),S('quiet',3)],1),{pre:1,skip:true}),
   P('gaze','gaze','','',1,[S('quiet',7)]),
   Object.assign(P('ask1','ask · set 1','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[0]}),
   Object.assign(P('ask2','ask · set 2','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[1]}),
   Object.assign(P('ask3','ask · set 3','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[2]}),
-  P('stream','the stream','','',3,[S('respond',7),S('quiet',3)],0,12),
-  P('note','labeling',SIX,'',1,[S('note',20),S('listen',5),S('quiet',5)]),
-  P('sharew','share, written','what is this?','',3,[S('quiet',5),S('write',7)]),
-  Object.assign(P('sharev','share, with video','what is this?','',3,[S('respond',5),S('listen',5)]),{video:true}),
+  P('stream','pour','','',3,[S('respond',7),S('quiet',3)],0,12),
+  P('note','name',SIX,'',1,[S('note',20),S('listen',5),S('quiet',5)]),
+  P('sharew','dwell, written','what is this?','',3,[S('quiet',5),S('write',7)]),
+  Object.assign(P('sharev','dwell, with video','what is this?','',3,[S('respond',5),S('listen',5)]),{video:true}),
   /* witness: together; A and B show whose turn it is */
-  P('sharet','share, together','what is this?','',3,[S('a',5),S('b',5)]),
+  P('sharet','dwell, together','what is this?','',3,[S('a',5),S('b',5)]),
   Object.assign(P('echot','echo, together','what matters most to you right now?','',2,[S('b',3),S('a',2),S('b',1),S('a',3),S('b',2),S('a',1)]),{rp:0}),
   P('driftt','drift, together',"what\u2019s on your mind?",'free associate',4,[S('a',3),S('quiet',1),S('b',3),S('quiet',1)]),
   P('followt','follow, together','what\u2019s here?','what\u2019s under that?',1,[S('a',4),S('b',2),S('a',4),S('b',2),S('a',4),S('b',4),S('a',2),S('b',4),S('a',2),S('b',4)]),
-  P('notet','note, together',SIX,'',5,[S('a',3),S('b',3)]),
+  P('notet','name, together',SIX,'',5,[S('a',3),S('b',3)]),
   Object.assign(P('askt','ask, together','','',12,[S('a',2),S('b',2)]),{qs:ASK[0]}),
   Object.assign(P('gazet','gaze, together','','',1,[S('quiet',7)]),{w:1})
 ];
@@ -191,7 +191,10 @@ let list;try{list=JSON.parse(localStorage.getItem(KEY)).list}catch(e){}
 /* v4 reshaped the built-in practices (Dec 20): they start fresh once, and your own practices come across */
 if(!Array.isArray(list)){try{const old=JSON.parse(localStorage.getItem('referent-timer-3')).list.filter(p=>!p.id);if(old.length)list=clone(DEFAULTS).concat(old)}catch(e){}}
 if(!Array.isArray(list))list=clone(DEFAULTS);
-DEFAULTS.forEach(d=>{if(!list.some(p=>p.id===d.id))list.push(clone(d))});  /* new presets reach a saved list */
+DEFAULTS.forEach(d=>{if(!list.some(p=>p.id===d.id))list.push(clone(d))});  
+/* the new names reach a saved list, unless you renamed it yourself (Kevin, Dec 20): share is dwell, the stream is pour (follow stays follow, together), labeling and note are name */
+{const OLD={share:'share',stream:'the stream',note:'labeling',sharew:'share, written',sharev:'share, with video',sharet:'share, together',notet:'note, together'};
+ list.forEach(p=>{if(OLD[p.id]&&p.name===OLD[p.id]){const d=DEFAULTS.find(x=>x.id===p.id);if(d)p.name=d.name}})}  /* new presets reach a saved list */
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({list}))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -223,7 +226,10 @@ const DESC={share:'one question, answered again and again',echo:'say back what y
   ask1:'a new question each time, answered and let go',ask2:'a new question each time, answered and let go',ask3:'a new question each time, answered and let go',stream:'keep going, without stopping',
   note:'name what the mind is doing, a few words at a time',sharew:'one question, answered on the page',sharev:'the mirror, shifted in time',sharet:'one question, answered again and again, in long turns',
   echot:'say back what you heard, as plainly as you can',driftt:'one thought leads to the next, between you',followt:'keep going, further into what was said',notet:'one word at a time, taking turns',askt:'a new question each time, answered and let go',gazet:'eye contact, with no words at all'};
-const order=()=>list.filter(p=>!together(p)).concat(list.filter(together));
+/* gaze, name, dwell, echo, drift, ask, pour: pour last, the most open (Kevin, Dec 20) */
+const RANK=['gaze','note','share','sharew','sharev','echo','drift','ask1','ask2','ask3','stream','gazet','notet','sharet','echot','driftt','askt','followt'];
+const rk=p=>{const i=RANK.indexOf(p.id);return i<0?99:i};
+const order=()=>{const o=list.slice().sort((a,b)=>rk(a)-rk(b));return o.filter(p=>!together(p)).concat(o.filter(together))};
 function show(p){cur=p;renderList();const o=order(),i=o.indexOf(p);
   $('pName').textContent=p.name;$('pDesc').textContent=p.d||DESC[p.id]||p.q||'';$('pTime').textContent=fmt(total(p))+' minutes';$('pBars').innerHTML=bars(p).replace(/<text[^>]*>[^<]*<\/text>/g,'');
   $('pDots').innerHTML=o.map(q=>`<i class="${q===p?'on':''}"></i>`).join('');drawSign(0);

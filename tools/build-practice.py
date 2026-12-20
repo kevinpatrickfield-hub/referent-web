@@ -21,10 +21,11 @@ APP=r'''
    The room is the stone, with the chosen practice's name under it. A tap on the name dissolves the stone, and the
    practices swipe in a row where the name was, with a line, the bars and the time above. A tap on the name in the
    middle chooses it and brings the stone back. Hold the stone: the sign draws, and the practice begins. No timer shows. */
-const WON=['share','echo','drift','gaze','ask1','stream','note'],WIT=['sharet','echot','driftt','followt','notet','askt','gazet'];
+const WON=['gaze','note','share','echo','drift','ask1','stream'],WIT=['gazet','notet','sharet','echot','driftt','askt','followt']; /* gaze, name, dwell, echo, drift, ask, pour (Kevin, Dec 20) */
 const IDS7=NOW_P==='witness'?WIT:WON;
 const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean);
-const NM=p=>p.id==='ask1'||p.id==='askt'?'ask':p.id==='note'?'labeling':String(p.name).replace(/, together$/,'');
+const NAMES={gaze:'gaze',note:'name',stream:'pour',share:'dwell',echo:'echo',drift:'drift',ask1:'ask',follow:'follow'}; /* together, pour is follow: the listener asks what's under that (Kevin, Dec 20) */ /* Kevin, Dec 20: share is dwell, labeling is name */
+const NM=p=>NAMES[(NOW_P==='witness'?p.id.replace(/t$/,''):p.id).replace(/^ask$/,'ask1')]||String(p.name).replace(/, together$/,'');
 const NOTE={gaze:'a mirror'}; /* a practice that needs something says so, briefly, by its time (Kevin, Dec 20) */
 const fm=p=>fmt(total(p))+'m'+(NOTE[p.id]?' · '+NOTE[p.id]:'');
 const PK='referent-home-pick-'+NOW_P;
