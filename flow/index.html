@@ -145,8 +145,8 @@ const FLOWS=[
 function blocks(f,size,tog){
   let b,br=[];
   if(f.sizes){b=[];f.sizes[size].g.forEach(g=>{b=b.concat(g);br.push(b.length)});br.pop()}else b=f.b;
-  /* arrive opens every flow, a few minutes breathing along, and comes nowhere else (Kevin, Dec 20) */
-  b=[['arrive',3],...b.filter(x=>x[0]!=='arrive')];
+  /* no arrive in flow: know carries the sitting; arrive stays the practice of remembering through the day (Kevin, Dec 20) */
+  b=b.filter(x=>x[0]!=='arrive');
   if(tog)b=b.map(x=>x[0]==='wonder'?['witness',x[1]]:x);
   return {b,br};
 }
@@ -155,7 +155,7 @@ const WN7=['gaze','dwell','echo','drift','ask','pour','name','gaze'];
 function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
   if(x[0]==='wonder'||x[0]==='witness')return f.n==='dissolve'?WN7[w++]:f.n==='woven'?'ask':x[0];
   if(x[0]!=='become')return x[0];
-  if(x[2]&&x[2].k)return 'walk, noticing '+x[2].k+' things';
+  if(x[2]&&x[2].k)return 'walk';
   if(f.n==='woven'||f.n==='still · moving')return 'become';
   if(x[1]>=60)return 'lunch';
   if(f.n==='retreat')return (k++)%2?'walk':'tea';
@@ -258,7 +258,7 @@ function holdOn(el,id,get,done){
 
 /* ---- running a flow ---- */
 let R=null,tick=0,lastI=-1,lastP=-1,ringT=0;
-function plan(){const f=FLOWS[R.f],{b}=blocks(f,R.size,R.tog);let t=R.t0;return b.map(x=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0};t+=x[1]*MIN;s.z=t;return s})}
+function plan(){const f=FLOWS[R.f],{b}=blocks(f,R.size,R.tog);let t=R.t0;const L=labels(f,b);return b.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,lab:L[j]};t+=x[1]*MIN;s.z=t;return s})}
 function begin(){
   const p=pick(cur);R={f:cur,size:p.size,tog:p.tog,t0:Date.now()};st.run=R;save();
   startRun(true);
@@ -277,8 +277,8 @@ function step(fresh){
   let i=B.findIndex(x=>now<x.z);
   if(i<0){finish(now-B[B.length-1].z<5000);return}
   /* a walk with noticings: a soft chime, and notice's sign for 30 seconds, k times spread through the walk */
-  const s=B[i];let pk=-1;if(s.k){const g=(s.z-s.a)/s.k;for(let j=0;j<s.k;j++){const t=s.a+(j+.5)*g;if(now>=t&&now<t+Math.min(30000,g*.5))pk=j}}
-  SEC={n:pk>=0?'notice':s.n,a:pk>=0?s.a+(pk+.5)*(s.z-s.a)/s.k:s.a,z:pk>=0?s.a+(pk+.5)*(s.z-s.a)/s.k+Math.min(30000,(s.z-s.a)/s.k*.5):s.z};
+  const s=B[i],pk=-1; /* the walk's noticings are windows on its bar now, not prompts (Kevin, Dec 20) */
+  SEC={n:s.n,a:s.a,z:s.z,i,k:s.n==='notice'?Math.min(7,s.k||s.m):s.k,lab:s.lab};
   if(i===lastI&&pk!==lastP){if(pk>=0)chime();lastP=pk}
   if(i!==lastI){lastP=pk;
     /* a chime as each new section begins (not when reopened long after it began) */
@@ -327,11 +327,15 @@ function cornersRun(h,arm,q){if(q<=0)return'';const L=q*8*h,V=[[-h,-h+arm],[-h,-
 const SIT={
   /* arrive: the bold ring, and a light breathing in the window */
   arrive:(q,t)=>{const b=.5-.5*Math.cos(2*Math.PI*t/10000);return `<circle r="${(6+16*b).toFixed(2)}" fill="${W}" opacity="${(.12+.3*b).toFixed(3)}"/><circle r="32" fill="none" stroke="${W}" stroke-width="5.5"/>`},
-  /* become: the 3 lines, drawn white one after another over the minutes, bottom first */
-  become:(q,t)=>{const L=[[-36,18,12,18],[-24,0,24,0],[-12,-18,36,-18]];return L.map(([x1,y1,x2,y2],i)=>{const u=cl(q*3-i);
+  /* become (old): the 3 lines, drawn white one after another */
+  become0:(q,t)=>{const L=[[-36,18,12,18],[-24,0,24,0],[-12,-18,36,-18]];return L.map(([x1,y1,x2,y2],i)=>{const u=cl(q*3-i);
     return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${G}" stroke-width="5" stroke-linecap="round"/>`+(u>0?`<line x1="${x1}" y1="${y1}" x2="${(x1+(x2-x1)*u).toFixed(2)}" y2="${y2}" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`:'')}).join('')},
-  /* notice: the corners, white running round them over the minutes */
-  notice:(q,t)=>S.g('notice',G)+`<path d="${cornersRun(30,20,q)}" stroke="${W}" stroke-width="5" stroke-linecap="round" fill="none"/>`,
+  /* notice (old): the corners, white running round them */
+  notice0:(q,t)=>S.g('notice',G)+`<path d="${cornersRun(30,20,q)}" stroke="${W}" stroke-width="5" stroke-linecap="round" fill="none"/>`,
+  /* become: what you're doing, by name, and a bar loading across; a walk's noticings are windows on it (Kevin, Dec 20) */
+  become:(q,t)=>`<g transform="translate(0 -22) scale(.42)">${S.g('become',W)}</g><text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+bar(q,SEC.k),
+  /* notice: open; the bar shows the time to notice, its windows how many, each filled with a tap */
+  notice:(q,t)=>`<g transform="translate(0 -14) scale(.5)">${S.g('notice',W)}</g>`+bar(q,SEC.k,24),
   /* know: as in the app, the ring opens out large; white fills round it over the minutes; faint circles close in to the centre */
   know:(q,t)=>{const o=eio(cl(t/2600)),r=32+12*o,dot=1-cl(t/5000);let rip='';
     for(let i=0;i<3;i++){const u=(t-2600-i*6000)/18000,k=((u%1)+1)%1,s=Math.sin(Math.PI*k);if(u>0)rip+=`<circle r="${(r*.92*(1-eio(k))).toFixed(2)}" fill="none" stroke="${W}" stroke-width=".35" opacity="${(.42*s*s).toFixed(3)}"/>`}
@@ -342,7 +346,16 @@ const SIT={
   /* witness: two rings drawn one after the other over the minutes, as its hold draws them */
   witness:(q,t)=>[-12,12].map((x,i)=>{const u=cl(q*2-i),C=2*Math.PI*24;return `<circle cx="${x}" r="24" fill="none" stroke="${G}" stroke-width="5"/><circle cx="${x}" r="24" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 ${x} 0)" stroke-dasharray="${(C*u).toFixed(2)} ${C.toFixed(2)}" opacity="${u>0?1:0}"/>`}).join('')
 };
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function bar(q,k,y=22){const x0=-40,x1=40,x=x0+(x1-x0)*q,m=(R&&R.marks&&R.marks[SEC.i])||0;let w='';
+  for(let j=0;j<(k||0);j++){const cx=x0+(x1-x0)*(j+.5)/k;w+=`<rect x="${(cx-2.6).toFixed(2)}" y="${y-2.6}" width="5.2" height="5.2" fill="${j<m?W:'#000'}" stroke="${j<m?W:G}" stroke-width="1.1"/>`}
+  return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`+(q>0?`<line x1="${x0}" y1="${y}" x2="${x.toFixed(2)}" y2="${y}" stroke="${W}" stroke-width="2" stroke-linecap="round"/>`:'')+w}
 function sitLoop(){if(SEC){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t)}sitRaf=requestAnimationFrame(sitLoop)}
+
+/* a tap during notice (or a walk with noticings) fills the next window */
+{let d0=0;$('rbig').addEventListener('pointerdown',()=>{d0=Date.now()});$('rbig').addEventListener('pointerup',()=>{if(!running||!SEC||!SEC.k||Date.now()-d0>400)return;
+  R.marks=R.marks||{};const m=R.marks[SEC.i]||0;if(m<SEC.k){R.marks[SEC.i]=m+1;st.run=R;save();buzzT()}})}
+const buzzT=()=>{try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}};
 
 /* ---- corners ---- */
 $('out').innerHTML=S.svg('origin','#9a9a9a');
