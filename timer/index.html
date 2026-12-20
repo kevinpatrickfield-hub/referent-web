@@ -45,6 +45,7 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
 #sub{color:var(--info);font-size:14px;margin-top:4px;min-height:0}
 #viz{width:64px;height:64px;margin:14px 0 10px;overflow:visible}
 #words{font-size:14px;letter-spacing:.03em;color:#555}
+#words.ab{font-size:34px;font-weight:300}#words.ab span{margin:0 16px}
 #words span{margin:0 7px;transition:color .6s}#words span.on{color:var(--ink)}
 .qs{color:var(--ink);font-size:17px;margin:18px 0 2px}
 .rec{animation:pulse 2.4s ease-in-out infinite}
@@ -78,7 +79,9 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
   <div class="muted" style="margin:14px 0 4px">question</div>
   <select id="qSel" style="width:100%"></select>
   <input id="qOther" placeholder="your question" autocomplete="off" style="width:100%;margin-top:8px">
-  <input id="subIn" placeholder="(a few words beneath it)" autocomplete="off" style="width:100%;margin-top:8px">
+  <div class="muted" style="margin:16px 0 4px">after the first round</div>
+  <select id="q2Sel" style="width:100%"></select>
+  <input id="q2Other" placeholder="your question" autocomplete="off" style="width:100%;margin-top:8px">
   <div class="muted" style="margin:22px 0 4px">one round, minutes</div>
   <div id="eSteps"></div>
   <button class="act quiet" id="addStep">+ step</button>
@@ -104,23 +107,27 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
 
 <script>
 /* ---- the practices, alone (from "witness and wonder, 8 practices", Dec 20, 2026, as Kevin trimmed them) ---- */
-const KINDS={respond:'respond',note:'note',listen:'listen',quiet:'silence',write:'write'};
+const KINDS={respond:'respond',note:'note',listen:'listen',quiet:'silence',write:'write',a:'A',b:'B'};  /* A and B: whose turn it is, together (witness) */
 const QS=['what is this?','who am I?','why am I here?','what do I desire?','who is in control?','where am I from?','what is another?',
   "what\u2019s on your mind?","what\u2019s alive for you right now?",'what are you noticing in your body?','what do you want right now?','what are you not saying?',
   'what matters most to you right now?','what are you carrying today?','what do you wish people understood about you?','when did you last feel fully yourself?',
-  'what are you afraid of losing?','what are you learning?',"what\u2019s hard right now?",'remembering · planning · imagining · seeing · hearing · feeling'];
+  'what are you afraid of losing?','what are you learning?',"what\u2019s hard right now?",'remembering · planning · imagining · seeing · hearing · feeling','free associate','what do you feel now?'];
 const S=(kind,min)=>({kind,min});
-const P=(id,name,q,sub,rounds,steps,close,gap)=>({id,name,q,sub,rounds,steps,close:close||0,gap:gap||0});
+const P=(id,name,q,q2,rounds,steps,close,gap)=>({id,name,q,q2,rounds,steps,close:close||0,gap:gap||0});
+const SIX=QS[19];
+/* four patterns (share, echo, drift, feel) and three distinct practices (gaze, the stream, labeling); the 36 questions wait */
 const DEFAULTS=[
-  P('mirror','gaze · the mirror','','',1,[S('quiet',7)]),
-  P('dyad','share · the dyad, alone','what is this?','',3,[S('respond',4),S('listen',4),S('quiet',4)]),
-  P('dyadw','share · the dyad, written','what is this?','',3,[S('quiet',5),S('write',7)]),
-  P('echo','echo','what matters most to you right now?','',3,[S('quiet',1),S('respond',3),S('listen',3),S('respond',2),S('listen',2),S('respond',1),S('listen',1)]),
-  P('thread','drift · the thread',"what\u2019s on your mind?",'free associate',3,[S('respond',4),S('listen',4),S('quiet',1)],3),
-  P('stream','follow · the stream','','without stopping',3,[S('respond',7),S('quiet',3)],0,12),
-  P('note','note · labeling',QS[QS.length-1],'',1,[S('note',20),S('listen',5),S('quiet',5)])
+  P('share','share','what is this?','',3,[S('respond',4),S('listen',4),S('quiet',4)]),
+  P('echo','echo','what is this?','',3,[S('respond',3),S('listen',3),S('respond',2),S('listen',2),S('respond',1),S('listen',1)]),
+  P('drift','drift',"what\u2019s on your mind?",'free associate',4,[S('respond',4),S('listen',4)]),
+  P('feel','feel',"what\u2019s alive for you right now?",'what do you feel now?',6,[S('respond',4),S('quiet',1)],0,12),
+  P('gaze','gaze','','',1,[S('quiet',7)]),
+  P('stream','the stream','','',3,[S('respond',7),S('quiet',3)],0,12),
+  P('note','labeling',SIX,'',1,[S('note',20),S('listen',5),S('quiet',5)]),
+  P('sharew','share, written','what is this?','',3,[S('quiet',5),S('write',7)]),
+  P('sharet','share, together','what is this?','',3,[S('a',5),S('b',5)])
 ];
-const KEY='referent-timer-2';
+const KEY='referent-timer-3';
 const clone=o=>JSON.parse(JSON.stringify(o));
 let list;try{list=JSON.parse(localStorage.getItem(KEY)).list}catch(e){}
 if(!Array.isArray(list))list=clone(DEFAULTS);
@@ -135,19 +142,21 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 
 function renderList(){$('list').innerHTML=list.map((p,i)=>`<button class="row" data-i="${i}"><span>${esc(p.name)}</span><small>${fmt(total(p))} min</small></button>`).join('');
   $('list').querySelectorAll('.row').forEach(b=>b.addEventListener('click',()=>show(list[+b.dataset.i])))}
-function show(p){cur=p;$('sName').textContent=p.name;$('sTotal').textContent=fmt(total(p))+' minutes';$('sQ').textContent=p.q||'';$('sSub').textContent=p.sub||'';
+function show(p){cur=p;$('sName').textContent=p.name;$('sTotal').textContent=fmt(total(p))+' minutes';$('sQ').textContent=p.q||'';$('sSub').textContent=p.q2?'then: '+p.q2:'';
   $('sSteps').innerHTML=p.steps.map(s=>`<b>${KINDS[s.kind]}</b> ${fmt(s.min)}`).join('<br>')+(p.rounds>1?`<br>× ${p.rounds}`:'')+(+p.close?`<br>then <b>silence</b> ${fmt(p.close)}`:'')+
     (+p.gap?`<br>a pause of ${p.gap} seconds ends it`:'');go('vShow')}
 
 /* ---- editing ---- */
-$('qSel').innerHTML='<option value="">no question</option>'+QS.map((q,i)=>`<option value="${i}">${esc(q)}</option>`).join('')+'<option value="o">another question…</option>';
-$('qSel').addEventListener('change',()=>{$('qOther').style.display=$('qSel').value==='o'?'block':'none'});
+const opts=QS.map((q,i)=>`<option value="${i}">${esc(q)}</option>`).join('')+'<option value="o">another question…</option>';
+$('qSel').innerHTML='<option value="">no question</option>'+opts;$('q2Sel').innerHTML='<option value="">the same question</option>'+opts;
+const qSet=(k,q)=>{const i=QS.indexOf(q);$(k+'Sel').value=!q?'':i>=0?String(i):'o';$(k+'Other').value=i<0?q||'':'';$(k+'Other').style.display=$(k+'Sel').value==='o'?'block':'none'};
+const qGet=k=>{const v=$(k+'Sel').value;return v===''?'':v==='o'?$(k+'Other').value.trim():QS[+v]};
+['q','q2'].forEach(k=>$(k+'Sel').addEventListener('change',()=>{$(k+'Other').style.display=$(k+'Sel').value==='o'?'block':'none'}));
 function edRow(s){const d=document.createElement('div');d.className='ed';
   d.innerHTML=`<select>${Object.entries(KINDS).map(([k,v])=>`<option value="${k}"${k===s.kind?' selected':''}>${v}</option>`).join('')}</select>
   <input class="m" type="number" inputmode="decimal" min="0.25" step="0.5"><button class="x" aria-label="remove">×</button>`;
   d.querySelector('.m').value=s.min;d.querySelector('.x').addEventListener('click',()=>d.remove());$('eSteps').appendChild(d)}
-function edit(p){$('name').value=p.name;const qi=QS.indexOf(p.q);$('qSel').value=!p.q?'':qi>=0?String(qi):'o';$('qOther').value=qi<0?p.q:'';
-  $('qOther').style.display=$('qSel').value==='o'?'block':'none';$('subIn').value=p.sub||'';
+function edit(p){$('name').value=p.name;qSet('q',p.q);qSet('q2',p.q2);
   $('eSteps').innerHTML='';p.steps.forEach(edRow);$('rounds').value=p.rounds;$('close').value=p.close||0;$('gap').value=p.gap||0;
   $('resetBtn').textContent=p.id&&DEFAULTS.some(d=>d.id===p.id)?'restore the original':'delete';go('vEdit')}
 $('editBtn').addEventListener('click',()=>edit(cur));
@@ -155,7 +164,7 @@ $('addBtn').addEventListener('click',()=>{cur=P('','','what is this?','',1,[S('r
 $('addStep').addEventListener('click',()=>edRow(S('quiet',1)));
 $('cancelBtn').addEventListener('click',()=>{if(cur.isNew){renderList();go('vList')}else show(cur)});
 $('saveBtn').addEventListener('click',()=>{const steps=[...$('eSteps').children].map(d=>S(d.querySelector('select').value,Math.max(.25,+d.querySelector('.m').value||1)));
-  if(!steps.length)return;const v=$('qSel').value;cur.q=v===''?'':v==='o'?$('qOther').value.trim():QS[+v];cur.sub=$('subIn').value.trim();
+  if(!steps.length)return;cur.q=qGet('q');cur.q2=qGet('q2');
   cur.name=$('name').value.trim()||cur.q||'practice';cur.steps=steps;cur.rounds=Math.max(1,Math.round(+$('rounds').value||1));
   cur.close=Math.max(0,+$('close').value||0);cur.gap=Math.max(0,Math.round(+$('gap').value||0));
   if(cur.isNew){delete cur.isNew;list.push(cur)}save();show(cur)});
@@ -214,18 +223,19 @@ function buildDial(){const tot=seq.reduce((a,s)=>a+s.min,0),g=seq.length>1?GAP:0
   $('segs').innerHTML=arcs.map(([a,b])=>`<path d="${arc(a,b)}" fill="none" stroke="#555" stroke-width="2.4" stroke-linecap="round"/>`).join('');
   $('prog').innerHTML=arcs.map(()=>`<path fill="none" stroke="#faf9f6" stroke-width="5.5" stroke-linecap="round"/>`).join('');
   const ks=Object.keys(KINDS).filter(k=>seq.some(s=>s.kind===k));
-  $('words').innerHTML=ks.length>1?ks.map(k=>`<span data-k="${k}">${KINDS[k]}</span>`).join(''):''}
+  $('words').className=ks.every(k=>k==='a'||k==='b')?'ab':'';$('words').innerHTML=ks.length>1?ks.map(k=>`<span data-k="${k}">${KINDS[k]}</span>`).join(''):''}
 function fill(i,f){const p=$('prog').children[i];if(!p)return;const[a,b]=arcs[i];p.setAttribute('d',f>0?arc(a,a+(b-a)*Math.min(1,f)):'')}
-function flatten(p){const out=[];for(let r=0;r<p.rounds;r++)p.steps.forEach(s=>out.push({kind:s.kind,min:+s.min}));if(+p.close)out.push(S('quiet',+p.close));
+function flatten(p){const out=[];for(let r=0;r<p.rounds;r++)p.steps.forEach(s=>out.push({kind:s.kind,min:+s.min,r}));if(+p.close)out.push({kind:'quiet',min:+p.close,r:p.rounds});
   out.forEach((s,i)=>{if(s.kind!=='respond')return;for(let j=i+1;j<out.length;j++){if(out[j].kind==='listen'){s.rec=true;break}if(out[j].kind==='respond'||out[j].kind==='note')break}});return out}
 
 $('beginBtn').addEventListener('click',async()=>{audio();wake(true);
   try{player.src=silentWav();player.play().catch(()=>{})}catch(e){}
-  gapS=+cur.gap||0;seq=flatten(cur);idx=0;running=true;buildDial();$('q').textContent=cur.q||'';$('q').style.fontSize=(cur.q||'').length>40?'14px':'';$('q').style.maxWidth=(cur.q||'').length>40?'74%':'';$('sub').textContent=cur.sub||'';$('run').classList.add('on');
+  gapS=+cur.gap||0;seq=flatten(cur);idx=0;running=true;buildDial();$('run').classList.add('on');
   if(seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&gapS))){await micOn();micOff()}
   if(running){startStep();requestAnimationFrame(frame)}});
 const needsMic=s=>s.kind==='note'||(s.kind==='respond'&&(s.rec||gapS>0));
-async function startStep(){const s=seq[idx];bell();$('sub').textContent=cur.sub||'';noteT0=0;
+function showQ(r){const q=(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').style.fontSize=q.length>40?'14px':'';$('q').style.maxWidth=q.length>40?'74%':''}
+async function startStep(){const s=seq[idx];bell();showQ(s.r);$('sub').textContent='';noteT0=0;
   document.querySelectorAll('#words span').forEach(e=>e.classList.toggle('on',e.dataset.k===s.kind));
   t0=Date.now();tEnd=t0+s.min*60000;lastVoice=t0;clearInterval(tick);tick=setInterval(step,200);
   if(needsMic(s)){if(await micOn()&&s.kind==='respond'&&s.rec&&running&&seq[idx]===s)startRec()}
