@@ -23,8 +23,8 @@ body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-se
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 [hidden]{display:none!important}
 body{display:flex;align-items:center;justify-content:center;padding-bottom:var(--gapb,0px);box-sizing:border-box} /* the stage centred by the page itself, so no left/top meets zoom (v1.26: Safari went white) */
-#stage{position:relative;flex:none;width:calc(360px * var(--k,1));height:calc(413px * var(--k,1)); /* real size: no zoom or transform around the frames (v1.28) */ /* zoom, not a scale transform: iOS mis-aims taps inside iframes under a transform (Kevin, Dec 19) */outline:1px solid #161616;outline-offset:2px;overflow:hidden}
-#home{position:absolute;left:0;top:0;width:360px;height:413px;transform:scale(var(--k,1));transform-origin:0 0;transition:opacity .6s ease}
+#stage{position:relative;flex:none;width:var(--sw,100vw);height:var(--sh,100vh); /* v1.41: the whole iPhone screen, no Light Phone frame (Kevin, Dec 20) */ /* real size: no zoom or transform around the frames (v1.28) */ /* zoom, not a scale transform: iOS mis-aims taps inside iframes under a transform (Kevin, Dec 19) */overflow:hidden}
+#home{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1));transform-origin:0 0;transition:opacity .6s ease}
 #home.away{opacity:0;pointer-events:none}
 /* orient in the middle, the other 6 signs on the ends of its three axes (Kevin, Dec 16, "E"; orient 100 px, a little smaller than the mock-up): drawn like the corner
    of a cube, three solid halves (up, down-left, down-right) and three dotted halves behind. Each half starts grey and
@@ -45,26 +45,26 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 .sign .nm{position:absolute;left:50%;top:calc(50% + 50px);transform:translateX(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .sign .nm.on{opacity:1}
 /* wordless: the corner is empty; holding it 5 s opens the test settings */
-#name{position:absolute;bottom:0;right:0;width:96px;height:44px}
+#dev{position:fixed;left:0;top:0;width:64px;height:64px;z-index:6;touch-action:none} /* developer settings: an invisible 2-second hold in the upper-left corner (Kevin, Dec 20) */
 /* a practice: its own frame, the Light Phone's size */
 .frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;color-scheme:dark;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .frame.on{opacity:1;pointer-events:auto}
 /* the way back from a practice: an arrow in the bottom-left corner that points back toward the centre, along the
    practice's own axis, so leaving reads as returning down the dimension you came out along (Kevin, Dec 17) */
-#out{position:absolute;right:0;bottom:0;width:58px;height:54px;z-index:3;transform:scale(var(--k,1));transform-origin:100% 100%;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s ease}
+#out{position:absolute;right:0;bottom:var(--sb,0px);width:58px;height:54px;z-index:3;transform:scale(var(--k,1));transform-origin:100% 100%;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s ease}
 #out.on{opacity:1;pointer-events:auto}
 #out.on{transition:opacity .45s ease .55s}#out:not(.on){transition:opacity .3s ease} /* the way out fades in only once the page before has gone, so corner signs never blend (Kevin, Dec 20) */
 #hname{position:absolute;left:14px;bottom:14px;color:var(--info);font-size:12px;pointer-events:none}
 #out svg{width:34px;height:34px;overflow:visible;opacity:.6}#out svg.arr{width:20px;height:20px;opacity:1}#out svg.own{width:30px;height:30px;opacity:.6}
 /* test settings: hold the corner name 5 s */
-#test{position:absolute;left:0;top:0;width:360px;height:413px;transform:scale(var(--k,1));transform-origin:0 0;background:#000;z-index:5;display:flex;align-items:center;justify-content:center}
+#test{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1));transform-origin:0 0;background:#000;z-index:5;display:flex;align-items:center;justify-content:center}
 #test div{display:flex;flex-direction:column;align-items:flex-start}
 #test button{padding:10px 0;font-size:16px}
 #test .h{color:var(--grey);font-size:13px;margin-bottom:6px}
 #test .ver{color:var(--dim);font-size:11px;margin-top:14px}
 /* tester mode: a row of test buttons under the screen, outside the Light-sized frame */
-#build{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);text-align:center;color:#4a4845;font-size:11px;pointer-events:none;z-index:4}
-#tbar{position:fixed;left:0;right:0;top:calc(50% - var(--lift,0px) + 206.5px * var(--k,1) + 14px);display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;padding:0 16px;z-index:4}
+#build{display:none;position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);text-align:center;color:#4a4845;font-size:11px;pointer-events:none;z-index:4}
+#tbar{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 2px);display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;padding:0 16px;z-index:4}
 #tbar button{color:var(--dim);font-size:13px;padding:8px 2px}
 #tbar button:active{color:var(--grey)}
 #hint{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:32px;text-align:center}
@@ -80,7 +80,6 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
     <button id="centre" aria-label="origin"></button>
     <div id="pips" hidden></div><!-- the small circles, gone: the axes show progress now (Kevin, Dec 17) -->
     <div id="signs"></div>
-    <button id="name" aria-label="test settings"></button>
   </div>
   <button id="out" aria-label="back"></button>
   <section id="test" hidden>
@@ -95,16 +94,26 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
   </section>
 </main>
 <nav id="tbar" aria-label="tester"></nav>
+<button id="dev" aria-label="developer settings"></button>
 <div id="build"></div>
 <div id="hint" hidden role="dialog"></div>
 
 <script>
 {
-const VERSION='1.39'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.41'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
+let FIT=null;
+/* each page keeps its own 360 x 413 layout, placed like home; its corners move out to the screen's corners */
+function fitFrame(f){if(!FIT)return;try{const d=f.contentDocument.documentElement,{k,fx,fy,H,sb}=FIT;
+  d.style.setProperty('--fk',String(k));d.style.setProperty('--fx',fx+'px');d.style.setProperty('--fy',fy+'px');
+  d.style.setProperty('--cl',(-fx/k)+'px');d.style.setProperty('--cr',(fx/k)+'px');d.style.setProperty('--cy',((H-sb-fy)/k-413)+'px')}catch(e){}}
 function fit(){
-  const k=Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k));
+  /* v1.41: the Light Phone's 360 x 413 screen, as wide as the iPhone, a little above the middle; the corners at the iPhone's own corners */
+  const W=innerWidth,Hh=innerHeight,k=Math.min(W/360,(Hh-150)/413),fx=(W-360*k)/2,fy=Math.max(0,(Hh-413*k)/2-Hh*.03);
+  const pr=document.createElement('div');pr.style.cssText='position:fixed;bottom:0;height:env(safe-area-inset-bottom);width:1px;visibility:hidden';document.body.appendChild(pr);const sb=Math.max(10,pr.offsetHeight);pr.remove();
+  const ds=document.documentElement.style;ds.setProperty('--k',String(k));ds.setProperty('--fx',fx+'px');ds.setProperty('--fy',fy+'px');ds.setProperty('--sw',W+'px');ds.setProperty('--sh',Hh+'px');ds.setProperty('--sb',sb+'px');
+  FIT={k,fx,fy,W,H:Hh,sb};document.querySelectorAll('iframe.frame').forEach(fitFrame);
   /* centred on the whole screen, even if a home-screen app starts below the status bar */
   const gap=navigator.standalone?Math.max(0,Math.min(80,screen.height-innerHeight)):0;
   /* v1.29: no lift. With the translucent status bar the page already fills the whole screen, and lifting by the gap put home too high (Kevin, Dec 19) */
@@ -247,7 +256,7 @@ function open(a){
   let ready=Promise.resolve();
   if(!f){f=document.createElement('iframe');f.className='frame';f.title='referent · '+a.id;
     f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');
-    ready=new Promise(ok=>{f.addEventListener('load',()=>{try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}#name{right:auto!important;left:2px!important}' /* names bottom left, the way out bottom right (Kevin, Dec 17) */;f.contentDocument.head.appendChild(st);if(a.id!=='orient'){const nm=f.contentDocument.getElementById('name');if(nm)nm.addEventListener('click',e=>{if(f.contentDocument.body.classList.contains('busy'))return;e.stopImmediatePropagation();e.preventDefault();window.referentLesson(a.id)},true)} /* a practice's name, bottom left, opens its lesson (Kevin, Dec 20) */}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
+    ready=new Promise(ok=>{f.addEventListener('load',()=>{try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}#name{right:auto!important;left:2px!important}html.emb{overflow:hidden}html.emb body{transform:scale(var(--fk,1))!important;translate:var(--fx,0px) var(--fy,0px);overflow:visible!important}#name,#again{translate:var(--cl,0px) var(--cy,0px)}#back,#out{translate:var(--cr,0px) var(--cy,0px)}';fitFrame(f) /* names bottom left, the way out bottom right (Kevin, Dec 17) */;f.contentDocument.head.appendChild(st);if(a.id!=='orient'){const nm=f.contentDocument.getElementById('name');if(nm)nm.addEventListener('click',e=>{if(f.contentDocument.body.classList.contains('busy'))return;e.stopImmediatePropagation();e.preventDefault();window.referentLesson(a.id)},true)} /* a practice's name, bottom left, opens its lesson (Kevin, Dec 20) */}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
     f.src=a.page+(a.page.includes('?')?'&':'?')+'v='+VERSION;$('stage').appendChild(f);frames[a.id]=f}
   // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
   $('home').classList.add('away');H.open=a.id;save();if(a.id==='orient')$('out').classList.remove('on'); /* orient keeps its own corner: a practice's sign must not stay over its lesson (Dec 20) */
@@ -279,8 +288,8 @@ $('signs').addEventListener('click',e=>{
 
 /* ---- holding the corner name 5 s opens the test settings ---- */
 {
-  let t=0;const nm=$('name');
-  nm.addEventListener('pointerdown',()=>{clearTimeout(t);t=setTimeout(()=>{$('test').hidden=false;render()},5000)});
+  let t=0;const nm=$('dev');
+  nm.addEventListener('pointerdown',()=>{clearTimeout(t);t=setTimeout(()=>{$('test').hidden=false;render()},2000)});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>nm.addEventListener(ev,()=>clearTimeout(t)));
   nm.addEventListener('contextmenu',e=>e.preventDefault());
 }
