@@ -40,7 +40,7 @@ body.sit #how,body.sit #week{opacity:0;pointer-events:none}
 /* this week's 7 days, under the minutes: white when both sits are done, today with a white rim; they come after the first sit */
 #week{position:absolute;left:50%;top:345px;width:160px;margin-left:-80px;display:flex;justify-content:center;gap:10px;z-index:3;transition:opacity 1.6s ease}
 #week i{width:9px;height:9px;border-radius:50%;border:1.4px solid var(--dim);box-sizing:border-box;opacity:0;transition:opacity 1.2s ease,background .9s ease,border-color .9s ease}
-#week b{display:flex;flex-direction:column;gap:7px}#week b.one i+i{visibility:hidden} /* a day is a column of 2 circles, one for each sit (Kevin, Dec 20) */
+#week b{display:flex;flex-direction:column;gap:7px}#week b.one i+i{visibility:hidden}#week b.off i{opacity:0!important} /* a day is a column of 2 circles, one for each sit (Kevin, Dec 20) */
 #week.on i{opacity:1}#week i.done{background:var(--ink);border-color:var(--ink)}#week i.today{border-color:var(--ink)}
 .rip{transform-box:fill-box;transform-origin:center;transform:scale(.43);opacity:0}
 .rip.go{animation:rip 10s ease-out infinite}.rip.r2.go{animation-delay:5s}
@@ -161,8 +161,9 @@ $('how').onclick=()=>{if(R)return;if(window.parent!==window&&parent.referentLess
 $('hBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save()}render()};
 function week(){const w=$('week'),ds=[...w.children];const show=!!J.start&&!free();w.classList.toggle('on',show);if(!show)return;
   const t=today(),lv=levelOn(t),first=dayN(J.start)+lv*PER,ti=dayN(t)-first;
+  const firstDay=!J.cp&&Object.keys(J.days).length<=1&&(J.days[t]||0)<need(t)&&dayN(t)===dayN(J.start); /* the first day shows only its own column; the 7 come up once it's done (Kevin, Dec 20) */
   ds.forEach((d,i)=>{const dd=new Date((first+i)*864e5),k=dd.getUTCFullYear()+'-'+String(dd.getUTCMonth()+1).padStart(2,'0')+'-'+String(dd.getUTCDate()).padStart(2,'0');
-    const n=J.days[k]||0,nd=need(k);d.className=nd<2?'one':'';
+    const n=J.days[k]||0,nd=need(k);d.className=(nd<2?'one':'')+(firstDay&&i!==ti?' off':'');
     [...d.children].forEach((c,j)=>{c.className=(j<n?'done':'')+(i===ti&&j===n?' today':'');c.style.transitionDelay=w.dataset.was?'':(i*.25)+'s'})}); /* the next sit's circle has the white rim */
   w.dataset.was='1'}
 function render(){checkpoint();const t=today(),n=J.days[t]||0;

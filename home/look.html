@@ -226,18 +226,23 @@ const SIGN=44,SQ=44,CX=180,SQ_Y=180,MID=206.5;
 const sign=$('sign'),around=$('around'),daysEl=$('days');
 /* notice's sign is the four corners, as on the home (Kevin, Dec 19: back from the square); a hold draws all four in white at once */
 const CH=20*2.5,CA=14*2.5,CW=3.33*2.5; /* no stone in the practices: the sign alone, much bigger, where the stone was; the stone is the logo now (Kevin, Dec 20) */
-function cornersPart(cx,cy,h,arm,p){if(p<=0)return'';let d='',left=p*8*arm; // one corner after another, clockwise from the upper left, as if sketched
-  for(const [sx,sy,flip] of [[-1,-1,0],[1,-1,1],[1,1,0],[-1,1,1]]){if(left<=0)break;
-    let a=[cx+sx*h,cy+sy*(h-arm)],c=[cx+sx*h,cy+sy*h],b=[cx+sx*(h-arm),cy+sy*h];if(flip)[a,b]=[b,a];
-    const f1=Math.min(1,left/arm);d+='M'+a[0]+' '+a[1]+'L'+(a[0]+(c[0]-a[0])*f1)+' '+(a[1]+(c[1]-a[1])*f1);left-=arm;
-    if(left>0){const f2=Math.min(1,left/arm);d+='L'+(c[0]+(b[0]-c[0])*f2)+' '+(c[1]+(b[1]-c[1])*f2);left-=arm}}return d}
+/* the hold runs once round the square at an even pace, clockwise from the upper left, drawing only where the corners
+   are: the gaps between them take their time too, so it never jumps (Kevin, Dec 20) */
+function cornersPart(cx,cy,h,arm,p){if(p<=0)return'';const L=p*8*h;
+  const V=[[cx-h,cy-h+arm],[cx-h,cy-h],[cx+h,cy-h],[cx+h,cy+h],[cx-h,cy+h],[cx-h,cy-h+arm]],full=[[0,arm],[2*h-arm,2*h]];
+  const vis=[[[0,arm]],full,full,full,[[0,arm]]];let d='',s0=0,pen=null;
+  for(let k=0;k<5;k++){const a=V[k],b=V[k+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),P=t=>[a[0]+(b[0]-a[0])*t/len,a[1]+(b[1]-a[1])*t/len];
+    for(const [u,v] of vis[k]){const e=Math.min(v,L-s0);if(e<=u)continue;const p1=P(u),p2=P(e);
+      d+=(pen&&Math.abs(pen[0]-p1[0])<.01&&Math.abs(pen[1]-p1[1])<.01?'':'M'+p1[0]+' '+p1[1])+'L'+p2[0]+' '+p2[1];pen=p2}
+    s0+=len}
+  return d}
 function drawSign(p,rise){ // before a journey the stone is empty (Kevin, Dec 15); a hold draws the corners in white
   if(p>=1){drawSquare(true,0);return}drawSquare(false,0);around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
 function drawSquare(white,p){sign.innerHTML='<path d="'+cornersPath(CX,SQ_Y,CH,CA)+'" stroke="'+(white?'#faf9f6':'#4a4845')+'" stroke-width="'+CW+'"/>'; /* the corners rest grey; the hold sketches them white (Kevin, Dec 20) */
   around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
 
 for(let i=0;i<DAYS;i++){const d=document.createElement('button');d.className='day';d.setAttribute('aria-label','day '+(i+1));d.onclick=()=>{if(mode()==='end'&&J.revealed)openOne(i)};daysEl.appendChild(d)}
-let daysShown=null,opening=false,hold=0,camOpen=false,lastMode=null,reveal=null;
+let daysShown=null,shownFirst3=false,opening=false,hold=0,camOpen=false,lastMode=null,reveal=null;
 
 /* every 7 frames is a checkpoint; the first opens the next practice on the home. J.cp counts them */
 function checkpoint(){if(!J.start)return;if(!ended())streak();if(frames().some(k=>countOn(dayOf(k))>=PER)&&!J.full){J.full=true;save()}const c=frames().length>=J.len?1:0;if(c>(J.cp||0)){J.cp=c;save()}} /* the roll full is 7 days in a row: stage 1 done */
@@ -246,12 +251,13 @@ function render(){checkpoint();
   document.body.classList.toggle('fresh',!J.start&&!J.seenHow||!!J.seenHow&&J.howAt!==undefined&&J.howAt!==howStage());
   const m=mode(),ti=frames().length-(m==='rest'?1:0);
   if(opening)return;
-  const wave=daysShown===false&&m!=='none'&&frames().length>0;
+  const first3=(J.number||1)<=1&&frames().length<PER;
+  const wave=(daysShown===false||shownFirst3&&!first3)&&m!=='none'&&frames().length>0;shownFirst3=first3;
   document.body.classList.toggle('end',m==='end');
   [...daysEl.children].forEach((d,i)=>{
     d.classList.toggle('taken',!!shotAt(i)&&!(m==='end'&&J.revealed));
     d.classList.toggle('today',m!=='end'&&m!=='none'&&i===ti);
-    d.style.opacity=m==='none'||!frames().length?0:1;
+    d.style.opacity=m==='none'||!frames().length||first3&&i>=PER?0:1; /* the first day shows only its own column of 3; the 7 come up once it's done (Kevin, Dec 20) */
     d.style.transitionDelay=wave?(i*.11)+'s':'';
   });
   daysShown=m!=='none'&&frames().length>0;
@@ -282,7 +288,7 @@ function render(){checkpoint();
 const canBegin=()=>mode()==='none'&&(J.seenHow||TESTER)&&!opening;
 const paused=()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}};window.referentPaused=paused; /* the 21 noticings done, notice rests until all the 7-day series are through; then the next roll opens (Kevin, Dec 20) */
 const canLook=()=>mode()==='look'&&!camOpen;
-press($('holdArea'),{ms:()=>mode()==='none'?BEGIN_MS:DAY_MS,can:()=>canBegin()||canLook(),
+press($('holdArea'),{wait:0,ms:()=>mode()==='none'?BEGIN_MS:DAY_MS,can:()=>canBegin()||canLook(),
   draw:p=>{hold=p;FADE(p);if(mode()==='none')drawSign(p,0);else drawSquare(false,p)},
   onHold:()=>{hold=0;if(mode()==='none'){FADE(0);beginJourney()}else openCam()}});
 function beginJourney(){
