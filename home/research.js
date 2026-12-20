@@ -336,10 +336,15 @@ function wipe(back){show(bar('delete everything?')+`<div class="rx"><p class="g"
   l:back,r:()=>{R.c={};save();clearClips().then(()=>flash('deleted')).then(back)}})}
 /* the sign stays at the bottom while a check-in is open, and steps aside on reflect's own page and the other research pages */
 function signShown(){const el=$('rhome');if(!el)return;const show=!box.classList.contains('on')||!!curHome;el.classList.toggle('aside',!show)}
+/* testers: the tester bar sits low on the screen; lift it just above the sign so they never overlap */
+function liftBar(){const t=$('tbar'),el=$('rhome');if(!t||!el)return;t.style.bottom='';if(t.hidden||!t.children.length)return;
+  const a=t.getBoundingClientRect(),b=el.getBoundingClientRect();if(b.height&&a.bottom>b.top-6)t.style.bottom=(innerHeight-b.top+6)+'px'}
+addEventListener('resize',()=>setTimeout(liftBar,50));
 /* the sign on the home: white, with a dot for each check-in once taking part; the next one due has a white rim */
 function paintHome(){const h=$('home');if(!h)return;let el=$('rhome');
   if(!el){el=document.createElement('button');el.id='rhome';el.setAttribute('aria-label','reflect');el.onclick=()=>{if(curHome)curHome();else if(!box.classList.contains('on'))reflect(close)};h.appendChild(el)}
   const c=on()?due():null;
+  setTimeout(liftBar,0);
   el.innerHTML=SAW()+(on()?`<span class="ds">${days().map(d=>`<i class="${R.c&&R.c[d]&&R.c[d].done?'f':d===c?'n':''}"></i>`).join('')}</span>`:'')}
 
 /* ---- developer settings → research: where things stand, and a tester that opens every research page
