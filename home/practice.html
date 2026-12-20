@@ -20,19 +20,21 @@ html.in #stg{left:0;top:0;transform:none}
 html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden}
 .v{display:none;position:absolute;inset:0}.v.on{display:block}
 /* the room */
-#stoneS{position:absolute;left:50%;top:90px;width:139px;margin-left:-69.5px;overflow:visible;transition:opacity .9s ease}
-body.picking #stoneS{opacity:0;pointer-events:none}
+#stoneS{position:absolute;left:50%;top:90px;width:139px;margin-left:-69.5px;overflow:visible;transition:opacity .4s ease .4s}
+body.picking #stoneS{opacity:0;pointer-events:none;transition:opacity .35s ease}
+body.busy #stoneS{transition:opacity .9s ease} /* through black: one fades out before the other fades in, so they never overlap (Kevin, Dec 20) */
 #holdS{position:absolute;left:0;right:0;top:0;height:282px;z-index:2;touch-action:none}
 body.picking #holdS{display:none}
 #pkb{position:absolute;left:0;right:0;top:282px;height:62px;z-index:3;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1.4}
 #pk{display:block;font-size:18px;line-height:25px;height:25px;transition:opacity .4s}
 #pkm{display:block;color:var(--info);font-size:13px;margin-top:4px;height:18px}
-#nmrow{position:absolute;left:180px;top:282px;height:30px;z-index:4;transition:opacity .5s ease}
+#nmrow{position:absolute;left:180px;top:282px;height:30px;z-index:4}
 #nmrow span{position:absolute;top:0;line-height:25px;transform:translateX(-50%);white-space:nowrap;font-size:18px;color:var(--ink);transition:left .35s ease,color .35s ease,opacity .35s ease;cursor:pointer}
 #nmrow span.nb{color:var(--info)}#nmrow span.far{color:#3a3a3a}
-body:not(.picking) #nmrow{opacity:0;pointer-events:none}
-#pick{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .7s ease}
-body.picking #pick{opacity:1;pointer-events:auto}
+#nmrow span:not(.on){opacity:1;transition:left .35s ease,color .35s ease,opacity .4s ease .4s}body:not(.picking) #nmrow{pointer-events:none}body.picking #nmrow span.on{opacity:1;transition:left .35s ease,color .35s ease}body:not(.picking) #nmrow span.on{opacity:0;transition:none}body:not(.picking) #nmrow span:not(.on){opacity:0;transition:opacity .35s ease}
+#pick{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .35s ease}
+body.picking #pick{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}
+body.picking #vShow{touch-action:none} /* the swipe is ours, not the page's */
 #pd{position:absolute;top:92px;left:40px;right:40px;text-align:center;color:var(--info);font-style:italic;font-size:15px;line-height:1.35}
 #pb{position:absolute;top:168px;left:50px;right:50px}#pb svg{margin:0!important;max-width:none!important}
 #pt{position:absolute;top:206px;left:0;right:0;text-align:center;color:var(--info);font-size:13px}
@@ -426,15 +428,17 @@ function pick(i){const ps=PRAC();pi=(i+ps.length)%ps.length;const p=ps[pi];cur=p
   $('pd').textContent=p.d||DESC[p.id]||p.q||'';$('pb').innerHTML=bars(p).replace(/<text[^>]*>[^<]*<\/text>/g,'');$('pt').textContent=fm(p);
   $('nmrow').innerHTML=ps.map((q,j)=>`<span data-j="${j}" class="${j===pi?'on':Math.abs(j-pi)===1?'nb':'far'}" style="left:${(j-pi)*120}px">${esc(NM(q))}</span>`).join('');
   dots7(pi)}
-function openPick(){const ps=PRAC(),c=chosenP();pick(c?ps.indexOf(c):0);$('pk').textContent='';$('pkm').textContent='';document.body.classList.add('picking')}
+function openPick(){const ps=PRAC(),c=chosenP();pick(c?ps.indexOf(c):0);void $('nmrow').offsetWidth;$('pk').textContent='';$('pkm').textContent='';document.body.classList.add('picking')}
 function choose(){chosen=PRAC()[pi].id;try{localStorage.setItem(PK,chosen)}catch(e){}room()}
 /* edit, save and cancel come back here */
 function show(p){cur=p;go('vShow');const i=PRAC().indexOf(p);if(i>=0){openPick();pick(i)}else room()}
 $('pkb').addEventListener('click',()=>{if(running)return;if(document.body.classList.contains('picking'))choose();else openPick()});
-$('nmrow').addEventListener('click',e=>{const s=e.target.closest('span');if(!s)return;e.stopPropagation();const j=+s.dataset.j;if(j===pi)choose();else pick(j)});
+let swiped=false;
+$('nmrow').addEventListener('click',e=>{const s=e.target.closest('span');if(!s||swiped)return;e.stopPropagation();const j=+s.dataset.j;if(j===pi)choose();else pick(j)});
 $('edit').addEventListener('click',()=>edit(cur));
-(()=>{let x0=null,y0=0;$('vShow').addEventListener('pointerdown',e=>{if(!document.body.classList.contains('picking'))return;x0=e.clientX;y0=e.clientY});
-  $('vShow').addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(e.clientY-y0))pick(pi+(dx<0?1:-1));x0=null})})();
+(()=>{let x0=null,y0=0;$('vShow').addEventListener('pointerdown',e=>{if(!document.body.classList.contains('picking'))return;x0=e.clientX;y0=e.clientY;swiped=false});
+  const end=e=>{if(x0==null)return;const dx=e.clientX-x0;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(e.clientY-y0)){swiped=true;pick(pi+(dx<0?1:-1));setTimeout(()=>{swiped=false},350)}x0=null};
+  $('vShow').addEventListener('pointerup',end);$('vShow').addEventListener('pointercancel',end)})();
 addEventListener('keydown',e=>{if(!document.body.classList.contains('picking'))return;if(e.key==='ArrowLeft')pick(pi-1);if(e.key==='ArrowRight')pick(pi+1);if(e.key==='Enter')choose()});
 /* the hold: draws the sign; let go and it runs back; drawn, the practice begins */
 {const el=$('holdS');let t0=0,on=false,raf=0,last=0;const HOLD=3000;
