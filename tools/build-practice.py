@@ -58,14 +58,15 @@ function sDraw(p){if(NOW_P==='wonder')document.querySelectorAll('.pc').forEach((
   else document.querySelectorAll('.pr').forEach(c=>{const C=+c.dataset.c;c.setAttribute('stroke-dasharray',(C*p).toFixed(1)+' '+C)})}
 
 /* the room */
-function room(){const p=chosenP();$('pk').textContent=p?NM(p):'select a practice';$('pkm').textContent=p?fm(p):'';
+function dots7(at){const d=rd().done||{};$('pdots').innerHTML=PRAC().map((q,j)=>`<i class="${d[q.id]?'dn':''}${j===at?' on':''}"></i>`).join('')}
+function room(){const p=chosenP();dots7(p?PRAC().indexOf(p):-1);$('pk').textContent=p?NM(p):'select a practice';$('pkm').textContent=p?fm(p):'';
   document.body.classList.remove('picking');$('nmrow').style.transform='';$('nmrow').querySelectorAll('span').forEach(s=>s.classList.toggle('far',true))}
 function afterRun(){sDraw(0);$('stoneS').style.opacity=1;BUSY(false);room()}
 /* the picker: the names in a row, the one in the middle where the name was */
 function pick(i){const ps=PRAC();pi=(i+ps.length)%ps.length;const p=ps[pi];cur=p;
   $('pd').textContent=p.d||DESC[p.id]||p.q||'';$('pb').innerHTML=bars(p).replace(/<text[^>]*>[^<]*<\/text>/g,'');$('pt').textContent=fm(p);
   $('nmrow').innerHTML=ps.map((q,j)=>`<span data-j="${j}" class="${j===pi?'on':Math.abs(j-pi)===1?'nb':'far'}" style="left:${(j-pi)*120}px">${esc(NM(q))}</span>`).join('');
-  $('pdots').innerHTML=ps.map((q,j)=>`<i class="${j===pi?'on':''}"></i>`).join('')}
+  dots7(pi)}
 function openPick(){const ps=PRAC(),c=chosenP();pick(c?ps.indexOf(c):0);$('pk').textContent='';$('pkm').textContent='';document.body.classList.add('picking')}
 function choose(){chosen=PRAC()[pi].id;try{localStorage.setItem(PK,chosen)}catch(e){}room()}
 /* edit, save and cancel come back here */
@@ -105,11 +106,11 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 body.picking #stoneS{opacity:0;pointer-events:none}
 #holdS{position:absolute;left:0;right:0;top:0;height:282px;z-index:2;touch-action:none}
 body.picking #holdS{display:none}
-#pkb{position:absolute;left:0;right:0;top:282px;height:62px;z-index:3;text-align:center}
-#pk{display:block;font-size:18px;height:25px;transition:opacity .4s}
+#pkb{position:absolute;left:0;right:0;top:282px;height:62px;z-index:3;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1.4}
+#pk{display:block;font-size:18px;line-height:25px;height:25px;transition:opacity .4s}
 #pkm{display:block;color:var(--info);font-size:13px;margin-top:4px;height:18px}
 #nmrow{position:absolute;left:180px;top:282px;height:30px;z-index:4;transition:opacity .5s ease}
-#nmrow span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;font-size:18px;color:var(--ink);transition:left .35s ease,color .35s ease,opacity .35s ease;cursor:pointer}
+#nmrow span{position:absolute;top:0;line-height:25px;transform:translateX(-50%);white-space:nowrap;font-size:18px;color:var(--ink);transition:left .35s ease,color .35s ease,opacity .35s ease;cursor:pointer}
 #nmrow span.nb{color:var(--info)}#nmrow span.far{color:#3a3a3a}
 body:not(.picking) #nmrow{opacity:0;pointer-events:none}
 #pick{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .7s ease}
@@ -117,7 +118,7 @@ body.picking #pick{opacity:1;pointer-events:auto}
 #pd{position:absolute;top:92px;left:40px;right:40px;text-align:center;color:var(--info);font-style:italic;font-size:15px;line-height:1.35}
 #pb{position:absolute;top:168px;left:50px;right:50px}#pb svg{margin:0!important;max-width:none!important}
 #pt{position:absolute;top:206px;left:0;right:0;text-align:center;color:var(--info);font-size:13px}
-#pdots{position:absolute;bottom:64px;left:60px;right:60px;text-align:center;line-height:0}#pdots i{display:inline-block;width:4px;height:4px;border-radius:50%;background:#333;margin:0 3px}#pdots i.on{background:var(--ink)}
+#pdots{position:absolute;bottom:62px;left:60px;right:60px;text-align:center;line-height:0;z-index:4;transition:opacity .6s}#pdots i{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.2px solid #4a4845;margin:0 5px}#pdots i.dn{background:var(--ink);border-color:var(--ink)}#pdots i.on{box-shadow:0 0 0 1.6px #000,0 0 0 2.4px #8a8784} /* bigger dots, a fainter, thinner ring (Kevin, Dec 20) */ /* the 7: done white, not yet an empty circle; the chosen one ringed, as today is on arrive's ring (Kevin, Dec 20) */body.busy #pdots{opacity:0}
 #edit{position:absolute;top:8px;right:10px;padding:10px;color:var(--info);font-size:13px}
 #name{position:absolute;bottom:0;left:2px;padding:12px;z-index:5;color:var(--info);font-size:12px}
 body.busy #name{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease}
@@ -169,7 +170,7 @@ HTML=f'''<!DOCTYPE html>
 <section id="vShow" class="v on">
   <svg id="stoneS" viewBox="-30 -20 760 990" aria-hidden="true"></svg>
   <div id="holdS"></div>
-  <div id="pick"><button id="edit" class="fd">edit</button><div id="pd"></div><div id="pb"></div><div id="pt"></div><div id="pdots"></div></div>
+  <div id="pick"><button id="edit" class="fd">edit</button><div id="pd"></div><div id="pb"></div><div id="pt"></div></div><div id="pdots" class="fd"></div>
   <button id="pkb" class="fd"><span id="pk"></span><span id="pkm"></span></button>
   <div id="nmrow"></div>
 </section>
