@@ -34,6 +34,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 .sign{position:absolute;width:88px;height:88px;margin:-44px 0 0 -44px}
 #centre{position:absolute;left:calc(180px - var(--os,170px)/2);top:calc(210px - var(--os,170px)/2);width:var(--os,170px);height:var(--os,170px);overflow:visible;cursor:pointer;z-index:1}
 #centre svg{width:100%;height:100%;overflow:visible}
+#centre{transition:opacity 1.2s ease}#centre.rest{opacity:.3;cursor:default}
 #centre path{fill:#4a4845;transition:fill 1.6s ease}#centre path.on{fill:var(--ink)}
 #centre .nd path{fill:var(--ink)}#centre .nd{opacity:1} /* a dot where the axes meet: something new inside (Kevin, Dec 17) */
 .pip{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;border:1.4px solid var(--grey);opacity:0;transition:opacity 1.2s ease,background 1.2s ease,border-color 1.2s ease;pointer-events:none}
@@ -57,7 +58,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 #hname{position:absolute;left:14px;bottom:14px;color:var(--info);font-size:12px;pointer-events:none}
 #out svg{width:34px;height:34px;overflow:visible;opacity:.6}#out svg.arr{width:30px;height:30px;opacity:1}#out svg.own{width:30px;height:30px;opacity:.6}
 /* test settings: hold the corner name 5 s */
-#test{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1));transform-origin:0 0;background:#000;z-index:5;display:flex;align-items:center;justify-content:center}
+#test{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1));transform-origin:0 0;background:#000;z-index:8;display:flex;align-items:center;justify-content:center}
 #test div{display:flex;flex-direction:column;align-items:flex-start}
 #test button{padding:10px 0;font-size:16px}
 #test .h{color:var(--grey);font-size:13px;margin-bottom:6px}
@@ -85,8 +86,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
   <section id="test" hidden>
     <div>
       <span class="h">test settings</span>
-      <button id="tTester"></button>
-      <button id="tAll"></button>
+      <button id="tDev"></button>
       <button id="tResearch">research</button>
       <button id="tReset">reset everything</button>
       <button id="tClose">close</button>
@@ -197,7 +197,10 @@ const ANG=[-90,-30,30,90,150,210];
 const POS=[0,3,2,5,4,1],AT=ANG.map((_,p)=>POS.indexOf(p));  /* depth (Kevin, Dec 19): the first of each pair in front (arrive, notice, wonder), its partner behind (become, know, witness); each triangle reads clockwise in the order they open; the round signs arc across the top */ // screen degrees: top, then clockwise. Even ones sit on the solid (near) halves
 /* tester mode no longer opens everything by itself (Kevin, Dec 16: a middle ground): it gives quick timers and the
    buttons under the screen, while the locks stay real unless "light all" is on */
-const lit=a=>H.all||!a.after||passed[a.after]();
+/* the opening order (Kevin, Dec 20): reflect first; once you've decided on it, begin (origin's first lesson); then arrive */
+const asked=()=>{if(H.all)return true;const r=read('referent-home-research');return !!(r&&r.asked)};
+const begun=()=>H.all||(asked()&&localStorage.getItem('referent-home-seen-what')!=null);
+const lit=a=>H.all||(a.id==='arrive'?begun():!a.after||passed[a.after]());
 /* the 7-day series (Kevin, Dec 20): 7 days each of arrive, become, notice and know, and 7 of wonder's practices; witness never blocks.
    Until all are through, each practice rests after its first 7; then the 21 days open, and flow, carry and the puck */
 window.referentSevenAll=()=>H.all||['arrive','begin','look','rest'].every(id=>passed[id]())&&complete.ask();
@@ -249,12 +252,11 @@ const anyNew=()=>APPS.some(a=>{if(a.id==='witness'||!lit(a))return false;const h
 window.referentDone=()=>APPS.map(a=>!!complete[a.id]());
 function render(){
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a)||a.id==='arrive'&&first())});
-  $('centre').classList.toggle('first',first()||anyNew());
+  $('centre').classList.toggle('first',asked()&&(first()||anyNew()));$('centre').classList.toggle('rest',!asked());
   const done=window.referentDone();$('centre').querySelectorAll('[data-i]').forEach(l=>{const q=+l.dataset.i;l.classList.toggle('on',done[AT[q]]&&done[AT[(q+3)%6]])});
   $('pips').querySelectorAll('.pip').forEach(p=>{const k=AT[+p.dataset.i],a=APPS[k],ok=done[k]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[k])});
-  $('tAll').textContent=H.all?'light all: on':'light all: off';
+  $('tDev').textContent=dev()?'unlock everything: on':'unlock everything: off';
   $('ver').textContent='referent v'+VERSION;$('build').textContent='v'+VERSION;
-  $('tTester').textContent=H.tester?'tester mode: on':'tester mode: off';
   window.referentTester=H.tester;
   bar();
 }
@@ -273,7 +275,7 @@ function open(a){
   let ready=Promise.resolve();
   if(!f){f=document.createElement('iframe');f.className='frame';f.title='referent · '+a.id;
     f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');
-    ready=new Promise(ok=>{f.addEventListener('load',()=>{if(a.id==='flow'){setTimeout(ok,120);return} /* flow lays itself out on the whole screen */try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}#name{right:auto!important;left:2px!important}html.emb{overflow:hidden}html.emb body{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fk,1))!important;overflow:visible!important}#holdArea::before,#camHold::before,#home.screen::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(var(--cy,0px)*-1)}html.emb #stage,html.emb #stg{overflow:visible!important}#holdS::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(282px - 413px - var(--cy,0px))}#holdArea:has(~#mins)::before{bottom:calc(var(--cy,0px)*-1 - 46px)}#name,#again{margin-left:var(--cl,0px)!important;margin-bottom:calc(-1 * var(--cy,0px))!important}#back,#out{margin-right:calc(-1 * var(--cr,0px))!important;margin-bottom:calc(-1 * var(--cy,0px))!important}';fitFrame(f);pin(f) /* names bottom left, the way out bottom right (Kevin, Dec 17) */;f.contentDocument.head.appendChild(st);if(a.id!=='orient'){const nm=f.contentDocument.getElementById('name');if(nm)nm.addEventListener('click',e=>{if(f.contentDocument.body.classList.contains('busy'))return;e.stopImmediatePropagation();e.preventDefault();window.referentLesson(a.id)},true)} /* a practice's name, bottom left, opens its lesson (Kevin, Dec 20) */}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
+    ready=new Promise(ok=>{f.addEventListener('load',()=>{if(a.id==='flow'){setTimeout(ok,120);return} /* flow lays itself out on the whole screen */try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}#name{right:auto!important;left:2px!important}html.emb{overflow:hidden}html.emb body{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fk,1))!important;overflow:visible!important}#holdArea::before,#camHold::before,#home.screen::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(var(--cy,0px)*-1)}html.emb #stage,html.emb #stg{overflow:visible!important}#holdS::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(282px - 413px - var(--cy,0px))}#holdArea:has(~#mins)::before{bottom:calc(var(--cy,0px)*-1 - 46px)}#devb{top:calc(var(--fy,0px)/var(--fk,1)*-1)!important;margin-right:calc(-1 * var(--cr,0px))!important}#name,#again{margin-left:var(--cl,0px)!important;margin-bottom:calc(-1 * var(--cy,0px))!important}#back,#out{margin-right:calc(-1 * var(--cr,0px))!important;margin-bottom:calc(-1 * var(--cy,0px))!important}';fitFrame(f);pin(f) /* names bottom left, the way out bottom right (Kevin, Dec 17) */;f.contentDocument.head.appendChild(st);if(a.id!=='orient'){const nm=f.contentDocument.getElementById('name');if(nm)nm.addEventListener('click',e=>{if(f.contentDocument.body.classList.contains('busy'))return;e.stopImmediatePropagation();e.preventDefault();window.referentLesson(a.id)},true)} /* a practice's name, bottom left, opens its lesson (Kevin, Dec 20) */}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
     f.src=a.page+(a.page.includes('?')?'&':'?')+'v='+VERSION;$('stage').appendChild(f);frames[a.id]=f}
   // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
   $('home').classList.add('away');H.open=a.id;save();if(a.id==='orient')$('out').classList.remove('on'); /* orient keeps its own corner: a practice's sign must not stay over its lesson (Dec 20) */
@@ -295,7 +297,8 @@ window.referentFade=p=>{const o=$('out');if(o.classList.contains('busy'))return;
 window.referentHome=()=>{$('out').classList.remove('busy');$('out').classList.remove('on');setTimeout(()=>checkUpdate(true),900);Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>{$('home').classList.remove('away');window.referentResearch&&referentResearch.offer()},650);
   if(H.walk&&H.open){const a=APPS.find(x=>x.id===H.open);if(a&&!passed[a.id]())pass7(a.id)} /* test: leaving a practice counts as its 7 days (Kevin, Dec 19) */
   document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render()};
-$('centre').addEventListener('click',()=>open(ORIENT));
+$('centre').addEventListener('click',()=>{if(!asked())return;open(ORIENT)}); /* origin waits until reflect has been decided */
+window.referentRender=()=>render(); /* research calls this once reflect is decided */
 $('signs').addEventListener('click',e=>{
   const b=e.target.closest('.sign');if(!b)return;const a=APPS.find(x=>x.id===b.dataset.id);
   // wordless: a lit sign opens; a dim one, or one not yet made, does nothing
@@ -310,13 +313,17 @@ $('signs').addEventListener('click',e=>{
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>nm.addEventListener(ev,()=>clearTimeout(t)));
   nm.addEventListener('contextmenu',e=>e.preventDefault());
 }
-$('tTester').onclick=()=>{H.tester=!H.tester;save();Object.values(frames).forEach(f=>f.remove());for(const k in frames)delete frames[k];render()};
-$('tAll').onclick=()=>{H.all=!H.all;save();render()};
+/* one switch (Kevin, Dec 20): unlock everything = every practice open, each in a 10-second version, with complete today and next day under it */
+const dev=()=>!!(H.all&&H.tester);
+function setDev(on){H.all=on;H.tester=on;save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];
+  const o=frames.orient;if(o)try{o.contentWindow.render()}catch(e){}render()}
+$('tDev').onclick=()=>setDev(!dev());
+window.referentDev=()=>{$('test').hidden=false;render()}; /* origin's small button */
 $('tReset').onclick=async()=>{
   Object.values(frames).forEach(f=>f.remove());for(const k in frames)delete frames[k];
   try{Object.keys(localStorage).filter(k=>k.startsWith('referent-home')).forEach(k=>localStorage.removeItem(k))}catch(e){}
   try{indexedDB.deleteDatabase('referent-home-look')}catch(e){}
-  H={all:false,tester:true};save();referentResearch.reset();$('test').hidden=true;window.referentHome()};
+  H={all:false,tester:false};save();referentResearch.reset();$('test').hidden=true;window.referentHome()};
 $('tClose').onclick=()=>{$('test').hidden=true};
 $('tResearch').onclick=()=>{$('test').hidden=true;referentResearch.page()};
 
@@ -341,15 +348,15 @@ $('tResearch').onclick=()=>{$('test').hidden=true;referentResearch.page()};
 /* ---- tester mode (on unless turned off in the test settings): everything lit, quick timers inside each
    practice, and these buttons under the screen. Each presses the practice's own test setting. ---- */
 function pass7(id){const k='referent-home-'+id,j=read(k)||{};if(id==='witness')j.done={sharet:1};else if(id==='ask')j.done={share:1,echo:1,drift:1,gaze:1,ask1:1,stream:1,note:1};else j.cp=Math.max(1,j.cp||0);try{localStorage.setItem(k,JSON.stringify(j))}catch(e){}}
-const TB={
-  home:[[()=>H.all?'locks: off':'locks: on',()=>{H.all=!H.all;save();render()}],[()=>H.walk?'walk the order: on':'walk the order: off',()=>{H.walk=!H.walk;if(H.walk)H.all=false;save();render()}],['7 days in one more',()=>{const n=APPS.findIndex(a=>!passed[a.id]());if(n<0)return;pass7(APPS[n].id);render()}],['complete one more',()=>{const n=window.referentDone().indexOf(false);if(n>=0){tComplete(APPS[n].id);render()}}],['undo all',()=>{APPS.forEach(a=>tComplete(a.id,true));render()}],['reset everything',()=>$('tReset').click()]],
-  arrive:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.arrive.contentWindow.completeDay()}catch(e){}}],['complete a sit','qSit'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
-  begin:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.begin.contentWindow.completeDay()}catch(e){}}],['fill today’s list','tFill'],['next day','tNext'],['skip to the end','tEnd'],['reset','tReset']],
-  look:[['play the sign','demo'],['play the opening','opening'],['complete today',()=>{try{frames.look.contentWindow.completeDay()}catch(e){}}],['next day','tNext'],['skip to the end','tEnd'],['develop now','tDev'],['reset','tReset']],
-  ask:[['play the sign','demo'],['mark all done',()=>{tComplete('ask');reloadFrame('ask')}],['mark all undone',()=>{tComplete('ask',1);reloadFrame('ask')}]], /* wonder's buttons match witness's now they share a page (Dec 20) */
-  witness:[['play the sign','demo'],['mark all done',()=>{tComplete('witness');reloadFrame('witness')}],['mark all undone',()=>{tComplete('witness',1);reloadFrame('witness')}]],
-  orient:[['complete one more',()=>{const n=window.referentDone().indexOf(false);if(n<0)return;tComplete(APPS[n].id);try{frames.orient.contentWindow.render()}catch(e){}}],['undo all',()=>{APPS.forEach(a=>tComplete(a.id,true));try{frames.orient.contentWindow.render()}catch(e){}}]],
-  rest:[['play the sign','demo'],['short sits',()=>{try{frames.rest.contentWindow.restShort()}catch(e){}}],['complete today',()=>{try{frames.rest.contentWindow.completeDay()}catch(e){}}],['next day',()=>{try{frames.rest.contentWindow.nextDay()}catch(e){}}],['reset',()=>{try{frames.rest.contentWindow.resetRest()}catch(e){}}]],
+const TB={ /* unlocked: under every practice, complete today and next day (Kevin, Dec 20) */
+  home:[],
+  arrive:[['complete today',()=>{try{frames.arrive.contentWindow.completeDay()}catch(e){}}],['next day','tNext']],
+  begin:[['complete today',()=>{try{frames.begin.contentWindow.completeDay()}catch(e){}}],['next day','tNext']],
+  look:[['complete today',()=>{try{frames.look.contentWindow.completeDay()}catch(e){}}],['next day','tNext']],
+  rest:[['complete today',()=>{try{frames.rest.contentWindow.completeDay()}catch(e){}}],['next day',()=>{try{frames.rest.contentWindow.nextDay()}catch(e){}}]],
+  ask:[['complete today',()=>{tComplete('ask');reloadFrame('ask')}],['undo',()=>{tComplete('ask',1);reloadFrame('ask')}]],
+  witness:[['complete today',()=>{tComplete('witness');reloadFrame('witness')}],['undo',()=>{tComplete('witness',1);reloadFrame('witness')}]],
+  orient:[],
 };
 /* tester: mark a practice's whole journey complete (or not), for the lines and the lessons */
 function tComplete(id,undo){const k='referent-home-'+id,j=read(k)||{};
