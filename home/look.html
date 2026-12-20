@@ -178,8 +178,9 @@ const frames=()=>Object.keys(J.shots).sort();
 const PER=3,dayOf=k=>k.slice(0,10),countOn=d=>Object.keys(J.shots).filter(k=>dayOf(k)===d).length;
 const newKey=()=>{const d=today(),n=countOn(d);return n?d+'#'+(n+1):d};
 /* a day before today left short of 3 starts the 7 over: its frames, and all before it, leave the roll (kept aside in J.past) */
-function streak(){if(!J.start)return;const ks=frames();if(!ks.length)return;let cut=null;for(let d=dayOf(ks[0]);d<today();d=addDays(d,1))if(countOn(d)<PER)cut=d;
-  if(!cut)return;J.past=J.past||{};ks.filter(k=>dayOf(k)<=cut).forEach(k=>{J.past[k]=J.shots[k];delete J.shots[k]});save()}
+/* any 7 full days, not in a row (Kevin, Dec 20): only a past day with fewer than 3 windows leaves the roll; full days stay */
+function streak(){if(!J.start)return;const ks=frames();if(!ks.length)return;const bad=new Set();for(let d=dayOf(ks[0]);d<today();d=addDays(d,1))if(countOn(d)<PER)bad.add(d);
+  if(!bad.size)return;J.past=J.past||{};let ch=false;ks.filter(k=>bad.has(dayOf(k))).forEach(k=>{J.past[k]=J.shots[k];delete J.shots[k];ch=true});if(ch)save()}
 const dateAt=i=>frames()[i]||null;
 const shotAt=i=>J.start?J.shots[dateAt(i)]:null;
 const fmtDate=s=>{const [y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};

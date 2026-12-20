@@ -23,19 +23,20 @@ function referentWord(el,key){const w=REFERENT_WORDS[key];if(!el||!w)return;
   st.textContent='@keyframes referentIn{from{opacity:0}to{opacity:1}}section.page:not(#notice):not(#cam):not(#note):not([hidden]){animation:referentIn .5s ease}';
   (document.head||document.documentElement).appendChild(st)})();
 
-/* ---- checkpoints (Kevin, Dec 16): every 7 days in a row is a checkpoint. A missed day starts the current 7 again
-   from today, keeping the checkpoints already passed: the passed weeks move up to end yesterday, and whatever was
-   kept in the broken week is erased. o = {start, today ('YYYY-MM-DD'), maps: [objects keyed by date],
-   complete: date => bool, per: days per checkpoint (7)}. Returns {start, cp (checkpoints passed), moved} ---- */
+/* ---- checkpoints: every 7 complete days is a checkpoint, any 7, not in a row (Kevin, Dec 20; was in a row). A day counts
+   only when that day's whole practice is done. A past day left incomplete simply drops out: the complete days close up
+   so the journey reads as complete days only, ending today. o = {start, today ('YYYY-MM-DD'), maps: [objects keyed by
+   date], complete: date => bool, per: days per checkpoint (7), drop: (date, value) => ()}. Returns {start, cp, moved} ---- */
 window.referentRebase=function(o){
   const per=o.per||7;if(!o.start)return {start:o.start,cp:0,moved:false};
   const D=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)},S=n=>new Date(n*864e5).toISOString().slice(0,10);
-  const s0=D(o.start),t=D(o.today)-s0;
-  let miss=-1;for(let i=0;i<t;i++)if(!o.complete(S(s0+i))){miss=i;break}
-  if(miss<0){const streak=t+(o.complete(o.today)?1:0);return {start:o.start,cp:Math.floor(streak/per),moved:false}}
-  const cp=Math.floor(miss/per),keep=cp*per,ns=D(o.today)-keep;
-  for(let i=keep;i<t;i++){const d=S(s0+i);o.maps.forEach(m=>{if(m&&m[d]!==undefined){o.drop&&o.drop(d,m[d]);delete m[d]}})}
-  if(ns!==s0){const mv=[];for(let i=0;i<keep;i++)mv.push([S(s0+i),S(ns+i)]);
-    o.maps.forEach(m=>{if(!m)return;const tmp={};mv.forEach(([a,b])=>{if(m[a]!==undefined){tmp[b]=m[a];delete m[a]}});Object.assign(m,tmp)})}
-  return {start:S(ns),cp,moved:true};
+  const s0=D(o.start),t=D(o.today)-s0,done=[];let gap=false;
+  for(let i=0;i<t;i++){if(o.complete(S(s0+i)))done.push(i);else gap=true}
+  const n=done.length+(o.complete(o.today)?1:0);
+  if(!gap)return {start:o.start,cp:Math.floor(n/per),moved:false};
+  /* drop the incomplete days, then close up the complete ones so they end yesterday */
+  for(let i=0;i<t;i++){if(done.includes(i))continue;const d=S(s0+i);o.maps.forEach(m=>{if(m&&m[d]!==undefined){o.drop&&o.drop(d,m[d]);delete m[d]}})}
+  const ns=D(o.today)-done.length;
+  o.maps.forEach(m=>{if(!m)return;const tmp={};done.forEach((i,k)=>{const a=S(s0+i);if(m[a]!==undefined){tmp[S(ns+k)]=m[a];delete m[a]}});Object.assign(m,tmp)});
+  return {start:S(ns),cp:Math.floor(n/per),moved:true};
 };

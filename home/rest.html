@@ -150,7 +150,7 @@ async function wake(on){BUSY(on);try{
 /* the ? says only the next step, and changes as you go (instructions doc, Dec 17); white until first read, and again whenever its words change */
 const howStage=()=>{checkpoint();return !Object.keys(J.days||{}).length&&!J.full?0:!J.full?1:J.cp>=1?3:2}; /* once, a full day (2 rests), 7 days in a row, then adding up (Kevin, Dec 20) */
 function howText(){const st=howStage(),m=st>=1&&st<=3?LEVELS[st-1][0]:10;
-  const t=st===0?'Begin with 10 minutes of stillness.':st===4?'The minutes are yours. Tap the number to change them.':'Know for '+m+' minutes, 2 times a day, 7 days in a row.';
+  const t=st===0?'Begin with 10 minutes of stillness.':st===4?'The minutes are yours. Tap the number to change them.':'Know for '+m+' minutes, 2 times a day, on 7 days.';
   return '<p class="plain">'+t+'</p>'}
 /* a second page of tips, swiped to (Kevin, Dec 17) */
 const TIPS='<p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Hold the stone to begin.</p><p class="plain">Interrupted? Hold the stone again during a sit to end it. It won\'t count.</p>';
