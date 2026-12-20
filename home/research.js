@@ -16,7 +16,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))||null}catch(e){return null}};
 let R=read(K)||{};
 let TRIAL=null; // a tester's run: nothing saved, recordings kept in memory
-const save=()=>{if(TRIAL)return;try{localStorage.setItem(K,JSON.stringify(R))}catch(e){}};
+const save=()=>{if(TRIAL)return;try{localStorage.setItem(K,JSON.stringify(R))}catch(e){}try{paintHome()}catch(e){}};
 const on=()=>!!(R.q||R.s);
 const mid=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 const dayNow=()=>R.joined?Math.round((mid(Date.now())-mid(R.joined))/DAY)+1:0;
@@ -121,18 +121,38 @@ st.textContent=`
 #rs .tm{font-size:14px;color:var(--info);margin-top:8px;min-height:20px;font-variant-numeric:tabular-nums}
 #rs .pr{display:flex;gap:26px;margin-top:4px}#rs .pr button{font-size:14px;color:var(--ink);padding:8px 4px}
 #rs .wr{color:var(--dim);font-size:13px;padding:8px;margin-top:2px}
-#rs .tst{overflow:auto;-webkit-overflow-scrolling:touch}`;
+#rs .tst{overflow:auto;-webkit-overflow-scrolling:touch}
+#rs .nb .mid{position:absolute;left:50%;top:0;transform:translateX(-50%);min-height:44px;width:56px;padding:0;display:grid;place-items:center}
+#rs .nb .mid svg{width:34px;height:34px;overflow:visible}
+#rs .nb button.hid{opacity:0;pointer-events:none}
+#rs .saw{display:grid;place-items:center;width:200px;height:96px;margin-top:6px}#rs .saw svg{width:150px;height:150px;overflow:visible}#rs .saw path{transition:stroke .5s ease}
+#rs .rd{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-right:7px;vertical-align:1px;animation:rsr 1.6s ease-in-out infinite}
+@keyframes rsr{50%{opacity:.25}}
+#rs .rec-row{display:grid;grid-template-columns:84px 1fr;align-items:center;margin:0 0 12px;font-size:15px}
+#rs .rec-row span:first-child{color:var(--dim)}#rs .rec-row.now span:first-child,#rs .rec-row.done span:first-child{color:var(--ink)}
+#rs .rec-row i{display:inline-block;width:7px;height:7px;border-radius:50%;border:1.3px solid #5a5855;margin:0 3px 3px 0}#rs .rec-row span:last-child{line-height:9px}
+#rs .rec-row i.f{background:var(--ink);border-color:var(--ink)}#rs .rec-row i.n{border-color:var(--ink)}
+#rs .out{position:absolute;right:0;bottom:0;width:58px;height:54px;display:grid;place-items:center;opacity:.6}#rs .out svg{width:30px;height:30px;overflow:visible}
+#rhome{transition:opacity .5s ease;position:absolute;left:180px;top:448px;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;z-index:2;padding:10px}
+#rhome.aside{opacity:0;pointer-events:none}#rhome svg{width:38px;height:38px;overflow:visible}#rhome .ds{display:flex;align-items:center}
+#rhome .ds i{display:inline-block;width:7px;height:7px;border-radius:50%;border:1.4px solid #5a5855;margin-left:6px}
+#rhome .ds i.f{background:var(--ink);border-color:var(--ink)}#rhome .ds i.n{border-color:var(--ink)}`;
 document.head.appendChild(st);
 const box=document.createElement('section');box.id='rs';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','research');
 ($('stage')||document.body).appendChild(box);
 const BACK='<svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 let onDone=null,later=false;
-function show(html,acts){box.innerHTML=html;box.hidden=false;void box.offsetWidth;box.classList.add('on');
+let curHome=null;
+function show(html,acts){box.innerHTML=html;box.hidden=false;void box.offsetWidth;box.classList.add('on');curHome=acts&&acts.home||null;signShown();
   box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>acts[b.dataset.a](b))}
-function close(){box.classList.remove('on');setTimeout(()=>{if(!box.classList.contains('on')){box.hidden=true;box.innerHTML=''}},600);
+function close(){box.classList.remove('on');curHome=null;signShown();setTimeout(()=>{if(!box.classList.contains('on')){box.hidden=true;box.innerHTML=''}},600);
   const f=onDone;onDone=null;if(f)setTimeout(f,350)}
-const bar=(title,back,lat)=>`<div class="rb">${back?`<button data-a="back" aria-label="back">${BACK}</button>`:'<span></span>'}<h2>${esc(title)}</h2>${lat?'<button data-a="later" class="lt">later</button>':'<span></span>'}</div>`;
-const btns=(l,r,roff)=>`<div class="nb"><button data-a="l">${l}</button><button data-a="r"${roff?' class="off"':''}>${r}</button></div>`;
+const bar=(title,back)=>`<div class="rb">${back?`<button data-a="back" aria-label="back">${BACK}</button>`:'<span></span>'}<h2>${esc(title)}</h2><span></span></div>`;
+const SAWD=lv=>{const h=(12*lv).toFixed(2);return `M-42 ${h}L-14 -${h}L-14 ${h}L14 -${h}L14 ${h}L42 -${h}`}; /* reflect's sign: as referentSign.saw in signs.js */
+const SPKD=lv=>{const h=(12*lv).toFixed(2);let d=`M-45 ${h}`;for(let i=1;i<=5;i++){const x=-45+18*i;d+=`L${x} -${h}`+(i<5?`L${x} ${h}`:'')}return d}; /* speaking: 9 strokes, as referentSign.speak */
+const SAW=(c,lv)=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SAWD(lv==null?1:lv)}" fill="none" stroke="${c||'#faf9f6'}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+/* on a check-in, reflect's sign stays at the bottom of the screen (as on the home) and leads back to reflect's page, keeping what's done (Kevin, Dec 20: no more "later") */
+const btns=(l,r,roff)=>`<div class="nb"><button data-a="l">${l}</button><button data-a="r"${roff?` class="${roff}"`:''}>${r}</button></div>`;
 const dots=(n,i)=>n>1?`<div class="dots">${Array.from({length:n},(_,k)=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>`:'';
 
 /* what the practices hold at each check-in, so time and practice can be told apart (Dec 15) */
@@ -146,10 +166,10 @@ function sits(){const out={};
 function optIn(cont){
   const pick={q:!!R.q,s:!!R.s};
   const draw=()=>show(bar('before you begin')+`<div class="rx">
-    <p class="g">referent is also a small study of attention. You can take part, or not. The practice is the same either way.</p>
+    <p class="g">referent is also a small study of attention, called reflect. You can take part, or not. The practice is the same either way.</p>
     <button class="opt${pick.q?' on':''}" data-a="q"><i></i><span><b>spoken questions</b><span class="g sm">a conversation of about 20 minutes to begin, then about 5 minutes once a week. You answer aloud, or write.</span></span></button>
     <button class="opt${pick.s?' on':''}" data-a="s"><i></i><span><b>scales</b><span class="g sm">7 short ratings, now, on day 11 and on day 21. About 2 minutes.</span></span></button>
-    <p class="g sm" style="color:var(--dim)">Recordings and answers stay on your phone until you send them, and you can delete them.</p></div>`+btns('NOT NOW','CONTINUE',!(pick.q||pick.s)),{
+    <p class="g sm">Nothing leaves your phone until you press send. Stop or delete everything at any time, under reflect.</p></div>`+btns('NOT NOW','CONTINUE',!(pick.q||pick.s)&&'off'),{
     q:()=>{pick.q=!pick.q;draw()},s:()=>{pick.s=!pick.s;draw()},
     l:()=>{R.asked=Date.now();if(!R.joined){R.q=false;R.s=false}save();cont()},
     r:()=>{const first=!R.joined;R.asked=Date.now();R.q=pick.q;R.s=pick.s;if(first)R.joined=Date.now();R.c=R.c||{};save();
@@ -157,8 +177,8 @@ function optIn(cont){
   draw()}
 
 /* ---- a check-in: the ratings (on scale days), then the spoken questions (on week days), each on its own page ---- */
-let mic=null;
-const micOff=()=>{if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}};
+let mic=null,MET=null;
+const micOff=()=>{if(MET){MET.close();MET=null}if(mic){mic.getTracks().forEach(t=>t.stop());mic=null}};
 function checkIn(day,cont){
   const rec=R.c&&R.c[day]||{at:Date.now(),day:dayNow()};
   rec.at=Date.now();rec.day=dayNow();rec.sits=sits();
@@ -167,18 +187,18 @@ function checkIn(day,cont){
   const keep=()=>{R.c=R.c||{};R.c[day]=rec;save()};
   let k=0,t=0,stopRec=null;
   const go=n=>{clearTimeout(t);if(stopRec)stopRec();k=Math.max(0,n);rec.pos=k;keep();if(k>=steps.length){finish();return}draw()};
-  /* later: everything so far is kept, and the next open picks up at this page */
-  const pause=()=>{clearTimeout(t);if(stopRec)stopRec();micOff();rec.pos=k;keep();cont()};
+  /* back to reflect's page: everything so far is kept, and the next time picks up at this page */
+  const pause=()=>{clearTimeout(t);if(stopRec)stopRec();micOff();rec.pos=k;keep();if(TRIAL)cont();else reflect(close)}; /* its way out goes home (a tester's run ends instead) */
   const finish=()=>{micOff();rec.done=true;keep();if(day===21)thanks(cont);else cont()};
   if(!steps.length){finish();return}
   const resume=Math.min(rec.pos||0,steps.length-1);
   function draw(){const [kind,i]=steps[k];
     if(kind==='s'){const it=SCALES[i],v=rec.scales[i],nS=SCALES.length;
-      show(bar(it.h,k>0,true)+`<div class="rx"><p class="it">${esc(it.t)}</p>
+      show(bar(it.h,k>0)+`<div class="rx"><p class="it">${esc(it.t)}</p>
         <div class="sc">${it.o.map((_,n)=>`<button data-a="v" data-v="${n}" class="${v===n?'on':''}" aria-label="${esc(it.o[n])}"><i></i></button>`).join('')}</div>
         <div class="lb"><span>${esc(it.o[0])}</span><span>${esc(it.o[it.o.length-1])}</span></div>
-        <div class="ch">${v==null?'':esc(it.o[v])}</div></div>`+dots(nS,i)+btns('SKIP','NEXT',v==null),{
-        back:()=>go(k-1),later:pause,l:()=>{rec.scales[i]=null;go(k+1)},r:()=>go(k+1),
+        <div class="ch">${v==null?'':esc(it.o[v])}</div></div>`+dots(nS,i)+btns('SKIP','NEXT',v==null&&'off'),{
+        back:()=>go(k-1),home:pause,l:()=>{rec.scales[i]=null;go(k+1)},r:()=>go(k+1),
         v:b=>{rec.scales[i]=+b.dataset.v;keep();box.querySelectorAll('.sc button').forEach(x=>x.classList.toggle('on',x===b));
           box.querySelector('.ch').textContent=it.o[+b.dataset.v];box.querySelector('[data-a="r"]').classList.remove('off');
           clearTimeout(t);t=setTimeout(()=>go(k+1),700)}})} /* a tap answers and moves on; back goes to the one before */
@@ -189,38 +209,41 @@ function checkIn(day,cont){
      go on past it, as long as there's more to say. Or write instead (no line then) */
   function voice(q,i,n){
     const key=day+'-'+q.k,goal=(q.s||(day===1?80:60))*1000;let writing=!!rec.words[q.k]&&!rec.voice[q.k];
-    let r=null,acc=0,t0=0,tick=0,cap=0,keepAfter=null;
+    let r=null,acc=0,t0=0,tick=0,cap=0,keepAfter=null,lv=1;
     const el=()=>acc+(r&&r.state==='recording'?Date.now()-t0:0);
-    const paint=()=>{const b=box.querySelector('.rec');if(!b)return;const ms=r?el():(rec.voice[q.k]?Math.max(goal,rec.voice[q.k].ms):0),f=Math.min(1,ms/goal);
+    const paint=()=>{if(!box.querySelector('.saw'))return;const ms=r?el():(rec.voice[q.k]?Math.max(goal,rec.voice[q.k].ms):0),f=Math.min(1,ms/goal);
       const fl=box.querySelector('.fl i');if(fl)fl.style.transform='scaleX('+f+')';
-      const tm=box.querySelector('.tm');if(tm)tm.textContent=r?mmss(ms):rec.voice[q.k]?mmss(rec.voice[q.k].ms):'tap to speak';
+      const tm=box.querySelector('.tm');if(tm)tm.innerHTML=r?(r.state==='recording'?'<i class="rd"></i>':'')+mmss(ms):rec.voice[q.k]?mmss(rec.voice[q.k].ms):'tap to speak';
       const hn=box.querySelector('.hn');if(hn)hn.textContent=!r?'':r.state==='recording'?(f>=1?'keep going if there’s more':'tap to pause'):'tap to go on';
-      const kp=box.querySelector('[data-a="r"]');if(kp)kp.classList.toggle('off',!(f>=1||writing))};
-    const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+      const kp=box.querySelector('[data-a="r"]');if(kp)kp.classList.toggle('hid',!(f>=1))};
+    /* the saw you speak into (Kevin, Dec 20): flat between words, rising with the voice; resting at the sign's height before and after */
+    const wave=()=>{const sv=box.querySelector('.saw path');if(!sv)return;
+      const speaking=r&&r.state==='recording',target=speaking?(MET?MET.level():1):r?0:1;
+      lv+=(target-lv)*(speaking?1:.15);sv.setAttribute('d',SPKD(lv));
+      sv.setAttribute('stroke',speaking||(!r&&!rec.voice[q.k])?'#faf9f6':'#8a8784');requestAnimationFrame(wave)};
     const draw2=()=>{const has=!!rec.voice[q.k];
-      show(bar(q.h||'day '+day,k>0,true)+`<div class="rx"><p style="margin-top:4px">${esc(q.t)}</p>
+      show(bar(q.h||'day '+day,k>0)+`<div class="rx"><p style="margin-top:4px">${esc(q.t)}</p>
         ${writing?`<textarea maxlength="600" aria-label="${esc(q.t)}">${esc(rec.words[q.k]||'')}</textarea><button class="wr" data-a="speak">or speak instead</button>`
-        :`<div class="mic"><button class="rec${r&&r.state==='recording'?' on':''}${has&&!r?' has':''}" data-a="rec" aria-label="speak">${MIC}</button>
+        :`<div class="mic"><button class="saw" data-a="rec" aria-label="speak"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SPKD(lv)}" fill="none" stroke="#faf9f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="fl"><i></i></div><div class="tm"></div><div class="hn"></div>
           ${has&&!r?'<div class="pr"><button data-a="play">play</button><button data-a="redo">say it again</button></div>':r?'':'<button class="wr" data-a="write">or write instead</button>'}</div>`}
-        ${q.n?`<p class="g sm note">${esc(q.n)}</p>`:''}</div>`+dots(n,i)+btns('SKIP','KEEP',true),{
-        back:()=>{grab();finishRec(()=>go(k-1))},later:()=>{grab();finishRec(pause)},
+        ${q.n?`<p class="g sm note">${esc(q.n)}</p>`:''}</div>`+dots(n,i)+btns('SKIP',writing?'CONTINUE':'CONTINUE WHEN READY',writing?'':'hid'),{
+        back:()=>{grab();finishRec(()=>go(k-1))},home:()=>{grab();finishRec(pause)},
         l:()=>{discard();delete rec.words[q.k];delete rec.voice[q.k];delClip(key).catch(()=>{});go(k+1)},
         r:()=>{grab();finishRec(()=>go(k+1))},
         write:()=>{writing=true;draw2()},speak:()=>{grab();writing=false;draw2()},
         rec:()=>{if(!r){if(!rec.voice[q.k])start();return}
-          if(r.state==='recording'){acc+=Date.now()-t0;r.pause()}else if(r.state==='paused'){t0=Date.now();r.resume()}
-          box.querySelector('.rec').classList.toggle('on',r.state==='recording');paint()},
+          if(r.state==='recording'){acc+=Date.now()-t0;r.pause()}else if(r.state==='paused'){t0=Date.now();r.resume()}paint()},
         redo:()=>{delete rec.voice[q.k];keep();delClip(key).catch(()=>{});start()},
         play:()=>getClip(key).then(bl=>{if(!bl)return;const a=new Audio(URL.createObjectURL(bl));a.play().catch(()=>{})}).catch(()=>{})});
-      paint()};
+      paint();if(!writing)requestAnimationFrame(wave)};
     const grab=()=>{const ta=box.querySelector('textarea');if(ta){const v=ta.value.trim();if(v)rec.words[q.k]=v;else delete rec.words[q.k]}};
     /* leaving the page while speaking keeps what was said */
     const finishRec=then=>{if(!r){then();return}keepAfter=then;if(r.state==='recording')acc+=Date.now()-t0;r.stop()};
     const discard=()=>{if(r){keepAfter=null;r.onstop=null;clearInterval(tick);clearTimeout(cap);if(r.state!=='inactive')r.stop();r=null;stopRec=null}};
     function start(){
       const M=MIME();if(M==null){writing=true;draw2();flash('recording isn’t available here, so write instead');return}
-      (mic?Promise.resolve(mic):navigator.mediaDevices.getUserMedia({audio:true})).then(st=>{mic=st;
+      (mic?Promise.resolve(mic):navigator.mediaDevices.getUserMedia({audio:true})).then(st=>{mic=st;if(!MET&&window.referentSign&&referentSign.meter)MET=referentSign.meter(st);
         const parts=[];r=new MediaRecorder(st,M?{mimeType:M}:undefined);acc=0;t0=Date.now();
         r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
         r.onstop=()=>{clearInterval(tick);clearTimeout(cap);stopRec=null;const bl=new Blob(parts,{type:r.mimeType||M||'audio/mp4'});
@@ -243,7 +266,7 @@ function offerPage(c,cont){
     <button class="lk" data-a="stop">or stop taking part</button></div></div>`+btns('LATER','BEGIN'),{
     l:()=>{later=true;cont()},r:()=>checkIn(c,cont),stop:()=>stop(cont,()=>offerPage(c,cont))})}
 function offer(){
-  if(later||!box.hidden)return false;const c=due();if(c==null)return false;
+  paintHome();if(later||!box.hidden)return false;const c=due();if(c==null)return false;
   offerPage(c,close);return true}
 
 function stop(cont,back){
@@ -280,6 +303,49 @@ function send(){const text=report();
     if(navigator.share)return navigator.share({title:'referent · research',text}).then(()=>cl.length&&flash('the recordings couldn’t be attached here')).catch(()=>{});
     return (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>flash('copied')).catch(()=>flash('could not copy'))})}
 function flash(t){const p=document.createElement('p');p.className='g sm';p.style.cssText='position:absolute;left:0;right:0;bottom:60px;text-align:center';p.textContent=t;box.appendChild(p);return new Promise(ok=>setTimeout(()=>{p.remove();ok()},1400))}
+
+/* ---- reflect (Kevin, Dec 20): research as its own sign, a saw wave, open from the start. Its page shows a growing
+   record, one row per check-in and one circle per question, filled once answered; the button says what's next.
+   On the home the sign sits at the bottom with a dot for each check-in ---- */
+const ORIGIN='<svg viewBox="-50 -50 100 100" aria-hidden="true">'+[-90,-30,30,90,150,210].map(d=>`<line x1="0" y1="0" x2="${(32*Math.cos(d*Math.PI/180)).toFixed(2)}" y2="${(32*Math.sin(d*Math.PI/180)).toFixed(2)}" stroke="#9a9a9a" stroke-width="5" stroke-linecap="round"/>`).join('')+'</svg>';
+const days=()=>CHECKS.filter(c=>hasS(c)||hasV(c));
+function tally(c){const r=R.c&&R.c[c]||{},n=(hasS(c)?SCALES.length:0)+(hasV(c)?QS[c].length:0);
+  let f=0;if(hasS(c)&&r.scales)f+=r.scales.filter(v=>v!=null).length;
+  if(hasV(c))QS[c].forEach(q=>{if((r.voice&&r.voice[q.k])||(r.words&&r.words[q.k]))f++});
+  return {n,f,done:!!r.done}}
+function reflect(cont){cont=cont||close;
+  const back=()=>reflect(cont),c=due(),any=R.c&&Object.keys(R.c).length;
+  const top=`<div style="position:absolute;left:0;right:0;top:22px;text-align:center"><span style="display:inline-block;width:46px;height:46px">${SAW()}</span><div class="g sm">reflect</div></div>`;
+  if(!on()){
+    show(top+`<div class="rx" style="top:118px"><p class="g">reflect is referent’s research: a small study of attention, in your own words. A conversation to begin, then a few questions once a week.</p><p class="g sm">Taking part is your choice, and you can stop at any time. Nothing leaves your phone until you press send.</p>
+      ${any?'<div style="display:flex;gap:16px"><button class="lk" style="padding-left:0;margin-top:0" data-a="send">send what you gave</button><button class="lk" style="padding-left:0;margin-top:0" data-a="del">delete everything</button></div>':''}</div>
+      <div class="nb"><button data-a="r">${R.stopped?'TAKE PART AGAIN':'TAKE PART'}</button></div><button class="out" data-a="out" aria-label="back">${ORIGIN}</button>`,{
+      r:()=>optIn(back),send:()=>send().then(back),del:()=>wipe(back),out:cont});return}
+  const rows=days().map(d=>{const t=tally(d),now=d===c;
+    return `<div class="rec-row${t.done?' done':''}${now?' now':''}"><span>${d===1?'to begin':'day '+d}</span><span>${Array.from({length:t.n},(_,k)=>`<i class="${k<t.f?'f':now&&k===t.f?'n':''}"></i>`).join('')}</span></div>`}).join('');
+  const next=days().find(d=>!(R.c&&R.c[d]&&R.c[d].done)&&d>dayNow());
+  const nextT=c?'':next?`<p class="g sm" style="margin-top:10px">next: day ${next}, ${fmt(R.joined+(next-1)*DAY).replace(/, \d{4}$/,'')}</p>`:'';
+  const go=c?(R.c&&R.c[c]&&R.c[c].pos?'CONTINUE ':'BEGIN ')+(c===1?'':'DAY '+c):'';
+  show(top+`<div class="rx" style="top:110px;left:34px">${rows}${nextT}
+    <p class="g sm" style="margin:8px 0 0">Nothing leaves your phone until you press send.</p>
+    <div style="display:flex;gap:16px">${any?'<button class="lk" style="padding-left:0;margin-top:0" data-a="send">send</button>':''}<button class="lk" style="padding-left:0;margin-top:0" data-a="stop">stop</button>${any?'<button class="lk" style="padding-left:0;margin-top:0" data-a="del">delete everything</button>':''}</div></div>
+    ${go?`<div class="nb"><button data-a="r">${go.trim()}</button></div>`:''}<button class="out" data-a="out" aria-label="back">${ORIGIN}</button>`,{
+    r:()=>checkIn(c,back),send:()=>send().then(back),stop:()=>stop(back,back),del:()=>wipe(back),out:cont})}
+/* delete everything at once: every answer and recording on this phone; taking part stays as it was */
+function wipe(back){show(bar('delete everything?')+`<div class="rx"><p class="g" style="margin-top:20px">Every answer and recording on this phone is removed, all at once. This can’t be undone.</p></div>`+btns('KEEP','DELETE'),{
+  l:back,r:()=>{R.c={};save();clearClips().then(()=>flash('deleted')).then(back)}})}
+/* the sign stays at the bottom while a check-in is open, and steps aside on reflect's own page and the other research pages */
+function signShown(){const el=$('rhome');if(!el)return;const show=!box.classList.contains('on')||!!curHome;el.classList.toggle('aside',!show)}
+/* testers: the tester bar sits low on the screen; lift it just above the sign so they never overlap */
+function liftBar(){const t=$('tbar'),el=$('rhome');if(!t||!el)return;t.style.bottom='';if(t.hidden||!t.children.length)return;
+  const a=t.getBoundingClientRect(),b=el.getBoundingClientRect();if(b.height&&a.bottom>b.top-6)t.style.bottom=(innerHeight-b.top+6)+'px'}
+addEventListener('resize',()=>setTimeout(liftBar,50));
+/* the sign on the home: white, with a dot for each check-in once taking part; the next one due has a white rim */
+function paintHome(){const h=$('home');if(!h)return;let el=$('rhome');
+  if(!el){el=document.createElement('button');el.id='rhome';el.setAttribute('aria-label','reflect');el.onclick=()=>{if(curHome)curHome();else if(!box.classList.contains('on'))reflect(close)};h.appendChild(el)}
+  const c=on()?due():null;
+  setTimeout(liftBar,0);
+  el.innerHTML=SAW()+(on()?`<span class="ds">${days().map(d=>`<i class="${R.c&&R.c[d]&&R.c[d].done?'f':d===c?'n':''}"></i>`).join('')}</span>`:'')}
 
 /* ---- developer settings → research: where things stand, and a tester that opens every research page
    (Kevin, Dec 20: "I need to be able to go through all those"). The tester runs on a copy: the real
@@ -323,7 +389,8 @@ function trial(t,back){
 window.referentResearch={
   /* as a practice opens: the opt-in once, before the first; true while it's showing */
   before(cont){if(R.asked)return false;onDone=null;optIn(()=>{close();setTimeout(cont,650)});return true},
-  offer,page,send,report,
-  reset(){R={};later=false;clearClips()}
+  offer,page,send,report,reflect:()=>{if(box.hidden)reflect(close)},
+  reset(){R={};later=false;clearClips();paintHome()}
 };
+paintHome();
 })();
