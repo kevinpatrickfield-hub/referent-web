@@ -46,6 +46,8 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
 #viz{width:64px;height:64px;margin:14px 0 10px;overflow:visible}
 #words{font-size:14px;letter-spacing:.03em;color:#555}
 #words.ab{font-size:34px;font-weight:300}#words.ab span{margin:0 16px}
+#vid{position:absolute;inset:10%;width:80%;height:80%;border-radius:50%;object-fit:cover;transform:scaleX(-1);display:none;background:#000}
+#vid.on{display:block}#vid.on~#ov{text-shadow:0 0 8px #000,0 0 3px #000}
 #words span{margin:0 7px;transition:color .6s}#words span.on{color:var(--ink)}
 .qs{color:var(--ink);font-size:17px;margin:18px 0 2px}
 .rec{animation:pulse 2.4s ease-in-out infinite}
@@ -98,7 +100,7 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
       <circle r="108" fill="none" stroke="#161616" stroke-width="5"/>
       <g id="segs"></g><g id="prog"></g>
     </svg>
-    <div id="ov"><div id="q"></div><div id="sub"></div><svg id="viz" viewBox="-32 -32 64 64"></svg><div id="words"></div></div>
+    <video id="vid" playsinline muted></video><div id="ov"><div id="q"></div><div id="sub"></div><svg id="viz" viewBox="-32 -32 64 64"></svg><div id="words"></div></div>
   </div>
   <button id="tapListen">tap to listen</button>
   <div id="rCtl"><button id="endBtn">end</button><button id="nextBtn">next</button></div>
@@ -107,7 +109,7 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
 
 <script>
 /* ---- the practices, alone (from "witness and wonder, 8 practices", Dec 20, 2026, as Kevin trimmed them) ---- */
-const KINDS={respond:'respond',note:'note',listen:'listen',quiet:'silence',write:'write',a:'A',b:'B'};  /* A and B: whose turn it is, together (witness) */
+const KINDS={gaze:'gaze',respond:'respond',note:'note',listen:'listen',quiet:'silence',write:'write',a:'A',b:'B'};  /* A and B: whose turn it is, together (witness) */
 const QS=['what is this?','who am I?','why am I here?','what do I desire?','who is in control?','where am I from?','what is another?',
   "what\u2019s on your mind?","what\u2019s alive for you right now?",'what are you noticing in your body?','what do you want right now?','what are you not saying?',
   'what matters most to you right now?','what are you carrying today?','what do you wish people understood about you?','when did you last feel fully yourself?',
@@ -125,6 +127,7 @@ const DEFAULTS=[
   P('stream','the stream','','',3,[S('respond',7),S('quiet',3)],0,12),
   P('note','labeling',SIX,'',1,[S('note',20),S('listen',5),S('quiet',5)]),
   P('sharew','share, written','what is this?','',3,[S('quiet',5),S('write',7)]),
+  Object.assign(P('sharev','share, with video','what is this?','',3,[S('respond',4),S('listen',4),S('quiet',4)]),{video:true,open:4}),
   P('sharet','share, together','what is this?','',3,[S('a',5),S('b',5)])
 ];
 const KEY='referent-timer-3';
@@ -135,7 +138,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({list}))}catch(e){}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=m=>{const w=Math.floor(m);return Math.abs(m-w-.5)<.01?(w||'')+'½':String(Math.round(m*100)/100)};
-const total=p=>p.rounds*p.steps.reduce((a,s)=>a+(+s.min||0),0)+(+p.close||0);
+const total=p=>(p.video?+p.open||0:0)+p.rounds*p.steps.reduce((a,s)=>a+(+s.min||0),0)+(+p.close||0);
 let cur=null;
 function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id===v));scrollTo(0,0)}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{go(b.dataset.go);if(b.dataset.go==='vList')renderList()}));
@@ -192,18 +195,20 @@ async function wake(on){noSleep(on);try{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running)wake(true)});
 
 /* ---- the microphone: open only in steps that need it; recordings live in memory until listened to, then deleted ---- */
-const player=$('player');let stream=null,an=null,buf=null,mr=null,chunks=[],recs=[],recURL='',listening=false;
-function mime(){if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return'';for(const t of['audio/mp4','audio/webm;codecs=opus','audio/webm'])if(MediaRecorder.isTypeSupported(t))return t;return''}
-async function micOn(){if(stream)return true;try{session('play-and-record');stream=await navigator.mediaDevices.getUserMedia({audio:true});
+const audioEl=$('player'),vid=$('vid');let player=audioEl;let stream=null,an=null,buf=null,mr=null,chunks=[],recs=[],recURL='',listening=false;
+function mime(){if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return'';for(const t of(cur.video?['video/mp4','video/webm']:['audio/mp4','audio/webm;codecs=opus','audio/webm']))if(MediaRecorder.isTypeSupported(t))return t;return''}
+async function micOn(){if(stream)return true;try{session('play-and-record');stream=await navigator.mediaDevices.getUserMedia(cur.video?{audio:true,video:{facingMode:'user',width:{ideal:640},height:{ideal:640}}}:{audio:true});
   try{const src=ac.createMediaStreamSource(stream),z=ac.createGain();an=ac.createAnalyser();an.fftSize=1024;buf=new Float32Array(an.fftSize);z.gain.value=0;src.connect(an);an.connect(z).connect(ac.destination)}catch(e){an=null}
   return true}catch(e){stream=null;$('sub').textContent='the microphone isn\u2019t available';return false}}
 function micOff(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;an=null;session('playback')}
 function level(){if(!an)return 0;an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;return Math.sqrt(s/buf.length)}
-function startRec(){if(!stream||mr)return;try{const m=mime();mr=new MediaRecorder(stream,m?{mimeType:m}:undefined);chunks=[];
+let gazeBlob=null,gazeURL='';
+function startRec(g){if(!stream||mr)return;try{const m=mime(),o=cur.video?{videoBitsPerSecond:1e6}:{};if(m)o.mimeType=m;mr=new MediaRecorder(stream,o);mr._g=!!g;chunks=[];
   mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};mr.start(1000)}catch(e){mr=null}}
 function stopRec(){return new Promise(res=>{if(!mr)return res();const m=mr;mr=null;
-  const done=()=>{if(chunks.length)recs.push(new Blob(chunks,{type:m.mimeType||chunks[0].type||'audio/mp4'}));chunks=[];res()};
+  const done=()=>{if(chunks.length)(m._g?(b=>{gazeBlob=b}):(b=>recs.push(b)))(new Blob(chunks,{type:m.mimeType||chunks[0].type||'audio/mp4'}));chunks=[];res()};
   if(m.state==='inactive')return done();m.onstop=done;try{m.stop()}catch(e){done()}})}
+function forgetGaze(){vid.classList.remove('on');try{vid.pause()}catch(e){}vid.srcObject=null;vid.removeAttribute('src');if(gazeURL)URL.revokeObjectURL(gazeURL);gazeURL='';gazeBlob=null}
 function forget(){listening=false;try{player.pause()}catch(e){}player.onended=null;player.removeAttribute('src');try{player.load()}catch(e){}
   if(recURL)URL.revokeObjectURL(recURL);recURL='';recs=[];chunks=[];$('tapListen').style.display='none'}
 function playNext(){if(!listening)return;if(recURL){URL.revokeObjectURL(recURL);recURL=''}
@@ -225,21 +230,28 @@ function buildDial(){const tot=seq.reduce((a,s)=>a+s.min,0),g=seq.length>1?GAP:0
   const ks=Object.keys(KINDS).filter(k=>seq.some(s=>s.kind===k));
   $('words').className=ks.every(k=>k==='a'||k==='b')?'ab':'';$('words').innerHTML=ks.length>1?ks.map(k=>`<span data-k="${k}">${KINDS[k]}</span>`).join(''):''}
 function fill(i,f){const p=$('prog').children[i];if(!p)return;const[a,b]=arcs[i];p.setAttribute('d',f>0?arc(a,a+(b-a)*Math.min(1,f)):'')}
-function flatten(p){const out=[];for(let r=0;r<p.rounds;r++)p.steps.forEach(s=>out.push({kind:s.kind,min:+s.min,r}));if(+p.close)out.push({kind:'quiet',min:+p.close,r:p.rounds});
+function flatten(p){const out=p.video&&+p.open?[{kind:'gaze',min:+p.open,r:0}]:[];for(let r=0;r<p.rounds;r++)p.steps.forEach(s=>out.push({kind:s.kind,min:+s.min,r}));if(+p.close)out.push({kind:'quiet',min:+p.close,r:p.rounds});
   out.forEach((s,i)=>{if(s.kind!=='respond')return;for(let j=i+1;j<out.length;j++){if(out[j].kind==='listen'){s.rec=true;break}if(out[j].kind==='respond'||out[j].kind==='note')break}});return out}
 
-$('beginBtn').addEventListener('click',async()=>{audio();wake(true);
-  try{player.src=silentWav();player.play().catch(()=>{})}catch(e){}
+$('beginBtn').addEventListener('click',async()=>{audio();wake(true);player=cur.video?vid:audioEl;
+  try{player.muted=false;player.src=silentWav();player.play().catch(()=>{})}catch(e){}
   gapS=+cur.gap||0;seq=flatten(cur);idx=0;running=true;buildDial();$('run').classList.add('on');
   if(seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&gapS))){await micOn();micOff()}
   if(running){startStep();requestAnimationFrame(frame)}});
-const needsMic=s=>s.kind==='note'||(s.kind==='respond'&&(s.rec||gapS>0));
+const needsMic=s=>s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec||gapS>0));
 function showQ(r){const q=(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').style.fontSize=q.length>40?'14px':'';$('q').style.maxWidth=q.length>40?'74%':''}
-async function startStep(){const s=seq[idx];bell();showQ(s.r);$('sub').textContent='';noteT0=0;
+async function startStep(){const s=seq[idx];bell();showQ(s.r);if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
   document.querySelectorAll('#words span').forEach(e=>e.classList.toggle('on',e.dataset.k===s.kind));
   t0=Date.now();tEnd=t0+s.min*60000;lastVoice=t0;clearInterval(tick);tick=setInterval(step,200);
-  if(needsMic(s)){if(await micOn()&&s.kind==='respond'&&s.rec&&running&&seq[idx]===s)startRec()}
+  if(cur.video)showVid(s);
+  if(needsMic(s)){if(await micOn()&&running&&seq[idx]===s){if(s.kind==='gaze'){startRec(true);showVid(s)}else if(s.kind==='respond'&&s.rec)startRec()}}
   else if(s.kind==='listen')listen()}
+/* video: the gaze is the mirror (live), then plays back, silent and looping, while you respond; listen back shows you responding */
+function showVid(s){vid.loop=false;vid.muted=true;
+  if(s.kind==='gaze'&&stream){vid.removeAttribute('src');vid.srcObject=stream;vid.classList.add('on');vid.play().catch(()=>{})}
+  else if(s.kind==='respond'&&gazeBlob){vid.srcObject=null;if(!gazeURL)gazeURL=URL.createObjectURL(gazeBlob);vid.src=gazeURL;vid.loop=true;vid.classList.add('on');vid.play().catch(()=>{})}
+  else if(s.kind==='listen'){vid.srcObject=null;vid.muted=false;vid.classList.add('on')}
+  else{vid.classList.remove('on');try{vid.pause()}catch(e){}}}
 function step(){if(!running||busy)return;const now=Date.now();fill(idx,(now-t0)/(tEnd-t0));
   if(noteT0&&now-noteT0>=NOTE_MS)endNote();
   if(seq[idx].kind==='respond'&&gapS&&stream&&now-lastVoice>gapS*1000){stopEarly();return}
@@ -250,7 +262,7 @@ async function advance(){busy=true;const s=seq[idx];fill(idx,1);noteT0=0;
 function finish(){clearInterval(tick);bell();bell(1.6);bell(3.2);running=false;$('viz').innerHTML='';
   document.querySelectorAll('#words span').forEach(e=>e.classList.remove('on'));setTimeout(stopAll,5200)}
 async function stopEarly(){running=false;clearInterval(tick);bell();await stopRec();micOff();forget();$('viz').innerHTML='';$('sub').textContent='the pause ended it';setTimeout(stopAll,4000)}
-async function stopAll(){running=false;clearInterval(tick);await stopRec();micOff();forget();wake(false);$('run').classList.remove('on');show(cur)}
+async function stopAll(){running=false;clearInterval(tick);await stopRec();micOff();forget();forgetGaze();wake(false);$('run').classList.remove('on');show(cur)}
 $('endBtn').addEventListener('click',()=>stopAll());
 $('nextBtn').addEventListener('click',()=>{if(running&&!busy)advance()});
 
