@@ -107,7 +107,7 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
   <div class="field"><span>first sit, minutes</span><input id="pre" type="number" inputmode="decimal" min="0" step="0.5"></div>
   <div class="field"><span>then sit, minutes</span><input id="close" type="number" inputmode="decimal" min="0" step="0.5"></div>
   <div class="field"><span>a pause this long ends it, seconds</span><input id="gap" type="number" inputmode="numeric" min="0"></div>
-  <div class="field"><span>end listen back when the recording ends</span><input id="skip" type="checkbox" style="width:22px;height:22px;-webkit-appearance:checkbox;appearance:auto"></div>
+  <div class="field"><span>cut the silences (in and after recordings)</span><input id="skip" type="checkbox" style="width:22px;height:22px;-webkit-appearance:checkbox;appearance:auto"></div>
   <button class="act main" id="saveBtn">save</button>
   <button class="act quiet" id="resetBtn"></button>
 </section>
@@ -167,7 +167,7 @@ function renderList(){$('list').innerHTML=list.map((p,i)=>`<button class="row${p
 const wide=()=>matchMedia('(min-width:900px)').matches;
 function show(p){cur=p;renderList();$('sName').textContent=p.name;$('sTotal').textContent=fmt(total(p))+' minutes';$('sQ').textContent=p.q||'';$('sSub').textContent=p.q2?'then: '+p.q2:'';
   $('sSteps').innerHTML=(p.video&&+p.open?`<b>gaze</b> ${fmt(p.open)}, on camera, then<br>`:'')+(+p.pre?`<b>silence</b> ${fmt(p.pre)}, then<br>`:'')+p.steps.map(s=>`<b>${KINDS[s.kind]}</b> ${fmt(s.min)}`).join('<br>')+(p.rounds>1?`<br>× ${p.rounds}`:'')+(+p.close?`<br>then <b>silence</b> ${fmt(p.close)}`:'')+
-    (+p.gap?`<br>a pause of ${p.gap} seconds ends it`:'');$('skipBtn').style.display=p.steps.some(s=>s.kind==='listen')?'block':'none';$('skipBtn').textContent='skip the silence after a recording: '+(p.skip?'on':'off');go('vShow')}
+    (+p.gap?`<br>a pause of ${p.gap} seconds ends it`:'');$('skipBtn').style.display=p.steps.some(s=>s.kind==='listen')?'block':'none';$('skipBtn').textContent='cut the silences: '+(p.skip?'on':'off');go('vShow')}
 
 /* ---- editing ---- */
 const opts=QS.map((q,i)=>`<option value="${i}">${esc(q)}</option>`).join('')+'<option value="o">another question…</option>';
@@ -297,6 +297,8 @@ function saw(l,o,w){w=w||26;const a=1+l*7;let d='';for(let x=-w,k=0;x<=w;x+=w/6,
   return `<path d="${d}" fill="none" stroke="#808080" stroke-width="1.4" stroke-linejoin="round" opacity="${(o*.9).toFixed(2)}"/>`}
 function frame(){if(!running)return;const s=seq[idx],now=Date.now();let h='';
   if(stream){const l=level();if(l>VOICE)lastVoice=now;lvl=lvl*.7+Math.min(1,l*12)*.3}
+  /* cutting the silences: the recording pauses after 1.2 seconds without voice, and resumes when you speak again */
+  if(cur.skip&&mr&&!mr._g&&s.kind==='respond'){const q=now-lastVoice>1200;try{if(q&&mr.state==='recording')mr.pause();else if(!q&&mr.state==='paused')mr.resume()}catch(e){}}
   if(s.kind==='respond'){const fade=gapS&&stream?Math.max(.15,1-(now-lastVoice)/(gapS*1000)):1;
     h=saw(stream?lvl:0,fade)}
   else if(s.kind==='note'){h=`<circle r="22" fill="none" stroke="#555" stroke-width="2"/>`;
