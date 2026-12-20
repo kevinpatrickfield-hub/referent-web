@@ -226,8 +226,8 @@ const DESC={share:'one question, answered again and again',echo:'say back what y
   ask1:'a new question each time, answered and let go',ask2:'a new question each time, answered and let go',ask3:'a new question each time, answered and let go',stream:'keep going, without stopping',
   note:'name what the mind is doing, a few words at a time',sharew:'one question, answered on the page',sharev:'the mirror, shifted in time',sharet:'one question, answered again and again, in long turns',
   echot:'say back what you heard, as plainly as you can',driftt:'one thought leads to the next, between you',followt:'keep going, further into what was said',notet:'one word at a time, taking turns',askt:'a new question each time, answered and let go',gazet:'eye contact, with no words at all'};
-/* from wordless to the most words: gaze, name, stream, dwell, echo, drift, ask (Kevin, Dec 20) */
-const RANK=['gaze','note','stream','share','sharew','sharev','echo','drift','ask1','ask2','ask3','gazet','notet','followt','sharet','echot','driftt','askt'];
+/* gaze, name, dwell, echo, drift, ask, pour: pour last, the most open (Kevin, Dec 20) */
+const RANK=['gaze','note','share','sharew','sharev','echo','drift','ask1','ask2','ask3','stream','gazet','notet','sharet','echot','driftt','askt','followt'];
 const rk=p=>{const i=RANK.indexOf(p.id);return i<0?99:i};
 const order=()=>{const o=list.slice().sort((a,b)=>rk(a)-rk(b));return o.filter(p=>!together(p)).concat(o.filter(together))};
 function show(p){cur=p;renderList();const o=order(),i=o.indexOf(p);

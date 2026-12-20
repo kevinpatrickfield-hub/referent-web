@@ -21,7 +21,7 @@ APP=r'''
    The room is the stone, with the chosen practice's name under it. A tap on the name dissolves the stone, and the
    practices swipe in a row where the name was, with a line, the bars and the time above. A tap on the name in the
    middle chooses it and brings the stone back. Hold the stone: the sign draws, and the practice begins. No timer shows. */
-const WON=['gaze','note','stream','share','echo','drift','ask1'],WIT=['gazet','notet','followt','sharet','echot','driftt','askt']; /* from wordless to the most words (Kevin, Dec 20) */
+const WON=['gaze','note','share','echo','drift','ask1','stream'],WIT=['gazet','notet','sharet','echot','driftt','askt','followt']; /* gaze, name, dwell, echo, drift, ask, pour (Kevin, Dec 20) */
 const IDS7=NOW_P==='witness'?WIT:WON;
 const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean);
 const NAMES={gaze:'gaze',note:'name',stream:'pour',share:'dwell',echo:'echo',drift:'drift',ask1:'ask'}; /* Kevin, Dec 20: share is dwell, labeling is name */

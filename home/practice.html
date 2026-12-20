@@ -194,8 +194,8 @@ const DESC={share:'one question, answered again and again',echo:'say back what y
   ask1:'a new question each time, answered and let go',ask2:'a new question each time, answered and let go',ask3:'a new question each time, answered and let go',stream:'keep going, without stopping',
   note:'name what the mind is doing, a few words at a time',sharew:'one question, answered on the page',sharev:'the mirror, shifted in time',sharet:'one question, answered again and again, in long turns',
   echot:'say back what you heard, as plainly as you can',driftt:'one thought leads to the next, between you',followt:'keep going, further into what was said',notet:'one word at a time, taking turns',askt:'a new question each time, answered and let go',gazet:'eye contact, with no words at all'};
-/* from wordless to the most words: gaze, name, stream, dwell, echo, drift, ask (Kevin, Dec 20) */
-const RANK=['gaze','note','stream','share','sharew','sharev','echo','drift','ask1','ask2','ask3','gazet','notet','followt','sharet','echot','driftt','askt'];
+/* gaze, name, dwell, echo, drift, ask, pour: pour last, the most open (Kevin, Dec 20) */
+const RANK=['gaze','note','share','sharew','sharev','echo','drift','ask1','ask2','ask3','stream','gazet','notet','sharet','echot','driftt','askt','followt'];
 const rk=p=>{const i=RANK.indexOf(p.id);return i<0?99:i};
 const order=()=>{const o=list.slice().sort((a,b)=>rk(a)-rk(b));return o.filter(p=>!together(p)).concat(o.filter(together))};
 function show(p){cur=p;renderList();const o=order(),i=o.indexOf(p);
@@ -379,7 +379,7 @@ if(localStorage.getItem('referent-timer-real')){$('run').classList.add('real');$
    The room is the stone, with the chosen practice's name under it. A tap on the name dissolves the stone, and the
    practices swipe in a row where the name was, with a line, the bars and the time above. A tap on the name in the
    middle chooses it and brings the stone back. Hold the stone: the sign draws, and the practice begins. No timer shows. */
-const WON=['gaze','note','stream','share','echo','drift','ask1'],WIT=['gazet','notet','followt','sharet','echot','driftt','askt']; /* from wordless to the most words (Kevin, Dec 20) */
+const WON=['gaze','note','share','echo','drift','ask1','stream'],WIT=['gazet','notet','sharet','echot','driftt','askt','followt']; /* gaze, name, dwell, echo, drift, ask, pour (Kevin, Dec 20) */
 const IDS7=NOW_P==='witness'?WIT:WON;
 const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean);
 const NAMES={gaze:'gaze',note:'name',stream:'pour',share:'dwell',echo:'echo',drift:'drift',ask1:'ask'}; /* Kevin, Dec 20: share is dwell, labeling is name */
