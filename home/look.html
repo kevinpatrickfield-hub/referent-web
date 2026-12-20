@@ -168,20 +168,26 @@ async function delPhoto(id){const d=await db();return new Promise(ok=>{const t=d
 
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
-const dayNum=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const dayNum=s=>{const [y,m,d]=s.slice(0,10).split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
 const today=()=>{const d=new Date();d.setDate(d.getDate()+J.off);return ymd(d)};
 const dayIndex=()=>J.start?dayNum(today())-dayNum(J.start):0;
 /* a roll of 21 frames (Kevin, Dec 16): one photo a day fills the next frame; a day without one just leaves the roll as it
    was. Nothing resets and nothing is erased */
 const frames=()=>Object.keys(J.shots).sort();
+/* 3 windows a day (Kevin, Dec 20): a day's first frame keeps the plain date as its key, the next ones date#2, date#3; 7 full days in a row fill the roll of 21 */
+const PER=3,dayOf=k=>k.slice(0,10),countOn=d=>Object.keys(J.shots).filter(k=>dayOf(k)===d).length;
+const newKey=()=>{const d=today(),n=countOn(d);return n?d+'#'+(n+1):d};
+/* a day before today left short of 3 starts the 7 over: its frames, and all before it, leave the roll (kept aside in J.past) */
+function streak(){if(!J.start)return;const ks=frames();if(!ks.length)return;let cut=null;for(let d=dayOf(ks[0]);d<today();d=addDays(d,1))if(countOn(d)<PER)cut=d;
+  if(!cut)return;J.past=J.past||{};ks.filter(k=>dayOf(k)<=cut).forEach(k=>{J.past[k]=J.shots[k];delete J.shots[k]});save()}
 const dateAt=i=>frames()[i]||null;
 const shotAt=i=>J.start?J.shots[dateAt(i)]:null;
-const fmtDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const fmtDate=s=>{const [y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 const fmtTime=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(' ','').toLowerCase();
 /* none: before a journey. look: today's photo not yet taken. rest: taken. end: the journey is over */
 const ended=()=>!!J.start&&frames().length>=J.len;
 const toDevelop=()=>{const f=frames();return f.length?Math.max(0,DEVELOP-(dayNum(today())-dayNum(f[f.length-1]))):DEVELOP};
-function mode(){if(!J.start)return'none';if(ended())return'end';return J.shots[today()]?'rest':'look'}
+function mode(){if(!J.start)return'none';if(ended())return'end';return countOn(today())>=PER?'rest':'look'}
 
 /* ---- sound and touch: only a shutter click ---- */
 let ac=null;
@@ -234,11 +240,11 @@ for(let i=0;i<DAYS;i++){const d=document.createElement('button');d.className='da
 let daysShown=null,opening=false,hold=0,camOpen=false,lastMode=null,reveal=null;
 
 /* every 7 frames is a checkpoint; the first opens the next practice on the home. J.cp counts them */
-function checkpoint(){if(!J.start)return;const c=Math.floor(Math.min(frames().length,J.len)/7);if(c>(J.cp||0)){J.cp=c;save()}}
-window.completeDay=()=>{if(!J.start||ended())return;J.shots[today()]={id:null,t:Date.now(),note:''};save();render()};
+function checkpoint(){if(!J.start)return;if(!ended())streak();if(frames().some(k=>countOn(dayOf(k))>=PER)&&!J.full){J.full=true;save()}const c=frames().length>=J.len?1:0;if(c>(J.cp||0)){J.cp=c;save()}} /* the roll full is 7 days in a row: stage 1 done */
+window.completeDay=()=>{if(!J.start||ended())return;while(countOn(today())<PER)J.shots[newKey()]={id:null,t:Date.now(),note:''};save();render()};
 function render(){checkpoint();
   document.body.classList.toggle('fresh',!J.start&&!J.seenHow||!!J.seenHow&&J.howAt!==undefined&&J.howAt!==howStage());
-  const m=mode(),ti=frames().length-(J.shots[today()]?1:0);
+  const m=mode(),ti=frames().length-(m==='rest'?1:0);
   if(opening)return;
   const wave=daysShown===false&&m!=='none'&&frames().length>0;
   document.body.classList.toggle('end',m==='end');
@@ -306,7 +312,7 @@ async function openCam(){
     sign.innerHTML='<path d="'+cornersPath(CX,cy,h,arm)+'" stroke="'+mix(INK,GREY,e)+'" stroke-width="'+w+'"/>';
     if(q<1)requestAnimationFrame(st);else ok()};requestAnimationFrame(st)});
   stream=await got;
-  if(!stream){closeCam();camOpen=false;pending=today();J.shots[today()]={id:null,t:Date.now(),note:''};save();openNotice();return} /* no camera: straight to the words */
+  if(!stream){closeCam();camOpen=false;pending=newKey();J.shots[pending]={id:null,t:Date.now(),note:''};save();openNotice();return} /* no camera: straight to the words */
   video.srcObject=stream;try{await video.play()}catch(e){}
   $('cam').hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('cam').classList.add('on');setTimeout(()=>{sign.innerHTML=''},900)}));
 }
@@ -315,7 +321,7 @@ $('cBack').onclick=()=>{closeCam();BUSY(false);render()};
 let pending=null;
 press($('camHold'),{ms:SHOT_MS,wait:0,back:300,can:()=>camOpen&&!pending,draw:vfDraw,onHold:take});
 async function take(){
-  if(pending)return;pending=today();
+  if(pending)return;pending=newKey();
   click();buzz(60);$('black').classList.add('on');
   let blob=null;const vw=video.videoWidth,vh=video.videoHeight;
   if(stream&&vw){const side=Math.min(vw,vh),out=Math.min(side,1440),cv=document.createElement('canvas');cv.width=cv.height=out;
@@ -324,7 +330,7 @@ async function take(){
   closeCam();
   const id=today()+'-'+Date.now();
   if(blob)try{await put(id,blob)}catch(e){}
-  J.shots[today()]={id:blob?id:null,t:Date.now(),note:''};save();
+  J.shots[pending]={id:blob?id:null,t:Date.now(),note:''};save();
   // the screen stays black, then the note fades in
   setTimeout(openNotice,2200);
 }
@@ -357,7 +363,7 @@ let oneAt=0;
 async function openOne(i){oneAt=i;const s=shotAt(i),p=$('oPic');p.innerHTML='';
   const u=s?await url(s.id):null;
   if(u){const im=new Image();im.src=u;im.alt='';p.appendChild(im)}else{const g=document.createElement('div');g.className='gap';p.appendChild(g)}
-  $('oDate').textContent='day '+(i+1)+' · '+fmtDate(dateAt(i))+(s?' · '+fmtTime(s.t):'');
+  $('oDate').textContent='window '+(i+1)+' · '+fmtDate(dateAt(i))+(s?' · '+fmtTime(s.t):'');
   $('oNote').textContent=s?s.note:'';$('one').hidden=false}
 $('oBack').onclick=()=>{$('one').hidden=true};
 {let x0=null;const o=$('one');o.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
@@ -380,7 +386,7 @@ const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, on
 /* one page, only the next step, changing as you go; the ? turns white when its words have changed since it was last opened (J.howAt; Kevin, Dec 17) */
 let hp=0;const NP=2; /* the step, then tips, swiped to (Kevin, Dec 17) */
 const TIPS='<p class="plain" style="font-size:12px;opacity:.75;margin:0 0 10px">tips</p><p class="plain">Hold to open a window. Hold again to notice.</p>';
-const howStage=()=>frames().length?1:0;
+const howStage=()=>!frames().length&&!J.full?0:!J.full?1:(J.cp||0)>=1||J.number>1?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
 function showHow(i){hp=Math.max(0,Math.min(NP-1,i||0));const t=[['Open one window a day, and notice.'],['Notice one moment a day. Your gallery develops 3 days after you fill the 21 windows.']][howStage()];
   $('howBody').innerHTML=hp?TIPS:t.map(x=>'<p class="plain">'+x+'</p>').join('');$('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
 $('how').onclick=()=>{if(window.parent!==window&&parent.referentLesson){parent.referentLesson('look');return}J.howAt=howStage();save();document.body.classList.remove('fresh');showHow(0);$('howPage').hidden=false};
@@ -394,7 +400,7 @@ function firstSeen(){J.seenHow=true;save();render();if(mode()==='none'&&!opening
 const closeTest=()=>{$('test').hidden=true};
 $('tNext').onclick=()=>{J.off++;save();render()};
 /* fill the roll with empty frames on past days */
-const fillRoll=()=>{if(!J.start)return;let k=1;while(frames().length<J.len){const d=addDays(today(),-k++);if(!J.shots[d])J.shots[d]={id:null,t:Date.now(),note:''}}save()};
+const fillRoll=()=>{if(!J.start)return;let k=1;while(frames().length<J.len){const d=addDays(today(),-k++);for(let n=1;n<=PER&&frames().length<J.len;n++){const kk=n>1?d+'#'+n:d;if(!J.shots[kk])J.shots[kk]={id:null,t:Date.now(),note:''}}}save()};
 $('tEnd').onclick=()=>{fillRoll();closeTest();render()};
 $('tDev').onclick=()=>{fillRoll();J.off+=DEVELOP;save();closeTest();render()};
 $('tReset').onclick=async()=>{await clearPhotos();urls={};[...daysEl.children].forEach(d=>d.innerHTML='');J=blank();save();closeTest();$('howPage').hidden=true;$('one').hidden=true;closeCam();render()};

@@ -85,7 +85,7 @@ const dayN=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(
 const free=()=>J.cp>=LEVELS.length;
 const levelOn=d=>J.start?Math.min(LEVELS.length-1,Math.floor((dayN(d)-dayN(J.start))/PER)):Math.min(J.cp,LEVELS.length-1);
 const need=d=>LEVELS[levelOn(d)].length;
-function checkpoint(){if(!J.start||free())return;
+function checkpoint(){if(!J.full&&Object.values(J.days||{}).some(v=>v>=2)){J.full=true;save()}if(!J.start||free())return;
   const r=referentRebase({start:J.start,today:today(),maps:[J.days],per:PER,complete:d=>(J.days[d]||0)>=need(d)});
   if(r.moved)J.start=r.start;if(r.cp>J.cp)J.cp=r.cp;save()}
 const minsNow=()=>free()?J.mins:LEVELS[levelOn(today())][Math.min(J.days[today()]||0,need(today())-1)];
@@ -145,7 +145,7 @@ async function wake(on){BUSY(on);try{
   else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
 
 /* the ? says only the next step, and changes as you go (instructions doc, Dec 17); white until first read, and again whenever its words change */
-const howStage=()=>!J.start?0:free()?4:levelOn(today())+1;
+const howStage=()=>{checkpoint();return !Object.keys(J.days||{}).length&&!J.full?0:!J.full?1:J.cp>=1?3:2}; /* once, a full day (2 rests), 7 days in a row, then adding up (Kevin, Dec 20) */
 function howText(){const st=howStage(),m=st>=1&&st<=3?LEVELS[st-1][0]:10;
   const t=st===0?'Begin with 10 minutes of stillness.':st===4?'The minutes are yours. Tap the number to change them.':'Know for '+m+' minutes, 2 times a day, 7 days in a row.';
   return '<p class="plain">'+t+'</p>'}
