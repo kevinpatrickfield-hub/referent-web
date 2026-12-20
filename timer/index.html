@@ -87,6 +87,7 @@ h1{font-weight:400;font-size:24px;margin:0 0 6px}
   <div class="qs" id="sQ"></div><div class="muted" id="sSub"></div>
   <div class="steps" id="sSteps"></div>
   <button class="act main" id="beginBtn">begin</button>
+  <button class="act quiet" id="skipBtn"></button>
   <button class="act" id="editBtn">edit</button>
 </section>
 
@@ -151,6 +152,7 @@ const KEY='referent-timer-3';
 const clone=o=>JSON.parse(JSON.stringify(o));
 let list;try{list=JSON.parse(localStorage.getItem(KEY)).list}catch(e){}
 if(!Array.isArray(list))list=clone(DEFAULTS);
+DEFAULTS.forEach(d=>{if(!list.some(p=>p.id===d.id))list.push(clone(d))});  /* new presets reach a saved list */
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({list}))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -165,7 +167,7 @@ function renderList(){$('list').innerHTML=list.map((p,i)=>`<button class="row${p
 const wide=()=>matchMedia('(min-width:900px)').matches;
 function show(p){cur=p;renderList();$('sName').textContent=p.name;$('sTotal').textContent=fmt(total(p))+' minutes';$('sQ').textContent=p.q||'';$('sSub').textContent=p.q2?'then: '+p.q2:'';
   $('sSteps').innerHTML=(+p.pre?`<b>silence</b> ${fmt(p.pre)}, then<br>`:'')+p.steps.map(s=>`<b>${KINDS[s.kind]}</b> ${fmt(s.min)}`).join('<br>')+(p.rounds>1?`<br>× ${p.rounds}`:'')+(+p.close?`<br>then <b>silence</b> ${fmt(p.close)}`:'')+
-    (p.skip?'<br>listen back ends with the recording':'')+(+p.gap?`<br>a pause of ${p.gap} seconds ends it`:'');go('vShow')}
+    (+p.gap?`<br>a pause of ${p.gap} seconds ends it`:'');$('skipBtn').style.display=p.steps.some(s=>s.kind==='listen')?'block':'none';$('skipBtn').textContent='skip the silence after a recording: '+(p.skip?'on':'off');go('vShow')}
 
 /* ---- editing ---- */
 const opts=QS.map((q,i)=>`<option value="${i}">${esc(q)}</option>`).join('')+'<option value="o">another question…</option>';
@@ -180,6 +182,7 @@ function edRow(s){const d=document.createElement('div');d.className='ed';
 function edit(p){$('name').value=p.name;qSet('q',p.q);qSet('q2',p.q2);
   $('eSteps').innerHTML='';p.steps.forEach(edRow);$('rounds').value=p.rounds;$('close').value=p.close||0;$('pre').value=p.pre||0;$('skip').checked=!!p.skip;$('gap').value=p.gap||0;
   $('resetBtn').textContent=p.id&&DEFAULTS.some(d=>d.id===p.id)?'restore the original':'delete';go('vEdit')}
+$('skipBtn').addEventListener('click',()=>{cur.skip=!cur.skip;save();show(cur)});
 $('editBtn').addEventListener('click',()=>edit(cur));
 $('addBtn').addEventListener('click',()=>{cur=P('','','what is this?','',1,[S('respond',3),S('listen',3)]);cur.isNew=true;edit(cur)});
 $('addStep').addEventListener('click',()=>edRow(S('quiet',1)));
