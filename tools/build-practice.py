@@ -24,8 +24,8 @@ APP=r'''
 const WON=['gaze','note','share','echo','drift','ask1','stream'],WIT=['gazet','notet','sharet','echot','driftt','askt','followt']; /* gaze, name, dwell, echo, drift, ask, pour (Kevin, Dec 20) */
 const IDS7=NOW_P==='witness'?WIT:WON;
 const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean);
-const NAMES={gaze:'gaze',note:'name',stream:'pour',share:'dwell',echo:'echo',drift:'drift',ask1:'ask'}; /* Kevin, Dec 20: share is dwell, labeling is name */
-const NM=p=>NAMES[(NOW_P==='witness'?p.id.replace(/t$/,''):p.id).replace('follow','stream').replace(/^ask$/,'ask1')]||String(p.name).replace(/, together$/,'');
+const NAMES={gaze:'gaze',note:'name',stream:'pour',share:'dwell',echo:'echo',drift:'drift',ask1:'ask',follow:'follow'}; /* together, pour is follow: the listener asks what's under that (Kevin, Dec 20) */ /* Kevin, Dec 20: share is dwell, labeling is name */
+const NM=p=>NAMES[(NOW_P==='witness'?p.id.replace(/t$/,''):p.id).replace(/^ask$/,'ask1')]||String(p.name).replace(/, together$/,'');
 const NOTE={gaze:'a mirror'}; /* a practice that needs something says so, briefly, by its time (Kevin, Dec 20) */
 const fm=p=>fmt(total(p))+'m'+(NOTE[p.id]?' · '+NOTE[p.id]:'');
 const PK='referent-home-pick-'+NOW_P;
