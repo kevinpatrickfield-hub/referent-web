@@ -52,6 +52,8 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 #seq .b .k{display:flex;align-items:center;gap:2px;font-size:11px;color:var(--info);margin-top:-2px}#seq .b .k svg{width:11px;height:11px}
 #seq.many{gap:10px 9px}#seq.many .b svg{width:26px;height:26px}
 #total{margin-top:22px;font-size:15px;color:var(--info)}
+#count{margin-top:8px;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;min-height:0}
+#cal{margin:-6px 0 16px;text-align:right}#cal a{font-size:13px;color:var(--info);text-decoration:none;border-bottom:1px solid #333;cursor:pointer}
 #more{margin-top:10px;font-size:14px;color:var(--info);padding:6px 10px;cursor:pointer;border-bottom:1px solid #333}
 /* the schedule (Kevin, Dec 20): the times down the left, each sign with what it is and for how long */
 #sched{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 40px) 26px calc(var(--sb) + 90px)}
@@ -74,10 +76,11 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 
 /* running */
 #run{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 40px) 22px calc(var(--sb) + 60px)}
-#rbig{cursor:pointer}
-#rrow{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px;margin-top:56px;max-width:340px;min-height:20px}
+#rbig{cursor:pointer;width:min(78vw,320px);height:min(78vw,320px);transition:opacity .3s}#rsit{width:100%;height:100%}
+#rrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px 14px;margin-top:40px;max-width:350px;min-height:20px}
+#rrow .end{font-size:15px;color:var(--info);line-height:32px;margin-left:4px}
 #rrow .s{display:flex;flex-direction:column;align-items:center;gap:6px}
-#rrow svg{width:24px;height:24px}
+#rrow svg{width:32px;height:32px}
 #rrow .s i{width:12px;height:2px;border-radius:1px;background:transparent}
 #rrow .s.now i{background:var(--ink)}
 #ends{margin-top:28px;font-size:15px;color:var(--info);min-height:18px;transition:opacity .6s}
@@ -95,17 +98,18 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
   <div id="seq"></div>
   <div id="total"></div>
   <div id="sizes"></div>
+  <div id="count"></div>
   <div id="more">schedule</div>
   <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div></div>
 </div>
 <div id="sched" class="view">
   <div id="shead"><span id="sname"></span><label id="sstart">starts <input type="time" id="stime"></label></div>
+  <div id="cal"><a id="ics">add to calendar · a reminder 15 minutes before</a></div>
   <div id="srows"></div>
 </div>
 <div id="run" class="view">
-  <div class="bigwrap"><div class="big" id="rbig"></div></div>
+  <div class="bigwrap"><div id="rbig"><svg id="rsit" viewBox="-50 -50 100 100"></svg></div></div>
   <div id="rrow"></div>
-  <div id="ends"></div>
 </div>
 <div id="name"></div>
 <div id="out" aria-label="home"></div>
@@ -127,7 +131,7 @@ const rep=(n,a,join)=>{let r=[];for(let i=0;i<n;i++){r=r.concat(a);if(join&&i<n-
    notice's sign shown for 30 seconds, then back to the walk */
 const FLOWS=[
   {n:'woven',t:'five threads, one cloth.',b:[['arrive',3],['become',21],['notice',7],['know',20],['wonder',30]]}, /* one of each; wonder is ask, the core question */
-  {n:'still · moving',t:'stillness gives rise to movement; movement returns to stillness.',b:[...rep(3,[['arrive',3],['become',7]]),['arrive',3]]},
+  {n:'still · moving',t:'stillness gives rise to movement; movement returns to stillness.',b:rep(3,[['become',7],['know',5]])},
   {n:'tide',t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',5],['know',10]])},
   {n:'wander',t:'walking, the eyes open by themselves.',b:[['know',10],['become',20,{k:5}],['know',10]]}, /* a walk, noting 5 things on the way */
   {n:'settle',t:'muddy water, left still, becomes clear.',b:rep(3,[['know',25]],[['become',5]])}, /* the Zen shape: sits with walking between; stretches with tea */
@@ -141,6 +145,8 @@ const FLOWS=[
 function blocks(f,size,tog){
   let b,br=[];
   if(f.sizes){b=[];f.sizes[size].g.forEach(g=>{b=b.concat(g);br.push(b.length)});br.pop()}else b=f.b;
+  /* arrive opens every flow, a few minutes breathing along, and comes nowhere else (Kevin, Dec 20) */
+  b=[['arrive',3],...b.filter(x=>x[0]!=='arrive')];
   if(tog)b=b.map(x=>x[0]==='wonder'?['witness',x[1]]:x);
   return {b,br};
 }
@@ -155,6 +161,8 @@ function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
   if(f.n==='retreat')return (k++)%2?'walk':'tea';
   if(f.n==='dissolve')return (k++)%2?'tea':'walk';
   return 'walk'})}
+/* the same sign several times in a row shows once, with ×n (Kevin, Dec 20) */
+const runs=b=>b.reduce((a,x)=>{const l=a[a.length-1];if(l&&l[0][0]===x[0]&&!x[2]&&!l[0][2])l[1]++;else a.push([x,1]);return a},[]);
 const total=b=>b.reduce((a,x)=>a+x[1],0);
 const len=m=>m<60?m+'m':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'');
 const clock=t=>{const d=new Date(t);let h=d.getHours()%12||12;return h+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -189,7 +197,20 @@ function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L
   show('sched')}
 $('stime').addEventListener('change',e=>{pick(cur).start=e.target.value;save();openSched()});
 $('more').onclick=openSched;
-function openFlow(i){cur=i;renderPage();show('page')}
+/* a set start time: the flow's page counts down to it, and a chime rings when it's time; nothing is sent (Kevin, Dec 20) */
+const startAt=p=>{if(!p.start)return 0;const [h,m]=p.start.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);return d.getTime()};
+let cdT=0,cdRang=0;function countdown(){clearInterval(cdT);const tickC=()=>{if(cur<0||!$('page').classList.contains('on')){$('count').textContent='';return}
+  const s=startAt(pick(cur)),left=s-Date.now();
+  if(s&&left>0&&left<12*3600e3){const h=Math.floor(left/3600e3),m=Math.floor(left/6e4)%60,ss=Math.floor(left/1e3)%60;
+    $('count').textContent='begins in '+(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')}
+  else{if(s&&left<=0&&left>-2000&&cdRang!==s){cdRang=s;chime()}$('count').textContent=''}};tickC();cdT=setInterval(tickC,1000)}
+/* the reminder lives in your own calendar, which you choose to add: a .ics with an alarm 15 minutes before */
+$('ics').onclick=()=>{const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),s=startAt(p)||Date.now(),e=s+total(b)*60000;
+  const z=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//referent//flow//EN','BEGIN:VEVENT','UID:flow-'+s+'@referent','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(s),'DTEND:'+z(e),
+    'SUMMARY:'+f.n,'DESCRIPTION:'+(f.t||''),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+f.n,'TRIGGER:-PT15M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download=f.n.replace(/[^a-z]+/g,'-')+'.ics';document.body.appendChild(a);a.click();a.remove()};
+function openFlow(i){cur=i;renderPage();show('page');countdown()}
 function renderPage(){
   const f=FLOWS[cur],p=pick(cur),{b,br}=blocks(f,p.size,p.tog);
   $('ptitle').textContent=f.n;
@@ -198,7 +219,7 @@ function renderPage(){
     $('sizes').querySelectorAll('span').forEach(e=>e.onclick=()=>{p.size=+e.dataset.v;save();renderPage()})}
   /* a long flow (as one, whole day) wraps in smaller signs */
   $('seq').classList.toggle('many',b.length>12);
-  $('seq').innerHTML=b.map(x=>`<div class="b">${sv(x[0],INK)}${x[2]&&x[2].k?`<span class="k">${sv('notice','#808080')}${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */
+  $('seq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k?`<span class="k">${sv('notice','#808080')}×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */
   $('total').textContent=len(total(b));$('pline').textContent=f.t||'';
   [['who','tog']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
@@ -245,8 +266,8 @@ function begin(){
 function startRun(fresh){
   running=true;wake(true);lastI=-1;
   const B=plan();
-  $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(x.n,GREY)}<i></i></div>`).join('');
-  $('ends').textContent='ends '+clock(B[B.length-1].z);
+  $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(x.n,GREY)}<i></i></div>`).join('')+`<span class="end">${clock(B[B.length-1].z)}</span>`; /* the end time at the end of the row (Kevin, Dec 20) */
+  cancelAnimationFrame(sitRaf);sitRaf=requestAnimationFrame(sitLoop);
   $('run').classList.remove('fade');
   show('run');runHold.reset();
   clearInterval(tick);tick=setInterval(()=>step(),250);step(fresh);
@@ -257,12 +278,12 @@ function step(fresh){
   if(i<0){finish(now-B[B.length-1].z<5000);return}
   /* a walk with noticings: a soft chime, and notice's sign for 30 seconds, k times spread through the walk */
   const s=B[i];let pk=-1;if(s.k){const g=(s.z-s.a)/s.k;for(let j=0;j<s.k;j++){const t=s.a+(j+.5)*g;if(now>=t&&now<t+Math.min(30000,g*.5))pk=j}}
-  if(i===lastI&&pk!==lastP){if(pk>=0)chime();lastP=pk;if(runHold.p===0)big('rbig',pk>=0?'notice':s.n,1)}
+  SEC={n:pk>=0?'notice':s.n,a:pk>=0?s.a+(pk+.5)*(s.z-s.a)/s.k:s.a,z:pk>=0?s.a+(pk+.5)*(s.z-s.a)/s.k+Math.min(30000,(s.z-s.a)/s.k*.5):s.z};
+  if(i===lastI&&pk!==lastP){if(pk>=0)chime();lastP=pk}
   if(i!==lastI){lastP=pk;
     /* a chime as each new section begins (not when reopened long after it began) */
     if(lastI>=0||(!fresh&&now-B[i].a<5000&&i>0))chime();
     lastI=i;
-    if(runHold.p===0)big('rbig',pk>=0?'notice':B[i].n,1);
     $('rrow').querySelectorAll('.s').forEach((e,j)=>{e.classList.toggle('now',j===i);
       const c=j<=i?INK:GREY;e.querySelectorAll('[stroke]').forEach(s=>s.getAttribute('stroke')!=='none'&&s.setAttribute('stroke',c));
       e.querySelectorAll('[fill]').forEach(s=>s.getAttribute('fill')!=='none'&&s.setAttribute('fill',c))});
@@ -272,8 +293,7 @@ function finish(ring){
   clearInterval(tick);running=false;wake(false);
   st.run=null;save();
   $('rrow').querySelectorAll('.s').forEach(e=>e.classList.remove('now'));
-  $('ends').textContent='';
-  $('run').classList.add('fade');
+  $('run').classList.add('fade');setTimeout(()=>cancelAnimationFrame(sitRaf),1500);
   if(ring){bell();bell(1.8);
     /* rings again every 3 seconds, for up to a minute, until the screen is touched (as arrive does) */
     let k=0;clearInterval(ringT);ringT=setInterval(()=>{if(++k>18||QUICK){clearInterval(ringT);return}bell()},3000)}
@@ -282,18 +302,47 @@ function finish(ring){
   setTimeout(()=>document.addEventListener('pointerdown',back,true),800);
 }
 /* holding the big sign during a flow unwinds it and ends the flow, unrung */
-function stop(){clearInterval(tick);running=false;wake(false);st.run=null;save();
+function stop(){clearInterval(tick);setTimeout(()=>cancelAnimationFrame(sitRaf),1500);running=false;wake(false);st.run=null;save();
   $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');$('cover').classList.remove('on')},1400)}
 
 const goHold=holdOn($('gobig'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(()=>{goHold.reset();begin()},500)});
 /* during a flow the sign is already white: the hold runs it back to grey */
 const runHold=(()=>{let raf=0,dir=0,p=0,last=0;const el=$('rbig');
-  const draw=()=>big('rbig',el.dataset.n,1-p);
+  const draw=()=>{el.style.opacity=String(1-.85*p)}; /* holding fades the practice; let go and it comes back */
   const st_=t=>{const dt=t-last;last=t;p=Math.max(0,Math.min(1,p+dir*dt/(dir>0?HOLD:500)));draw();
     if(p>=1&&dir>0){dir=0;stop();return}if(p<=0&&dir<0){dir=0;return}raf=requestAnimationFrame(st_)};
   el.addEventListener('pointerdown',e=>{if(!running)return;e.preventDefault();dir=1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(st_)});
   ['pointerup','pointercancel','pointerleave'].forEach(k=>el.addEventListener(k,()=>{if(dir>0){dir=-1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(st_)}}));
-  return {reset:()=>{p=0;dir=0;cancelAnimationFrame(raf)},get p(){return p}}})();
+  return {reset:()=>{p=0;dir=0;cancelAnimationFrame(raf);el.style.opacity=''},get p(){return p}}})();
+
+/* ---- the practice itself, as it looks in the app (Kevin, Dec 20): each section draws its own sit, animated; white
+   fills in over the section's minutes, the way the hold drew it ---- */
+let SEC=null,sitRaf=0;
+const W=INK,G=GREY,cl=v=>Math.max(0,Math.min(1,v)),eio=q=>q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;
+const pie=(id,q)=>{const a=q*2*Math.PI,R=80,x=(R*Math.sin(a)).toFixed(2),y=(-R*Math.cos(a)).toFixed(2);
+  return `<clipPath id="${id}"><path d="${q<=0?'':q>=1?'M-80 -80H80V80H-80Z':`M0 0L0 ${-R}A${R} ${R} 0 ${q>.5?1:0} 1 ${x} ${y}Z`}"/></clipPath>`};
+function cornersRun(h,arm,q){if(q<=0)return'';const L=q*8*h,V=[[-h,-h+arm],[-h,-h],[h,-h],[h,h],[-h,h],[-h,-h+arm]],full=[[0,arm],[2*h-arm,2*h]],vis=[[[0,arm]],full,full,full,[[0,arm]]];
+  let d='',s0=0;for(let k=0;k<5;k++){const a=V[k],b=V[k+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),P=t=>(a[0]+(b[0]-a[0])*t/len).toFixed(2)+' '+(a[1]+(b[1]-a[1])*t/len).toFixed(2);
+    for(const [u,v] of vis[k]){const e=Math.min(v,L-s0);if(e>u)d+='M'+P(u)+'L'+P(e)}s0+=len}return d}
+const SIT={
+  /* arrive: the bold ring, and a light breathing in the window */
+  arrive:(q,t)=>{const b=.5-.5*Math.cos(2*Math.PI*t/10000);return `<circle r="${(6+16*b).toFixed(2)}" fill="${W}" opacity="${(.12+.3*b).toFixed(3)}"/><circle r="32" fill="none" stroke="${W}" stroke-width="5.5"/>`},
+  /* become: the 3 lines, drawn white one after another over the minutes, bottom first */
+  become:(q,t)=>{const L=[[-36,18,12,18],[-24,0,24,0],[-12,-18,36,-18]];return L.map(([x1,y1,x2,y2],i)=>{const u=cl(q*3-i);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${G}" stroke-width="5" stroke-linecap="round"/>`+(u>0?`<line x1="${x1}" y1="${y1}" x2="${(x1+(x2-x1)*u).toFixed(2)}" y2="${y2}" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`:'')}).join('')},
+  /* notice: the corners, white running round them over the minutes */
+  notice:(q,t)=>S.g('notice',G)+`<path d="${cornersRun(30,20,q)}" stroke="${W}" stroke-width="5" stroke-linecap="round" fill="none"/>`,
+  /* know: as in the app, the ring opens out large; white fills round it over the minutes; faint circles close in to the centre */
+  know:(q,t)=>{const o=eio(cl(t/2600)),r=32+12*o,dot=1-cl(t/5000);let rip='';
+    for(let i=0;i<3;i++){const u=(t-2600-i*6000)/18000,k=((u%1)+1)%1,s=Math.sin(Math.PI*k);if(u>0)rip+=`<circle r="${(r*.92*(1-eio(k))).toFixed(2)}" fill="none" stroke="${W}" stroke-width=".35" opacity="${(.42*s*s).toFixed(3)}"/>`}
+    const dash=`stroke-dasharray="${(2*Math.PI*r/4*.7558).toFixed(2)} ${(2*Math.PI*r/4*.2442).toFixed(2)}" transform="rotate(-79)"`;
+    return `<defs>${pie('kq',q)}</defs>${rip}<circle r="${r.toFixed(2)}" fill="none" stroke="${G}" stroke-width="5" stroke-linecap="round" ${dash}/><g clip-path="url(#kq)"><circle r="${r.toFixed(2)}" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" ${dash}/></g>`+(dot>0?`<circle r="${(12*(1-.7*(1-dot))).toFixed(2)}" fill="${W}" opacity="${dot.toFixed(3)}"/>`:'')},
+  /* wonder: the 3 dots, each breathing in turn; they turn white one by one over the minutes */
+  wonder:(q,t)=>[-31,0,31].map((x,i)=>{const b=.5-.5*Math.cos(2*Math.PI*(t/9000-i/3));return `<circle cx="${x}" r="${(7+2.2*b).toFixed(2)}" fill="${q*3>i+1?W:q*3>i?W:G}" opacity="${q*3>i?(.6+.4*b).toFixed(3):(.75+.25*b).toFixed(3)}"/>`}).join(''),
+  /* witness: two rings drawn one after the other over the minutes, as its hold draws them */
+  witness:(q,t)=>[-12,12].map((x,i)=>{const u=cl(q*2-i),C=2*Math.PI*24;return `<circle cx="${x}" r="24" fill="none" stroke="${G}" stroke-width="5"/><circle cx="${x}" r="24" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 ${x} 0)" stroke-dasharray="${(C*u).toFixed(2)} ${C.toFixed(2)}" opacity="${u>0?1:0}"/>`}).join('')
+};
+function sitLoop(){if(SEC){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t)}sitRaf=requestAnimationFrame(sitLoop)}
 
 /* ---- corners ---- */
 $('out').innerHTML=S.svg('origin','#9a9a9a');
