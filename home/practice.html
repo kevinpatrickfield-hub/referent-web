@@ -24,11 +24,11 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 body.picking #stoneS{opacity:0;pointer-events:none}
 #holdS{position:absolute;left:0;right:0;top:0;height:282px;z-index:2;touch-action:none}
 body.picking #holdS{display:none}
-#pkb{position:absolute;left:0;right:0;top:282px;height:62px;z-index:3;text-align:center}
-#pk{display:block;font-size:18px;height:25px;transition:opacity .4s}
+#pkb{position:absolute;left:0;right:0;top:282px;height:62px;z-index:3;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1.4}
+#pk{display:block;font-size:18px;line-height:25px;height:25px;transition:opacity .4s}
 #pkm{display:block;color:var(--info);font-size:13px;margin-top:4px;height:18px}
 #nmrow{position:absolute;left:180px;top:282px;height:30px;z-index:4;transition:opacity .5s ease}
-#nmrow span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;font-size:18px;color:var(--ink);transition:left .35s ease,color .35s ease,opacity .35s ease;cursor:pointer}
+#nmrow span{position:absolute;top:0;line-height:25px;transform:translateX(-50%);white-space:nowrap;font-size:18px;color:var(--ink);transition:left .35s ease,color .35s ease,opacity .35s ease;cursor:pointer}
 #nmrow span.nb{color:var(--info)}#nmrow span.far{color:#3a3a3a}
 body:not(.picking) #nmrow{opacity:0;pointer-events:none}
 #pick{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .7s ease}
