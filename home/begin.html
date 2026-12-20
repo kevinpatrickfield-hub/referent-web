@@ -485,10 +485,12 @@ $('wBack').addEventListener('click',()=>writeDone(null));
 
 /* ---- doing: a 3-second hold starts 7 minutes; the rectangle fills, then beeps and stays grey ---- */
 function canHold(i){
+  if(paused()&&running===null)return false;
   if(!active()||!(setToday()||canSet()))return false; /* no separate hold to confirm the list: holding the first action sets it (Kevin, Dec 17) */
   const l=todayList();if(i>=shown()||!l[i].t.trim())return false;
   return running===i||(!l[i].d&&running===null);
 }
+const paused=()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}}; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
 function holdThing(i){
   if(!canHold(i))return;
   const l=editToday();

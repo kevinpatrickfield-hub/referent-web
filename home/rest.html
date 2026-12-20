@@ -82,6 +82,7 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>{const d=new Date();d.setDate(d.getDate()+(J.off||0));return ymd(d)};
 const dayN=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const paused=()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}}; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
 const free=()=>J.cp>=LEVELS.length;
 const levelOn=d=>J.start?Math.min(LEVELS.length-1,Math.floor((dayN(d)-dayN(J.start))/PER)):Math.min(J.cp,LEVELS.length-1);
 const need=d=>LEVELS[levelOn(d)].length;
@@ -178,7 +179,7 @@ function end(rang){cancelAnimationFrame(raf);R=null;
 
 /* touch: holding 3 s begins; during a sit, holding 3 s unwinds the ring and ends it */
 {const el=$('holdArea');let t0=0,on=false,f=0,base=0;
-  el.addEventListener('pointerdown',()=>{if(!J.seenHow&&!TESTER&&!R)return;audio();on=true;t0=Date.now();base=R?(Date.now()-R.t0)/R.dur:0;if(R)cancelAnimationFrame(raf);
+  el.addEventListener('pointerdown',()=>{if(!J.seenHow&&!TESTER&&!R)return;if(!R&&paused())return;audio();on=true;t0=Date.now();base=R?(Date.now()-R.t0)/R.dur:0;if(R)cancelAnimationFrame(raf);
     const step=()=>{if(!on)return;const p=cl((Date.now()-t0)/HOLD_MS);
       if(R)setProg(base*(1-p));else signFill(p)
       if(p>=1){on=false;if(R)end(false);else begin();return}
