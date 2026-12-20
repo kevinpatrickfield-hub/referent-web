@@ -303,7 +303,7 @@ for(let i=0;i<THINGS;i++){
   press(b,{ms:HOLD_MS,can:()=>canHold(i),
     draw:p=>{r.held=p>0;r.outline(running===i?1-p:p)},
     onHold:()=>{r.held=false;holdThing(i)},
-    onTap:()=>{if(running!==i&&!todayList()[i].d)edit(i)}});
+    onTap:()=>{if(running!==i)edit(i)}});
 }
 
 /* checkpoints (Kevin, Dec 16): every 7 complete days in a row (all 3 things done) is one; a missed day starts the current
@@ -446,7 +446,7 @@ let editing=null;
 function edit(i){
   if(!canWrite())return;
   const l=todayList();
-  if(l[i].d||running===i)return;
+  if(running===i)return; /* a done bar can be renamed too */
   if(i>=shown())return;editing=i;
   openWrite();
 }
