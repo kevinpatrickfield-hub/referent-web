@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#000">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<title>referent · timer</title>
+<style>
+/* referent · timer: the wonder practices, alone. Speak is recorded in the browser, played back once in the next
+   "listen back" step, and deleted as soon as that step ends. Nothing is ever saved or sent; only the presets are kept. */
+:root{color-scheme:dark;--ink:#faf9f6;--info:#808080;--line:#222}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#000;min-height:100%}
+body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;padding:calc(env(safe-area-inset-top) + 28px) 22px calc(env(safe-area-inset-bottom) + 40px);max-width:480px;margin:0 auto}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:#000;border:0;border-bottom:1px solid #333;border-radius:0;padding:4px 0;outline:none;-webkit-appearance:none;appearance:none}
+.v{display:none}.v.on{display:block}
+.title{color:var(--info);font-size:13px;letter-spacing:.02em;margin-bottom:26px}
+.row{display:flex;justify-content:space-between;align-items:baseline;width:100%;text-align:left;padding:15px 0;border-bottom:1px solid var(--line)}
+.row small{color:var(--info);font-size:14px}
+.muted{color:var(--info);font-size:14px}
+.back{color:var(--info);font-size:15px;margin-bottom:22px;display:inline-block}
+h1{font-weight:400;font-size:24px;margin:0 0 6px}
+.steps{margin:22px 0 30px;color:var(--info);font-size:15px;line-height:1.9}
+.steps b{color:var(--ink);font-weight:400}
+.act{display:block;width:100%;text-align:center;padding:14px 0;border:1px solid #444;border-radius:28px;margin-top:14px}
+.act.main{border-color:var(--ink)}
+.act.quiet{border-color:transparent;color:var(--info)}
+.ed{display:grid;grid-template-columns:96px minmax(0,1fr) 46px 22px;gap:10px;align-items:center;margin:8px 0}
+.ed input,.ed select{width:100%;min-width:0}.ed input.m{text-align:right}
+.ed .x{color:var(--info)}
+.field{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
+.field input{width:70px;text-align:right}
+#name{width:100%;font-size:22px;margin-bottom:10px}
+/* the run */
+#run{position:fixed;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+#run.on{display:flex}
+#dial{width:min(78vw,340px);height:min(78vw,340px);overflow:visible}
+#rLabel{color:var(--info);font-size:14px;margin-top:22px;min-height:20px;letter-spacing:.03em}
+.rec{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+#rCtl{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 30px);left:0;right:0;display:flex;justify-content:space-around;color:var(--info);font-size:15px}
+#rCtl button{padding:12px 20px}
+#tapListen{display:none;margin-top:16px;border:1px solid var(--ink);border-radius:24px;padding:10px 26px}
+</style>
+</head>
+<body>
+<section id="vList" class="v on">
+  <div class="title">referent · timer</div>
+  <div id="list"></div>
+  <button class="act quiet" id="addBtn">+ new practice</button>
+  <p class="muted" style="margin-top:30px">What you say is recorded only for the listen back that follows it, and deleted as soon as that ends. Nothing is kept or sent.</p>
+</section>
+
+<section id="vShow" class="v">
+  <button class="back" data-go="vList">‹ practices</button>
+  <h1 id="sName"></h1>
+  <div class="muted" id="sTotal"></div>
+  <div class="steps" id="sSteps"></div>
+  <button class="act main" id="beginBtn">begin</button>
+  <button class="act" id="editBtn">edit</button>
+</section>
+
+<section id="vEdit" class="v">
+  <button class="back" id="cancelBtn">‹ cancel</button>
+  <input id="name" placeholder="name" autocomplete="off">
+  <div class="muted" style="margin:14px 0 4px">one round</div>
+  <div id="eSteps"></div>
+  <button class="act quiet" id="addStep">+ step</button>
+  <div class="field"><span>rounds</span><input id="rounds" type="number" inputmode="numeric" min="1" max="50"></div>
+  <div class="field"><span>then sit, minutes</span><input id="close" type="number" inputmode="decimal" min="0" step="0.5"></div>
+  <button class="act main" id="saveBtn">save</button>
+  <button class="act quiet" id="resetBtn"></button>
+</section>
+
+<div id="run">
+  <svg id="dial" viewBox="-112 -112 224 224" aria-hidden="true">
+    <circle r="108" fill="none" stroke="#161616" stroke-width="5"/>
+    <g id="segs"></g><g id="prog"></g><g id="sign"></g>
+  </svg>
+  <div id="rLabel"></div>
+  <button id="tapListen">tap to listen</button>
+  <div id="rCtl"><button id="endBtn">end</button><button id="nextBtn">next</button></div>
+</div>
+<audio id="player" playsinline></audio>
+
+<script>
+/* ---- the practices, alone, as in "witness and wonder, 8 practices" (Dec 20, 2026) ---- */
+const KINDS={speak:'speak',listen:'listen back',quiet:'silence',write:'write'};
+const S=(kind,min,label)=>({kind,min,label:label||''});
+const DEFAULTS=[
+  {id:'mirror',name:'gaze · the mirror',rounds:1,close:0,steps:[S('quiet',7,'look into your own eyes')]},
+  {id:'dyad',name:'share · the dyad, alone',rounds:3,close:0,steps:[S('speak',4,'ask, and speak'),S('listen',4),S('quiet',4)]},
+  {id:'dyadw',name:'share · the dyad, written',rounds:3,close:0,steps:[S('quiet',5),S('write',7)]},
+  {id:'ask',name:'ask · the 36 questions (self)',rounds:12,close:0,steps:[S('quiet',.5,'read a question, then quiet'),S('speak',2,'speak without stopping')]},
+  {id:'echo',name:'echo',rounds:3,close:0,steps:[S('quiet',1),S('speak',3),S('listen',3),S('speak',2,'speak to what you heard'),S('listen',2),S('speak',1,'speak to what you heard'),S('listen',1)]},
+  {id:'thread',name:'drift · the thread',rounds:3,close:3,steps:[S('speak',4,'speak from what stood out'),S('listen',4),S('quiet',1)]},
+  {id:'feel',name:'feel · pour, listen, name',rounds:3,close:0,steps:[S('speak',4,'pour words out'),S('listen',4,'listen back, let them wash over you'),S('quiet',1),S('speak',1,'name what they stir')]},
+  {id:'stream',name:'follow · the stream',rounds:3,close:0,steps:[S('speak',7,'speak or write without stopping'),S('quiet',3,'sit')]},
+  {id:'note',name:'note · labeling',rounds:1,close:0,steps:[S('quiet',30,'sit, and name what comes up')]}
+];
+const KEY='referent-timer-1';
+const clone=o=>JSON.parse(JSON.stringify(o));
+let list;try{list=JSON.parse(localStorage.getItem(KEY)).list}catch(e){}
+if(!Array.isArray(list))list=clone(DEFAULTS);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({list}))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=m=>{const w=Math.floor(m);return Math.abs(m-w-.5)<.01?(w||'')+'½':String(Math.round(m*100)/100)};
+const total=p=>p.rounds*p.steps.reduce((a,s)=>a+(+s.min||0),0)+(+p.close||0);
+let cur=null;
+function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id===v));scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{go(b.dataset.go);if(b.dataset.go==='vList')renderList()}));
+
+function renderList(){$('list').innerHTML=list.map((p,i)=>`<button class="row" data-i="${i}"><span>${esc(p.name)}</span><small>${fmt(total(p))} min</small></button>`).join('');
+  $('list').querySelectorAll('.row').forEach(b=>b.addEventListener('click',()=>show(list[+b.dataset.i])))}
+function show(p){cur=p;$('sName').textContent=p.name;$('sTotal').textContent=fmt(total(p))+' minutes';
+  $('sSteps').innerHTML=p.steps.map(s=>`<b>${esc(s.label||KINDS[s.kind])}</b> ${fmt(s.min)}`).join('<br>')+
+    (p.rounds>1?`<br>× ${p.rounds}`:'')+(+p.close?`<br>then <b>sit</b> ${fmt(p.close)}`:'');go('vShow')}
+
+/* ---- editing ---- */
+function edRow(s){const d=document.createElement('div');d.className='ed';
+  d.innerHTML=`<select>${Object.entries(KINDS).map(([k,v])=>`<option value="${k}"${k===s.kind?' selected':''}>${v}</option>`).join('')}</select>
+  <input class="l" placeholder="(label)" autocomplete="off"><input class="m" type="number" inputmode="decimal" min="0.25" step="0.5"><button class="x" aria-label="remove">×</button>`;
+  d.querySelector('.l').value=s.label||'';d.querySelector('.m').value=s.min;d.querySelector('.x').addEventListener('click',()=>d.remove());$('eSteps').appendChild(d)}
+function edit(p){$('name').value=p.name;$('eSteps').innerHTML='';p.steps.forEach(edRow);$('rounds').value=p.rounds;$('close').value=p.close||0;
+  $('resetBtn').textContent=p.id&&DEFAULTS.some(d=>d.id===p.id)?'restore the original':'delete';go('vEdit')}
+$('editBtn').addEventListener('click',()=>edit(cur));
+$('addBtn').addEventListener('click',()=>{cur={id:'',name:'',rounds:1,close:0,steps:[S('quiet',3)],isNew:true};edit(cur)});
+$('addStep').addEventListener('click',()=>edRow(S('quiet',1)));
+$('cancelBtn').addEventListener('click',()=>{if(cur.isNew){renderList();go('vList')}else show(cur)});
+$('saveBtn').addEventListener('click',()=>{const steps=[...$('eSteps').children].map(d=>S(d.querySelector('select').value,Math.max(.25,+d.querySelector('.m').value||1),d.querySelector('.l').value.trim()));
+  if(!steps.length)return;cur.name=$('name').value.trim()||'practice';cur.steps=steps;cur.rounds=Math.max(1,Math.round(+$('rounds').value||1));cur.close=Math.max(0,+$('close').value||0);
+  if(cur.isNew){delete cur.isNew;list.push(cur)}save();show(cur)});
+$('resetBtn').addEventListener('click',()=>{const d=DEFAULTS.find(x=>x.id===cur.id);const i=list.indexOf(cur);
+  if(d){if(i>=0)list[i]=clone(d);save();show(list[i>=0?i:0])}else{if(i>=0)list.splice(i,1);save();renderList();go('vList')}});
+
+/* ---- sound and wake (bell and keep-awake as in the main app) ---- */
+let ac=null,wl=null;
+function session(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
+function audio(){session('playback');try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function bell(at){if(!ac)return;try{ac.resume();const n=ac.currentTime+(at||0);[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
+const NOSLEEP='data:video/mp4;base64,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';
+let nsv=null;
+function noSleep(on){try{
+  if(!nsv){nsv=document.createElement('video');nsv.setAttribute('playsinline','');nsv.setAttribute('aria-hidden','true');
+    nsv.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';nsv.src=NOSLEEP;
+    nsv.addEventListener('timeupdate',()=>{if(nsv.currentTime>.5)nsv.currentTime=Math.random()});document.body.appendChild(nsv)}
+  if(on){const q=nsv.play();if(q&&q.catch)q.catch(()=>{})}else nsv.pause()}catch(e){}}
+async function wake(on){noSleep(on);try{
+  if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen')}
+  else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running)wake(true)});
+
+/* ---- recording: kept only in memory, played once, then deleted ---- */
+const player=$('player');let stream=null,mr=null,chunks=[],rec=null,recURL='';
+function mime(){if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return'';for(const t of['audio/mp4','audio/webm;codecs=opus','audio/webm'])if(MediaRecorder.isTypeSupported(t))return t;return''}
+async function startRec(){try{session('play-and-record');stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const m=mime();mr=new MediaRecorder(stream,m?{mimeType:m}:undefined);chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};mr.start(1000);return true}
+  catch(e){stopStream();$('rLabel').textContent='the microphone isn\u2019t available';return false}}
+function stopStream(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;session('playback')}
+function stopRec(){return new Promise(res=>{if(!mr||mr.state==='inactive'){stopStream();mr=null;return res()}
+  const done=()=>{rec=chunks.length?new Blob(chunks,{type:mr.mimeType||chunks[0].type||'audio/mp4'}):null;chunks=[];mr=null;stopStream();res()};
+  mr.onstop=done;try{mr.stop()}catch(e){done()}})}
+function forget(){try{player.pause()}catch(e){}player.removeAttribute('src');try{player.load()}catch(e){}
+  if(recURL)URL.revokeObjectURL(recURL);recURL='';rec=null;chunks=[];$('tapListen').style.display='none'}
+function play(){if(!rec){$('rLabel').textContent='nothing was recorded';return}session('playback');recURL=URL.createObjectURL(rec);player.src=recURL;
+  const q=player.play();if(q&&q.catch)q.catch(()=>{$('tapListen').style.display='inline-block'})}
+$('tapListen').addEventListener('click',()=>{$('tapListen').style.display='none';player.play().catch(()=>{})});
+/* a short silent sound, played from the touch of "begin", so the player may speak later without a touch */
+function silentWav(){const n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);
+  v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+
+/* ---- the dial: one arc per step, as long as the step; it fills white as time passes (the puck's timed ring) ---- */
+const R=92,GAP=2.2;let seq=[],arcs=[],idx=0,t0=0,tEnd=0,running=false,tick=0,busy=false;
+const pt=a=>{const r=(a-90)*Math.PI/180;return[(R*Math.cos(r)).toFixed(2),(R*Math.sin(r)).toFixed(2)]};
+function arc(a,b){if(b-a<.05)return'';const[x1,y1]=pt(a),[x2,y2]=pt(b);return`M${x1} ${y1}A${R} ${R} 0 ${b-a>180?1:0} 1 ${x2} ${y2}`}
+function buildDial(){const tot=seq.reduce((a,s)=>a+s.min,0),g=seq.length>1?GAP:0;let a=0;arcs=seq.map(s=>{const w=s.min/tot*360;const r=[a+g/2,a+w-g/2];a+=w;return r});
+  $('segs').innerHTML=arcs.map(([a,b])=>`<path d="${arc(a,b)}" fill="none" stroke="#555" stroke-width="2.4" stroke-linecap="round"/>`).join('');
+  $('prog').innerHTML=arcs.map(()=>`<path fill="none" stroke="#faf9f6" stroke-width="5.5" stroke-linecap="round"/>`).join('')}
+function fill(i,f){const p=$('prog').children[i];if(!p)return;const[a,b]=arcs[i];p.setAttribute('d',f>0?arc(a,a+(b-a)*Math.min(1,f)):'')}
+const SIGNS={
+  speak:on=>`<g class="${on?'rec':''}">${[-22,0,22].map(x=>`<circle cx="${x}" r="7.5" fill="#faf9f6"/>`).join('')}</g>`,
+  listen:()=>[-22,0,22].map(x=>`<circle cx="${x}" r="6.5" fill="none" stroke="#faf9f6" stroke-width="2.5"/>`).join(''),
+  quiet:()=>`<circle r="4" fill="#555"/>`,
+  write:()=>`<line x1="-26" x2="26" stroke="#faf9f6" stroke-width="3" stroke-linecap="round"/>`};
+
+function flatten(p){const out=[];for(let r=0;r<p.rounds;r++)p.steps.forEach(s=>out.push({...s,min:+s.min}));if(+p.close)out.push(S('quiet',+p.close,'sit'));
+  out.forEach((s,i)=>{if(s.kind!=='speak')return;for(let j=i+1;j<out.length;j++){if(out[j].kind==='listen'){s.rec=true;break}if(out[j].kind==='speak')break}});return out}
+
+$('beginBtn').addEventListener('click',async()=>{audio();wake(true);
+  try{player.src=silentWav();player.play().catch(()=>{})}catch(e){}
+  seq=flatten(cur);idx=0;running=true;buildDial();$('run').classList.add('on');
+  if(seq.some(s=>s.rec)){try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop())}catch(e){}session('playback')}
+  if(running)startStep()});
+async function startStep(){const s=seq[idx];forgetIfDone();bell();
+  $('sign').innerHTML=SIGNS[s.kind](s.rec);$('rLabel').textContent=s.label||KINDS[s.kind];
+  t0=Date.now();tEnd=t0+s.min*60000;clearInterval(tick);tick=setInterval(step,250);
+  if(s.kind==='speak'&&s.rec)await startRec();else if(s.kind==='listen')play()}
+function forgetIfDone(){$('tapListen').style.display='none'}
+function step(){if(!running||busy)return;const s=seq[idx],now=Date.now();fill(idx,(now-t0)/(tEnd-t0));if(now>=tEnd)advance()}
+async function advance(){busy=true;const s=seq[idx];fill(idx,1);
+  if(s.kind==='speak'&&s.rec)await stopRec();if(s.kind==='listen')forget();
+  busy=false;if(!running)return;idx++;if(idx>=seq.length)finish();else startStep()}
+function finish(){clearInterval(tick);bell();bell(1.6);bell(3.2);$('sign').innerHTML='';$('rLabel').textContent='';
+  running=false;setTimeout(()=>{stopAll()},5200)}
+async function stopAll(){running=false;clearInterval(tick);await stopRec();forget();wake(false);$('run').classList.remove('on');show(cur)}
+$('endBtn').addEventListener('click',()=>{rec=null;stopAll()});
+$('nextBtn').addEventListener('click',()=>{if(running&&!busy)advance()});
+renderList();
+</script>
+</body>
+</html>
