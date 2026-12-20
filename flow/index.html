@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>flow</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="flow">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+/* flow v0.1: the practices one after another, as one sit. Its own app first, to join the main app later. */
+:root{--ink:#faf9f6;--info:#808080;--dim:#4a4845;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:var(--ink);overflow:hidden;font:17px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+svg{display:block;overflow:visible}
+.view{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .6s ease}
+.view.on{opacity:1;pointer-events:auto;transition:opacity .6s ease .3s}
+
+/* corners: the page's name steps back, the asterisk goes home */
+#name,#out{position:absolute;bottom:var(--sb);height:54px;z-index:5;display:flex;align-items:center;transition:opacity .5s}
+#name{left:0;padding:0 18px;color:var(--info);font-size:13px;cursor:pointer}
+#out{right:0;width:58px;justify-content:center;cursor:pointer}
+#out svg{width:30px;height:30px}
+body.run #name,body.run #out{opacity:0;pointer-events:none}
+
+/* the list of flows */
+#list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 54px) 26px calc(var(--sb) + 90px)}
+#list .it{padding:15px 0 16px;border-bottom:1px solid #1a1a1a;cursor:pointer}
+#list .it:first-child{border-top:1px solid #1a1a1a}
+#list .hd{display:flex;align-items:baseline}
+#list .nm{font-size:17px}
+#list .ln{margin-left:auto;color:var(--info);font-size:13px}
+#list .sq{display:flex;gap:7px;margin-top:9px;flex-wrap:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
+#list .sq svg{width:17px;height:17px;flex:none}
+#compose{margin-top:30px;color:#3a3a3a;font-size:15px;text-align:center}
+
+/* one flow */
+#page{display:flex;flex-direction:column;align-items:center;padding:calc(var(--st) + 44px) 22px calc(var(--sb) + 64px)}
+#ptitle{font-size:19px;text-align:center}
+#sizes,.sw{display:flex;justify-content:center;gap:20px;font-size:14px;color:var(--info)}
+#sizes{margin-top:14px}
+#sizes span,.sw span{cursor:pointer;padding:4px 0;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
+#sizes span.on,.sw span.on{color:var(--ink);border-color:var(--ink)}
+#seq{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;margin-top:22px;max-width:340px}
+#seq .b{display:flex;flex-direction:column;align-items:center;gap:5px;width:30px}
+#seq .b svg{width:26px;height:26px}
+#seq .b i{font-style:normal;font-size:11px;color:var(--info)}
+#seq.many{gap:10px 6px}#seq.many .b{width:27px;gap:3px}#seq.many .b svg{width:19px;height:19px}#seq.many .b i{font-size:10px}
+#total{margin-top:16px;font-size:13px;color:var(--info)}
+#sws{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+#go{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:150px;cursor:pointer}
+
+/* the big sign, drawn white by the hold */
+.big{width:min(46vw,190px);height:min(46vw,190px);position:relative}
+.big svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* running */
+#run{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 40px) 22px calc(var(--sb) + 60px)}
+#rbig{cursor:pointer}
+#rrow{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 9px;margin-top:56px;max-width:330px;min-height:20px}
+#rrow .s{display:flex;flex-direction:column;align-items:center;gap:6px}
+#rrow svg{width:17px;height:17px}
+#rrow .s i{width:12px;height:2px;border-radius:1px;background:transparent}
+#rrow .s.now i{background:var(--ink)}
+#ends{margin-top:26px;font-size:13px;color:var(--info);min-height:18px;transition:opacity .6s}
+#run .bigwrap{transition:opacity 1.2s ease}
+#run.fade .bigwrap{opacity:0}
+#cover{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.4s ease;z-index:9}
+#cover.on{opacity:1}
+</style></head>
+<body>
+<div id="list" class="view"></div>
+<div id="page" class="view">
+  <div id="ptitle"></div>
+  <div id="sizes"></div>
+  <div id="seq"></div>
+  <div id="total"></div>
+  <div id="sws">
+    <div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div>
+    <div class="sw" id="how"><span data-v="0">timed</span><span data-v="1">timeless</span></div>
+  </div>
+  <div id="go"><div class="big" id="gobig"></div></div>
+</div>
+<div id="run" class="view">
+  <div class="bigwrap"><div class="big" id="rbig"></div></div>
+  <div id="rrow"></div>
+  <div id="ends"></div>
+</div>
+<div id="name"></div>
+<div id="out" aria-label="home"></div>
+<div id="cover"></div>
+<script src="../home/signs.js"></script>
+<script>
+const VERSION='0.1';
+const $=id=>document.getElementById(id);
+const S=window.referentSign, GREY='#4a4845', INK='#faf9f6';
+/* ?quick: every minute lasts a second, for testing */
+const QUICK=/[?&]quick\b/.test(location.search), MIN=QUICK?1000:60000;
+
+/* ---- the flows: [sign, minutes]. become between two sits is the open time: a walk, tea, nothing in particular ---- */
+const AN=[['arrive',3],['notice',1]];
+const RW=(k,b,w)=>[...AN,['know',k],['become',b],['wonder',w]];
+const SH=(b,k)=>[...AN,['become',b],['know',k]];
+const rep=(n,a,join)=>{let r=[];for(let i=0;i<n;i++){r=r.concat(a);if(join&&i<n-1)r=r.concat(join)}return r};
+const FLOWS=[
+  {n:'the five',b:[['arrive',3],['become',21],['notice',7],['know',20],['wonder',30]]},
+  {n:'arrive · become',b:[...rep(3,[['arrive',3],['become',7]]),['arrive',3]]},
+  {n:'notice · know',b:rep(3,[['notice',5],['know',10]])},
+  {n:'wonder',b:[['arrive',3],['wonder',30],['arrive',3]]},
+  {n:'arrive ×7',b:rep(7,[['arrive',3]],[['become',2]])},
+  {n:'know ×3',b:rep(3,[['know',10]],[['become',5]])},
+  {n:'as one',sizes:[
+    {n:'short',g:[RW(10,7,30),[...AN,['know',10]]]},
+    {n:'half day',g:[RW(20,15,40),SH(21,20),SH(21,20)]},
+    {n:'whole day',g:[RW(10,7,40),SH(7,10),SH(7,10),[['become',60]],RW(10,7,40),SH(7,10),SH(7,10),[...AN,['know',20]]]}]}
+];
+/* a flow's blocks, and where its groups break (for as one) */
+function blocks(f,size,tog){
+  let b,br=[];
+  if(f.sizes){b=[];f.sizes[size].g.forEach(g=>{b=b.concat(g);br.push(b.length)});br.pop()}else b=f.b;
+  if(tog)b=b.map(x=>x[0]==='wonder'?['witness',x[1]]:x);
+  return {b,br};
+}
+const total=b=>b.reduce((a,x)=>a+x[1],0);
+const len=m=>m<60?m+'m':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'');
+const clock=t=>{const d=new Date(t);let h=d.getHours()%12||12;return h+':'+String(d.getMinutes()).padStart(2,'0')};
+const sv=(n,c)=>S.svg(n,c);
+
+/* ---- saved state ---- */
+const KEY='referent-flow-1';
+let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
+st.pick=st.pick||{};           /* per flow: size, together, timeless */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const pick=i=>(st.pick[i]=st.pick[i]||{size:0,tog:0,tl:0});
+
+/* ---- views ---- */
+let cur=-1, running=false;
+function show(id){['list','page','run'].forEach(v=>$(v).classList.toggle('on',v===id));
+  document.body.classList.toggle('run',id==='run');
+  $('name').textContent=id==='list'?'flow':id==='page'?FLOWS[cur].n:'';}
+
+function renderList(){
+  $('list').innerHTML=FLOWS.map((f,i)=>{const {b}=blocks(f,f.sizes?pick(i).size:0,pick(i).tog);
+    return `<div class="it" data-i="${i}"><div class="hd"><span class="nm">${f.n}</span><span class="ln">${len(total(b))}</span></div>
+    <div class="sq">${b.map(x=>sv(x[0],'#8a8784')).join('')}</div></div>`}).join('')+
+    `<div id="compose">compose</div>`;
+  $('list').querySelectorAll('.it').forEach(e=>e.onclick=()=>openFlow(+e.dataset.i));
+}
+function openFlow(i){cur=i;renderPage();show('page')}
+function renderPage(){
+  const f=FLOWS[cur],p=pick(cur),{b,br}=blocks(f,p.size,p.tog);
+  $('ptitle').textContent=f.n;
+  $('sizes').style.display=f.sizes?'':'none';
+  if(f.sizes){$('sizes').innerHTML=f.sizes.map((s,j)=>`<span data-v="${j}" class="${j===p.size?'on':''}">${s.n}</span>`).join('');
+    $('sizes').querySelectorAll('span').forEach(e=>e.onclick=()=>{p.size=+e.dataset.v;save();renderPage()})}
+  /* a long flow (as one, whole day) wraps in smaller signs */
+  $('seq').classList.toggle('many',b.length>12);
+  $('seq').innerHTML=b.map(x=>`<div class="b">${sv(x[0],INK)}<i>${x[1]}m</i></div>`).join('');
+  $('total').textContent=p.tl?'':len(total(b));
+  [['who','tog'],['how','tl']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
+    e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
+  /* together matters only where there is wonder to swap for witness */
+  $('who').style.visibility=f.sizes||f.b.some(x=>x[0]==='wonder')?'':'hidden';
+  big('gobig',b[0][0],0);
+}
+
+/* a big sign: the grey sign, with a white copy revealed from the centre by a circle of radius p */
+function big(id,n,p){
+  const el=$(id);
+  if(el.dataset.n!==n){el.dataset.n=n;
+    el.innerHTML=`<svg viewBox="-50 -50 100 100"><defs><clipPath id="${id}c"><path d=""/></clipPath></defs>${S.g(n,GREY)}<g clip-path="url(#${id}c)">${S.g(n,INK)}</g></svg>`}
+  /* swept clockwise from the top, as the hold ring draws in arrive */
+  const a=p*2*Math.PI,R=80,x=(R*Math.sin(a)).toFixed(2),y=(-R*Math.cos(a)).toFixed(2);
+  el.querySelector('clipPath path').setAttribute('d',p<=0?'':p>=1?'M-80 -80H80V80H-80Z':`M0 0L0 ${-R}A${R} ${R} 0 ${p>.5?1:0} 1 ${x} ${y}Z`);
+}
+
+/* ---- the hold: 3 seconds draws the sign white; letting go early unwinds it ---- */
+const HOLD=3000;
+function holdOn(el,id,get,done){
+  let t0=0,raf=0,dir=0,p=0,last=0;
+  const step=t=>{const dt=t-last;last=t;p=Math.max(0,Math.min(1,p+dir*dt/(dir>0?HOLD:600)));
+    big(id,get(),dir>0?p:p);
+    if(p>=1&&dir>0){dir=0;done();return}
+    if(p<=0&&dir<0){dir=0;return}raf=requestAnimationFrame(step)};
+  const down=e=>{e.preventDefault();audio();dir=1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step)};
+  const up=()=>{if(dir>0){dir=-1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step)}};
+  el.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(k=>el.addEventListener(k,up));
+  return {reset:()=>{p=0;dir=0;cancelAnimationFrame(raf)},get p(){return p}};
+}
+
+/* ---- running a flow ---- */
+let R=null,tick=0,lastI=-1,ringT=0;
+function plan(){const f=FLOWS[R.f],{b}=blocks(f,R.size,R.tog);let t=R.t0;return b.map(x=>{const s={n:x[0],m:x[1],a:t};t+=x[1]*MIN;s.z=t;return s})}
+function begin(){
+  const p=pick(cur);R={f:cur,size:p.size,tog:p.tog,tl:p.tl,t0:Date.now()};st.run=R;save();
+  startRun(true);
+}
+function startRun(fresh){
+  running=true;wake(true);lastI=-1;
+  const B=plan();
+  $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(x.n,GREY)}<i></i></div>`).join('');
+  $('ends').textContent=R.tl?'':'ends '+clock(B[B.length-1].z);
+  $('run').classList.remove('fade');
+  show('run');runHold.reset();
+  clearInterval(tick);tick=setInterval(()=>step(),250);step(fresh);
+}
+function step(fresh){
+  const B=plan(),now=Date.now();
+  let i=B.findIndex(x=>now<x.z);
+  if(i<0){finish(now-B[B.length-1].z<5000);return}
+  if(i!==lastI){
+    /* a chime as each new section begins (not when reopened long after it began) */
+    if(lastI>=0||(!fresh&&now-B[i].a<5000&&i>0))chime();
+    lastI=i;
+    if(runHold.p===0)big('rbig',B[i].n,1);
+    $('rrow').querySelectorAll('.s').forEach((e,j)=>{e.classList.toggle('now',j===i);
+      const c=j<=i?INK:GREY;e.querySelectorAll('[stroke]').forEach(s=>s.getAttribute('stroke')!=='none'&&s.setAttribute('stroke',c));
+      e.querySelectorAll('[fill]').forEach(s=>s.getAttribute('fill')!=='none'&&s.setAttribute('fill',c))});
+  }
+}
+function finish(ring){
+  clearInterval(tick);running=false;wake(false);
+  st.run=null;save();
+  $('rrow').querySelectorAll('.s').forEach(e=>e.classList.remove('now'));
+  $('ends').textContent='';
+  $('run').classList.add('fade');
+  if(ring){bell();bell(1.8);
+    /* rings again every 3 seconds, for up to a minute, until the screen is touched (as arrive does) */
+    let k=0;clearInterval(ringT);ringT=setInterval(()=>{if(++k>18||QUICK){clearInterval(ringT);return}bell()},3000)}
+  const back=()=>{clearInterval(ringT);document.removeEventListener('pointerdown',back,true);
+    $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');$('cover').classList.remove('on')},1400)};
+  setTimeout(()=>document.addEventListener('pointerdown',back,true),800);
+}
+/* holding the big sign during a flow unwinds it and ends the flow, unrung */
+function stop(){clearInterval(tick);running=false;wake(false);st.run=null;save();
+  $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');$('cover').classList.remove('on')},1400)}
+
+const goHold=holdOn($('gobig'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(()=>{goHold.reset();begin()},500)});
+/* during a flow the sign is already white: the hold runs it back to grey */
+const runHold=(()=>{let raf=0,dir=0,p=0,last=0;const el=$('rbig');
+  const draw=()=>big('rbig',el.dataset.n,1-p);
+  const st_=t=>{const dt=t-last;last=t;p=Math.max(0,Math.min(1,p+dir*dt/(dir>0?HOLD:500)));draw();
+    if(p>=1&&dir>0){dir=0;stop();return}if(p<=0&&dir<0){dir=0;return}raf=requestAnimationFrame(st_)};
+  el.addEventListener('pointerdown',e=>{if(!running)return;e.preventDefault();dir=1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(st_)});
+  ['pointerup','pointercancel','pointerleave'].forEach(k=>el.addEventListener(k,()=>{if(dir>0){dir=-1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(st_)}}));
+  return {reset:()=>{p=0;dir=0;cancelAnimationFrame(raf)},get p(){return p}}})();
+
+/* ---- corners ---- */
+$('out').innerHTML=S.svg('origin','#9a9a9a');
+$('out').onclick=()=>{location.href='../home/'};
+$('name').onclick=()=>{if(running)return;if($('page').classList.contains('on')){renderList();show('list')}};
+
+/* ---- sound and wake (bell, chime and keep-awake as in the main app) ---- */
+let ac=null,wl=null;
+function session(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
+function audio(){session('playback');try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function bell(at){if(!ac)return;try{ac.resume();const n=ac.currentTime+(at||0);[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
+function chime(){if(!ac)return;try{ac.resume();const n=ac.currentTime;[[1176,.16,1.6],[2352,.04,2.6]].forEach(([f,a,d])=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+2.4/d);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+2.5)})}catch(e){}}
+const NOSLEEP='data:video/mp4;base64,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';
+let nsv=null;
+function noSleep(on){try{
+  if(!nsv){nsv=document.createElement('video');nsv.setAttribute('playsinline','');nsv.setAttribute('aria-hidden','true');
+    nsv.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';nsv.src=NOSLEEP;
+    nsv.addEventListener('timeupdate',()=>{if(nsv.currentTime>.5)nsv.currentTime=Math.random()});document.body.appendChild(nsv)}
+  if(on){const q=nsv.play();if(q&&q.catch)q.catch(()=>{})}else nsv.pause()}catch(e){}}
+async function wake(on){noSleep(on);try{
+  if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen')}
+  else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){wake(true);step()}});
+
+/* ---- open: carry on a flow that was running, as a sit survives a reload ---- */
+renderList();
+if(st.run&&FLOWS[st.run.f]){R=st.run;cur=R.f;startRun(false)}else show('list');
+</script>
+</body></html>
