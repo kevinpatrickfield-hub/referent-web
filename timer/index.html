@@ -166,7 +166,7 @@ function renderList(){$('list').innerHTML=list.map((p,i)=>`<button class="row${p
   $('list').querySelectorAll('.row').forEach(b=>b.addEventListener('click',()=>show(list[+b.dataset.i])))}
 const wide=()=>matchMedia('(min-width:900px)').matches;
 function show(p){cur=p;renderList();$('sName').textContent=p.name;$('sTotal').textContent=fmt(total(p))+' minutes';$('sQ').textContent=p.q||'';$('sSub').textContent=p.q2?'then: '+p.q2:'';
-  $('sSteps').innerHTML=(+p.pre?`<b>silence</b> ${fmt(p.pre)}, then<br>`:'')+p.steps.map(s=>`<b>${KINDS[s.kind]}</b> ${fmt(s.min)}`).join('<br>')+(p.rounds>1?`<br>× ${p.rounds}`:'')+(+p.close?`<br>then <b>silence</b> ${fmt(p.close)}`:'')+
+  $('sSteps').innerHTML=(p.video&&+p.open?`<b>gaze</b> ${fmt(p.open)}, on camera, then<br>`:'')+(+p.pre?`<b>silence</b> ${fmt(p.pre)}, then<br>`:'')+p.steps.map(s=>`<b>${KINDS[s.kind]}</b> ${fmt(s.min)}`).join('<br>')+(p.rounds>1?`<br>× ${p.rounds}`:'')+(+p.close?`<br>then <b>silence</b> ${fmt(p.close)}`:'')+
     (+p.gap?`<br>a pause of ${p.gap} seconds ends it`:'');$('skipBtn').style.display=p.steps.some(s=>s.kind==='listen')?'block':'none';$('skipBtn').textContent='skip the silence after a recording: '+(p.skip?'on':'off');go('vShow')}
 
 /* ---- editing ---- */
