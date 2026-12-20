@@ -126,8 +126,8 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
       <path id="stoneP" display="none" style="transition:opacity 1.4s ease" d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#faf9f6" stroke-width="10.4"/>
       <g transform="translate(350 480) scale(2.5) translate(-350 -370)"><circle id="light" cx="350" cy="370" r="96" fill="#faf9f6"/>
       <g id="lines" stroke-width="19.4" stroke-linecap="round">
-        <g id="baseLines"><path d="M350 315.5H451A39 39 0 0 1 490 354.5V385.5A39 39 0 0 1 451 424.5H249A39 39 0 0 1 210 385.5V354.5A39 39 0 0 1 249 315.5Z" fill="none" stroke="#4a4845" stroke-linejoin="round"/></g>
-        <path class="lit" d="M350 315.5H451A39 39 0 0 1 490 354.5V385.5A39 39 0 0 1 451 424.5H249A39 39 0 0 1 210 385.5V354.5A39 39 0 0 1 249 315.5Z" fill="none" stroke="#faf9f6" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/> <!-- become: one rounded rectangle, one action, not three lines (Kevin and Tyler, Dec 20) -->
+        <g id="baseLines"><line x1="210" y1="440" x2="396.7" y2="440" stroke="#4a4845"/><line x1="256.7" y1="370" x2="443.3" y2="370" stroke="#4a4845"/><line x1="303.3" y1="300" x2="490" y2="300" stroke="#4a4845"/></g>
+        <line class="lit" x1="210" y1="440" x2="396.7" y2="440" stroke="#faf9f6" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/><line class="lit" x1="256.7" y1="370" x2="443.3" y2="370" stroke="#faf9f6" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/><line class="lit" x1="303.3" y1="300" x2="490" y2="300" stroke="#faf9f6" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/> <!-- become: 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20); the hold draws them from the bottom up -->
       </g>
     </svg>
   </div>
@@ -397,7 +397,7 @@ function layout(m,instant){
 /* ---- the stone's 3 lines: the hold that begins a journey fills them one at a time; the hold that opens the
    writing fills them together; the hold that sets the 5 turns the bars' outlines white ---- */
 const lit=[...document.querySelectorAll('#lines .lit')];
-function litLines(p){lit.forEach(ln=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p)))})} /* the rectangle draws round once as you hold */
+function litLines(p){lit.forEach((ln,k)=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p*3-k)))})} /* one line at a time, rising */
 function litAll(p){lit.forEach(ln=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p)))})}
 let openOnUp=false;
 const holdMs=()=>!J.start?BEGIN_HOLD_MS:mode()==='draft'?LINES_MS:OPEN_MS;
@@ -425,7 +425,7 @@ function greyLines(){if(mode()==='empty'||mode()==='draft'){lit.forEach(l=>l.sty
 function openJourney(){
   beginning=true;buzz(250);
   /* the three lines draw in one after another, as the hold would have drawn them (Kevin, Dec 16: they "just appeared") */
-  lit.forEach((l,k)=>{l.style.transition='stroke-dashoffset 2.4s ease .2s'});void lit[0].getBoundingClientRect();litLines(1);
+  lit.forEach((l,k)=>{l.style.transition='stroke-dashoffset .9s ease '+(.2+k*.8)+'s'});void lit[0].getBoundingClientRect();litLines(1);
 
   const ds=[...openDays.children];
   const solo=willIntro();

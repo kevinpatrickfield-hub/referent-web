@@ -16,7 +16,7 @@ const G={
   dims:c=>[-18,0,18].map(y=>L(c,-30,y,-9,y)+L(c,9,y,30,y)).join(''),
   begin:c=>D(c,0,0,10),
   arrive:c=>O(c,0,0,32),
-  become:c=>`<rect x="-36" y="-14" width="72" height="28" rx="10" stroke="${c}"${A}/>`, /* one action, not a menu (Kevin and Tyler, Dec 20) */
+  become:c=>L(c,-36,18,12,18)+L(c,-24,0,24,0)+L(c,-12,-18,36,-18), /* 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20) */
   notice:c=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
   know:c=>O(c,0,0,32)+D(c,0,0,12),
   wonder:c=>D(c,-24,0,7)+D(c,0,0,7)+D(c,24,0,7),
