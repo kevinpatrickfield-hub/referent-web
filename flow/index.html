@@ -39,25 +39,28 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 
 /* one flow */
 #page{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 30px) 22px calc(var(--sb) + 70px)}
-#ptitle{font-size:22px;text-align:center;margin-top:26px}
-#pline{font-size:15px;line-height:1.5;color:var(--info);font-style:italic;text-align:center;max-width:300px;margin-top:8px;min-height:22px}
+#ptitle{font-size:22px;text-align:center;margin-top:34px}
+#pline{font-size:15px;line-height:1.5;color:var(--info);font-style:italic;text-align:center;max-width:300px;margin-top:10px;min-height:22px}
 #sizes,.sw{display:flex;justify-content:center;gap:20px;font-size:14px;color:var(--info)}
 #sizes{margin-top:18px}
 #sizes span,.sw span{cursor:pointer;padding:4px 0;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
 #sizes span.on,.sw span.on{color:var(--ink);border-color:var(--ink)}
-#seq{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 16px;margin-top:30px;max-width:340px}
+#seq{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 16px;margin-top:38px;max-width:340px}
 #seq .b{display:flex;flex-direction:column;align-items:center;gap:5px}
 #seq .b svg{width:40px;height:40px}
 #seq .b i{font-style:normal;font-size:11px;color:var(--info)}
 #seq .b .k{display:flex;align-items:center;gap:2px;font-size:11px;color:var(--info);margin-top:-2px}#seq .b .k svg{width:11px;height:11px}
 #seq.many{gap:10px 9px}#seq.many .b svg{width:26px;height:26px}
+#pstart{position:relative;margin-top:26px;display:flex;align-items:center;gap:10px;font-size:16px;color:var(--info)}
+#pstart.set{color:var(--ink)}#ptxt{border-bottom:1px solid #333;padding:4px 0}
+#ptime{position:absolute;left:0;top:0;height:100%;width:calc(100% - 28px);opacity:0;color-scheme:dark;cursor:pointer}
+#pclear{color:var(--info);font-size:18px;padding:4px 6px;cursor:pointer}
 #total{margin-top:22px;font-size:15px;color:var(--info)}
-#count{margin-top:8px;font-size:22px;letter-spacing:.04em;color:var(--ink);font-variant-numeric:tabular-nums;min-height:0}
-#cal{margin:-6px 0 16px;text-align:right}#cal a{font-size:13px;color:var(--info);text-decoration:none;border-bottom:1px solid #333;cursor:pointer}
-#more{margin-top:10px;font-size:14px;color:var(--info);padding:6px 10px;cursor:pointer;border-bottom:1px solid #333}
+#count{margin-top:6px;font-size:22px;letter-spacing:.04em;color:var(--ink);font-variant-numeric:tabular-nums;min-height:0}
+#more{margin-top:18px;font-size:14px;color:var(--info);padding:6px 10px;cursor:pointer;border-bottom:1px solid #333}
 /* the schedule (Kevin, Dec 20): the times down the left, each sign with what it is and for how long */
 #sched{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 40px) 26px calc(var(--sb) + 90px)}
-#shead{display:flex;align-items:baseline;margin-bottom:18px}#sname{font-size:20px}
+#shead{display:flex;align-items:baseline;margin-bottom:18px}#sname{font-size:20px;cursor:pointer;padding:6px 10px 6px 0}#sname b{font-weight:400;color:var(--info);margin-right:10px}
 #sstart{margin-left:auto;font-size:14px;color:var(--info)}
 #stime{background:none;border:0;border-bottom:1px solid #444;color:var(--ink);font:inherit;font-size:15px;padding:2px 0;color-scheme:dark;width:118px}
 .sr{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid #151515}
@@ -95,16 +98,16 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
   <div id="go"><div class="big" id="gobig"></div></div>
   <div id="ptitle"></div>
   <div id="pline"></div>
+  <div id="pstart"><span id="ptxt"></span><input type="time" id="ptime" aria-label="start time"><span id="pclear">×</span></div>
+  <div id="count"></div>
   <div id="seq"></div>
   <div id="total"></div>
   <div id="sizes"></div>
-  <div id="count"></div>
   <div id="more">schedule</div>
-  <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="clk"><span data-v="0">countdown</span><span data-v="1">wave only</span></div></div>
+  <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div></div>
 </div>
 <div id="sched" class="view">
   <div id="shead"><span id="sname"></span><label id="sstart">starts <input type="time" id="stime"></label></div>
-  <div id="cal"><a id="ics">add to calendar · a reminder 15 minutes before</a></div>
   <div id="srows"></div>
 </div>
 <div id="run" class="view">
@@ -117,7 +120,7 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 <div id="cover"></div>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.4';
+const VERSION='0.5';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4a4845', INK='#faf9f6';
 /* ?quick: every minute lasts a second, for testing */
@@ -190,18 +193,22 @@ function renderList(){
   $('list').querySelectorAll('.it').forEach(e=>e.onclick=()=>openFlow(+e.dataset.i));
 }
 function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L=labels(f,b);
-  $('sname').textContent=f.n+(f.sizes?' · '+f.sizes[p.size].n:'');
+  $('sname').innerHTML='<b>‹</b>'+esc(f.n+(f.sizes?' · '+f.sizes[p.size].n:''));
   const now=new Date(),st=p.start?(()=>{const [h,m]=p.start.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);return d.getTime()})():now.getTime();
   $('stime').value=p.start||String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   let t=st;$('srows').innerHTML=b.map((x,i)=>{const h=`<div class="sr${x[0]==='become'&&L[i]!=='become'?' br':''}"><span class="tm">${clock(t)}</span>${sv(x[0],INK)}<span class="w">${L[i]}</span><span class="d">${x[1]}m</span></div>`;t+=x[1]*60000;return h}).join('')+
     `<div class="sr end"><span class="tm">${clock(t)}</span><span class="w">the end</span></div>`;
   show('sched')}
 $('stime').addEventListener('change',e=>{pick(cur).start=e.target.value;save();openSched()});
+/* the start is chosen on the flow's own page (Kevin, Dec 20); × takes it away */
+$('ptime').addEventListener('change',e=>{pick(cur).start=e.target.value||undefined;save();renderPage();countdown()});
+$('pclear').onclick=()=>{delete pick(cur).start;save();renderPage();countdown()};
 $('more').onclick=openSched;
+$('sname').onclick=()=>{renderPage();show('page');countdown()}; /* back to the flow's page (Kevin, Dec 20: no way back) */
 /* a set start time: the flow's page counts down to it, and a chime rings when it's time; nothing is sent (Kevin, Dec 20) */
 const startAt=p=>{if(!p.start)return 0;const [h,m]=p.start.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);return d.getTime()};
 /* the 15 minutes before: the wave fills white, left to right, so the time coming is seen; a countdown beneath,
-   unless "wave only" is chosen (Kevin, Dec 20) */
+   always (Kevin, Dec 20: no timeless mode) */
 const LEAD=15*60e3;
 const mmss=ms=>{const t=Math.ceil(ms/1e3),h=Math.floor(t/3600),m=Math.floor(t/60)%60,ss=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')};
 function cdFill(){if(cur<0)return 0;const s=startAt(pick(cur)),left=s-Date.now();
@@ -209,15 +216,9 @@ function cdFill(){if(cur<0)return 0;const s=startAt(pick(cur)),left=s-Date.now()
   let h=0;try{h=goHold.p}catch(e){}if(!h)big('gobig','flow',f);return f}
 let cdT=0,cdRang=0;function countdown(){clearInterval(cdT);const tickC=()=>{if(cur<0||!$('page').classList.contains('on')){$('count').textContent='';return}
   const p=pick(cur),s=startAt(p),left=s-Date.now();cdFill();
-  if(s&&left>0&&left<12*3600e3&&!p.tl)$('count').textContent=(left>LEAD?'begins in ':'')+mmss(left);
-  else{$('count').textContent=s&&left<=0&&left>-30*60e3&&!p.tl?'now':''}
+  if(s&&left>0&&left<12*3600e3&&1)$('count').textContent=mmss(left);
+  else{$('count').textContent=s&&left<=0&&left>-30*60e3?'now':''}
   if(s&&left<=0&&left>-2000&&cdRang!==s){cdRang=s;chime()}};tickC();cdT=setInterval(tickC,250)}
-/* the reminder lives in your own calendar, which you choose to add: a .ics with an alarm 15 minutes before */
-$('ics').onclick=()=>{const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),s=startAt(p)||Date.now(),e=s+total(b)*60000;
-  const z=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//referent//flow//EN','BEGIN:VEVENT','UID:flow-'+s+'@referent','DTSTAMP:'+z(Date.now()),'DTSTART:'+z(s),'DTEND:'+z(e),
-    'SUMMARY:'+f.n,'DESCRIPTION:'+(f.t||''),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+f.n,'TRIGGER:-PT15M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download=f.n.replace(/[^a-z]+/g,'-')+'.ics';document.body.appendChild(a);a.click();a.remove()};
 function openFlow(i){cur=i;renderPage();show('page');countdown()}
 function renderPage(){
   const f=FLOWS[cur],p=pick(cur),{b,br}=blocks(f,p.size,p.tog);
@@ -229,11 +230,12 @@ function renderPage(){
   $('seq').classList.toggle('many',b.length>12);
   $('seq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k?`<span class="k">${sv('notice','#808080')}×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */
   $('total').textContent=len(total(b));$('pline').textContent=f.t||'';
-  [['who','tog'],['clk','tl']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
+  [['who','tog']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
   /* together matters only where there is wonder to swap for witness */
   $('who').style.visibility=f.sizes||f.b.some(x=>x[0]==='wonder')?'':'hidden';
-  $('clk').style.display=p.start?'':'none'; /* countdown or wave only: matters only once a start time is set */
+  $('ptxt').textContent=p.start?'begins '+clock(startAt(p)):'choose a start time';$('ptime').value=p.start||'';
+  $('pclear').style.display=p.start?'':'none';$('pstart').classList.toggle('set',!!p.start);
   big('gobig','flow',0); /* the page's own sign to hold, flow's wave, not the first practice's (Kevin, Dec 20) */
   if(typeof cdFill==='function')cdFill();
 }
@@ -362,8 +364,8 @@ function bar(q,k,y=22){const x0=-40,x1=40,x=x0+(x1-x0)*q,m=(R&&R.marks&&R.marks[
   return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`+(q>0?`<line x1="${x0}" y1="${y}" x2="${x.toFixed(2)}" y2="${y}" stroke="${W}" stroke-width="2" stroke-linecap="round"/>`:'')+w}
 let lastL='';
 function sitLoop(){if(SEC){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
-    /* what's left of this practice, as a countdown, unless "wave only" (Kevin, Dec 20) */
-    const L=R&&!pick(R.f).tl?mmss(Math.max(0,SEC.z-now)):'';if(L!==lastL){lastL=L;$('rleft').textContent=L}}
+    /* what's left of this practice, as a countdown (Kevin, Dec 20) */
+    const L=R?mmss(Math.max(0,SEC.z-now)):'';if(L!==lastL){lastL=L;$('rleft').textContent=L}}
   sitRaf=requestAnimationFrame(sitLoop)}
 
 /* a tap during notice (or a walk with noticings) fills the next window */
