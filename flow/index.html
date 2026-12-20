@@ -74,10 +74,11 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 
 /* running */
 #run{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 40px) 22px calc(var(--sb) + 60px)}
-#rbig{cursor:pointer}
-#rrow{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px;margin-top:56px;max-width:340px;min-height:20px}
+#rbig{cursor:pointer;width:min(78vw,320px);height:min(78vw,320px);transition:opacity .3s}#rsit{width:100%;height:100%}
+#rrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px 14px;margin-top:40px;max-width:350px;min-height:20px}
+#rrow .end{font-size:15px;color:var(--info);line-height:32px;margin-left:4px}
 #rrow .s{display:flex;flex-direction:column;align-items:center;gap:6px}
-#rrow svg{width:24px;height:24px}
+#rrow svg{width:32px;height:32px}
 #rrow .s i{width:12px;height:2px;border-radius:1px;background:transparent}
 #rrow .s.now i{background:var(--ink)}
 #ends{margin-top:28px;font-size:15px;color:var(--info);min-height:18px;transition:opacity .6s}
@@ -103,9 +104,8 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
   <div id="srows"></div>
 </div>
 <div id="run" class="view">
-  <div class="bigwrap"><div class="big" id="rbig"></div></div>
+  <div class="bigwrap"><div id="rbig"><svg id="rsit" viewBox="-50 -50 100 100"></svg></div></div>
   <div id="rrow"></div>
-  <div id="ends"></div>
 </div>
 <div id="name"></div>
 <div id="out" aria-label="home"></div>
@@ -245,8 +245,8 @@ function begin(){
 function startRun(fresh){
   running=true;wake(true);lastI=-1;
   const B=plan();
-  $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(x.n,GREY)}<i></i></div>`).join('');
-  $('ends').textContent='ends '+clock(B[B.length-1].z);
+  $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(x.n,GREY)}<i></i></div>`).join('')+`<span class="end">${clock(B[B.length-1].z)}</span>`; /* the end time at the end of the row (Kevin, Dec 20) */
+  cancelAnimationFrame(sitRaf);sitRaf=requestAnimationFrame(sitLoop);
   $('run').classList.remove('fade');
   show('run');runHold.reset();
   clearInterval(tick);tick=setInterval(()=>step(),250);step(fresh);
@@ -257,12 +257,12 @@ function step(fresh){
   if(i<0){finish(now-B[B.length-1].z<5000);return}
   /* a walk with noticings: a soft chime, and notice's sign for 30 seconds, k times spread through the walk */
   const s=B[i];let pk=-1;if(s.k){const g=(s.z-s.a)/s.k;for(let j=0;j<s.k;j++){const t=s.a+(j+.5)*g;if(now>=t&&now<t+Math.min(30000,g*.5))pk=j}}
-  if(i===lastI&&pk!==lastP){if(pk>=0)chime();lastP=pk;if(runHold.p===0)big('rbig',pk>=0?'notice':s.n,1)}
+  SEC={n:pk>=0?'notice':s.n,a:pk>=0?s.a+(pk+.5)*(s.z-s.a)/s.k:s.a,z:pk>=0?s.a+(pk+.5)*(s.z-s.a)/s.k+Math.min(30000,(s.z-s.a)/s.k*.5):s.z};
+  if(i===lastI&&pk!==lastP){if(pk>=0)chime();lastP=pk}
   if(i!==lastI){lastP=pk;
     /* a chime as each new section begins (not when reopened long after it began) */
     if(lastI>=0||(!fresh&&now-B[i].a<5000&&i>0))chime();
     lastI=i;
-    if(runHold.p===0)big('rbig',pk>=0?'notice':B[i].n,1);
     $('rrow').querySelectorAll('.s').forEach((e,j)=>{e.classList.toggle('now',j===i);
       const c=j<=i?INK:GREY;e.querySelectorAll('[stroke]').forEach(s=>s.getAttribute('stroke')!=='none'&&s.setAttribute('stroke',c));
       e.querySelectorAll('[fill]').forEach(s=>s.getAttribute('fill')!=='none'&&s.setAttribute('fill',c))});
@@ -272,8 +272,7 @@ function finish(ring){
   clearInterval(tick);running=false;wake(false);
   st.run=null;save();
   $('rrow').querySelectorAll('.s').forEach(e=>e.classList.remove('now'));
-  $('ends').textContent='';
-  $('run').classList.add('fade');
+  $('run').classList.add('fade');setTimeout(()=>cancelAnimationFrame(sitRaf),1500);
   if(ring){bell();bell(1.8);
     /* rings again every 3 seconds, for up to a minute, until the screen is touched (as arrive does) */
     let k=0;clearInterval(ringT);ringT=setInterval(()=>{if(++k>18||QUICK){clearInterval(ringT);return}bell()},3000)}
@@ -282,18 +281,47 @@ function finish(ring){
   setTimeout(()=>document.addEventListener('pointerdown',back,true),800);
 }
 /* holding the big sign during a flow unwinds it and ends the flow, unrung */
-function stop(){clearInterval(tick);running=false;wake(false);st.run=null;save();
+function stop(){clearInterval(tick);setTimeout(()=>cancelAnimationFrame(sitRaf),1500);running=false;wake(false);st.run=null;save();
   $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');$('cover').classList.remove('on')},1400)}
 
 const goHold=holdOn($('gobig'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(()=>{goHold.reset();begin()},500)});
 /* during a flow the sign is already white: the hold runs it back to grey */
 const runHold=(()=>{let raf=0,dir=0,p=0,last=0;const el=$('rbig');
-  const draw=()=>big('rbig',el.dataset.n,1-p);
+  const draw=()=>{el.style.opacity=String(1-.85*p)}; /* holding fades the practice; let go and it comes back */
   const st_=t=>{const dt=t-last;last=t;p=Math.max(0,Math.min(1,p+dir*dt/(dir>0?HOLD:500)));draw();
     if(p>=1&&dir>0){dir=0;stop();return}if(p<=0&&dir<0){dir=0;return}raf=requestAnimationFrame(st_)};
   el.addEventListener('pointerdown',e=>{if(!running)return;e.preventDefault();dir=1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(st_)});
   ['pointerup','pointercancel','pointerleave'].forEach(k=>el.addEventListener(k,()=>{if(dir>0){dir=-1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(st_)}}));
-  return {reset:()=>{p=0;dir=0;cancelAnimationFrame(raf)},get p(){return p}}})();
+  return {reset:()=>{p=0;dir=0;cancelAnimationFrame(raf);el.style.opacity=''},get p(){return p}}})();
+
+/* ---- the practice itself, as it looks in the app (Kevin, Dec 20): each section draws its own sit, animated; white
+   fills in over the section's minutes, the way the hold drew it ---- */
+let SEC=null,sitRaf=0;
+const W=INK,G=GREY,cl=v=>Math.max(0,Math.min(1,v)),eio=q=>q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;
+const pie=(id,q)=>{const a=q*2*Math.PI,R=80,x=(R*Math.sin(a)).toFixed(2),y=(-R*Math.cos(a)).toFixed(2);
+  return `<clipPath id="${id}"><path d="${q<=0?'':q>=1?'M-80 -80H80V80H-80Z':`M0 0L0 ${-R}A${R} ${R} 0 ${q>.5?1:0} 1 ${x} ${y}Z`}"/></clipPath>`};
+function cornersRun(h,arm,q){if(q<=0)return'';const L=q*8*h,V=[[-h,-h+arm],[-h,-h],[h,-h],[h,h],[-h,h],[-h,-h+arm]],full=[[0,arm],[2*h-arm,2*h]],vis=[[[0,arm]],full,full,full,[[0,arm]]];
+  let d='',s0=0;for(let k=0;k<5;k++){const a=V[k],b=V[k+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),P=t=>(a[0]+(b[0]-a[0])*t/len).toFixed(2)+' '+(a[1]+(b[1]-a[1])*t/len).toFixed(2);
+    for(const [u,v] of vis[k]){const e=Math.min(v,L-s0);if(e>u)d+='M'+P(u)+'L'+P(e)}s0+=len}return d}
+const SIT={
+  /* arrive: the bold ring, and a light breathing in the window */
+  arrive:(q,t)=>{const b=.5-.5*Math.cos(2*Math.PI*t/10000);return `<circle r="${(6+16*b).toFixed(2)}" fill="${W}" opacity="${(.12+.3*b).toFixed(3)}"/><circle r="32" fill="none" stroke="${W}" stroke-width="5.5"/>`},
+  /* become: the 3 lines, drawn white one after another over the minutes, bottom first */
+  become:(q,t)=>{const L=[[-36,18,12,18],[-24,0,24,0],[-12,-18,36,-18]];return L.map(([x1,y1,x2,y2],i)=>{const u=cl(q*3-i);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${G}" stroke-width="5" stroke-linecap="round"/>`+(u>0?`<line x1="${x1}" y1="${y1}" x2="${(x1+(x2-x1)*u).toFixed(2)}" y2="${y2}" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`:'')}).join('')},
+  /* notice: the corners, white running round them over the minutes */
+  notice:(q,t)=>S.g('notice',G)+`<path d="${cornersRun(30,20,q)}" stroke="${W}" stroke-width="5" stroke-linecap="round" fill="none"/>`,
+  /* know: as in the app, the ring opens out large; white fills round it over the minutes; faint circles close in to the centre */
+  know:(q,t)=>{const o=eio(cl(t/2600)),r=32+12*o,dot=1-cl(t/5000);let rip='';
+    for(let i=0;i<3;i++){const u=(t-2600-i*6000)/18000,k=((u%1)+1)%1,s=Math.sin(Math.PI*k);if(u>0)rip+=`<circle r="${(r*.92*(1-eio(k))).toFixed(2)}" fill="none" stroke="${W}" stroke-width=".35" opacity="${(.42*s*s).toFixed(3)}"/>`}
+    const dash=`stroke-dasharray="${(2*Math.PI*r/4*.7558).toFixed(2)} ${(2*Math.PI*r/4*.2442).toFixed(2)}" transform="rotate(-79)"`;
+    return `<defs>${pie('kq',q)}</defs>${rip}<circle r="${r.toFixed(2)}" fill="none" stroke="${G}" stroke-width="5" stroke-linecap="round" ${dash}/><g clip-path="url(#kq)"><circle r="${r.toFixed(2)}" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" ${dash}/></g>`+(dot>0?`<circle r="${(12*(1-.7*(1-dot))).toFixed(2)}" fill="${W}" opacity="${dot.toFixed(3)}"/>`:'')},
+  /* wonder: the 3 dots, each breathing in turn; they turn white one by one over the minutes */
+  wonder:(q,t)=>[-31,0,31].map((x,i)=>{const b=.5-.5*Math.cos(2*Math.PI*(t/9000-i/3));return `<circle cx="${x}" r="${(7+2.2*b).toFixed(2)}" fill="${q*3>i+1?W:q*3>i?W:G}" opacity="${q*3>i?(.6+.4*b).toFixed(3):(.75+.25*b).toFixed(3)}"/>`}).join(''),
+  /* witness: two rings drawn one after the other over the minutes, as its hold draws them */
+  witness:(q,t)=>[-12,12].map((x,i)=>{const u=cl(q*2-i),C=2*Math.PI*24;return `<circle cx="${x}" r="24" fill="none" stroke="${G}" stroke-width="5"/><circle cx="${x}" r="24" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 ${x} 0)" stroke-dasharray="${(C*u).toFixed(2)} ${C.toFixed(2)}" opacity="${u>0?1:0}"/>`}).join('')
+};
+function sitLoop(){if(SEC){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t)}sitRaf=requestAnimationFrame(sitLoop)}
 
 /* ---- corners ---- */
 $('out').innerHTML=S.svg('origin','#9a9a9a');
