@@ -125,7 +125,7 @@ st.textContent=`
 #rs .nb .mid{position:absolute;left:50%;top:0;transform:translateX(-50%);min-height:44px;width:56px;padding:0;display:grid;place-items:center}
 #rs .nb .mid svg{width:34px;height:34px;overflow:visible}
 #rs .nb button.hid{opacity:0;pointer-events:none}
-#rs .saw{display:grid;place-items:center;width:200px;height:96px;margin-top:6px}#rs .saw svg{width:150px;height:150px;overflow:visible}#rs .saw path{transition:stroke .5s ease}
+#rs .saw{display:grid;place-items:center;width:200px;height:80px;margin-top:6px}#rs .saw svg{width:104px;height:104px;overflow:visible}#rs .saw path{transition:stroke .5s ease}
 #rs .rd{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-right:7px;vertical-align:1px;animation:rsr 1.6s ease-in-out infinite}
 @keyframes rsr{50%{opacity:.25}}
 #rs .rec-row{display:grid;grid-template-columns:84px 1fr;align-items:center;margin:0 0 12px;font-size:15px}
@@ -207,23 +207,25 @@ function checkIn(day,cont){
      Tap to speak, tap to pause, tap to go on. The next question opens once the line has filled; speaking can
      go on past it, as long as there's more to say. Or write instead (no line then) */
   function voice(q,i,n){
-    const key=day+'-'+q.k,goal=(q.s||(day===1?80:60))*1000;let writing=!!rec.words[q.k]&&!rec.voice[q.k];
-    let r=null,acc=0,t0=0,tick=0,cap=0,keepAfter=null,lv=1;
+    const key=day+'-'+q.k,goal=45000; /* 45 seconds, then CONTINUE WHEN READY (Kevin, Dec 20) */let writing=!!rec.words[q.k]&&!rec.voice[q.k];
+    let r=null,acc=0,t0=0,tick=0,cap=0,keepAfter=null,lv=.6;
     const el=()=>acc+(r&&r.state==='recording'?Date.now()-t0:0);
     const paint=()=>{if(!box.querySelector('.saw'))return;const ms=r?el():(rec.voice[q.k]?Math.max(goal,rec.voice[q.k].ms):0),f=Math.min(1,ms/goal);
       const fl=box.querySelector('.fl i');if(fl)fl.style.transform='scaleX('+f+')';
       const tm=box.querySelector('.tm');if(tm)tm.innerHTML=r?(r.state==='recording'?'<i class="rd"></i>':'')+mmss(ms):rec.voice[q.k]?mmss(rec.voice[q.k].ms):'tap to speak';
       const hn=box.querySelector('.hn');if(hn)hn.textContent=!r?'':r.state==='recording'?(f>=1?'keep going if there’s more':'tap to pause'):'tap to go on';
-      const kp=box.querySelector('[data-a="r"]');if(kp)kp.classList.toggle('hid',!(f>=1))};
+      const kp=box.querySelector('[data-a="r"]');if(kp&&!writing)kp.classList.toggle('hid',!(f>=1||(r&&r.state==='paused')||(!r&&rec.voice[q.k])));
+      /* once something is said, SKIP would throw it away: it steps aside, and pausing lets you go on (Kevin lost a recording to SKIP) */
+      const sk=box.querySelector('[data-a="l"]');if(sk)sk.classList.toggle('hid',!!(r||rec.voice[q.k]))};
     /* the saw you speak into (Kevin, Dec 20): flat between words, rising with the voice; resting at the sign's height before and after */
     const wave=()=>{const sv=box.querySelector('.saw path');if(!sv)return;
-      const speaking=r&&r.state==='recording',target=speaking?(MET?MET.level():1):r?0:1;
-      lv+=(target-lv)*(speaking?1:.15);sv.setAttribute('d',SPKD(lv));
-      sv.setAttribute('stroke',speaking||(!r&&!rec.voice[q.k])?'#faf9f6':'#8a8784');requestAnimationFrame(wave)};
+      const speaking=r&&r.state==='recording',target=speaking?(MET?Math.min(1,MET.level()*.6):.6):r?0:.6;
+      lv+=(target-lv)*(target>lv?.08:.025); /* calmer (Kevin, Dec 20): reacts less, rises gently, fades slowly */
+      sv.setAttribute('d',SPKD(lv));sv.setAttribute('stroke',speaking||(!r&&!rec.voice[q.k])?'#9a9a9a':'#5a5855');requestAnimationFrame(wave)};
     const draw2=()=>{const has=!!rec.voice[q.k];
       show(bar(q.h||'day '+day,k>0)+`<div class="rx"><p style="margin-top:4px">${esc(q.t)}</p>
         ${writing?`<textarea maxlength="600" aria-label="${esc(q.t)}">${esc(rec.words[q.k]||'')}</textarea><button class="wr" data-a="speak">or speak instead</button>`
-        :`<div class="mic"><button class="saw" data-a="rec" aria-label="speak"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SPKD(lv)}" fill="none" stroke="#faf9f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        :`<div class="mic"><button class="saw" data-a="rec" aria-label="speak"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SPKD(lv)}" fill="none" stroke="#9a9a9a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="fl"><i></i></div><div class="tm"></div><div class="hn"></div>
           ${has&&!r?'<div class="pr"><button data-a="play">play</button><button data-a="redo">say it again</button></div>':r?'':'<button class="wr" data-a="write">or write instead</button>'}</div>`}
         ${q.n?`<p class="g sm note">${esc(q.n)}</p>`:''}</div>`+dots(n,i)+btns('SKIP',writing?'CONTINUE':'CONTINUE WHEN READY',writing?'':'hid'),{
@@ -278,28 +280,33 @@ function stop(cont,back){
 /* ---- the end: thank you, and the only way anything leaves the phone ---- */
 function thanks(cont){
   show(`<div class="rx" style="top:0;bottom:56px"><div class="ctr"><p>thank you.</p>
-    <p class="g">Your answers are on this phone.<br>Send them when you’re ready.</p></div></div>`+btns('LATER','SEND'),{
+    <p class="g">${TRIAL?'This was a tester run. Send it to see what arrives; then it’s gone.':'Your answers are on this phone.<br>Send them when you’re ready.'}</p></div></div>`+btns('LATER','SEND'),{
     l:()=>cont(),r:()=>send().then(cont)})}
 
+/* what arrives: plain words a person can read, one block per check-in; the raw numbers travel as a separate file */
 function report(){
-  const L=['referent · research','joined '+(R.joined?fmt(R.joined):'–')+' · spoken questions '+(R.q?'on':'off')+' · scales '+(R.s?'on':'off')+(R.stopped?' · stopped '+fmt(R.stopped):''),''];
-  CHECKS.forEach(c=>{const r=R.c&&R.c[c];if(!r)return;
-    L.push('day '+c+' · answered on day '+r.day+', '+fmt(r.at));
-    if(r.scales)L.push('scales: '+r.scales.map(v=>v==null?'–':v).join(' ')+(r.scales.slice(0,5).every(v=>v!=null)?'  (WHO-5 '+r.scales.slice(0,5).reduce((a,b)=>a+b,0)*4+'/100)':''));
+  const L=['referent · reflect'+(TRIAL?' (tester run: nothing here is kept)':''),'joined '+(R.joined?fmt(R.joined):'–')+(R.stopped?' · stopped '+fmt(R.stopped):''),''];
+  let n=0;
+  CHECKS.forEach(c=>{const r=R.c&&R.c[c];if(!r)return;n++;
+    L.push((c===1?'TO BEGIN':'DAY '+c)+' · '+fmt(r.at||Date.now()),'');
+    if(hasS(c)&&r.scales){SCALES.forEach((it,i)=>{const v=r.scales[i];L.push(it.t,'   '+(v==null?'(skipped)':it.o[v]))});
+      if(r.scales.slice(0,5).every(v=>v!=null))L.push('   wellbeing (WHO-5): '+r.scales.slice(0,5).reduce((a,b)=>a+b,0)*4+' of 100');L.push('')}
     if(QS[c])QS[c].forEach(q=>{const v=r.voice&&r.voice[q.k],w=r.words&&r.words[q.k];
-      if(v)L.push(q.t+' [recording, '+mmss(v.ms)+': '+clipName(c,q.k,v.type)+']');else if(w)L.push(q.t+' '+w)});
-    if(r.sits&&Object.keys(r.sits).length)L.push('practice so far: '+Object.entries(r.sits).map(([id,o])=>id+' '+Object.entries(o).map(([a,b])=>a+' '+b).join(', ')).join('; '));
-    L.push('')});
-  L.push('data: '+JSON.stringify({v:2,q:R.q,s:R.s,joined:R.joined,stopped:R.stopped||null,c:R.c||{}}));
+      L.push(q.t,'   '+(v?'spoken, '+mmss(v.ms)+' (the recording '+clipName(c,q.k,v.type)+')':w?w:'(skipped)'))});
+    if(r.sits&&Object.keys(r.sits).length)L.push('','practice so far: '+Object.entries(r.sits).map(([id,o])=>id+' '+(o.sits||0)+' sits over '+(o.days||0)+' days').join(', '));
+    L.push('','')});
+  if(!n)L.push('Nothing answered yet.');
   return L.join('\n')}
+const data=()=>JSON.stringify({v:2,tester:!!TRIAL,q:R.q,s:R.s,joined:R.joined,stopped:R.stopped||null,c:R.c||{}});
 const clipName=(c,k,type)=>'referent-day'+String(c).padStart(2,'0')+'-'+k+'.'+ext(type);
-/* the share sheet with the recordings and the summary as files, where the phone allows it; otherwise the summary alone */
+/* the share sheet with the words, the recordings and the numbers as files, where the phone allows it; otherwise the words alone */
 function send(){const text=report();
   return allClips().catch(()=>[]).then(cl=>{
-    const files=[];try{files.push(new File([text],'referent-research.txt',{type:'text/plain'}));
-      cl.forEach(([key,b])=>{if(!b)return;const [c,k]=String(key).split('-');files.push(new File([b],clipName(c,k,b.type),{type:b.type||'audio/mp4'}))})}catch(e){}
-    if(cl.length&&navigator.canShare&&navigator.canShare({files}))return navigator.share({title:'referent · research',files}).catch(()=>{});
-    if(navigator.share)return navigator.share({title:'referent · research',text}).then(()=>cl.length&&flash('the recordings couldn’t be attached here')).catch(()=>{});
+    const files=[];try{files.push(new File([text],'referent-reflect.txt',{type:'text/plain'}));
+      cl.forEach(([key,b])=>{if(!b)return;const [c,k]=String(key).split('-');files.push(new File([b],clipName(c,k,b.type),{type:b.type||'audio/mp4'}))});
+      files.push(new File([data()],'referent-reflect-data.json',{type:'application/json'}))}catch(e){}
+    if(navigator.canShare&&files.length&&navigator.canShare({files}))return navigator.share({title:'referent · reflect',files}).catch(()=>{});
+    if(navigator.share)return navigator.share({title:'referent · reflect',text}).then(()=>cl.length&&flash('the recordings couldn’t be attached here')).catch(()=>{});
     return (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>flash('copied')).catch(()=>flash('could not copy'))})}
 function flash(t){const p=document.createElement('p');p.className='g sm';p.style.cssText='position:absolute;left:0;right:0;bottom:60px;text-align:center';p.textContent=t;box.appendChild(p);return new Promise(ok=>setTimeout(()=>{p.remove();ok()},1400))}
 
@@ -327,7 +334,7 @@ function reflect(cont){cont=cont||close;
   const go=c?(R.c&&R.c[c]&&R.c[c].pos?'CONTINUE ':'BEGIN ')+(c===1?'':'DAY '+c):'';
   show(top+`<div class="rx" style="top:110px;left:34px">${rows}${nextT}
     <p class="g sm" style="margin:8px 0 0">Nothing leaves your phone until you press send.</p>
-    <div style="display:flex;gap:16px">${any?'<button class="lk" style="padding-left:0;margin-top:0" data-a="send">send</button>':''}<button class="lk" style="padding-left:0;margin-top:0" data-a="stop">stop</button>${any?'<button class="lk" style="padding-left:0;margin-top:0" data-a="del">delete everything</button>':''}</div></div>
+    <div style="display:flex;gap:16px"><button class="lk" style="padding-left:0;margin-top:0" data-a="stop">stop</button>${any?'<button class="lk" style="padding-left:0;margin-top:0" data-a="del">delete everything</button>':''}</div></div>
     ${go?`<div class="nb"><button data-a="r">${go.trim()}</button></div>`:''}<button class="out" data-a="out" aria-label="back">${ORIGIN}</button>`,{
     r:()=>checkIn(c,back),send:()=>send().then(back),stop:()=>stop(back,back),del:()=>wipe(back),out:cont})}
 /* delete everything at once: every answer and recording on this phone; taking part stays as it was */
@@ -380,11 +387,12 @@ function trial(t,back){
   const real=R,realLater=later;TRIAL=new Map();
   const c=+t||1;R={asked:Date.now(),q:true,s:true,joined:Date.now()-(c-1)*DAY,c:{}};
   const end=()=>{micOff();TRIAL=null;R=real;later=realLater;back()};
+  const after=()=>{const any=Object.values(R.c||{}).some(r=>r.scales&&r.scales.some(v=>v!=null)||r.words&&Object.keys(r.words).length||r.voice&&Object.keys(r.voice).length);if(any&&t!=='21')thanks(end);else end()};
   if(t==='optin'){R={};optIn(end)}
-  else if(t==='base')offerPage(1,end);
+  else if(t==='base')offerPage(1,after);
   else if(t==='thanks'){R.c={21:{at:Date.now(),day:21,scales:[3,3,4,2,3,2,4],done:true}};thanks(end)}
   else if(t==='stop')stop(end,end);
-  else offerPage(c,end)}
+  else offerPage(c,after)}
 
 window.referentResearch={
   /* as a practice opens: the opt-in once, before the first; true while it's showing */
