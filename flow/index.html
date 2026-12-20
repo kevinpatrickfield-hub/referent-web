@@ -48,6 +48,7 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 #seq .b{display:flex;flex-direction:column;align-items:center;gap:5px;width:30px}
 #seq .b svg{width:26px;height:26px}
 #seq .b i{font-style:normal;font-size:11px;color:var(--info)}
+#seq .b .k{display:flex;align-items:center;gap:2px;font-size:11px;color:var(--info);margin-top:-2px}#seq .b .k svg{width:11px;height:11px}
 #seq.many{gap:10px 6px}#seq.many .b{width:27px;gap:3px}#seq.many .b svg{width:19px;height:19px}#seq.many .b i{font-size:10px}
 #total{margin-top:16px;font-size:13px;color:var(--info)}
 #sws{display:flex;flex-direction:column;gap:8px;margin-top:18px}
@@ -105,14 +106,16 @@ const AN=[['arrive',3],['notice',1]];
 const RW=(k,b,w)=>[...AN,['know',k],['become',b],['wonder',w]];
 const SH=(b,k)=>[...AN,['become',b],['know',k]];
 const rep=(n,a,join)=>{let r=[];for(let i=0;i<n;i++){r=r.concat(a);if(join&&i<n-1)r=r.concat(join)}return r};
+/* the 7 (Kevin, Dec 20). A third item {k:n} on a become: n noticings along the way, each prompted by a soft chime,
+   notice's sign shown for 30 seconds, then back to the walk */
 const FLOWS=[
-  {n:'the five',b:[['arrive',3],['become',21],['notice',7],['know',20],['wonder',30]]},
-  {n:'arrive · become',b:[...rep(3,[['arrive',3],['become',7]]),['arrive',3]]},
-  {n:'notice · know',b:rep(3,[['notice',5],['know',10]])},
-  {n:'wonder',b:[['arrive',3],['wonder',30],['arrive',3]]},
-  {n:'arrive ×7',b:rep(7,[['arrive',3]],[['become',2]])},
-  {n:'know ×3',b:rep(3,[['know',10]],[['become',5]])},
-  {n:'as one',sizes:[
+  {n:'woven',b:[['arrive',3],['become',21],['notice',7],['know',20],['wonder',30]]}, /* one of each; wonder is ask, the core question */
+  {n:'still · moving',b:[...rep(3,[['arrive',3],['become',7]]),['arrive',3]]},
+  {n:'tide',b:rep(3,[['notice',5],['know',10]])},
+  {n:'wander',b:[['know',10],['become',20,{k:5}],['know',10]]}, /* a walk, noting 5 things on the way */
+  {n:'settle',b:rep(3,[['know',25]],[['become',5]])}, /* the Zen shape: sits with walking between; stretches with tea */
+  {n:'dissolve',b:[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',30],['become',5],['wonder',7]]}, /* all 7 of wonder's practices, gaze first and last, become between */
+  {n:'retreat',sizes:[
     {n:'short',g:[RW(10,7,30),[...AN,['know',10]]]},
     {n:'half day',g:[RW(20,15,40),SH(21,20),SH(21,20)]},
     {n:'whole day',g:[RW(10,7,40),SH(7,10),SH(7,10),[['become',60]],RW(10,7,40),SH(7,10),SH(7,10),[...AN,['know',20]]]}]}
@@ -158,7 +161,7 @@ function renderPage(){
     $('sizes').querySelectorAll('span').forEach(e=>e.onclick=()=>{p.size=+e.dataset.v;save();renderPage()})}
   /* a long flow (as one, whole day) wraps in smaller signs */
   $('seq').classList.toggle('many',b.length>12);
-  $('seq').innerHTML=b.map(x=>`<div class="b">${sv(x[0],INK)}<i>${x[1]}m</i></div>`).join('');
+  $('seq').innerHTML=b.map(x=>`<div class="b">${sv(x[0],INK)}<i>${x[1]}m</i>${x[2]&&x[2].k?`<span class="k">${sv('notice','#808080')}${x[2].k}</span>`:''}</div>`).join('');
   $('total').textContent=p.tl?'':len(total(b));
   [['who','tog'],['how','tl']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
@@ -192,8 +195,8 @@ function holdOn(el,id,get,done){
 }
 
 /* ---- running a flow ---- */
-let R=null,tick=0,lastI=-1,ringT=0;
-function plan(){const f=FLOWS[R.f],{b}=blocks(f,R.size,R.tog);let t=R.t0;return b.map(x=>{const s={n:x[0],m:x[1],a:t};t+=x[1]*MIN;s.z=t;return s})}
+let R=null,tick=0,lastI=-1,lastP=-1,ringT=0;
+function plan(){const f=FLOWS[R.f],{b}=blocks(f,R.size,R.tog);let t=R.t0;return b.map(x=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0};t+=x[1]*MIN;s.z=t;return s})}
 function begin(){
   const p=pick(cur);R={f:cur,size:p.size,tog:p.tog,tl:p.tl,t0:Date.now()};st.run=R;save();
   startRun(true);
@@ -211,11 +214,14 @@ function step(fresh){
   const B=plan(),now=Date.now();
   let i=B.findIndex(x=>now<x.z);
   if(i<0){finish(now-B[B.length-1].z<5000);return}
-  if(i!==lastI){
+  /* a walk with noticings: a soft chime, and notice's sign for 30 seconds, k times spread through the walk */
+  const s=B[i];let pk=-1;if(s.k){const g=(s.z-s.a)/s.k;for(let j=0;j<s.k;j++){const t=s.a+(j+.5)*g;if(now>=t&&now<t+Math.min(30000,g*.5))pk=j}}
+  if(i===lastI&&pk!==lastP){if(pk>=0)chime();lastP=pk;if(runHold.p===0)big('rbig',pk>=0?'notice':s.n,1)}
+  if(i!==lastI){lastP=pk;
     /* a chime as each new section begins (not when reopened long after it began) */
     if(lastI>=0||(!fresh&&now-B[i].a<5000&&i>0))chime();
     lastI=i;
-    if(runHold.p===0)big('rbig',B[i].n,1);
+    if(runHold.p===0)big('rbig',pk>=0?'notice':B[i].n,1);
     $('rrow').querySelectorAll('.s').forEach((e,j)=>{e.classList.toggle('now',j===i);
       const c=j<=i?INK:GREY;e.querySelectorAll('[stroke]').forEach(s=>s.getAttribute('stroke')!=='none'&&s.setAttribute('stroke',c));
       e.querySelectorAll('[fill]').forEach(s=>s.getAttribute('fill')!=='none'&&s.setAttribute('fill',c))});
