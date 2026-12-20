@@ -199,7 +199,7 @@ window.render=()=>{$('list').classList.toggle('two',LV==='top');
   if(LV==='top'){const on=(isNew(-1)||isNew(-2));
     $('list').innerHTML='<button data-i="o"><i class="mk">'+ASTB.replace('class="dotb"','')+'</i>orient'+(on?NEW:'')+'</button>'+LESSONS.map(([t],i)=>{const o=open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><i class="mk ps">${SGM(i)}</i>${t}${o&&isNew(i)?NEW:''}</button>`}).join('')+`<button data-i="c" class="${open(6)?'':'shut'}"><i class="mk ps">${COIN()}</i>${COIN_NAME}</button>`}
   else $('list').innerHTML=[['origin',-1],['the 3 dimensions',-2]].map(([t,i])=>{const o=i<0||open(i);return `<button data-i="${i}" class="${o?'':'shut'}">${MK(i)}${t}${o&&isNew(i)?NEW:''}</button>`}).join('');
-  $('out').innerHTML=LV==='top'?STONE.replace('class="stone"','class="dotb stoneb"'):ASTB};
+  $('out').innerHTML=STONE.replace('class="stone"','class="dotb stoneb"')}; /* the corner shows where it goes (Kevin, Dec 20): from orient's list it's back to referent, so the stone, not orient's own sign */
 
 /* each lesson: the pages moved here from its practice's "?" (Kevin, Dec 16), everything but how it works:
    by design, what this is (arrive), the word in Japanese, and a contemplation that opens once the 21 days are complete.
