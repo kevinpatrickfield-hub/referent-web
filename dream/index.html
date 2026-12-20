@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,interactive-widget=resizes-content">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="⠀">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>referent · dream</title>
+<style>
+/* VOICE  quiet, wordless where it can be, monochrome: the same family as arrive
+   IDEA   a dream comes apart into its images; each is met three times, fresh; then it is gathered back
+   SIGN   the stone with a closed eye inside (Kevin, Dec 20)
+   NOTHING leaves the phone: the words are found by compromise (MIT), in the page; no model, no server */
+:root{color-scheme:dark;--bg:#000;--ink:#faf9f6;--soft:#8a8784;--info:#808080;--dim:#4a4845;--line:#2a2927}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000}
+body{color:var(--ink);font:17px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.v{position:fixed;inset:0;bottom:var(--kb,0px);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
+.v.on{opacity:1;pointer-events:auto}
+.bar{display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 18px;flex:none;color:var(--info);font-size:14px}
+.bar button{padding:12px 4px;color:var(--info);font-size:14px}
+.act{letter-spacing:.12em;font-size:13px!important;color:var(--ink)!important}
+textarea,input{-webkit-user-select:text;user-select:text;background:transparent;border:0;outline:none;color:var(--ink);caret-color:var(--ink);font:inherit}
+::placeholder{color:var(--dim)}
+
+/* home */
+#home{display:grid;place-items:center}
+#stone{width:min(94vw,440px,62vh);height:auto;overflow:visible;touch-action:none}
+#how{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);left:6px;padding:14px;z-index:3}
+#how span{display:grid;place-items:center;width:26px;height:26px;color:rgba(138,135,131,.85);font-size:27px;line-height:1}
+body.fresh #how span{color:var(--ink)}
+#name{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px;padding:18px 14px;z-index:3}
+#name span{color:rgba(138,135,131,.85);font-size:13px;letter-spacing:.02em}
+#ver{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;color:var(--dim);font-size:11px;pointer-events:none}
+
+/* tell */
+#tellQ{color:var(--info);font-size:15px;text-align:center;padding:4px 28px 10px}
+#tellT{flex:1;margin:0 26px 12px;resize:none;font-size:18px;line-height:1.5}
+
+/* the words */
+#scatter{position:relative;flex:1;margin:0 18px}
+#scatter button{position:absolute;transform:translate(-50%,-50%);font-size:21px;padding:8px 10px;transition:opacity .6s ease,color .6s ease;white-space:nowrap}
+#scatter button.act-v{color:var(--soft);font-style:italic}
+#scatter button.off{color:var(--dim);text-decoration:line-through}
+#scHint{color:var(--info);font-size:13px;text-align:center;padding:10px 0 18px}
+
+/* a visit */
+#visitTop{position:relative;flex:1;min-height:0;max-height:380px}
+#ring{position:absolute;left:10%;top:6px;width:80%;height:calc(100% - 12px);overflow:visible}
+#vPrompt{color:var(--info);font-size:15px;text-align:center;min-height:22px;padding:10px 24px 0}
+#lines{flex:none;height:4.5em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:6px 32px 4px;color:var(--soft);font-size:16px;line-height:1.5}
+#lines div{transition:color .6s ease}
+#lineIn{margin:0 32px 14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:17px;flex:none;transition:opacity .5s ease}
+body.bare #lineIn{opacity:.15}
+
+/* gathered */
+#gather{flex:1;overflow-y:auto;padding:4px 26px 10px;color:var(--soft);font-size:16px;line-height:1.5;-webkit-overflow-scrolling:touch}
+#gather p{margin:0 0 4px}
+#gather u{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:3px}
+#gather .as{font-size:13.5px;color:#9a9794;margin:0 0 14px 12px;line-height:1.5}#gather .as br+span,#gather .as span:first-child{display:inline-block;margin-top:3px}
+#gather .as .gn{color:var(--ink)}#gather .as .gv{color:var(--ink);font-style:italic}#gather .as span{margin-right:4px}
+#partQ{color:var(--ink);text-align:center;font-size:16px;padding:14px 26px 4px;border-top:1px solid var(--line);margin:0 22px}
+#partIn{margin:0 26px 6px;padding:8px 0;text-align:center;font-size:16px}
+
+/* night */
+#night{background:#000;justify-content:center;align-items:center;text-align:center;transition:opacity 1.6s ease}
+#intent{font-size:22px;line-height:1.45;padding:0 34px;max-width:420px;transition:opacity 2s ease}
+#nSub{color:var(--info);font-size:14px;margin-top:18px;transition:opacity 2s ease}
+#nShade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
+
+/* ? pages */
+#about{background:#000;z-index:6}
+#aboutPages{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#aboutPages::-webkit-scrollbar{display:none}
+.pg{flex:none;width:100%;scroll-snap-align:start;padding:10px 30px;display:flex;flex-direction:column;justify-content:center;color:var(--info);font-size:17px;line-height:1.5}
+.pg b{color:var(--ink);font-weight:500}
+.pg p{margin:0 0 16px}
+.kanji{font:400 92px/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;color:var(--ink);text-align:center;margin-bottom:22px}
+.dots{display:flex;justify-content:center;gap:9px;padding:14px 0 22px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--dim)}.dots i.on{background:var(--ink)}
+
+/* test menu */
+#test{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#test button{padding:11px;color:var(--ink);font-size:16px}
+#test button.dim{color:var(--soft)}
+</style>
+</head>
+<body>
+
+<main id="home" class="v on">
+  <svg id="stone" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+</main>
+<button id="how" aria-label="how this works"><span>?</span></button>
+<button id="name" aria-label="referent · dream"><span>dream</span></button>
+<div id="ver"></div>
+
+<section id="tell" class="v">
+  <div class="bar"><button id="tellBack" aria-label="back">‹</button><span></span><button id="tellKeep" class="act">KEEP</button></div>
+  <div id="tellQ">tell it as if it’s happening now</div>
+  <textarea id="tellT" maxlength="4000" autocapitalize="sentences" spellcheck="false" placeholder="type, or tap the microphone on the keyboard"></textarea>
+</section>
+
+<section id="words" class="v">
+  <div class="bar"><button id="wBack" aria-label="back">‹</button><span></span><button id="wKeep" class="act">BEGIN</button></div>
+  <div id="scatter"></div>
+  <div id="scHint">tap a word to set it aside</div>
+</section>
+
+<section id="visit" class="v">
+  <div class="bar"><span id="vCount"></span><button id="vSkip">skip</button></div>
+  <div id="visitTop"><svg id="ring" viewBox="-78 -78 156 156" aria-hidden="true"></svg></div>
+  <div id="vPrompt"></div>
+  <div id="lines"></div>
+  <input id="lineIn" maxlength="140" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-label="what comes">
+</section>
+
+<section id="gathered" class="v">
+  <div class="bar"><span></span><span></span></div>
+  <div id="gather"></div>
+  <div id="partQ">what part of you is this dream?</div>
+  <input id="partIn" maxlength="200" autocomplete="off" spellcheck="false" aria-label="what part of you is this dream">
+  <div class="bar" style="justify-content:center;gap:34px"><button id="gKeep" class="act">KEEP</button><button id="gSkip" class="act" style="color:var(--info)!important">SKIP</button></div>
+</section>
+
+<section id="night" class="v">
+  <div id="intent"></div>
+  <div id="nSub">say it aloud, 3 times</div>
+</section>
+<div id="nShade"></div>
+
+<section id="about" class="v">
+  <div class="bar"><button id="aClose" aria-label="close">‹</button><span></span><span></span></div>
+  <div id="aboutPages">
+    <div class="pg"><div class="kanji">夢</div><p style="text-align:center"><b>yume</b><br>a dream</p></div>
+    <div class="pg">
+      <p><b>1 · Tell</b> When you wake with a dream, press and hold the stone. Tell it as if it’s happening now.</p>
+      <p><b>2 · Return</b> Its images come back one at a time, shuffled, 3 times each. Write whatever each brings, starting fresh from the word.</p>
+      <p><b>3 · Gather</b> The dream returns with your words beneath it.</p>
+    </div>
+    <div class="pg">
+      <p><b>At night</b> Press and hold the stone and say your intention aloud, 3 times. Then let the screen go dark.</p>
+      <p>Nothing here interprets your dream. Your words are the meaning. Any word can be set aside.</p>
+      <p>This is a practice, not therapy. Your dreams stay on this phone.</p>
+    </div>
+  </div>
+  <div class="dots" id="aDots"><i class="on"></i><i></i><i></i></div>
+</section>
+
+<div id="test" hidden>
+  <button id="tQuick"></button>
+  <button id="tNight"></button>
+  <button id="tFill">fill 20 dreams</button>
+  <button id="tReset" class="dim">reset everything</button>
+  <button id="tClose" class="dim">close</button>
+  <div style="color:var(--dim);font-size:11px;margin-top:12px" id="tVer"></div>
+</div>
+
+<script src="compromise.js"></script>
+<script>
+const VERSION='0.1';
+const $=id=>document.getElementById(id);
+const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
+const MAX_N=7,MAX_V=3,PASSES=3,N_SEC=20,V_SEC=10,BARE_SEC=3;
+const INTENTS=['I will remember my dreams'];
+let J;try{J=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!J||typeof J!=='object')J={};
+J.dreams=J.dreams||[];J.nights=J.nights||{};
+J.quick=false; /* quick timers are never kept between launches, as in arrive */
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(J))}catch(e){}};
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+/* the night is the evening's date until 4 am */
+const nightKey=()=>{const d=new Date();if(d.getHours()<4)d.setDate(d.getDate()-1);return key(d)};
+const isNight=()=>{if(J.force)return J.force==='night';const h=new Date().getHours();return h>=20||h<3};
+$('ver').textContent='v'+VERSION;$('tVer').textContent='dream v'+VERSION;
+
+function show(id){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id===id));
+  const home=id==='home';['how','name','ver'].forEach(x=>$(x).style.display=home?'':'none')}
+
+/* ---- sound: arrive's bell; a quieter one between visits ---- */
+let ac=null;
+function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function bell(v=1){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5*v,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
+let wl=null;async function wake(on){try{if(on&&navigator.wakeLock){if(!wl||wl.released)wl=await navigator.wakeLock.request('screen')}else if(!on&&wl){await wl.release();wl=null}}catch(e){}}
+
+/* ---- the stone: the closed eye inside, 21 dreams around ---- */
+const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
+const SC=.24,WIN_Y=-38,RING=158,WIN_R=44;
+function eye(cx,cy,r,c='var(--ink)',sw=2.4){let l='';[-.55,-.18,.18,.55].forEach(t=>{const x=cx+t*r*1.6,y=cy+r*.3*(1-2.4*t*t)+r*.05;
+  l+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+t*r*.35).toFixed(1)}" y2="${(y+r*.38).toFixed(1)}" stroke="${c}" stroke-width="${sw*.8}" stroke-linecap="round"/>`});
+  return `<path d="M${cx-r} ${cy-r*.15} Q${cx} ${cy+r*.75} ${cx+r} ${cy-r*.15}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round"/>`+l}
+function drawHome(){
+  const done=J.dreams.length%DREAMS===0&&J.dreams.length?DREAMS:J.dreams.length%DREAMS,started=!!J.start;
+  let s=`<path d="${STONE}" transform="translate(${-350*SC} ${WIN_Y-300*SC}) scale(${SC})" fill="none" stroke="var(--ink)" stroke-width="${2.2/SC}"/>`;
+  s+=`<g id="eyeG">${eye(0,WIN_Y,21)}</g>`;
+  s+=`<circle id="hold" cx="0" cy="${WIN_Y}" r="${WIN_R}" fill="none" stroke="var(--ink)" stroke-width="3" transform="rotate(-90 0 ${WIN_Y})" stroke-dasharray="${2*Math.PI*WIN_R}" stroke-dashoffset="${2*Math.PI*WIN_R}"/>`;
+  for(let i=0;i<DREAMS;i++){const a=-Math.PI/2+(i+.5)/DREAMS*2*Math.PI,x=RING*Math.cos(a),y=RING*Math.sin(a)+12;
+    const f=i<done,next=started&&i===done&&done<DREAMS;
+    s+=`<circle id="d${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.2" fill="${f?'var(--ink)':'none'}" stroke="${f||next?'var(--ink)':'var(--dim)'}" stroke-width="${next?2:1.5}" opacity="${started?1:0}"/>`}
+  $('stone').innerHTML=s;
+  document.body.classList.toggle('fresh',!J.seenHow);
+}
+const setHold=p=>{const h=$('hold');if(h)h.setAttribute('stroke-dashoffset',(2*Math.PI*WIN_R*(1-p)).toFixed(1))};
+
+/* ---- press and hold the stone ---- */
+let holding=false,hRaf=0;
+$('stone').addEventListener('pointerdown',e=>{
+  if(!J.seenHow)return; /* the white ? is the way in, as in arrive */
+  audio();holding=true;const t0=performance.now(),D=J.start?HOLD:BEGIN_HOLD;
+  const f=t=>{if(!holding)return;const p=Math.min(1,(t-t0)/D);setHold(p);
+    if(p>=1){holding=false;if(!J.start)beginJourney();else if(isNight())openNight();else openTell();return}
+    hRaf=requestAnimationFrame(f)};
+  hRaf=requestAnimationFrame(f)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('stone').addEventListener(ev,()=>{if(!holding)return;holding=false;cancelAnimationFrame(hRaf);windBack()}));
+function windBack(){const h=$('hold');if(!h)return;const from=1-(+h.getAttribute('stroke-dashoffset'))/(2*Math.PI*WIN_R),t0=performance.now();
+  const f=t=>{const p=Math.max(0,from-(t-t0)/600);setHold(p);if(p>0)requestAnimationFrame(f)};requestAnimationFrame(f)}
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* beginning the journey: the 21 dots arrive in a slow wave */
+function beginJourney(){J.start=key(new Date());save();drawHome();
+  for(let i=0;i<DREAMS;i++){const d=$('d'+i);d.setAttribute('opacity',0);d.style.transition='opacity 1.6s ease '+(i*.12)+'s';requestAnimationFrame(()=>requestAnimationFrame(()=>d.setAttribute('opacity',1)))}
+  setTimeout(()=>{const h=$('hold');h.style.transition='opacity 1.8s ease';h.style.opacity=0},800)}
+
+/* ---- 1 · tell ---- */
+function openTell(){$('tellT').value=J.draft||'';show('tell');setTimeout(()=>{try{$('tellT').focus({preventScroll:true})}catch(e){}},50);setTimeout(()=>drawHome(),1300)}
+$('tellT').addEventListener('input',()=>{J.draft=$('tellT').value;save()}); /* a dream half-told is never lost */
+$('tellBack').onclick=()=>{$('tellT').blur();show('home')};
+$('tellKeep').onclick=()=>{const t=$('tellT').value.trim();if(!t)return;cur={text:t};openWords()};
+
+/* ---- finding the images (nouns) and actions (verbs), on the phone ---- */
+const NSTOP=new Set('thing things something anything nothing everything someone anyone everyone somebody nobody way time times lot kind sort part bit there here moment point side end'.split(' '));
+const VSTOP=new Set('be have do keep get seem try start begin let can will would could should may might must go come say think know want'.split(' '));
+const POSS=new Set('my your his her our their its'.split(' '));
+function findWords(text){const N=[],V=[];const d=nlp(text);d.compute('root');
+  d.json().forEach(s=>s.terms.forEach(t=>{const tg=t.tags,w=(t.normal||t.text||'').replace(/[’']s$/,'').replace(/[^a-z\- ]/g,'');if(!w||w.length<2)return;
+    if(tg.includes('Noun')&&!tg.includes('Pronoun')&&!POSS.has(w)&&!NSTOP.has(w)){if(!N.includes(w))N.push(w)}
+    else if(tg.includes('Verb')&&!tg.includes('Auxiliary')&&!tg.includes('Copula')&&!tg.includes('Modal')){const r=(t.root||w).replace(/[^a-z\-]/g,'');if(r&&!VSTOP.has(r)&&!V.includes(r))V.push(r)}}));
+  return {N,V}}
+function gerund(v){let g='';try{g=nlp(v).verbs().toGerund().text().replace(/^(is|are|am)\s+/,'')}catch(e){}
+  if(g&&/ing$/.test(g))return g;
+  if(/ie$/.test(v))return v.slice(0,-2)+'ying';
+  if(/[^aeiouy]e$/.test(v))return v.slice(0,-1)+'ing';
+  if(/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(v))return v+v.slice(-1)+'ing';
+  return v+'ing'}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---- 2 · the words come apart: shown shuffled, bare, with no trace of where they sat ---- */
+let cur=null,items=[];
+function openWords(){$('tellT').blur();const {N,V}=findWords(cur.text);
+  items=shuffle(N.map(w=>({w,v:false})).concat(V.map(w=>({w,v:true}))));
+  const box=$('scatter');box.innerHTML='';
+  /* a loose grid, jittered, so nothing lines up into a sentence */
+  const n=items.length,cols=n>12?3:2,rows=Math.ceil(n/cols);
+  items.forEach((it,i)=>{const b=document.createElement('button');b.textContent=it.w;if(it.v)b.classList.add('act-v');
+    const c=i%cols,r=Math.floor(i/cols),jx=(Math.random()-.5)*12,jy=(Math.random()-.5)*(40/rows);
+    b.style.left=((c+.5)/cols*100+jx+(r%2?6:-6)*(cols===2?1:.5))+'%';b.style.top=((r+.5)/rows*100+jy)+'%';
+    b.onclick=()=>{it.off=!it.off;b.classList.toggle('off',!!it.off);count()};box.appendChild(b)});
+  if(!n)box.innerHTML='<div style="color:var(--info);text-align:center;padding-top:30%">no images found yet; go back and tell a little more</div>';
+  count();show('words')}
+function count(){const on=items.filter(i=>!i.off),nn=on.filter(i=>!i.v).length,nv=on.filter(i=>i.v).length;
+  $('scHint').textContent=nn>MAX_N||nv>MAX_V?`tap a word to set it aside · ${Math.min(nn,MAX_N)+Math.min(nv,MAX_V)} will be kept`:'tap a word to set it aside';
+  $('wKeep').style.visibility=on.length?'visible':'hidden'}
+$('wBack').onclick=()=>show('tell');
+$('wKeep').onclick=()=>{audio();
+  const on=items.filter(i=>!i.off),ns=shuffle(on.filter(i=>!i.v)).slice(0,MAX_N),vs=shuffle(on.filter(i=>i.v)).slice(0,MAX_V);
+  const pool=ns.concat(vs).map(i=>({w:i.w,v:i.v,lines:[]}));if(!pool.length)return;
+  cur.items=pool;cur.plan=passes(pool.length);cur.step=0;cur.t=Date.now();
+  wake(true);show('visit');try{$('lineIn').focus({preventScroll:true})}catch(e){} /* the keyboard opens from this tap and stays */
+  setTimeout(()=>visit(0),900)};
+/* three passes; each meets every word once in a fresh order; no word twice in a row, even across a join */
+function passes(n){const out=[];for(let p=0;p<PASSES;p++){let o;let tries=0;do{o=shuffle([...Array(n).keys()]);tries++}while(n>1&&out.length&&o[0]===out[out.length-1]&&tries<50);out.push(...o)}return out}
+
+/* ---- 3 · a visit: the bare word, then the ring draws while you write ---- */
+let vT=0,vRaf=0,vIdx=-1,vPhase='',vStart=0,vDur=0;
+function ringSvg(word,p,dots,bare){const R=64,C=2*Math.PI*R; /* the word in the middle; the ring draws round it */
+  /* the ring alone, so it stays large above the keyboard */
+  let s=`<circle r="${R}" fill="none" stroke="var(--line)" stroke-width="1"/>`;
+  if(!bare&&p>.004)s+=`<circle r="${R}" fill="none" stroke="var(--ink)" stroke-width="2.4" transform="rotate(-90)" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}"/>`;
+  dots.forEach(a=>{const r=-Math.PI/2+a*2*Math.PI;s+=`<circle cx="${(R*Math.cos(r)).toFixed(1)}" cy="${(R*Math.sin(r)).toFixed(1)}" r="4" fill="var(--ink)"/>`});
+  const fs=Math.min(26,Math.round(200/Math.max(1,word.length)));
+  s+=`<text y="${(fs*.34).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="${fs}" font-family="-apple-system,Helvetica Neue,Arial,sans-serif">${word.replace(/[<&]/g,'')}</text>`;
+  return s}
+let vDots=[];
+function visit(k){cancelAnimationFrame(vRaf);clearTimeout(vT);
+  if(k>=cur.plan.length){finishVisits();return}
+  cur.step=k;vIdx=cur.plan[k];const it=cur.items[vIdx];vDots=[];
+  $('vCount').textContent=(k+1)+' of '+cur.plan.length;
+  $('lines').innerHTML='';$('lineIn').value='';
+  $('vPrompt').textContent=it.v?`where else in your life is there ${gerund(it.w)}?`:'';
+  vPhase='bare';document.body.classList.add('bare');$('ring').innerHTML=ringSvg(it.w,0,[],true);
+  const bareMs=(J.quick?1:BARE_SEC)*1000;
+  vT=setTimeout(()=>{vPhase='open';document.body.classList.remove('bare');vStart=performance.now();vDur=(J.quick?4:(it.v?V_SEC:N_SEC))*1000;
+    const f=t=>{const p=Math.min(1,(t-vStart)/vDur);$('ring').innerHTML=ringSvg(it.w,p,vDots,false);if(p<1){vRaf=requestAnimationFrame(f);return}
+      commit();bell(.35);vT=setTimeout(()=>visit(k+1),700)};
+    vRaf=requestAnimationFrame(f)},bareMs)}
+/* each line is a spoke: a dot where the ring had reached when you wrote it */
+function commit(){const v=$('lineIn').value.trim();if(!v||vPhase!=='open')return;
+  cur.items[vIdx].lines.push(v);vDots.push(Math.min(1,(performance.now()-vStart)/vDur));
+  const d=document.createElement('div');d.textContent=v;const L=$('lines');[...L.children].forEach(c=>c.style.color='');d.style.color='var(--ink)';L.appendChild(d);
+  while(L.children.length>6)L.removeChild(L.firstChild);$('lineIn').value=''}
+$('lineIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commit()}});
+$('vSkip').onclick=()=>{commit();visit(cur.step+1)};
+
+/* ---- 4 · gathered: the dream back, your words beneath each image ---- */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')}
+function finishVisits(){cancelAnimationFrame(vRaf);clearTimeout(vT);bell(1);$('lineIn').blur();wake(false);
+  const byW={};cur.items.forEach(i=>byW[i.w]=i);
+  const dd=nlp(cur.text);dd.compute('root');const sents=dd.json().map(s=>({text:s.text,terms:s.terms}));
+  let h='';sents.forEach(s=>{let txt='';const seen=[];
+    s.terms.forEach(t=>{const w=(t.normal||'').replace(/[’']s$/,'').replace(/[^a-z\- ]/g,''),r=(t.root||w);
+      const hit=byW[w]&&!byW[w].v?byW[w]:(byW[r]&&byW[r].v?byW[r]:null);
+      const word=esc(t.pre||'')+(hit&&!hit.v?'<u>'+esc(t.text)+'</u>':esc(t.text))+esc(t.post||'');txt+=word;
+      if(hit&&!seen.includes(hit))seen.push(hit)});
+    h+='<p>'+txt.trim()+'</p>';
+    const as=seen.filter(i=>i.lines.length).map(i=>'<span class="'+(i.v?'gv':'gn')+'">'+esc(i.w)+'</span> '+i.lines.map(esc).join(' · '));
+    if(as.length)h+='<div class="as">'+as.join('<br>')+'</div>';else h+='<div class="as"></div>'});
+  $('gather').innerHTML=h;$('partIn').value='';show('gathered')}
+function keepDream(part){
+  J.dreams.push({at:Date.now(),text:cur.text,words:cur.items.map(i=>({w:i.w,v:i.v,lines:i.lines})),part:part||'',intent:!!J.nights[nightKey()]});
+  delete J.draft;save();cur=null;$('partIn').blur();drawHome();show('home');
+  const n=(J.dreams.length-1)%DREAMS,d=$('d'+n);if(d){d.style.transformBox='fill-box';d.style.transformOrigin='center';d.style.transition='none';d.style.transform='scale(0)';
+    setTimeout(()=>{d.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';d.style.transform='scale(1)'},1300)}}
+$('gKeep').onclick=()=>keepDream($('partIn').value.trim());
+$('gSkip').onclick=()=>keepDream('');
+
+/* ---- at night: the intention, said aloud 3 times; then the screen goes dark ---- */
+let nT=0;
+function openNight(){const i=J.intent||INTENTS[0];$('intent').textContent=i;$('intent').style.opacity=1;$('nSub').style.opacity=1;
+  J.nights[nightKey()]=true;save();wake(true);show('night');
+  const D=J.quick?10e3:180e3;const sh=$('nShade');sh.style.transition='none';sh.style.opacity=0;
+  setTimeout(()=>{$('nSub').style.opacity=0},J.quick?3000:20000);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{sh.style.transition=`opacity ${D/1000}s linear`;sh.style.opacity=1}));
+  clearTimeout(nT);nT=setTimeout(endNight,D)}
+function endNight(){clearTimeout(nT);wake(false);const sh=$('nShade');sh.style.transition='none';sh.style.opacity=0;drawHome();show('home')}
+$('night').addEventListener('click',endNight);$('nShade').addEventListener('click',endNight);
+
+/* ---- ? pages, and the test menu behind a 15 s hold ---- */
+let qT=0,qOpened=false;
+$('how').addEventListener('pointerdown',()=>{qOpened=false;clearTimeout(qT);qT=setTimeout(()=>{qOpened=true;openTest()},TEST_HOLD_MS)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('how').addEventListener(ev,()=>clearTimeout(qT)));
+$('how').onclick=()=>{if(qOpened)return;$('aboutPages').scrollLeft=0;show('about')};
+$('aClose').onclick=()=>{if(!J.seenHow){J.seenHow=true;save()}drawHome();show('home')};
+$('aboutPages').addEventListener('scroll',()=>{const p=Math.round($('aboutPages').scrollLeft/$('aboutPages').clientWidth);[...$('aDots').children].forEach((d,i)=>d.classList.toggle('on',i===p))});
+function testLabels(){$('tQuick').textContent='quick test: '+(J.quick?'on':'off');$('tNight').textContent='time: '+(J.force==='night'?'night':J.force==='day'?'morning':'as it is')}
+function openTest(){testLabels();$('test').hidden=false}
+$('tQuick').onclick=()=>{J.quick=!J.quick;testLabels()};
+$('tNight').onclick=()=>{J.force=J.force==='night'?'day':J.force==='day'?undefined:'night';save();testLabels()};
+$('tFill').onclick=()=>{if(!J.start)J.start=key(new Date());while(J.dreams.length<20)J.dreams.push({at:Date.now(),text:'',words:[],part:'',test:true});save();drawHome()};
+$('tReset').onclick=()=>{localStorage.removeItem(KEY);location.reload()};
+$('tClose').onclick=()=>{$('test').hidden=true};
+
+/* the keyboard: every page sits above it, so the word and its ring stay in view while you write */
+function kb(){const v=window.visualViewport;if(!v)return;const k=Math.max(0,innerHeight-v.height-v.offsetTop);document.documentElement.style.setProperty('--kb',k+'px')}
+if(window.visualViewport){visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}
+drawHome();
+</script>
+</body>
+</html>
