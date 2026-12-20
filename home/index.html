@@ -103,7 +103,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="research.js"></script>
 <script>
 {
-const VERSION='1.64'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.65'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;
@@ -192,7 +192,7 @@ const ORIENT={id:'orient',page:'orient.html'}; // the lessons
 const FLOW={id:'flow',page:'../flow/index.html'}; /* flow (Dec 20): its own full-screen page in a frame, opened from its lesson once wonder's 7 are through; /flow/ still works alone */
 const ANG=[-90,-30,30,90,150,210];
 /* the pairs (Kevin, Dec 17): each practice sits across orient from its partner, on one axis. arrive ↔ become (stillness ↔ action),
-   notice ↔ know (openness ↔ focus), wonder ↔ witness (alone ↔ together). The first of each pair steps clockwise from the top;
+   notice ↔ know (openness ↔ focus), wonder ↔ witness (self ↔ another). The first of each pair steps clockwise from the top;
    they still open one at a time, in the same order. POS: each practice's place on the six half-axes; AT: the practice at each place */
 const POS=[0,3,2,5,4,1],AT=ANG.map((_,p)=>POS.indexOf(p));  /* depth (Kevin, Dec 19): the first of each pair in front (arrive, notice, wonder), its partner behind (become, know, witness); each triangle reads clockwise in the order they open; the round signs arc across the top */ // screen degrees: top, then clockwise. Even ones sit on the solid (near) halves
 /* tester mode no longer opens everything by itself (Kevin, Dec 16: a middle ground): it gives quick timers and the

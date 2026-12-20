@@ -360,7 +360,7 @@ function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('less
   else if(p==='def')b.innerHTML='<div class="pg how whole defw"><span class="wsym"><svg viewBox="-180 -180 360 360">'+(was==='w0'?MORPH(true):'<g class="wnew">'+WSTONE+'</g>')+'</svg></span><div class="wtx"><h3 class="dw">referent:</h3><p class="def">that which every sign / word points to</p></div></div>'; /* the definition in the same place as the loop: the stone sits where the dot will be, and shrinks into it (Kevin, Dec 19) */
   else if(p==='axes'){const L=(()=>{try{return parent.referentLit()}catch(e){return [true,false,false,false,false,false]}})();
     /* the 3 pairs, white once open (Kevin, Dec 17): an axis opens with the first practice on it */
-    const ax=[['being','doing',0,'body'],['open','focus',2,'mind'],['alone','together',4,'heart']];
+    const ax=[['being','doing',0,'body'],['open','focus',2,'mind'],['self','another',4,'heart']];
     for(const k of [0,2,4])if(!TENS[k]||/to be written/.test(TENS[k][0][1]))L[k]=false; /* a dimension is white only once its pages are written; for now only body (Kevin, Dec 18: "Only body is white at first") */ /* the pairs alone, renamed (Kevin, Dec 17) */
     /* each word with its practice's sign beside it, shown once that practice is lit (Kevin, Dec 17) */
     b.innerHTML='<div class="pg how axes">'+ax.map(([a,z,k,w])=>'<p class="ax'+(L[k]?' on':'')+'"'+(L[k]?' data-k="'+k+'"':'')+'><span class="wd">'+SG(k)+'</span><i class="ln"></i>'+(L[k]?'<button class="mid open" data-k="'+k+'">'+w+(TENS[k]&&!/to be written/.test(TENS[k][0][1])&&!tensSeen(k)?NEW:'')+'</button>':'<span class="mid">'+w+'</span>')+'<i class="ln"></i><span class="wd">'+SG(k+1)+'</span></p>').join('')+'</div>'
@@ -423,7 +423,7 @@ const TENS={
   2:[[0,'<p class="q">to be written</p>']],
   4:[[0,'<p class="q">to be written</p>']]};
 /* the name between its pair, larger (Kevin, Dec 19: B, "the title still needs to be more prominent") */
-const TDIM={arrive:['arrive','dreaming','waking',''],begin:['become','birth','death',''],0:['body','being','doing',''],2:['mind','open','focus',''],4:['heart','alone','together','']};
+const TDIM={arrive:['arrive','dreaming','waking',''],begin:['become','birth','death',''],0:['body','being','doing',''],2:['mind','open','focus',''],4:['heart','self','another','']};
 /* body's pages, easy to find: the whole lit row opens them, an asterisk marks them until first opened, and dots show the pages (Kevin, Dec 18: "I don't see any way to explore or expand those") */
 function tensSeen(k){try{return localStorage.getItem('referent-home-seen-tens-'+k)!=null}catch(e){return true}}
 /* a dimension's pages sit on a card, with its own close, so it's clear you've stepped into a section and how to get out; the pairs page stays the fork (Kevin, Dec 18) */
