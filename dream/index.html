@@ -34,7 +34,7 @@ textarea,input{-webkit-user-select:text;user-select:text;background:transparent;
 
 /* home */
 #home{display:grid;place-items:center}
-#stone{width:min(94vw,440px,62vh);height:auto;overflow:visible;touch-action:none}
+#stone{width:min(90vw,420px,58vh);height:auto;overflow:visible;touch-action:none}
 #how{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);left:6px;padding:14px;z-index:3}
 #how span{display:grid;place-items:center;width:26px;height:26px;color:rgba(138,135,131,.85);font-size:27px;line-height:1}
 body.fresh #how span{color:var(--ink)}
@@ -88,6 +88,12 @@ body.bare #lineIn{opacity:.15}
 .dots{display:flex;justify-content:center;gap:9px;padding:14px 0 22px}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--dim)}.dots i.on{background:var(--ink)}
 
+/* the ? pages' corners, as in the app (v1.43): the page's name bottom left steps back, origin bottom right goes home */
+.cn{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 6px);padding:16px 14px;z-index:2}
+.cn.l{left:6px}.cn.r{right:6px}
+.cn span{color:rgba(138,135,131,.85);font-size:13px;letter-spacing:.02em}
+.cn svg{display:block;width:22px;height:22px}
+.dots{padding-bottom:58px!important}
 /* test menu */
 #test{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 #test button{padding:11px;color:var(--ink);font-size:16px}
@@ -138,21 +144,23 @@ body.bare #lineIn{opacity:.15}
 <div id="nShade"></div>
 
 <section id="about" class="v">
-  <div class="bar"><button id="aClose" aria-label="close">‹</button><span></span><span></span></div>
+  <div class="bar"></div>
   <div id="aboutPages">
     <div class="pg"><div class="kanji">夢</div><p style="text-align:center"><b>yume</b><br>a dream</p></div>
     <div class="pg">
-      <p><b>1 · Tell</b> When you wake with a dream, press and hold the stone. Tell it as if it’s happening now.</p>
+      <p><b>1 · Tell</b> When you wake with a dream, press and hold the eye; it opens. Tell it as if it’s happening now.</p>
       <p><b>2 · Return</b> Its images come back one at a time, shuffled, 3 times each. Write whatever each brings, starting fresh from the word.</p>
       <p><b>3 · Gather</b> The dream returns with your words beneath it.</p>
     </div>
     <div class="pg">
-      <p><b>At night</b> Press and hold the stone and say your intention aloud, 3 times. Then let the screen go dark.</p>
+      <p><b>At night</b> Press and hold the eye and say your intention aloud, 3 times. Then let the screen go dark.</p>
       <p>Nothing here interprets your dream. Your words are the meaning. Any word can be set aside.</p>
       <p>This is a practice, not therapy. Your dreams stay on this phone.</p>
     </div>
   </div>
   <div class="dots" id="aDots"><i class="on"></i><i></i><i></i></div>
+  <button id="aName" class="cn l" aria-label="back to dream"><span>dream</span></button>
+  <button id="aOrigin" class="cn r" aria-label="origin"><svg viewBox="-50 -50 100 100" aria-hidden="true"></svg></button>
 </section>
 
 <div id="test" hidden>
@@ -166,7 +174,7 @@ body.bare #lineIn{opacity:.15}
 
 <script src="compromise.js"></script>
 <script>
-const VERSION='0.1';
+const VERSION='0.2';
 const $=id=>document.getElementById(id);
 const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
 const MAX_N=7,MAX_V=3,PASSES=3,N_SEC=20,V_SEC=10,BARE_SEC=3;
@@ -194,43 +202,50 @@ function bell(v=1){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,
   o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
 let wl=null;async function wake(on){try{if(on&&navigator.wakeLock){if(!wl||wl.released)wl=await navigator.wakeLock.request('screen')}else if(!on&&wl){await wl.release();wl=null}}catch(e){}}
 
-/* ---- the stone: the closed eye inside, 21 dreams around ---- */
-const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
-const SC=.24,WIN_Y=-38,RING=158,WIN_R=44;
-function eye(cx,cy,r,c='var(--ink)',sw=2.4){let l='';[-.55,-.18,.18,.55].forEach(t=>{const x=cx+t*r*1.6,y=cy+r*.3*(1-2.4*t*t)+r*.05;
-  l+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+t*r*.35).toFixed(1)}" y2="${(y+r*.38).toFixed(1)}" stroke="${c}" stroke-width="${sw*.8}" stroke-linecap="round"/>`});
-  return `<path d="M${cx-r} ${cy-r*.15} Q${cx} ${cy+r*.75} ${cx+r} ${cy-r*.15}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round"/>`+l}
+/* ---- home: the closed eye on its own, large, inside a ring of 21 dreams (Kevin, Dec 20: out of the stone, much bigger) ---- */
+/* the eye is drawn as in home/signs.js (one stroke weight, 5 in 100); holding opens it: the lid turns over, the lashes lift, the pupil comes */
+const RING=158,EK=2.7;
+const CL={lid:[-36,-6,-22,14,22,14,36,-6],lash:[[-24.48,5.6,-28.68,16.6],[-8.64,10.4,-10.04,21.4],[8.64,10.4,10.04,21.4],[24.48,5.6,28.68,16.6]]};
+const OP={lid:[-36,10,-22,-12,22,-12,36,10],lash:[[-24.48,-2.56,-28.68,-13.56],[-8.64,-7.84,-10.04,-18.84],[8.64,-7.84,10.04,-18.84],[24.48,-2.56,28.68,-13.56]]};
+const mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
+function eyeAt(open,light){const t=ease(Math.max(0,Math.min(1,open))),l=Math.max(0,Math.min(1,light));
+  const c=`rgb(${[138,135,132].map((v,i)=>Math.round(mix(v,[250,249,246][i],l))).join(',')})`,A=`stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none"`;
+  const L=CL.lid.map((v,i)=>mix(v,OP.lid[i],t).toFixed(2));
+  let s=`<path d="M${L[0]} ${L[1]}C${L[2]} ${L[3]} ${L[4]} ${L[5]} ${L[6]} ${L[7]}" ${A}/>`;
+  CL.lash.forEach((q,j)=>{const r=q.map((v,i)=>mix(v,OP.lash[j][i],t).toFixed(2));s+=`<line x1="${r[0]}" y1="${r[1]}" x2="${r[2]}" y2="${r[3]}" ${A}/>`});
+  const pr=8*ease(Math.max(0,(t-.45)/.55));if(pr>.2)s+=`<circle cx="0" cy="11" r="${pr.toFixed(2)}" fill="${c}"/>`;
+  return `<g transform="scale(${EK})">${s}</g>`}
+const setEye=(open,light)=>{const g=$('eyeG');if(g)g.innerHTML=eyeAt(open,light)};
+let eyeOpen=0,eyeLight=0;
 function drawHome(){
   const done=J.dreams.length%DREAMS===0&&J.dreams.length?DREAMS:J.dreams.length%DREAMS,started=!!J.start;
-  let s=`<path d="${STONE}" transform="translate(${-350*SC} ${WIN_Y-300*SC}) scale(${SC})" fill="none" stroke="var(--ink)" stroke-width="${2.2/SC}"/>`;
-  s+=`<g id="eyeG">${eye(0,WIN_Y,21)}</g>`;
-  s+=`<circle id="hold" cx="0" cy="${WIN_Y}" r="${WIN_R}" fill="none" stroke="var(--ink)" stroke-width="3" transform="rotate(-90 0 ${WIN_Y})" stroke-dasharray="${2*Math.PI*WIN_R}" stroke-dashoffset="${2*Math.PI*WIN_R}"/>`;
-  for(let i=0;i<DREAMS;i++){const a=-Math.PI/2+(i+.5)/DREAMS*2*Math.PI,x=RING*Math.cos(a),y=RING*Math.sin(a)+12;
+  let s=`<circle r="150" fill="transparent"/><g id="eyeG"></g>`; /* the whole round is the place to hold */
+  for(let i=0;i<DREAMS;i++){const a=-Math.PI/2+(i+.5)/DREAMS*2*Math.PI,x=RING*Math.cos(a),y=RING*Math.sin(a);
     const f=i<done,next=started&&i===done&&done<DREAMS;
     s+=`<circle id="d${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.2" fill="${f?'var(--ink)':'none'}" stroke="${f||next?'var(--ink)':'var(--dim)'}" stroke-width="${next?2:1.5}" opacity="${started?1:0}"/>`}
-  $('stone').innerHTML=s;
+  $('stone').innerHTML=s;eyeOpen=0;eyeLight=0;setEye(0,0);
   document.body.classList.toggle('fresh',!J.seenHow);
 }
-const setHold=p=>{const h=$('hold');if(h)h.setAttribute('stroke-dashoffset',(2*Math.PI*WIN_R*(1-p)).toFixed(1))};
 
-/* ---- press and hold the stone ---- */
+/* ---- press and hold: in the morning the eye opens; at night it stays closed and only brightens ---- */
 let holding=false,hRaf=0;
 $('stone').addEventListener('pointerdown',e=>{
   if(!J.seenHow)return; /* the white ? is the way in, as in arrive */
-  audio();holding=true;const t0=performance.now(),D=J.start?HOLD:BEGIN_HOLD;
-  const f=t=>{if(!holding)return;const p=Math.min(1,(t-t0)/D);setHold(p);
-    if(p>=1){holding=false;if(!J.start)beginJourney();else if(isNight())openNight();else openTell();return}
+  audio();holding=true;const t0=performance.now(),D=J.start?HOLD:BEGIN_HOLD,night=J.start&&isNight();
+  const f=t=>{if(!holding)return;const p=Math.min(1,(t-t0)/D);eyeLight=p;eyeOpen=night?0:p;setEye(eyeOpen,eyeLight);
+    if(p>=1){holding=false;if(!J.start)beginJourney();else if(night)openNight();else openTell();return}
     hRaf=requestAnimationFrame(f)};
   hRaf=requestAnimationFrame(f)});
-['pointerup','pointercancel','pointerleave'].forEach(ev=>$('stone').addEventListener(ev,()=>{if(!holding)return;holding=false;cancelAnimationFrame(hRaf);windBack()}));
-function windBack(){const h=$('hold');if(!h)return;const from=1-(+h.getAttribute('stroke-dashoffset'))/(2*Math.PI*WIN_R),t0=performance.now();
-  const f=t=>{const p=Math.max(0,from-(t-t0)/600);setHold(p);if(p>0)requestAnimationFrame(f)};requestAnimationFrame(f)}
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('stone').addEventListener(ev,()=>{if(!holding)return;holding=false;cancelAnimationFrame(hRaf);settle(700)}));
+/* the eye closes again and dims */
+function settle(ms){const o=eyeOpen,l=eyeLight,t0=performance.now();
+  const f=t=>{const k=Math.min(1,(t-t0)/ms);eyeOpen=o*(1-k);eyeLight=l*(1-k);setEye(eyeOpen,eyeLight);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
-/* beginning the journey: the 21 dots arrive in a slow wave */
-function beginJourney(){J.start=key(new Date());save();drawHome();
+/* beginning the journey: the eye has opened; the 21 dots arrive in a slow wave, then it closes */
+function beginJourney(){J.start=key(new Date());save();const o=eyeOpen,l=eyeLight;drawHome();eyeOpen=o;eyeLight=l;setEye(o,l);
   for(let i=0;i<DREAMS;i++){const d=$('d'+i);d.setAttribute('opacity',0);d.style.transition='opacity 1.6s ease '+(i*.12)+'s';requestAnimationFrame(()=>requestAnimationFrame(()=>d.setAttribute('opacity',1)))}
-  setTimeout(()=>{const h=$('hold');h.style.transition='opacity 1.8s ease';h.style.opacity=0},800)}
+  setTimeout(()=>settle(1800),2600)}
 
 /* ---- 1 · tell ---- */
 function openTell(){$('tellT').value=J.draft||'';show('tell');setTimeout(()=>{try{$('tellT').focus({preventScroll:true})}catch(e){}},50);setTimeout(()=>drawHome(),1300)}
@@ -350,7 +365,9 @@ let qT=0,qOpened=false;
 $('how').addEventListener('pointerdown',()=>{qOpened=false;clearTimeout(qT);qT=setTimeout(()=>{qOpened=true;openTest()},TEST_HOLD_MS)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('how').addEventListener(ev,()=>clearTimeout(qT)));
 $('how').onclick=()=>{if(qOpened)return;$('aboutPages').scrollLeft=0;show('about')};
-$('aClose').onclick=()=>{if(!J.seenHow){J.seenHow=true;save()}drawHome();show('home')};
+const closeAbout=()=>{if(!J.seenHow){J.seenHow=true;save()}drawHome();show('home')};
+$('aName').onclick=closeAbout;$('aOrigin').onclick=closeAbout;
+$('aOrigin').querySelector('svg').innerHTML=[-90,-30,30,90,150,210].map(d=>`<line x1="0" y1="0" x2="${(32*Math.cos(d*Math.PI/180)).toFixed(2)}" y2="${(32*Math.sin(d*Math.PI/180)).toFixed(2)}" stroke="rgba(138,135,131,.85)" stroke-width="7" stroke-linecap="round"/>`).join('');
 $('aboutPages').addEventListener('scroll',()=>{const p=Math.round($('aboutPages').scrollLeft/$('aboutPages').clientWidth);[...$('aDots').children].forEach((d,i)=>d.classList.toggle('on',i===p))});
 function testLabels(){$('tQuick').textContent='quick test: '+(J.quick?'on':'off');$('tNight').textContent='time: '+(J.force==='night'?'night':J.force==='day'?'morning':'as it is')}
 function openTest(){testLabels();$('test').hidden=false}
