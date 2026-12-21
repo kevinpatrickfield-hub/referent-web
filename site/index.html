@@ -69,6 +69,7 @@ h1{font-weight:400;font-size:30px;letter-spacing:.01em}
 .pc .ln{color:var(--info);margin-top:8px;max-width:300px}
 .pc .ways{margin-top:auto;padding-top:22px;color:var(--dim);font-size:13px}
 .pc .ways b{color:var(--info);font-weight:400}
+.pc .ways+.ways{margin-top:0;padding-top:6px}
 .pc.off .nm::after{content:" · outside flows";color:var(--dim);font-size:14px}
 
 /* flows: the library */
@@ -238,20 +239,20 @@ footer{color:#333;font-size:12px;padding:0 36px 28px;display:flex;justify-conten
 <main>
   <section class="view" id="home"><div class="wrap">
     <div id="hsigns"></div>
-    <div id="htag">a practice of attention</div>
-    <p id="hsub">It never invites you and sends nothing. You go to it, and remembering to go is the practice.</p>
+    <div id="htag">it will never ask for you.</div>
+    <p id="hsub">a practice of attention, 3 minutes at a time. no notifications. you go to it, and remembering to go is the practice.</p>
     <div id="hgo"><button class="btn" data-go="practices">the practices</button><button class="btn solid" data-go="compose">compose a flow</button></div>
   </div></section>
 
   <section class="view" id="practices"><div class="wrap">
     <h1>practices</h1>
-    <p class="lead">Six practices, each with its own sign. Five of them can be woven into a flow. <b>arrive</b> stays outside: it is how you remember, through the day.</p>
+    <p class="lead">six practices, each with its own sign, and each going deeper as you return to it. five can be woven into a flow. <b>arrive</b> stays outside: it is how you remember, through the day.</p>
     <div id="pgrid"></div>
   </div></section>
 
   <section class="view" id="flows"><div class="wrap">
     <h1>flows</h1>
-    <p class="lead">A flow is practices one after another, as one sit. Seven to begin with. Open one to change it, or compose your own.</p>
+    <p class="lead">a flow is practices one after another, as one sit. seven to begin with. open one to change it, or compose your own.</p>
     <div class="cards" id="lib"></div>
     <div class="sec"><h2>yours</h2><span class="k" id="mineN"></span></div>
     <div class="cards" id="mine"></div>
@@ -299,13 +300,13 @@ footer{color:#333;font-size:12px;padding:0 36px 28px;display:flex;justify-conten
     </div>
   </div></section>
 </main>
-<footer><span>v0.1 · a first draft</span><span>nothing here leaves this computer</span></footer>
+<footer><span>v0.2 · a first draft</span><span>nothing here leaves this computer</span></footer>
 <div id="sheet"><div id="sbox"></div></div>
 <div id="toast"></div>
 
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.1';
+const VERSION='0.2';
 const $=id=>document.getElementById(id), S=window.referentSign, INK='#faf9f6', GREY='#808080', DIM='#4a4845';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sv=(n,c)=>S.svg(n,c||INK);
@@ -313,12 +314,12 @@ $('logoS').innerHTML=S.g('what',INK);
 
 /* ---- the practices ---- */
 const P={
-  arrive:{ln:'3 minutes, wherever you are. 7 complete the day.',off:1},
-  become:{ln:'one thing at a time, until there is only the doing.',def:7,what:['become','walk','tea','stretch','lunch']},
-  notice:{ln:'the eyes open; a few things named along the way.',def:9,k:1},
-  know:{ln:'sitting still. the long sits.',def:10},
-  wonder:{ln:'a question, held. seven ways to hold it.',def:7,ways:['gaze','name','dwell','echo','drift','ask','pour']},
-  witness:{ln:'wonder, for two. the same ways, taken in turns.',def:7,ways:['gaze','note','dwell','echo','drift','ask','follow'],two:1}
+  arrive:{ln:'be for one moment. 3 minutes, wherever you are, through the day.',v:'7 sits of 3 minutes · then 7 of 5 · then 3 of 12',off:1},
+  become:{ln:'do one thing, until there is only the doing.',v:'3 actions of 7 minutes · then 3 of 14 · then 1 of 40',def:7,what:['become','walk','tea','stretch','lunch']},
+  notice:{ln:'open your senses. a window, and a few things named.',v:'3 windows a day · then 7 of 49 · then 3 in the dark',def:9,k:1},
+  know:{ln:'focus your mind. sitting still, the long sits.',v:'2 sits of 10 minutes · then 2 of 20 · then an hour, your way',def:10},
+  wonder:{ln:'find your self. a question, held, seven ways.',v:'then with questions held back · then twice as long',def:7,ways:['gaze','name','dwell','echo','drift','ask','pour']},
+  witness:{ln:'find another. wonder, for two, taken in turns.',v:'for two · then alone, before a mirror',def:7,ways:['gaze','note','dwell','echo','drift','ask','follow'],two:1}
 };
 const WAYD={gaze:'looking, with no words at all',name:'name what the mind is doing, a few words at a time',dwell:'one question, answered again and again',echo:'say back what you heard, as plainly as you can',drift:'one thought leads to the next',ask:'a new question each time, answered and let go',pour:'keep going, without stopping',note:'one word at a time, taking turns',follow:'keep going, further into what was said'};
 const ORDER=['arrive','become','notice','know','wonder','witness'];
@@ -373,7 +374,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t
 
 function rHome(){$('hsigns').innerHTML=ORDER.map(s=>`<button data-go="practices">${sv(s,'currentColor')}<span>${s}</span></button>`).join('')}
 function rPrac(){$('pgrid').innerHTML=ORDER.map(s=>{const p=P[s];return `<div class="pc${p.off?' off':''}">${S.svg(s,INK,'big')}<div class="nm">${s}</div><div class="ln">${p.ln}</div>
-  <div class="ways">${p.ways?'<b>'+p.ways.join(' · ')+'</b>':p.what?'<b>'+p.what.slice(1).join(' · ')+'</b> · or only become':p.off?'one sit, 3 minutes, 21 days':p.k?'with up to 5 noticings':'from 1 minute to an hour'}${p.two?' · for two':''}</div></div>`}).join('')}
+  ${p.ways?'<div class="ways"><b>'+p.ways.join(' · ')+'</b></div>':p.what?'<div class="ways"><b>'+p.what.slice(1).join(' · ')+'</b> · or only become</div>':''}<div class="ways">${p.v}</div></div>`}).join('')}
 
 function fcard(f,i,src){const b=f.b,T=total(b);
   return `<div class="fc" data-src="${src}" data-i="${i}"><div class="hd"><span class="nm">${esc(f.n||'untitled')}</span><span class="ln">${len(T)}</span></div>
