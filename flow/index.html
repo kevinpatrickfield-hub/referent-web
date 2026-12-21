@@ -132,7 +132,7 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 <div id="cover"></div>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.7';
+const VERSION='0.8';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4a4845', INK='#faf9f6';
 /* ?quick: every minute lasts a second, for testing */
@@ -279,7 +279,8 @@ function holdOn(el,id,get,done){
     if(p<=0&&dir<0){dir=0;return}raf=requestAnimationFrame(step)};
   const down=e=>{e.preventDefault();audio();dir=1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step)};
   const up=()=>{if(dir>0){dir=-1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step)}};
-  el.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(k=>el.addEventListener(k,up));
+  el.style.touchAction='none';el.addEventListener('touchstart',e=>e.preventDefault(),{passive:false}); /* iPhone: a long touch must not turn into a scroll or a callout, which cancelled the hold (Kevin, Dec 21) */
+  el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId)}catch(_){}down(e)});['pointerup','pointercancel'].forEach(k=>el.addEventListener(k,up));el.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')up()});
   return {reset:()=>{p=0;dir=0;cancelAnimationFrame(raf)},get p(){return p}};
 }
 
@@ -340,7 +341,8 @@ const runHold=(()=>{let raf=0,dir=0,p=0,last=0;const el=$('rbig');
   const draw=()=>{el.style.opacity=String(1-.85*p)}; /* holding fades the practice; let go and it comes back */
   const st_=t=>{const dt=t-last;last=t;p=Math.max(0,Math.min(1,p+dir*dt/(dir>0?HOLD:500)));draw();
     if(p>=1&&dir>0){dir=0;stop();return}if(p<=0&&dir<0){dir=0;return}raf=requestAnimationFrame(st_)};
-  el.addEventListener('pointerdown',e=>{if(!running)return;e.preventDefault();dir=1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(st_)});
+  el.style.touchAction='none';el.addEventListener('touchstart',e=>{if(running)e.preventDefault()},{passive:false});
+  el.addEventListener('pointerdown',e=>{if(!running)return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}dir=1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(st_)});
   ['pointerup','pointercancel','pointerleave'].forEach(k=>el.addEventListener(k,()=>{if(dir>0){dir=-1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(st_)}}));
   return {reset:()=>{p=0;dir=0;cancelAnimationFrame(raf);el.style.opacity=''},get p(){return p}}})();
 
