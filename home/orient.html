@@ -270,7 +270,7 @@ const PAGES={
 let cur=null,pg=0;
 /* the pages of a lesson: the how-to, the tips, then the about pages. The contemplation appears only once the
    21 days are complete; nothing hints at pages still to come (Kevin, Dec 17) */
-function pagesOf(){const h=cur.how,ps=[];if(h){ps.push('how');if((h.tips&&h.tips.length&&h.stage>0)||PAIR[cur.id])ps.push('more')} /* page 1 only the name, its line and what to do; the teaching and the tip a swipe over (Kevin, Dec 20) */
+function pagesOf(){const h=cur.how,ps=[];if(h)return ['how']; /* a practice's lesson is one page: name, subheader, what to do, tips (Kevin, Dec 21: "super simple") */ /* page 1 only the name, its line and what to do; the teaching and the tip a swipe over (Kevin, Dec 20) */
   return ps.concat(PAGES[cur.name])} /* no contemplation page for now (Kevin's review, Dec 17) */
 const WS='stroke="#faf9f6" stroke-width="1.25" fill="none" stroke-linecap="round"';
 /* one sign, built up over the 4 pages, ending exactly on orient's sign (same geometry as the home screen): 2 points, up and down;
@@ -365,7 +365,7 @@ function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('less
     /* each word with its practice's sign beside it, shown once that practice is lit (Kevin, Dec 17) */
     b.innerHTML='<div class="pg how axes">'+ax.map(([a,z,k,w])=>'<p class="ax'+(L[k]?' on':'')+'"'+(L[k]?' data-k="'+k+'"':'')+'><span class="wd">'+SG(k)+'</span><i class="ln"></i>'+(L[k]?'<button class="mid open" data-k="'+k+'">'+w+(TENS[k]&&!/to be written/.test(TENS[k][0][1])&&!tensSeen(k)?NEW:'')+'</button>':'<span class="mid">'+w+'</span>')+'<i class="ln"></i><span class="wd">'+SG(k+1)+'</span></p>').join('')+'</div>'
     if(!wasT&&was!=='axes')dimsIntro(b.querySelector('.axes'))}
-  else if(p==='how')b.innerHTML='<div class="pg how lp'+(ps.length>1?' md':'')+'">'+(PHRASE[cur.id]?'<h3 class="pw"><i class="tsg">'+cur.sign+'</i>'+cur.name+'</h3><p class="ph">'+PHRASE[cur.id]+'</p>'+'':INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+'</div>';
+  else if(p==='how')b.innerHTML='<div class="pg how lp'+(ps.length>1?' md':'')+'">'+(PHRASE[cur.id]?'<h3 class="pw"><i class="tsg">'+cur.sign+'</i>'+cur.name+'</h3><p class="ph">'+PHRASE[cur.id]+'</p>'+'':INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+(cur.how.tips&&cur.how.tips.length&&cur.how.stage>0?'<div class="tip"><p class="tt">tip'+(cur.how.tips.length>1?'s':'')+'</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>':'')+'</div>';
   else if(p==='more')b.innerHTML='<div class="pg how lp md">'+DOOR()+(cur.how.tips&&cur.how.tips.length&&cur.how.stage>0?'<div class="tip"><p class="tt">tip'+(cur.how.tips.length>1?'s':'')+'</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>':'')+'</div>';
   else if(p==='tips')b.innerHTML='<div class="pg how"><p class="tl">tips</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>';
   else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
@@ -393,10 +393,10 @@ function corner(i){const n=i==null?($('carry').classList.contains('on')?COIN_NAM
 function setTitle(t){const e=$('ttl');if(e.dataset.t===t)return;e.dataset.t=t;e.classList.add('off');clearTimeout(e._t);e._t=setTimeout(()=>{e.textContent=t;e.classList.toggle('off',!t)},350)}
 window.lessonPage=showPage;
 new MutationObserver(()=>$('lbody').querySelectorAll('animate[begin=indefinite],animateTransform[begin=indefinite]').forEach(x=>{if(!x.dataset.go){x.dataset.go=1;try{x.beginElement()}catch(e){}}})).observe($('lbody'),{childList:true,subtree:true}); /* the stone-and-dot morph starts as its page appears */
-{let x0=null;const l=$('lesson');l.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
- l.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(TK!=null){if(dx<-50)tens(TK,TI+1);else if(dx>50)tens(TK,TI-1);return}if(dx<-50)showPage(pg+1);else if(dx>50)showPage(pg-1)});
+{let x0=null;const l=$('lesson');const past=to=>TK==null&&!!cur&&cur.id!=='referent'&&(to<0||to>=pagesOf().length);l.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+ l.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(TK!=null){if(dx<-50)tens(TK,TI+1);else if(dx>50)tens(TK,TI-1);return}if(dx<-50&&!past(pg+1))showPage(pg+1);else if(dx>50&&!past(pg-1))showPage(pg-1)});
  /* a tap on the right half goes on, on the left half goes back */
- l.addEventListener('click',e=>{if(e.target.closest('button'))return;const r=l.getBoundingClientRect();showPage(pg+(e.clientX-r.left>r.width/2?1:-1))})}
+ l.addEventListener('click',e=>{if(e.target.closest('button'))return;const r=l.getBoundingClientRect(),to=pg+(e.clientX-r.left>r.width/2?1:-1);if(past(to))return; /* a tap past either end of a lesson does nothing, so a one-page lesson never redraws (Kevin, Dec 21: the definition blinked) */showPage(to)})}
 /* a dimension's own pages, from its word on the pairs page (mock-up, Dec 18). A tap goes on; after the last, back to the pairs */
 /* the door to a practice's cards, at the foot of its lesson: its pair joined by the loop's sign; grey until the practice has been done once and its cards are written (Kevin, Dec 19) */
 const DSIGN=c=>'<svg viewBox="0 -5 56 10"><circle cx="3" cy="0" r="3" fill="'+c+'"/><line x1="12" y1="0" x2="44" y2="0" stroke="'+c+'" stroke-width="3" stroke-linecap="round"/><circle cx="53" cy="0" r="3" fill="'+c+'"/></svg>';
