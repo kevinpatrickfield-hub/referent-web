@@ -102,7 +102,8 @@ function checkpoint(){if(!J.full&&Object.keys(J.m||{}).some(doneOn)){J.full=true
   if(r.moved)J.start=r.start;J.wk=r.cp;J.cp=Math.max(J.cp||0,CPBASE[VER()-1]+r.cp);
   if(r.cp>=CPS[VER()-1]&&!R){J.number=VER()+1;J.start=null;J.wk=0}save()} /* 21 days: the next version opens with the next sit */
 const left=()=>free()?120:Math.max(0,TOTAL()-(J.m[today()]||0));
-const minsNow=()=>Math.max(1,free()?J.mins||20:Math.min(J.mins||20,left()||TOTAL()));
+const MIN=5; /* a sit is at least 5 minutes (Kevin, Dec 21: 1 feels goofy); if less than 5 is left today, the sit is 5 and the day goes a little over */
+const minsNow=()=>Math.max(MIN,free()?J.mins||20:Math.min(J.mins||20,left()||TOTAL()));
 let short=TESTER,R=null;
 
 /* the stone, and the whole rest in its window: a block hanging from a line, dark grey; a hold lights it white from the left */
@@ -181,11 +182,11 @@ function week(){const w=$('week'),ds=[...w.children];const show=!!J.start&&!free
 function render(){checkpoint();const t=today(),n=J.days[t]||0;$('mins').classList.toggle('pick',true);
   document.body.classList.toggle('fresh',!J.seenHow||J.howAt!==undefined&&J.howAt!==howStage());week();
   // the minutes of the next sit; on a 2-sit day, a small dot for each of today's sits (white when done)
-  $('mins').innerHTML=minsNow()+(split()&&J.m[t]&&minsNow()!==left()?'<span class="left">'+left()+' left today</span>':'')+(free()||need(t)<2||J.start?'':'<span class="sits">'+Array.from({length:need(t)},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</span>'); /* today's sits show in the week's columns now; the pair under the minutes only before they appear */document.body.classList.toggle('sit',!!R);$('short').hidden=!short||EMB}
+  $('mins').innerHTML=minsNow()+(split()&&J.m[t]&&minsNow()!==left()&&left()>=MIN?'<span class="left">'+left()+' left today</span>':'')+(free()||need(t)<2||J.start?'':'<span class="sits">'+Array.from({length:need(t)},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</span>'); /* today's sits show in the week's columns now; the pair under the minutes only before they appear */document.body.classList.toggle('sit',!!R);$('short').hidden=!short||EMB}
 /* any minute you choose (Kevin, Dec 21): drag the number up or right for more, down or left for less, one minute per step; a tap steps through 5, 10, 15, 20, 30, 45, 60 */
-{const mx=()=>free()?120:Math.max(1,left()||TOTAL());let p0=null,v0=0,moved=false;const M=$('mins');M.style.touchAction='none';
+{const mx=()=>free()?120:Math.max(MIN,left()||TOTAL());let p0=null,v0=0,moved=false;const M=$('mins');M.style.touchAction='none';
   M.addEventListener('pointerdown',e=>{if(R)return;e.stopPropagation();p0=[e.clientX,e.clientY];v0=minsNow();moved=false;try{M.setPointerCapture(e.pointerId)}catch(_){}});
-  M.addEventListener('pointermove',e=>{if(!p0)return;const d=Math.round(((e.clientX-p0[0])-(e.clientY-p0[1]))/9);if(d)moved=true;if(!moved)return;const v=Math.max(1,Math.min(mx(),v0+d));if(v!==J.mins){J.mins=v;render()}});
+  M.addEventListener('pointermove',e=>{if(!p0)return;const d=Math.round(((e.clientX-p0[0])-(e.clientY-p0[1]))/9);if(d)moved=true;if(!moved)return;const v=Math.max(MIN,Math.min(mx(),v0+d));if(v!==J.mins){J.mins=v;render()}});
   const up=()=>{if(!p0)return;p0=null;if(!moved){const m=mx(),at=minsNow(),opts=MINS.filter(x=>x<=m);if(!opts.includes(m))opts.push(m);const nx=opts.find(x=>x>at);J.mins=nx||opts[0];render()}save()};
   M.addEventListener('pointerup',up);M.addEventListener('pointercancel',up)}
 
