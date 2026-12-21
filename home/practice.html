@@ -419,6 +419,7 @@ const QPICK={};
 const VX=new WeakMap();
 function vx(p){let c=VER===1?p:VX.get(p);if(!c){c=clone(p);
   if(NOW_P!=='witness'&&VER===3){c.steps=c.steps.map(x=>Object.assign({},x,{min:+x.min*2}));if(+c.pre)c.pre=+c.pre*2;if(+c.close)c.close=+c.close*2}
+  if(NOW_P!=='witness'&&p.id==='ask1')c.qs=ASK[VER-1]; /* ask: 3 sets of 12 that deepen, one a version (Kevin, Dec 21) */
   VX.set(p,c)}if(ROOT[p.id])c.q=QPICK[p.id]||ROOT[p.id];return c}
 const doneMap=j=>j[DK(VER)]||{};
 const doneN=()=>Object.keys(doneMap(rd())).filter(k=>IDS7.includes(k)).length;
