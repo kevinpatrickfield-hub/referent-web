@@ -277,7 +277,7 @@ html.in .ver{font-size:10px;padding:2px 0 6px}html.in .dots{margin:4px 0 2px}
 
 <script>
 {
-const VERSION='0.70', K='referent-home-arrive', DAYS=21, SITS=7, HOLD=3000, BEGIN_HOLD=6000;
+const VERSION='0.70', K='referent-home-arrive', DAYS=21, HOLD=3000, BEGIN_HOLD=6000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:false,seenHow:false});
 /* stone mode (iPhone only, in the test menu): previews the physical stone. The window shows the colour of the latest sit
@@ -285,6 +285,8 @@ const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:
 const COLS=['#e79a8f','#e8ad62','#e2cf6e','#5cc8c0','#4a68b8','#a58ad6'];
 let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
+/* the versions (Kevin, Dec 21): each journey completed opens the next, set in advance: 7 moments of 3 minutes, then 7 of 5, then 3 of 12 */
+const VER=Math.min(3,J.number||1),SITS=[7,7,3][VER-1],MINS=[3,5,12][VER-1];
 /* v0.61 put both links in the Light Phone mode (the 7 circles) and cleared the test settings, once; the test menu itself opens by holding the ? for 15 s (v0.63) */
 if(!J.m61){J.stone=false;J.quick=false;J.short=false;J.m61=true;try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}}
 /* short sits (10 s) are for testing only and never kept between visits: every open starts with full 3-minute sits (v0.64) */
@@ -299,6 +301,9 @@ const today=()=>{const d=noon(new Date());d.setDate(d.getDate()+J.off);return d}
 const startDate=()=>{const[y,m,d]=J.start.split('-').map(Number);return new Date(y,m-1,d,12)};
 const dayIdx=()=>J.start?Math.round((today()-startDate())/864e5):0;
 const keyAt=i=>{const d=startDate();d.setDate(d.getDate()+i);return key(d)};
+/* a deeper version left untouched for 7 days ends, and the one before it returns (Kevin, Dec 21) */
+if(VER>1&&J.start&&!J.closed){const last=[J.start,...Object.keys(J.sits)].sort().pop(),gap=Math.round((today()-new Date(last+'T12:00'))/864e5);
+  if(gap>=7){J.number--;J.start=null;J.sits={};J.notes={};J.run=null;J.sitT0=null;localStorage.setItem(K,JSON.stringify(J));location.reload()}}
 const countAt=i=>J.start?(J.sits[keyAt(i)]||[]).length:0;
 const countToday=()=>(J.sits[key(today())]||[]).length;
 let hideOne=false,veiled=false;
@@ -310,8 +315,9 @@ const visTarget=()=>!(window.parent!==window)?DAYS:!J.start||J.learned===false?0
 function revealDays(from,to){const t0=performance.now(),N=to-from,W=3.2,T=1400+N*230;const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};const f=t=>{const p=Math.min(1,(t-t0)/T);for(let i=from;i<to;i++){const o=sm((p*(N+W-1)-(i-from))/W).toFixed(3);$('d'+i).setAttribute('opacity',o);$('g'+i).setAttribute('opacity',o)}if(p<1)requestAnimationFrame(f);else{vis=to;revealing=false;for(let i=0;i<DAYS;i++)$('g'+i).removeAttribute('opacity');render()}};requestAnimationFrame(f)}
 function syncVis(){const t=visTarget();if(vis<0||t<vis){vis=t;return}if(t>vis&&!revealing&&!veiled&&!starting){const from=vis;revealing=true;setTimeout(()=>revealDays(from,t),from===0?2200:5200)}}
 const anySit=()=>!!J.start&&Object.values(J.sits).some(a=>a&&a.length);
-const howStage=()=>!anySit()?0:J.learned===false?1:((J.cp||0)>=1||J.number>1)?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
-function howText(){const p=$('paneHow');if(!p)return;const t=['To begin, press and hold the stone for your first 3-minute moment.','7 moments in one day.','Arrive 7 times a day, on 7&nbsp;days. Each full day counts.','Arrive 7 times a day, on 21&nbsp;days. Each full day counts.'][howStage()];p.innerHTML='<p class="plain">'+t+'</p>';if(J.seenHow&&J.howAt!==undefined)document.body.classList.toggle('fresh',J.howAt!==howStage())}
+const howLine=()=>VER>1?'Now '+SITS+' moments of '+MINS+'&nbsp;minutes a day, on 21&nbsp;days. Each full day counts.':['To begin, press and hold the stone for your first 3-minute moment.','7 moments in one day.','Arrive 7 times a day, on 7&nbsp;days. Each full day counts.','Arrive 7 times a day, on 21&nbsp;days. Each full day counts.'][howStage()];
+const howStage=()=>VER>1?2+VER:!anySit()?0:J.learned===false?1:((J.cp||0)>=1||J.number>1)?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
+function howText(){const p=$('paneHow');if(!p)return;const t=howLine();p.innerHTML='<p class="plain">'+t+'</p>';if(J.seenHow&&J.howAt!==undefined)document.body.classList.toggle('fresh',J.howAt!==howStage())}
 const paused=()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}}; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
 function checkpoint(){if(!(window.parent!==window)||!J.start||J.closed)return;const r=referentRebase({start:J.start,today:key(today()),maps:[J.sits,J.notes],complete:d=>(J.sits[d]||[]).length>=SITS});let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}
 window.completeDay=()=>{if(!J.start)return;const d=key(today());J.sits[d]=Array.from({length:SITS},(_,i)=>Date.now()-i*1000);save();render()};
@@ -330,7 +336,7 @@ $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
   <circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="#4a4845" stroke-width="11.0" style="transition:opacity .9s ease,stroke .9s ease"/>
   <circle id="wFill" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0" style="transform-box:fill-box;transform-origin:center"/>
   <circle id="wBreath" cx="${WX}" cy="${WY}" r="${DOTR-3}" fill="var(--ink)" opacity="0"/>
-  <g id="fadeB" class="fade">${Array.from({length:7},(_,i)=>{const r=WR+19,a=(-90+(i+.5)*360/7)*Math.PI/180;
+  <g id="fadeB" class="fade">${Array.from({length:SITS},(_,i)=>{const r=WR+19,a=(-90+(i+.5)*360/SITS)*Math.PI/180;
     return `<circle id="s${i}" cx="${(WX+r*Math.cos(a)).toFixed(2)}" cy="${(WY+r*Math.sin(a)).toFixed(2)}" r="4.6"/>`}).join('')}
   </g><circle id="sweepHalo" r="10.8" fill="var(--ink)" opacity="0"/><circle id="sweepDot" r="${DOT}" fill="var(--ink)" opacity="0"/>
   <circle id="wGrow" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" style="opacity:0;transform-box:fill-box;transform-origin:center"/>
@@ -442,7 +448,7 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 /* ---- the sit ---- */
 function beginSit(){
   $('stP').style.opacity=0; /* locked in: the stone goes, the window stays (Kevin, Dec 19) */
-  sitting=true;t0=Date.now();dur=J.short?10e3:180e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);buzz(120);render();if(J.stone)setHold(0);
+  sitting=true;t0=Date.now();dur=J.short?10e3:MINS*60e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);buzz(120);render();if(J.stone)setHold(0);
   timer=setInterval(tick,250);tick();
 }
 function cancelSit(){$('stP').style.opacity=1;clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;save();wake(false);setHold(0);render()}
@@ -598,7 +604,7 @@ function openReview(){
     const ts=(J.sits[keyAt(i)]||[]).slice().sort((a,b)=>a-b),n=ts.length;tot+=n;if(n)ds++;
     const xs=ts.map(tpos);for(let j=1;j<xs.length;j++)xs[j]=Math.max(xs[j],xs[j-1]+.045);
     if(xs.length&&xs[xs.length-1]>1){xs[xs.length-1]=1;for(let j=xs.length-2;j>=0;j--)xs[j]=Math.min(xs[j],xs[j+1]-.045)}
-    rows+=`<div class="rw"><span class="dn">${i+1}</span><i class="mk ${n>=SITS?'full':n?'soft':''}"></i><div class="tr">${xs.map(x=>`<i class="sd" style="left:${(x*100).toFixed(1)}%"></i>`).join('')}</div><span class="ct">${n?n*3+'m':''}</span></div>`;
+    rows+=`<div class="rw"><span class="dn">${i+1}</span><i class="mk ${n>=SITS?'full':n?'soft':''}"></i><div class="tr">${xs.map(x=>`<i class="sd" style="left:${(x*100).toFixed(1)}%"></i>`).join('')}</div><span class="ct">${n?n*MINS+'m':''}</span></div>`;
     const ns=(J.notes[keyAt(i)]||[]).slice().sort((a,b)=>a.m-b.m);
     if(ns.length){const d=new Date(s);d.setDate(d.getDate()+i);cnt+=ns.length;
       nl+=ns.map(x=>`<div class="nt"><span>day ${i+1} · ${esc(fmtD(d))} · ${hm(x.m)}</span><div>${esc(x.t)}</div></div>`).join('')}
@@ -667,7 +673,7 @@ window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min
 const runP=(ms,f,done)=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
 window.demoOpening=()=>{if(starting||sitting)return;const keep=J.start?JSON.stringify(J):null;J=Object.assign(blank(),{seenHow:true,quick:J.quick,short:J.short,m61:true});render();runP(BEGIN_HOLD,p=>setHold(p),()=>{setHold(1);beginAnim();if(keep)setTimeout(()=>{J=Object.assign(blank(),JSON.parse(keep));save();render()},19000)})};
 referentWord($('paneWord'),'ma');
-window.referentHowNow=()=>({stage:howStage(),text:[['To begin, press and hold the stone for your first 3-minute moment.','7 moments in one day.','Arrive 7 times a day, on 7&nbsp;days. Each full day counts.','Arrive 7 times a day, on 21&nbsp;days. Each full day counts.'][howStage()]],tips:['Interrupted? Hold the stone again during a moment to undo it. It won\'t count.']});
+window.referentHowNow=()=>({stage:howStage(),text:[howLine()],tips:['Interrupted? Hold the stone again during a moment to undo it. It won\'t count.']});
 function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-home-seen-arrive')}catch(e){}
   if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full)firstSeen()}else if(full)render()}
 window.referentShown=()=>lessonSync(true);
