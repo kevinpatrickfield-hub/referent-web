@@ -40,6 +40,9 @@ textarea,input{-webkit-user-select:text;user-select:text;background:transparent;
 body.fresh #how span{color:var(--ink)}
 #name{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px;padding:18px 14px;z-index:3}
 #name span{color:rgba(138,135,131,.85);font-size:13px;letter-spacing:.02em}
+/* inside the app (Kevin, Dec 21: everything combined): the name bottom left and origin bottom right, as in every practice; the ? top left */
+html.emb #name{right:auto;left:6px}html.emb #how{bottom:auto;top:calc(env(safe-area-inset-top) + 6px)}html.emb #ver{display:none!important}
+#out{display:none;position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px;padding:14px;z-index:3}html.emb #out{display:block}#out svg{display:block;width:30px;height:30px}
 #ver{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;color:var(--dim);font-size:11px;pointer-events:none}
 
 /* tell */
@@ -119,6 +122,7 @@ body.bare #lineIn{opacity:.15}
 <button id="how" aria-label="how this works"><span>?</span></button>
 <button id="name" aria-label="referent · dream"><span>dream</span></button>
 <div id="ver"></div>
+<button id="out" aria-label="home"></button>
 
 <section id="tell" class="v">
   <div class="bar"><button id="tellBack" aria-label="back">‹</button><span></span><button id="tellKeep" class="act">DONE</button></div>
@@ -197,7 +201,8 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.4';
+const VERSION='0.5';
+const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
 const MAX_N=5,MAX_V=2,MAX_ALL=8,PASSES=3,N_SEC=20,V_SEC=10,BARE_SEC=3;
@@ -214,7 +219,7 @@ const isNight=()=>{if(J.force)return J.force==='night';const h=new Date().getHou
 $('ver').textContent='v'+VERSION;$('tVer').textContent='dream v'+VERSION;
 
 function show(id){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id===id));
-  const home=id==='home';['how','name','ver'].forEach(x=>$(x).style.display=home?'':'none')}
+  const home=id==='home';['how','name','ver','out'].forEach(x=>$(x).style.display=home?'':'none')}
 
 /* ---- sound: arrive's bell; a quieter one between visits ---- */
 let ac=null;
@@ -476,6 +481,7 @@ $('tClose').onclick=()=>{$('test').hidden=true};
 /* the keyboard: every page sits above it, so the word and its ring stay in view while you write */
 function kb(){const v=window.visualViewport;if(!v)return;const k=Math.max(0,innerHeight-v.height-v.offsetTop);document.documentElement.style.setProperty('--kb',k+'px')}
 if(window.visualViewport){visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}
+if(EMB){const goHome=()=>{try{parent.referentHome()}catch(e){}};$('out').innerHTML=referentSign.svg('origin','#9a9a9a');$('out').onclick=goHome;$('name').onclick=goHome}
 drawHome();
 </script>
 </body>
