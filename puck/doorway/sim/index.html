@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#151413">
+<title>the doorway on the puck · simulator</title>
+<style>
+:root{color-scheme:dark;--ink:#faf9f6;--soft:#7f7c78}
+html,body{margin:0;height:100%;background:#151413;color:var(--soft);font:14px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px 12px;box-sizing:border-box}
+.puck{width:min(86vw,520px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a29d95,#86817a 60%,#77726b);
+  box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 2px 3px rgba(255,255,255,.18),inset 0 -3px 6px rgba(0,0,0,.25);display:grid;place-items:center;touch-action:none}
+.glass{width:87%;aspect-ratio:1;border-radius:50%;background:#000;overflow:hidden;box-shadow:inset 0 0 0 2px #0b0b0b,0 0 0 3px #5f5b55}
+canvas{width:100%;height:100%;display:block;border-radius:50%;cursor:pointer}
+.tests{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;max-width:520px}
+.tests button{font:inherit;color:var(--soft);background:none;border:1px solid #2f2d2b;border-radius:16px;padding:6px 14px;cursor:pointer}
+.tests button.on{color:var(--ink);border-color:var(--soft)}
+p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
+</style>
+</head>
+<body>
+<main>
+  <div class="puck" id="puck"><div class="glass"><canvas id="c" width="466" height="466" aria-label="Press and hold the centre"></canvas></div></div>
+  <div class="tests">
+    <button id="bMorning">next morning</button>
+    <button id="bQuick">rest after 8 s (not 20)</button>
+  </div>
+  <p>The same code the puck runs, compiled for the browser. Press and hold the centre: 3 seconds of nothing, then a ring wraps the edge, and when it closes the eye opens. Tell the dream; tap to move on, then tap to keep words as they pass. Left alone through the day, origin folds back to the resting face; a touch brings it back. Hold the centre again at night. The eye opens once a day: "next morning" lets it open again. The screen sleeps after 30 seconds at rest, as on the puck.</p>
+</main>
+<script>
+(async()=>{
+const K='referent-puck-door-sim-1', SLEEP=30000;
+const {instance}=await WebAssembly.instantiate(await (await fetch('door.wasm')).arrayBuffer(),{});
+const w=instance.exports, mem=()=>new Uint8Array(w.memory.buffer);
+const today=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2000,0,1))/864e5)};
+const ms=()=>Math.floor(performance.now())>>>0;
+let closed=-1;try{const s=localStorage.getItem(K);if(s!=null)closed=+s}catch(e){}
+w.init(ms(),today(),closed);
+const save=()=>{try{localStorage.setItem(K,String(w.closed_day()))}catch(e){}};
+
+const cv=document.getElementById('c'),cx=cv.getContext('2d'),img=cx.createImageData(466,466),px=img.data;
+const LR=new Uint8Array(256),LG=new Uint8Array(256),LB=new Uint8Array(256);
+for(let l=0;l<256;l++){LR[l]=l;LG[l]=Math.round(l*.985);LB[l]=Math.round(l*(.93+.055*l/255))}
+const paint=p=>{const m=mem();for(let i=0,j=0;i<466*466;i++,j+=4){const v=m[p+i];px[j]=LR[v];px[j+1]=LG[v];px[j+2]=LB[v];px[j+3]=255}cx.putImageData(img,0,0)};
+let last=ms(),screen=true,down=false,auto=null;
+function frame(){
+  if(auto==null){
+    const t=ms(),ev=w.tick(t,today());
+    if(ev&1)save();
+    if(w.busy()||down)last=t;
+    const want=t-last<SLEEP;
+    if(want)paint(w.render());else if(screen){cx.fillStyle='#000';cx.fillRect(0,0,466,466)}
+    screen=want}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+/* for frames: __at(seconds) draws one moment of the whole day */
+window.__len=()=>w.seq_len();window.__at=s=>{auto=s;paint(w.render_at(s))};
+
+const pk=document.getElementById('puck');
+const at=e=>{const b=cv.getBoundingClientRect();return[Math.round((e.clientX-b.left)/b.width*466),Math.round((e.clientY-b.top)/b.height*466)]};
+pk.addEventListener('pointerdown',e=>{down=true;const wasAsleep=!screen;last=ms();const[x,y]=at(e);w.touch(1,x,y,ms());try{pk.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+['pointerup','pointercancel'].forEach(ev=>pk.addEventListener(ev,e=>{if(!down)return;down=false;const[x,y]=at(e);w.touch(0,x,y,ms())}));
+document.addEventListener('contextmenu',e=>e.preventDefault());
+const $=id=>document.getElementById(id);
+$('bMorning').onclick=()=>{w.morning();last=ms()};
+$('bQuick').onclick=()=>{const on=$('bQuick').classList.toggle('on');w.idle_s(on?8:20)};
+})();
+</script>
+</body>
+</html>
