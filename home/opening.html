@@ -15,7 +15,7 @@ canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block}
 
 <script src="signs.js"></script>
 <script>
-/* referent · opening, in the app (from the exploration "referent · opening", v0.13, Dec 21). The first open: the plain stone,
+/* referent · opening, in the app (from the exploration "referent · opening", v0.16, Dec 21). The first open: the plain stone,
    the words round it; hold and a soft light grows in it, breathes once and shrinks into a dot no wider than a line; the
    outline fades; one line, then two, then three, loosely joined, turning until they lock into home's three axes, and the
    figure settles as home. Then the app takes over: the home screen is underneath, in the same place, and origin's first
@@ -82,10 +82,16 @@ function frame(st){
 }
 
 /* the words in a circle round the stone, as they might run round the edge of the puck */
-const WORDS='referent · am i dreaming? · ',RR=150;
+/* the words on a circle over the stone, once (sketch v0.16, Kevin: "referent" once, nothing repeats on a page): letters of a word close together, the words far apart round the whole circle; the lower arc reads upright, as on a coin */
+const RING='referent · am i dreaming?',RR=150;
 function ring(a){const RY=CY+(480-370)*SS;g.save();g.globalAlpha=a;g.fillStyle=GREY;g.font='13px -apple-system,"Helvetica Neue",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
-  const txt=WORDS+WORDS+WORDS,ws=[...txt].map(c=>g.measureText(c).width),tot=ws.reduce((x,y)=>x+y,0),sp=(2*Math.PI*RR-tot)/txt.length;
-  let ang=-Math.PI/2-(ws.slice(0,8).reduce((x,y)=>x+y,0)+8*sp)/2/RR;[...txt].forEach((c,i)=>{const w=ws[i]+sp,mid=ang+(w/2)/RR;g.save();g.translate(CX+RR*Math.cos(mid),RY+RR*Math.sin(mid));g.rotate(mid+Math.PI/2);g.fillText(c,0,0);g.restore();ang+=w/RR});
+  const words=RING.split(' '),G1=7,cw=c=>g.measureText(c).width;
+  const ww=w=>[...w].reduce((x,c)=>x+cw(c),0)+G1*(w.length-1);
+  const ink=words.reduce((t,w)=>t+ww(w),0),G2=(2*Math.PI*RR-ink)/words.length;
+  let ang=-Math.PI/2-ww(words[0])/2/RR;
+  words.forEach(w=>{const span=ww(w)/RR,cen=ang+span/2,low=Math.sin(cen)>.25;
+    let t=low?ang+span:ang;[...w].forEach((c,k)=>{const d=(cw(c)/2)/RR,mid=low?t-d:t+d;g.save();g.translate(CX+RR*Math.cos(mid),RY+RR*Math.sin(mid));g.rotate(low?mid-Math.PI/2:mid+Math.PI/2);g.fillText(c,0,0);g.restore();
+      const step=(cw(c)+(k<w.length-1?G1:0))/RR;t+=low?-step:step});ang+=span+G2/RR});
   g.restore()}
 function axes(tb,core){
   const k=sm(TL.tilt,TL.spin,tb),wob=Math.sin(Math.PI*sm(TL.tilt,TL.spin,tb));
