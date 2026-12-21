@@ -103,7 +103,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="research.js"></script>
 <script>
 {
-const VERSION='1.98'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.99'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;
@@ -356,7 +356,7 @@ const TB={ /* unlocked: under every practice, complete today and next day (Kevin
 };
 /* tester: mark a practice's whole journey complete (or not), for the lines and the lessons */
 function tComplete(id,undo){const k='referent-home-'+id,j=read(k)||{};
-  if(id==='rest')j.cp=undo?0:3;else if(id==='witness'||id==='ask'){j.done={};if(!undo)(id==='ask'?['share','echo','drift','gaze','ask1','stream','note']:['sharet','echot','driftt','followt','notet','askt','gazet']).forEach(n=>j.done[n]=1)}
+  if(id==='rest'){j.cp=undo?0:3;j.number=undo?1:2;j.start=null;j.wk=0}else if(id==='witness'||id==='ask'){j.done={};if(!undo)(id==='ask'?['share','echo','drift','gaze','ask1','stream','note']:['sharet','echot','driftt','followt','notet','askt','gazet']).forEach(n=>j.done[n]=1)}
   else if(id==='look'){j.number=undo?1:2}else{j.number=undo?1:2;j.closed=false}
   try{localStorage.setItem(k,JSON.stringify(j))}catch(e){}}
 window.referentTComplete=tComplete;
