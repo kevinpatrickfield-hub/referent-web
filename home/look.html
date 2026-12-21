@@ -49,7 +49,8 @@ body.fresh #how span{color:var(--ink)}
 #cam{opacity:0;transition:opacity .9s ease}
 #cam.on{opacity:1}
 #vf{position:absolute;left:90px;top:104.5px;width:180px;height:180px;overflow:hidden;background:#0c0c0c}
-#vf video{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);display:block}
+#vf video{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+#vf canvas{width:100%;height:100%;display:block;filter:grayscale(1) contrast(1.05)} /* the picture drawn square ourselves, a little zoomed, so it fills the window whichever way the phone is held (Kevin, Dec 21) */
 #vfArt{position:absolute;inset:0;width:360px;height:413px;pointer-events:none}
 #camMsg{position:absolute;left:30px;right:30px;top:184px;text-align:center;color:var(--info);font-size:13px}
 #camHold{position:absolute;inset:0;touch-action:none}
@@ -118,7 +119,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 
 <section id="cam" class="page" hidden>
   <div class="stage">
-    <div id="vf"><video id="video" playsinline muted autoplay></video></div>
+    <div id="vf"><video id="video" playsinline muted autoplay></video><canvas id="vfc" width="360" height="360"></canvas></div>
     <div id="camMsg"></div>
     <svg id="vfArt" viewBox="0 0 360 413"><g id="vfC" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></g></svg>
     <div id="camHold"></div>
@@ -343,10 +344,14 @@ async function openCam(){
   stream=await got;
   if(!stream){closeCam();camOpen=false;pending=newKey();J.shots[pending]={id:null,t:Date.now(),note:''};save();openNotice();return} /* no camera: straight to the words */
   video.srcObject=stream;try{await video.play()}catch(e){}
+  cancelAnimationFrame(vfRaf);const vc=$('vfc').getContext('2d');const paint=()=>{if(!stream)return;const c=crop();if(c)vc.drawImage(video,c[0],c[1],c[2],c[2],0,0,360,360);vfRaf=requestAnimationFrame(paint)};vfRaf=requestAnimationFrame(paint);
   $('cam').hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('cam').classList.add('on');setTimeout(()=>{sign.innerHTML=''},900)}));
 }
+/* the centre square of the picture, zoomed in a little (90% of the short side) */
+const ZOOM=.9;let vfRaf=0;
+function crop(){const vw=video.videoWidth,vh=video.videoHeight;if(!vw||!vh)return null;const side=Math.min(vw,vh)*ZOOM;return [(vw-side)/2,(vh-side)/2,side]}
 let micKeep=null;const dropMic=()=>{if(micKeep){micKeep.getTracks().forEach(t=>t.stop());micKeep=null}};
-function closeCam(){if(stream){const a=stream.getAudioTracks().filter(t=>t.readyState==='live');stream.getVideoTracks().forEach(t=>t.stop());micKeep=a.length?new MediaStream(a):null;stream=null}video.srcObject=null;$('cam').hidden=true;$('cam').classList.remove('on');camOpen=false}
+function closeCam(){cancelAnimationFrame(vfRaf);if(stream){const a=stream.getAudioTracks().filter(t=>t.readyState==='live');stream.getVideoTracks().forEach(t=>t.stop());micKeep=a.length?new MediaStream(a):null;stream=null}video.srcObject=null;$('cam').hidden=true;$('cam').classList.remove('on');camOpen=false}
 $('cBack').onclick=()=>{closeCam();dropMic();BUSY(false);render()};
 let pending=null;
 press($('camHold'),{ms:SHOT_MS,wait:0,back:300,can:()=>camOpen&&!pending,draw:vfDraw,onHold:take});
@@ -354,8 +359,9 @@ async function take(){
   if(pending)return;pending=newKey();
   click();buzz(60);$('black').classList.add('on');
   let blob=null;const vw=video.videoWidth,vh=video.videoHeight;
-  if(stream&&vw){const side=Math.min(vw,vh),out=Math.min(side,1440),cv=document.createElement('canvas');cv.width=cv.height=out;
-    cv.getContext('2d').drawImage(video,(vw-side)/2,(vh-side)/2,side,side,0,0,out,out);
+  const c=crop();
+  if(stream&&c){const side=c[2],out=Math.round(Math.min(side,1440)),cv=document.createElement('canvas');cv.width=cv.height=out;
+    cv.getContext('2d').drawImage(video,c[0],c[1],side,side,0,0,out,out);
     blob=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.9))}
   closeCam();
   const id=today()+'-'+Date.now();
