@@ -103,10 +103,10 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="research.js"></script>
 <script>
 {
-const VERSION='2.04'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='2.05'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
-let FIT=null;
+let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
 /* each page keeps its own 360 x 413 layout, placed like home; its corners move out to the screen's corners */
 /* a practice never scrolls: iPhone can leave a page shifted up after the keyboard closes (Kevin, Dec 20: arrive drifted up),
    so whenever a frame or the app is scrolled and no text box is in use, it goes back to the top */
@@ -294,7 +294,7 @@ function open(a){
 /* each practice's corner name calls this: back to the six */
 /* the way out is the practice's own sign, bottom left, mirroring its name bottom right: you step back out through it (Kevin, Dec 17) */
 /* in a practice the way out is an arrow pointing back toward the centre along its axis, bottom right (Kevin, Dec 17) */
-function outFor(a){const k=APPS.indexOf(a);if(k<0)return;const d=ANG[POS[k]]+180;
+function outFor(a){const k=APPS.indexOf(a);if(k<0&&a!==FLOW&&a!==OPENP&&a!==DREAMP)return;const d=k<0?0:ANG[POS[k]]+180; /* flow, open and dream use the same corner, so it never shifts between pages (review, Dec 21) */
   /* the way out is the practice's own sign, bottom right (Kevin, Dec 19: "Arrive should be the circle. Orient is only in the bottom corner one time.") */
   /* rooms and doors (Kevin, Dec 20): the way home from a practice is an arrow pointing back along its axis to the centre, the direction you came from (arrive down, become up) */
   void d;$('out').innerHTML=referentSign.svg('origin','#9a9a9a','arr'); /* doors open outward (Kevin, Dec 20): bottom right is always origin, the way home */
