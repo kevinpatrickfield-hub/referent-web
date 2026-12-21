@@ -395,8 +395,9 @@ static void gather(float tc, float hp, float ff)
    each lash halfway between square to the lid and square to the rim; the lid turns about the eye's horizontal axis.
    Units: the screen's radius is 100 ---- */
 static const float LIDP[4][2] = { { -72, -2 }, { -40, -42 }, { 40, -42 }, { 72, -2 } };
-#define LID_IRIS 23.f
-#define LID_PUP 10.f
+#define LID_IRIS 19.f
+#define LID_PUP 8.5f
+#define LID_CLEAR 7.f
 #define LID_OFF 13.f
 #define LID_LEN 18.f
 static float bzc(float t, int i) { float u = 1 - t; return u * u * u * LIDP[0][i] + 3 * u * u * t * LIDP[1][i] + 3 * u * t * t * LIDP[2][i] + t * t * t * LIDP[3][i]; }
@@ -430,7 +431,7 @@ static void lid_init(void)
         LIDY[q] = mix(py[i], py[i + 1], pm_clamp(f, 0, 1));
     }
 }
-static float lid_y(float x)   /* screen units; 0 outside the lid */
+static float __attribute__((unused)) lid_y(float x)   /* screen units; 0 outside the lid */
 {
     if (x <= -72 || x >= 72) return 0;
     float f = (x + 72) / 144 * LIDN;
@@ -442,27 +443,15 @@ static void drawn_eye(float open, float light, float z)
 {
     float k = 2.33f * z, c = mix(GREY, INK, cl(light)), lw = pm_max(4, 5.5f * pm_min(z, 1.4f));
     float cp = pm_cos(PM_PI * (1 - ez(cl(open))));
-    if (cp > -.995f) {
-        /* the iris and pupil, only between the lid and where it rests */
-        float ri = LID_IRIS * k, rp = LID_PUP * k;
-        int y0 = (int)(C - ri - 1), y1 = (int)(C + ri + 2), x0 = (int)(C - ri - 1), x1 = (int)(C + ri + 2);
-        if (y0 < 0) y0 = 0;
-        if (x0 < 0) x0 = 0;
-        if (y1 > N) y1 = N;
-        if (x1 > N) x1 = N;
-        for (int y = y0; y < y1; y++)
-            for (int x = x0; x < x1; x++) {
-                float dx = x + .5f - C, dy = y + .5f - C, d = pm_sqrt(dx * dx + dy * dy);
-                float ci = pm_clamp(ri - d + .5f, 0, 1);
-                if (ci <= 0) continue;
-                float ly = lid_y(dx / k) * k, top = ly * cp, bot = -ly;
-                float cv = pm_clamp(dy - top + .5f, 0, 1) * pm_clamp(bot - dy + .5f, 0, 1);
-                if (cv <= 0) continue;
-                float cpup = pm_clamp(rp - d + .5f, 0, 1);
-                blend(&FB[y * N + x], c, ci * cv);
-                if (cpup > 0) blend(&FB[y * N + x], 0, cpup * cv);
-            }
+    /* the iris: as large as it can be and still stand clear of the lid (Kevin: it never touches it), up to its full size,
+       so it grows from the point as the lid lifts and shrinks back before it comes down */
+    float room = 0;
+    if (cp > 0) {
+        room = 1e9f;
+        for (int i = 0; i <= 64; i++) { float t = i / 64.f, x = bzc(t, 0), y = bzc(t, 1) * cp; room = pm_min(room, pm_sqrt(x * x + y * y)); }
     }
+    float ri = pm_max(0, pm_min(LID_IRIS, room - lw / 2 / k - LID_CLEAR));
+    if (ri > 0) { disc(C, C, ri * k, c, 1); disc(C, C, ri * LID_PUP / LID_IRIS * k, 0, 1); }
     mask_begin();
     float px = C + LIDP[0][0] * k, py = C + LIDP[0][1] * k * cp;
     for (int i = 1; i <= 64; i++) {
@@ -497,6 +486,8 @@ static void drawn_eye(float open, float light, float z)
 #define W_ZOOM 3.f
 #define W_LEN (W_OPEN + W_HOLD + W_ZOOM + .8f)
 #define OPEN_HOLD 1.f
+#define RIM 222.f   /* inside the pupil, a thin rim of the white iris stays round the edge (Kevin): you are inside the pupil */
+static void rim(float a) { ring(C, C, RIM + 12, 24, INK, a, 1); }
 #define FOLD .9f
 #define BLOOM .8f
 static void edge_ring(float q, float a) { if (q > 0) ring(C, C, EDGE, 3.5f, INK, a, cl(q)); }
@@ -602,16 +593,17 @@ static void frame(int m, float t, float h, uint16_t kept)
     case DG_WAKE:   /* the lid opens; a moment; into the pupil's black */
         if (t < W_OPEN) { drawn_eye(t / W_OPEN, t / W_OPEN, 1); edge_ring(1, 1 - sm(0, .8f, t)); return; }
         {
-            float t2 = t - W_OPEN - W_HOLD, z = pm_exp(pm_log(OUTSIDE / (LID_PUP * 2.33f)) * pm_pow(sm(0, W_ZOOM, t2), 2));
+            float t2 = t - W_OPEN - W_HOLD, z = pm_exp(pm_log(RIM / (LID_PUP * 2.33f)) * pm_pow(sm(0, W_ZOOM, t2), 2));
             drawn_eye(1, 1, z);
             dream_view(sm(W_ZOOM - .2f, W_ZOOM + 1, t2), t2 - W_ZOOM);
         }
         return;
-    case DG_DREAM: dream_view(1, t + .8f); return;
-    case DG_WORDS: dream_view(1 - sm(0, .8f, t), t + 5); words_view(t, kept, 1); return;
+    case DG_DREAM: rim(1); dream_view(1, t + .8f); return;
+    case DG_WORDS: rim(1); dream_view(1 - sm(0, .8f, t), t + 5); words_view(t, kept, 1); return;
     case DG_OUT:
         if (t < OUT_AXES) {
             float k = pm_pow(ez(t / OUT_RING), .6f), r = mix(OUTSIDE, POINT, k);
+            rim(1 - sm(.3f, .8f, t));
             words_view(words_end(), kept, 1 - sm(0, 1, t));
             disc(C, C, pm_max(r, POINT), INK, sm(0, .5f, t));
             return;

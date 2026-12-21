@@ -34,7 +34,7 @@ p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
 </main>
 <script src="../../home/signs.js"></script>
 <script>
-/* dream as the doorway on the puck (mockup v0.12, Dec 21; v0.12: the lid oblong and a little flatter, lines a little thinner, no lower lid, each lash halfway between square to the lid and square to the rim; v0.11: Kevin's drawn eye: white lines on black, two lids apart at the corners, a solid white iris with a black pupil, five floating lashes on lines from the centre; the lower lid switchable; v0.10: a 1 s hold opens the day's resting face; the eye with a line through it, or the rising sun; the big eye, white with a black pupil, its lid rolling round it; closed all night; v0.9: the resting face looks like a watch (hour marks subdivided) and tells no time; v0.8: no stone, the point at rest; the day's resting face, a quick or slow wake from it, and the crossing into white; v0.7: words round the whole edge, the dream\'s words one at a time, am I dreaming? at night; v0.6 rests on the symbol with its words round the edge; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
+/* dream as the doorway on the puck (mockup v0.13, Dec 21; v0.13: the iris never touches the lid, growing from the point as it lifts; inside the pupil a thin white rim stays round the edge; v0.12: the lid oblong and a little flatter, lines a little thinner, no lower lid, each lash halfway between square to the lid and square to the rim; v0.11: Kevin's drawn eye: white lines on black, two lids apart at the corners, a solid white iris with a black pupil, five floating lashes on lines from the centre; the lower lid switchable; v0.10: a 1 s hold opens the day's resting face; the eye with a line through it, or the rising sun; the big eye, white with a black pupil, its lid rolling round it; closed all night; v0.9: the resting face looks like a watch (hour marks subdivided) and tells no time; v0.8: no stone, the point at rest; the day's resting face, a quick or slow wake from it, and the crossing into white; v0.7: words round the whole edge, the dream\'s words one at a time, am I dreaming? at night; v0.6 rests on the symbol with its words round the edge; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
    Kevin: dream is how the puck shuts off at night and wakes in the morning; the eye shuts, the eye opens, and from the eye
    the axes form; with dream mode on, the stone is taken out. The eye is dream's (dream/index.html); the axes and their
    timing are the opening sketch's (claude.ai artifact "referent · opening"), drawn at the puck's 466 x 466 screen. */
@@ -197,7 +197,7 @@ const D_UP=.56,D_LO=.5,D_IRIS=.32,D_PUP=.11,
    each lash halfway between square to the lid and square to the rim (the average of the lid's normal and the line from the
    centre), at 16, 34, 50, 66 and 84% along the lid, 13 off it and 18 long. Opening and closing, the lid turns about the eye's
    horizontal axis, as a lid rolls over an eyeball: open it arches above the iris, edge-on it is a line, closed it hangs below */
-const DL={lid:[[-72,-2],[-40,-42],[40,-42],[72,-2]],at:[.16,.34,.5,.66,.84],off:13,len:18,iris:23,pup:10};
+const DL={lid:[[-72,-2],[-40,-42],[40,-42],[72,-2]],at:[.16,.34,.5,.66,.84],off:13,len:18,iris:19,pup:8.5,clear:7};   // the iris never touches the lid (Kevin): it keeps clear by 'clear', growing from the point as the lid lifts
 const bz=(t,i)=>{const q=DL.lid,u=1-t;return u*u*u*q[0][i]+3*u*u*t*q[1][i]+3*u*t*t*q[2][i]+t*t*t*q[3][i]};
 const DL_LASH=(()=>{const N=400,pts=[],acc=[0];for(let i=0;i<=N;i++)pts.push([bz(i/N,0),bz(i/N,1)]);
   for(let i=1;i<=N;i++)acc.push(acc[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
@@ -210,8 +210,10 @@ function drawnEye(open,light,z=1,a=1){if(a<=0)return;const k=2.33*z,c=cmix(GREY,
   g.setTransform(DPR,0,0,DPR,0,0);g.save();g.globalAlpha=a;g.translate(C,C);g.lineCap='round';g.lineJoin='round';g.lineWidth=lw;
   const lid=(f,rev)=>{for(let i=0;i<=n;i++){const t=rev?1-i/n:i/n,q=T([bz(t,0),bz(t,1)],f);g.lineTo(q[0],q[1])}};
   const isOpen=cp>-.995;
-  if(isOpen){g.save();g.beginPath();lid(cp);lid(-1,true);g.closePath();g.clip();   // the iris shows only between the lid and where it rests, drawn or not
-    g.fillStyle=rgb(c);g.beginPath();g.arc(0,0,DL.iris*k,0,7);g.fill();g.fillStyle='#000';g.beginPath();g.arc(0,0,DL.pup*k,0,7);g.fill();g.restore()}
+  /* the iris: as large as it can be and still stand clear of the lid, up to its full size; nothing while the lid is down */
+  let room=1e9;if(cp>0)for(let i=0;i<=n;i++){const t=i/n,x=bz(t,0),y=bz(t,1)*cp;room=Math.min(room,Math.hypot(x,y))}else room=0;
+  const ri=Math.max(0,Math.min(DL.iris,room-lw/2/k-DL.clear));
+  if(ri>0){g.fillStyle=rgb(c);g.beginPath();g.arc(0,0,ri*k,0,7);g.fill();g.fillStyle='#000';g.beginPath();g.arc(0,0,ri*DL.pup/DL.iris*k,0,7);g.fill()}
   g.strokeStyle=rgb(c);
   g.beginPath();lid(cp);g.stroke();                               // the lid
   if(LOWER&&isOpen){g.beginPath();lid(-1);g.stroke()}             // the lower lid, where the lid comes to rest
@@ -232,7 +234,8 @@ function bigEye(open,light,z=1,a=1){if(a<=0)return;if(DRAWN)return drawnEye(open
   LASH.forEach(f=>{const x=f*R,y=yu(x),L=R*.2*(1-.25*Math.abs(f)),dx=f*.9,dy=-up,m=Math.hypot(dx,dy);if(m<.05)return;
     g.beginPath();g.moveTo(x,y+(-dy/m)*lw*.2);g.lineTo(x+dx/m*L,y+dy/m*L);g.stroke()});
   g.restore()}
-const BIG={open:2,hold:.6,zoom:3};                   // the morning: the lid opens, a moment, then into the pupil
+const BIG={open:2,hold:.6,zoom:3},RIM=222;   // inside the pupil, a thin rim of the white iris stays round the edge (Kevin): you are inside the pupil
+const rim=a=>{if(a>0&&DOOR==='big'&&DRAWN){g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=a;g.strokeStyle=rgb(INK);g.lineWidth=24;g.beginPath();g.arc(C,C,RIM+12,0,7);g.stroke();g.globalAlpha=1}};                   // the morning: the lid opens, a moment, then into the pupil
 const bigWake=()=>BIG.open+BIG.hold+BIG.zoom+.8;
 const BIGC={ring:3,grow:[3,4.6],shut:[5.2,7.4],dim:[6.6,8.6],words:[8,9.6],end:10};   // the night: white to the point, the point grows into the open eye, it closes
 const SYM=1.8;                                    // the symbol gives way to the closed eye, before it opens
@@ -285,7 +288,7 @@ function frame(st){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect
   if(st.m==='night'&&DOOR==='big'){bigEye(0,0);bigWords(1);edgeRing(ringOf(st.h||0));return}   // the closed eye, all night
   if(st.m==='wake'&&DOOR==='big'){                                          // the lid opens; a moment; into the pupil's black
     bigWords(1-sm(0,1,t));if(t<BIG.open){bigEye(t/BIG.open,t/BIG.open);edgeRing(1,1-sm(0,.8,t));return}
-    const t2=t-BIG.open-BIG.hold,z=Math.exp(Math.log(OUTSIDE/(DRAWN?DL.pup*2.33:PUP*eyeR()))*Math.pow(sm(0,BIG.zoom,t2),2));
+    const t2=t-BIG.open-BIG.hold,z=Math.exp(Math.log((DRAWN?RIM:OUTSIDE)/(DRAWN?DL.pup*2.33:PUP*eyeR()))*Math.pow(sm(0,BIG.zoom,t2),2));
     if(z<40)bigEye(1,1,z);dreamView(sm(BIG.zoom-.2,BIG.zoom+1,t2),t2-BIG.zoom);return}
   if(st.m==='close'&&DOOR==='big'){                                         // white down to the point; the point grows into the open eye; it closes
     nightView(1-sm(0,1,t),t+3);
@@ -302,10 +305,10 @@ function frame(st){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect
     eye(1,1,1-sm(.8,2.4,t),{r:0},z);
     if(CROSS==='white'){dreamView(sm(ZI-.2,ZI+1.2,t),t-ZI);disc(r,1-sm(ZI,ZI+.9,t));return}
     hole(r,mix(PUPIL_R,WEIGHT,sm(.8,1.6,t)));dreamView(sm(ZI-.6,ZI+.8,t),t-ZI);return}
-  if(st.m==='dream'){dreamView(1,t+.8);return}                               // the dream, told aloud; a touch ends it
-  if(st.m==='words'){dreamView(1-sm(0,.8,t),t+5);wordsView(t,st.kept||[]);return}  // its words, one at a time; a tap keeps one
+  if(st.m==='dream'){rim(1);dreamView(1,t+.8);return}                               // the dream, told aloud; a touch ends it
+  if(st.m==='words'){rim(1);dreamView(1-sm(0,.8,t),t+5);wordsView(t,st.kept||[]);return}  // its words, one at a time; a tap keeps one
   if(st.m==='out'){                                                          // back out: a ring comes in and becomes the point; the axes grow from it
-    if(t<OUT.axes){const k=Math.pow(ez(t/(OUT.ring[1])),.6),r=mix(OUTSIDE,POINT,k);wordsView(wordsEnd(),st.kept||KEEP_SAMPLE,1-sm(0,1,t));if(CROSS==='white')disc(Math.max(r,POINT),sm(0,.5,t));else hole(r);return}
+    if(t<OUT.axes){const k=Math.pow(ez(t/(OUT.ring[1])),.6),r=mix(OUTSIDE,POINT,k);rim(1-sm(.3,.8,t));wordsView(wordsEnd(),st.kept||KEEP_SAMPLE,1-sm(0,1,t));if(CROSS==='white')disc(Math.max(r,POINT),sm(0,.5,t));else hole(r);return}
     axes(AX_START+(t-OUT.axes),true);return}
   if(st.m==='day'){axes(TL.end,false);edgeRing(ringOf(st.h||0));return}     // home; the long press wraps the ring
   if(st.m==='fold'){const k=ez(Math.min(1,t/FOLD));gather(0,1,1-k);hole(POINT);{const k=.8*sm(FOLD*.4,FOLD,t);ringWords(k);clockFace(k)}return}   // left alone, origin folds back into the point
