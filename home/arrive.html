@@ -334,7 +334,10 @@ $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
     return `<circle id="s${i}" cx="${(WX+r*Math.cos(a)).toFixed(2)}" cy="${(WY+r*Math.sin(a)).toFixed(2)}" r="4.6"/>`}).join('')}
   </g><circle id="sweepHalo" r="10.8" fill="var(--ink)" opacity="0"/><circle id="sweepDot" r="${DOT}" fill="var(--ink)" opacity="0"/>
   <circle id="wGrow" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" style="opacity:0;transform-box:fill-box;transform-origin:center"/>
-  <circle id="wHold" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--ink)" stroke-width="11.0" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>`;
+  <circle id="wHold" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--ink)" stroke-width="11.0" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>
+  <circle id="sitLine" cx="0" cy="0" r="${RING}" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="${2*Math.PI*RING}" stroke-dashoffset="${2*Math.PI*RING}" transform="rotate(-90)" style="opacity:0;transition:opacity 1.2s ease,stroke-dashoffset .25s linear"/>`;
+/* the sit's time: a very thin line fills in around the outside over the 3 minutes, so it's clear how long it takes (Kevin, Dec 21) */
+function tick(){if(!sitting)return;const p=Math.min(1,(Date.now()-t0)/dur),l=$('sitLine');l.setAttribute('stroke-dashoffset',(2*Math.PI*RING*(1-p)).toFixed(2));if(p>=1)finish(new Date(t0))}
 
 function paintRing(growToday){
   const t=J.start&&!J.closed?dayIdx():-1;
@@ -392,6 +395,7 @@ function render(){
   setFill(0);paintWindow(n,0);
   $('fadeB').style.display=J.stone?'none':'';
   $('wBreath').classList.toggle('breath',sitting);
+  {const l=$('sitLine');l.style.opacity=sitting?1:0;if(!sitting)setTimeout(()=>{if(!sitting){l.style.transition='opacity 1.2s ease';l.setAttribute('stroke-dashoffset',(2*Math.PI*RING).toFixed(2));void l.getBoundingClientRect();l.style.transition=''}},1300)}
   $('wBreath').classList.toggle('full',sitting&&J.stone);
   if(sitting)$('wBreath').removeAttribute('opacity');else $('wBreath').setAttribute('opacity','0');
   for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','4.6');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
@@ -439,7 +443,7 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 function beginSit(){
   $('stP').style.opacity=0; /* locked in: the stone goes, the window stays (Kevin, Dec 19) */
   sitting=true;t0=Date.now();dur=J.short?10e3:180e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);buzz(120);render();if(J.stone)setHold(0);
-  timer=setInterval(()=>{if(Date.now()-t0>=dur)finish(new Date(t0))},250);
+  timer=setInterval(tick,250);tick();
 }
 function cancelSit(){$('stP').style.opacity=1;clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;save();wake(false);setHold(0);render()}
 function finish(at){
@@ -656,7 +660,7 @@ setInterval(()=>{if(!sitting&&!holding&&!starting)render()},60000);
    reopened, it carries on, or ends as it would have, so today's count is kept (v0.66) */
 if(J.sitT0&&J.start){t0=J.sitT0;dur=J.sitDur||180e3;
   if(Date.now()-t0>=dur)finish(new Date(t0));
-  else{sitting=true;$('stP').style.opacity=0;wake(true);render();setHold(J.stone?0:1);timer=setInterval(()=>{if(Date.now()-t0>=dur)finish(new Date(t0))},250)}}
+  else{sitting=true;$('stP').style.opacity=0;wake(true);render();setHold(J.stone?0:1);timer=setInterval(tick,250);tick()}}
 /* the tester's 'play the sign': the hold's animation on its own, then back */
 window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>{if(!sitting)setHold(p)})(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{if(!sitting)setHold(0)},1400)};requestAnimationFrame(step)};
 /* the tester's 'play the opening': the hold that begins a journey, then the opening. A journey under way is set aside for it and put back afterwards */
