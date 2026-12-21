@@ -116,7 +116,6 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
   <div id="days"></div>
   <div id="dev"></div>
   <div id="gals" aria-label="galleries"></div>
-  <section id="keep" hidden aria-label="the window that stays"><p>which window stays with you?</p><div class="row" id="keepRow"></div></section>
   <button id="again" hidden aria-label="hold to begin another journey"><svg viewBox="0 0 40 40"><g id="againG" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></g></svg></button>
   <button id="how" aria-label="How this works"><span>?</span></button>
   <button id="name" aria-label="notice: tap to go home"><span>notice</span></button>
@@ -216,13 +215,16 @@ const newKey=()=>{const d=today(),n=countOn(d);return n?d+'#'+(n+1):d};
 /* any 7 full days, not in a row (Kevin, Dec 20): only a past day with fewer than 3 windows leaves the roll; full days stay */
 function streak(){if(!J.start)return;const ks=frames();if(!ks.length)return;const bad=new Set();for(let d=dayOf(ks[0]);d<today();d=addDays(d,1))if(countOn(d)<PER)bad.add(d);
   if(!bad.size)return;J.past=J.past||{};let ch=false;ks.filter(k=>bad.has(dayOf(k))).forEach(k=>{J.past[k]=J.shots[k];delete J.shots[k];ch=true});if(ch)save()}
-/* the gallery (Kevin, Dec 21): 3 galleries of 21, one a version. Every full day gives one window to the gallery: the
-   one that stayed with you, chosen after the day's last window, or else the day's last. 21 days fill it */
+/* the gallery (Kevin, Dec 21): 3 galleries of 21 full days, one a version. Nothing is chosen: when the gallery develops,
+   every window of those days plays through once as a slideshow, with what you said, and then they're let go (deleted).
+   The grid shows each day by its last window */
 const keyIx=k=>+(k.split('#')[1]||1);
 const dayKeys=d=>Object.keys(J.shots).filter(k=>dayOf(k)===d).sort((a,b)=>keyIx(a)-keyIx(b));
-function gallery(){const ds=[...new Set(frames().map(dayOf))].filter(d=>countOn(d)>=PER).sort();J.keep=J.keep||{};
-  return ds.slice(0,DAYS).map(d=>{const ks=dayKeys(d),k=J.keep[d];return ks.includes(k)?k:ks[ks.length-1]})}
-let SHOW=null; /* a past gallery being shown again: its keys and shots */
+const galDays=()=>[...new Set(frames().map(dayOf))].filter(d=>countOn(d)>=PER).sort().slice(0,DAYS);
+function gallery(){return galDays().map(d=>{const ks=dayKeys(d);return ks[ks.length-1]})}
+const slideKeys=()=>SHOW?SHOW.keys:J.let?[]:galDays().flatMap(dayKeys); /* the slideshow: every window of the gallery's days */
+let SHOW=null; /* a past gallery (from before Dec 21) being shown again: its keys and shots */
+const slideAt=i=>slideKeys()[i]||null,slideShot=i=>{const k=slideAt(i);return k?(SHOW?SHOW.shots[k]:J.shots[k]):null};
 const dateAt=i=>SHOW?(SHOW.keys[i]||null):(gallery()[i]||null);
 const shotAt=i=>SHOW?SHOW.shots[SHOW.keys[i]]:J.start?J.shots[dateAt(i)]:null;
 const fmtDate=s=>{const [y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
@@ -288,7 +290,7 @@ function drawSquare(white,p){sign.innerHTML='<path d="'+cornersPath(CX,SQ_Y,CH,C
   around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
 
 J.len=LEN; /* every gallery is 21: one window a day, 3 rows of 7 days */
-for(let i=0;i<LEN;i++){const d=document.createElement('button');d.className='day';d.setAttribute('aria-label','day '+(i+1));d.onclick=()=>{if(mode()==='end'&&J.revealed)openOne(i,true)};daysEl.appendChild(d)}
+for(let i=0;i<LEN;i++){const d=document.createElement('button');d.className='day';d.setAttribute('aria-label','day '+(i+1));d.onclick=()=>{if(mode()!=='end'||!J.revealed)return;const ix=slideKeys().indexOf(gallery()[i]);const f=ix<0?-1:slideKeys().findIndex(k=>dayOf(k)===dayOf(gallery()[i]));if(f>=0)openOne(f,true)};daysEl.appendChild(d)}
 let daysShown=null,shownFirst3=false,opening=false,hold=0,camOpen=false,lastMode=null,reveal=null;
 
 /* every 7 frames is a checkpoint; the first opens the next practice on the home. J.cp counts them */
@@ -400,7 +402,7 @@ function closeNotice(keep){dropMic();
   const d=pending;pending=null;stopVoice(true);
   if(d&&J.shots[d]&&keep&&!$('nIn').hidden)J.shots[d].note=$('nIn').value.trim().replace(/\s+/g,' ').slice(0,NOTE_MAX);
   save();$('nIn').blur();$('notice').classList.add('out');$('notice').classList.remove('on');
-  setTimeout(()=>{$('notice').hidden=true;$('nStage').hidden=true;render();$('black').classList.remove('on');BUSY(false);if(countOn(today())>=PER&&!(J.keep&&J.keep[today()]))setTimeout(askKeep,700)},1100);
+  setTimeout(()=>{$('notice').hidden=true;$('nStage').hidden=true;render();$('black').classList.remove('on');BUSY(false);},1100);
 }
 /* ---- speaking, after the photo: it listens on its own; the speaking sign moves with the voice, a line fills with the time.
    A tap ends it (or skips, before any words); it also ends after VOICE_MAX, or a few seconds of quiet after speaking.
@@ -450,14 +452,7 @@ $('nKeep').hidden=true;$('nSkip').hidden=true; /* just the words and enter (Kevi
 $('nSkip').onclick=()=>closeNotice(false);
 $('nIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();closeNotice(true)}});
 
-/* ---- the window that stays (Kevin, Dec 21): after the day's last window, its windows come up as frames with their
-   times; a tap keeps one for the gallery. A tap anywhere else keeps the last. You choose from memory: no pictures ---- */
-function askKeep(){const d=today(),ks=dayKeys(d);if(ks.length<PER||(J.keep&&J.keep[d])){render();return}
-  const k=$('keep');$('keepRow').innerHTML=ks.map((x,i)=>`<button data-k="${x}"><i></i><span>${fmtTime(J.shots[x].t)}</span></button>`).join('');
-  k.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>k.classList.add('on')));
-  const done=x=>{J.keep=J.keep||{};J.keep[d]=x||ks[ks.length-1];save();k.classList.remove('on');k.onclick=null;setTimeout(()=>{k.hidden=true;render()},900)};
-  k.onclick=e=>{const b=e.target.closest('[data-k]');done(b?b.dataset.k:null)}}
-/* the galleries done, under the days: a small square each (outlined for the dark one); a tap plays it again */
+/* the galleries done, under the days: a small square each (outlined for the dark one); let go, so nothing plays */
 function galsDraw(m){const g=(J.galleries||[]).map((x,i)=>x?i:-1).filter(i=>i>=0),el=$('gals');
   el.style.top=(292+3*17+2*9+12)+'px';el.style.opacity=m==='end'||m==='none'&&!g.length?0:1;el.style.pointerEvents=m==='end'?'none':'';
   const h=g.map(i=>`<button data-g="${i}" class="${J.galleries[i].dark?'dark':''}" aria-label="gallery ${i+1}"></button>`).join('');if(el.innerHTML!==h)el.innerHTML=h}
@@ -478,20 +473,25 @@ async function showPhotos(slow){
 let oneAt=0,playing=false,paused1=false,oAudio=null,oTimer=0,oRaf=0,oSeq=0;
 const HOLD_SILENT=4000,GAP=1200;
 function quiet(){clearTimeout(oTimer);oTimer=0;cancelAnimationFrame(oRaf);if(oAudio){oAudio.onended=null;oAudio.pause();oAudio=null}}
-function nextOne(){if(oneAt<(SHOW?SHOW.keys.length:J.len)-1)openOne(oneAt+1,true);else closeOne()}
+function nextOne(){if(oneAt<slideKeys().length-1)openOne(oneAt+1,true);else{const last=!SHOW&&mode()==='end'&&J.revealed;closeOne();if(last)letGo()}}
+/* the slideshow played through to the end: the gallery is let go. Its photos and voices are deleted; a small square under the days remembers it */
+async function letGo(){if(J.let)return;const ks=Object.keys(J.shots);J.let=true;J.galleries=J.galleries||[];J.galleries[VER-1]={keys:[],shots:{},dark:DARK,n:galDays().length};save();
+  [...daysEl.children].forEach(d=>{const im=d.querySelector('img');if(im){im.style.transition='opacity 2.4s ease';im.style.opacity=0}});
+  for(const k of ks){const x=J.shots[k];for(const id of [x&&x.id,x&&x.voice&&x.voice.id])if(id)try{await delPhoto(id)}catch(e){}}
+  Object.values(urls).forEach(u=>u&&URL.revokeObjectURL(u));urls={};setTimeout(()=>{[...daysEl.children].forEach(d=>d.innerHTML='');render()},2600)}
 function closeOne(){quiet();playing=false;oSeq++;$('one').hidden=true;$('oStage').classList.remove('out');SHOW=null}
 async function openOne(i,play){quiet();const seq=++oSeq;playing=!!play;paused1=false;const st=$('oStage');
   if(!$('one').hidden){st.classList.add('out');await new Promise(r=>setTimeout(r,600));if(seq!==oSeq)return}
-  oneAt=i;const s=shotAt(i),p=$('oPic');p.innerHTML='';
+  oneAt=i;const s=slideShot(i),p=$('oPic');p.innerHTML='';
   const u=s?await url(s.id):null;if(seq!==oSeq)return;
   if(u){const im=new Image();im.src=u;im.alt='';p.appendChild(im)}else{const g=document.createElement('div');g.className='gap';p.appendChild(g)}
-  $('oDate').textContent='window '+(i+1)+' · '+fmtDate(dateAt(i))+(s?' · '+fmtTime(s.t):'');
+  $('oDate').textContent=(slideAt(i)?fmtDate(slideAt(i)):'')+(s?' · '+fmtTime(s.t):'');
   $('oNote').textContent=s?s.note:'';
   const v=$('oVoice'),has=!!(s&&s.voice&&window.referentSign);
   if(has){v.hidden=false;v.innerHTML='<svg viewBox="-50 -25 100 50">'+referentSign.speak(.5,'#808080')+'</svg><span>'+mmss(s.voice.ms)+'</span>'}else v.hidden=true;
   $('one').hidden=false;requestAnimationFrame(()=>st.classList.remove('out'));
   if(playing)setTimeout(()=>{if(seq===oSeq)playOne(seq)},700)}
-async function playOne(seq){const s=shotAt(oneAt);
+async function playOne(seq){const s=slideShot(oneAt);
   if(s&&s.voice){const u=await url(s.voice.id);if(seq!==oSeq)return;
     if(u){oAudio=new Audio(u);const sv=$('oVoice').querySelector('svg');
       const step=()=>{if(!oAudio||oAudio.paused)return;const t=performance.now()/1000;sv.innerHTML=referentSign.speak(.45+.4*Math.abs(Math.sin(t*5.3)*Math.sin(t*2.1)),'#faf9f6');oRaf=requestAnimationFrame(step)};
@@ -506,27 +506,27 @@ $('one').addEventListener('click',e=>{if(e.target.closest('#oBack'))return;
 $('oBack').onclick=e=>{e.stopPropagation();closeOne()};
 {let x0=null;const o=$('one');o.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  o.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;
-  if(dx<-50&&oneAt<(SHOW?SHOW.keys.length:J.len)-1)openOne(oneAt+1,true);else if(dx>50&&oneAt>0)openOne(oneAt-1,true)})}
+  if(dx<-50&&oneAt<slideKeys().length-1)openOne(oneAt+1,true);else if(dx>50&&oneAt>0)openOne(oneAt-1,true)})}
 /* begin another journey: look's sign, small, bottom left; hold it until its corners turn white */
 let againP=0;
 press($('again'),{ms:AGAIN_MS,wait:0,back:300,draw:p=>{againP=p;drawCorners($('againG'),20,20,10,7,mix(DIM,INK,p),2)},
-  onHold:async()=>{againP=0;const G=gallery(),keep={};G.forEach(k=>{keep[k]=J.shots[k]});J.galleries=J.galleries||[];J.galleries[VER-1]={keys:G,shots:keep,dark:DARK};
+  onHold:async()=>{againP=0;const G=gallery(),keep={};G.forEach(k=>{keep[k]=J.shots[k]});J.galleries=J.galleries||[];if(!J.let)J.galleries[VER-1]={keys:G,shots:keep,dark:DARK};
     const ids=new Set();G.forEach(k=>{const x=J.shots[k];if(x){x.id&&ids.add(x.id);x.voice&&ids.add(x.voice.id)}});for(const x of Object.values(J.shots)){for(const id of [x&&x.id,x&&x.voice&&x.voice.id])if(id&&!ids.has(id))try{await delPhoto(id)}catch(e){}}
-    Object.values(urls).forEach(u=>u&&URL.revokeObjectURL(u));urls={};J.keep={};
+    Object.values(urls).forEach(u=>u&&URL.revokeObjectURL(u));urls={};J.keep={};J.let=false;
     [...daysEl.children].forEach(d=>d.innerHTML='');J.start=null;J.shots={};J.revealed=false;J.number++;J.off=0;save();location.reload()}}); /* the next version: its own windows */
 
 /* ---- the name goes home; the ? opens the pages ---- */
 /* the words never take you out; only the symbol does (Kevin, Dec 19) */
 const HOW=[['1 · Look','Each day, press and hold the screen, and the camera opens. Hold again: as the corners close in, the photo is taken.'],
   ['2 · Notice','Then say a few words about what you noticed, or tap to skip.'],
-  ['3 · Let it go','You won\'t see the photos. Each day, the window that stays with you goes into a gallery of 21.'],
-  ['4 · Develop','3 days after the 21st day, the gallery develops, and plays through with what you said.']];
+  ['3 · Let it go','You won\'t see the photos. 21 full days make a gallery.'],
+  ['4 · Develop','3 days after the 21st day, the gallery develops and plays through once, with what you said. Then the photos are deleted.']];
 const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, one meeting.</p><p><b>unseen</b> — so you look at the world, not the picture.</p><p><b>3 days</b> — long enough to forget, and see again.</p></div>';
 /* two pages, swiped, nothing scrolls: steps 1-2, steps 3-4. By design and 一期一会 (ichi-go ichi-e) moved to notice's lesson under orient (Dec 16) */
 /* one page, only the next step, changing as you go; the ? turns white when its words have changed since it was last opened (J.howAt; Kevin, Dec 17) */
 let hp=0;const NP=2; /* the step, then tips, swiped to (Kevin, Dec 17) */
 const TIPS='<p class="plain" style="font-size:12px;opacity:.75;margin:0 0 10px">tips</p><p class="plain">Hold to open a window. Hold again to notice.</p>';
-const howLines=()=>{const st=howStage();return st===4?['Now 7 windows a day, on 21 days. One a day stays in your second gallery.']:st===5?['Now 3 dark windows a day. The picture stays closed: notice what you hear, feel, smell and taste, and say it.']:st===0?['Open a window, and notice.']:['Notice 3 moments a day. One a day stays in your gallery of 21, which develops 3 days after the last.']};
+const howLines=()=>{const st=howStage();return st===4?['Now 7 windows a day, on 21 days, for your second gallery.']:st===5?['Now 3 dark windows a day. The picture stays closed: notice what you hear, feel, smell and taste, and say it.']:st===0?['Open a window, and notice.']:['Notice 3 moments a day. After 21 full days, your gallery develops and plays once.']};
 const howStage=()=>VER>1?2+VER:!frames().length&&!J.full?0:!J.full?1:(J.cp||0)>=1||J.number>1?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
 function showHow(i){hp=Math.max(0,Math.min(NP-1,i||0));const t=howLines();
   $('howBody').innerHTML=hp?TIPS:t.map(x=>'<p class="plain">'+x+'</p>').join('');$('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
