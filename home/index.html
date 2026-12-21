@@ -103,7 +103,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="research.js"></script>
 <script>
 {
-const VERSION='1.94'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.95'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;
@@ -189,7 +189,8 @@ const APPS=[ // in the order they open; where each sits is POS above (Kevin, Dec
   {id:'witness',sign:'rings',page:'practice.html?p=witness',after:'rest'}, /* wonder and witness open together, a pair (Kevin, Dec 20) */
 ];
 const ORIENT={id:'orient',page:'orient.html'}; // the lessons
-const FLOW={id:'flow',page:'../flow/index.html'}; /* flow (Dec 20): its own full-screen page in a frame, opened from its lesson once wonder's 7 are through; /flow/ still works alone */
+const FLOW={id:'flow',page:'../flow/index.html'};
+const OPENP={id:'open',page:'open.html'}; /* open (Kevin, Dec 21): an exploration apart from the six, from origin's list */ /* flow (Dec 20): its own full-screen page in a frame, opened from its lesson once wonder's 7 are through; /flow/ still works alone */
 const ANG=[-90,-30,30,90,150,210];
 /* the pairs (Kevin, Dec 17): each practice sits across orient from its partner, on one axis. arrive ↔ become (stillness ↔ action),
    notice ↔ know (openness ↔ focus), wonder ↔ witness (self ↔ another). The first of each pair steps clockwise from the top;
@@ -241,8 +242,8 @@ const seenOf=id=>{try{return localStorage.getItem('referent-home-seen-'+id)}catc
 if(!H.m69){H.m69=1;['arrive','begin','look','rest','ask'].forEach(id=>{const j=read('referent-home-'+id);
   if(j&&j.seenHow&&seenOf(id)==null)try{localStorage.setItem('referent-home-seen-'+id,String(j.howAt!==undefined?j.howAt:0))}catch(e){}});save()}
 let lessonNext=null;
-window.referentCanGo=id=>{if(id==='flow')return !!window.referentSevenAll();const a=APPS.find(x=>x.id===id);return !!a&&lit(a)};
-window.referentGo=id=>{const a=id==='flow'?FLOW:APPS.find(x=>x.id===id);if(!a||!window.referentCanGo(id))return;const o=frames.orient;opening=false;if(o)o.classList.remove('on');open(a)}; /* from a lesson straight into its practice (Kevin, Dec 20) */
+window.referentCanGo=id=>{if(id==='open')return true;if(id==='flow')return !!window.referentSevenAll();const a=APPS.find(x=>x.id===id);return !!a&&lit(a)};
+window.referentGo=id=>{const a=id==='flow'?FLOW:id==='open'?OPENP:APPS.find(x=>x.id===id);if(!a||!window.referentCanGo(id))return;const o=frames.orient;opening=false;if(o)o.classList.remove('on');open(a)}; /* from a lesson straight into its practice (Kevin, Dec 20) */
 window.referentLesson=id=>{const i=id==='flow'?APPS.length:APPS.findIndex(a=>a.id===id); /* flow's lesson follows the six in origin */if(i<0)return;Object.values(frames).forEach(f=>f.classList.remove('on'));lessonNext=i;open(ORIENT)};
 /* before the first lesson has been read, orient is white and the circle isn't: that's where to press first */
 const first=()=>!H.all&&seenOf('arrive')==null;
@@ -374,7 +375,7 @@ function bar(){
 /* opened again with a practice open (a sit running, say): go straight back into it */
 render();
 if(!H.open)setTimeout(()=>referentResearch.offer(),300); /* a check-in that's due, on the home as it opens */
-if(H.open){const a=H.open==='orient'?ORIENT:H.open==='flow'?FLOW:APPS.find(x=>x.id===H.open);if(a&&a.page&&(a===ORIENT||(a===FLOW?window.referentCanGo('flow'):lit(a)))){opening=false;open(a)}} /* a running flow carries on after a reload, as a sit does */
+if(H.open){const a=H.open==='orient'?ORIENT:H.open==='flow'?FLOW:H.open==='open'?OPENP:APPS.find(x=>x.id===H.open);if(a&&a.page&&(a===ORIENT||a===OPENP||(a===FLOW?window.referentCanGo('flow'):lit(a)))){opening=false;open(a)}} /* a running flow carries on after a reload, as a sit does */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();checkUpdate()}});
 /* updates: Safari and GitHub Pages can keep an old copy for a while. On opening (and on coming back to the six),
    ask the server for the latest page, uncached; if its version is newer, load it at a fresh address. Never mid-practice */
