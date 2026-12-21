@@ -94,8 +94,13 @@ const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+'
 function tidy(){for(const k of Object.keys(S.offers)){const o=S.offers[k];if(now()>o.at+15*MIN)delete S.offers[k]}}
 
 /* the sign: three woven rings */
-const SG=c=>`<svg viewBox="-50 -50 100 100">${[[0,-11],[-10,7],[10,7]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="${c}" stroke-width="3.2"/>`).join('')}</svg>`;
-const signHold=p=>{$('sign').innerHTML=SG('#4a4845').replace('</svg>','')+`<g opacity="${p}">`+SG('#faf9f6').replace(/<\/?svg[^>]*>/g,'')+'</g></svg>'};
+/* the rings open out of one (Kevin, Dec 21): o is how far apart, 0 one ring, 1 the woven three; the line keeps its weight */
+const RING=[[0,-11],[-10,7],[10,7]],ease=q=>q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
+let OP=0,HP=0;
+const rings=(c,o)=>RING.map(([x,y])=>`<circle cx="${(x*o).toFixed(2)}" cy="${(y*o).toFixed(2)}" r="17" fill="none" stroke="${c}" stroke-width="3.2"/>`).join('');
+const drawSign=()=>{$('sign').innerHTML=`<svg viewBox="-50 -50 100 100">${rings('#4a4845',OP)}<g opacity="${HP}">${rings('#faf9f6',OP)}</g></svg>`};
+const signHold=p=>{HP=p;drawSign()};
+function openTo(v,ms,done){const a=OP,t0=performance.now();const st=()=>{const q=Math.min(1,(performance.now()-t0)/ms);OP=a+(v-a)*ease(q);drawSign();if(q<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)}
 
 /* a hold: ms long, drawn by a line under the words (or the sign), then done */
 function hold(el,ms,done,draw){let t0=0,raf=0,on=false;draw=draw||(p=>{const b=el.querySelector('b');if(b)b.style.transform='scaleX('+p+')'});
@@ -117,7 +122,7 @@ function render(){tidy();const R=$('ring');let h='';
 $('ring').addEventListener('click',e=>{const c=e.target.closest('.cd');if(c){openSeen(+c.dataset.o);return}
   if(e.target.closest('[data-add]')){if(S.members.length<7){S.members.push('abcdefg'[S.members.length]||'?');save();render()}return} /* an invitation, in the prototype: a new member at once */
   const m=e.target.closest('.m');if(m){S.me=+m.dataset.i;save();render()}}); /* be someone else */
-signHold(0);
+signHold(0);setTimeout(()=>openTo(1,1800),400); /* on arriving, the one ring opens into three */
 
 /* offering: what, when, where; hold to offer */
 const WHENS=()=>{const t=new Date(),r=[['now',now()+LEAD*MIN]];[[30,'in 30 minutes'],[60,'in 1 hour'],[180,'in 3 hours']].forEach(([m,l])=>r.push([l,now()+m*MIN]));
@@ -151,8 +156,9 @@ hold($('sJoin'),1500,()=>{const o=S.offers[cur];if(!o||o.in.includes(S.me))retur
 hold($('sAltGo'),1500,()=>{const o=S.offers[cur];if(!o)return;o.sug=o.sug||{};o.sug[S.me]=WHENS()[aT][1];save();seenFill()});
 /* joining: the colours cycle once on your dot, the one time colours appear */
 function cycle(i){let k=0;const step=()=>{const d=document.querySelector(`.m[data-i="${i}"] i`);if(!d)return;if(k<COLS.length){d.style.background=COLS[k++];setTimeout(step,200)}else d.style.background=''};setTimeout(step,560)}
-function begin(by){const o=S.offers[by];if(!o)return;delete S.offers[by];save();closeSheet('seen');render();
-  try{if(EMB&&parent.referentGo){setTimeout(()=>parent.referentGo(o.what),600);return}}catch(e){}}
+/* beginning: the three, white, come together into one; then the practice opens. Back here, they open again */
+function begin(by){const o=S.offers[by];if(!o)return;delete S.offers[by];save();closeSheet('seen');render();HP=1;
+  setTimeout(()=>openTo(0,1600,()=>{try{if(EMB&&parent.referentGo){setTimeout(()=>{parent.referentGo(o.what);HP=0;OP=0;drawSign();setTimeout(()=>openTo(1,1800),1200)},400);return}}catch(e){}setTimeout(()=>{HP=0;openTo(1,1800)},900)}),500)}
 
 /* the countdowns tick; at zero, an offer you've joined opens itself */
 let opened={};setInterval(()=>{render();for(const [by,o] of Object.entries(S.offers))if(o.at<=now()&&o.in.includes(S.me)&&!opened[by+o.at]){opened[by+o.at]=1;openSeen(+by)}},1000);
