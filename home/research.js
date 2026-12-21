@@ -157,11 +157,20 @@ function paintFrame(){frame.innerHTML=`<button class="nm" data-f="name">reflect<
 const BACK='<svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 let onDone=null,later=false;
 let curHome=null;
-function show(html,acts){box.innerHTML=html;box.hidden=false;void box.offsetWidth;box.classList.add('on');curHome=acts&&acts.home||null;signShown();
-  frameActs=acts&&acts.name?acts:null;frame.hidden=false;void frame.offsetWidth;frame.classList.toggle('on',!curHome);frame.classList.toggle('bare',!frameActs); /* black around every research page but a check-in's, where the home's sign stays as the way back */
+/* no cross-fade over the home (Kevin's recording, Dec 21): opening from the home, the black comes in first and the page
+   after it; closing, the page goes first and then the black, the same way every practice's page opens and closes */
+let fadeT=0,closeT=0;
+function show(html,acts){const was=box.classList.contains('on')&&!box.hidden;clearTimeout(fadeT);clearTimeout(closeT);
+  box.innerHTML=html;box.hidden=false;curHome=acts&&acts.home||null;signShown();
+  frameActs=acts&&acts.name?acts:null;frame.hidden=false;const blackWas=frame.classList.contains('on');void frame.offsetWidth;
+  frame.classList.toggle('on',!curHome);frame.classList.toggle('bare',!frameActs); /* black around every research page but a check-in's, where the home's sign stays as the way back */
+  void box.offsetWidth;
+  if(!was&&!curHome&&!blackWas){box.classList.remove('on');fadeT=setTimeout(()=>box.classList.add('on'),620)}else box.classList.add('on');
   box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>acts[b.dataset.a](b))}
-function close(){box.classList.remove('on');frame.classList.remove('on');frameActs=null;curHome=null;signShown();setTimeout(()=>{if(!box.classList.contains('on')){box.hidden=true;box.innerHTML=''}},600);
-  const f=onDone;onDone=null;if(f)setTimeout(f,350)}
+function close(){clearTimeout(fadeT);box.classList.remove('on');frameActs=null;curHome=null;signShown();
+  closeT=setTimeout(()=>frame.classList.remove('on'),600);
+  setTimeout(()=>{if(!box.classList.contains('on')){box.hidden=true;box.innerHTML=''}},600);
+  const f=onDone;onDone=null;if(f)setTimeout(f,950)}
 const bar=(title,back)=>`<div class="rb">${back?`<button data-a="back" aria-label="back">${BACK}</button>`:'<span></span>'}<h2>${esc(title)}</h2><span></span></div>`;
 const SAWD=lv=>{const h=(12*lv).toFixed(2);return `M-42 ${h}L-14 -${h}L-14 ${h}L14 -${h}L14 ${h}L42 -${h}`}; /* reflect's sign: as referentSign.saw in signs.js */
 const SPKD=lv=>{const h=(12*lv).toFixed(2);let d=`M-45 ${h}`;for(let i=1;i<=5;i++){const x=-45+18*i;d+=`L${x} -${h}`+(i<5?`L${x} ${h}`:'')}return d}; /* speaking: 9 strokes, as referentSign.speak */
