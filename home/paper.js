@@ -39,7 +39,7 @@
     let acc=0,wt=0;el.addEventListener('wheel',e=>{e.preventDefault();const n=Date.now();if(n-wt>400)acc=0;wt=n;acc+=e.deltaY;if(Math.abs(acc)>40){go(at+(acc>0?1:-1));acc=0;wt=n+500}},{passive:false});
     dots.addEventListener('click',e=>{const d=e.target.closest('[data-i]');if(d){e.stopPropagation();go(+d.dataset.i)}});
     let mt=0;const later=ms=>{clearTimeout(mt);mt=setTimeout(sync,ms)};
-    new MutationObserver(rs=>{if(mine)return;if(rs.every(r=>r.target===dots||dots.contains(r.target)))return;later(60)}).observe(el,{childList:true,subtree:true,characterData:true});
+    new MutationObserver(rs=>{if(mine)return;if(rs.every(r=>r.target===dots||dots.contains(r.target)))return;later(60)}).observe(el,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','class']});
     addEventListener('resize',()=>later(60));try{new ResizeObserver(()=>later(60)).observe(el)}catch(_){}
     /* code that sets scrollTop itself (to show the newest entry) lands on the sheet that holds it */
     el.addEventListener('scroll',()=>{if(!busy)later(30)});
