@@ -29,7 +29,9 @@ nav button.on{color:var(--ink);border-color:var(--ink)}
 #puckbtn i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--dim);display:block}
 #puckbtn.has i{border-color:var(--ink)}
 
-main{min-height:calc(100vh - 64px)}
+
+
+
 .view{display:none;animation:in .6s ease}
 .view.on{display:block}
 @keyframes in{from{opacity:0}to{opacity:1}}
@@ -175,6 +177,8 @@ h1{font-weight:400;font-size:30px;letter-spacing:.01em}
 /* community */
 #cm .top{display:flex;align-items:flex-end;gap:20px}
 #cm .top .btn{margin-left:auto}
+#cm .fc{height:280px}
+#cmtabs{margin-bottom:0}
 .fc .by{color:var(--dim);font-size:13px;margin-top:4px}
 .fc .why{color:var(--info);font-size:14px;margin-top:16px;border-left:1px solid #2a2a2a;padding-left:12px}
 .fc .sat{color:var(--info)}
@@ -225,6 +229,80 @@ h1{font-weight:400;font-size:30px;letter-spacing:.01em}
 footer{color:#333;font-size:12px;padding:0 36px 28px;display:flex;justify-content:space-between}
 #toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:var(--ink);color:#000;padding:10px 20px;border-radius:22px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .4s;z-index:60}
 #toast.on{opacity:1}
+html,body{height:100%;overflow:hidden}
+main{height:calc(100vh - 64px);position:relative;overflow:hidden}
+/* no scrolling (mock-up): every view is one screen; lists turn into pages you flip through */
+.view{position:absolute;inset:0}
+.wrap{height:100%}
+.pager{position:relative;overflow:hidden;margin-top:40px}
+.track{display:flex;transition:transform .7s cubic-bezier(.4,.1,.2,1)}
+.pgp{flex:none;width:100%}
+.dots{position:absolute;left:0;right:0;bottom:30px;display:flex;justify-content:center;gap:10px;z-index:5}
+.dots i{width:6px;height:6px;border-radius:50%;background:#2e2e2e;cursor:pointer;transition:background .4s}
+.dots i.on{background:var(--ink)}
+.arr{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:120px;display:flex;align-items:center;justify-content:center;color:#3a3a3a;font-size:30px;cursor:pointer;z-index:5;transition:color .3s}
+.arr:hover{color:var(--ink)}.arr.l{left:6px}.arr.r{right:6px}.arr.off{opacity:0;pointer-events:none}
+#home .wrap{height:100%}
+#homeP{width:100%}#homeP .track,#homeP .pgp{height:100%}
+.story{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:40px}
+.story .def{font-size:30px}.story .def i{color:var(--info)}
+.story p{color:var(--info);font-size:19px;max-width:620px;margin-top:22px;line-height:1.6}
+.story p b{color:var(--ink);font-weight:400}
+.nums{display:flex;gap:90px;margin-top:10px}
+.nums div{display:flex;flex-direction:column;align-items:center;gap:10px}
+.nums b{font-weight:300;font-size:64px;line-height:1}
+.nums span{color:var(--info);font-size:15px;max-width:200px}
+.where{display:flex;gap:70px;margin-top:40px}
+.where div{display:flex;flex-direction:column;align-items:center;gap:14px;color:var(--info);font-size:15px}
+.where .dev{border:1.5px solid #333;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.ver{position:absolute;left:36px;bottom:24px;color:#333;font-size:12px;z-index:6}
+.cards{margin-top:0}
+.fc{height:236px;min-height:0}
+#pgrid{margin-top:0}
+.pc{height:240px;min-height:0;padding:26px 30px 22px}.pc svg.big{width:46px;height:46px}.pc .nm{margin-top:18px}
+#cl{overflow:hidden}
+body.cmp .ver{display:none}
+.story p,.story>div{max-width:min(620px,100%)}
+/* the phone: the same pages at iPhone proportions; the bar's words move to the foot of the screen */
+@media (max-width:700px){
+  header{padding:0 20px;height:54px}
+  nav{position:fixed;left:0;right:0;bottom:0;height:54px;margin:0;justify-content:center;gap:22px;background:#000;z-index:20}
+  nav button{font-size:14px}
+  #puckn{display:none}
+  main{height:calc(100vh - 108px)}
+  .ver{display:none}
+  .wrap{padding:26px 22px 0}
+  h1{font-size:24px}.lead{font-size:14px;margin-top:6px}
+  .pager{margin-top:22px}
+  .dots{bottom:14px}.arr{display:none}
+  .cards{grid-template-columns:minmax(0,1fr);gap:12px}
+  .fc .te{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ruler{display:none}#tl{min-height:96px!important}
+  .fc{height:150px;padding:18px 20px 14px}.fc .te{min-height:0}.fc .signs{margin-top:12px}.fc .ft{padding-top:10px}
+  #cm .fc{height:190px}#cm .fc .why{display:none}
+  #pgrid{grid-template-columns:1fr}.pc{height:184px!important;padding:20px 22px}.pc .ways{padding-top:10px}.pc .ways+.ways{display:none}#pgrid{grid-template-columns:minmax(0,1fr)!important}.pc svg.big{width:40px;height:40px}.pc .nm{margin-top:14px;font-size:19px}
+  #hsigns{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 54px;margin:0}
+  #hsigns button svg{width:46px;height:46px}
+  #htag{margin-top:60px}
+  .story{padding:0 26px 40px}.story p{font-size:16px}.story .def{font-size:26px}
+  .nums{flex-direction:column;gap:20px}.nums b{font-size:40px}.story>.k{display:none}.story .nums+p{margin-top:36px!important}
+  .story svg[viewBox="0 0 466 466"]{width:230px;height:230px}
+  .where{gap:34px}
+  #cm .top{flex-direction:column;align-items:flex-start;gap:12px}#cm .top .btn{display:none}#cmtabs{margin-top:16px}
+  /* compose on the phone: the signs in a row, the strip, the part you're on, and the three actions */
+  #compose .wrap{display:flex;flex-direction:column;height:100%;min-height:0;padding:0}
+  #cl{border:0;padding:14px 18px 0}#cl>.k,#from{display:none}
+  #pal{flex-direction:row;justify-content:space-between;margin:0}.pt{flex-direction:column;gap:4px;padding:8px 6px}.pt i{display:none}.pt span{font-size:12px;color:var(--info)}
+  #cc{padding:14px 22px 0;flex:1;min-height:0;overflow:hidden}
+  #fname{font-size:22px}#fteach{font-size:14px}
+  #tl{margin-top:16px;min-height:120px}#strip{min-height:100px}.bk{padding:10px 0 8px}.bk .m{margin-top:8px}
+  #tot{margin-top:6px}#tot .lim,#keys{display:none}
+  #ed{margin-top:14px;padding-top:14px;min-height:0}#ed .row{gap:12px;margin-top:12px}#ed .row>.k{width:64px}#ed .top svg{width:30px;height:30px}#ed .top .nm{font-size:17px}#ed .top .ds{font-size:12px}
+  #ed .top .acts{gap:12px;font-size:13px}#ed .chips .chip{padding:4px 9px;font-size:12px}#ed .row .k[style]{display:none}#ed .step .v{min-width:44px;font-size:17px}#ed .step button{width:30px;height:30px}
+  #ed .step+.chips,#ed .top .ds{display:none}
+  #cr{border:0;padding:0 22px 12px;flex:none}#pvt,#pv{display:none}#acts{flex-direction:row;padding-top:0;gap:8px}#acts>div:not(.note){flex:2}#acts .btn{padding:9px 12px;font-size:13px}#acts .note{display:none}
+  #pk.wrap{display:flex;flex-direction:column;gap:0;padding-top:16px}#pkbig svg{width:200px;height:200px}#pk h1,#pk .lead{display:none}#slots{margin-top:18px}.slot{padding:7px 4px}.slot .signs{display:none}#conn{display:none}
+  #sbox{width:calc(100vw - 28px);padding:26px 22px}
+}
 </style></head><body>
 <header>
   <div id="logo" data-go="home"><svg viewBox="-50 -50 100 100" id="logoS"></svg><span>referent</span></div>
@@ -237,25 +315,18 @@ footer{color:#333;font-size:12px;padding:0 36px 28px;display:flex;justify-conten
   <button id="puckbtn" data-go="puck"><i></i><span id="puckn">puck</span></button>
 </header>
 <main>
-  <section class="view" id="home"><div class="wrap">
-    <div id="hsigns"></div>
-    <div id="htag">no notifications. period.</div>
-    <p id="hsub">you go to it.</p>
-    <div id="hgo"><button class="btn" data-go="practices">the practices</button><button class="btn solid" data-go="compose">compose a flow</button></div>
-  </div></section>
+  <section class="view" id="home"><div class="wrap" style="padding:0;max-width:none"><div class="pager" id="homeP" style="margin:0;height:100%"></div></div></section>
 
   <section class="view" id="practices"><div class="wrap">
     <h1>practices</h1>
     <p class="lead">six practices, each with its own sign, and each going deeper as you return to it. five can be woven into a flow. <b>arrive</b> stays outside: it is how you remember, through the day.</p>
-    <div id="pgrid"></div>
+    <div class="pager" id="pracP"></div>
   </div></section>
 
   <section class="view" id="flows"><div class="wrap">
     <h1>flows</h1>
     <p class="lead">a flow is practices one after another, as one sit. seven to begin with. open one to change it, or compose your own.</p>
-    <div class="cards" id="lib"></div>
-    <div class="sec"><h2>yours</h2><span class="k" id="mineN"></span></div>
-    <div class="cards" id="mine"></div>
+    <div class="pager" id="flowP"></div>
   </div></section>
 
   <section class="view" id="compose"><div class="wrap">
@@ -287,7 +358,7 @@ footer{color:#333;font-size:12px;padding:0 36px 28px;display:flex;justify-conten
     <div class="top"><div><h1>community</h1><p class="lead">Flows people have composed and offered. Open one to try it. A flow is counted when someone sits it through to the end; there are no likes and no comments.</p></div>
     <button class="btn" data-go="compose">compose one</button></div>
     <div id="cmtabs"><button data-cm="all" class="on">offered</button><button data-cm="yours">yours</button></div>
-    <div class="cards" id="cml"></div>
+    <div class="pager" id="cmP"></div>
   </div></section>
 
   <section class="view" id="puck"><div class="wrap" id="pk">
@@ -300,13 +371,13 @@ footer{color:#333;font-size:12px;padding:0 36px 28px;display:flex;justify-conten
     </div>
   </div></section>
 </main>
-<footer><span>v0.2 · a first draft</span><span>nothing here leaves this computer</span></footer>
+<div class="ver">v0.3 · a first draft · nothing here leaves this computer</div>
 <div id="sheet"><div id="sbox"></div></div>
 <div id="toast"></div>
 
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.2';
+const VERSION='0.3';
 const $=id=>document.getElementById(id), S=window.referentSign, INK='#faf9f6', GREY='#808080', DIM='#4a4845';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sv=(n,c)=>S.svg(n,c||INK);
@@ -366,25 +437,69 @@ const signsRow=(b,c)=>`<div class="signs">${b.map(x=>sv(x.s,c||'#a8a6a2')).join(
 
 /* ---- views ---- */
 let view='home';
-function go(v){view=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));
+function go(v){view=v;document.body.classList.toggle('cmp',v==='compose');document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
   ({home:rHome,practices:rPrac,flows:rFlows,compose:rCompose,community:rComm,puck:rPuck})[v]();
   if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t)go(t.dataset.go)});
 
-function rHome(){$('hsigns').innerHTML=ORDER.map(s=>`<button data-go="practices">${sv(s,'currentColor')}<span>${s}</span></button>`).join('')}
-function rPrac(){$('pgrid').innerHTML=ORDER.map(s=>{const p=P[s];return `<div class="pc${p.off?' off':''}">${S.svg(s,INK,'big')}<div class="nm">${s}</div><div class="ln">${p.ln}</div>
-  ${p.ways?'<div class="ways"><b>'+p.ways.join(' · ')+'</b></div>':p.what?'<div class="ways"><b>'+p.what.slice(1).join(' · ')+'</b> · or only become</div>':''}<div class="ways">${p.v}</div></div>`}).join('')}
+/* ---- paging, in place of scrolling (mock-up) ---- */
+const PG={},ACT={};
+function pager(id,pages){const el=$(id),v=el.closest('.view');const n=pages.length;
+  el.innerHTML=`<div class="track">${pages.map(h=>`<div class="pgp">${h}</div>`).join('')}</div>`;
+  if(!v.querySelector('.dots'))v.insertAdjacentHTML('beforeend','<div class="dots"></div><div class="arr l">‹</div><div class="arr r">›</div>');
+  const d=v.querySelector('.dots'),tr=el.firstChild;
+  const set=(i,inst)=>{i=Math.max(0,Math.min(n-1,i));PG[id]=i;if(inst)tr.style.transition='none';tr.style.transform=`translateX(${-100*i}%)`;if(inst){tr.offsetWidth;tr.style.transition=''}
+    d.innerHTML=n>1?pages.map((_,j)=>`<i class="${j===i?'on':''}" data-j="${j}"></i>`).join(''):'';d.querySelectorAll('i').forEach(e=>e.onclick=()=>set(+e.dataset.j));
+    v.querySelector('.arr.l').classList.toggle('off',i===0);v.querySelector('.arr.r').classList.toggle('off',i>=n-1)};
+  v.querySelector('.arr.l').onclick=()=>set(PG[id]-1);v.querySelector('.arr.r').onclick=()=>set(PG[id]+1);
+  ACT[v.id]=d=>set(PG[id]+d);set(Math.min(PG[id]||0,n-1),1)}
+/* how many rows of cards fit under the pager's top, leaving room for the dots */
+function rowsFit(id,h,gap){const el=$(id),v=el.closest('.view');const top=el.getBoundingClientRect().top-v.getBoundingClientRect().top;
+  return Math.max(1,Math.floor((v.clientHeight-top-(innerWidth<=700?36:74)+gap)/(h+gap)))}
+const COLS=()=>innerWidth<=700?1:3;
+/* a swipe sideways turns the page, as on the Light */
+let tx=0,ty=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(view==='compose')return;const f=ACT[view];if(!f)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))f(dx<0?1:-1)},{passive:true});
+const chunk=(a,n)=>{const r=[];for(let i=0;i<a.length;i+=n)r.push(a.slice(i,i+n));return r};
+/* the wheel and the arrow keys turn pages; nothing scrolls */
+let wAcc=0,wLock=0;
+window.addEventListener('wheel',e=>{if(view==='compose'||$('sheet').classList.contains('on'))return;const f=ACT[view];if(!f)return;e.preventDefault();
+  if(Date.now()<wLock)return;wAcc+=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(Math.abs(wAcc)>40){f(wAcc>0?1:-1);wAcc=0;wLock=Date.now()+750}},{passive:false});
+document.addEventListener('keydown',e=>{if(view==='compose'||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const f=ACT[view];if(!f)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){f(1);e.preventDefault()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){f(-1);e.preventDefault()}});
+window.addEventListener('resize',()=>{if(view!=='compose'&&view!=='home')go(view)});
+
+function rHome(){const dev=(w,h,r,inner)=>`<div><div class="dev" style="width:${w}px;height:${h}px;border-radius:${r}">${inner}</div>`;
+  pager('homeP',[
+  `<div class="story"><div id="hsigns">${ORDER.map(s=>`<button data-go="practices">${sv(s,'currentColor')}<span>${s}</span></button>`).join('')}</div>
+    <div id="htag">no notifications. period.</div><p id="hsub" style="font-size:16px;margin-top:14px">you go to it.</p></div>`,
+  `<div class="story"><div class="def">referent:</div><div class="def" style="font-size:22px;margin-top:8px"><i>that which a sign / word points to</i></div>
+    <p style="margin-top:48px">When we forget the difference between images and what they point to, we trade the richness of life for shadows on a wall.<br>By asking <b>what is this?</b>, we remember the difference.<br>Turning from the shadows, we wake to the wonder of being.</p></div>`,
+  `<div class="story"><div class="k" style="margin-bottom:40px">by design</div><div class="nums">
+    <div><b>3</b><span>minutes, short enough to begin anywhere, long enough to arrive</span></div>
+    <div><b>7</b><span>times a day, because practice is about returning</span></div>
+    <div><b>21</b><span>days, long enough to shift your perception</span></div></div>
+    <p style="margin-top:56px">No notifications. You choose it. <b>Remembering is the practice.</b></p></div>`,
+  `<div class="story">${puckSVG({b:[B('know',10)]},0,'timeless',300)}<p style="margin-top:34px">the puck: a round, black screen in warm grey stone,<br>on a small matching base. it holds seven flows, no more.</p></div>`,
+  `<div class="story"><div class="where">${dev(56,112,'14px',sv('arrive'))}<span>iPhone</span></div>${dev(70,96,'10px',sv('arrive'))}<span>Light Phone</span></div>${dev(104,104,'50%',sv('arrive'))}<span>the puck</span></div></div>
+    <div id="hgo" style="margin-top:60px"><button class="btn" data-go="practices">the practices</button><button class="btn solid" data-go="compose">compose a flow</button></div></div>`])}
+function rPrac(){const cards=ORDER.map(s=>{const p=P[s];return `<div class="pc${p.off?' off':''}">${S.svg(s,INK,'big')}<div class="nm">${s}</div><div class="ln">${p.ln}</div>
+  ${p.ways?'<div class="ways"><b>'+p.ways.join(' · ')+'</b></div>':p.what?'<div class="ways"><b>'+p.what.slice(1).join(' · ')+'</b> · or only become</div>':''}<div class="ways">${p.v}</div></div>`});
+  pager('pracP',[]);const rows=rowsFit('pracP',innerWidth<=700?184:240,1);pager('pracP',chunk(cards,COLS()*rows).map(c=>`<div id="pgrid">${c.join('')}</div>`))}
 
 function fcard(f,i,src){const b=f.b,T=total(b);
   return `<div class="fc" data-src="${src}" data-i="${i}"><div class="hd"><span class="nm">${esc(f.n||'untitled')}</span><span class="ln">${len(T)}</span></div>
   <div class="te">${esc(f.t||'')}</div>${signsRow(b)}
   <div class="ft"><span>${b.length} parts${two(b)?' · for two':''}</span><span class="go">open in compose →</span></div></div>`}
-function rFlows(){$('lib').innerHTML=LIB.map((f,i)=>fcard(f,i,'lib')).join('');
-  $('mine').innerHTML=st.mine.length?st.mine.map((f,i)=>fcard(f,i,'mine')).join(''):'';
-  $('mineN').textContent=st.mine.length?st.mine.length+' saved':'none saved yet';
-  if(!st.mine.length)$('mine').outerHTML='<div class="cards" id="mine"><div class="empty">Flows you save in compose appear here.</div></div>';
-  bindCards()}
+function rFlows(){pager('flowP',[]);const n=COLS()*rowsFit('flowP',innerWidth<=700?150:236,innerWidth<=700?12:22);
+  const pages=chunk(LIB.map((f,i)=>fcard(f,i,'lib')),n).map(c=>`<div class="cards">${c.join('')}</div>`);
+  const mine=st.mine.map((f,i)=>fcard(f,i,'mine')),hd=`<div class="sec" style="margin:0 0 22px"><h2>yours</h2><span class="k">${st.mine.length?st.mine.length+' saved':'none saved yet'}</span></div>`;
+  if(mine.length)chunk(mine,Math.max(COLS(),n-COLS())).forEach(c=>pages.push(hd+`<div class="cards">${c.join('')}</div>`));
+  else pages.push(hd+'<div class="empty">Flows you save in compose appear here.</div>');
+  pager('flowP',pages);bindCards()}
 function bindCards(){document.querySelectorAll('.fc[data-src]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('.act'))return;
   const i=+e.dataset.i,src=e.dataset.src,f=src==='lib'?LIB[i]:src==='mine'?st.mine[i]:src==='prop'?st.props[i]:SAMPLE[i];openIn(f)})}
 function openIn(f){st.draft=clone(f);st.draft.from=f.n;sel=0;save();go('compose')}
@@ -523,14 +638,15 @@ let cmTab='all';
 document.querySelectorAll('#cmtabs button').forEach(e=>e.onclick=()=>{cmTab=e.dataset.cm;rComm()});
 function rComm(){document.querySelectorAll('#cmtabs button').forEach(b=>b.classList.toggle('on',b.dataset.cm===cmTab));
   const L=cmTab==='all'?SAMPLE.map((f,i)=>[f,i,'sample']):st.props.map((f,i)=>[f,i,'prop']);
-  $('cml').innerHTML=L.length?L.map(([f,i,src])=>{const sat=(f.sat||0)+(st.sat[f.id]||0);
+  pager('cmP',[]);const n=COLS()*rowsFit('cmP',innerWidth<=700?190:280,innerWidth<=700?12:22);
+  const cards=L.map(([f,i,src])=>{const sat=(f.sat||0)+(st.sat[f.id]||0);
     return `<div class="fc" data-src="${src}" data-i="${i}"><div class="hd"><span class="nm">${esc(f.n)}</span><span class="ln">${len(total(f.b))}</span></div>
     <div class="te" style="min-height:0">${esc(f.t||'')}</div><div class="by">${esc(f.by)} · ${esc(f.d)}</div>${signsRow(f.b)}
     ${f.why?`<div class="why">${esc(f.why)}</div>`:''}
-    <div class="ft">${f.state?`<span class="st">${f.state}</span>`:`<span class="sat">sat through ${sat} time${sat===1?'':'s'}</span>`}<span class="act">${src==='sample'?`<button data-sat="${f.id}">${st.sat[f.id]?'you sat it':'I sat it'}</button>`:''}<button data-open="${src}:${i}">open →</button></span></div></div>`}).join('')
-    :`<div class="empty">Nothing offered yet. In compose, “propose” offers the flow you're working on.</div>`;
-  $('cml').querySelectorAll('[data-sat]').forEach(e=>e.onclick=()=>{const id=e.dataset.sat;st.sat[id]=st.sat[id]?0:1;save();rComm()});
-  $('cml').querySelectorAll('[data-open]').forEach(e=>e.onclick=()=>{const [s,i]=e.dataset.open.split(':');openIn(s==='prop'?st.props[+i]:SAMPLE[+i])});
+    <div class="ft">${f.state?`<span class="st">${f.state}</span>`:`<span class="sat">sat through ${sat} time${sat===1?'':'s'}</span>`}<span class="act">${src==='sample'?`<button data-sat="${f.id}">${st.sat[f.id]?'you sat it':'I sat it'}</button>`:''}<button data-open="${src}:${i}">open →</button></span></div></div>`});
+  pager('cmP',cards.length?chunk(cards,n).map(c=>`<div class="cards">${c.join('')}</div>`):[`<div class="empty">Nothing offered yet. In compose, “propose” offers the flow you're working on.</div>`]);
+  $('cmP').querySelectorAll('[data-sat]').forEach(e=>e.onclick=()=>{const id=e.dataset.sat;st.sat[id]=st.sat[id]?0:1;save();rComm()});
+  $('cmP').querySelectorAll('[data-open]').forEach(e=>e.onclick=()=>{const [s,i]=e.dataset.open.split(':');openIn(s==='prop'?st.props[+i]:SAMPLE[+i])});
   bindCards()}
 
 /* ---- the puck page ---- */
