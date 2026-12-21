@@ -17,7 +17,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 [hidden]{display:none!important}
 #wrap{position:absolute;left:0;top:0;width:360px;height:413px}
 #list{position:absolute;left:44px;right:44px;top:34px;display:flex;flex-direction:column}
-#list .mk{display:inline-flex;width:14px;height:14px;flex:none;align-items:center;justify-content:center}#list .mk svg{width:14px;height:14px;overflow:visible}#list .mk.ps svg{width:20px;height:20px}#list button.shut .mk{opacity:.35}.stoneb{width:16px!important;height:21px!important}#list button{display:flex;align-items:center;gap:14px;padding:8px 0;text-align:left;font-size:16px;transition:color .6s ease}
+#list .mk{display:inline-flex;width:14px;height:14px;flex:none;align-items:center;justify-content:center}#list .mk svg{width:14px;height:14px;overflow:visible}#list .mk.ps svg{width:20px;height:20px}#list button.shut .mk{opacity:.35}.stoneb{width:16px!important;height:21px!important}#list .lt{position:relative}#list .vd{position:absolute;left:1px;top:calc(100% + 3px);display:flex;gap:4px}#list .vd i{width:3px;height:3px;border-radius:50%;background:#2c2b29}#list .vd i.c{background:#7a7874}#list .vd i.f{background:#faf9f6}
+#list button{display:flex;align-items:center;gap:14px;padding:8px 0;text-align:left;font-size:16px;transition:color .6s ease}
 #list button .s{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease}
 #list button .s svg{width:26px;height:26px;overflow:visible}#list button .s svg line{stroke:var(--ink)!important}
 #list button.shut{color:var(--dim);pointer-events:none}#list button.shut .s{opacity:.25}
@@ -154,6 +155,9 @@ const INTRO={arrive:'arrive helps you pause during your day.',begin:'become help
   look:'notice helps you see what\'s in front of you.',rest:'know helps you find stillness.',ask:'wonder helps you discover your self.',
   witness:'witness helps you discover another.'};
 const IDS=['arrive','begin','look','rest','ask','witness'];
+/* where you are in each practice's 3 versions: tiny dots under its name, finished ones filled, the one now ringed, the rest faint. Under the name and much smaller than wonder's sign, so they never read as it (Kevin, Dec 21) */
+function VDOTS(i){const id=IDS[i];if(!id||id==='witness')return '';let v=1;try{const j=JSON.parse(localStorage.getItem('referent-home-'+id))||{};v=id==='ask'?(j.ver||1):(j.number||1)}catch(e){}v=Math.min(3,v);
+  return '<span class="vd">'+[1,2,3].map(k=>'<i class="'+(k<v?'f':k===v?'c':'')+'"></i>').join('')+'</span>'}
 /* the six in a phrase each, in pairs: be / do, open / focus, yourself / another (Kevin, Dec 18) */
 /* each practice's pair: the practice stands where the two meet (Kevin, Dec 19) */
 const PAIR={arrive:['dreaming','waking'],begin:['birth','death'],look:['light','shadow'],rest:['right','wrong'],ask:['inside','outside'],witness:['me','you']};
@@ -220,7 +224,7 @@ window.referentTop=()=>{const d=document.documentElement;d.classList.add('snap')
 const SGM=i=>{try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}};
 window.render=()=>{$('list').classList.toggle('two',LV==='top');
   if(LV==='top'){const on=(isNew(-3)||isNew(-1)||isNew(-2));
-    $('list').innerHTML='<button data-i="o"><i class="mk ps">'+BEGS.replace('class="dotb"','').replace(/#9a9a9a/g,'#faf9f6')+'</i>begin</button>'+(on?NEW:'')+'</button>'+LESSONS.map(([t],i)=>{const o=open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><i class="mk ps">${SGM(i)}</i>${t}${o&&isNew(i)?NEW:''}</button>`}).join('')+`<button data-i="c" class="${open(6)?'':'shut'}"><i class="mk ps">${COIN()}</i>${COIN_NAME}</button>`+`<button data-i="r"><i class="mk ps">${referentSign.svg('reflect','#faf9f6')}</i>reflect</button>`+`<button data-i="s"><i class="mk ps">${OPENSG}</i>open</button>`+`<button data-i="d"><i class="mk ps">${referentSign.svg('dream','#faf9f6')}</i>dream</button>`} /* reflect: research's page, open from the start (Dec 20) */
+    $('list').innerHTML='<button data-i="o"><i class="mk ps">'+BEGS.replace('class="dotb"','').replace(/#9a9a9a/g,'#faf9f6')+'</i>begin</button>'+(on?NEW:'')+'</button>'+LESSONS.map(([t],i)=>{const o=open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><i class="mk ps">${SGM(i)}</i><span class="lt">${t}${o?VDOTS(i):''}</span>${o&&isNew(i)?NEW:''}</button>`}).join('')+`<button data-i="c" class="${open(6)?'':'shut'}"><i class="mk ps">${COIN()}</i>${COIN_NAME}</button>`+`<button data-i="r"><i class="mk ps">${referentSign.svg('reflect','#faf9f6')}</i>reflect</button>`+`<button data-i="s"><i class="mk ps">${OPENSG}</i>open</button>`+`<button data-i="d"><i class="mk ps">${referentSign.svg('dream','#faf9f6')}</i>dream</button>`} /* reflect: research's page, open from the start (Dec 20) */
   else $('list').innerHTML=[['what is this?',-3],['the 2 ways of knowing',-1],['the 3 dimensions',-2]] /* what is this? first, the definition on its own (Kevin, Dec 20) */.map(([t,i])=>{const o=dimOpen(i);return `<button data-i="${i}" class="${o?'':'shut'}">${MK(i)}${t}${o&&isNew(i)?NEW:''}</button>`}).join('');
   setOut(ASTB)}; /* doors open outward (Kevin, Dec 20): bottom right is always origin, the way home */
 /* a corner sign changes through black: the old one fades out, then the new one fades in */
