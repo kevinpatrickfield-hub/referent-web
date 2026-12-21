@@ -15,8 +15,7 @@ canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block}
 
 <script src="signs.js"></script>
 <script>
-/* referent · opening, in the app (from the exploration "referent · opening", v0.20, Dec 21). The first open: the plain stone,
-   the words round it; hold and a soft light grows in it, breathes once and shrinks into a dot no wider than a line; the
+/* referent · opening, in the app (from the exploration "referent · opening", v0.20, Dec 21). The first open: the point; hold and a soft light grows in it, breathes once and shrinks into a dot no wider than a line; the
    outline fades; one line, then two, then three, loosely joined, turning until they lock into home's three axes, and the
    figure settles as home. Then the app takes over: the home screen is underneath, in the same place, and origin's first
    lesson opens. Behind a test setting until Kevin has tried it */
@@ -47,8 +46,7 @@ const SIGNS=[[[0,0,1],'arrive',0],[[0,0,-1],'become',1],[[1,0,0],'notice',2],[[-
 const IMG={};SIGNS.forEach(([,n])=>{const s=referentSign.svg(n,INK).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"');
   const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);IMG[n]=im});
 
-/* the stone: the soft pin, waiting, with nothing in it */
-const STONE=new Path2D('M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z');
+/* the point: where it begins, before the hold (Kevin, Dec 21: the stone appears once, in "what is this?") */
 const SS=.27;let CX=180,CY=210; // the centre: home's centre, where the light grows (measured from home's own star when inside the app)
 
 /* ---- the timeline, in seconds after the hold completes ---- */
@@ -68,8 +66,7 @@ function frame(st){
   g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
   g.setTransform(DPR*K,0,0,DPR*K,DPR*OX,DPR*OY);
   const tb=st.mode==='run'?st.tb:-1;
-  {const a=tb<0?1:1-sm(TL.fade[0],TL.fade[1],tb);if(a>0){g.save();g.globalAlpha=a;g.translate(CX,CY);g.scale(SS,SS);g.translate(-350,-370);
-    g.strokeStyle=INK;g.lineWidth=2/SS;g.lineJoin='round';g.stroke(STONE);g.restore();
+  {const a=tb<0?1:1-sm(TL.fade[0],TL.fade[1],tb);if(a>0){g.save();g.globalAlpha=a;g.fillStyle=INK;g.beginPath();g.arc(CX,CY,Math.max(DOT,3),0,7);g.fill();g.restore();
     ring(a,tb<0?st.p:1)}}
   let gr,ga,core;
   const ez=x=>.5-.5*Math.cos(Math.PI*cl(x)),IN=HOLD+TL.breath[1];

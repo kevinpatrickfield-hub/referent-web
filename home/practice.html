@@ -432,8 +432,6 @@ window.referentHowNow=()=>({stage:howStage(),text:[]});
 function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}}
 function FADE(p){if(document.body.classList.contains('busy'))return;document.querySelectorAll('.fd').forEach(e=>{e.style.transition=p>0?'none':'';e.style.opacity=p>0?String(1-p):''});try{parent!==window&&parent.referentFade&&parent.referentFade(p)}catch(e){}}
 
-/* the stone and its sign, as in every practice */
-const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
 {const cx=350,cy=370,INK='#faf9f6';let sg='';
  const TRI=[[0,-80],[-96,80],[96,80]]; /* wonder's sign is a triangle of 3 dots, point up (Kevin, Dec 21) */
  if(NOW_P==='wonder')sg=TRI.map(([dx,dy])=>`<circle class="pc" cx="${cx+dx}" cy="${cy+dy}" r="28" fill="${INK}" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`).join('');
