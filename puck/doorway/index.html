@@ -23,11 +23,11 @@ p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
   <div class="puck" id="puck"><div class="glass"><canvas id="c" aria-label="Press and hold the eye to wake"></canvas></div></div>
   <div id="door"><span>at rest:</span><button data-d="symbol" class="on">the symbol</button><button data-d="eye">the eye</button></div>
   <button id="nextMorning" hidden>next morning</button>
-  <p>A mockup of dream as the puck's doorway, with no stone inside the day. At rest the puck shows referent's own mark, the plain stone, with "referent" over the top and "am I dreaming?" along the bottom. Both ways in and out are a long press at the centre: after 3 seconds a ring starts round the edge, and when it closes, 4 seconds later, the doorway turns. Let go early and the ring unwinds.<br><br>Morning: the mark gives way to the closed eye, the eye opens and you go in through the pupil to tell the dream; a touch brings you back out to a point, and origin grows from it. Night: origin draws into the point and you go in through it to say the intention; a touch brings you back out, and the eye forms round the point, closes, and gives way to the mark again. It opens again only the next morning.</p>
+  <p>A mockup of dream as the puck's doorway, with no stone inside the day. At rest the puck shows referent's own mark, the plain stone, with "referent" and "am I dreaming?" round the edge. Both ways in and out are a long press at the centre: after 3 seconds a ring starts round the edge, and when it closes, 4 seconds later, the doorway turns. Let go early and the ring unwinds.<br><br>Morning: the mark gives way to the closed eye, the eye opens and you go in through the pupil to tell the dream. A touch, and its words pass one at a time; tap to keep a word. Then the circle comes back down to a point, and origin grows from it. Night: origin draws into the point and you go in through it: "am I dreaming?", said aloud 3 times. A touch brings you back out, the point becomes the pupil, and the eye closes and gives way to the mark again. It opens again only the next morning.</p>
 </main>
 <script src="../../home/signs.js"></script>
 <script>
-/* dream as the doorway on the puck (mockup v0.6, Dec 21; v0.6 rests on the symbol with its words round the edge; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
+/* dream as the doorway on the puck (mockup v0.7, Dec 21; v0.7: words round the whole edge, the dream\'s words one at a time, am I dreaming? at night; v0.6 rests on the symbol with its words round the edge; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
    Kevin: dream is how the puck shuts off at night and wakes in the morning; the eye shuts, the eye opens, and from the eye
    the axes form; with dream mode on, the stone is taken out. The eye is dream's (dream/index.html); the axes and their
    timing are the opening sketch's (claude.ai artifact "referent · opening"), drawn at the puck's 466 x 466 screen. */
@@ -155,7 +155,19 @@ function dreamView(a,t){if(a<=0)return;g.setTransform(DPR*1.6,0,0,DPR*1.6,DPR*C,
   const lv=.35+.65*Math.abs(Math.sin(t*2.1)*Math.sin(t*.73+1)),h=12*lv;g.globalAlpha=a;g.strokeStyle=rgb(INK);g.lineWidth=5;g.lineCap='round';g.lineJoin='round';
   g.beginPath();g.moveTo(-45,h);for(let i=1;i<=5;i++){const x=-45+18*i;g.lineTo(x,-h);if(i<5)g.lineTo(x,h)}g.stroke();g.globalAlpha=1;
   words('tell it as if it’s happening now',C+54,16,GREY,a*(1-sm(5,7,t)))}
-function nightView(a,t){words('I will remember my dreams',C-8,24,INK,a);words('say it aloud, 3 times',C+30,16,GREY,a*(1-sm(8,10,t)))}
+/* v0.7: the dream's words on the puck (Kevin: can you pick words on the small round screen?). After telling, the dream's
+   own words pass through the centre one at a time, slowly; a tap keeps the one showing, and it joins the kept words beneath.
+   A sample dream stands in for the speech-to-text here */
+const DREAM_WORDS=['a','white','horse','stood','in','the','kitchen','my','father','opened','the','door','to','the','sea'];
+const WORD_T=1.5,KEEP_SAMPLE=[2,8,14];            // for the video: taps on "horse", "father", "sea"
+const wordsEnd=()=>DREAM_WORDS.length*WORD_T+1.2;
+function wordsView(t,kept,a=1){const i=Math.floor(t/WORD_T),f=t/WORD_T-i;
+  if(i<DREAM_WORDS.length&&!kept.includes(i)){const al=sm(0,.25,f)*(1-sm(.75,1,f));words(DREAM_WORDS[i],C-14,28,GREY,al*a)}
+  kept.forEach((k,j)=>{const since=t-k*WORD_T-(kept.at?0:0),born=sm(k*WORD_T,k*WORD_T+.6,t);
+    if(born<=0)return;const y=mix(C-14,C+56,ez(born)),sz=mix(28,17,ez(born));
+    const row=kept.filter(x=>x*WORD_T<=t),n=row.length,idx=row.indexOf(k),x=C+(idx-(n-1)/2)*72*ez(born);
+    g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=a;g.fillStyle=rgb(INK);g.textAlign='center';g.textBaseline='middle';g.font=`${sz.toFixed(1)}px -apple-system,"Helvetica Neue",Arial,sans-serif`;g.fillText(DREAM_WORDS[k],x,y);g.globalAlpha=1})}
+function nightView(a,t){words('am I dreaming?',C-8,26,INK,a);words('say it aloud, 3 times',C+30,16,GREY,a*(1-sm(8,10,t)))}
 
 /* ---- the symbol at rest (v0.6, Kevin): the opening and closing screen is referent's own mark, the plain stone, with
    "referent" over the top and "am i dreaming?" along the bottom, upright as on a coin. The eye wakes inside it ---- */
@@ -172,9 +184,21 @@ function arcText(txt,centre,low,a,col,size,G1,G2){g.save();g.globalAlpha=a;g.fil
     if(c!==' '){g.save();g.translate(C+TR*Math.cos(mid),C+TR*Math.sin(mid));g.rotate(low?mid-Math.PI/2:mid+Math.PI/2);g.fillText(c,0,0);g.restore()}
     th+=(low?-1:1)*w});
   g.restore()}
+/* v0.7 (Kevin): option C, the words round the whole edge, read as you turn it: just the two, "referent" in white and
+   "am I dreaming?" in grey, each once, spread so together they fill the circle */
+function ringWords(a){if(a<=0)return;g.setTransform(DPR,0,0,DPR,0,0);g.save();g.globalAlpha=a;g.textAlign='center';g.textBaseline='middle';
+  g.font='300 19px -apple-system,"Helvetica Neue",Arial,sans-serif';
+  const parts=[['referent',INK],['am I dreaming?',GREY]],chars=[];parts.forEach(([txt,col],pi)=>{[...txt].forEach(c=>chars.push({c,col,w:c===' '?6:g.measureText(c).width}));chars.push({gap:true})});
+  const R=TR,circ=2*Math.PI*R,natural=chars.reduce((x,q)=>x+(q.gap?0:q.w),0),letters=chars.filter(q=>!q.gap).length;
+  const sp=(circ-natural)/(letters+2*3),gap=3*sp;   // even letter spacing, and a wider gap (three spaces) between the two
+  const put=(q,mid,up)=>{if(q.c===' ')return;g.save();g.fillStyle=rgb(q.col);g.translate(C+R*Math.cos(mid),C+R*Math.sin(mid));g.rotate(up?mid+Math.PI/2:mid-Math.PI/2);g.fillText(q.c,0,0);g.restore()};
+  const [top,,bot]=[chars.slice(0,8),0,chars.slice(9,-1)],len=a=>a.reduce((x,q)=>x+q.w+sp,0)-sp;
+  let th=-Math.PI/2-len(top)/2/R;top.forEach(q=>{const w=q.w/R;put(q,th+w/2,true);th+=w+sp/R});      // "referent" over the top, clockwise
+  th=Math.PI/2+len(bot)/2/R;bot.forEach(q=>{const w=q.w/R;put(q,th-w/2,false);th-=w+sp/R});         // "am I dreaming?" under the bottom, upright, left to right
+  g.restore()}
 function symbol(a){if(a<=0)return;g.setTransform(DPR,0,0,DPR,0,0);
   g.save();g.globalAlpha=a;g.translate(C-350*SK,C-480*SK);g.scale(SK,SK);g.strokeStyle=rgb(INK);g.lineWidth=4.6/SK;g.lineJoin='round';g.stroke(STONE);g.restore();
-  arcText('referent',-Math.PI/2,false,a,INK,20,7,14);arcText('am I dreaming?',Math.PI/2,true,a,GREY,19,6,14)}
+  ringWords(a)}
 const wakeLead=()=>DOOR==='symbol'?SYM:0,closeEnd=()=>DOOR==='symbol'?11:CLOSE.end;
 
 function frame(st){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect(0,0,N,N);let t=st.t;
@@ -186,8 +210,9 @@ function frame(st){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect
     const z=Math.exp(Math.log(OUTSIDE/PUPIL_R)*Math.pow(sm(.8,ZI,t),2)),r=PUPIL_R*z;
     eye(1,1,1-sm(.8,2.4,t),{r:0},z);hole(r,mix(PUPIL_R,WEIGHT,sm(.8,1.6,t)));dreamView(sm(ZI-.6,ZI+.8,t),t-ZI);return}
   if(st.m==='dream'){dreamView(1,t+.8);return}                               // the dream, told aloud; a touch ends it
+  if(st.m==='words'){dreamView(1-sm(0,.8,t),t+5);wordsView(t,st.kept||[]);return}  // its words, one at a time; a tap keeps one
   if(st.m==='out'){                                                          // back out: a ring comes in and becomes the point; the axes grow from it
-    if(t<OUT.axes){const k=Math.pow(ez(t/(OUT.ring[1])),.6),r=mix(OUTSIDE,POINT,k);dreamView(1-sm(0,1,t),t+5);hole(r);return}
+    if(t<OUT.axes){const k=Math.pow(ez(t/(OUT.ring[1])),.6),r=mix(OUTSIDE,POINT,k);wordsView(wordsEnd(),st.kept||KEEP_SAMPLE,1-sm(0,1,t));hole(r);return}
     axes(AX_START+(t-OUT.axes),true);return}
   if(st.m==='day'){axes(TL.end,false);edgeRing(ringOf(st.h||0));return}     // home; the long press wraps the ring
   if(st.m==='dusk'){                                                         // the axes draw into the point, then through the point
@@ -204,7 +229,7 @@ function frame(st){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect
 }
 
 /* ---- the finger ---- */
-let mode='night',h=0,down=false,centre=false,tap=false,t0=0,last=performance.now(),auto=null,morning=true;
+let kept=[],mode='night',h=0,down=false,centre=false,tap=false,t0=0,last=performance.now(),auto=null,morning=true;
 const pk=document.getElementById('puck'),nm=document.getElementById('nextMorning');
 pk.addEventListener('pointerdown',e=>{e.preventDefault();down=true;tap=true;
   const b=cv.getBoundingClientRect();centre=Math.hypot((e.clientX-b.left)/b.width*N-C,(e.clientY-b.top)/b.height*N-C)<130;try{pk.setPointerCapture(e.pointerId)}catch(_){}});
@@ -219,15 +244,16 @@ function draw(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;
   if(mode==='night'){if(press(dt,morning))go('wake',now);else frame({m:'night',h})}
   else if(mode==='wake'){frame({m:'wake',t});if(t>wakeLead()+EYE_OPEN+ZI+.8)go('dream',now)}
-  else if(mode==='dream'){frame({m:'dream',t});if(tap&&t>.6)go('out',now);tap=false}
-  else if(mode==='out'){frame({m:'out',t});if(t>AX_END)go('day',now)}
+  else if(mode==='dream'){frame({m:'dream',t});if(tap&&t>.6){go('words',now);kept=[]}tap=false}
+  else if(mode==='words'){const i=Math.floor(t/WORD_T);if(tap&&i<DREAM_WORDS.length&&!kept.includes(i))kept.push(i);tap=false;frame({m:'words',t,kept});if(t>wordsEnd())go('out',now)}
+  else if(mode==='out'){frame({m:'out',t,kept});if(t>AX_END)go('day',now)}
   else if(mode==='day'){if(press(dt,true))go('dusk',now);else frame({m:'day',h})}
   else if(mode==='dusk'){frame({m:'dusk',t});if(t>NZ.zoom[1]+1.2)go('intent',now)}
   else if(mode==='intent'){frame({m:'intent',t});if(tap&&t>.6)go('close',now);tap=false}
   else if(mode==='close'){frame({m:'close',t});if(t>closeEnd()){go('night',now);down=false;morning=false;nm.hidden=false}}
 }
 /* for frames and video: __at(seconds) draws one moment of the whole day */
-const SEQ=()=>[['night',1.5,()=>({h:0})],['night',FULL,a=>({h:a})],['wake',wakeLead()+EYE_OPEN+ZI+.8],['dream',4],['out',AX_END],['day',2,()=>({h:0})],['day',FULL,a=>({h:a})],
+const SEQ=()=>[['night',1.5,()=>({h:0})],['night',FULL,a=>({h:a})],['wake',wakeLead()+EYE_OPEN+ZI+.8],['dream',4],['words',wordsEnd(),()=>({kept:KEEP_SAMPLE})],['out',AX_END],['day',2,()=>({h:0})],['day',FULL,a=>({h:a})],
   ['dusk',NZ.zoom[1]+1.2],['intent',4],['close',closeEnd()],['night',2,()=>({h:0})]];
 window.__len=()=>SEQ().reduce((x,s)=>x+s[1],0);
 window.__door=d=>{DOOR=d;document.querySelectorAll('#door button').forEach(b=>b.classList.toggle('on',b.dataset.d===d))};
