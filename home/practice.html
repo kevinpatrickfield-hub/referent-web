@@ -389,7 +389,7 @@ const IDS7=NOW_P==='witness'?WIT:WON;
 const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean).map(vx);
 const NAMES={gaze:'gaze',note:'name',stream:'pour',share:'dwell',echo:'echo',drift:'drift',ask1:'ask',follow:'follow'}; /* together, pour is follow: the listener asks what's under that (Kevin, Dec 20) */ /* Kevin, Dec 20: share is dwell, labeling is name */
 const NM=p=>NAMES[(NOW_P==='witness'?p.id.replace(/t$/,''):p.id).replace(/^ask$/,'ask1')]||String(p.name).replace(/, together$/,'');
-const NOTE={gaze:'a mirror'};const noteOf=p=>NOTE[p.id]||(NOW_P==='witness'&&VER===2?'a mirror':''); /* a practice that needs something says so, briefly, by its time (Kevin, Dec 20) */
+const NOTE={gaze:'a mirror'};const noteOf=p=>NOTE[p.id]||(NOW_P!=='witness'&&VER===2?'a real mirror':''); /* wonder's second version: each of the 7 in front of a real mirror (Kevin, Dec 21) */ /* a practice that needs something says so, briefly, by its time (Kevin, Dec 20) */
 const fm=p=>fmt(total(p))+'m'+(noteOf(p)?' · '+noteOf(p):'');
 const PK='referent-home-pick-'+NOW_P;
 let chosen=null;try{chosen=localStorage.getItem(PK)}catch(e){}
@@ -405,7 +405,7 @@ const rd=()=>{try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){retur
    now (who is in control? · what is life? · what is another?), then the 7 at double length. Witness: the 7 together, then
    the 7 alone in front of a mirror, your reflection as the other. Each version keeps its own done list (j.done is the
    first, which the home reads); a version untouched for 7 days ends, and the one before it returns */
-const VMAX=NOW_P==='witness'?2:3;let AG=!!rd().again;const DK=v=>v>1?'done'+v:AG?'done1':'done'; /* the first version again, after a lapse, keeps its own list (the home reads j.done) */
+const VMAX=NOW_P==='witness'?1:3; /* Kevin, Dec 21: the mirror is wonder's second version, not witness's; witness has one version for now */let AG=!!rd().again;const DK=v=>v>1?'done'+v:AG?'done1':'done'; /* the first version again, after a lapse, keeps its own list (the home reads j.done) */
 let VER=1;{const j=rd();VER=Math.min(VMAX,j.ver||1);
   const last=Math.max(j.verAt||0,...Object.values(j[DK(VER)]||{}));
   if(VER>1&&Date.now()-last>=7*864e5){delete j[DK(VER)];VER--;if(VER===1){AG=true;j.again=1}delete j[DK(VER)];j.ver=VER;j.verAt=Date.now();try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}}}

@@ -47,6 +47,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .thing.blank{border-color:rgba(138,135,132,.45)}
 /* written but not yet set: dashed, the words grey, until the screen is held */
 .thing.draft{border-style:dashed;color:var(--grey)}
+.thing.later{border-style:dotted;border-color:rgba(138,135,132,.55);pointer-events:none}.thing.later .w{visibility:hidden} /* still to come today: dotted, empty, waiting (Kevin, Dec 21) */
 .thing .w{position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thing .w span{overflow:hidden;text-overflow:ellipsis}
 /* the fill: a dark grey (a little brighter than before, so you can see where it's at), rounded like the bar */
@@ -225,6 +226,7 @@ const editToday=()=>{const d=today();if(!J.lists[d])J.lists[d]=listAt(d);return 
 /* one bar to begin; once one action has had its 7 minutes, two more appear (Kevin, Dec 20) */
 const everDone=()=>Object.values(J.lists).some(l=>l.some(x=>x.d));
 const shown=()=>everDone()?THINGS:1;
+const curIdx=()=>{const l=todayList(),k=l.slice(0,shown()).findIndex(x=>!x.d);return k<0?shown():k}; /* the action now: the first not done */
 const allWritten=l=>l.length===THINGS&&l.slice(0,shown()).every(x=>x.t.trim());
 const doneCount=i=>{const d=dateAt(i);return d&&J.lists[d]?J.lists[d].filter(x=>x.d).length:0};
 const completeAt=i=>doneCount(i)>=THINGS;
@@ -356,6 +358,7 @@ function render(instant){checkpoint();
     r.b.classList.toggle('done',!!x.d);
     r.b.classList.toggle('blank',!x.t.trim());
     r.b.classList.toggle('draft',draft);
+    r.b.classList.toggle('later',i>curIdx()&&!x.d);
     r.b.classList.toggle('run',running===i);
     r.b.setAttribute('aria-label',(x.t||'empty')+(x.d?', done':running===i?', filling':', hold to start 7 minutes'));
     if(!x.d)r.fill.style.clipPath='inset(0 '+(running===i?(100-progress()*100):100)+'% 0 0 round 4px)';
@@ -374,7 +377,7 @@ const progress=()=>J.run?Math.min(1,(Date.now()-J.run.t)/timerMs()):0;
    stone and the 21 days beneath it. draft: the 5 written, not yet set, dashed, alone in the middle (a tap on a line
    rewrites it). placed: the day set, the list solid. done: the day complete: the stone and the days again, today's
    filled. Between the list and the stone the screen goes to black and back, with no movement (tester 0.12, Kevin) */
-const mode=()=>J.closed?'closed':!J.start?'none':completeToday()?'done':setToday()?'placed':todayList().slice(0,shown()).some(x=>x.t.trim())?'draft':'empty';
+const mode=()=>J.closed?'closed':!J.start?'none':completeToday()?'done':setToday()||todayList().slice(0,shown()).some(x=>x.t.trim())?'placed':'empty'; /* one at a time (Kevin, Dec 21): the first action written shows the day's boxes, no separate setting */
 const isList=m=>m==='draft'||m==='placed';
 let lastMode=null,layoutT=[];
 function show(m){
@@ -453,7 +456,7 @@ function edit(i){
   if(!canWrite())return;
   const l=todayList();
   if(running===i)return; /* a done bar can be renamed too */
-  if(i>=shown())return;editing=i;
+  if(i>=shown()||i>curIdx())return;editing=i; /* the one now, or one done (to rename); the ones still to come wait, dotted */
   openWrite();
 }
 /* a few faint examples just below the line, never in it, so they read as examples and not as what to write; different for each of the 3 lines and each day (Kevin, Dec 17) */
@@ -492,8 +495,9 @@ $('wBack').addEventListener('click',()=>writeDone(null));
 /* ---- doing: a 3-second hold starts 7 minutes; the rectangle fills, then beeps and stays grey ---- */
 function canHold(i){
   if(paused()&&running===null)return false;
-  if(!active()||!(setToday()||canSet()))return false; /* no separate hold to confirm the list: holding the first action sets it (Kevin, Dec 17) */
+  if(!active())return false;
   const l=todayList();if(i>=shown()||!l[i].t.trim())return false;
+  if(running!==i&&l.slice(0,i).some(x=>!x.d))return false; /* one at a time, in order (Kevin, Dec 21) */
   return running===i||(!l[i].d&&running===null);
 }
 const paused=()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}}; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
