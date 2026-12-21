@@ -13,17 +13,19 @@ main{min-height:100%;display:flex;flex-direction:column;align-items:center;justi
   box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 2px 3px rgba(255,255,255,.18),inset 0 -3px 6px rgba(0,0,0,.25);display:grid;place-items:center;touch-action:none}
 .glass{width:87%;aspect-ratio:1;border-radius:50%;background:#000;overflow:hidden;box-shadow:inset 0 0 0 2px #0b0b0b,0 0 0 3px #5f5b55}
 canvas{width:100%;height:100%;display:block;border-radius:50%;cursor:pointer}
+#nextMorning{font:inherit;color:var(--soft);background:none;border:1px solid #2f2d2b;border-radius:16px;padding:6px 14px;cursor:pointer}
 p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
 </style>
 </head>
 <body>
 <main>
   <div class="puck" id="puck"><div class="glass"><canvas id="c" aria-label="Press and hold the eye to wake"></canvas></div></div>
-  <p>A mockup of dream mode on the puck, with no stone. Morning: hold the closed eye. It opens, its pupil draws down to a point, and home's three axes grow out of it. Night: hold the centre. The axes turn and draw back into the point, and the eye closes over it.</p>
+  <button id="nextMorning" hidden>next morning</button>
+  <p>A mockup of dream as the puck's doorway, with no stone. Both ways in and out are a long press at the centre: after 3 seconds a ring starts round the edge, and when it closes, 4 seconds later, the doorway turns. Let go early and the ring unwinds.<br><br>Morning: the eye opens and you go in through the pupil to tell the dream; a touch brings you back out to a point, and origin grows from it. Night: origin draws into the point and you go in through it to say the intention; a touch brings you back out, and the eye forms round the point and closes. It opens again only the next morning.</p>
 </main>
 <script src="../../home/signs.js"></script>
 <script>
-/* dream as the doorway on the puck (mockup v0.2, Dec 21).
+/* dream as the doorway on the puck (mockup v0.4, Dec 21; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
    Kevin: dream is how the puck shuts off at night and wakes in the morning; the eye shuts, the eye opens, and from the eye
    the axes form; with dream mode on, the stone is taken out. The eye is dream's (dream/index.html); the axes and their
    timing are the opening sketch's (claude.ai artifact "referent · opening"), drawn at the puck's 466 x 466 screen. */
@@ -106,61 +108,103 @@ const CLs={lid:[-36,-6,-22,14,22,14,36,-6],lash:[[-24.48,5.6,-28.68,16.6],[-8.64
 const OPs={lid:[-36,10,-22,-12,22,-12,36,10],lash:[[-24.48,-2.56,-28.68,-13.56],[-8.64,-7.84,-10.04,-18.84],[8.64,-7.84,10.04,-18.84],[24.48,-2.56,28.68,-13.56]]};
 /* open 0..1 (the lid is up by .55, then the pupil comes); light: grey -> white; lids: the lid's opacity;
    pupil: {r,a} to draw the pupil apart from the eye, at the centre (as the point the axes grow from) */
-function eye(open,light,lids,pupil){
-  g.setTransform(DPR,0,0,DPR,0,0);
+function eye(open,light,lids,pupil,zoom=1){
+  g.setTransform(DPR*zoom,0,0,DPR*zoom,DPR*C*(1-zoom),DPR*C*(1-zoom));
   const t=ez(cl(open/.55)),c=cmix(GREY,INK,cl(light)),ty=mix(-4,-11,ez(cl(open)));
   g.save();g.translate(C,C);g.scale(EK,EK);g.translate(0,ty);
   if(lids>0){g.globalAlpha=lids;g.strokeStyle=rgb(c);g.lineWidth=5;g.lineCap='round';
     const L=CLs.lid.map((v,i)=>mix(v,OPs.lid[i],t));g.beginPath();g.moveTo(L[0],L[1]);g.bezierCurveTo(L[2],L[3],L[4],L[5],L[6],L[7]);g.stroke();
     CLs.lash.forEach((q,j)=>{const r=q.map((v,i)=>mix(v,OPs.lash[j][i],t));g.beginPath();g.moveTo(r[0],r[1]);g.lineTo(r[2],r[3]);g.stroke()});g.globalAlpha=1}
   g.restore();
+  g.setTransform(DPR,0,0,DPR,0,0);
   if(pupil){if(pupil.a>0&&pupil.r>0){g.fillStyle=rgb(INK);g.globalAlpha=pupil.a;g.beginPath();g.arc(C,C,pupil.r,0,7);g.fill();g.globalAlpha=1}}
   else{const q=ez(cl((open-.55)/.45));if(q>.01){g.fillStyle=rgb(c);g.globalAlpha=q;g.beginPath();g.arc(C,C+(11+ty)*EK,(5.5+2.5*q)*EK,0,7);g.fill();g.globalAlpha=1}}
 }
 
-/* ---- the two passages ---- */
-const HOLD=3;
-/* morning, in seconds after the hold: the lid and lashes go, the pupil draws down to a point, and the axes grow out of it.
-   The opening sketch's clock runs SHIFT ahead, so its first line starts as soon as the point is made */
-const SHIFT=3.2,WK={lids:[0,1.6],point:[.8,3.8],end:TL.end-SHIFT};
-/* night, after the hold: the figure turns and draws in (6.5 s); the point grows into the pupil, the eye comes round it and closes, and dims to grey */
-const NT={gather:6.5,grow:[6.4,7.8],lids:[6.6,8.2],shut:[8.6,11],dim:[10.4,12.4],end:13};
+/* ---- the day's two doorways (v0.3, Kevin, Dec 21) ----
+   morning: a long hold on the closed eye (only once a new day has come); the eye opens; you zoom in through the pupil, and inside
+   is the dream, told aloud; a touch, and you zoom back out: no lid now, only the point, and the axes grow out of it.
+   night: hold home; the axes draw into the point; you zoom in through the point, and inside is the intention, said aloud 3 times;
+   a touch, and you zoom back out to the point; the lid forms round it and closes. The closed eye is the last thing you see. */
+/* the gesture for both doorways (Kevin, Dec 21): a long press at the centre. For 3 s nothing shows; then a ring wraps round the
+   outside edge over 4 s, and when it closes the doorway opens (or shuts). Letting go early unwinds the ring and nothing happens */
+const QUIET=3,WRAP=4,FULL=QUIET+WRAP,EDGE=221,EYE_OPEN=2.2;
+function edgeRing(q,a=1){if(q<=0||a<=0)return;g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=a;g.strokeStyle=rgb(INK);g.lineWidth=3.5;g.lineCap='butt';
+  g.beginPath();g.arc(C,C,EDGE,-Math.PI/2,-Math.PI/2+2*Math.PI*cl(q));g.stroke();g.globalAlpha=1}
+const ringOf=h=>cl((h-QUIET)/WRAP);
+const ZI=4.2;                                     // zooming in through the pupil
+const OUT={ring:[0,3.2],axes:3.2};                // zooming out to the point, then the axes (the opening sketch's clock from its first line)
+const AX_START=TL.grow[0][0],AX_END=OUT.axes+(TL.end-AX_START);
+const NZ={gather:6.5,zoom:[6.5,9.5]};             // night: the axes draw in, then you zoom in through the point
+const CLOSE={ring:[0,3],lids:[2.8,4.4],pupil:[2.8,4.2],shut:[4.8,7.2],dim:[6.6,8.6],end:9};
+const OUTSIDE=300;                                // a radius past the round edge
 
-function frame(st){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect(0,0,N,N);
-  if(st.m==='night'){eye(ez(st.p),st.p,1,null);return}                    // the closed eye, grey; holding opens and lights it
-  if(st.m==='wake'){const t=st.t;
-    if(t>=WK.point[1]){axes(t+SHIFT,true);return}
-    eye(1,1,1-sm(WK.lids[0],WK.lids[1],t),{r:mix(PUPIL_R,POINT,ez((t-WK.point[0])/(WK.point[1]-WK.point[0]))),a:1});return}
-  if(st.m==='day'){if(st.p>0)gather(-1,st.p);else axes(TL.end,false);return}  // home; holding whitens it
-  if(st.m==='sleep'){const t=st.t;
-    if(t<NT.gather)gather(t,1);
-    const gr=ez((t-NT.grow[0])/(NT.grow[1]-NT.grow[0])),sh=ez((t-NT.shut[0])/(NT.shut[1]-NT.shut[0])),dim=sm(NT.dim[0],NT.dim[1],t);
-    eye(1-sh,1-dim,sm(NT.lids[0],NT.lids[1],t),{r:t<5?0:mix(POINT,PUPIL_R,gr),a:1-sm(0,.45,sh)})}
+/* a hole of light: a white circle whose inside darkens as it grows, so you pass through it */
+function hole(r,fillA){g.setTransform(DPR,0,0,DPR,0,0);if(r<=0)return;
+  if(fillA>0){g.globalAlpha=fillA;g.fillStyle=rgb(INK);g.beginPath();g.arc(C,C,r,0,7);g.fill();g.globalAlpha=1}
+  g.strokeStyle=rgb(INK);g.lineWidth=Math.min(3,r);g.beginPath();g.arc(C,C,Math.max(.1,r-1.5),0,7);g.stroke()}
+const inside=r=>1-sm(PUPIL_R*1.6,PUPIL_R*5,r);   // a small light is solid; a large one is a ring you go through
+
+/* what is inside: the dream, told (dream's speaking sign, its height following the voice; the line from dream's tell page),
+   or the intention, said 3 times (dream's night page) */
+function words(txt,y,size,c,a){if(a<=0)return;g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=a;g.fillStyle=rgb(c);g.textAlign='center';g.textBaseline='middle';
+  g.font=`${size}px -apple-system,"Helvetica Neue",Arial,sans-serif`;g.fillText(txt,C,y);g.globalAlpha=1}
+function dreamView(a,t){if(a<=0)return;g.setTransform(DPR*1.6,0,0,DPR*1.6,DPR*C,DPR*(C-14));
+  const lv=.35+.65*Math.abs(Math.sin(t*2.1)*Math.sin(t*.73+1)),h=12*lv;g.globalAlpha=a;g.strokeStyle=rgb(INK);g.lineWidth=5;g.lineCap='round';g.lineJoin='round';
+  g.beginPath();g.moveTo(-45,h);for(let i=1;i<=5;i++){const x=-45+18*i;g.lineTo(x,-h);if(i<5)g.lineTo(x,h)}g.stroke();g.globalAlpha=1;
+  words('tell it as if it’s happening now',C+54,16,GREY,a*(1-sm(5,7,t)))}
+function nightView(a,t){words('I will remember my dreams',C-8,24,INK,a);words('say it aloud, 3 times',C+30,16,GREY,a*(1-sm(8,10,t)))}
+
+function frame(st){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect(0,0,N,N);const t=st.t;
+  if(st.m==='night'){eye(0,0,1,null);edgeRing(ringOf(st.h||0));return}     // the closed eye, grey; the long press wraps the ring
+  if(st.m==='wake'&&t<EYE_OPEN){eye(ez(t/EYE_OPEN),t/EYE_OPEN,1,null);edgeRing(1,1-sm(0,.8,t));return}  // the ring closes: the eye opens
+  if(st.m==='wake'){const t=st.t-EYE_OPEN;                                   // through the pupil
+    const z=Math.exp(Math.log(OUTSIDE/PUPIL_R)*Math.pow(sm(.8,ZI,t),2)),r=PUPIL_R*z;
+    eye(1,1,1-sm(.8,2.4,t),{r:0},z);hole(r,inside(r));dreamView(sm(ZI-.6,ZI+.8,t),t-ZI);return}
+  if(st.m==='dream'){dreamView(1,t+.8);return}                               // the dream, told aloud; a touch ends it
+  if(st.m==='out'){                                                          // back out: a ring comes in and becomes the point; the axes grow from it
+    if(t<OUT.axes){const k=Math.pow(ez(t/(OUT.ring[1])),.6),r=mix(OUTSIDE,POINT,k);dreamView(1-sm(0,1,t),t+5);hole(r,inside(r));return}
+    axes(AX_START+(t-OUT.axes),true);return}
+  if(st.m==='day'){axes(TL.end,false);edgeRing(ringOf(st.h||0));return}     // home; the long press wraps the ring
+  if(st.m==='dusk'){                                                         // the axes draw into the point, then through the point
+    if(t<NZ.gather){gather(t,1);edgeRing(1,1-sm(0,.8,t));if(t>5)hole(POINT,1);return}
+    const r=POINT*Math.exp(Math.log(OUTSIDE/POINT)*Math.pow(sm(NZ.zoom[0],NZ.zoom[1],t),2));hole(r,inside(r));nightView(sm(NZ.zoom[1]-.4,NZ.zoom[1]+1.2,t),t-NZ.zoom[1]);return}
+  if(st.m==='intent'){nightView(1,t+1.2);return}                              // the intention, said aloud 3 times; a touch ends it
+  if(st.m==='close'){                                                        // back out to the point; the lid forms round it and closes
+    const k=Math.pow(ez(t/CLOSE.ring[1]),.6),r=t<CLOSE.ring[1]?mix(OUTSIDE,POINT,k):POINT;nightView(1-sm(0,1,t),t+3);
+    const gr=ez((t-CLOSE.pupil[0])/(CLOSE.pupil[1]-CLOSE.pupil[0])),sh=ez((t-CLOSE.shut[0])/(CLOSE.shut[1]-CLOSE.shut[0])),dim=sm(CLOSE.dim[0],CLOSE.dim[1],t);
+    eye(1-sh,1-dim,sm(CLOSE.lids[0],CLOSE.lids[1],t),{r:0});
+    const pr=t<CLOSE.pupil[0]?r:mix(POINT,PUPIL_R,gr),pa=1-sm(0,.45,sh);
+    if(pa>0){g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=pa;hole(pr,inside(pr));g.globalAlpha=1}return}
 }
 
-/* ---- the finger: hold anywhere ---- */
-let mode='night',p=0,down=false,t0=0,last=performance.now(),auto=null;
-const pk=document.getElementById('puck');
-pk.addEventListener('pointerdown',e=>{e.preventDefault();down=true;try{pk.setPointerCapture(e.pointerId)}catch(_){}});
+/* ---- the finger ---- */
+let mode='night',h=0,down=false,centre=false,tap=false,t0=0,last=performance.now(),auto=null,morning=true;
+const pk=document.getElementById('puck'),nm=document.getElementById('nextMorning');
+pk.addEventListener('pointerdown',e=>{e.preventDefault();down=true;tap=true;
+  const b=cv.getBoundingClientRect();centre=Math.hypot((e.clientX-b.left)/b.width*N-C,(e.clientY-b.top)/b.height*N-C)<130;try{pk.setPointerCapture(e.pointerId)}catch(_){}});
 ['pointerup','pointercancel'].forEach(ev=>pk.addEventListener(ev,()=>{down=false}));
 document.addEventListener('contextmenu',e=>e.preventDefault());
+nm.onclick=()=>{morning=true;nm.hidden=true};
+const go=(m,now)=>{mode=m;t0=now;h=0;tap=false};
+/* the long press: time held at the centre; let go during the ring and it unwinds over about a second */
+const press=(dt,ok)=>{if(down&&centre&&ok)h+=dt;else h=h>QUIET?Math.max(QUIET,h-dt*WRAP/1.1):0;if(!down&&h<=QUIET)h=0;return h>=FULL};
 function draw(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(mode==='night'){p=down?p+dt/HOLD:Math.max(0,p-dt/1.2);if(p>=1){p=0;mode='wake';t0=now}frame({m:'night',p})}
-  else if(mode==='wake'){const t=(now-t0)/1000;frame({m:'wake',t});if(t>WK.end){mode='day';p=0;down=false}}
-  else if(mode==='day'){p=down?p+dt/HOLD:Math.max(0,p-dt/1.2);if(p>=1){p=0;mode='sleep';t0=now}frame({m:'day',p})}
-  else if(mode==='sleep'){const t=(now-t0)/1000;frame({m:'sleep',t});if(t>NT.end){mode='night';p=0;down=false}}
+  const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;
+  if(mode==='night'){if(press(dt,morning))go('wake',now);else frame({m:'night',h})}
+  else if(mode==='wake'){frame({m:'wake',t});if(t>EYE_OPEN+ZI+.8)go('dream',now)}
+  else if(mode==='dream'){frame({m:'dream',t});if(tap&&t>.6)go('out',now);tap=false}
+  else if(mode==='out'){frame({m:'out',t});if(t>AX_END)go('day',now)}
+  else if(mode==='day'){if(press(dt,true))go('dusk',now);else frame({m:'day',h})}
+  else if(mode==='dusk'){frame({m:'dusk',t});if(t>NZ.zoom[1]+1.2)go('intent',now)}
+  else if(mode==='intent'){frame({m:'intent',t});if(tap&&t>.6)go('close',now);tap=false}
+  else if(mode==='close'){frame({m:'close',t});if(t>CLOSE.end){go('night',now);down=false;morning=false;nm.hidden=false}}
 }
-/* for frames and video: __at(seconds) draws one moment of the whole loop */
-window.__seq={night:1,hold:HOLD,wake:WK.end,day:2,hold2:HOLD,sleep:NT.end};
-window.__at=s=>{auto=s;const q=window.__seq;let a=s;
-  if((a-=q.night)<0)return frame({m:'night',p:0});
-  if((a-=q.hold)<0)return frame({m:'night',p:(a+q.hold)/q.hold});
-  if((a-=q.wake)<0)return frame({m:'wake',t:a+q.wake});
-  if((a-=q.day)<0)return frame({m:'day',p:0});
-  if((a-=q.hold2)<0)return frame({m:'day',p:(a+q.hold2)/q.hold2});
-  if((a-=q.sleep)<0)return frame({m:'sleep',t:a+q.sleep});
-  return frame({m:'night',p:0})};
+/* for frames and video: __at(seconds) draws one moment of the whole day */
+const SEQ=[['night',1,()=>({h:0})],['night',FULL,a=>({h:a})],['wake',EYE_OPEN+ZI+.8],['dream',4],['out',AX_END],['day',2,()=>({h:0})],['day',FULL,a=>({h:a})],
+  ['dusk',NZ.zoom[1]+1.2],['intent',4],['close',CLOSE.end],['night',2,()=>({h:0})]];
+window.__len=SEQ.reduce((x,s)=>x+s[1],0);
+window.__at=s=>{auto=s;let a=s;for(const[m,d,f]of SEQ){if(a<d)return frame(Object.assign({m,t:a},f?f(a,d):{}));a-=d}frame({m:'night',h:0})};
 function loop(now){if(auto==null)draw(now);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 </script>
