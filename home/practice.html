@@ -386,11 +386,11 @@ if(localStorage.getItem('referent-timer-real')){$('run').classList.add('real');$
    middle chooses it and brings the stone back. Hold the stone: the sign draws, and the practice begins. No timer shows. */
 const WON=['gaze','note','share','echo','drift','ask1','stream'],WIT=['gazet','notet','sharet','echot','driftt','askt','followt']; /* gaze, name, dwell, echo, drift, ask, pour (Kevin, Dec 20) */
 const IDS7=NOW_P==='witness'?WIT:WON;
-const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean);
+const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean).map(vx);
 const NAMES={gaze:'gaze',note:'name',stream:'pour',share:'dwell',echo:'echo',drift:'drift',ask1:'ask',follow:'follow'}; /* together, pour is follow: the listener asks what's under that (Kevin, Dec 20) */ /* Kevin, Dec 20: share is dwell, labeling is name */
 const NM=p=>NAMES[(NOW_P==='witness'?p.id.replace(/t$/,''):p.id).replace(/^ask$/,'ask1')]||String(p.name).replace(/, together$/,'');
-const NOTE={gaze:'a mirror'}; /* a practice that needs something says so, briefly, by its time (Kevin, Dec 20) */
-const fm=p=>fmt(total(p))+'m'+(NOTE[p.id]?' · '+NOTE[p.id]:'');
+const NOTE={gaze:'a mirror'};const noteOf=p=>NOTE[p.id]||(NOW_P==='witness'&&VER===2?'a mirror':''); /* a practice that needs something says so, briefly, by its time (Kevin, Dec 20) */
+const fm=p=>fmt(total(p))+'m'+(noteOf(p)?' · '+noteOf(p):'');
 const PK='referent-home-pick-'+NOW_P;
 let chosen=null;try{chosen=localStorage.getItem(PK)}catch(e){}
 const chosenP=()=>PRAC().find(p=>p.id===chosen)||null;
@@ -401,9 +401,26 @@ function chime(){if(!ac)return;try{ac.resume();const n=ac.currentTime;[[1176,.16
   o.connect(g).connect(ac.destination);o.start(n);o.stop(n+2.5)})}catch(e){}}
 const SK='referent-home-'+(NOW_P==='witness'?'witness':'ask');
 const rd=()=>{try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return {}}};
-const doneN=()=>Object.keys(rd().done||{}).filter(k=>IDS7.includes(k)).length;
-function markDone(){const j=rd();j.done=j.done||{};j.done[cur.id]=Date.now();try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}}
-const howStage=()=>{const n=doneN();return NOW_P==='witness'?(n?1:0):(n>=3?2:n?1:0)};
+/* the versions (Kevin, Dec 21): all 7 done opens the next. Wonder: the 7, then the 7 with the questions held back until
+   now (who is in control? · what is life? · what is another?), then the 7 at double length. Witness: the 7 together, then
+   the 7 alone in front of a mirror, your reflection as the other. Each version keeps its own done list (j.done is the
+   first, which the home reads); a version untouched for 7 days ends, and the one before it returns */
+const VMAX=NOW_P==='witness'?2:3;let AG=!!rd().again;const DK=v=>v>1?'done'+v:AG?'done1':'done'; /* the first version again, after a lapse, keeps its own list (the home reads j.done) */
+let VER=1;{const j=rd();VER=Math.min(VMAX,j.ver||1);
+  const last=Math.max(j.verAt||0,...Object.values(j[DK(VER)]||{}));
+  if(VER>1&&Date.now()-last>=7*864e5){delete j[DK(VER)];VER--;if(VER===1){AG=true;j.again=1}delete j[DK(VER)];j.ver=VER;j.verAt=Date.now();try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}}}
+const HELD={share:'who is in control?',drift:'what is life?',echo:'what is another?'};
+const VX=new WeakMap();
+function vx(p){if(VER===1)return p;let c=VX.get(p);if(c)return c;c=clone(p);
+  if(NOW_P!=='witness'&&VER===2&&HELD[p.id])c.q=HELD[p.id];
+  if(NOW_P!=='witness'&&VER===3){c.steps=c.steps.map(x=>Object.assign({},x,{min:+x.min*2}));if(+c.pre)c.pre=+c.pre*2;if(+c.close)c.close=+c.close*2}
+  VX.set(p,c);return c}
+const doneMap=j=>j[DK(VER)]||{};
+const doneN=()=>Object.keys(doneMap(rd())).filter(k=>IDS7.includes(k)).length;
+/* all 7 of this version done: the next one opens (seen the next time the room opens) */
+function nextVer(){const j=rd();if(VER>=VMAX||IDS7.some(k=>!doneMap(j)[k]))return false;VER++;j.ver=VER;j.verAt=Date.now();delete j.again;AG=false;try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}return true}
+function markDone(){const j=rd();const k=DK(VER);j[k]=j[k]||{};j[k][cur.id]=Date.now();try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}}
+const howStage=()=>{const n=doneN();return VER>1?(NOW_P==='witness'?2:VER+1):NOW_P==='witness'?(n?1:0):(n>=3?2:n?1:0)};
 window.referentHowNow=()=>({stage:howStage(),text:[]});
 
 function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}}
@@ -425,14 +442,15 @@ function sDraw(p){if(NOW_P==='wonder')document.querySelectorAll('.pc').forEach((
 window.demoSign=window.demoOpening=()=>{if(running)return;const t0=performance.now(),run=n=>{const t=(n-t0)/1000,p=t<3?t/3:t<4?1:Math.max(0,1-(t-4)/.6);sDraw(p);if(t<4.6)requestAnimationFrame(run);else sDraw(0)};requestAnimationFrame(run)};
 
 /* the room */
-function dots7(at){const d=rd().done||{};$('pdots').innerHTML=PRAC().map((q,j)=>`<i class="${d[q.id]?'dn':''}${j===at?' on':''}"></i>`).join('')}
+function dots7(at){const d=doneMap(rd());$('pdots').innerHTML=PRAC().map((q,j)=>`<i class="${d[q.id]?'dn':''}${j===at?' on':''}"></i>`).join('')}
 function room(){const p=chosenP();dots7(p?PRAC().indexOf(p):-1);$('pk').textContent=p?NM(p):'select a practice';$('pkm').textContent=p?fm(p):'';
   document.body.classList.remove('picking');$('nmrow').style.transform='';$('nmrow').querySelectorAll('span').forEach(s=>s.classList.toggle('far',true))}
 /* tester: complete today marks only the practice in the middle, and stays on it (Kevin, Dec 21; it used to mark all 7) */
-window.completeDay=undo=>{const ps=PRAC(),p=document.body.classList.contains('picking')?ps[pi]:(chosenP()||cur);if(!p)return;const j=rd();j.done=j.done||{};
-  if(undo)delete j.done[p.id];else j.done[p.id]=Date.now();try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}
+window.completeDay=undo=>{const ps=PRAC(),p=document.body.classList.contains('picking')?ps[pi]:(chosenP()||cur);if(!p)return;const j=rd(),k=DK(VER);j[k]=j[k]||{};
+  if(undo)delete j[k][p.id];else j[k][p.id]=Date.now();try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}
+  if(!undo&&nextVer()){location.reload();return}
   if(document.body.classList.contains('picking'))dots7(pi);else room()};
-function afterRun(){sDraw(0);$('stoneS').style.opacity=1;BUSY(false);room()}
+function afterRun(){sDraw(0);$('stoneS').style.opacity=1;BUSY(false);if(nextVer()){location.reload();return}room()}
 /* the picker: the names in a row, the one in the middle where the name was */
 function pick(i){const ps=PRAC();pi=(i+ps.length)%ps.length;const p=ps[pi];cur=p;
   $('pd').textContent=p.d||DESC[p.id]||p.q||'';$('pb').innerHTML=bars(p).replace(/<text[^>]*>[^<]*<\/text>/g,'');$('pt').textContent='';$('pkm').textContent=fm(p); /* the length stays under the name, where it was, while picking (Kevin, Dec 21) */
@@ -457,7 +475,7 @@ addEventListener('keydown',e=>{if(!document.body.classList.contains('picking'))r
  const up=()=>{if(!on)return;on=false;cancelAnimationFrame(raf);const from=last,s0=performance.now();const bk=()=>{const q=Math.min(1,(performance.now()-s0)/400),f=from*(1-q);sDraw(f);FADE(f);if(q<1)requestAnimationFrame(bk)};requestAnimationFrame(bk)};
  ['pointerup','pointercancel','pointerleave'].forEach(v=>el.addEventListener(v,up));el.addEventListener('contextmenu',e=>e.preventDefault())}
 $('name').textContent=NOW_P;
-cur=chosenP()||PRAC()[0];room();
+nextVer();cur=chosenP()||PRAC()[0];room();
 window.sketchEnter=()=>{};
 
 </script>
