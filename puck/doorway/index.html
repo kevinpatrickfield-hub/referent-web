@@ -13,7 +13,7 @@ main{min-height:100%;display:flex;flex-direction:column;align-items:center;justi
   box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 2px 3px rgba(255,255,255,.18),inset 0 -3px 6px rgba(0,0,0,.25);display:grid;place-items:center;touch-action:none}
 .glass{width:87%;aspect-ratio:1;border-radius:50%;background:#000;overflow:hidden;box-shadow:inset 0 0 0 2px #0b0b0b,0 0 0 3px #5f5b55}
 canvas{width:100%;height:100%;display:block;border-radius:50%;cursor:pointer}
-#door,#wake,#cross,#face,#esize,#iris{display:flex;gap:10px;align-items:center;font-size:13px;color:#6d6a66}#door button,#wake button,#cross button,#face button,#esize button,#iris button{font:inherit;color:#6d6a66;background:none;border:0;padding:6px 4px;cursor:pointer}#door button.on,#wake button.on,#cross button.on,#face button.on,#esize button.on,#iris button.on{color:var(--ink)}
+#door,#wake,#cross,#face,#esize,#iris,#sun{display:flex;gap:10px;align-items:center;font-size:13px;color:#6d6a66}#door button,#wake button,#cross button,#face button,#esize button,#iris button,#sun button{font:inherit;color:#6d6a66;background:none;border:0;padding:6px 4px;cursor:pointer}#door button.on,#wake button.on,#cross button.on,#face button.on,#esize button.on,#iris button.on,#sun button.on{color:var(--ink)}
 #nextMorning{font:inherit;color:var(--soft);background:none;border:1px solid #2f2d2b;border-radius:16px;padding:6px 14px;cursor:pointer}
 p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
 </style>
@@ -24,15 +24,16 @@ p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
   <div id="door"><span>at night:</span><button data-d="big" class="on">the closed eye</button><button data-d="symbol">the point and words</button><button data-d="eye">the small eye</button></div>
   <div id="esize"><span>the eye:</span><button data-s="inside" class="on">inside the words</button><button data-s="full">filling the screen</button></div>
   <div id="iris"><span>pupil:</span><button data-i="0" class="on">alone</button><button data-i="1">with a grey iris</button></div>
+  <div id="sun"><span>shape:</span><button data-u="0" class="on">eye</button><button data-u="2">eye with a line through it</button><button data-u="1">rising sun</button></div>
   <div id="face"><span>resting face:</span><button data-f="cw" class="on">compass watch</button><button data-f="cwn">with north</button><button data-f="cwl">N E S W</button><button data-f="60">watch</button><button data-f="plain">none</button></div>
   <div id="cross"><span>the crossing:</span><button data-c="white" class="on">into white</button><button data-c="ring">a ring</button></div>
   <div id="wake"><span>waking from rest:</span><button data-w="quick" class="on">quick bloom</button><button data-w="slow">slow, as in the morning</button></div>
   <button id="nextMorning" hidden>next morning</button>
-  <p>A mockup of dream as the puck's doorway, with no stone anywhere. All night the puck shows the closed eye, with "referent" and "am I dreaming?" round the edge on a compass watch that tells neither time nor north. Both ways in and out are a long press at the centre: after 3 seconds a ring starts round the edge, and when it closes, 4 seconds later, the doorway turns. Let go early and the ring unwinds.<br><br>Morning: the lid rolls up over a white eye with a black pupil, both fixed in place, and after a moment you go into the pupil's black to tell the dream. A touch, and its words pass one at a time; tap to keep a word. Then the white comes down to a point, and origin grows from it. Left alone through the day, origin folds back into the point with the words round it; a touch brings it back. Night: origin draws into the point and you go into white: "am I dreaming?", said aloud 3 times. A touch, and the white comes down to the point, the point opens into the eye, and the lid rolls down and stays closed until the next morning. The switches below compare the choices.</p>
+  <p>A mockup of dream as the puck's doorway, with no stone anywhere. All night the puck shows the closed eye, with "referent" and "am I dreaming?" round the edge on a compass watch that tells neither time nor north. Both ways in and out are a long press at the centre: after 3 seconds a ring starts round the edge, and when it closes, 4 seconds later, the doorway turns. Let go early and the ring unwinds.<br><br>Morning: the lid rolls up over a white eye with a black pupil, both fixed in place, and after a moment you go into the pupil's black to tell the dream. A touch, and its words pass one at a time; tap to keep a word. Then the white comes down to a point, and origin grows from it. Left alone through the day, origin folds back into the point with the words round it; a 1-second hold at the centre brings it back (the point swells as you hold; a tap does nothing, so it won't wake in a pocket). Night: origin draws into the point and you go into white: "am I dreaming?", said aloud 3 times. A touch, and the white comes down to the point, the point opens into the eye, and the lid rolls down and stays closed until the next morning. The switches below compare the choices.</p>
 </main>
 <script src="../../home/signs.js"></script>
 <script>
-/* dream as the doorway on the puck (mockup v0.10, Dec 21; v0.10: the big eye, white with a black pupil, its lid rolling round it; closed all night; v0.9: the resting face looks like a watch (hour marks subdivided) and tells no time; v0.8: no stone, the point at rest; the day's resting face, a quick or slow wake from it, and the crossing into white; v0.7: words round the whole edge, the dream\'s words one at a time, am I dreaming? at night; v0.6 rests on the symbol with its words round the edge; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
+/* dream as the doorway on the puck (mockup v0.10, Dec 21; v0.10: a 1 s hold opens the day's resting face; the eye with a line through it, or the rising sun; the big eye, white with a black pupil, its lid rolling round it; closed all night; v0.9: the resting face looks like a watch (hour marks subdivided) and tells no time; v0.8: no stone, the point at rest; the day's resting face, a quick or slow wake from it, and the crossing into white; v0.7: words round the whole edge, the dream\'s words one at a time, am I dreaming? at night; v0.6 rests on the symbol with its words round the edge; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
    Kevin: dream is how the puck shuts off at night and wakes in the morning; the eye shuts, the eye opens, and from the eye
    the axes form; with dream mode on, the stone is taken out. The eye is dream's (dream/index.html); the axes and their
    timing are the opening sketch's (claude.ai artifact "referent · opening"), drawn at the puck's 466 x 466 screen. */
@@ -182,19 +183,21 @@ let DOOR='big';   // at night: the big eye, closed ('big'); or the point and wor
 /* ---- the big eye (v0.10, Kevin): a white eye with a black pupil, both fixed; the lids are edges of a sphere, turning round
    the eye's horizontal axis, so the upper lid rolls down over the eyeball to close. The zoom goes into the pupil's black ---- */
 let EYE_SIZE='inside';   // 'inside': inside the words round the edge; 'full': filling the screen, no words with it
-let IRIS=false;   // a grey iris round the pupil, or the pupil alone
+let IRIS=false,SUN=false,LINE=false;   // LINE: the eye with a line through its centre;   // SUN (Kevin's rising sun, drawn on his hand to dream lucidly): the lower lid is the horizon, a line through the centre; the lashes are rays   // a grey iris round the pupil, or the pupil alone
 const eyeR=()=>EYE_SIZE==='full'?205:150,EYE_UP=.7,EYE_LO=.4,PUP=.3,LASH=[-.78,-.42,0,.42,.78];
 // open 0..1: the upper lid's angle runs from closed (down onto the lower lid) to open; light: grey -> white; z: zoom about the centre
 function bigEye(open,light,z=1,a=1){if(a<=0)return;const R=eyeR()*z,c=cmix(GREY,INK,cl(light));
-  const su=mix(-EYE_LO,EYE_UP,ez(cl(open))),sl=EYE_LO,n=64,lw=Math.max(5,7*Math.min(z,1.4));
+  const su=mix(SUN?0:-EYE_LO,EYE_UP,ez(cl(open))),sl=SUN?0:EYE_LO,n=64,lw=Math.max(5,7*Math.min(z,1.4));
   const prof=x=>R*Math.max(0,1-(x/R)**2),yu=x=>-su*prof(x),yl=x=>sl*prof(x);   // pointed at the corners, like an almond
   g.setTransform(DPR,0,0,DPR,0,0);g.save();g.globalAlpha=a;g.translate(C,C);
   const opening=()=>{g.beginPath();for(let i=0;i<=n;i++){const x=-R+2*R*i/n;g.lineTo(x,yu(x))}for(let i=n;i>=0;i--){const x=-R+2*R*i/n;g.lineTo(x,yl(x))}g.closePath()};
+  if(SUN||LINE){g.strokeStyle=rgb(c);g.lineWidth=lw;g.lineCap='round';g.beginPath();g.moveTo(-1.28*R,0);g.lineTo(1.28*R,0);g.stroke()}
   if(su>-sl+.002){opening();g.fillStyle=rgb(c);g.fill();g.save();opening();g.clip();if(IRIS){g.fillStyle=rgb(cmix([0,0,0],GREY,.55*cl(light)+.2));g.beginPath();g.arc(0,0,.5*R,0,7);g.fill()}g.fillStyle='#000';g.beginPath();g.arc(0,0,PUP*R,0,7);g.fill();g.restore()}
   g.strokeStyle=rgb(c);g.lineWidth=lw;g.lineCap='round';g.lineJoin='round';
+  if(LINE&&su>-sl+.002){g.save();opening();g.clip();g.strokeStyle='#000';g.beginPath();g.moveTo(-R,0);g.lineTo(R,0);g.stroke();g.restore()}   // through the white, the line is black
   g.beginPath();for(let i=0;i<=n;i++){const x=-R+2*R*i/n;g.lineTo(x,yl(x))}g.stroke();
   g.beginPath();for(let i=0;i<=n;i++){const x=-R+2*R*i/n;g.lineTo(x,yu(x))}g.stroke();
-  const up=Math.tanh(su*5);   // the lashes stand up while the lid is up, lie flat as it passes the middle, hang down when closed
+  const up=SUN?1:Math.tanh(su*5);   // the lashes stand up while the lid is up, lie flat as it passes the middle, hang down when closed
   LASH.forEach(f=>{const x=f*R,y=yu(x),L=R*.2*(1-.25*Math.abs(f)),dx=f*.9,dy=-up,m=Math.hypot(dx,dy);if(m<.05)return;
     g.beginPath();g.moveTo(x,y+(-dy/m)*lw*.2);g.lineTo(x+dx/m*L,y+dy/m*L);g.stroke()});
   g.restore()}
@@ -228,7 +231,7 @@ function ringWords(a){if(a<=0)return;g.setTransform(DPR,0,0,DPR,0,0);g.save();g.
 function symbol(a){if(a<=0)return;g.setTransform(DPR,0,0,DPR,0,0);
   g.save();g.globalAlpha=a;hole(POINT);g.restore();   // no stone on the puck (Kevin, Dec 21): the point, with the words round it
   ringWords(a);clockFace(a)}
-let WAKE='quick';const IDLE=8,FOLD=.9,BLOOM=.8,bloomLen=()=>WAKE==='quick'?BLOOM:TL.end-AX_START;   // waking from rest: a quick bloom, or the slow growth of the morning   // the mockup rests after 8 s untouched (on the puck, about 20 s); the fold and the bloom are under a second
+let WAKE='quick';const OPEN_HOLD=1,IDLE=8,FOLD=.9,BLOOM=.8,bloomLen=()=>WAKE==='quick'?BLOOM:TL.end-AX_START;   // waking from rest: a quick bloom, or the slow growth of the morning   // the mockup rests after 8 s untouched (on the puck, about 20 s); the fold and the bloom are under a second
 let FACE='cw';   // the resting face looks like a watch and never tells the time (Kevin, Dec 21): 12 hour marks, subdivided into 60 or 24, or none;
                  // and the compass watch: the 60 with the four points stronger ('cw'), with a north mark ('cwn'), or lettered N E S W ('cwl')
 function clockFace(a){if(a<=0||FACE==='plain')return;g.setTransform(DPR,0,0,DPR,0,0);g.save();g.lineCap='round';g.strokeStyle=g.fillStyle=rgb(GREY);
@@ -275,7 +278,7 @@ function frame(st){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect
     axes(AX_START+(t-OUT.axes),true);return}
   if(st.m==='day'){axes(TL.end,false);edgeRing(ringOf(st.h||0));return}     // home; the long press wraps the ring
   if(st.m==='fold'){const k=ez(Math.min(1,t/FOLD));gather(0,1,1-k);hole(POINT);{const k=.8*sm(FOLD*.4,FOLD,t);ringWords(k);clockFace(k)}return}   // left alone, origin folds back into the point
-  if(st.m==='rest'){restFace(.8);edgeRing(ringOf(st.h||0));return}         // the resting face (dimmed); a touch blooms origin, a long press still goes to night
+  if(st.m==='rest'){const q=sm(0,OPEN_HOLD,st.rh||0);hole(POINT*(1+.8*q));ringWords(.8*(1-.5*q));clockFace(.8*(1-.5*q));edgeRing(ringOf(st.h||0));return}         // the resting face (dimmed); a touch blooms origin, a long press still goes to night
   if(st.m==='bloom'&&WAKE==='slow'){axes(AX_START+t,true);{const k=.8*(1-sm(0,.8,t));ringWords(k);clockFace(k)}return}   // the slow way: the morning's growth, from the point
   if(st.m==='bloom'){const k=ez(Math.min(1,t/BLOOM));gather(0,1,k);hole(POINT);{const k=.8*(1-sm(0,BLOOM*.5,t));ringWords(k);clockFace(k)}return}   // a touch: straight back into origin
   if(st.m==='dusk'){                                                         // the axes draw into the point, then through the point
@@ -294,7 +297,7 @@ function frame(st){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect
 }
 
 /* ---- the finger ---- */
-let idle=0,kept=[],mode='night',h=0,down=false,centre=false,tap=false,t0=0,last=performance.now(),auto=null,morning=true;
+let rh=0,idle=0,kept=[],mode='night',h=0,down=false,centre=false,tap=false,t0=0,last=performance.now(),auto=null,morning=true;
 const pk=document.getElementById('puck'),nm=document.getElementById('nextMorning');
 pk.addEventListener('pointerdown',e=>{e.preventDefault();down=true;tap=true;
   const b=cv.getBoundingClientRect();centre=Math.hypot((e.clientX-b.left)/b.width*N-C,(e.clientY-b.top)/b.height*N-C)<130;try{pk.setPointerCapture(e.pointerId)}catch(_){}});
@@ -304,6 +307,7 @@ nm.onclick=()=>{morning=true;nm.hidden=true};
 const go=(m,now)=>{mode=m;t0=now;h=0;tap=false};
 /* the long press: time held at the centre; let go during the ring and it unwinds over about a second */
 const press=(dt,ok)=>{if(down&&centre&&ok)h+=dt;else h=h>QUIET?Math.max(QUIET,h-dt*WRAP/1.1):0;if(!down&&h<=QUIET)h=0;return h>=FULL};
+document.querySelectorAll('#sun button').forEach(b=>b.onclick=()=>window.__sun(+b.dataset.u));
 document.querySelectorAll('#iris button').forEach(b=>b.onclick=()=>window.__iris(b.dataset.i==='1'));
 document.querySelectorAll('#esize button').forEach(b=>b.onclick=()=>{EYE_SIZE=b.dataset.s;document.querySelectorAll('#esize button').forEach(x=>x.classList.toggle('on',x===b))});
 document.querySelectorAll('#face button').forEach(b=>b.onclick=()=>window.__face(b.dataset.f));
@@ -319,7 +323,7 @@ function draw(now){
   else if(mode==='out'){frame({m:'out',t,kept});if(t>AX_END)go('day',now)}
   else if(mode==='day'){if(down)idle=now;if(press(dt,true))go('dusk',now);else{frame({m:'day',h});if(!down&&h===0&&now-idle>IDLE*1000)go('fold',now)}}
   else if(mode==='fold'){frame({m:'fold',t});if(down){go('bloom',now);tap=false}else if(t>FOLD)go('rest',now)}
-  else if(mode==='rest'){if(down){go('bloom',now);down=true}else frame({m:'rest',h:0})}   // a touch blooms at once; held on, the long press carries on in the day
+  else if(mode==='rest'){if(down&&centre)rh+=dt;else rh=0;if(rh>=OPEN_HOLD){go('bloom',now);rh=0}else frame({m:'rest',h:0,rh})}   // a 1 s hold opens it (not a tap: not in a pocket); held on, the long press carries on in the day   // a touch blooms at once; held on, the long press carries on in the day
   else if(mode==='bloom'){frame({m:'bloom',t});if(t>bloomLen()){go('day',now);idle=now}}
   else if(mode==='dusk'){frame({m:'dusk',t});if(t>NZ.zoom[1]+1.2)go('intent',now)}
   else if(mode==='intent'){frame({m:'intent',t});if(tap&&t>.6)go('close',now);tap=false}
@@ -332,6 +336,7 @@ window.__len=()=>SEQ().reduce((x,s)=>x+s[1],0);
 window.__face=f=>{FACE=f;document.querySelectorAll('#face button').forEach(b=>b.classList.toggle('on',b.dataset.f===f))};
 window.__cross=c=>{CROSS=c;document.querySelectorAll('#cross button').forEach(b=>b.classList.toggle('on',b.dataset.c===c))};
 window.__wake=w=>{WAKE=w;document.querySelectorAll('#wake button').forEach(b=>b.classList.toggle('on',b.dataset.w===w))};
+window.__sun=v=>{v=+v;SUN=v===1;LINE=v===2;document.querySelectorAll('#sun button').forEach(x=>x.classList.toggle('on',+x.dataset.u===v))};
 window.__iris=v=>{IRIS=v;document.querySelectorAll('#iris button').forEach(x=>x.classList.toggle('on',(x.dataset.i==='1')===v))};
 window.__esize=s=>{EYE_SIZE=s;document.querySelectorAll('#esize button').forEach(x=>x.classList.toggle('on',x.dataset.s===s))};
 window.__door=d=>{DOOR=d;document.querySelectorAll('#door button').forEach(b=>b.classList.toggle('on',b.dataset.d===d))};
