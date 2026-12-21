@@ -137,6 +137,11 @@ st.textContent=`
 #rs .rec-row i{display:inline-block;width:7px;height:7px;border-radius:50%;border:1.3px solid #5a5855;margin:0 3px 3px 0}#rs .rec-row span:last-child{line-height:9px}
 #rs .rec-row i.f{background:var(--ink);border-color:var(--ink)}#rs .rec-row i.n{border-color:var(--ink)}
 #rs .out{position:absolute;right:0;bottom:0;width:58px;height:54px;display:grid;place-items:center;opacity:.6}#rs .out svg{width:30px;height:30px;overflow:visible}
+#rsf{position:absolute;inset:0;background:#000;z-index:6;opacity:0;pointer-events:none;transition:opacity .6s ease}#rsf.on{opacity:1;pointer-events:auto}#rsf.bare button{opacity:0;pointer-events:none}#rsf button{transition:opacity .4s ease}
+#rsf .nm{position:absolute;left:0;bottom:var(--sb,0px);height:54px;padding:0 18px;transform:scale(var(--k,1));transform-origin:0 100%;font-size:13px;color:var(--info)}
+#rsf .og{position:absolute;right:0;bottom:var(--sb,0px);width:58px;height:54px;transform:scale(var(--k,1));transform-origin:100% 100%;display:grid;place-items:center;opacity:.6}#rsf .og svg{width:30px;height:30px;overflow:visible}
+#rs .wk{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;align-items:center;gap:6px;font-size:13px;color:var(--info)}
+#rs .wk i{display:inline-block;width:8px;height:8px;border-radius:50%;border:1.3px solid #5a5855}#rs .wk i.f{background:var(--ink);border-color:var(--ink)}#rs .wk i.n{border-color:var(--ink)}
 #rhome{transition:opacity .5s ease;position:absolute;left:180px;top:448px;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;z-index:2;padding:10px}
 #rhome.aside{opacity:0;pointer-events:none}#rhome.off{display:none}#rhome svg{width:38px;height:38px;overflow:visible}#rhome .ds{display:flex;align-items:center}
 #rhome .ds i{display:inline-block;width:7px;height:7px;border-radius:50%;border:1.4px solid #5a5855;margin-left:6px}
@@ -144,12 +149,18 @@ st.textContent=`
 document.head.appendChild(st);
 const box=document.createElement('section');box.id='rs';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','research');
 ($('stage')||document.body).appendChild(box);
+const frame=document.createElement('div');frame.id='rsf';frame.hidden=true;($('stage')||document.body).insertBefore(frame,box);
+let frameActs=null;
+frame.innerHTML='';
+function paintFrame(){frame.innerHTML=`<button class="nm" data-f="name">reflect</button><button class="og" data-f="out" aria-label="back">${ORIGIN}</button>`;
+  frame.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(frameActs&&frameActs[b.dataset.f])frameActs[b.dataset.f]()})}
 const BACK='<svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 let onDone=null,later=false;
 let curHome=null;
 function show(html,acts){box.innerHTML=html;box.hidden=false;void box.offsetWidth;box.classList.add('on');curHome=acts&&acts.home||null;signShown();
+  frameActs=acts&&acts.name?acts:null;frame.hidden=false;void frame.offsetWidth;frame.classList.toggle('on',!curHome);frame.classList.toggle('bare',!frameActs); /* black around every research page but a check-in's, where the home's sign stays as the way back */
   box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>acts[b.dataset.a](b))}
-function close(){box.classList.remove('on');curHome=null;signShown();setTimeout(()=>{if(!box.classList.contains('on')){box.hidden=true;box.innerHTML=''}},600);
+function close(){box.classList.remove('on');frame.classList.remove('on');frameActs=null;curHome=null;signShown();setTimeout(()=>{if(!box.classList.contains('on')){box.hidden=true;box.innerHTML=''}},600);
   const f=onDone;onDone=null;if(f)setTimeout(f,350)}
 const bar=(title,back)=>`<div class="rb">${back?`<button data-a="back" aria-label="back">${BACK}</button>`:'<span></span>'}<h2>${esc(title)}</h2><span></span></div>`;
 const SAWD=lv=>{const h=(12*lv).toFixed(2);return `M-42 ${h}L-14 -${h}L-14 ${h}L14 -${h}L14 ${h}L42 -${h}`}; /* reflect's sign: as referentSign.saw in signs.js */
@@ -334,27 +345,31 @@ function tally(c){const r=R.c&&R.c[c]||{},n=(hasS(c)?SCALES.length:0)+(hasV(c)?Q
   let f=0;if(hasS(c)&&r.scales)f+=r.scales.filter(v=>v!=null).length;
   if(hasV(c))QS[c].forEach(q=>{if((r.voice&&r.voice[q.k])||(r.words&&r.words[q.k]))f++});
   return {n,f,done:!!r.done}}
-function reflect(cont){cont=cont||close;
-  const back=()=>reflect(cont),c=todo(),any=R.c&&Object.keys(R.c).length;
-  const top=`<div style="position:absolute;left:0;right:0;top:22px;text-align:center"><span style="display:inline-block;width:46px;height:46px">${SAW()}</span><div class="g sm">reflect</div></div>`;
+/* reflect's page (Kevin, Dec 21): like a practice's page. Its name bottom left opens the overview (what reflect is,
+   the promise, stop and delete); origin bottom right goes home. In the middle, what there is to do now, or the sign
+   when there's nothing; at the bottom, the 8 weeks as circles */
+function reflect(cont){cont=cont||close;paintFrame();
+  const back=()=>reflect(cont),fr={name:()=>overview(back),out:cont};
   if(!on()){
-    show(top+`<div class="rx" style="top:118px"><p class="g">reflect is referent’s research: a small study of attention, in your own words. A conversation to begin, then a few questions once a week.</p><p class="g sm">Taking part is your choice, and you can stop at any time. Nothing leaves your phone until you press send.</p>
-      ${any?'<div style="display:flex;gap:16px"><button class="lk" style="padding-left:0;margin-top:0" data-a="send">send what you gave</button><button class="lk" style="padding-left:0;margin-top:0" data-a="del">delete everything</button></div>':''}</div>
-      <div class="nb" style="justify-content:center"><button data-a="r">${R.stopped?'TAKE PART AGAIN':'TAKE PART'}</button></div><button class="out" data-a="out" aria-label="back">${ORIGIN}</button>`,{
-      r:()=>optIn(back),send:()=>send().then(back),del:()=>wipe(back),out:cont});return}
-  const next=days().find(d=>!(R.c&&R.c[d]&&R.c[d].done)&&d>dayNow());
-  /* 9 check-ins don't fit as rows: one row of them (filled once done), then the one at hand with a circle for each question */
-  const all=`<div class="rec-row"><span>8 weeks</span><span>${days().map(d=>`<i class="${R.c&&R.c[d]&&R.c[d].done?'f':d===c?'n':''}"></i>`).join('')}</span></div>`;
-  const at=c||null,t=at&&tally(at);
-  const row=at?`<div class="rec-row now"><span>${label(at)}</span><span>${Array.from({length:t.n},(_,k)=>`<i class="${k<t.f?'f':k===t.f?'n':''}"></i>`).join('')}</span></div>`:'';
-  const rows=all+row;
-  const nextT=c?'':next?`<p class="g sm" style="margin-top:10px">next: ${label(next)}, ${fmt(R.joined+(next-1)*DAY).replace(/, \d{4}$/,'')}</p>`:'';
-  const go=c?(R.c&&R.c[c]&&R.c[c].done?'ANSWER WHAT’S LEFT':(R.c&&R.c[c]&&R.c[c].pos?'CONTINUE':'BEGIN')):'';
-  show(top+`<div class="rx" style="top:110px;left:34px">${rows}${nextT}
-    <p class="g sm" style="margin:8px 0 0">Nothing leaves your phone until you press send.</p>
-    <div style="display:flex;gap:16px"><button class="lk" style="padding-left:0;margin-top:0" data-a="stop">stop</button>${any?'<button class="lk" style="padding-left:0;margin-top:0" data-a="del">delete everything</button>':''}</div></div>
-    ${go?`<div class="nb"><button data-a="r">${go.trim()}</button></div>`:''}<button class="out" data-a="out" aria-label="back">${ORIGIN}</button>`,{
-    r:()=>checkIn(c,back),send:()=>send().then(back),stop:()=>stop(back,back),del:()=>wipe(back),out:cont})}
+    show(`<div class="rx" style="top:96px;text-align:center"><span style="display:inline-block;width:56px;height:56px">${SAW()}</span>
+      <p class="g" style="margin-top:14px">reflect is referent’s research: a small study of attention, in your own words.</p></div>
+      <div class="nb" style="justify-content:center"><button data-a="r">${R.stopped?'TAKE PART AGAIN':'TAKE PART'}</button></div>`,{
+      ...fr,r:()=>optIn(back)});return}
+  const c=todo(),d=dayNow(),next=days().find(x=>!(R.c&&R.c[x]&&R.c[x].done)&&x>d);
+  const wk=c>1?(c-1)/7:Math.min(WEEKS,Math.max(1,Math.ceil((d-1)/7)));
+  const weeks=`<div class="wk"><span>week ${wk}:</span><span style="display:flex;gap:6px;margin-left:4px">${CHECKS.slice(1).map(x=>`<i class="${R.c&&R.c[x]&&R.c[x].done?'f':x===c?'n':''}"></i>`).join('')}</span></div>`;
+  if(c){const r=R.c&&R.c[c],go=r&&r.done?'ANSWER WHAT’S LEFT':r&&r.pos?'CONTINUE':'BEGIN';
+    show(`<div class="rx" style="top:0;bottom:56px"><div class="ctr"><p>${label(c)}</p><p class="g">${r&&r.done?gaps(c).length+' left blank':what(c)}</p>
+      <button data-a="r" style="margin-top:18px;font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 12px">${go}</button></div></div>${weeks}`,{...fr,r:()=>checkIn(c,back)});return}
+  const end=d>=LAST+WINDOW||!next;
+  show(`<div class="rx" style="top:0;bottom:56px"><div class="ctr"><span style="display:inline-block;width:96px;height:96px">${SAW('#9a9a9a')}</span>
+    <p class="g sm" style="margin-top:12px">${end?'all 8 weeks are done. Thank you.':'next: '+label(next)+', '+fmt(R.joined+(next-1)*DAY).replace(/, \d{4}$/,'')}</p></div></div>${weeks}`,fr)}
+/* the overview, from reflect's name: what it is, the promise, and the ways out */
+function overview(back){const any=R.c&&Object.keys(R.c).length,lk=(a,t)=>`<button class="lk" style="padding-left:0;margin-top:0" data-a="${a}">${t}</button>`;
+  show(bar('reflect',true)+`<div class="rx"><p class="g sm" style="margin-top:6px">reflect is referent’s research: a small study of attention, in your own words. A conversation to begin, then a check-in every week for 8 weeks.</p>
+    <p class="g sm">Taking part is your choice. You can stop at any time, and delete everything at once. Nothing leaves your phone until you press send.</p>
+    <div style="display:flex;gap:16px;margin-top:6px">${on()?lk('stop','stop'):''}${any&&(!on()||dayNow()>=LAST)?lk('send','send'):''}${any?lk('del','delete everything'):''}</div></div>`,{
+    back,stop:()=>stop(back,back),send:()=>send().then(back),del:()=>wipe(()=>overview(back))})}
 /* delete everything at once: every answer and recording on this phone; taking part stays as it was */
 function wipe(back){show(bar('delete everything?')+`<div class="rx"><p class="g" style="margin-top:20px">Every answer and recording on this phone is removed, all at once. This can’t be undone.</p></div>`+btns('KEEP','DELETE'),{
   l:back,r:()=>{R.c={};save();clearClips().then(()=>flash('deleted')).then(back)}})}
