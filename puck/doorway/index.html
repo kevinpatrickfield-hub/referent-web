@@ -34,7 +34,7 @@ p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
 </main>
 <script src="../../home/signs.js"></script>
 <script>
-/* dream as the doorway on the puck (mockup v0.12, Dec 21; v0.12: the lid an arc round the pupil, the lashes square to it and to the rim; v0.11: Kevin's drawn eye: white lines on black, two lids apart at the corners, a solid white iris with a black pupil, five floating lashes on lines from the centre; the lower lid switchable; v0.10: a 1 s hold opens the day's resting face; the eye with a line through it, or the rising sun; the big eye, white with a black pupil, its lid rolling round it; closed all night; v0.9: the resting face looks like a watch (hour marks subdivided) and tells no time; v0.8: no stone, the point at rest; the day's resting face, a quick or slow wake from it, and the crossing into white; v0.7: words round the whole edge, the dream\'s words one at a time, am I dreaming? at night; v0.6 rests on the symbol with its words round the edge; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
+/* dream as the doorway on the puck (mockup v0.12, Dec 21; v0.12: the lid oblong, each lash halfway between square to the lid and square to the rim; v0.11: Kevin's drawn eye: white lines on black, two lids apart at the corners, a solid white iris with a black pupil, five floating lashes on lines from the centre; the lower lid switchable; v0.10: a 1 s hold opens the day's resting face; the eye with a line through it, or the rising sun; the big eye, white with a black pupil, its lid rolling round it; closed all night; v0.9: the resting face looks like a watch (hour marks subdivided) and tells no time; v0.8: no stone, the point at rest; the day's resting face, a quick or slow wake from it, and the crossing into white; v0.7: words round the whole edge, the dream\'s words one at a time, am I dreaming? at night; v0.6 rests on the symbol with its words round the edge; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
    Kevin: dream is how the puck shuts off at night and wakes in the morning; the eye shuts, the eye opens, and from the eye
    the axes form; with dream mode on, the stone is taken out. The eye is dream's (dream/index.html); the axes and their
    timing are the opening sketch's (claude.ai artifact "referent · opening"), drawn at the puck's 466 x 466 screen. */
@@ -193,23 +193,29 @@ const eyeR=()=>EYE_SIZE==='full'?205:150,EYE_UP=.7,EYE_LO=.4,PUP=.3,LASH=[-.78,-
 let DRAWN=true,LOWER=true;   // LOWER: the lower lid drawn while the eye is open; without it, one lid line only   // Kevin: everything black but the lines, which are white; the iris solid white, the pupil black (the zoom goes into it)
 const D_UP=.56,D_LO=.5,D_IRIS=.32,D_PUP=.11,
   D_LASH_X=[-60,-30,0,30,60].map(deg=>{const a=deg*Math.PI/180;let lo=-1,hi=1;for(let i=0;i<40;i++){const f=(lo+hi)/2,ang=Math.atan2(f,D_UP*Math.pow(1-f*f,.9));if(ang<a)lo=f;else hi=f}return (lo+hi)/2}),D_LASH=[-.9,-.48,0,.48,.9];
-/* v0.12 (Kevin): the lid is an arc of a circle round the pupil, as the rim is round the screen, so each lash stands square
-   to both. Units: the screen's radius is 100. Opening and closing, the arc turns about the eye's horizontal axis, as a
-   lid rolls over an eyeball: open it arches above the iris, edge-on it is a line, closed it hangs below, lashes down */
-const DL={lid:56,span:78,lash:[66,86],at:[-60,-30,0,30,60],iris:25,pup:11,w:3};
+/* v0.12 (Kevin): the lid oblong, a cubic from (-70,-3) to (70,-3) through (-40,-50) and (40,-50), on a screen of radius 100;
+   each lash halfway between square to the lid and square to the rim (the average of the lid's normal and the line from the
+   centre), at 16, 34, 50, 66 and 84% along the lid, 13 off it and 18 long. Opening and closing, the lid turns about the eye's
+   horizontal axis, as a lid rolls over an eyeball: open it arches above the iris, edge-on it is a line, closed it hangs below */
+const DL={lid:[[-70,-3],[-40,-50],[40,-50],[70,-3]],at:[.16,.34,.5,.66,.84],off:13,len:18,iris:23,pup:10};
+const bz=(t,i)=>{const q=DL.lid,u=1-t;return u*u*u*q[0][i]+3*u*u*t*q[1][i]+3*u*t*t*q[2][i]+t*t*t*q[3][i]};
+const DL_LASH=(()=>{const N=400,pts=[],acc=[0];for(let i=0;i<=N;i++)pts.push([bz(i/N,0),bz(i/N,1)]);
+  for(let i=1;i<=N;i++)acc.push(acc[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  return DL.at.map(f=>{const L=f*acc[N];let i=acc.findIndex(v=>v>=L);i=Math.max(1,i);const p=pts[i],q=pts[i-1],tx=p[0]-q[0],ty=p[1]-q[1],tm=Math.hypot(tx,ty);
+    let nx=ty/tm,ny=-tx/tm;if(ny>0){nx=-nx;ny=-ny}                 // the lid's normal, outward (up)
+    const rm=Math.hypot(p[0],p[1]),rx=p[0]/rm,ry=p[1]/rm,dx=nx+rx,dy=ny+ry,dm=Math.hypot(dx,dy);
+    const ux=dx/dm,uy=dy/dm;return [[p[0]+ux*DL.off,p[1]+uy*DL.off],[p[0]+ux*(DL.off+DL.len),p[1]+uy*(DL.off+DL.len)]]})})();
 function drawnEye(open,light,z=1,a=1){if(a<=0)return;const k=2.33*z,c=cmix(GREY,INK,cl(light)),n=64,lw=Math.max(5,7*Math.min(z,1.4));
-  const ph=Math.PI*(1-ez(cl(open))),cp=Math.cos(ph),Rl=DL.lid*k,sp=DL.span*Math.PI/180;
-  const P=(r,th,f=cp)=>[r*Math.sin(th),-r*Math.cos(th)*f];   // a point on the turned circle
+  const cp=Math.cos(Math.PI*(1-ez(cl(open)))),T=(p,f=cp)=>[p[0]*k,p[1]*k*f];   // turned about the horizontal axis
   g.setTransform(DPR,0,0,DPR,0,0);g.save();g.globalAlpha=a;g.translate(C,C);g.lineCap='round';g.lineJoin='round';g.lineWidth=lw;
-  const arc=f=>{for(let i=0;i<=n;i++){const q=P(Rl,-sp+2*sp*i/n,f);g.lineTo(q[0],q[1])}};
+  const lid=(f,rev)=>{for(let i=0;i<=n;i++){const t=rev?1-i/n:i/n,q=T([bz(t,0),bz(t,1)],f);g.lineTo(q[0],q[1])}};
   const isOpen=cp>-.995;
-  if(isOpen){g.save();g.beginPath();arc(cp);if(LOWER){for(let i=n;i>=0;i--){const q=P(Rl,-sp+2*sp*i/n,-1);g.lineTo(q[0],q[1])}}else{g.lineTo(Rl,3*Rl);g.lineTo(-Rl,3*Rl)}g.closePath();g.clip();
+  if(isOpen){g.save();g.beginPath();lid(cp);if(LOWER)lid(-1,true);else{g.lineTo(70*k,300*k);g.lineTo(-70*k,300*k)}g.closePath();g.clip();
     g.fillStyle=rgb(c);g.beginPath();g.arc(0,0,DL.iris*k,0,7);g.fill();g.fillStyle='#000';g.beginPath();g.arc(0,0,DL.pup*k,0,7);g.fill();g.restore()}
   g.strokeStyle=rgb(c);
-  g.beginPath();arc(cp);g.stroke();                               // the lid
-  if(LOWER&&isOpen){g.beginPath();arc(-1);g.stroke()}             // the lower lid, where the lid comes to rest
-  DL.at.forEach(d=>{const th=d*Math.PI/180,p0=P(DL.lash[0]*k,th),p1=P(DL.lash[1]*k,th);if(Math.hypot(p1[0]-p0[0],p1[1]-p0[1])<1)return;
-    g.beginPath();g.moveTo(p0[0],p0[1]);g.lineTo(p1[0],p1[1]);g.stroke()});
+  g.beginPath();lid(cp);g.stroke();                               // the lid
+  if(LOWER&&isOpen){g.beginPath();lid(-1);g.stroke()}             // the lower lid, where the lid comes to rest
+  DL_LASH.forEach(([p0,p1])=>{const a0=T(p0),a1=T(p1);if(Math.hypot(a1[0]-a0[0],a1[1]-a0[1])<1)return;g.beginPath();g.moveTo(a0[0],a0[1]);g.lineTo(a1[0],a1[1]);g.stroke()});
   g.restore()}
 function bigEye(open,light,z=1,a=1){if(a<=0)return;if(DRAWN)return drawnEye(open,light,z,a);const R=eyeR()*z,c=cmix(GREY,INK,cl(light));
   const su=mix(SUN?0:-EYE_LO,EYE_UP,ez(cl(open))),sl=SUN?0:EYE_LO,n=64,lw=Math.max(5,7*Math.min(z,1.4));
