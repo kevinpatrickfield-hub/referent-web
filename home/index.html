@@ -92,6 +92,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
       <button id="tPlayOpening">play the opening</button>
       <button id="tResearch">research</button>
       <button id="tDream">dream</button>
+      <button id="tGather">gather</button>
       <button id="tReset">reset everything</button>
       <button id="tClose">close</button>
       <span class="ver" id="ver"></span>
@@ -108,7 +109,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="research.js"></script>
 <script>
 {
-const VERSION='2.27'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='2.28'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -195,7 +196,7 @@ const APPS=[ // in the order they open; where each sits is POS above (Kevin, Dec
 ];
 const ORIENT={id:'orient',page:'orient.html'}; // the lessons
 const FLOW={id:'flow',page:'../flow/index.html'};
-const OPENP={id:'open',page:'open.html'},DREAMP={id:'dream',page:'../dream/index.html'}; /* dream (Kevin, Dec 21: everything combined): its own page, from origin's list; same storage, so saved dreams carry over */ /* open (Kevin, Dec 21): an exploration apart from the six, from origin's list */ /* flow (Dec 20): its own full-screen page in a frame, opened from its lesson once wonder's 7 are through; /flow/ still works alone */
+const OPENP={id:'open',page:'open.html'},DREAMP={id:'dream',page:'../dream/index.html'},GATHERP={id:'gather',page:'gather.html'}; /* gather (Kevin, Dec 21): the one-phone prototype, from dev */ /* dream (Kevin, Dec 21: everything combined): its own page, from origin's list; same storage, so saved dreams carry over */ /* open (Kevin, Dec 21): an exploration apart from the six, from origin's list */ /* flow (Dec 20): its own full-screen page in a frame, opened from its lesson once wonder's 7 are through; /flow/ still works alone */
 const ANG=[-90,-30,30,90,150,210];
 /* the pairs (Kevin, Dec 17): each practice sits across orient from its partner, on one axis. arrive ↔ become (stillness ↔ action),
    notice ↔ know (openness ↔ focus), wonder ↔ witness (self ↔ another). The first of each pair steps clockwise from the top;
@@ -247,8 +248,8 @@ const seenOf=id=>{try{return localStorage.getItem('referent-home-seen-'+id)}catc
 if(!H.m69){H.m69=1;['arrive','begin','look','rest','ask'].forEach(id=>{const j=read('referent-home-'+id);
   if(j&&j.seenHow&&seenOf(id)==null)try{localStorage.setItem('referent-home-seen-'+id,String(j.howAt!==undefined?j.howAt:0))}catch(e){}});save()}
 let lessonNext=null;
-window.referentCanGo=id=>{if(id==='open'||id==='dream')return true;if(id==='flow')return !!window.referentSevenAll();const a=APPS.find(x=>x.id===id);return !!a&&lit(a)};
-window.referentGo=id=>{const a=id==='flow'?FLOW:id==='open'?OPENP:id==='dream'?DREAMP:APPS.find(x=>x.id===id);if(!a||!window.referentCanGo(id))return;const o=frames.orient;opening=false;if(o)o.classList.remove('on');open(a)}; /* from a lesson straight into its practice (Kevin, Dec 20) */
+window.referentCanGo=id=>{if(id==='open'||id==='dream'||id==='gather')return true;if(id==='flow')return !!window.referentSevenAll();const a=APPS.find(x=>x.id===id);return !!a&&lit(a)};
+window.referentGo=id=>{const a=id==='flow'?FLOW:id==='open'?OPENP:id==='dream'?DREAMP:id==='gather'?GATHERP:APPS.find(x=>x.id===id);if(!a||!window.referentCanGo(id))return;const o=frames.orient;opening=false;if(o)o.classList.remove('on');open(a)}; /* from a lesson straight into its practice (Kevin, Dec 20) */
 window.referentLesson=id=>{const i=id==='flow'?APPS.length:APPS.findIndex(a=>a.id===id); /* flow's lesson follows the six in origin */if(i<0)return;Object.values(frames).forEach(f=>f.classList.remove('on'));lessonNext=i;open(ORIENT)};
 /* before the first lesson has been read, orient is white and the circle isn't: that's where to press first */
 const first=()=>!H.all&&seenOf('arrive')==null;
@@ -292,7 +293,7 @@ function open(a){
 /* each practice's corner name calls this: back to the six */
 /* the way out is the practice's own sign, bottom left, mirroring its name bottom right: you step back out through it (Kevin, Dec 17) */
 /* in a practice the way out is an arrow pointing back toward the centre along its axis, bottom right (Kevin, Dec 17) */
-function outFor(a){const k=APPS.indexOf(a);if(k<0&&a!==FLOW&&a!==OPENP&&a!==DREAMP)return;const d=k<0?0:ANG[POS[k]]+180; /* flow, open and dream use the same corner, so it never shifts between pages (review, Dec 21) */
+function outFor(a){const k=APPS.indexOf(a);if(k<0&&a!==FLOW&&a!==OPENP&&a!==DREAMP&&a!==GATHERP)return;const d=k<0?0:ANG[POS[k]]+180; /* flow, open and dream use the same corner, so it never shifts between pages (review, Dec 21) */
   /* the way out is the practice's own sign, bottom right (Kevin, Dec 19: "Arrive should be the circle. Orient is only in the bottom corner one time.") */
   /* rooms and doors (Kevin, Dec 20): the way home from a practice is an arrow pointing back along its axis to the centre, the direction you came from (arrive down, become up) */
   void d;$('out').innerHTML=referentSign.svg('origin','#9a9a9a','arr'); /* doors open outward (Kevin, Dec 20): bottom right is always origin, the way home */
@@ -337,7 +338,8 @@ $('tReset').onclick=async()=>{
   H={all:false,tester:false};save();referentResearch.reset();$('test').hidden=true;window.referentHome()};
 $('tClose').onclick=()=>{$('test').hidden=true};
 $('tResearch').onclick=()=>{$('test').hidden=true;referentResearch.page()};
-$('tDream').onclick=()=>{$('test').hidden=true;window.referentGo('dream')}; /* dream is off origin's list (Kevin, Dec 21); reached here for testing */
+$('tDream').onclick=()=>{$('test').hidden=true;window.referentGo('dream')};
+$('tGather').onclick=()=>{$('test').hidden=true;window.referentGo('gather')}; /* dream is off origin's list (Kevin, Dec 21); reached here for testing */
 /* ---- the opening (Dec 21, from the exploration "referent · opening"): the first open, before anything else. The stone and
    its words; hold, and the light becomes a line, three lines, home's axes; then home is underneath, and origin's first
    lesson opens. A test setting until Kevin has tried it (H.opening); H.opened marks it seen ---- */
@@ -405,7 +407,7 @@ function bar(){
 /* opened again with a practice open (a sit running, say): go straight back into it */
 render();
 if(!H.open)setTimeout(()=>referentResearch.offer(),300); /* a check-in that's due, on the home as it opens */
-if(H.open){const a=H.open==='orient'?ORIENT:H.open==='flow'?FLOW:H.open==='open'?OPENP:H.open==='dream'?DREAMP:APPS.find(x=>x.id===H.open);if(a&&a.page&&(a===ORIENT||a===OPENP||a===DREAMP||(a===FLOW?window.referentCanGo('flow'):lit(a)))){opening=false;open(a)}} /* a running flow carries on after a reload, as a sit does */
+if(H.open){const a=H.open==='orient'?ORIENT:H.open==='flow'?FLOW:H.open==='open'?OPENP:H.open==='dream'?DREAMP:H.open==='gather'?GATHERP:APPS.find(x=>x.id===H.open);if(a&&a.page&&(a===ORIENT||a===OPENP||a===DREAMP||a===GATHERP||(a===FLOW?window.referentCanGo('flow'):lit(a)))){opening=false;open(a)}} /* a running flow carries on after a reload, as a sit does */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();checkUpdate()}});
 /* updates: Safari and GitHub Pages can keep an old copy for a while. On opening (and on coming back to the six),
    ask the server for the latest page, uncached; if its version is newer, load it at a fresh address. Never mid-practice */
