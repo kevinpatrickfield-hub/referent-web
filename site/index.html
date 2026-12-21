@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>referent</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+/* referent on the desktop, v0.1 (Dec 21): a first draft of the website, and the place where flows are composed
+   before they go to the puck. Same look as the phone apps: black, one ink, one grey, lowercase, the signs.
+   Everything is kept in this browser (localStorage): nothing is sent anywhere, the puck and the community are mocked. */
+:root{--ink:#faf9f6;--info:#808080;--dim:#4a4845;--line:#1c1c1c;--paper:#f2efe8;--pink:#161616}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;color:var(--ink);font:15px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;min-height:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea{font:inherit;color:var(--ink);background:none;border:0;outline:0}
+svg{display:block;overflow:visible}
+a{color:inherit;text-decoration:none}
+
+/* the bar */
+header{position:sticky;top:0;z-index:20;height:64px;display:flex;align-items:center;padding:0 36px;background:#000;border-bottom:1px solid #111}
+#logo{display:flex;align-items:center;gap:12px;font-size:16px;letter-spacing:.02em;cursor:pointer}
+#logo svg{width:22px;height:22px}
+nav{display:flex;gap:34px;margin-left:72px}
+nav button{color:var(--info);font-size:15px;padding:6px 0;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
+nav button:hover{color:var(--ink)}
+nav button.on{color:var(--ink);border-color:var(--ink)}
+#puckbtn{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--info);font-size:14px}
+#puckbtn:hover{color:var(--ink)}
+#puckbtn i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--dim);display:block}
+#puckbtn.has i{border-color:var(--ink)}
+
+main{min-height:calc(100vh - 64px)}
+.view{display:none;animation:in .6s ease}
+.view.on{display:block}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.wrap{max-width:1240px;margin:0 auto;padding:56px 36px 90px}
+h1{font-weight:400;font-size:30px;letter-spacing:.01em}
+.lead{color:var(--info);font-size:16px;max-width:640px;margin-top:10px}
+.lead b{color:var(--ink);font-weight:400}
+.k{color:var(--info);font-size:13px;letter-spacing:.03em}
+.chip{display:inline-block;padding:5px 12px;border:1px solid #2a2a2a;border-radius:20px;color:var(--info);font-size:13px;cursor:pointer;transition:all .25s}
+.chip:hover{color:var(--ink);border-color:#555}
+.chip.on{color:#000;background:var(--ink);border-color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:11px 20px;border:1px solid #333;border-radius:26px;font-size:14px;color:var(--ink);transition:all .25s}
+.btn:hover{border-color:var(--ink)}
+.btn.solid{background:var(--ink);color:#000;border-color:var(--ink)}
+.btn.solid:hover{background:#fff}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.signs{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.signs svg{width:22px;height:22px}
+
+/* home */
+#home .wrap{padding-top:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+#hsigns{display:flex;gap:64px;margin-top:22vh}
+#hsigns button{display:flex;flex-direction:column;align-items:center;gap:16px;color:var(--dim);font-size:13px;transition:color .5s}
+#hsigns button svg{width:58px;height:58px}
+#hsigns button:hover{color:var(--ink)}
+#hsigns button span{opacity:0;transition:opacity .5s}
+#hsigns button:hover span{opacity:1}
+#htag{margin-top:76px;font-size:22px}
+#hsub{color:var(--info);max-width:520px;margin-top:14px;font-size:16px}
+#hgo{display:flex;gap:16px;margin-top:44px}
+
+/* practices */
+#pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:48px}
+.pc{background:#000;padding:36px 34px 34px;min-height:290px;display:flex;flex-direction:column}
+.pc svg.big{width:64px;height:64px}
+.pc .nm{font-size:22px;margin-top:30px}
+.pc .ln{color:var(--info);margin-top:8px;max-width:300px}
+.pc .ways{margin-top:auto;padding-top:22px;color:var(--dim);font-size:13px}
+.pc .ways b{color:var(--info);font-weight:400}
+.pc.off .nm::after{content:" · outside flows";color:var(--dim);font-size:14px}
+
+/* flows: the library */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}
+.fc{border:1px solid var(--line);border-radius:16px;padding:26px 26px 22px;display:flex;flex-direction:column;cursor:pointer;transition:border-color .3s;min-height:236px}
+.fc:hover{border-color:#3a3a3a}
+.fc .hd{display:flex;align-items:baseline}
+.fc .nm{font-size:20px}
+.fc .ln{margin-left:auto;color:var(--info);font-size:14px}
+.fc .te{color:var(--info);font-style:italic;margin-top:6px;min-height:44px}
+.fc .signs{margin-top:22px}
+.fc .signs svg{width:20px;height:20px}
+.fc .ft{display:flex;align-items:center;gap:14px;margin-top:auto;padding-top:22px;color:var(--dim);font-size:13px}
+.fc .ft .go{margin-left:auto;color:var(--info)}
+.fc:hover .ft .go{color:var(--ink)}
+.sec{margin-top:64px;display:flex;align-items:baseline;gap:16px}
+.sec h2{font-weight:400;font-size:18px}
+.sec .k{font-size:13px}
+.empty{color:var(--dim);margin-top:22px}
+
+/* compose */
+#compose .wrap{max-width:none;padding:0;display:grid;grid-template-columns:232px 1fr 392px;min-height:calc(100vh - 64px)}
+#cl{border-right:1px solid #111;padding:34px 24px}
+#cc{padding:40px 48px 60px;min-width:0}
+#cr{border-left:1px solid #111;padding:34px 34px 40px;display:flex;flex-direction:column;align-items:center}
+#pal{display:flex;flex-direction:column;gap:4px;margin-top:16px}
+.pt{display:flex;align-items:center;gap:14px;padding:11px 12px;border-radius:10px;cursor:grab;color:var(--ink);transition:background .2s}
+.pt:hover{background:#111}
+.pt svg{width:26px;height:26px}
+.pt span{font-size:15px}
+.pt i{margin-left:auto;font-style:normal;color:var(--dim);font-size:12px}
+#from{margin-top:38px}
+#from .it{display:flex;align-items:center;padding:7px 12px;color:var(--info);font-size:14px;cursor:pointer;border-radius:8px}
+#from .it:hover{color:var(--ink);background:#0d0d0d}
+#from .it i{margin-left:auto;font-style:normal;font-size:12px;color:var(--dim)}
+#fname{font-size:30px;width:100%}
+#fname::placeholder{color:var(--dim)}
+#fteach{font-size:16px;font-style:italic;color:var(--info);width:100%;margin-top:6px}
+#fteach::placeholder{color:#333}
+#tl{position:relative;margin-top:44px;padding:8px 0 2px;min-height:156px;overflow-x:auto}
+#strip{display:flex;gap:6px;align-items:stretch;min-height:132px;position:relative}
+.bk{position:relative;flex:none;border:1px solid #262626;border-radius:12px;padding:16px 0 12px;display:flex;flex-direction:column;align-items:center;cursor:pointer;color:var(--info);transition:border-color .25s,background .25s,opacity .2s;background:#050505}
+.bk:hover{border-color:#444}
+.bk.sel{border-color:var(--ink);color:var(--ink);background:#0c0c0c}
+.bk svg{width:30px;height:30px}
+.bk .m{margin-top:14px;font-size:14px;color:var(--ink)}
+.bk .l{font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92%}
+.bk .kk{position:absolute;top:8px;right:9px;display:flex;gap:2px}
+.bk .kk b{width:4px;height:4px;border-radius:50%;background:var(--info)}
+.bk.drag{opacity:.25}
+#ins{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);border-radius:1px;display:none;pointer-events:none}
+#hint{position:absolute;inset:8px 0 2px;border:1px dashed #2a2a2a;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:15px;pointer-events:none}
+#ruler{position:relative;height:22px;margin-top:10px;color:var(--dim);font-size:11px}
+#ruler span{position:absolute;top:6px;transform:translateX(-50%)}
+#ruler span::before{content:"";position:absolute;left:50%;top:-6px;height:4px;border-left:1px solid #2a2a2a}
+#tot{display:flex;align-items:baseline;gap:18px;margin-top:16px}
+#tot .n{font-size:22px}
+#tot .k{font-size:14px}
+#tot .lim{margin-left:auto;color:var(--dim);font-size:13px}
+#ed{margin-top:40px;border-top:1px solid #151515;padding-top:30px;min-height:220px}
+#ed .row{display:flex;align-items:center;gap:22px;margin-top:20px}
+#ed .row>.k{width:96px;flex:none}
+#ed .top{display:flex;align-items:center;gap:18px}
+#ed .top svg{width:44px;height:44px}
+#ed .top .nm{font-size:22px}
+#ed .top .ds{color:var(--info);font-size:14px;margin-top:2px}
+#ed .top .acts{margin-left:auto;display:flex;gap:20px;color:var(--info);font-size:14px}
+#ed .top .acts button:hover{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:34px;height:34px;border-radius:50%;border:1px solid #2a2a2a;color:var(--info);font-size:18px;line-height:1}
+.step button:hover{color:var(--ink);border-color:#666}
+.step .v{min-width:76px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
+#ed .none{color:var(--dim);font-size:15px;padding-top:8px}
+#keys{color:#333;font-size:12px;margin-top:34px}
+/* the preview */
+#pvt{display:flex;gap:26px;align-self:stretch;justify-content:center}
+#pvt button{color:var(--info);font-size:14px;padding:4px 0;border-bottom:1px solid transparent}
+#pvt button.on{color:var(--ink);border-color:var(--ink)}
+#pv{margin-top:30px;width:324px;min-height:350px;display:flex;flex-direction:column;align-items:center}
+#pvm{display:flex;gap:18px;margin-top:18px;color:var(--info);font-size:13px}
+#pvm button{color:var(--info)}#pvm button.on{color:var(--ink)}#pvm button:hover{color:var(--ink)}
+.sched{width:100%;max-height:360px;overflow-y:auto}
+.sr{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #131313;font-size:14px}
+.sr .tm{width:48px;color:var(--info);font-variant-numeric:tabular-nums;font-size:13px}
+.sr svg{width:20px;height:20px}
+.sr .d{margin-left:auto;color:var(--info);font-size:13px}
+.sr.end{color:var(--info)}
+#acts{margin-top:auto;padding-top:28px;align-self:stretch;display:flex;flex-direction:column;gap:10px}
+#acts .btn{justify-content:center}
+#acts .note{color:var(--dim);font-size:12px;text-align:center;margin-top:4px;min-height:18px}
+
+/* the card, 6 x 4 in */
+.card{background:var(--paper);color:var(--pink);border-radius:5px;position:relative;font-size:11px}
+.card .ck{color:#888;letter-spacing:.04em}
+.card .ct{font-size:19px;margin-top:10px}
+.card .cte{font-style:italic;color:#666;margin-top:2px;font-size:11.5px;min-height:15px}
+.card .cs{display:flex;flex-wrap:wrap;gap:12px 10px;margin-top:22px}
+.card .cs div{display:flex;flex-direction:column;align-items:center;gap:4px;color:#555;width:26px}
+.card .cs svg{width:22px;height:22px}
+.card .cf{position:absolute;left:20px;right:20px;bottom:14px;display:flex;justify-content:space-between;color:#888}
+
+/* community */
+#cm .top{display:flex;align-items:flex-end;gap:20px}
+#cm .top .btn{margin-left:auto}
+.fc .by{color:var(--dim);font-size:13px;margin-top:4px}
+.fc .why{color:var(--info);font-size:14px;margin-top:16px;border-left:1px solid #2a2a2a;padding-left:12px}
+.fc .sat{color:var(--info)}
+.fc .st{font-size:12px;color:var(--info);border:1px solid #2a2a2a;border-radius:12px;padding:2px 9px}
+.fc .act{display:flex;gap:18px;margin-left:auto}
+.fc .act button{color:var(--info)}.fc .act button:hover{color:var(--ink)}
+#cmtabs{display:flex;gap:26px;margin-top:40px}
+#cmtabs button{color:var(--info);padding:4px 0;border-bottom:1px solid transparent}
+#cmtabs button.on{color:var(--ink);border-color:var(--ink)}
+
+/* the puck page */
+#pk.wrap{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;min-height:calc(100vh - 64px);padding-top:30px}
+#pkr{display:flex;flex-direction:column;align-items:center}
+#slots{margin-top:34px;border-top:1px solid var(--line)}
+.slot{display:flex;align-items:center;gap:16px;padding:13px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.slot .n{width:18px;color:var(--dim);font-size:13px}
+.slot .nm{font-size:16px}
+.slot .ln{color:var(--info);font-size:13px;margin-left:10px}
+.slot .signs{margin-left:auto}.slot .signs svg{width:16px;height:16px}
+.slot.emp .nm{color:var(--dim)}
+.slot.on .nm{color:var(--ink)}
+.slot:hover{background:#070707}
+.slot .x{color:var(--dim);font-size:13px;margin-left:14px;opacity:0}.slot:hover .x{opacity:1}.slot .x:hover{color:var(--ink)}
+#conn{display:flex;align-items:center;gap:12px;margin-top:26px;color:var(--info);font-size:14px}
+#conn i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+
+/* the sheet (modal) */
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:50;display:none;align-items:center;justify-content:center}
+#sheet.on{display:flex;animation:in .4s ease}
+#sbox{width:560px;background:#000;border:1px solid #2a2a2a;border-radius:20px;padding:36px 40px 32px}
+#sbox h3{font-weight:400;font-size:22px}
+#sbox .lead{font-size:14px;margin-top:6px}
+#sbox label{display:block;color:var(--info);font-size:13px;margin-top:24px}
+#sbox input,#sbox textarea{width:100%;border-bottom:1px solid #2a2a2a;padding:8px 0;margin-top:4px;font-size:16px;resize:none}
+#sbox textarea{height:62px}
+#sbox input:focus,#sbox textarea:focus{border-color:var(--ink)}
+#sbox .cnt{color:var(--dim);font-size:12px;text-align:right}
+#sbox .bt{display:flex;justify-content:flex-end;gap:14px;margin-top:30px;align-items:center}
+#sbox .bt .k{margin-right:auto}
+.pslots{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:22px}
+.ps{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #1e1e1e;border-radius:10px;cursor:pointer;font-size:14px;color:var(--info)}
+.ps:hover{border-color:#555;color:var(--ink)}
+.ps.on{border-color:var(--ink);color:var(--ink)}
+.ps b{font-weight:400;color:var(--dim);width:14px}
+#send{height:2px;background:#1a1a1a;margin-top:26px;border-radius:1px;overflow:hidden;display:none}
+#send i{display:block;height:100%;width:0;background:var(--ink);transition:width 2.4s ease}
+
+footer{color:#333;font-size:12px;padding:0 36px 28px;display:flex;justify-content:space-between}
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:var(--ink);color:#000;padding:10px 20px;border-radius:22px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .4s;z-index:60}
+#toast.on{opacity:1}
+</style></head><body>
+<header>
+  <div id="logo" data-go="home"><svg viewBox="-50 -50 100 100" id="logoS"></svg><span>referent</span></div>
+  <nav>
+    <button data-go="practices">practices</button>
+    <button data-go="flows">flows</button>
+    <button data-go="compose">compose</button>
+    <button data-go="community">community</button>
+  </nav>
+  <button id="puckbtn" data-go="puck"><i></i><span id="puckn">puck</span></button>
+</header>
+<main>
+  <section class="view" id="home"><div class="wrap">
+    <div id="hsigns"></div>
+    <div id="htag">a practice of attention</div>
+    <p id="hsub">It never invites you and sends nothing. You go to it, and remembering to go is the practice.</p>
+    <div id="hgo"><button class="btn" data-go="practices">the practices</button><button class="btn solid" data-go="compose">compose a flow</button></div>
+  </div></section>
+
+  <section class="view" id="practices"><div class="wrap">
+    <h1>practices</h1>
+    <p class="lead">Six practices, each with its own sign. Five of them can be woven into a flow. <b>arrive</b> stays outside: it is how you remember, through the day.</p>
+    <div id="pgrid"></div>
+  </div></section>
+
+  <section class="view" id="flows"><div class="wrap">
+    <h1>flows</h1>
+    <p class="lead">A flow is practices one after another, as one sit. Seven to begin with. Open one to change it, or compose your own.</p>
+    <div class="cards" id="lib"></div>
+    <div class="sec"><h2>yours</h2><span class="k" id="mineN"></span></div>
+    <div class="cards" id="mine"></div>
+  </div></section>
+
+  <section class="view" id="compose"><div class="wrap">
+    <aside id="cl">
+      <div class="k">practices</div>
+      <div id="pal"></div>
+      <div id="from"><div class="k" style="padding:0 12px 6px">start from</div><div id="fromL"></div></div>
+    </aside>
+    <div id="cc">
+      <input id="fname" placeholder="untitled" maxlength="28" spellcheck="false">
+      <input id="fteach" placeholder="one line to carry with you" maxlength="80" spellcheck="false">
+      <div id="tl"><div id="strip"></div><div id="ins"></div><div id="hint">drag a practice here, or tap one</div></div>
+      <div id="ruler"></div>
+      <div id="tot"></div>
+      <div id="ed"></div>
+      <div id="keys">← → choose · ⌥ ← → move · delete removes · [ ] shorter, longer</div>
+    </div>
+    <aside id="cr">
+      <div id="pvt"><button data-pv="puck" class="on">puck</button><button data-pv="card">card</button><button data-pv="sched">times</button></div>
+      <div id="pv"></div>
+      <div id="acts">
+        <button class="btn solid" id="toPuck">send to the puck</button>
+        <div style="display:flex;gap:10px"><button class="btn" id="saveB" style="flex:1;justify-content:center">save</button><button class="btn" id="propB" style="flex:1;justify-content:center">propose</button></div>
+        <div class="note" id="anote"></div>
+      </div>
+    </aside>
+  </div></section>
+
+  <section class="view" id="community"><div class="wrap" id="cm">
+    <div class="top"><div><h1>community</h1><p class="lead">Flows people have composed and offered. Open one to try it. A flow is counted when someone sits it through to the end; there are no likes and no comments.</p></div>
+    <button class="btn" data-go="compose">compose one</button></div>
+    <div id="cmtabs"><button data-cm="all" class="on">offered</button><button data-cm="yours">yours</button></div>
+    <div class="cards" id="cml"></div>
+  </div></section>
+
+  <section class="view" id="puck"><div class="wrap" id="pk">
+    <div id="pkr"><div id="pkbig"></div><div id="pvm2" style="margin-top:18px;color:var(--info);font-size:13px"></div></div>
+    <div>
+      <h1>the puck</h1>
+      <p class="lead">A round, black screen in warm grey stone. It holds seven flows, no more. Choose on it by turning through them; hold to begin.</p>
+      <div id="slots"></div>
+      <div id="conn"><i></i><span>not connected · this is a mock-up; flows are kept in this browser</span></div>
+    </div>
+  </div></section>
+</main>
+<footer><span>v0.1 · a first draft</span><span>nothing here leaves this computer</span></footer>
+<div id="sheet"><div id="sbox"></div></div>
+<div id="toast"></div>
+
+<script src="../home/signs.js"></script>
+<script>
+const VERSION='0.1';
+const $=id=>document.getElementById(id), S=window.referentSign, INK='#faf9f6', GREY='#808080', DIM='#4a4845';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sv=(n,c)=>S.svg(n,c||INK);
+$('logoS').innerHTML=S.g('what',INK);
+
+/* ---- the practices ---- */
+const P={
+  arrive:{ln:'3 minutes, wherever you are. 7 complete the day.',off:1},
+  become:{ln:'one thing at a time, until there is only the doing.',def:7,what:['become','walk','tea','stretch','lunch']},
+  notice:{ln:'the eyes open; a few things named along the way.',def:9,k:1},
+  know:{ln:'sitting still. the long sits.',def:10},
+  wonder:{ln:'a question, held. seven ways to hold it.',def:7,ways:['gaze','name','dwell','echo','drift','ask','pour']},
+  witness:{ln:'wonder, for two. the same ways, taken in turns.',def:7,ways:['gaze','note','dwell','echo','drift','ask','follow'],two:1}
+};
+const WAYD={gaze:'looking, with no words at all',name:'name what the mind is doing, a few words at a time',dwell:'one question, answered again and again',echo:'say back what you heard, as plainly as you can',drift:'one thought leads to the next',ask:'a new question each time, answered and let go',pour:'keep going, without stopping',note:'one word at a time, taking turns',follow:'keep going, further into what was said'};
+const ORDER=['arrive','become','notice','know','wonder','witness'];
+const STEPS=[1,2,3,5,7,9,10,12,15,20,21,25,30,36,40,42,45,60];
+const MAXP=24, MAXM=8*60;
+
+/* ---- the seven flows (from the phone's flow app; arrive is left out of flows there too) ---- */
+const B=(s,m,w,k)=>({s,m,w:w||null,k:k||0});
+const rep=(n,a,j)=>{let r=[];for(let i=0;i<n;i++){r=r.concat(a.map(x=>({...x})));if(j&&i<n-1)r=r.concat(j.map(x=>({...x})))}return r};
+const RW=(k,b,w,bw)=>[B('notice',3,null,1),B('know',k),B('become',b,bw),B('wonder',w)];
+const SH=(b,k,bw)=>[B('notice',3,null,1),B('become',b,bw),B('know',k)];
+const LIB=[
+  {n:'loom',t:'five threads, one cloth.',b:[B('become',21,'become'),B('notice',12,null,3),B('know',20),B('wonder',30,'ask')]},
+  {n:'still · moving',t:'stillness gives rise to movement; movement returns to stillness.',b:rep(3,[B('become',7,'become'),B('know',5)])},
+  {n:'tide',t:'the wave rises and falls back; the sea stays.',b:rep(3,[B('notice',9,null,3),B('know',10)])},
+  {n:'wander',t:'walking, the eyes open by themselves.',b:[B('know',10),B('become',20,'walk',5),B('know',10)]},
+  {n:'settle',t:'muddy water, left still, becomes clear.',b:rep(3,[B('know',25)],[B('become',5,'walk')])},
+  {n:'dissolve',t:'seven ways to wonder, until the one who wonders is gone.',b:(()=>{const w=['gaze','dwell','echo','drift','ask','pour','name','gaze'],m=[7,30,36,28,30,42,30,7],r=[];w.forEach((x,i)=>{r.push(B('wonder',m[i],x));if(i<7)r.push(B('become',5,i%2?'tea':'walk'))});return r})()},
+  {n:'retreat · short',t:'the day itself becomes the practice.',b:[...RW(10,7,30,'tea'),B('notice',3,null,1),B('know',10)]},
+  {n:'retreat · half day',t:'the day itself becomes the practice.',b:[...RW(20,15,40,'tea'),...SH(21,20,'walk'),...SH(21,20,'tea')]},
+];
+/* samples for the community page: made up, to show the shape */
+const SAMPLE=[
+  {id:'s1',n:'first light',t:'before the world wakes up.',why:'for the hour before anyone else is up.',by:'a member',d:'Dec 19',sat:14,b:[B('wonder',7,'gaze'),B('know',20),B('become',15,'walk',3),B('know',10)]},
+  {id:'s2',n:'the kettle',t:'the water boils when it boils.',why:'I make tea every afternoon anyway.',by:'a member',d:'Dec 18',sat:9,b:[B('become',10,'tea'),B('know',10),B('notice',9,null,3),B('know',10)]},
+  {id:'s3',n:'two chairs',t:'sit facing; let the other be.',why:'for my partner and me, Sunday mornings.',by:'a member',d:'Dec 17',sat:6,b:[B('witness',7,'gaze'),B('witness',30,'dwell'),B('know',10),B('witness',20,'echo')]},
+  {id:'s4',n:'lunch hour',t:'the middle of the day, given back.',why:'fits between noon and one.',by:'a member',d:'Dec 16',sat:21,b:[B('notice',9,null,3),B('become',20,'walk',5),B('know',15)]},
+];
+
+/* ---- saved state ---- */
+const KEY='referent-site-1';
+let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
+st.mine=st.mine||[];st.props=st.props||[];st.sat=st.sat||{};
+if(!st.puck)st.puck=[0,1,2,3,null,null,null].map(i=>i==null?null:clone(LIB[i]));
+st.draft=st.draft||{n:'',t:'',b:[]};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function clone(f){return {n:f.n,t:f.t,b:f.b.map(x=>({...x}))}}
+
+const total=b=>b.reduce((a,x)=>a+x.m,0);
+const len=m=>m<60?m+' min':Math.floor(m/60)+'h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
+const lab=x=>x.s==='become'?(x.w||'become'):(x.s==='wonder'||x.s==='witness')?(x.w||x.s):x.s;
+const two=b=>b.some(x=>x.s==='witness');
+const signsRow=(b,c)=>`<div class="signs">${b.map(x=>sv(x.s,c||'#a8a6a2')).join('')}</div>`;
+
+/* ---- views ---- */
+let view='home';
+function go(v){view=v;document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
+  ({home:rHome,practices:rPrac,flows:rFlows,compose:rCompose,community:rComm,puck:rPuck})[v]();
+  if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t)go(t.dataset.go)});
+
+function rHome(){$('hsigns').innerHTML=ORDER.map(s=>`<button data-go="practices">${sv(s,'currentColor')}<span>${s}</span></button>`).join('')}
+function rPrac(){$('pgrid').innerHTML=ORDER.map(s=>{const p=P[s];return `<div class="pc${p.off?' off':''}">${S.svg(s,INK,'big')}<div class="nm">${s}</div><div class="ln">${p.ln}</div>
+  <div class="ways">${p.ways?'<b>'+p.ways.join(' · ')+'</b>':p.what?'<b>'+p.what.slice(1).join(' · ')+'</b> · or only become':p.off?'one sit, 3 minutes, 21 days':p.k?'with up to 5 noticings':'from 1 minute to an hour'}${p.two?' · for two':''}</div></div>`}).join('')}
+
+function fcard(f,i,src){const b=f.b,T=total(b);
+  return `<div class="fc" data-src="${src}" data-i="${i}"><div class="hd"><span class="nm">${esc(f.n||'untitled')}</span><span class="ln">${len(T)}</span></div>
+  <div class="te">${esc(f.t||'')}</div>${signsRow(b)}
+  <div class="ft"><span>${b.length} parts${two(b)?' · for two':''}</span><span class="go">open in compose →</span></div></div>`}
+function rFlows(){$('lib').innerHTML=LIB.map((f,i)=>fcard(f,i,'lib')).join('');
+  $('mine').innerHTML=st.mine.length?st.mine.map((f,i)=>fcard(f,i,'mine')).join(''):'';
+  $('mineN').textContent=st.mine.length?st.mine.length+' saved':'none saved yet';
+  if(!st.mine.length)$('mine').outerHTML='<div class="cards" id="mine"><div class="empty">Flows you save in compose appear here.</div></div>';
+  bindCards()}
+function bindCards(){document.querySelectorAll('.fc[data-src]').forEach(e=>e.onclick=ev=>{if(ev.target.closest('.act'))return;
+  const i=+e.dataset.i,src=e.dataset.src,f=src==='lib'?LIB[i]:src==='mine'?st.mine[i]:src==='prop'?st.props[i]:SAMPLE[i];openIn(f)})}
+function openIn(f){st.draft=clone(f);st.draft.from=f.n;sel=0;save();go('compose')}
+
+/* ---- compose ---- */
+let sel=-1, pv='puck', pvMode='timed', playT=0, playI=-1;
+const D=()=>st.draft;
+function rCompose(){
+  $('pal').innerHTML=ORDER.filter(s=>!P[s].off).map(s=>`<div class="pt" draggable="true" data-s="${s}">${sv(s)}<span>${s}</span><i>${P[s].two?'for two':P[s].def+'m'}</i></div>`).join('');
+  $('pal').querySelectorAll('.pt').forEach(e=>{e.onclick=()=>add(e.dataset.s);e.ondragstart=ev=>{ev.dataTransfer.setData('text/plain','new:'+e.dataset.s);ev.dataTransfer.effectAllowed='copy'}});
+  $('fromL').innerHTML=LIB.map((f,i)=>`<div class="it" data-i="${i}">${esc(f.n)}<i>${len(total(f.b))}</i></div>`).join('')+st.mine.map((f,i)=>`<div class="it" data-m="${i}">${esc(f.n||'untitled')}<i>yours</i></div>`).join('')+`<div class="it" data-new="1" style="color:var(--dim)">empty</div>`;
+  $('fromL').querySelectorAll('.it').forEach(e=>e.onclick=()=>{if(e.dataset.new){st.draft={n:'',t:'',b:[]};sel=-1}else{const f=e.dataset.m!=null?st.mine[+e.dataset.m]:LIB[+e.dataset.i];st.draft=clone(f);st.draft.from=f.n;sel=0}save();draw()});
+  $('fname').value=D().n||'';$('fteach').value=D().t||'';
+  draw()}
+$('fname').oninput=e=>{D().n=e.target.value.toLowerCase();e.target.value=D().n;save();drawPv()};
+$('fteach').oninput=e=>{D().t=e.target.value;save();drawPv()};
+
+function add(s,at){const b=D().b;if(b.length>=MAXP||total(b)+P[s].def>MAXM)return toast(b.length>=MAXP?'a flow holds '+MAXP+' parts at most':'a flow is 8 hours at most');
+  const x=B(s,P[s].def,P[s].ways?P[s].ways[0]:s==='become'?'become':null,P[s].k?3:0);
+  if(at==null)at=sel>=0?sel+1:b.length;b.splice(at,0,x);sel=at;save();draw()}
+function draw(){drawStrip();drawEd();drawPv()}
+function drawStrip(){const b=D().b,T=total(b)||1,W=Math.max(400,$('tl').clientWidth-6*b.length);
+  const px=Math.min(14,Math.max(1.4,W/T)), minW=58;
+  $('strip').innerHTML=b.map((x,i)=>`<div class="bk${i===sel?' sel':''}" draggable="true" data-i="${i}" style="width:${Math.max(minW,x.m*px)}px">${sv(x.s,i===sel?INK:'#a8a6a2')}<span class="m">${x.m}</span><span class="l">${esc(lab(x))}</span>${x.k?`<span class="kk">${'<b></b>'.repeat(x.k)}</span>`:''}</div>`).join('');
+  $('hint').style.display=b.length?'none':'flex';
+  $('strip').querySelectorAll('.bk').forEach(e=>{e.onclick=()=>{sel=+e.dataset.i;draw()};
+    e.ondragstart=ev=>{ev.dataTransfer.setData('text/plain','move:'+e.dataset.i);ev.dataTransfer.effectAllowed='move';setTimeout(()=>e.classList.add('drag'))};
+    e.ondragend=()=>{e.classList.remove('drag');$('ins').style.display='none'}});
+  /* the ruler, in real minutes under the blocks */
+  let r='',acc=0,xs=[0];[...$('strip').children].forEach(e=>xs.push(e.offsetLeft+e.offsetWidth));
+  const marks=T<=60?[15,30,45,60]:T<=180?[30,60,90,120,150,180]:[60,120,180,240,300,360,420,480];
+  const els=[...$('strip').children];
+  marks.filter(m=>m<T).forEach(m=>{let a=0;for(let i=0;i<b.length;i++){if(a+b[i].m>=m){const e=els[i],x=e.offsetLeft+e.offsetWidth*(m-a)/b[i].m;r+=`<span style="left:${x}px">${m<60?m+'m':len(m).replace(' min','')}</span>`;break}a+=b[i].m}});
+  $('ruler').innerHTML=b.length?r:'';
+  const Tm=total(b);
+  $('tot').innerHTML=b.length?`<span class="n">${len(Tm)}</span><span class="k">${b.length} part${b.length>1?'s':''}${two(b)?' · for two':''}</span><span class="lim">up to ${MAXP} parts and 8 hours</span>`:`<span class="k">nothing yet</span><span class="lim">up to ${MAXP} parts and 8 hours</span>`}
+/* dropping: a new practice from the left, or a block moved within the strip */
+function dropAt(ev){const els=[...$('strip').children];let i=els.length;for(let j=0;j<els.length;j++){const r=els[j].getBoundingClientRect();if(ev.clientX<r.left+r.width/2){i=j;break}}return i}
+$('tl').ondragover=ev=>{ev.preventDefault();const i=dropAt(ev),els=[...$('strip').children],tl=$('tl').getBoundingClientRect();
+  let x=els.length?(i<els.length?els[i].getBoundingClientRect().left-4:els[els.length-1].getBoundingClientRect().right+2):tl.left+2;
+  $('ins').style.left=(x-tl.left+$('tl').scrollLeft)+'px';$('ins').style.display='block'};
+$('tl').ondragleave=ev=>{if(!$('tl').contains(ev.relatedTarget))$('ins').style.display='none'};
+$('tl').ondrop=ev=>{ev.preventDefault();$('ins').style.display='none';const d=ev.dataTransfer.getData('text/plain'),i=dropAt(ev);
+  if(d.startsWith('new:'))add(d.slice(4),i);
+  else if(d.startsWith('move:')){const f=+d.slice(5),b=D().b,[x]=b.splice(f,1);const to=i>f?i-1:i;b.splice(to,0,x);sel=to;save();draw()}};
+
+function drawEd(){const b=D().b,x=b[sel];
+  if(!x){$('ed').innerHTML=`<div class="none">${b.length?'Choose a part to set its length and what it holds.':'A flow is a few practices, one after another. Begin with one from the left, or start from one of the seven.'}</div>`;return}
+  const p=P[x.s];let h=`<div class="top">${sv(x.s)}<div><div class="nm">${x.s}${x.w&&x.w!==x.s?' · '+esc(x.w):''}</div><div class="ds">${x.w&&WAYD[x.w]?WAYD[x.w]:p.ln}</div></div>
+    <div class="acts"><button id="eL">←</button><button id="eR">→</button><button id="eDup">again</button><button id="eDel">remove</button></div></div>
+    <div class="row"><span class="k">minutes</span><div class="step"><button id="mMinus">−</button><span class="v">${x.m}</span><button id="mPlus">+</button></div>
+    <div class="chips" style="margin-left:10px">${[5,10,20,30].map(m=>`<span class="chip${x.m===m?' on':''}" data-m="${m}">${m}</span>`).join('')}</div></div>`;
+  if(p.what)h+=`<div class="row"><span class="k">what</span><div class="chips">${p.what.map(w=>`<span class="chip${x.w===w?' on':''}" data-w="${w}">${w}</span>`).join('')}</div></div>`;
+  if(p.ways)h+=`<div class="row"><span class="k">way</span><div class="chips">${p.ways.map(w=>`<span class="chip${x.w===w?' on':''}" data-w="${w}">${w}</span>`).join('')}</div></div>`;
+  if(x.s==='notice'||(x.s==='become'&&x.w==='walk'))h+=`<div class="row"><span class="k">noticings</span><div class="chips">${[0,1,3,5].map(k=>`<span class="chip${x.k===k?' on':''}" data-k="${k}">${k||'none'}</span>`).join('')}</div><span class="k" style="width:auto">a soft chime for each; the sign shows for 30 seconds</span></div>`;
+  $('ed').innerHTML=h;
+  const set=f=>{f(x);save();draw()};
+  $('mMinus').onclick=()=>set(x=>x.m=STEPS.slice().reverse().find(v=>v<x.m)||x.m);
+  $('mPlus').onclick=()=>set(x=>{const v=STEPS.find(v=>v>x.m);if(v&&total(b)-x.m+v<=MAXM)x.m=v;else toast('a flow is 8 hours at most')});
+  $('ed').querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>set(x=>x.m=+e.dataset.m));
+  $('ed').querySelectorAll('[data-w]').forEach(e=>e.onclick=()=>set(x=>{x.w=e.dataset.w;if(x.s==='become'&&x.w!=='walk')x.k=0}));
+  $('ed').querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>set(x=>x.k=+e.dataset.k));
+  $('eDel').onclick=()=>{b.splice(sel,1);sel=Math.min(sel,b.length-1);save();draw()};
+  $('eDup').onclick=()=>{if(b.length>=MAXP)return;b.splice(sel+1,0,{...x});sel++;save();draw()};
+  $('eL').onclick=()=>mv(-1);$('eR').onclick=()=>mv(1)}
+function mv(d){const b=D().b,j=sel+d;if(j<0||j>=b.length)return;[b[sel],b[j]]=[b[j],b[sel]];sel=j;save();draw()}
+document.addEventListener('keydown',e=>{if(view!=='compose'||/INPUT|TEXTAREA/.test(document.activeElement.tagName)||$('sheet').classList.contains('on'))return;
+  const b=D().b;if(!b.length)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const d=e.key==='ArrowLeft'?-1:1;if(e.altKey)mv(d);else{sel=Math.max(0,Math.min(b.length-1,sel+d));draw()}e.preventDefault()}
+  else if((e.key==='Backspace'||e.key==='Delete')&&sel>=0){b.splice(sel,1);sel=Math.min(sel,b.length-1);save();draw()}
+  else if(e.key==='['&&sel>=0){$('mMinus').click()}else if(e.key===']'&&sel>=0){$('mPlus').click()}});
+
+/* ---- the preview: the puck, the card, the times ---- */
+document.querySelectorAll('#pvt button').forEach(e=>e.onclick=()=>{pv=e.dataset.pv;document.querySelectorAll('#pvt button').forEach(b=>b.classList.toggle('on',b===e));drawPv()});
+function puckSVG(f,i,mode,size){const b=f.b,T=total(b)||1,n=b.length,c=233,R=212,gap=n>1?0.05:0;let a=-Math.PI/2,arcs='';
+  b.forEach((x,j)=>{const span=mode==='timeless'?2*Math.PI/n:2*Math.PI*x.m/T,a0=a+gap/2,a1=a+span-gap/2;
+    const p=t=>[(c+R*Math.cos(t)).toFixed(1),(c+R*Math.sin(t)).toFixed(1)];const [x0,y0]=p(a0),[x1,y1]=p(Math.max(a0+0.001,a1));
+    const col=j<i?'#5a5a5a':j===i?INK:'#2a2a2a';
+    if(n===1&&!gap)arcs+=`<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="${col}" stroke-width="6"/>`;
+    else arcs+=`<path d="M${x0} ${y0}A${R} ${R} 0 ${span-gap>Math.PI?1:0} 1 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="${j===i?7:5}" stroke-linecap="round"/>`;a+=span});
+  const x=b[i];let left=0;for(let j=i;j<n;j++)left+=b[j].m;
+  const end=new Date(Date.now()+left*60000),clk=(end.getHours()%12||12)+':'+String(end.getMinutes()).padStart(2,'0');
+  return `<svg width="${size}" height="${size}" viewBox="0 0 466 466"><circle cx="233" cy="233" r="233" fill="#000"/><circle cx="233" cy="233" r="230" fill="none" stroke="#1c1c1c" stroke-width="6"/>${arcs}
+  ${x?`<g transform="translate(233 214) scale(2.1)">${S.g(x.s,INK)}</g>`:`<g transform="translate(233 214) scale(1.6)">${S.g('flow',DIM)}</g>`}
+  ${x?`<text x="233" y="330" text-anchor="middle" fill="${GREY}" font-size="19" font-family="-apple-system,Helvetica Neue,Arial">${esc(lab(x))}</text>`:''}
+  ${x&&mode==='timed'?`<text x="233" y="362" text-anchor="middle" fill="${DIM}" font-size="17" font-family="-apple-system,Helvetica Neue,Arial">ends ${clk}</text>`:''}</svg>`}
+function cardHTML(f,w){const b=f.b,T=total(b),sc=w/324;
+  return `<div class="card" style="width:${w}px;height:${w*4/6}px;padding:${20*sc}px ${20*sc}px;font-size:${11*sc}px"><div class="ck">referent · flow</div><div class="ct" style="font-size:${19*sc}px">${esc(f.n||'untitled')}</div><div class="cte">${esc(f.t||'')}</div>
+  <div class="cs">${b.map(x=>`<div>${S.svg(x.s,'#161616')}<span>${x.m}</span></div>`).join('')}</div>
+  <div class="cf"><span>${T?len(T):''}</span><span>one thing at a time · no screens</span></div></div>`}
+function drawPv(){const f=D(),b=f.b;clearInterval(playT);
+  if(pv==='puck'){const i=playI>=0?playI:Math.max(0,sel);
+    $('pv').innerHTML=`<div id="pz">${puckSVG(f,Math.min(i,b.length-1),pvMode,300)}</div><div id="pvm"><button data-md="timed" class="${pvMode==='timed'?'on':''}">timed</button><button data-md="timeless" class="${pvMode==='timeless'?'on':''}">timeless</button><span style="color:#2a2a2a">|</span><button id="play">${playI>=0?'stop':'play it through'}</button></div>
+    <div class="k" style="margin-top:14px;text-align:center;max-width:280px;color:var(--dim)">${pvMode==='timed'?'arcs as long as each part, and when it ends':'equal arcs: only where you are'}</div>`;
+    $('pv').querySelectorAll('[data-md]').forEach(e=>e.onclick=()=>{pvMode=e.dataset.md;drawPv()});
+    $('play').onclick=()=>{if(playI>=0){playI=-1;drawPv();return}if(!b.length)return;playI=0;drawPv();
+      playT=setInterval(()=>{playI++;if(playI>=b.length){playI=-1;clearInterval(playT);drawPv();return}$('pz').innerHTML=puckSVG(f,playI,pvMode,300)},1100)};
+    if(playI>=0)playT=setInterval(()=>{playI++;if(playI>=b.length){playI=-1;clearInterval(playT);drawPv();return}$('pz').innerHTML=puckSVG(f,playI,pvMode,300)},1100)}
+  else if(pv==='card'){$('pv').innerHTML=cardHTML(f,324)+`<div class="k" style="margin-top:16px;color:var(--dim);text-align:center">printed, 6 × 4 in, to keep by the door</div>`}
+  else{let t=Date.now();const clk=t=>{const d=new Date(t);return (d.getHours()%12||12)+':'+String(d.getMinutes()).padStart(2,'0')};
+    $('pv').innerHTML=`<div class="sched">${b.map(x=>{const r=`<div class="sr"><span class="tm">${clk(t)}</span>${sv(x.s)}<span>${esc(lab(x))}</span><span class="d">${x.m}m</span></div>`;t+=x.m*60000;return r}).join('')}${b.length?`<div class="sr end"><span class="tm">${clk(t)}</span><span>the end</span></div>`:''}</div><div class="k" style="margin-top:14px;color:var(--dim)">if it began now</div>`}
+  const ok=b.length>0;['toPuck','saveB','propB'].forEach(id=>$(id).disabled=!ok)}
+
+$('saveB').onclick=()=>{const f=clone(D());if(!f.n)f.n='untitled';const j=st.mine.findIndex(m=>m.n===f.n);if(j>=0)st.mine[j]=f;else st.mine.unshift(f);save();toast('saved to your flows');$('anote').textContent='saved · '+f.n};
+
+/* ---- sending to the puck (mock): 7 places, choose one ---- */
+$('toPuck').onclick=()=>{const f=clone(D());if(!f.n)f.n='untitled';let at=st.puck.findIndex(x=>!x);if(at<0)at=6;
+  const draw=()=>{$('sbox').innerHTML=`<h3>send “${esc(f.n)}” to the puck</h3><p class="lead">The puck holds seven flows. Choose its place; anything there is replaced.</p>
+    <div class="pslots">${st.puck.map((x,i)=>`<div class="ps${i===at?' on':''}" data-i="${i}"><b>${i+1}</b>${i===at?esc(f.n):x?esc(x.n):'<span style="color:var(--dim)">empty</span>'}</div>`).join('')}</div>
+    <div id="send"><i></i></div>
+    <div class="bt"><span class="k" id="sk">a mock-up: nothing is sent</span><button class="btn" id="sx">not now</button><button class="btn solid" id="sgo">send</button></div>`;
+    $('sbox').querySelectorAll('.ps').forEach(e=>e.onclick=()=>{at=+e.dataset.i;draw()});$('sx').onclick=closeSheet;
+    $('sgo').onclick=()=>{$('send').style.display='block';$('sk').textContent='sending over Wi-Fi…';$('sgo').disabled=true;requestAnimationFrame(()=>requestAnimationFrame(()=>$('send').firstChild.style.width='100%'));
+      setTimeout(()=>{st.puck[at]=f;save();rPuckBtn();closeSheet();toast('on the puck, in place '+(at+1))},2500)}};
+  draw();openSheet()};
+
+/* ---- proposing (mock) ---- */
+$('propB').onclick=()=>{const f=clone(D());
+  $('sbox').innerHTML=`<h3>offer this flow</h3><p class="lead">It goes to the community page once it has been read. One line on why it matters to you helps.</p>
+    <label>name</label><input id="pn" maxlength="28" value="${esc(f.n)}" placeholder="untitled">
+    <label>one line to carry with you</label><input id="pt" maxlength="80" value="${esc(f.t)}">
+    <label>why this one</label><textarea id="pw" maxlength="140" placeholder="where you sit it, or what it gave you"></textarea><div class="cnt" id="pc">0 / 140</div>
+    <div style="margin-top:18px">${signsRow(f.b,INK)}</div>
+    <div class="bt"><span class="k">a mock-up: kept in this browser</span><button class="btn" id="sx">not now</button><button class="btn solid" id="sgo">offer</button></div>`;
+  $('pw').oninput=e=>$('pc').textContent=e.target.value.length+' / 140';
+  $('sx').onclick=closeSheet;
+  $('sgo').onclick=()=>{const n=$('pn').value.trim().toLowerCase();if(!n){$('pn').focus();return}
+    st.props.unshift({id:'p'+Date.now(),n,t:$('pt').value.trim(),why:$('pw').value.trim(),by:'you',d:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'}),sat:0,state:'waiting to be read',b:f.b});save();closeSheet();cmTab='yours';go('community');toast('offered · waiting to be read')};
+  openSheet();setTimeout(()=>$('pw').focus(),50)};
+let toastT=0;function toast(t){$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('on'),2200)}
+function openSheet(){$('sheet').classList.add('on')}function closeSheet(){$('sheet').classList.remove('on')}
+$('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+/* ---- community ---- */
+let cmTab='all';
+document.querySelectorAll('#cmtabs button').forEach(e=>e.onclick=()=>{cmTab=e.dataset.cm;rComm()});
+function rComm(){document.querySelectorAll('#cmtabs button').forEach(b=>b.classList.toggle('on',b.dataset.cm===cmTab));
+  const L=cmTab==='all'?SAMPLE.map((f,i)=>[f,i,'sample']):st.props.map((f,i)=>[f,i,'prop']);
+  $('cml').innerHTML=L.length?L.map(([f,i,src])=>{const sat=(f.sat||0)+(st.sat[f.id]||0);
+    return `<div class="fc" data-src="${src}" data-i="${i}"><div class="hd"><span class="nm">${esc(f.n)}</span><span class="ln">${len(total(f.b))}</span></div>
+    <div class="te" style="min-height:0">${esc(f.t||'')}</div><div class="by">${esc(f.by)} · ${esc(f.d)}</div>${signsRow(f.b)}
+    ${f.why?`<div class="why">${esc(f.why)}</div>`:''}
+    <div class="ft">${f.state?`<span class="st">${f.state}</span>`:`<span class="sat">sat through ${sat} time${sat===1?'':'s'}</span>`}<span class="act">${src==='sample'?`<button data-sat="${f.id}">${st.sat[f.id]?'you sat it':'I sat it'}</button>`:''}<button data-open="${src}:${i}">open →</button></span></div></div>`}).join('')
+    :`<div class="empty">Nothing offered yet. In compose, “propose” offers the flow you're working on.</div>`;
+  $('cml').querySelectorAll('[data-sat]').forEach(e=>e.onclick=()=>{const id=e.dataset.sat;st.sat[id]=st.sat[id]?0:1;save();rComm()});
+  $('cml').querySelectorAll('[data-open]').forEach(e=>e.onclick=()=>{const [s,i]=e.dataset.open.split(':');openIn(s==='prop'?st.props[+i]:SAMPLE[+i])});
+  bindCards()}
+
+/* ---- the puck page ---- */
+let pkSel=0;
+function rPuckBtn(){const n=st.puck.filter(Boolean).length;$('puckn').textContent='puck · '+n+' of 7';$('puckbtn').classList.toggle('has',n>0)}
+function rPuck(){const f=st.puck[pkSel];
+  $('pkbig').innerHTML=f?puckSVG(f,0,'timed',420):puckSVG({b:[]},0,'timed',420);
+  $('pvm2').textContent=f?f.n+' · '+len(total(f.b)):'an empty place';
+  $('slots').innerHTML=st.puck.map((x,i)=>`<div class="slot${x?'':' emp'}${i===pkSel?' on':''}" data-i="${i}"><span class="n">${i+1}</span><span class="nm">${x?esc(x.n):'empty'}</span>${x?`<span class="ln">${len(total(x.b))}</span>${signsRow(x.b)}<span class="x" data-x="${i}">remove</span>`:''}</div>`).join('');
+  $('slots').querySelectorAll('.slot').forEach(e=>e.onclick=ev=>{const i=+e.dataset.i;if(ev.target.dataset.x!=null){st.puck[i]=null;save();rPuckBtn()}pkSel=i;rPuck()})}
+
+window.addEventListener('resize',()=>{if(view==='compose')drawStrip()});
+rPuckBtn();
+const start=location.hash.slice(1);go(['home','practices','flows','compose','community','puck'].includes(start)?start:'home');
+</script>
+</body></html>
