@@ -421,7 +421,7 @@ const EMBED=window.parent!==window;
 if(EMBED)try{const pd=parent.document,pr=pd.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
   pd.body.appendChild(pr);const cs=parent.getComputedStyle(pr);document.documentElement.style.setProperty('--st',cs.paddingTop);document.documentElement.style.setProperty('--sb',cs.paddingBottom);pr.remove()}catch(e){}
 $('out').onclick=()=>{if(EMBED&&parent.referentHome){parent.referentHome();return}location.href='../home/'}; /* inside the app, home is the app's */
-$('name').onclick=()=>{if(running)return;if($('sched').classList.contains('on')){renderPage();show('page');return}if($('page').classList.contains('on')){renderList();show('list')}};
+$('name').onclick=()=>{if(running)return;if(EMBED&&$('list').classList.contains('on')&&parent.referentLesson){parent.referentLesson('flow');return} /* in the app, flow's name opens its lesson, as a practice's does (Kevin, Dec 21) */if($('sched').classList.contains('on')){renderPage();show('page');return}if($('page').classList.contains('on')){renderList();show('list')}};
 
 /* ---- sound and wake (bell, chime and keep-awake as in the main app) ---- */
 let ac=null,wl=null;

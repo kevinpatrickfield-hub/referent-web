@@ -439,7 +439,7 @@ function tens(k,i){const t=TENS[k];if(i<0||i>=t.length){showPage(pg);return}TK=k
 $('lbody').addEventListener('click',e=>{const m=e.target.closest('.ax[data-k],.door[data-k]');if(!m)return;e.stopPropagation();const k=m.dataset.k;tens(isNaN(k)?k:+k,0)},true);
 $('ttl').addEventListener('click',e=>{if(!$('ttl').classList.contains('go'))return;e.stopPropagation();LV='orient';render();corner()});
 
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i==='o'){LV='orient';render();corner();return}if(b.dataset.i==='r'){try{parent.referentResearch&&parent.referentResearch.reflect&&parent.referentResearch.reflect()}catch(e){}return}if(b.dataset.i==='c'){if(!b.classList.contains('shut'))openCarry();return} /* the coin opens with flow */if(b.classList.contains('shut')&&+b.dataset.i<0)return;showLesson(+b.dataset.i)});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i==='o'){LV='orient';render();corner();return}if(b.dataset.i==='r'){try{parent.referentResearch&&parent.referentResearch.reflect&&parent.referentResearch.reflect()}catch(e){}return}if(b.dataset.i==='c'){if(!b.classList.contains('shut'))openCarry();return} /* the coin opens with flow */if(b.classList.contains('shut')&&+b.dataset.i<0)return;if(LESSONS[+b.dataset.i]&&LESSONS[+b.dataset.i][0]==='flow'&&EMB)try{if(parent.referentCanGo('flow')){parent.referentGo('flow');return}}catch(e){} /* flow opens like a practice; its lesson is a tap on its name, inside (Kevin, Dec 21) */showLesson(+b.dataset.i)});
 /* the words never take you out; only the symbol does (Kevin, Dec 19) */
 $('out').onclick=()=>{if(EMB)parent.referentHome()};
 $('back').onclick=e=>{e.stopPropagation();if(EMB)parent.referentHome()};
