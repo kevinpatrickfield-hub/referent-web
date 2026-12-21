@@ -106,8 +106,7 @@ const MIN=5; /* a sit is at least 5 minutes (Kevin, Dec 21: 1 feels goofy); if l
 const minsNow=()=>Math.max(MIN,free()?J.mins||20:Math.min(J.mins||20,left()||TOTAL()));
 let short=TESTER,R=null;
 
-/* the stone, and the whole rest in its window: a block hanging from a line, dark grey; a hold lights it white from the left */
-const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
+/* the whole rest is a block hanging from a line, dark grey; a hold lights it white from the left */
 const cx=350,cy=370,HR=200,HC=2*Math.PI*HR,PC=2*Math.PI*112;
 // know's sign (Kevin, Dec 16): arrive's circle with a filled centre
 /* know's ring (Kevin, Dec 21): the sign's 4 arcs break open into one tick a minute of the day's total (20, then 40, then
@@ -133,7 +132,6 @@ const restOpen=()=>{const d=doneT();return d>0&&d<TN()&&!free()?1:0};
 function openTo(v,ms,done){cancelAnimationFrame(openRaf);const a=OPEN,t0=performance.now();
   const st=()=>{const q=cl((performance.now()-t0)/ms),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;OPEN=a+(v-a)*e;drawRing();if(q<1)openRaf=requestAnimationFrame(st);else done&&done()};st()}
 $('stone').innerHTML=`<defs><mask id="kArcs" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000"><g id="kMaskG" fill="none" stroke="#fff" stroke-linecap="round"></g></mask></defs>
-  <path id="stoneP" display="none" d="${STONE}" fill="none" stroke="#faf9f6" stroke-width="11"/>
   <g transform="translate(350 480) scale(2.5) translate(-350 -370)"><g id="signAll">
     <g id="kRing" fill="none" stroke-linecap="round"></g>
     <circle id="hRing" mask="url(#kArcs)" cx="${cx}" cy="${cy}" r="${RR}" fill="none" stroke="#faf9f6" stroke-width="20" transform="rotate(-90 ${cx} ${cy})" stroke-dasharray="0 ${PC}"/>

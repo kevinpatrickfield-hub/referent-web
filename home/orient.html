@@ -162,11 +162,11 @@ function VDOTS(i){const id=IDS[i];if(!id||id==='witness')return '';let v=1;try{c
 const PAIR={arrive:['dreaming','waking'],begin:['birth','death'],look:['light','shadow'],rest:['right','wrong'],ask:['inside','outside'],witness:['me','you']};
 const PHRASE={flow:'weave the practices',arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'focus your mind',ask:'find your self',witness:'find another'};
 const FIRST={
-  arrive:{stage:0,text:['To begin, press and hold the stone for your first 3-minute moment.'],tips:['Interrupted? Hold the stone again during a moment to undo it. It won\'t count.']},
+  arrive:{stage:0,text:['To begin, press and hold the sign for your first 3-minute moment.'],tips:['Interrupted? Hold the sign again during a moment to undo it. It won\'t count.']},
   begin:{stage:0,text:['Choose 3 actions.','Give each one your undivided attention for 7&nbsp;minutes.'],tips:['Hold an action to begin it.','Interrupted? Hold it again to start it over.']},
   look:{stage:0,text:['Open one window a day, and notice.'],tips:['Hold to open a window. Hold again to notice.']},
-  rest:{stage:0,text:['Begin with 20 minutes of stillness a day, in sits as long as you choose.'],tips:['Hold the stone to begin.','Interrupted? Hold the stone again during a sit to end it. It won\'t count.']},
-  ask:{stage:0,text:['Wonder for 30&nbsp;minutes.'],tips:['Hold the stone to begin.','Interrupted? Hold the stone while you listen to end the session. Nothing is kept.']},
+  rest:{stage:0,text:['Begin with 20 minutes of stillness a day, in sits as long as you choose.'],tips:['Hold the sign to begin.','Interrupted? Hold the sign again during a sit to end it. It won\'t count.']},
+  ask:{stage:0,text:['Wonder for 30&nbsp;minutes.'],tips:['Hold the sign to begin.','Interrupted? Hold the sign while you listen to end the session. Nothing is kept.']},
 };
 /* the lesson text, stage by stage, written here (Kevin's review, Dec 17): the practice only says which stage it's at.
    'To begin' for the first stage, 'To continue' after. Tips appear from stage 1 */
@@ -177,7 +177,7 @@ const TEXT={
     ['To begin, stay for 3&nbsp;minutes.','To continue, complete 7 daily. Full days build toward 21.'],
     'Now 7 of 5&nbsp;minutes daily. Full days build toward 21.',
     'Now 3 of 12&nbsp;minutes daily. Full days build toward 21.'], /* nothing repeats on a page (Kevin, Dec 21): the subheader already says moment */ /* the deeper versions (Kevin, Dec 21) */ /* the first line stays; the second changes as you go (Kevin, Dec 21) */
-    tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold the stone again to undo it. It won\'t count.']},
+    tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold the sign again to undo it. It won\'t count.']},
   begin:{st:['To begin, choose an action and give it your undivided attention for 7&nbsp;minutes.','To continue, choose 3 in a day, 7&nbsp;minutes each.',
     'To continue, complete 3 daily for a week.',
     'To continue, complete 3 daily. Full days build toward 21.',
@@ -195,11 +195,11 @@ const TEXT={
     'Now 60 minutes daily. Full days build toward 21.',
     'The minutes are yours.'],
     tips:['Hold the sign until it opens. Keep holding and circle to set the minutes, then lift to begin.','Turn up your volume to hear the bell. You can close your eyes.']},
-  ask:{st:['To begin, tap to select a practice, then press and hold the stone.','To continue, complete 3 different practices.','To continue, complete all 7 practices.',
+  ask:{st:['To begin, tap to select a practice, then press and hold the sign.','To continue, complete 3 different practices.','To continue, complete all 7 practices.',
     'Now the 7 again, in front of a real mirror.',
     'Now the 7 again, each twice as long.'],
     tips:['Tap the question to choose another of the 7.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.','What you say is kept only until it plays, then deleted.']},
-  witness:{st:['To begin, tap to select a practice, then press and hold the stone together.','To continue, complete all 7 practices.'],
+  witness:{st:['To begin, tap to select a practice, then press and hold the sign together.','To continue, complete all 7 practices.'],
     tips:['Tap the question to choose another of the 7. One of you chooses for both.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.']}, /* Kevin, Dec 20 */
 };
 function how(i){if(LESSONS[i]&&LESSONS[i][0]==='flow')return {stage:1,text:['To begin, tap to choose one, then press and hold the wave.'],tips:FLOWTIPS}; /* flow's lesson like the others (Kevin, Dec 21) */const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
@@ -406,8 +406,6 @@ window.showLesson=(i,now)=>{if(now){const d=document.documentElement;d.classList
   corner(i);showPage(start);$('lesson').classList.toggle('lsn',i>=0);$('lesson').classList.add('on')};
 /* the corner names where you are, with its sign above: referent on the list, the lesson's name in a lesson;
    no sign at the top (Kevin, Dec 17) */
-/* the stone: orient's way out, bottom left (Kevin, Dec 17) */
-const STONE='<svg viewBox="-10 -2 720 954" class="stone"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#808080" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
 function corner(i){const n=i==null?($('carry').classList.contains('on')?COIN_NAME:LV==='orient'?'begin':'origin'):i>=0?'origin':i===-2?'the 3 dimensions':i===-3?'what is this?':i<0?L0:LESSONS[i][0]; /* the 3 dimensions name their own corner, not origin (Kevin, Dec 19) */$('name').querySelector('.s').hidden=true;if(i!=null)$('back').innerHTML=sign(i); /* names bottom right, symbols bottom left: the lesson's sign takes you back to the list, the stone back home (Kevin, Dec 17) */$('back').innerHTML=ASTB; /* rooms and doors (Kevin, Dec 20): origin and the 3 dimensions go back to begin with the arrow; a practice's lesson goes back to orient with the asterisk */ /* origin's and the 3 dimensions' corner is orient's asterisk (back to orient); a practice's lesson shows the stone (back to referent) (Kevin, Dec 19) */$('name').querySelector('.t').textContent=n;$('name').setAttribute('aria-label',n);setTitle('') /* only the list is titled: referent is a doorway, not a heading over origin and the 3 dimensions (Kevin, Dec 20) */;$('ttl').classList.toggle('go',i==null&&LV==='top')}
 /* the page's title, top left: referent on the list, begin on its own page, origin and the 3 dimensions on theirs; a practice's lesson has its own header (Kevin, Dec 20). Through black: the old title fades out before the new one fades in */
 function setTitle(t){const e=$('ttl');if(e.dataset.t===t)return;e.dataset.t=t;e.classList.add('off');clearTimeout(e._t);e._t=setTimeout(()=>{e.textContent=t;e.classList.toggle('off',!t)},350)}
@@ -425,7 +423,6 @@ function DOOR(){const pr=PAIR[cur.id];if(!pr)return '';const on=!!(TENS[cur.id]&
 /* one way back, everywhere: the dot, the origin; each tap steps back toward the centre (Kevin, Dec 19) */
 const DOTB='<svg viewBox="-10 -10 20 20" class="dotb"><circle r="5" fill="#9a9a9a"/></svg>';
 const DIMG=referentSign.g('dims','#9a9a9a'); /* the signs at one stroke weight, from signs.js (Tyler, Dec 20) */
-const STONEG=referentSign.g('what','#9a9a9a');
 const MK=i=>'<i class="mk">'+referentSign.svg(i===-2?'dims':i===-3?'what':'eye','#9a9a9a')+'</i>';
 const BEGS=referentSign.svg('begin','#9a9a9a','dotb');
 const EYEG=referentSign.g('eye','#9a9a9a');

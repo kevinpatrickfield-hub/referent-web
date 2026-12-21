@@ -112,7 +112,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
 <main id="home" class="stage" aria-label="referent · notice">
   <div id="holdArea" aria-label="press and hold"></div>
-  <svg id="art" viewBox="0 0 360 413" aria-hidden="true"><path id="stoneP" display="none" d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" transform="translate(117.08 93.7) scale(0.17978)" fill="none" stroke="#faf9f6" stroke-width="10.57" style="transition:opacity .9s ease"/><g id="sign" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><path id="around" fill="none" stroke="#faf9f6" stroke-width="8.33" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg id="art" viewBox="0 0 360 413" aria-hidden="true"><g id="sign" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><path id="around" fill="none" stroke="#faf9f6" stroke-width="8.33" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <div id="days"></div>
   <div id="dev"></div>
   <div id="gals" aria-label="galleries"></div>
@@ -309,9 +309,9 @@ function render(){checkpoint();
     d.style.transitionDelay=wave?(i*.11)+'s':'';
   });
   daysShown=m!=='none'&&frames().length>0;
-  if(m==='none'){$('stoneP').style.opacity=1;sign.style.opacity=1;drawSign(hold,0)}
-  else if(m==='end'){sign.style.transition='opacity .9s ease';sign.style.opacity=0;$('stoneP').style.opacity=0;around.setAttribute('d','')}
-  else{sign.style.transition='';sign.style.opacity=1;$('stoneP').style.opacity=1;drawSquare(m==='rest',hold)}
+  if(m==='none'){sign.style.opacity=1;drawSign(hold,0)}
+  else if(m==='end'){sign.style.transition='opacity .9s ease';sign.style.opacity=0;around.setAttribute('d','')}
+  else{sign.style.transition='';sign.style.opacity=1;drawSquare(m==='rest',hold)}
   // the end: the days grow (centred, with the line beneath), and count down to developing
   const dv=$('dev');
   if(m==='end'){
@@ -356,7 +356,7 @@ async function openCam(){
   /* camera and microphone asked for together, one prompt; the microphone is kept for the words after the photo (Kevin, Dec 21) */
   const got=DARK?Promise.resolve(null):navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?gum({video:VID,audio:voiceOK()}).catch(()=>gum({video:VID,audio:false})).then(s=>s,()=>null):Promise.resolve(null);
   // locked in: the stone fades and the corners grow out into the window (Kevin, Dec 19)
-  const sp=$('stoneP');sp.style.transition='opacity 1.2s ease';sp.style.opacity=0;around.setAttribute('d','');
+  around.setAttribute('d','');
   await new Promise(ok=>{const t0=performance.now(),D=1500;const st=()=>{const q=Math.min(1,(performance.now()-t0)/D),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
     const h=CH+(115-CH)*e,arm=CA+(24-CA)*e,cy=SQ_Y+(194.5-SQ_Y)*e,w=CW+(2.5-CW)*e;
     sign.innerHTML='<path d="'+cornersPath(CX,cy,h,arm)+'" stroke="'+mix(INK,GREY,e)+'" stroke-width="'+w+'"/>';
@@ -400,7 +400,7 @@ function closeNotice(keep){dropMic();
   const d=pending;pending=null;stopVoice(true);
   if(d&&J.shots[d]&&keep&&!$('nIn').hidden)J.shots[d].note=$('nIn').value.trim().replace(/\s+/g,' ').slice(0,NOTE_MAX);
   save();$('nIn').blur();$('notice').classList.add('out');$('notice').classList.remove('on');
-  setTimeout(()=>{$('notice').hidden=true;$('nStage').hidden=true;$('stoneP').style.transition='opacity 1.6s ease';render();$('black').classList.remove('on');BUSY(false);if(countOn(today())>=PER&&!(J.keep&&J.keep[today()]))setTimeout(askKeep,700)},1100);
+  setTimeout(()=>{$('notice').hidden=true;$('nStage').hidden=true;render();$('black').classList.remove('on');BUSY(false);if(countOn(today())>=PER&&!(J.keep&&J.keep[today()]))setTimeout(askKeep,700)},1100);
 }
 /* ---- speaking, after the photo: it listens on its own; the speaking sign moves with the voice, a line fills with the time.
    A tap ends it (or skips, before any words); it also ends after VOICE_MAX, or a few seconds of quiet after speaking.
