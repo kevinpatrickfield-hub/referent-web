@@ -217,7 +217,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.8';
+const VERSION='0.9';
 const $=id=>document.getElementById(id);
 const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
 const MAX_N=5,MAX_V=2,MAX_ALL=8,PASSES=3,N_SEC=20,V_SEC=10,BARE_SEC=3;
@@ -258,7 +258,9 @@ function eyeAt(open,light){const t=ease(Math.max(0,Math.min(1,open/.55))), /* th
   CL.lash.forEach((q,j)=>{const r=q.map((v,i)=>mix(v,OP.lash[j][i],t).toFixed(2));s+=`<line x1="${r[0]}" y1="${r[1]}" x2="${r[2]}" y2="${r[3]}" ${A}/>`});
   /* the pupil comes after the lid: it fades in and grows a little (Kevin, Dec 20) */
   const q=ease(Math.max(0,Math.min(1,(open-.55)/.45)));if(q>.01)s+=`<circle cx="0" cy="11" r="${(5.5+2.5*q).toFixed(2)}" fill="${c}" opacity="${q.toFixed(3)}"/>`;
-  return `<g transform="scale(${EK})">${s}</g>`}
+  /* v0.9 (Kevin, Dec 21): the open pupil sits at the centre of the screen, so the eye drifts up a little as it opens */
+  const ty=mix(-4,-11,ease(Math.max(0,Math.min(1,open))));
+  return `<g transform="scale(${EK}) translate(0 ${ty.toFixed(2)})">${s}</g>`}
 const setEye=(open,light)=>{const g=$('eyeG');if(g)g.innerHTML=eyeAt(open,light)};
 let eyeOpen=0,eyeLight=0;
 /* home: the eye alone (v0.5 had a sunrise and a half moon beneath it; gone in v0.8).
@@ -273,7 +275,7 @@ const awake=()=>(J.wake||0)>=dayStart()&&(J.wake||0)>(J.sleep||0);
    closed, it opens and you tell the dream; open, it closes and you set the intention.
    closed in the evening (you didn't tell a dream today), a tap goes to the intention */
 function drawHome(){
-  $('stone').innerHTML=`<g id="eyeB" class="tsign" transform="translate(0 -14)"><rect x="-120" y="-90" width="240" height="180" fill="transparent"/><g id="eyeG"></g></g>`;
+  $('stone').innerHTML=`<g id="eyeB" class="tsign"><rect x="-120" y="-90" width="240" height="180" fill="transparent"/><g id="eyeG"></g></g>`;
   eyeOpen=awake()?1:0;eyeLight=0;setEye(eyeOpen,0);
   document.body.classList.toggle('fresh',!J.seenHow);
   $('eyeB').onclick=()=>begin(eyeOpen>.5||lateNow()?'night':'morning');
