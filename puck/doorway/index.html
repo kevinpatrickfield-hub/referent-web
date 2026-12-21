@@ -23,7 +23,7 @@ p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
   <div class="puck" id="puck"><div class="glass"><canvas id="c" aria-label="Press and hold the eye to wake"></canvas></div></div>
   <div id="door"><span>at rest:</span><button data-d="symbol" class="on">the symbol</button><button data-d="eye">the eye</button></div>
   <button id="nextMorning" hidden>next morning</button>
-  <p>A mockup of dream as the puck's doorway, with no stone inside the day. At rest the puck shows referent's own mark, the plain stone, with "referent · am i dreaming?" round the edge. Both ways in and out are a long press at the centre: after 3 seconds a ring starts round the edge, and when it closes, 4 seconds later, the doorway turns. Let go early and the ring unwinds.<br><br>Morning: the mark gives way to the closed eye, the eye opens and you go in through the pupil to tell the dream; a touch brings you back out to a point, and origin grows from it. Night: origin draws into the point and you go in through it to say the intention; a touch brings you back out, and the eye forms round the point, closes, and gives way to the mark again. It opens again only the next morning.</p>
+  <p>A mockup of dream as the puck's doorway, with no stone inside the day. At rest the puck shows referent's own mark, the plain stone, with "referent" over the top and "am I dreaming?" along the bottom. Both ways in and out are a long press at the centre: after 3 seconds a ring starts round the edge, and when it closes, 4 seconds later, the doorway turns. Let go early and the ring unwinds.<br><br>Morning: the mark gives way to the closed eye, the eye opens and you go in through the pupil to tell the dream; a touch brings you back out to a point, and origin grows from it. Night: origin draws into the point and you go in through it to say the intention; a touch brings you back out, and the eye forms round the point, closes, and gives way to the mark again. It opens again only the next morning.</p>
 </main>
 <script src="../../home/signs.js"></script>
 <script>
@@ -162,17 +162,19 @@ function nightView(a,t){words('I will remember my dreams',C-8,24,INK,a);words('s
 let DOOR='symbol';
 const SYM=1.8;                                    // the symbol gives way to the closed eye, before it opens
 const STONE=new Path2D('M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z');
-const SK=.24,TR=196;                              // the stone's scale (168 px wide), and the radius the words run on
-function arcText(txt,centre,low,a){g.save();g.globalAlpha=a;g.fillStyle=rgb(GREY);g.font='16px -apple-system,"Helvetica Neue",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
-  const G1=2.2,G2=6.5,cw=c=>c===' '?G2:g.measureText(c).width+G1,cs=[...txt],span=cs.reduce((x,c)=>x+cw(c),0)/TR;
+/* as the philosophy thread's opening screen, option A (device/puck-screens/puck-opening-am-i-dreaming-v1.png): a small, bold stone;
+   "referent" in white over the top, "am I dreaming?" in grey along the bottom, both widely spaced */
+const SK=.17,TR=190;                              // the stone's scale (119 px wide), and the radius the words run on
+function arcText(txt,centre,low,a,col,size,G1,G2){g.save();g.globalAlpha=a;g.fillStyle=rgb(col);g.font=`300 ${size}px -apple-system,"Helvetica Neue",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  const cw=c=>c===' '?G2:g.measureText(c).width+G1,cs=[...txt],span=(cs.reduce((x,c)=>x+cw(c),0)-G1)/TR;
   let th=low?centre+span/2:centre-span/2;
-  cs.forEach(c=>{const w=cw(c)/TR,mid=low?th-w/2:th+w/2;
+  cs.forEach(c=>{const w=cw(c)/TR,mid=low?th-(w-G1/TR)/2:th+(w-G1/TR)/2;
     if(c!==' '){g.save();g.translate(C+TR*Math.cos(mid),C+TR*Math.sin(mid));g.rotate(low?mid-Math.PI/2:mid+Math.PI/2);g.fillText(c,0,0);g.restore()}
     th+=(low?-1:1)*w});
   g.restore()}
 function symbol(a){if(a<=0)return;g.setTransform(DPR,0,0,DPR,0,0);
-  g.save();g.globalAlpha=a;g.translate(C-350*SK,C-480*SK);g.scale(SK,SK);g.strokeStyle=rgb(INK);g.lineWidth=2.6/SK;g.lineJoin='round';g.stroke(STONE);g.restore();
-  arcText('referent',-Math.PI/2,false,a);arcText('am i dreaming?',Math.PI/2,true,a)}
+  g.save();g.globalAlpha=a;g.translate(C-350*SK,C-480*SK);g.scale(SK,SK);g.strokeStyle=rgb(INK);g.lineWidth=4.6/SK;g.lineJoin='round';g.stroke(STONE);g.restore();
+  arcText('referent',-Math.PI/2,false,a,INK,20,7,14);arcText('am I dreaming?',Math.PI/2,true,a,GREY,19,6,14)}
 const wakeLead=()=>DOOR==='symbol'?SYM:0,closeEnd=()=>DOOR==='symbol'?11:CLOSE.end;
 
 function frame(st){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect(0,0,N,N);let t=st.t;
