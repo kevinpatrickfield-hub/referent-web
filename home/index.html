@@ -89,7 +89,6 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
       <button id="tDev"></button>
       <button id="tOpening"></button>
       <button id="tPlayOpening">play the opening</button>
-      <button id="tWords"></button>
       <button id="tResearch">research</button>
       <button id="tReset">reset everything</button>
       <button id="tClose">close</button>
@@ -106,7 +105,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="research.js"></script>
 <script>
 {
-const VERSION='2.10'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='2.14'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -343,9 +342,6 @@ function playOpening(){if($('opening'))return;const f=document.createElement('if
 window.referentOpened=()=>{H.opened=1;save();const f=$('opening');if(!f)return;f.style.opacity=0;
   setTimeout(()=>{f.remove();firstNext=true;opening=false;open(ORIENT)},2600)}; /* home shows through, in the same place; then origin's first lesson */
 $('tOpening').onclick=()=>{H.opening=!H.opening;if(H.opening)delete H.opened;save();opLabel()};
-const WORDSL={split:'top and bottom',side:'one side',repeat:'repeating',centre:'centre',none:'no words'},wordsNow=()=>{try{return localStorage.getItem('referent-opening-words')||'split'}catch(e){return 'split'}};
-function wordsLabel(){$('tWords').textContent='opening words: '+WORDSL[wordsNow()]}wordsLabel(); /* the sketch's three layouts, to compare (Kevin, Dec 21) */
-$('tWords').onclick=()=>{const k=Object.keys(WORDSL),n=k[(k.indexOf(wordsNow())+1)%k.length];try{localStorage.setItem('referent-opening-words',n)}catch(e){}wordsLabel()};
 $('tPlayOpening').onclick=()=>{$('test').hidden=true;window.referentHome();setTimeout(playOpening,700)};
 opLabel();
 {const go=()=>{if(H.opening&&!H.opened&&!H.open)playOpening()};const hn=$('hint');if(hn.hidden)go();else{const was=hn.onclick;hn.onclick=e=>{was&&was(e);go()}}}
