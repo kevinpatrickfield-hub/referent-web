@@ -33,6 +33,8 @@ void display_power(bool on);
 
 /* touch: true while a finger is on the glass */
 bool touch_down(void);
+/* where: the first finger, in screen px (orientation unconfirmed on hardware) */
+bool touch_point(int *x, int *y);
 
 /* real-time clock, local time */
 typedef struct { int year, month, day, hour, min, sec; } rtc_time_t;

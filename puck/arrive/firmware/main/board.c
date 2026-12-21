@@ -149,6 +149,19 @@ static void touch_init(void)
     dev_touch = i2c_dev(0x5A);
 }
 
+/* the first finger's place, from the same report: x from bytes 1 and 3, y from 2 and 3 (as SensorLib's TouchDrvCST92xx) */
+bool touch_point(int *x, int *y)
+{
+    uint8_t cmd[3] = { 0xD0, 0x00, 0xAB }, b[10] = { 0 };
+    if (i2c_master_transmit_receive(dev_touch, cmd, 2, b, sizeof b, 20) != ESP_OK) return false;
+    i2c_master_transmit(dev_touch, cmd, 3, 20);
+    if (b[6] != 0xAB) return false;
+    int n = b[5] & 0x7F;
+    if (!(n > 0 && n <= 5 && (b[0] & 0x0F) == 0x06)) return false;
+    *x = (b[1] << 4) | (b[3] >> 4);
+    *y = (b[2] << 4) | (b[3] & 0x0F);
+    return true;
+}
 bool touch_down(void)
 {
     /* read the point report at 0xD000, then acknowledge it (as SensorLib's TouchDrvCST92xx) */
