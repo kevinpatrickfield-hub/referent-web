@@ -155,7 +155,7 @@ const IDS=['arrive','begin','look','rest','ask','witness'];
 /* the six in a phrase each, in pairs: be / do, open / focus, yourself / another (Kevin, Dec 18) */
 /* each practice's pair: the practice stands where the two meet (Kevin, Dec 19) */
 const PAIR={arrive:['dreaming','waking'],begin:['birth','death'],look:['light','shadow'],rest:['right','wrong'],ask:['inside','outside'],witness:['me','you']};
-const PHRASE={arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'focus your mind',ask:'find your self',witness:'find another'};
+const PHRASE={flow:'weave the practices',arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'focus your mind',ask:'find your self',witness:'find another'};
 const FIRST={
   arrive:{stage:0,text:['To begin, press and hold the stone for your first 3-minute moment.'],tips:['Interrupted? Hold the stone again during a moment to undo it. It won\'t count.']},
   begin:{stage:0,text:['Choose 3 actions.','Give each one your undivided attention for 7&nbsp;minutes.'],tips:['Hold an action to begin it.','Interrupted? Hold it again to start it over.']},
@@ -186,11 +186,12 @@ const TEXT={
   witness:{st:['To begin, tap to select a practice, then press and hold the stone together.','To continue, complete all 7 practices.'],
     tips:['Turn up your volume. A bell begins the practice, a softer one marks each change, and two bells end it.']}, /* Kevin, Dec 20 */
 };
-function how(i){const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
+function how(i){if(LESSONS[i]&&LESSONS[i][0]==='flow')return {stage:1,text:['To begin, tap to choose a flow, then press and hold the wave.'],tips:FLOWTIPS}; /* flow's lesson like the others (Kevin, Dec 21) */const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
   const stage=h?h.stage:0,T=TEXT[id];let st=T.st;
   if(typeof st==='function'){const m=h&&h.text&&String(h.text[0]).match(/‘([^’]+)’/);st=st(m?m[1]:null)}
   const t=st[Math.min(stage,st.length-1)];return {stage,text:Array.isArray(t)?t:[t],tips:T.tips}}
-const seenKey=i=>'referent-home-seen-'+IDS[i];
+const FLOWTIPS=['Set a start time at the top right, and the wave counts down to it.','Interrupted? Hold the wave during a flow to end it.'];
+const seenKey=i=>'referent-home-seen-'+(IDS[i]||LESSONS[i][0]);
 function seen(i){try{const v=localStorage.getItem(seenKey(i));return v==null?null:+v}catch(e){return null}}
 /* an asterisk on a lesson with something new: a how-to not yet read, or changed since */
 function isNew(i){if(i<0){try{return localStorage.getItem((i===-2?'referent-home-seen-dims':i===-3?'referent-home-seen-what':'referent-home-seen-referent'))==null}catch(e){return false}} /* each of orient's lessons keeps its own mark until opened (Kevin, Dec 19) */const h=how(i);return !!h&&seen(i)!==h.stage}
@@ -371,14 +372,14 @@ function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('less
   else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
   else b.innerHTML='<div class="pg">'+p+'</div>';
   $('ldots').innerHTML=ps.length<2?'':ps.map((_,k)=>'<i class="'+(k===pg?'on':'')+'"></i>').join('');
-  const pw=b.querySelector('.pw');if(pw&&EMB&&IDS.includes(cur.id)&&parent.referentCanGo&&parent.referentCanGo(cur.id)){pw.classList.add('go');pw.onclick=ev=>{ev.stopPropagation();goIn(pw,cur.id)}}
+  const pw=b.querySelector('.pw');if(pw&&EMB&&(IDS.includes(cur.id)||cur.id==='flow')&&parent.referentCanGo&&parent.referentCanGo(cur.id)){pw.classList.add('go');pw.onclick=ev=>{ev.stopPropagation();goIn(pw,cur.id)}}
   /* flow, once open: its wave under the word, held or tapped, goes into flow itself (Dec 20: flow joins the app, behind its unlock) */
-  if(cur.name==='flow'&&EMB&&parent.referentCanGo&&parent.referentCanGo('flow')){const g=document.createElement('button');g.className='flowgo';g.setAttribute('aria-label','begin flow');g.innerHTML=WAVE;
+  if(false&&cur.name==='flow'&&EMB&&parent.referentCanGo&&parent.referentCanGo('flow')){const g=document.createElement('button');g.className='flowgo';g.setAttribute('aria-label','begin flow');g.innerHTML=WAVE;
     g.onclick=ev=>{ev.stopPropagation();goIn(g,'flow')};b.appendChild(g)}}
 /* from a practice's lesson, a tap on its sign or name goes straight into the practice (Kevin, Dec 20: no travelling sign);
    the practice's name, bottom left, comes back here */
 function goIn(pw,id){try{parent.referentGo(id)}catch(e){}setTimeout(()=>{$('lesson').classList.remove('on');try{LV='top';render();corner()}catch(e){}},900)}
-window.showLesson=(i,now)=>{if(now){const d=document.documentElement;d.classList.add('snap');requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('snap')))} /* opened from a practice's name: the lesson is there at once, so the list never shows through first (Kevin, Dec 20) */const d=done(),h=i<0?null:how(i);cur={id:i===-2?'dims':i===-3?'what':i<0?'referent':IDS[i],name:i===-2?'dims':i===-3?'what':i<0?'referent':LESSONS[i][0],sign:sign(i),done:i<0?false:i<6?d[i]:d.every(Boolean),how:h};
+window.showLesson=(i,now)=>{if(now){const d=document.documentElement;d.classList.add('snap');requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('snap')))} /* opened from a practice's name: the lesson is there at once, so the list never shows through first (Kevin, Dec 20) */const d=done(),h=i<0?null:how(i);cur={id:i===-2?'dims':i===-3?'what':i<0?'referent':IDS[i]||LESSONS[i][0],name:i===-2?'dims':i===-3?'what':i<0?'referent':LESSONS[i][0],sign:sign(i),done:i<0?false:i<6?d[i]:d.every(Boolean),how:h};
   if(i<0)try{localStorage.setItem((i===-2?'referent-home-seen-dims':i===-3?'referent-home-seen-what':'referent-home-seen-referent'),'0')}catch(e){}
   if(h)try{localStorage.setItem(seenKey(i),String(h.stage))}catch(e){}render();
   /* the loop plays in full the first time; after that, referent opens on the 3 dimensions, the loop a swipe back (Kevin, Dec 19) */
