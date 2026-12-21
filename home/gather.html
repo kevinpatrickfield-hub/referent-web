@@ -97,10 +97,14 @@ function tidy(){for(const k of Object.keys(S.offers)){const o=S.offers[k];if(now
 /* the rings open out of one (Kevin, Dec 21): o is how far apart, 0 one ring, 1 the woven three; the line keeps its weight */
 const RING=[[0,-11],[-10,7],[10,7]],ease=q=>q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
 let OP=0,HP=0;
-const rings=(c,o)=>RING.map(([x,y])=>`<circle cx="${(x*o).toFixed(2)}" cy="${(y*o).toFixed(2)}" r="17" fill="none" stroke="${c}" stroke-width="3.2"/>`).join('');
+/* OP runs 0 to 2: the one ring separates into two, then a third comes out of the second */
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],cl=x=>Math.max(0,Math.min(1,x));
+const ringPos=o=>{const t1=ease(cl(o)),t2=ease(cl(o-1)),p1=RING[0],p2=lerp(p1,RING[1],t1),p3=lerp(p2,RING[2],t2),P=[p1,p2,p3];
+  const cx=(p1[0]+p2[0]+p3[0])/3,cy=(p1[1]+p2[1]+p3[1])/3;return P.map(([x,y])=>[x-cx,y-cy+1])};
+const rings=(c,o)=>ringPos(o).map(([x,y])=>`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="17" fill="none" stroke="${c}" stroke-width="3.2"/>`).join('');
 const drawSign=()=>{$('sign').innerHTML=`<svg viewBox="-50 -50 100 100">${rings('#4a4845',OP)}<g opacity="${HP}">${rings('#faf9f6',OP)}</g></svg>`};
 const signHold=p=>{HP=p;drawSign()};
-function openTo(v,ms,done){const a=OP,t0=performance.now();const st=()=>{const q=Math.min(1,(performance.now()-t0)/ms);OP=a+(v-a)*ease(q);drawSign();if(q<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)}
+function openTo(v,ms,done){const a=OP,t0=performance.now();const st=()=>{const q=Math.min(1,(performance.now()-t0)/ms);OP=a+(v-a)*q;drawSign();if(q<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)}
 
 /* a hold: ms long, drawn by a line under the words (or the sign), then done */
 function hold(el,ms,done,draw){let t0=0,raf=0,on=false;draw=draw||(p=>{const b=el.querySelector('b');if(b)b.style.transform='scaleX('+p+')'});
@@ -122,7 +126,7 @@ function render(){tidy();const R=$('ring');let h='';
 $('ring').addEventListener('click',e=>{const c=e.target.closest('.cd');if(c){openSeen(+c.dataset.o);return}
   if(e.target.closest('[data-add]')){if(S.members.length<7){S.members.push('abcdefg'[S.members.length]||'?');save();render()}return} /* an invitation, in the prototype: a new member at once */
   const m=e.target.closest('.m');if(m){S.me=+m.dataset.i;save();render()}}); /* be someone else */
-signHold(0);setTimeout(()=>openTo(1,1800),400); /* on arriving, the one ring opens into three */
+signHold(0);setTimeout(()=>openTo(2,3000),400); /* on arriving, one ring separates into two, then a third comes out of the second */
 
 /* offering: what, when, where; hold to offer */
 const WHENS=()=>{const t=new Date(),r=[['now',now()+LEAD*MIN]];[[30,'in 30 minutes'],[60,'in 1 hour'],[180,'in 3 hours']].forEach(([m,l])=>r.push([l,now()+m*MIN]));
@@ -158,7 +162,7 @@ hold($('sAltGo'),1500,()=>{const o=S.offers[cur];if(!o)return;o.sug=o.sug||{};o.
 function cycle(i){let k=0;const step=()=>{const d=document.querySelector(`.m[data-i="${i}"] i`);if(!d)return;if(k<COLS.length){d.style.background=COLS[k++];setTimeout(step,200)}else d.style.background=''};setTimeout(step,560)}
 /* beginning: the three, white, come together into one; then the practice opens. Back here, they open again */
 function begin(by){const o=S.offers[by];if(!o)return;delete S.offers[by];save();closeSheet('seen');render();HP=1;
-  setTimeout(()=>openTo(0,1600,()=>{try{if(EMB&&parent.referentGo){setTimeout(()=>{parent.referentGo(o.what);HP=0;OP=0;drawSign();setTimeout(()=>openTo(1,1800),1200)},400);return}}catch(e){}setTimeout(()=>{HP=0;openTo(1,1800)},900)}),500)}
+  setTimeout(()=>openTo(0,2600,()=>{try{if(EMB&&parent.referentGo){setTimeout(()=>{parent.referentGo(o.what);HP=0;OP=0;drawSign();setTimeout(()=>openTo(2,3000),1200)},400);return}}catch(e){}setTimeout(()=>{HP=0;openTo(2,3000)},900)}),500)}
 
 /* the countdowns tick; at zero, an offer you've joined opens itself */
 let opened={};setInterval(()=>{render();for(const [by,o] of Object.entries(S.offers))if(o.at<=now()&&o.in.includes(S.me)&&!opened[by+o.at]){opened[by+o.at]=1;openSeen(+by)}},1000);
