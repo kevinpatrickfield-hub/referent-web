@@ -62,16 +62,19 @@ body.fresh #how span{color:var(--ink)}
 #notice.on{opacity:1}
 #notice.out{transition:opacity 1s ease}
 #notice .ask{margin:56px 24px 0;color:var(--info);font-size:16px}
+#nIn::placeholder{color:#808080;font-style:italic}
 #nIn{display:block;width:calc(100% - 48px);margin:66px 24px 0;background:none;border:0;color:var(--ink);font:inherit;font-size:18px;padding:8px 0;outline:none;resize:none;caret-color:var(--ink);-webkit-user-select:text;user-select:text;height:5.4em}
 /* the photo, then a few spoken words on the same page (Kevin, Dec 21) */
 #nStage{z-index:1}#nPic{position:absolute;left:90px;top:104.5px;width:180px;height:180px;background:#2a2928;overflow:hidden}#nPic img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity 1.4s ease}#nPic img.gone{opacity:0}
 #nArt{position:absolute;inset:0;width:360px;height:413px;pointer-events:none}
 #nQ{position:absolute;left:0;right:0;top:296px;margin:0;text-align:center;font-size:16px;font-style:italic;color:var(--info);transition:opacity .6s}
 #nLine{position:absolute;left:40px;right:40px;top:330px;height:1px;background:#2e2d2b;transition:opacity .6s}#nLine i{display:block;height:1px;width:0;background:var(--ink)}
-#nSpeak{position:absolute;left:180px;top:356px;width:76px;height:38px;transform:translate(-50%,-50%);overflow:visible;transition:all .8s ease}
+#nSpeak{position:absolute;left:180px;top:352px;width:76px;height:38px;transform:translate(-50%,-50%);overflow:visible;transition:all .8s ease}
 #nLen{position:absolute;left:0;right:0;top:372px;margin:0;text-align:center;font-size:12px;color:var(--info);opacity:0;transition:opacity .6s}
-#nHint{position:absolute;left:0;right:0;top:392px;margin:0;text-align:center;font-size:12px;color:#4a4845;transition:opacity .6s}
-#notice.kept #nSpeak{top:330px;width:32px;height:16px}#notice.kept #nLen{opacity:1;top:346px}#notice.kept #nQ,#notice.kept #nLine,#notice.kept #nHint{opacity:0}
+#nHint{position:absolute;left:0;right:0;top:372px;margin:0;text-align:center;font-size:12px;color:#4a4845;transition:opacity .6s}
+#notice.kept #nSpeak{top:330px;width:32px;height:16px}#notice.kept #nLen{opacity:1;top:346px}#notice.kept #nQ,#notice.kept #nLine,#notice.kept #nHint,#notice.kept #nMode{opacity:0;pointer-events:none}
+/* talk is the way, in white; type is there to tap, in grey (Kevin, Dec 21) */
+#nMode{position:absolute;left:0;right:0;top:386px;display:flex;justify-content:center;gap:26px;font-size:13px;transition:opacity .6s}#nMode span{padding:6px 8px;color:var(--info)}#nMode .on{color:var(--ink)}
 #notice .btns{display:flex;justify-content:space-between;margin:18px 24px 0}
 #notice .btns button{padding:12px 4px;font-size:15px;letter-spacing:.06em}
 
@@ -133,6 +136,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
     <svg id="nSpeak" viewBox="-50 -25 100 50" aria-hidden="true"></svg>
     <p id="nLen"></p>
     <p id="nHint"></p>
+    <div id="nMode"><span class="on">talk</span><span id="nType">type</span></div>
   </div>
   <p class="ask" hidden>what do you notice?</p>
   <textarea id="nIn" maxlength="200" rows="3" autocomplete="off" autocapitalize="none" aria-label="a short note"></textarea>
@@ -409,7 +413,8 @@ function endVoice(){if(vEnding||!vRec)return;vEnding=true;const said=vSpoke,ms=p
     setTimeout(()=>{if(pending===d)closeNotice(false)},1800)};
   cancelAnimationFrame(vRaf);if(vMeter){vMeter.close();vMeter=null}
   try{vRec.stop()}catch(e){const f=vDone;vDone=null;f&&f()}vRec=null;if(vStream){vStream.getTracks().forEach(t=>t.stop());vStream=null}}
-document.addEventListener('click',e=>{if($('notice').hidden||$('nStage').hidden||$('notice').classList.contains('kept'))return;if(vRec)endVoice();else if(pending&&!vStream)closeNotice(false)});
+$('nType').addEventListener('click',e=>{e.stopPropagation();if(vEnding)return;stopVoice(true);$('nStage').hidden=true;const t=$('nIn');t.placeholder='what do you notice?';t.hidden=false;t.focus()});
+document.addEventListener('click',e=>{if($('notice').hidden||$('nStage').hidden||$('notice').classList.contains('kept')||e.target.closest('#nMode'))return;if(vRec)endVoice();else if(pending&&!vStream)closeNotice(false)});
 $('nKeep').hidden=true;$('nSkip').hidden=true; /* just the words and enter (Kevin, Dec 19) */$('nKeep').onclick=()=>closeNotice(true);
 $('nSkip').onclick=()=>closeNotice(false);
 $('nIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();closeNotice(true)}});
