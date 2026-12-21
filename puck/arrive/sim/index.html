@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#151413">
+<title>arrive on the puck · simulator</title>
+<style>
+:root{color-scheme:dark;--ink:#faf9f6;--soft:#7f7c78;--dim:#4a4845}
+html,body{margin:0;height:100%;background:#151413;color:var(--soft);font:14px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px 12px;box-sizing:border-box}
+/* the puck: a crisp cylinder in warm grey Jesmonite, the round screen set in its face */
+.puck{width:min(86vw,520px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a29d95,#86817a 60%,#77726b);
+  box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 2px 3px rgba(255,255,255,.18),inset 0 -3px 6px rgba(0,0,0,.25);display:grid;place-items:center;touch-action:none}
+.glass{width:87%;aspect-ratio:1;border-radius:50%;background:#000;overflow:hidden;box-shadow:inset 0 0 0 2px #0b0b0b,0 0 0 3px #5f5b55}
+canvas{width:100%;height:100%;display:block;border-radius:50%;cursor:pointer}
+.tests{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;max-width:520px}
+.tests button{font:inherit;color:var(--soft);background:none;border:1px solid #2f2d2b;border-radius:16px;padding:6px 14px;cursor:pointer}
+.tests button.on{color:var(--ink);border-color:var(--soft)}
+p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
+</style>
+</head>
+<body>
+<main>
+  <div class="puck" id="puck"><div class="glass"><canvas id="c" width="466" height="466" aria-label="Press and hold to sit"></canvas></div></div>
+  <div class="tests">
+    <button id="bShort">short sits (10 s)</button>
+    <button id="bSit">complete a sit</button>
+    <button id="bNext">next day</button>
+    <button id="bReset">reset</button>
+    <button id="bClock" hidden>set the puck's clock (USB)</button>
+  </div>
+  <p id="clockMsg" hidden></p>
+  <p>The same code the puck runs, compiled for the browser. Press and hold the screen: one slow 6-second circle begins a 21-day journey, then 3 seconds begins a sit. The screen sleeps after 30 seconds of stillness, as on the puck; a touch wakes it. Volume up for the bell.</p>
+</main>
+<script>
+(async()=>{
+const K='referent-puck-arrive-sim-1', SLEEP=30000;
+const {instance}=await WebAssembly.instantiate(await (await fetch('arrive.wasm')).arrayBuffer(),{});
+const w=instance.exports, mem=()=>new Uint8Array(w.memory.buffer);
+const clock=()=>{const d=new Date();return{day:Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2000,0,1))/864e5),min:d.getHours()*60+d.getMinutes()}};
+const ms=()=>Math.floor(performance.now())>>>0;
+
+/* the journey, kept in localStorage as the puck keeps it in flash */
+let has=0;
+try{const s=localStorage.getItem(K);if(s){const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));if(b.length===w.journal_size()){mem().set(b,w.saved());has=1}}}catch(e){}
+const save=()=>{try{const b=mem().slice(w.journal(),w.journal()+w.journal_size());localStorage.setItem(K,btoa(String.fromCharCode(...b)))}catch(e){}};
+{const c=clock();w.init(has,ms(),c.day,c.min)}
+
+/* the bell: the same three partials as the phone app and the puck */
+let ac=null;
+const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+function bell(){if(!ac)return;const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}
+
+/* the screen: grey -> the puck's warm white, as in the firmware's palette */
+const cv=document.getElementById('c'),cx=cv.getContext('2d'),img=cx.createImageData(466,466),px=img.data;
+const LR=new Uint8Array(256),LG=new Uint8Array(256),LB=new Uint8Array(256);
+for(let l=0;l<256;l++){LR[l]=l;LG[l]=Math.round(l*.985);LB[l]=Math.round(l*(.93+.055*l/255))}
+let last=ms(),screen=true,down=false;
+function frame(){
+  const t=ms(),c=clock(),ev=w.tick(t,c.day,c.min);
+  if(ev&1)bell();
+  if(ev&2)save();
+  if(w.busy()||down)last=t;
+  const want=t-last<SLEEP;
+  if(want){const p=w.render(),m=mem();for(let i=0,j=0;i<466*466;i++,j+=4){const v=m[p+i];px[j]=LR[v];px[j+1]=LG[v];px[j+2]=LB[v];px[j+3]=255}cx.putImageData(img,0,0)}
+  else if(screen){cx.fillStyle='#000';cx.fillRect(0,0,466,466)}
+  screen=want;
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* a finger anywhere on the glass */
+const pk=document.getElementById('puck');
+pk.addEventListener('pointerdown',e=>{audio();down=true;last=ms();w.touch(1,ms());try{pk.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+['pointerup','pointercancel'].forEach(ev=>pk.addEventListener(ev,()=>{if(!down)return;down=false;w.touch(0,ms())}));
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* tests: the puck's BOOT button and USB commands */
+const $=id=>document.getElementById(id),wake=()=>{last=ms()};
+$('bShort').onclick=()=>{$('bShort').classList.toggle('on',!!w.short_sits());wake()};
+$('bSit').onclick=()=>{audio();w.quick_sit();wake()};
+$('bNext').onclick=()=>{w.next_day();save();wake()};
+$('bReset').onclick=()=>{w.reset();save();wake()};
+
+/* a real puck on USB: send it this computer's local time (Chrome or Edge, Web Serial) */
+if('serial' in navigator){$('bClock').hidden=false;$('bClock').onclick=async()=>{
+  const msg=$('clockMsg');msg.hidden=false;
+  try{const port=await navigator.serial.requestPort();await port.open({baudRate:115200});
+    const d=new Date(),z=n=>String(n).padStart(2,'0');
+    const cmd=`time ${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}\nstatus\n`;
+    const wr=port.writable.getWriter();await wr.write(new TextEncoder().encode(cmd));wr.releaseLock();
+    const rd=port.readable.getReader();let out='';const t0=Date.now();
+    while(Date.now()-t0<1500&&!/commands:/.test(out)){const r=await Promise.race([rd.read(),new Promise(f=>setTimeout(()=>f({}),400))]);if(r.value)out+=new TextDecoder().decode(r.value)}
+    rd.releaseLock();await port.close();
+    msg.textContent=/time set/.test(out)?'The puck\'s clock is set to '+d.toLocaleString()+'.':'Sent the time; the puck did not answer. Try again after it has started up.';
+  }catch(e){msg.textContent='Could not reach the puck: '+e.message}}}
+})();
+</script>
+</body>
+</html>
