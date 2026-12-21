@@ -44,7 +44,7 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 #holdF{position:absolute;inset:0;z-index:1}body.picking #holdF{display:none} /* hold anywhere to begin (Kevin, Dec 21) */
 #go{position:absolute;left:0;right:0;top:calc(var(--st) + 16vh);display:flex;justify-content:center;transition:opacity .4s ease .4s;pointer-events:none}
 body.picking #go{opacity:0;pointer-events:none;transition:opacity .35s ease}
-#pbox{position:absolute;left:22px;right:22px;top:calc(var(--st) + 9vh);height:calc(54vh - var(--st));display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s ease}
+#pbox{position:absolute;left:22px;right:22px;top:calc(var(--st) + 9vh);height:calc(46vh - var(--st));display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s ease}
 body.picking #pbox{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}
 #pkb{position:absolute;left:0;right:0;top:66vh;height:70px;background:none;border:0;color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:3}
 #pk{font-size:20px;line-height:28px;height:28px;transition:opacity .3s}#pkm{color:var(--info);font-size:14px;margin-top:4px;height:20px}
@@ -57,10 +57,10 @@ body:not(.picking) #nmrow{opacity:0;pointer-events:none;transition:opacity .3s}b
 #pnow{position:absolute;left:0;right:0;top:calc(66vh + 66px);display:flex;flex-direction:column;align-items:center}
 body.picking #pnow{opacity:0}
 /* the chosen flow's signs, small, under its name (Kevin, Dec 21: the page looked empty) */
-#rseq{position:absolute;left:24px;right:24px;top:calc(66vh + 64px);display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;transition:opacity .35s}
+#rseq{position:absolute;left:24px;right:24px;top:calc(66vh - 58px);display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;transition:opacity .35s}
 #rseq .b{display:flex;flex-direction:column;align-items:center;gap:3px}#rseq svg{width:24px;height:24px}#rseq i{font-style:normal;font-size:10px;color:var(--info);height:12px}
-#rseq{cursor:pointer}
-#pnow{top:calc(66vh + 120px)!important}
+#rseq{cursor:pointer;z-index:4} /* the order of the practices above the name (Kevin, Dec 21) */
+#pnow{top:calc(66vh + 70px)!important}
 #pline{font-size:15px;line-height:1.5;color:var(--info);font-style:italic;text-align:center;max-width:300px;margin-top:10px;min-height:22px}
 #sizes,.sw{display:flex;justify-content:center;gap:20px;font-size:14px;color:var(--info)}
 #sizes{margin-top:18px}
@@ -129,7 +129,7 @@ body.picking #pnow{opacity:0}
   <div id="holdF"></div>
   <div id="go"><div class="big" id="gobig"></div></div>
   <div id="pbox"><div id="pline"></div><div id="seq"></div><div id="total"></div><div id="sizes"></div>
-    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="pace"><span data-v="0">back to back</span><span data-v="1">through the day</span></div></div></div>
+    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="pace"><span data-v="0">continuous</span><span data-v="1">woven</span></div></div></div>
   <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
   <div id="nmrow"></div>
   <div id="rseq"></div>
@@ -168,7 +168,7 @@ const rep=(n,a,join)=>{let r=[];for(let i=0;i<n;i++){r=r.concat(a);if(join&&i<n-
 /* the 7 (Kevin, Dec 20). A third item {k:n} on a become: n noticings along the way, each prompted by a soft chime,
    notice's sign shown for 30 seconds, then back to the walk */
 const FLOWS=[
-  {n:'woven',t:'five threads, one cloth.',b:[['arrive',3],['become',21],['notice',12,{k:3}],['know',20],['wonder',30]]}, /* one of each; wonder is ask, the core question */
+  {n:'loom',t:'five threads, one cloth.',b:[['arrive',3],['become',21],['notice',12,{k:3}],['know',20],['wonder',30]]}, /* one of each; wonder is ask, the core question */
   {n:'still · moving',t:'stillness gives rise to movement; movement returns to stillness.',b:rep(3,[['become',7],['know',5]])},
   {n:'tide',t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',9,{k:3}],['know',10]])},
   {n:'wander',t:'walking, the eyes open by themselves.',b:[['know',10],['become',20,{k:5}],['know',10]]}, /* a walk, noting 5 things on the way */
@@ -191,10 +191,10 @@ function blocks(f,size,tog){
 /* what a block is, for the schedule: a practice by its name (wonder by which of its 7), a become between sits by what you do */
 const WN7=['gaze','dwell','echo','drift','ask','pour','name','gaze'];
 function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
-  if(x[0]==='wonder'||x[0]==='witness')return f.n==='dissolve'?WN7[w++]:f.n==='woven'?'ask':x[0];
+  if(x[0]==='wonder'||x[0]==='witness')return f.n==='dissolve'?WN7[w++]:f.n==='loom'?'ask':x[0];
   if(x[0]!=='become')return x[0];
   if(x[2]&&x[2].k)return 'walk';
-  if(f.n==='woven'||f.n==='still · moving')return 'become';
+  if(f.n==='loom'||f.n==='still · moving')return 'become';
   if(x[1]>=60)return 'lunch';
   if(f.n==='retreat')return (k++)%2?'walk':'tea';
   if(f.n==='dissolve')return (k++)%2?'tea':'walk';
