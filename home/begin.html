@@ -417,7 +417,8 @@ press($('holdArea'),{ms:holdMs,
       if(i>=0)edit(i);
     }else edit(0);
   }});
-$('holdArea').addEventListener('pointerup',()=>{if(openOnUp){openOnUp=false;edit(0)}});
+{const openNow=()=>{if(openOnUp){openOnUp=false;edit(0)}};['pointerup','pointercancel','touchend'].forEach(k=>$('holdArea').addEventListener(k,openNow)); /* iPhone can end a long touch with a cancel, not an up: the writing opened on neither (Kevin, Dec 21) */
+  $('holdArea').addEventListener('touchstart',e=>e.preventDefault(),{passive:false});$('holdArea').style.touchAction='none'} /* a long touch is a hold, never a scroll or callout */
 /* if the writing closes before the 5 are written, the lines go grey again */
 function greyLines(){if(mode()==='empty'||mode()==='draft'){lit.forEach(l=>l.style.transition='stroke-dashoffset .4s ease');litAll(0);setTimeout(()=>lit.forEach(l=>l.style.transition=''),450)}}
 /* before a journey, a long hold anywhere begins it: the lines fill slowly; the stone rises as the 21 days come up
