@@ -91,6 +91,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
       <button id="tOpening"></button>
       <button id="tPlayOpening">play the opening</button>
       <button id="tResearch">research</button>
+      <button id="tDream">dream</button>
       <button id="tReset">reset everything</button>
       <button id="tClose">close</button>
       <span class="ver" id="ver"></span>
@@ -107,7 +108,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="research.js"></script>
 <script>
 {
-const VERSION='2.18'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='2.19'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -272,13 +273,6 @@ let nameT=0,opening=false;
 function say(el,txt,ms){document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));clearTimeout(nameT);
   const n=el.querySelector('.nm');n.textContent=txt;void n.offsetWidth;n.classList.add('on');nameT=setTimeout(()=>n.classList.remove('on'),ms)}
 const frames={};
-/* stepping back a version, from its lesson (Kevin, Dec 21: a long hold backs out, for no credit): the version before starts fresh */
-window.referentStepBack=id=>{const k='referent-home-'+id,j=read(k);if(!j)return;
-  if(id==='ask'||id==='witness'){const v=j.ver||1;if(v<2)return;delete j['done'+v];const n=v-1;if(n===1){j.again=1;delete j.done1}else delete j['done'+n];j.ver=n;j.verAt=Date.now()}
-  else if(id==='rest'){if((j.number||1)<2)return;j.number--;j.start=null;j.wk=0}
-  else{if((j.number||1)<2)return;j.number--;j.start=null;j.closed=false;j.run=null;if(id==='arrive'){j.sits={};j.notes={};j.sitT0=null}else if(id==='begin'){j.lists={};j.set=[]}else if(id==='look'){j.shots={};j.revealed=false}}
-  try{localStorage.setItem(k,JSON.stringify(j));localStorage.removeItem('referent-home-how-'+id)}catch(e){}
-  const f=frames[id];if(f){f.remove();delete frames[id]}};
 function open(a){
   if(opening)return;
   if(a!==ORIENT&&H.open!==a.id&&window.referentResearch&&referentResearch.before(()=>open(a)))return; /* research: asked once, before the first practice (Kevin, Dec 20) */
@@ -343,6 +337,7 @@ $('tReset').onclick=async()=>{
   H={all:false,tester:false};save();referentResearch.reset();$('test').hidden=true;window.referentHome()};
 $('tClose').onclick=()=>{$('test').hidden=true};
 $('tResearch').onclick=()=>{$('test').hidden=true;referentResearch.page()};
+$('tDream').onclick=()=>{$('test').hidden=true;window.referentGo('dream')}; /* dream is off origin's list (Kevin, Dec 21); reached here for testing */
 /* ---- the opening (Dec 21, from the exploration "referent · opening"): the first open, before anything else. The stone and
    its words; hold, and the light becomes a line, three lines, home's axes; then home is underneath, and origin's first
    lesson opens. A test setting until Kevin has tried it (H.opening); H.opened marks it seen ---- */

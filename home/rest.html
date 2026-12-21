@@ -81,26 +81,28 @@ const K='referent-home-rest',MINS=[5,10,15,20,30,45,60],HOLD_MS=3000,SHORT_MS=10
    day, then 2 of 20, then a set 60 minutes a day in sits of any length (the total is chosen for you; how you split it is
    yours). J.number is the version, J.wk this version's checkpoints, J.cp all checkpoints passed (the home reads it).
    After the 3rd version the minutes are yours. */
-const PER=7,TOTAL=60,VMIN=[10,20];
+/* reworked (Kevin, Dec 21, "open from day 1"): every version is minutes a day in sits as long as you choose, any minute
+   from 1 up to what's left today. Version 1: 20 a day for 7 days. Version 2: 40 a day for 21. Version 3: 60 a day for 21. Then free. */
+const PER=7,TOTALS=[20,40,60],CPS=[1,3,3],CPBASE=[0,1,4];
 let J={mins:20,start:null,days:{},m:{},cp:0,wk:0,number:1,off:0};try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(J,v)}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>{const d=new Date();d.setDate(d.getDate()+(J.off||0));return ymd(d)};
 const dayN=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
-const paused=()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}}; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
+const paused=()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)===2&&!J.start&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}}; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
 if(!J.m)J.m={};
-const VER=()=>J.number||1,free=()=>VER()>=4,split=()=>VER()===3;
-const levelOn=d=>J.start?Math.min(2,Math.max(0,Math.floor((dayN(d)-dayN(J.start))/PER))):0; /* which 7 of this version's 21 */
-const need=d=>split()?1:2;
-const doneOn=d=>split()?(J.m[d]||0)>=TOTAL:(J.days[d]||0)>=2;
+const VER=()=>J.number||1,free=()=>VER()>=4,split=()=>!free();const TOTAL=()=>TOTALS[Math.min(3,VER())-1];
+const levelOn=d=>J.start?Math.min(CPS[Math.min(3,VER())-1]-1,Math.max(0,Math.floor((dayN(d)-dayN(J.start))/PER))):0; /* which 7 of this version's 21 */
+const need=d=>1;
+const doneOn=d=>(J.m[d]||0)>=TOTAL();
 /* a deeper version left untouched for 7 days ends, and the one before it returns (Kevin, Dec 21) */
 if(VER()>1&&!free()&&J.start){const last=[J.start,...Object.keys(J.days)].sort().pop();if(dayN(today())-dayN(last)>=7){J.number--;J.start=null;J.wk=0;save()}}
-function checkpoint(){if(!J.full&&Object.values(J.days||{}).some(v=>v>=2)){J.full=true;save()}if(!J.start||free())return;
+function checkpoint(){if(!J.full&&Object.keys(J.m||{}).some(doneOn)){J.full=true;save()}if(!J.start||free())return;
   const r=referentRebase({start:J.start,today:today(),maps:[J.days,J.m],per:PER,complete:doneOn});
-  if(r.moved)J.start=r.start;J.wk=r.cp;J.cp=Math.max(J.cp||0,(VER()-1)*3+r.cp);
-  if(r.cp>=3&&!R){J.number=VER()+1;J.start=null;J.wk=0}save()} /* 21 days: the next version opens with the next sit */
-const left=()=>Math.max(0,TOTAL-(J.m[today()]||0));
-const minsNow=()=>free()?J.mins:split()?Math.min(J.mins||20,left()||TOTAL):VMIN[VER()-1];
+  if(r.moved)J.start=r.start;J.wk=r.cp;J.cp=Math.max(J.cp||0,CPBASE[VER()-1]+r.cp);
+  if(r.cp>=CPS[VER()-1]&&!R){J.number=VER()+1;J.start=null;J.wk=0}save()} /* 21 days: the next version opens with the next sit */
+const left=()=>free()?120:Math.max(0,TOTAL()-(J.m[today()]||0));
+const minsNow=()=>Math.max(1,free()?J.mins||20:Math.min(J.mins||20,left()||TOTAL()));
 let short=TESTER,R=null;
 
 /* the stone, and the whole rest in its window: a block hanging from a line, dark grey; a hold lights it white from the left */
@@ -158,9 +160,9 @@ async function wake(on){BUSY(on);try{
   else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
 
 /* the ? says only the next step, and changes as you go (instructions doc, Dec 17); white until first read, and again whenever its words change */
-const howStage=()=>{checkpoint();return free()?6:VER()>1?2+VER():!Object.keys(J.days||{}).length&&!J.full?0:!J.full?1:J.cp>=1?3:2}; /* once, a full day (2 rests), 7 days in a row, then adding up (Kevin, Dec 20) */
+const howStage=()=>{checkpoint();return free()?6:VER()>1?2+VER():!Object.keys(J.days||{}).length?0:1}; /* first sit, version 1, 2, 3, then free */ /* once, a full day (2 rests), 7 days in a row, then adding up (Kevin, Dec 20) */
 function howText(){const st=howStage();
-  const t=st===0?'Begin with 10 minutes of stillness.':st===6?'The minutes are yours. Tap the number to change them.':st===4?'Now 20 minutes, 2 times a day, on 21 days.':st===5?'Now 60 minutes a day, in sits as long as you choose. Tap the number to change the next one.':'Know for 10 minutes, 2 times a day, on '+(st>=3?21:7)+' days.';
+  const t=st===0?'Begin with 20 minutes of stillness a day, in sits as long as you choose. Drag the number to set one.':st===6?'The minutes are yours. Drag the number to change them.':st===4?'Now 40 minutes a day, on 21 days.':st===5?'Now 60 minutes a day, on 21 days.':'20 minutes a day, on 7 days. Drag the number to set the next sit.';
   return '<p class="plain">'+t+'</p>'}
 /* a second page of tips, swiped to (Kevin, Dec 17) */
 const TIPS='<p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Hold the stone to begin.</p><p class="plain">Interrupted? Hold the stone again during a sit to end it. It won\'t count.</p>';
@@ -176,11 +178,16 @@ function week(){const w=$('week'),ds=[...w.children];const show=!!J.start&&!free
     const n=split()?(doneOn(k)?1:0):J.days[k]||0,nd=need(k);d.className=(nd<2?'one':'')+(firstDay&&i!==ti?' off':'');
     [...d.children].forEach((c,j)=>{c.className=(j<n?'done':'')+(i===ti&&j===n&&j<nd?' today':'');c.style.transitionDelay=w.dataset.was?'':(i*.25)+'s'})}); /* the next sit's circle has the white rim */
   w.dataset.was='1'}
-function render(){checkpoint();const t=today(),n=J.days[t]||0;$('mins').classList.toggle('pick',free()||split());
+function render(){checkpoint();const t=today(),n=J.days[t]||0;$('mins').classList.toggle('pick',true);
   document.body.classList.toggle('fresh',!J.seenHow||J.howAt!==undefined&&J.howAt!==howStage());week();
   // the minutes of the next sit; on a 2-sit day, a small dot for each of today's sits (white when done)
-  $('mins').innerHTML=minsNow()+(split()&&J.m[t]?'<span class="left">'+left()+' left today</span>':'')+(free()||need(t)<2||J.start?'':'<span class="sits">'+Array.from({length:need(t)},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</span>'); /* today's sits show in the week's columns now; the pair under the minutes only before they appear */document.body.classList.toggle('sit',!!R);$('short').hidden=!short||EMB}
-$('mins').onclick=()=>{if(R||!(free()||split()))return;const at=minsNow();let i=MINS.indexOf(at);do{i=(i+1)%MINS.length}while(split()&&MINS[i]>(left()||TOTAL)&&MINS[i]!==5);J.mins=MINS[i];save();render()};
+  $('mins').innerHTML=minsNow()+(split()&&J.m[t]&&minsNow()!==left()?'<span class="left">'+left()+' left today</span>':'')+(free()||need(t)<2||J.start?'':'<span class="sits">'+Array.from({length:need(t)},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</span>'); /* today's sits show in the week's columns now; the pair under the minutes only before they appear */document.body.classList.toggle('sit',!!R);$('short').hidden=!short||EMB}
+/* any minute you choose (Kevin, Dec 21): drag the number up or right for more, down or left for less, one minute per step; a tap steps through 5, 10, 15, 20, 30, 45, 60 */
+{const mx=()=>free()?120:Math.max(1,left()||TOTAL());let p0=null,v0=0,moved=false;const M=$('mins');M.style.touchAction='none';
+  M.addEventListener('pointerdown',e=>{if(R)return;e.stopPropagation();p0=[e.clientX,e.clientY];v0=minsNow();moved=false;try{M.setPointerCapture(e.pointerId)}catch(_){}});
+  M.addEventListener('pointermove',e=>{if(!p0)return;const d=Math.round(((e.clientX-p0[0])-(e.clientY-p0[1]))/9);if(d)moved=true;if(!moved)return;const v=Math.max(1,Math.min(mx(),v0+d));if(v!==J.mins){J.mins=v;render()}});
+  const up=()=>{if(!p0)return;p0=null;if(!moved){const m=mx(),at=minsNow(),opts=MINS.filter(x=>x<=m);if(!opts.includes(m))opts.push(m);const nx=opts.find(x=>x>at);J.mins=nx||opts[0];render()}save()};
+  M.addEventListener('pointerup',up);M.addEventListener('pointercancel',up)}
 
 /* the sit: the ring the hold drew empties over the minutes; a bell at the start and at the end */
 let raf=0;
@@ -206,7 +213,7 @@ function end(rang){cancelAnimationFrame(raf);const R0=R?R.mins:0;R=null;
 /* the tester's buttons */
 window.demoSign=()=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/3000);signFill(p);if(p<1)requestAnimationFrame(st);else setTimeout(()=>signFill(0),1400)};requestAnimationFrame(st)};
 window.restShort=()=>{short=!short;render()};
-window.completeDay=()=>{if(free())return;const t=today();if(!J.start)J.start=t;J.days[t]=Math.max(J.days[t]||0,2);J.m[t]=Math.max(J.m[t]||0,split()?TOTAL:0);checkpoint();save();render()};
+window.completeDay=()=>{if(free())return;const t=today();if(!J.start)J.start=t;J.days[t]=Math.max(J.days[t]||0,2);J.m[t]=Math.max(J.m[t]||0,TOTAL());checkpoint();save();render()};
 window.nextDay=()=>{J.off=(J.off||0)+1;save();render()};
 window.resetRest=()=>{J={mins:20,start:null,days:{},m:{},cp:0,wk:0,number:1,off:0,seenHow:!!J.seenHow};$('week').dataset.was='';save();render()};
 /* the doorway (Kevin, Dec 17): the ? opens this practice's lesson in orient, which holds the how-to and tips.
