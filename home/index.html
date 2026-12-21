@@ -46,7 +46,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 .sign .nm{position:absolute;left:50%;top:calc(50% + 50px);transform:translateX(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .sign .nm.on{opacity:1}
 /* wordless: the corner is empty; holding it 5 s opens the test settings */
-#dev{position:fixed;left:0;top:0;width:64px;height:64px;z-index:6;touch-action:none} /* developer settings: an invisible 2-second hold in the upper-left corner (Kevin, Dec 20) */
+#dev{position:fixed;left:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px 12px calc(env(safe-area-inset-left,0px) + 18px);z-index:6;font:inherit;font-size:12px;letter-spacing:.04em;color:#5a5855;background:none;border:0} /* developer settings: a small "dev" button, top left (Kevin, Dec 21) */#dev{transition:opacity .4s ease}body:has(#home.away) #dev{opacity:0;pointer-events:none} /* on the home only */
 /* a practice: its own frame, the Light Phone's size */
 .frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;color-scheme:dark;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .frame.on{opacity:1;pointer-events:auto}
@@ -95,7 +95,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
   </section>
 </main>
 <nav id="tbar" aria-label="tester"></nav>
-<button id="dev" aria-label="developer settings"></button>
+<button id="dev" aria-label="developer settings">dev</button>
 <div id="build"></div>
 <div id="hint" hidden role="dialog"></div>
 
@@ -103,7 +103,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="research.js"></script>
 <script>
 {
-const VERSION='1.66'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.67'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;
@@ -306,13 +306,8 @@ $('signs').addEventListener('click',e=>{
   open(a);
 });
 
-/* ---- holding the corner name 5 s opens the test settings ---- */
-{
-  let t=0;const nm=$('dev');
-  nm.addEventListener('pointerdown',()=>{clearTimeout(t);t=setTimeout(()=>{$('test').hidden=false;render()},2000)});
-  ['pointerup','pointercancel','pointerleave'].forEach(ev=>nm.addEventListener(ev,()=>clearTimeout(t)));
-  nm.addEventListener('contextmenu',e=>e.preventDefault());
-}
+/* ---- the dev button, top left, opens the test settings ---- */
+$('dev').onclick=()=>{$('test').hidden=false;render()};
 /* one switch (Kevin, Dec 20): unlock everything = every practice open, each in a 10-second version, with complete today and next day under it */
 const dev=()=>!!(H.all&&H.tester);
 function setDev(on){H.all=on;H.tester=on;save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];

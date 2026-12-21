@@ -364,14 +364,14 @@ function signShown(){const el=$('rhome');if(!el)return;const show=!box.classList
 function liftBar(){const t=$('tbar'),el=$('rhome');if(!t||!el)return;t.style.bottom='';if(t.hidden||!t.children.length)return;
   const a=t.getBoundingClientRect(),b=el.getBoundingClientRect();if(b.height&&a.bottom>b.top-6)t.style.bottom=(innerHeight-b.top+6)+'px'}
 addEventListener('resize',()=>setTimeout(liftBar,50));
-/* the sign on the home: white, with a dot for each check-in once taking part; the next one due has a white rim */
+/* the sign on the home: white while there's something to do, grey otherwise */
 function paintHome(){const h=$('home');if(!h)return;let el=$('rhome');
   if(!el){el=document.createElement('button');el.id='rhome';el.setAttribute('aria-label','reflect');el.onclick=()=>{if(curHome)curHome();else if(!box.classList.contains('on')){if(R.asked)reflect(close);else optIn(close)}};h.appendChild(el)}
   const c=on()?todo():null; /* white only while there's something to do (Kevin, Dec 20) */
   setTimeout(liftBar,0);
   /* reflect comes first (Kevin, Dec 20): until the opt-in is decided the sign is white and opens it; after, it shows only while taking part */
   el.classList.toggle('off',!!R.asked&&!on());
-  el.innerHTML=SAW(c||!R.asked?'#faf9f6':'#9a9a9a')+(on()?`<span class="ds">${days().map(d=>`<i class="${R.c&&R.c[d]&&R.c[d].done?'f':d===c?'n':''}"></i>`).join('')}</span>`:'')}
+  el.innerHTML=SAW(c||!R.asked?'#faf9f6':'#9a9a9a')} /* the sign alone, no check-in dots (Kevin, Dec 21) */
 
 /* ---- developer settings → research: where things stand, and a tester that opens every research page
    (Kevin, Dec 20: "I need to be able to go through all those"). The tester runs on a copy: the real
