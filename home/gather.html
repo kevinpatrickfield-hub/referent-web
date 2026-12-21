@@ -95,11 +95,27 @@ function tidy(){for(const k of Object.keys(S.offers)){const o=S.offers[k];if(now
 
 /* the sign: three woven rings */
 /* the rings open out of one (Kevin, Dec 21): o is how far apart, 0 one ring, 1 the woven three; the line keeps its weight */
-const RING=[[0,-11],[-10,7],[10,7]],ease=q=>q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
+const RING=[[0,-14],[-12.5,9],[12.5,9]],RR=22,ease=q=>q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
 let OP=0,HP=0;
-/* OP runs 0 to 3: the rings stay in place and fade in one at a time */
-const cl=x=>Math.max(0,Math.min(1,x));
-const rings=(c,o)=>RING.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="${c}" stroke-width="3.2" stroke-opacity="${ease(cl(o-i)).toFixed(3)}"/>`).join('');
+/* OP runs 0 to 3: each ring draws itself in turn, passing over and under the others, so the three weave (Borromean) */
+const cl=x=>Math.max(0,Math.min(1,x)),TAU=Math.PI*2,norm=t=>((t%TAU)+TAU)%TAU;
+const START=RING.map(([x,y])=>Math.atan2(y-1.33,x)); /* each ring starts drawing at its outer edge */
+const ptAt=(i,t)=>[RING[i][0]+RR*Math.cos(t),RING[i][1]+RR*Math.sin(t)];
+const arc=(i,t0,len)=>{const [x0,y0]=ptAt(i,t0),[x1,y1]=ptAt(i,t0+len/2),[x2,y2]=ptAt(i,t0+len);return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${RR} ${RR} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}A${RR} ${RR} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`};
+/* the six crossings, each with its angle on both rings; over/under chosen so every ring alternates */
+const CROSS=(()=>{const C=[];for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){const [ax,ay]=RING[i],[bx,by]=RING[j],dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy),h=Math.sqrt(RR*RR-d*d/4),mx=ax+dx/2,my=ay+dy/2;
+  for(const sg of[1,-1]){const x=mx-sg*h*dy/d,y=my+sg*h*dx/d;C.push({i,j,ti:Math.atan2(y-ay,x-ax),tj:Math.atan2(y-by,x-bx)})}}
+  for(let m=0;m<64;m++){C.forEach((c,k)=>c.over=(m>>k)&1?c.i:c.j);let ok=true;
+    for(let r=0;r<3&&ok;r++){const on=C.filter(c=>c.i==r||c.j==r).map(c=>({t:norm((c.i==r?c.ti:c.tj)-START[r]),o:c.over==r})).sort((a,b)=>a.t-b.t);
+      for(let k=0;k<on.length;k++)if(on[k].o==on[(k+1)%on.length].o)ok=false}
+    if(ok)return C}return C})();
+const prog=(o,i)=>ease(cl(o-i));
+const rings=(c,o)=>{let base='',over='';const D=.32;
+  RING.forEach((_,i)=>{const p=prog(o,i);if(p>0)base+=`<path d="${arc(i,START[i],TAU*Math.min(p,.9999))}" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/>`});
+  CROSS.forEach(cr=>{const i=cr.over,t=cr.i==i?cr.ti:cr.tj,rel=norm(t-D-START[i]),drawn=prog(o,i)*TAU,f=cl((drawn-rel)/(2*D));if(f<=0)return;
+    const d=arc(i,START[i]+rel,2*D*Math.min(f,.9999));
+    over+=`<path d="${d}" fill="none" stroke="#000" stroke-width="9"/><path d="${d}" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/>`});
+  return base+over};
 const drawSign=()=>{$('sign').innerHTML=`<svg viewBox="-50 -50 100 100">${rings('#4a4845',OP)}<g opacity="${HP}">${rings('#faf9f6',OP)}</g></svg>`};
 const signHold=p=>{HP=p;drawSign()};
 function openTo(v,ms,done){const a=OP,t0=performance.now();const st=()=>{const q=Math.min(1,(performance.now()-t0)/ms);OP=a+(v-a)*q;drawSign();if(q<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)}
@@ -124,7 +140,7 @@ function render(){tidy();const R=$('ring');let h='';
 $('ring').addEventListener('click',e=>{const c=e.target.closest('.cd');if(c){openSeen(+c.dataset.o);return}
   if(e.target.closest('[data-add]')){if(S.members.length<7){S.members.push('abcdefg'[S.members.length]||'?');save();render()}return} /* an invitation, in the prototype: a new member at once */
   const m=e.target.closest('.m');if(m){S.me=+m.dataset.i;save();render()}}); /* be someone else */
-signHold(0);setTimeout(()=>openTo(3,3300),300); /* on arriving, the three rings fade in one at a time */
+signHold(0);setTimeout(()=>openTo(3,4200),300); /* on arriving, the three rings draw themselves in turn, weaving */
 
 /* offering: what, when, where; hold to offer */
 const WHENS=()=>{const t=new Date(),r=[['now',now()+LEAD*MIN]];[[30,'in 30 minutes'],[60,'in 1 hour'],[180,'in 3 hours']].forEach(([m,l])=>r.push([l,now()+m*MIN]));
