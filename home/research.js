@@ -21,7 +21,10 @@ const read=k=>{try{return JSON.parse(localStorage.getItem(k))||null}catch(e){ret
 let R=read(K)||{};
 let TRIAL=null; // a tester's run: nothing saved, recordings kept in memory
 const save=()=>{if(TRIAL)return;try{localStorage.setItem(K,JSON.stringify(R))}catch(e){}try{paintHome()}catch(e){}};
-const on=()=>!!(R.q||R.s);
+/* the weekly study (questions and scales) is kept whole but switched off for now; reflect is a daily voice journal
+   (Kevin, Dec 21). The switch is in the developer settings, under research */
+const studyOn=()=>!!(R.cfg&&R.cfg.study);
+const on=()=>studyOn()?!!(R.q||R.s):!!R.jn;
 const mid=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 const dayNow=()=>R.joined?Math.round((mid(Date.now())-mid(R.joined))/DAY)+1:0;
 const fmt=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
@@ -186,9 +189,59 @@ function sits(){const out={};
     if(j.number)o.journey=j.number;if(j.done)o.done=Object.keys(j.done).length;if(j.cp)o.cp=j.cp;out[id]=o});
   return out}
 
+/* ---- the journal (Kevin, Dec 21): about 5 minutes of speaking, morning and evening, each stamped with the time and
+   that day's practice; and a recording before or after a practice or a retreat. The morning runs 4am to noon, the
+   evening from 5pm until 4am ---- */
+const JT={morning:'morning',evening:'evening',before:'before',after:'after'};
+const JP={morning:'how is your mind this morning?',evening:'how did the practice go today?',before:'before you begin: what’s here, right now?',after:'after: what’s here now?'};
+const slot=()=>{const h=new Date().getHours();return h>=4&&h<12?'morning':h>=17||h<4?'evening':null};
+const dkey=t=>{const d=new Date(t);if(d.getHours()<4)d.setDate(d.getDate()-1);return d.toDateString()};
+const didSlot=k=>(R.j||[]).some(e=>e.kind===k&&dkey(e.at)===dkey(Date.now()));
+const jDue=()=>!studyOn()&&R.jn&&slot()&&!didSlot(slot())?slot():null;
+/* each practice's sits today, from its own journal */
+function today(){const out={},k=dkey(Date.now());
+  ['arrive','begin','look','rest','ask','witness'].forEach(id=>{const j=read('referent-home-'+id);if(!j||!j.sits||typeof j.sits!=='object')return;let n=0;
+    Object.values(j.sits).forEach(a=>{if(Array.isArray(a))a.forEach(t=>{if(typeof t==='number'&&t>1e12&&dkey(t)===k)n++})});if(n)out[id]=n});return out}
+const SHOWN={look:'notice',rest:'know',ask:'wonder'},nm=id=>SHOWN[id]||id; /* the names people see */
+const hm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase().replace(' ','');
+/* one recording: tap to start, it runs until DONE (or write instead); leaving with the back arrow keeps what was said */
+function journalRec(kind,back){
+  const at=Date.now(),key='j-'+at,goal=300000;let r=null,acc=0,t0=0,tick=0,cap=0,lv=.6,writing=false,parts=[],kept=false;
+  const keepE=x=>{if(kept)return;kept=true;R.j=(R.j||[]).concat([Object.assign({at,kind,prompt:JP[kind],today:today()},x)]);save()};
+  const el=()=>acc+(r&&r.state==='recording'?Date.now()-t0:0);
+  const paint=()=>{if(!box.querySelector('.saw'))return;const ms=el(),f=Math.min(1,ms/goal);
+    const fl=box.querySelector('.fl i');if(fl)fl.style.transform='scaleX('+f+')';
+    const tm=box.querySelector('.tm');if(tm)tm.innerHTML=r?'<i class="rd"></i>'+mmss(ms):'tap to start';
+    const d=box.querySelector('[data-a="r"]');if(d)d.classList.toggle('hid',!r)};
+  const wave=()=>{const sv=box.querySelector('.saw path');if(!sv)return;const sp=r&&r.state==='recording',target=sp?(MET?Math.min(1,MET.level()*.6):.6):.6;
+    lv+=(target-lv)*(target>lv?.08:.025);sv.setAttribute('d',SPKD(lv));requestAnimationFrame(wave)};
+  const finish=then=>{clearInterval(tick);clearTimeout(cap);if(!r){then();return}if(r.state==='recording')acc+=Date.now()-t0;
+    r.onstop=()=>{const bl=new Blob(parts,{type:r.mimeType||'audio/mp4'}),ms=acc;r=null;micOff();putClip(key,bl).catch(()=>{}).then(()=>{keepE({ms,type:bl.type});then()})};r.stop()};
+  const grab=()=>{const ta=box.querySelector('textarea');if(ta){const v=ta.value.trim();if(v)keepE({words:v})}};
+  function start(){const M=MIME();if(M==null){writing=true;draw();return}
+    (mic?Promise.resolve(mic):navigator.mediaDevices.getUserMedia({audio:true})).then(st=>{mic=st;if(!MET&&window.referentSign&&referentSign.meter)MET=referentSign.meter(st);
+      r=new MediaRecorder(st,M?{mimeType:M}:undefined);parts=[];r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};r.start(1000);acc=0;t0=Date.now();
+      draw();tick=setInterval(paint,200);cap=setTimeout(()=>finish(()=>flash('kept').then(back)),1200000)}) /* 20 minutes at most */
+    .catch(()=>{writing=true;draw();flash('the microphone is off, so write instead')})}
+  function draw(){show(bar(JT[kind],true)+`<div class="rx"><p style="margin-top:4px">${esc(JP[kind])}</p>
+      ${writing?`<textarea maxlength="4000" aria-label="${esc(JP[kind])}"></textarea>`
+      :`<div class="mic"><button class="saw" data-a="rec" aria-label="speak"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SPKD(lv)}" fill="none" stroke="#9a9a9a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="fl"><i></i></div><div class="tm"></div>${r?'':'<button class="wr" data-a="write">or write instead</button>'}</div>`}
+      <p class="g sm note">${hm(at)}${Object.keys(today()).length?' · today: '+Object.entries(today()).map(([a,n])=>nm(a)+' '+n).join(', '):''}</p></div>`
+      +btns('',writing?'KEEP':'DONE',writing?'':'hid').replace('class="nb"','class="nb lt"'),{
+      l:()=>{},back:()=>{if(writing){grab();back()}else finish(back)},
+      r:()=>{if(writing){grab();back();return}finish(()=>flash('kept').then(back))},
+      rec:()=>{if(!r)start()},write:()=>{writing=true;draw()}});
+    paint();if(!writing)requestAnimationFrame(wave)}
+  draw()}
 const lit=()=>{if(TRIAL)return;try{window.referentRender&&window.referentRender()}catch(e){}};
 /* ---- the opt-in ---- */
 function optIn(cont){
+  if(!studyOn()){show(`<div class="rx" style="top:84px;text-align:center"><span style="display:inline-block;width:56px;height:56px">${SAW()}</span>
+      <p class="g" style="margin-top:14px">reflect is a journal you speak: a few minutes in the morning and the evening, about your mind and your practice.</p>
+      <p class="g sm">Taking part is your choice, and nothing leaves your phone until you press send.</p></div>`+btns('NOT NOW','TAKE PART'),{
+      l:()=>{R.asked=Date.now();save();lit();cont()},
+      r:()=>{R.asked=Date.now();R.jn=true;R.stopped=null;if(!R.joined)R.joined=Date.now();save();lit();cont()}});return}
   const pick={q:!!R.q,s:!!R.s};
   const draw=()=>show(`<div style="position:absolute;left:0;right:0;top:14px;text-align:center"><span style="display:inline-block;width:40px;height:40px">${SAW()}</span><div class="g sm">reflect</div></div><div class="rx" style="top:92px">
     <p class="g sm">referent is also a small study of attention, called reflect. Taking part is your choice, and nothing leaves your phone until you press send. The practice is the same either way.</p>
@@ -285,7 +338,7 @@ function checkIn(day,cont){
   go(resume)}
 
 /* ---- the offer, on the home: no notification, just this page in place of the home, for 3 days ---- */
-function due(){if(!on()||!R.joined)return null;const d=dayNow();
+function due(){if(!studyOn()||!on()||!R.joined)return null;const d=dayNow();
   for(const c of CHECKS){if(!(hasS(c)||hasV(c)))continue;if(isOpen(c)&&!(R.c&&R.c[c]&&R.c[c].done))return c}return null}
 const isOpen=c=>{const d=dayNow();return c===1?d<8:d>=c&&d<c+WINDOW};
 /* skipped questions (Kevin, Dec 20): they can be answered later, while that check-in is still open */
@@ -306,11 +359,11 @@ function offer(){
   offerPage(c,close);return true}
 
 function stop(cont,back){
-  show(bar('stop taking part?')+`<div class="rx"><p class="g" style="margin-top:20px">There will be no more questions. Your answers and recordings so far stay on this phone, unless you delete them.</p>
+  show(bar('stop taking part?')+`<div class="rx"><p class="g" style="margin-top:20px">Nothing more will be asked. What you’ve said and written so far stays on this phone, unless you delete it.</p>
     <button class="lk" style="margin-top:6px;padding-left:0" data-a="del">stop and delete everything</button></div>`+btns('KEEP GOING','STOP'),{
     l:()=>back(),
-    r:()=>{R.q=false;R.s=false;R.stopped=Date.now();save();if(R.c&&Object.keys(R.c).length)thanks(cont);else cont()},
-    del:()=>{R.q=false;R.s=false;R.stopped=Date.now();R.c={};save();clearClips().then(()=>flash('deleted')).then(cont)}})}
+    r:()=>{R.q=false;R.s=false;R.jn=false;R.stopped=Date.now();save();if((R.c&&Object.keys(R.c).length)||(R.j&&R.j.length))thanks(cont);else cont()},
+    del:()=>{R.q=false;R.s=false;R.jn=false;R.stopped=Date.now();R.c={};R.j=[];save();clearClips().then(()=>flash('deleted')).then(cont)}})}
 
 /* ---- the end: thank you, and the only way anything leaves the phone ---- */
 function thanks(cont){
@@ -322,6 +375,9 @@ function thanks(cont){
 function report(){
   const L=['referent · reflect'+(TRIAL?' (tester run: nothing here is kept)':''),'joined '+(R.joined?fmt(R.joined):'–')+(R.stopped?' · stopped '+fmt(R.stopped):''),''];
   let n=0;
+  if(R.j&&R.j.length){L.push('JOURNAL','');R.j.forEach(e=>{n++;L.push(fmt(e.at).replace(/, \d{4}$/,'')+', '+hm(e.at)+' · '+e.kind,e.prompt,
+    '   '+(e.ms!=null?'spoken, '+mmss(e.ms)+' (the recording '+jName(e)+')':e.words||'(nothing)'),
+    '   practice today: '+(e.today&&Object.keys(e.today).length?Object.entries(e.today).map(([a,k])=>nm(a)+' '+k+(k>1?' sits':' sit')).join(', '):'none yet'),'')});L.push('')}
   Object.keys(R.c||{}).map(Number).sort((a,b)=>a-b).forEach(c=>{const r=R.c[c];if(!r)return;n++;const qs=QS[c]||(c===7?WEEK1:WEEK);
     L.push(label(c).toUpperCase()+' · '+fmt(r.at||Date.now()),'');
     if(r.scales){SCALES.forEach((it,i)=>{const v=r.scales[i];L.push(it.t,'   '+(v==null?'(skipped)':it.o[v]))});
@@ -332,13 +388,14 @@ function report(){
     L.push('','')});
   if(!n)L.push('Nothing answered yet.');
   return L.join('\n')}
-const data=()=>JSON.stringify({v:3,weeks:WEEKS,tester:!!TRIAL,q:R.q,s:R.s,joined:R.joined,stopped:R.stopped||null,c:R.c||{}});
+const data=()=>JSON.stringify({v:4,weeks:WEEKS,tester:!!TRIAL,study:studyOn(),journal:R.j||[],q:R.q,s:R.s,joined:R.joined,stopped:R.stopped||null,c:R.c||{}});
+const jName=e=>{const d=new Date(e.at),p=n=>String(n).padStart(2,'0');return 'referent-journal-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'-'+e.kind+'.'+ext(e.type)};
 const clipName=(c,k,type)=>'referent-day'+String(c).padStart(2,'0')+'-'+k+'.'+ext(type);
 /* the share sheet with the words, the recordings and the numbers as files, where the phone allows it; otherwise the words alone */
 function send(){const text=report();
   return allClips().catch(()=>[]).then(cl=>{
     const files=[];try{files.push(new File([text],'referent-reflect.txt',{type:'text/plain'}));
-      cl.forEach(([key,b])=>{if(!b)return;const [c,k]=String(key).split('-');files.push(new File([b],clipName(c,k,b.type),{type:b.type||'audio/mp4'}))});
+      cl.forEach(([key,b])=>{if(!b)return;const [c,k]=String(key).split('-');const je=c==='j'&&(R.j||[]).find(e=>String(e.at)===k);if(c==='j'&&!je)return;files.push(new File([b],je?jName(je):clipName(c,k,b.type),{type:b.type||'audio/mp4'}))});
       files.push(new File([data()],'referent-reflect-data.json',{type:'application/json'}))}catch(e){}
     if(navigator.canShare&&files.length&&navigator.canShare({files}))return navigator.share({title:'referent · reflect',files}).catch(()=>{});
     if(navigator.share)return navigator.share({title:'referent · reflect',text}).then(()=>cl.length&&flash('the recordings couldn’t be attached here')).catch(()=>{});
@@ -364,6 +421,14 @@ function reflect(cont){cont=cont||close;paintFrame();
       <p class="g" style="margin-top:14px">reflect is referent’s research: a small study of attention, in your own words.</p></div>
       <div class="nb" style="justify-content:center"><button data-a="r">${R.stopped?'TAKE PART AGAIN':'TAKE PART'}</button></div>`,{
       ...fr,r:()=>optIn(back)});return}
+  if(!studyOn()){const k=jDue(),sl=slot(),mo=didSlot('morning'),ev=didSlot('evening'),n=(R.j||[]).length;
+    const row=`<div class="wk" style="bottom:56px"><button class="lk" style="margin:0;padding:6px 10px" data-a="bef">before a practice</button><button class="lk" style="margin:0;padding:6px 10px" data-a="aft">after</button></div>
+      <div class="wk"><span>today:</span><span style="display:flex;gap:6px;margin-left:4px"><i class="${mo?'f':sl==='morning'?'n':''}"></i><i class="${ev?'f':sl==='evening'?'n':''}"></i></span></div>`;
+    const acts={...fr,bef:()=>journalRec('before',back),aft:()=>journalRec('after',back)};
+    if(k){show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><p>${k}</p><p class="g">${esc(JP[k])}</p>
+      <button data-a="r" style="margin-top:18px;font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 12px">BEGIN</button></div></div>${row}`,{...acts,r:()=>journalRec(k,back)});return}
+    show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><span style="display:inline-block;width:96px;height:96px">${SAW('#9a9a9a')}</span>
+      <p class="g sm" style="margin-top:12px">${sl==='morning'||(!sl&&!ev)?'next: this evening':'next: tomorrow morning'}${n?' · '+n+(n>1?' entries':' entry'):''}</p></div></div>${row}`,acts);return}
   const c=todo(),d=dayNow(),next=days().find(x=>!(R.c&&R.c[x]&&R.c[x].done)&&x>d);
   const wk=c>1?(c-1)/7:Math.min(WEEKS,Math.max(1,Math.ceil((d-1)/7)));
   const weeks=`<div class="wk"><span>week ${wk}:</span><span style="display:flex;gap:6px;margin-left:4px">${CHECKS.slice(1).map(x=>`<i class="${R.c&&R.c[x]&&R.c[x].done?'f':x===c?'n':''}"></i>`).join('')}</span></div>`;
@@ -374,14 +439,14 @@ function reflect(cont){cont=cont||close;paintFrame();
   show(`<div class="rx" style="top:0;bottom:56px"><div class="ctr"><span style="display:inline-block;width:96px;height:96px">${SAW('#9a9a9a')}</span>
     <p class="g sm" style="margin-top:12px">${end?'all 8 weeks are done. Thank you.':'next: '+label(next)+', '+fmt(R.joined+(next-1)*DAY).replace(/, \d{4}$/,'')}</p></div></div>${weeks}`,fr)}
 /* the overview, from reflect's name: what it is, the promise, and the ways out */
-function overview(back){const any=R.c&&Object.keys(R.c).length,lk=(a,t)=>`<button class="lk" style="padding-left:0;margin-top:0" data-a="${a}">${t}</button>`;
-  show(bar('reflect',true)+`<div class="rx"><p class="g sm" style="margin-top:6px">reflect is referent’s research: a small study of attention, in your own words. A conversation to begin, then a check-in every week for 8 weeks.</p>
+function overview(back){const any=(R.c&&Object.keys(R.c).length)||(R.j&&R.j.length),jm=!studyOn(),lk=(a,t)=>`<button class="lk" style="padding-left:0;margin-top:0" data-a="${a}">${t}</button>`;
+  show(bar('reflect',true)+`<div class="rx"><p class="g sm" style="margin-top:6px">reflect is referent’s research: a small study of attention, in your own words. ${jm?'A few minutes of speaking each morning and evening, about your mind and your practice, with the time and the day’s practice noted for you.':'A conversation to begin, then a check-in every week for 8 weeks.'}</p>
     <p class="g sm">Taking part is your choice. You can stop at any time, and delete everything at once. Nothing leaves your phone until you press send.</p>
-    <div style="display:flex;gap:16px;margin-top:6px">${on()?lk('stop','stop'):''}${any&&(!on()||dayNow()>=LAST)?lk('send','send'):''}${any?lk('del','delete everything'):''}</div></div>`,{
+    <div style="display:flex;gap:16px;margin-top:6px">${on()?lk('stop','stop'):''}${any&&(jm||!on()||dayNow()>=LAST)?lk('send','send'):''}${any?lk('del','delete everything'):''}</div></div>`,{
     back,stop:()=>stop(back,back),send:()=>send().then(back),del:()=>wipe(()=>overview(back))})}
 /* delete everything at once: every answer and recording on this phone; taking part stays as it was */
 function wipe(back){show(bar('delete everything?')+`<div class="rx"><p class="g" style="margin-top:20px">Every answer and recording on this phone is removed, all at once. This can’t be undone.</p></div>`+btns('KEEP','DELETE'),{
-  l:back,r:()=>{R.c={};save();clearClips().then(()=>flash('deleted')).then(back)}})}
+  l:back,r:()=>{R.c={};R.j=[];save();clearClips().then(()=>flash('deleted')).then(back)}})}
 /* the sign stays at the bottom while a check-in is open, and steps aside on reflect's own page and the other research pages */
 function signShown(){const el=$('rhome');if(!el)return;const show=!box.classList.contains('on')||!!curHome;el.classList.toggle('aside',!show)}
 /* testers: the tester bar sits low on the screen; lift it just above the sign so they never overlap */
@@ -391,7 +456,7 @@ addEventListener('resize',()=>setTimeout(liftBar,50));
 /* the sign on the home: white while there's something to do, grey otherwise */
 function paintHome(){const h=$('home');if(!h)return;let el=$('rhome');
   if(!el){el=document.createElement('button');el.id='rhome';el.setAttribute('aria-label','reflect');el.onclick=()=>{if(curHome)curHome();else if(!box.classList.contains('on')){if(R.asked)reflect(close);else optIn(close)}};h.appendChild(el)}
-  const c=on()?todo():null; /* white only while there's something to do (Kevin, Dec 20) */
+  const c=on()?(studyOn()?todo():jDue()):null; /* white only while there's something to do (Kevin, Dec 20) */
   setTimeout(liftBar,0);
   /* reflect comes first (Kevin, Dec 20): until the opt-in is decided the sign is white and opens it; after, it shows only while taking part */
   el.classList.toggle('off',!!R.asked&&!on());
@@ -406,6 +471,7 @@ function page(){
       <div class="row"><span>taking part</span><span>${on()?(R.q&&R.s?'spoken and scales':R.q?'spoken questions':'scales'):R.asked?'no':'not asked yet'}</span></div>
       <div class="row"><span>joined</span><span>${R.joined?fmt(R.joined)+' · day '+dayNow():'–'}</span></div>
       <div class="row"><span>done</span><span>${done.length?done.map(label).join(', '):'none'}${c?' · '+label(c)+' due':''}</span></div>
+      <button class="ln" data-a="study">weekly questions and scales: ${studyOn()?'on':'off (journal only)'}</button>
       <button class="ln" data-a="change">change</button>
       <button class="ln" data-a="send">send answers</button>
       <span class="ln h">tester: each page as it appears</span>
@@ -420,7 +486,7 @@ function page(){
       <span class="ln h">tester: the real thing</span>
       <button class="ln" data-a="skip">move to the next check-in</button>
       <button class="ln" data-a="reset">reset research (asks again)</button></div>`,{
-      back:close,change:()=>optIn(draw),send:()=>send().then(draw),t:b=>trial(b.dataset.t,draw),
+      back:close,study:()=>{R.cfg=Object.assign({},R.cfg,{study:!studyOn()});save();draw()},change:()=>optIn(draw),send:()=>send().then(draw),t:b=>trial(b.dataset.t,draw),
       skip:()=>{if(!R.joined){flash('not taking part');return}const d=dayNow(),n=CHECKS.find(x=>x>d&&(hasS(x)||hasV(x)));if(!n){flash('no check-ins left');return}
         R.joined-=(n-d)*DAY;later=false;save();box.hidden=true;box.classList.remove('on');if(!offer())draw()},
       reset:()=>{R={};later=false;save();clearClips();draw()}})};
@@ -428,10 +494,10 @@ function page(){
 /* a trial run of one page: as someone taking part in both, on day d, with nothing kept */
 function trial(t,back){
   const real=R,realLater=later;TRIAL=new Map();
-  const c=+t||1;R={asked:Date.now(),q:true,s:true,joined:Date.now()-(c-1)*DAY,c:{}};
+  const c=+t||1;R={asked:Date.now(),q:true,s:true,cfg:{study:true},joined:Date.now()-(c-1)*DAY,c:{}};
   const end=()=>{micOff();TRIAL=null;R=real;later=realLater;back()};
   const after=()=>{const any=Object.values(R.c||{}).some(r=>r.scales&&r.scales.some(v=>v!=null)||r.words&&Object.keys(r.words).length||r.voice&&Object.keys(r.voice).length);if(any&&t!=='57')thanks(end);else end()};
-  if(t==='optin'){R={};optIn(end)}
+  if(t==='optin'){R={cfg:real.cfg};optIn(end)}
   else if(t==='base')offerPage(1,after);
   else if(t==='thanks'){R.c={57:{at:Date.now(),day:57,scales:[3,3,4,2,3,2,4],done:true}};thanks(end)}
   else if(t==='stop')stop(end,end);
