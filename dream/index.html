@@ -226,7 +226,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.11';
+const VERSION='0.12';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
@@ -539,5 +539,7 @@ if(EMB){placeEye();addEventListener('resize',()=>setTimeout(placeEye,60))}
 if(EMB){const goHome=()=>{try{parent.referentHome()}catch(e){}};$('out').innerHTML=referentSign.svg('origin','#9a9a9a');$('out').onclick=goHome;$('name').onclick=goHome}
 drawHome();
 </script>
+<script src="../home/paper.js"></script>
+<script>referentPaper(document.querySelector('#logList'));referentPaper(document.querySelector('#gather'))</script>
 </body>
 </html>

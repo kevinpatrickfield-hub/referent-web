@@ -669,5 +669,7 @@ window.demoOpening=()=>{if(beginning)return;const keep=J.start?JSON.stringify(J)
     if(keep)setTimeout(()=>{J=Object.assign(blank(),JSON.parse(keep));save();lastMode=null;render(true)},11000)})};
 }
 </script>
+<script src="paper.js"></script>
+<script>referentPaper(document.querySelector('#review .scroll'));referentPaper(document.querySelector('.howbody'))</script>
 </body>
 </html>
