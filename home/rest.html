@@ -110,43 +110,48 @@ let short=TESTER,R=null;
 const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
 const cx=350,cy=370,HR=200,HC=2*Math.PI*HR,PC=2*Math.PI*112;
 // know's sign (Kevin, Dec 16): arrive's circle with a filled centre
-const restSign=c=>`<circle cx="${cx}" cy="${cy}" r="112" fill="none" stroke="${c}" stroke-width="17.5" stroke-linecap="round" stroke-dasharray="132.9 43.0" transform="rotate(-79 ${cx} ${cy})"/><circle cx="${cx}" cy="${cy}" r="42" fill="${c}"/>`;
-$('stone').innerHTML=`<defs><mask id="kArcs" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000"><circle cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#fff" stroke-width="17.5" stroke-linecap="round" stroke-dasharray="132.9 43.0" transform="rotate(-79 ${cx} ${cy})"/></mask></defs> <!-- know: 4 arcs on the diagonals; the drawn rings show only through them (Kevin, Dec 20) -->
+/* know's ring (Kevin, Dec 21): the sign's 4 arcs break open into one tick a minute of the day's total (20, then 40, then
+   60; 60 once the minutes are yours). The day's minutes done are white. Hold the sign as everywhere; the arcs break open
+   with the rest of today set; keep your thumb down and circle to change it (at least 5); lift to begin. During the sit
+   the centre dot shrinks; the ring keeps the day. A day partly done stays open, its ticks showing; a full day closes
+   into 4 white arcs. */
+const WH='#faf9f6',DIMC='#4a4845',NOTC='#34332f',SELC='#8a8784',RR=112;
+const TN=()=>free()?60:TOTAL(),doneT=()=>free()?0:Math.min(TN(),J.m[today()]||0);
+let OPEN=0,SELN=0,CHOOSE=false,openRaf=0;
+function tickGeom(){const n=TN(),per=n/4,t=OPEN,w0=17.5,w1=n<=20?17.5:n<=40?11:7,w=w0+(w1-w0)*t,cap=(w/2)/RR*180/Math.PI,
+    gv=n<=20?4.5:n<=40?3:2.2,gg=13+(gv-13)*t,gi=gv*t,span=(360-4*gg)/4,tick=(span-(per-1)*gi)/per,out=[];
+  for(let k=0;k<4;k++){let a=45+90*k-span/2;for(let j=0;j<per;j++){const c=Math.min(cap,tick/2-.005),c0=j?c*t:c,c1=j<per-1?c*t:c;out.push([a+c0,a+tick-c1]);a+=tick+gi}}
+  return {w,out}}
+const P2=(a)=>[cx+RR*Math.sin(a*Math.PI/180),cy-RR*Math.cos(a*Math.PI/180)];
+function tickCol(i){const d=doneT(),n=TN();if(!CHOOSE&&!R){if(d>=n&&!free())return WH;if(!d)return DIMC}
+  return i<d?WH:i<d+(CHOOSE||R?SELN:0)?SELC:NOTC}
+function drawRing(){const {w,out}=tickGeom();let h='',m='';
+  out.forEach(([a0,a1],i)=>{const [x0,y0]=P2(a0),[x1,y1]=P2(a1),d=`M${x0.toFixed(1)} ${y0.toFixed(1)}A${RR} ${RR} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+    h+=`<path d="${d}" stroke="${tickCol(i)}"/>`;m+=`<path d="${d}"/>`});
+  $('kRing').setAttribute('stroke-width',w.toFixed(2));$('kRing').innerHTML=h;$('kMaskG').setAttribute('stroke-width',w.toFixed(2));$('kMaskG').innerHTML=m}
+const restOpen=()=>{const d=doneT();return d>0&&d<TN()&&!free()?1:0};
+function openTo(v,ms,done){cancelAnimationFrame(openRaf);const a=OPEN,t0=performance.now();
+  const st=()=>{const q=cl((performance.now()-t0)/ms),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;OPEN=a+(v-a)*e;drawRing();if(q<1)openRaf=requestAnimationFrame(st);else done&&done()};st()}
+$('stone').innerHTML=`<defs><mask id="kArcs" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000"><g id="kMaskG" fill="none" stroke="#fff" stroke-linecap="round"></g></mask></defs>
   <path id="stoneP" display="none" d="${STONE}" fill="none" stroke="#faf9f6" stroke-width="11"/>
-  <g transform="translate(350 480) scale(2.5) translate(-350 -370)"><g id="signAll" style="transition:opacity 1.4s ease"><g>${restSign('#4a4845')}</g><!-- the sign rests grey; the hold draws it white (Kevin, Dec 20) -->
-    <circle id="hRing" mask="url(#kArcs)" cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#faf9f6" stroke-width="17.5" transform="rotate(-90 ${cx} ${cy})" stroke-dasharray="0 ${PC}"/>
-    <circle id="hDot" cx="${cx}" cy="${cy}" r="42" fill="#faf9f6" opacity="0"/></g>
-  <g id="sitG" opacity="0">
-    ${[0,1,2].map(i=>`<circle id="pu${i}" cx="${cx}" cy="${cy}" r="0" fill="none" stroke="#faf9f6" stroke-width="1.5" vector-effect="non-scaling-stroke" opacity="0"/>`).join('')}
-    <circle id="bigR" mask="url(#kArcs)" cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#4a4845" stroke-width="17.5"/>
-    <circle id="bigW" mask="url(#kArcs)" cx="${cx}" cy="${cy}" r="112" fill="none" stroke="#faf9f6" stroke-width="17.5" transform="rotate(-90 ${cx} ${cy})" stroke-dasharray="0 9999"/>
-    <circle id="bigD" cx="${cx}" cy="${cy}" r="42" fill="#faf9f6"/>
-  </g></g>
-`; /* no stone in the practices: the sign alone, much bigger, where the stone was; the stone is the logo now (Kevin, Dec 20) */
+  <g transform="translate(350 480) scale(2.5) translate(-350 -370)"><g id="signAll">
+    <g id="kRing" fill="none" stroke-linecap="round"></g>
+    <circle id="hRing" mask="url(#kArcs)" cx="${cx}" cy="${cy}" r="${RR}" fill="none" stroke="#faf9f6" stroke-width="20" transform="rotate(-90 ${cx} ${cy})" stroke-dasharray="0 ${PC}"/>
+    <circle id="kDot" cx="${cx}" cy="${cy}" r="42" fill="${DIMC}"/>
+    <circle id="hDot" cx="${cx}" cy="${cy}" r="42" fill="#faf9f6" opacity="0"/>
+    <text id="kNum" x="${cx}" y="${cy+13}" font-size="36" font-family="-apple-system,Helvetica,sans-serif" text-anchor="middle" fill="#000" opacity="0"></text></g></g>
+`;
+OPEN=restOpen();drawRing();
 const cl=v=>Math.max(0,Math.min(1,v));
-/* the hold draws know's sign in white: the ring round from the top, the centre filling (Kevin, Dec 19). Let go and it goes back */
+/* the hold draws the sign white: the ring round from the top, the centre filling (Kevin, Dec 19). Let go and it goes back */
 const signFill=p=>{p=cl(p);$('hRing').setAttribute('stroke-dasharray',(PC*p).toFixed(1)+' '+PC);$('hDot').setAttribute('opacity',String(p));FADE(p)};
-/* the sit (Kevin, Dec 19): locked in, the stone fades and the sign's ring opens out into a large grey circle. Over the
-   minutes white fills around it, clockwise from the top. Inside, faint circles close slowly in toward the centre and
-   fade there, one every 6 seconds: slow and calm, nothing flying outward (replaces the outward pulses of v0.43) */
-const BIG=612,CONTRACT=18000,EVERY=6000;
-let prog=0,pulseRaf=0,pulseT0=0,openT0=0;
-const ease=q=>q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
-const setProg=p=>{prog=cl(p);$('bigW').setAttribute('stroke-dasharray',(2*Math.PI*BIG*prog).toFixed(1)+' '+(2*Math.PI*BIG).toFixed(1))};
-function pulses(){const now=performance.now(),o=cl((now-openT0)/2600),e=ease(o),r=112+(BIG-112)*e;
-  $('bigR').setAttribute('r',r.toFixed(1));$('bigW').setAttribute('r',r.toFixed(1));
-  $('bigR').setAttribute('stroke',o<1?`rgb(${Math.round(250-176*e)},${Math.round(249-177*e)},${Math.round(246-177*e)})`:'#4a4845');
-  const dq=cl((now-openT0)/5000);$('bigD').setAttribute('opacity',String((1-dq).toFixed(3)));$('bigD').setAttribute('r',String((48*(1-.7*dq)).toFixed(1)));
-  const t=now-pulseT0;
-  for(let i=0;i<3;i++){const c=$('pu'+i),u=(t-i*EVERY)/CONTRACT,q=((u%1)+1)%1,k=Math.sin(Math.PI*q);
-    c.setAttribute('r',String((BIG*.92*(1-ease(q))).toFixed(1)));c.setAttribute('opacity',String((u<0?0:.42*k*k).toFixed(3)))}
-  pulseRaf=requestAnimationFrame(pulses)}
-const sitShow=on=>{cancelAnimationFrame(pulseRaf);$('stoneP').style.transition='opacity 1.4s ease';
-  if(on){$('signAll').style.transition='none';$('signAll').style.opacity=0;$('stoneP').style.opacity=0;setProg(0);
-    $('sitG').style.transition='none';$('sitG').setAttribute('opacity','1');$('sitG').style.opacity=1;openT0=performance.now();pulseT0=openT0+2600;pulses()}
-  else{$('sitG').style.transition='opacity 1.4s ease';$('sitG').style.opacity=0;
-    setTimeout(()=>{if(R)return;signFill(0);$('signAll').style.transition='opacity 1.4s ease';$('signAll').style.opacity=1;$('stoneP').style.opacity=1},1200)}};
-
+const dotCol=()=>{const d=doneT();return d>=TN()&&!free()?WH:DIMC};
+/* the sit: the centre dot shrinks over the minutes; the ring holds the day */
+const setProg=p=>{p=cl(p);$('hDot').setAttribute('opacity','1');$('hDot').setAttribute('r',(42*(1-p)).toFixed(2))};
+const sitShow=on=>{$('kNum').setAttribute('opacity','0');
+  if(on){$('hRing').setAttribute('stroke-dasharray','0 '+PC);$('kDot').setAttribute('opacity','0');drawRing()}
+  else{$('hDot').setAttribute('opacity','0');$('hDot').setAttribute('r','42');$('kDot').setAttribute('fill',dotCol());$('kDot').setAttribute('opacity','1');drawRing();
+    const v=restOpen();if(v!==OPEN)setTimeout(()=>{if(!R&&!CHOOSE)openTo(restOpen(),900)},1400)}};
 /* sound, and the screen kept on */
 let ac=null,wl=null;
 function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
@@ -163,10 +168,10 @@ async function wake(on){BUSY(on);try{
 /* the ? says only the next step, and changes as you go (instructions doc, Dec 17); white until first read, and again whenever its words change */
 const howStage=()=>{checkpoint();return free()?6:VER()>1?2+VER():!Object.keys(J.days||{}).length?0:1}; /* first sit, version 1, 2, 3, then free */ /* once, a full day (2 rests), 7 days in a row, then adding up (Kevin, Dec 20) */
 function howText(){const st=howStage();
-  const t=st===0?'Begin with 20 minutes of stillness a day, in sits as long as you choose. Drag the number to set one.':st===6?'The minutes are yours. Drag the number to change them.':st===4?'Now 40 minutes a day, on 21 days.':st===5?'Now 60 minutes a day, on 21 days.':'20 minutes a day, on 7 days. Drag the number to set the next sit.';
+  const t=st===0?'Begin with 20 minutes of stillness a day, in sits as long as you choose.':st===6?'The minutes are yours.':st===4?'Now 40 minutes a day, on 21 days.':st===5?'Now 60 minutes a day, on 21 days.':'20 minutes a day, on 7 days.';
   return '<p class="plain">'+t+'</p>'}
 /* a second page of tips, swiped to (Kevin, Dec 17) */
-const TIPS='<p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Hold the stone to begin.</p><p class="plain">Interrupted? Hold the stone again during a sit to end it. It won\'t count.</p>';
+const TIPS='<p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Hold the sign until it opens. Keep holding and circle to set the minutes, then lift to begin.</p><p class="plain">Interrupted? Hold again during a sit to end it. It won\'t count.</p>';
 let hp=0;function showHow(i){hp=Math.max(0,Math.min(1,i));$('howBody').innerHTML=hp?TIPS:howText();$('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
 {let x0=null;const hb=$('howPage');hb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showHow(hp+1);else if(dx>60)showHow(hp-1);x0=null})}
@@ -179,33 +184,40 @@ function week(){const w=$('week'),ds=[...w.children];const show=!!J.start&&!free
     const n=split()?(doneOn(k)?1:0):J.days[k]||0,nd=need(k);d.className=(nd<2?'one':'')+(firstDay&&i!==ti?' off':'');
     [...d.children].forEach((c,j)=>{c.className=(j<n?'done':'')+(i===ti&&j===n&&j<nd?' today':'');c.style.transitionDelay=w.dataset.was?'':(i*.25)+'s'})}); /* the next sit's circle has the white rim */
   w.dataset.was='1'}
-function render(){checkpoint();const t=today(),n=J.days[t]||0;$('mins').classList.toggle('pick',true);
+function render(){checkpoint();const t=today(),n=J.days[t]||0;$('mins').hidden=true;if(!R&&!CHOOSE){cancelAnimationFrame(openRaf);OPEN=restOpen();$('kDot').setAttribute('fill',dotCol());drawRing()}
   document.body.classList.toggle('fresh',!J.seenHow||J.howAt!==undefined&&J.howAt!==howStage());week();
   // the minutes of the next sit; on a 2-sit day, a small dot for each of today's sits (white when done)
   $('mins').innerHTML=minsNow()+(split()&&J.m[t]&&minsNow()!==left()&&left()>=MIN?'<span class="left">'+left()+' left today</span>':'')+(free()||need(t)<2||J.start?'':'<span class="sits">'+Array.from({length:need(t)},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</span>'); /* today's sits show in the week's columns now; the pair under the minutes only before they appear */document.body.classList.toggle('sit',!!R);$('short').hidden=!short||EMB}
-/* any minute you choose (Kevin, Dec 21): drag the number up or right for more, down or left for less, one minute per step; a tap steps through 5, 10, 15, 20, 30, 45, 60 */
-{const mx=()=>free()?120:Math.max(MIN,left()||TOTAL());let p0=null,v0=0,moved=false;const M=$('mins');M.style.touchAction='none';
-  M.addEventListener('pointerdown',e=>{if(R)return;e.stopPropagation();p0=[e.clientX,e.clientY];v0=minsNow();moved=false;try{M.setPointerCapture(e.pointerId)}catch(_){}});
-  M.addEventListener('pointermove',e=>{if(!p0)return;const d=Math.round(((e.clientX-p0[0])-(e.clientY-p0[1]))/9);if(d)moved=true;if(!moved)return;const v=Math.max(MIN,Math.min(mx(),v0+d));if(v!==J.mins){J.mins=v;render()}});
-  const up=()=>{if(!p0)return;p0=null;if(!moved){const m=mx(),at=minsNow(),opts=MINS.filter(x=>x<=m);if(!opts.includes(m))opts.push(m);const nx=opts.find(x=>x>at);J.mins=nx||opts[0];render()}save()};
-  M.addEventListener('pointerup',up);M.addEventListener('pointercancel',up)}
-
-/* the sit: the ring the hold drew empties over the minutes; a bell at the start and at the end */
+/* the minutes are chosen on the ring now (Kevin, Dec 21); the number under it is gone, so nothing repeats */
+/* the sit: a bell at the start and at the end */
 let raf=0;
-function begin(){R={t0:Date.now(),mins:minsNow(),dur:short?SHORT_MS:minsNow()*60e3};bell();wake(true);render();sitShow(true);
+function begin(n){CHOOSE=false;const mn=n||minsNow();R={t0:Date.now(),mins:mn,dur:short?SHORT_MS:mn*60e3};SELN=mn;bell();wake(true);render();sitShow(true);
   const step=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
 function end(rang){cancelAnimationFrame(raf);const R0=R?R.mins:0;R=null;
   if(rang&&!free()){const t=today(),mn=R0;if(!J.start)J.start=t;J.days[t]=(J.days[t]||0)+1;J.m[t]=(J.m[t]||0)+mn;checkpoint();save()}wake(false);if(rang){bell();setTimeout(bell,2600);setTimeout(bell,5200)}
   sitShow(false);render()}
+/* choosing: the angle of your thumb round the centre sets where the sit ends, clockwise from the top */
+const defSel=()=>free()?Math.max(MIN,Math.min(60,J.mins||20)):Math.max(MIN,TN()-doneT());
+const maxSel=()=>free()?60:Math.max(MIN,TN()-doneT());
+function showNum(){const t=$('kNum');t.textContent=SELN;t.setAttribute('opacity','1')}
+function choose(e){const r=$('kDot').getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),rd=r.width/2;
+  if(Math.hypot(x,y)<rd*1.1)return;let a=Math.atan2(x,-y)*180/Math.PI;if(a<0)a+=360;
+  const n=TN(),d=doneT(),endI=Math.ceil(a/360*n-.01);let v=endI-d;
+  if(SELN>=maxSel()-n/8&&endI<n/4)v=maxSel(); /* past the top stays full */
+  v=Math.max(MIN,Math.min(maxSel(),v));if(v!==SELN){SELN=v;showNum();drawRing()}}
 
-/* touch: holding 3 s begins; during a sit, holding 3 s unwinds the ring and ends it */
-{const el=$('holdArea');let t0=0,on=false,f=0,base=0;
-  el.addEventListener('pointerdown',()=>{if(!J.seenHow&&!TESTER&&!R)return;if(!R&&paused())return;audio();on=true;t0=Date.now();base=R?(Date.now()-R.t0)/R.dur:0;if(R)cancelAnimationFrame(raf);
+/* touch: hold 3 s and the ring opens; circle to set; lift to begin. During a sit, holding 3 s ends it */
+{const el=$('holdArea');let t0=0,on=false,f=0,base=0,pid=null;
+  el.addEventListener('pointerdown',e=>{if(CHOOSE)return;if(!J.seenHow&&!TESTER&&!R)return;if(!R&&paused())return;audio();on=true;pid=e.pointerId;try{el.setPointerCapture(pid)}catch(_){}t0=Date.now();base=R?(Date.now()-R.t0)/R.dur:0;if(R)cancelAnimationFrame(raf);
     const step=()=>{if(!on)return;const p=cl((Date.now()-t0)/HOLD_MS);
-      if(R)setProg(base*(1-p));else signFill(p)
-      if(p>=1){on=false;if(R)end(false);else begin();return}
+      if(R)setProg(base*(1-p));else signFill(p);
+      if(p>=1){on=false;if(R){end(false);return}
+        CHOOSE=true;SELN=defSel();$('hRing').setAttribute('stroke-dasharray','0 '+PC);showNum();openTo(1,650);return}
       f=requestAnimationFrame(step)};f=requestAnimationFrame(step)});
-  const up=()=>{if(!on)return;on=false;cancelAnimationFrame(f);
+  el.addEventListener('pointermove',e=>{if(CHOOSE)choose(e)});
+  const up=e=>{if(CHOOSE){if(e.type==='pointerleave')return;CHOOSE=false;if(e.type==='pointercancel'){$('kNum').setAttribute('opacity','0');signFill(0);openTo(restOpen(),600);return}
+      if(free()){J.mins=SELN;save()}begin(SELN);return}
+    if(!on)return;on=false;cancelAnimationFrame(f);
     if(R){const s=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(s)};s()}
     else signFill(0)};
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up));
@@ -220,7 +232,7 @@ window.resetRest=()=>{J={mins:20,start:null,days:{},m:{},cp:0,wk:0,number:1,off:
 /* the doorway (Kevin, Dec 17): the ? opens this practice's lesson in orient, which holds the how-to and tips.
    Orient reads them here, and marks the stage it showed (referent-home-seen-rest); reading it back turns the ? grey,
    and the first time, once this page is showing, starts quietly as closing the ? used to */
-window.referentHowNow=()=>({stage:howStage(),text:[howText().replace(/<[^>]+>/g,'')],tips:['Hold the stone to begin.','Interrupted? Hold the stone again during a sit to end it. It won\'t count.']});
+window.referentHowNow=()=>({stage:howStage(),text:[howText().replace(/<[^>]+>/g,'')],tips:['Hold the sign until it opens. Keep holding and circle to set the minutes, then lift to begin.','Interrupted? Hold again during a sit to end it. It won\'t count.']});
 function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-home-seen-rest')}catch(e){}
   if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full){J.seenHow=true;save();render();}}else if(full)render()}
 window.referentShown=()=>lessonSync(true);
