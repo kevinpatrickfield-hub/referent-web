@@ -314,15 +314,8 @@ const canLook=()=>mode()==='look'&&!camOpen;
 press($('holdArea'),{wait:0,ms:()=>mode()==='none'?BEGIN_MS:DAY_MS,can:()=>canBegin()||canLook(),
   draw:p=>{hold=p;FADE(p);if(mode()==='none')drawSign(p,0);else drawSquare(false,p)},
   onHold:()=>{hold=0;if(mode()==='none'){FADE(0);beginJourney()}else openCam()}});
-function beginJourney(){
-  opening=true;buzz(200);
-  const ds=[...daysEl.children];ds.forEach(d=>{d.className='day';d.style.opacity=0});
-  const t0=performance.now();
-  const st=()=>{const q=1,e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;drawSign(1,e);
-    if(q<1)requestAnimationFrame(st);else{
-      ds.forEach((d,i)=>{d.style.transition='opacity 1s ease '+(i*.11)+'s';d.style.opacity=1});
-      setTimeout(()=>{J.start=today();J.shots={};J.revealed=false;save();opening=false;ds.forEach(d=>d.style.transition='');render()},2600+500)}};
-  requestAnimationFrame(st);
+function beginJourney(demo){ /* one hold: the journey begins and the camera opens, no second hold and no wave of days (Kevin, Dec 21) */
+  buzz(200);J.start=today();J.shots={};J.revealed=false;save();opening=false;render();if(!demo)openCam();
 }
 
 /* ---- the camera: the picture alone; hold anywhere, and the corners draw in onto it, turning white ---- */
@@ -512,7 +505,7 @@ window.demoSign=()=>{if(opening)return;const m=mode();
   else if(m!=='end')runP(DAY_MS,p=>drawSquare(m==='rest',p),()=>setTimeout(()=>{around.setAttribute('d','');render()},900))};
 window.demoOpening=()=>{if(opening)return;const keep=J.start?JSON.stringify(J):null;
   J=Object.assign(blank(),{seenHow:true});render();
-  runP(BEGIN_MS,p=>drawSign(p,0),()=>{beginJourney();
+  runP(BEGIN_MS,p=>drawSign(p,0),()=>{beginJourney(1);
     if(keep)setTimeout(()=>{J=Object.assign(blank(),JSON.parse(keep));save();render()},6000)})};
 /* the doorway (Kevin, Dec 17): the ? opens this practice's lesson in orient, which holds the how-to and tips.
    Orient reads them here, and marks the stage it showed (referent-home-seen-look); reading it back turns the ? grey,
