@@ -159,7 +159,7 @@ body.bare #lineIn{opacity:.15}
 <section id="words" class="v">
   <div class="bar"><button id="wBack" aria-label="back">‹</button><span></span><button id="wKeep" class="act">BEGIN</button></div>
   <div id="pick"></div>
-  <div id="scHint">tap or drag across every word that stands out</div>
+  <div id="scHint">choose the images that stay with you: tap a word, or drag across a phrase</div>
 </section>
 
 <section id="visit" class="v">
@@ -226,7 +226,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.10';
+const VERSION='0.11';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
@@ -427,7 +427,7 @@ function paint(){const rs=runs(),act=new Set();rs.forEach(r=>{if(r.v)r.toks.forE
   $('pick').querySelectorAll('span').forEach(sp=>{const i=+sp.dataset.i;sp.classList.toggle('sel',cur.sel.has(i));sp.classList.toggle('act',act.has(i))});
   hint();$('wKeep').style.visibility=rs.length?'visible':'hidden'}
 function hint(extra){const rs=runs(),n=rs.filter(r=>!r.v).length,v=rs.length-n;
-  $('scHint').textContent=extra||(rs.length?`${n} ${n===1?'image':'images'}${v?` · ${v} ${v===1?'action':'actions'}`:''} · tap a word, or drag across a phrase, to add it`:'tap or drag across every word that stands out')}
+  $('scHint').textContent=extra||(rs.length?`${n} ${n===1?'image':'images'}${v?` · ${v} ${v===1?'action':'actions'}`:''} · tap a word, or drag across a phrase, to add it`:'choose the images that stay with you: tap a word, or drag across a phrase')}
 $('wBack').onclick=()=>{typing(true);$('tellT').value=cur.text;$('tellQ').textContent='change anything that isn’t right';$('tellKeep').textContent='KEEP';delete cur.toks;show('tell')};
 $('wKeep').onclick=()=>{audio();
   const pool=runs().map(r=>({w:r.w,v:r.v,lemma:r.lemma,toks:r.toks,lines:[]}));if(!pool.length)return;
