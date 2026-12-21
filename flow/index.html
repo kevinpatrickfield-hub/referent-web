@@ -25,6 +25,8 @@ svg{display:block;overflow:visible}
 #out{right:0;width:58px;justify-content:center;cursor:pointer}
 #out svg{width:30px;height:30px}
 body.run #name,body.run #out{opacity:0;pointer-events:none}
+html.emb #pk{font-size:calc(18px*var(--fk1,1));line-height:calc(25px*var(--fk1,1));height:calc(25px*var(--fk1,1))}html.emb #pkm{font-size:calc(13px*var(--fk1,1));margin-top:calc(4px*var(--fk1,1));height:calc(18px*var(--fk1,1))}
+html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;bottom:calc(var(--sb) + 6px)}
 
 /* the list of flows */
 #list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 54px) 26px calc(var(--sb) + 90px)}
@@ -46,21 +48,21 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 body.picking #go{opacity:0;pointer-events:none;transition:opacity .35s ease}
 #pbox{position:absolute;left:22px;right:22px;top:calc(var(--st) + 9vh);height:calc(46vh - var(--st));display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s ease}
 body.picking #pbox{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}
-#pkb{position:absolute;left:0;right:0;top:66vh;height:70px;background:none;border:0;color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:3}
+#pkb{position:absolute;left:0;right:0;top:var(--ny,66vh);height:70px;background:none;border:0;color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:3}
 #pk{font-size:20px;line-height:28px;height:28px;transition:opacity .3s}#pkm{color:var(--info);font-size:14px;margin-top:4px;height:20px}
 body.picking #pk{opacity:0} /* the length and the signs stay where they are while picking; only the name becomes the row (Kevin, Dec 21) */
 #pbox #seq,#pbox #total{display:none}
-#nmrow{position:absolute;left:50%;top:66vh;height:30px;z-index:4}
+#nmrow{position:absolute;left:50%;top:var(--ny,66vh);height:30px;z-index:4}
 #nmrow span{position:absolute;top:-12px;padding:12px 14px 22px;line-height:28px;transform:translateX(-50%);white-space:nowrap;font-size:20px;color:var(--ink);transition:left .35s ease,color .35s ease;cursor:pointer}
 #nmrow span.nb{color:var(--info)}#nmrow span.far{color:#3a3a3a}
 body:not(.picking) #nmrow{opacity:0;pointer-events:none;transition:opacity .3s}body.picking #nmrow{opacity:1;transition:opacity .4s ease .4s}
-#pnow{position:absolute;left:0;right:0;top:calc(66vh + 66px);display:flex;flex-direction:column;align-items:center}
+#pnow{position:absolute;left:0;right:0;top:calc(var(--ny,66vh) + 66px);display:flex;flex-direction:column;align-items:center}
 body.picking #pnow{opacity:0}
 /* the chosen flow's signs, small, under its name (Kevin, Dec 21: the page looked empty) */
-#rseq{position:absolute;left:24px;right:24px;top:calc(66vh - 58px);display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;transition:opacity .35s}
+#rseq{position:absolute;left:24px;right:24px;top:calc(var(--ny,66vh) - 58px);display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;transition:opacity .35s}
 #rseq .b{display:flex;flex-direction:column;align-items:center;gap:3px}#rseq svg{width:24px;height:24px}#rseq i{font-style:normal;font-size:10px;color:var(--info);height:12px}
 #rseq{cursor:pointer;z-index:4} /* the order of the practices above the name (Kevin, Dec 21) */
-#pnow{top:calc(66vh + 70px)!important}
+#pnow{top:calc(var(--ny,66vh) + 70px)!important}
 #pline{font-size:15px;line-height:1.5;color:var(--info);font-style:italic;text-align:center;max-width:300px;margin-top:10px;min-height:22px}
 #sizes,.sw{display:flex;justify-content:center;gap:20px;font-size:14px;color:var(--info)}
 #wp{gap:12px;flex-wrap:wrap} /* focus: which of witness's seven to go deeper on */
@@ -153,7 +155,7 @@ body.picking #pnow{opacity:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.9';
+const VERSION='0.10';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4a4845', INK='#faf9f6';
 /* ?quick: every minute lasts a second, for testing */
@@ -225,7 +227,7 @@ const nextJ=(D,n)=>{for(let j=0;j<n;j++)if(!D.done[j])return j;return -1};
 let cur=-1, running=false;
 function show(id){['list','page','sched','run'].forEach(v=>$(v).classList.toggle('on',v===id));
   $('when').style.display=id==='page'||id==='sched'?'':'none';if(cur>=0)whenTxt();
-  document.body.classList.toggle('run',id==='run');
+  document.body.classList.toggle('run',id==='run');try{EMBED&&parent.referentBusy&&parent.referentBusy(id==='run')}catch(e){} /* the app's corner leaves while a flow runs */
   $('name').textContent=id==='list'||id==='page'?'flow':id==='sched'?FLOWS[cur].n:'';}
 
 function renderList(){
@@ -477,7 +479,12 @@ const EMBED=window.parent!==window;
 /* inside the app's frame, iPhone gives the frame no safe areas: take the app's own, so the corners clear the home bar */
 if(EMBED)try{const pd=parent.document,pr=pd.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
   pd.body.appendChild(pr);const cs=parent.getComputedStyle(pr);document.documentElement.style.setProperty('--st',cs.paddingTop);document.documentElement.style.setProperty('--sb',cs.paddingBottom);pr.remove()}catch(e){}
-$('out').onclick=()=>{if(EMBED&&parent.referentHome){parent.referentHome();return}location.href='../home/'}; /* inside the app, home is the app's */
+$('out').onclick=()=>{if(EMBED&&parent.referentHome){parent.referentHome();return}location.href='../home/'};
+if(EMBED)document.documentElement.classList.add('emb');
+/* in the app: the name, its length and the wave sit exactly where wonder's and witness's name and sign do (review, Dec 21) */
+function placeLike(){try{const F=parent.referentFit&&parent.referentFit();if(!F)return;const cy=(F.H-F.sb-F.fy)/F.k-413,ny=F.fy+F.k*(282+cy*.4),gy=F.fy+F.k*180.5;
+  document.documentElement.style.setProperty('--ny',ny.toFixed(1)+'px');const R=document.documentElement.style;R.setProperty('--fk1',String(F.k));const g=$('go');g.style.top=(gy-g.offsetHeight/2).toFixed(1)+'px'}catch(e){}}
+if(EMBED){placeLike();addEventListener('resize',()=>setTimeout(placeLike,60))} /* in the app: the app's own corner, and the name where every practice has it (review, Dec 21) */ /* inside the app, home is the app's */
 $('name').onclick=()=>{if(running)return;if(EMBED&&($('list').classList.contains('on')||$('page').classList.contains('on'))&&parent.referentLesson){parent.referentLesson('flow');return} /* in the app, flow's name opens its lesson, as a practice's does (Kevin, Dec 21) */if($('sched').classList.contains('on')){renderPage();show('page');return}};
 
 /* ---- sound and wake (bell, chime and keep-awake as in the main app) ---- */
