@@ -39,7 +39,7 @@ body.picking #vShow{touch-action:none} /* the swipe is ours, not the page's */
 #pd{position:absolute;top:92px;left:40px;right:40px;text-align:center;color:var(--info);font-style:italic;font-size:15px;line-height:1.35}
 #pb{position:absolute;top:168px;left:50px;right:50px}#pb svg{margin:0!important;max-width:none!important}
 #pt{position:absolute;top:206px;left:0;right:0;text-align:center;color:var(--info);font-size:13px}
-#pdots{position:absolute;bottom:calc(62px - var(--cy,0px)*.4);left:60px;right:60px;text-align:center;line-height:0;z-index:4;transition:opacity .6s}#pdots i{display:inline-block;width:20px;height:3px;border-radius:2px;background:#4a4845;margin:0 5px;vertical-align:middle}#pdots i.dn{background:var(--ink)}#pdots i.on{height:5px}#pdots i.on:not(.dn){background:#8a8784} /* the 7 as short marks, so they don't echo wonder's 3 dots (Kevin, Dec 20); the chosen one a little thicker */ /* bigger dots, a fainter, thinner ring (Kevin, Dec 20) */ /* the 7: done white, not yet an empty circle; the chosen one ringed, as today is on arrive's ring (Kevin, Dec 20) */body.busy #pdots{opacity:0}
+#pdots{position:absolute;bottom:calc(62px - var(--cy,0px)*.4);left:60px;right:60px;text-align:center;line-height:0;z-index:4;transition:opacity .6s}#pdots i{display:inline-block;width:20px;height:3px;border-radius:2px;background:#4a4845;margin:0 5px;vertical-align:middle}#pdots i.dn{background:var(--ink)}#pdots i.on{height:6px;width:28px}#pdots i.on:not(.dn){background:#8a8784} /* the 7 as short marks, so they don't echo wonder's 3 dots (Kevin, Dec 20); the chosen one a little thicker */ /* bigger dots, a fainter, thinner ring (Kevin, Dec 20) */ /* the 7: done white, not yet an empty circle; the chosen one ringed, as today is on arrive's ring (Kevin, Dec 20) */body.busy #pdots{opacity:0}
 #edit{position:absolute;top:8px;right:10px;padding:10px;color:var(--info);font-size:13px}
 #name{position:absolute;bottom:0;left:2px;padding:12px;z-index:5;color:var(--info);font-size:12px}
 body.busy #name{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease}
@@ -428,6 +428,10 @@ window.demoSign=window.demoOpening=()=>{if(running)return;const t0=performance.n
 function dots7(at){const d=rd().done||{};$('pdots').innerHTML=PRAC().map((q,j)=>`<i class="${d[q.id]?'dn':''}${j===at?' on':''}"></i>`).join('')}
 function room(){const p=chosenP();dots7(p?PRAC().indexOf(p):-1);$('pk').textContent=p?NM(p):'select a practice';$('pkm').textContent=p?fm(p):'';
   document.body.classList.remove('picking');$('nmrow').style.transform='';$('nmrow').querySelectorAll('span').forEach(s=>s.classList.toggle('far',true))}
+/* tester: complete today marks only the practice in the middle, and stays on it (Kevin, Dec 21; it used to mark all 7) */
+window.completeDay=undo=>{const ps=PRAC(),p=document.body.classList.contains('picking')?ps[pi]:(chosenP()||cur);if(!p)return;const j=rd();j.done=j.done||{};
+  if(undo)delete j.done[p.id];else j.done[p.id]=Date.now();try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}
+  if(document.body.classList.contains('picking'))dots7(pi);else room()};
 function afterRun(){sDraw(0);$('stoneS').style.opacity=1;BUSY(false);room()}
 /* the picker: the names in a row, the one in the middle where the name was */
 function pick(i){const ps=PRAC();pi=(i+ps.length)%ps.length;const p=ps[pi];cur=p;

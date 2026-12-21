@@ -103,7 +103,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="research.js"></script>
 <script>
 {
-const VERSION='1.83'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.85'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;
@@ -349,8 +349,8 @@ const TB={ /* unlocked: under every practice, complete today and next day (Kevin
   begin:[['complete today',()=>{try{frames.begin.contentWindow.completeDay()}catch(e){}}],['next day','tNext']],
   look:[['complete today',()=>{try{frames.look.contentWindow.completeDay()}catch(e){}}],['next day','tNext']],
   rest:[['complete today',()=>{try{frames.rest.contentWindow.completeDay()}catch(e){}}],['next day',()=>{try{frames.rest.contentWindow.nextDay()}catch(e){}}]],
-  ask:[['complete today',()=>{tComplete('ask');reloadFrame('ask')}],['undo',()=>{tComplete('ask',1);reloadFrame('ask')}]],
-  witness:[['complete today',()=>{tComplete('witness');reloadFrame('witness')}],['undo',()=>{tComplete('witness',1);reloadFrame('witness')}]],
+  ask:[['complete today',()=>{try{frames.ask.contentWindow.completeDay()}catch(e){}}],['undo',()=>{try{frames.ask.contentWindow.completeDay(1)}catch(e){}}]], /* just the practice shown (Kevin, Dec 21) */
+  witness:[['complete today',()=>{try{frames.witness.contentWindow.completeDay()}catch(e){}}],['undo',()=>{try{frames.witness.contentWindow.completeDay(1)}catch(e){}}]], /* just the practice shown (Kevin, Dec 21) */
   orient:[],
 };
 /* tester: mark a practice's whole journey complete (or not), for the lines and the lessons */
