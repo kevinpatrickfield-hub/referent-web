@@ -120,8 +120,8 @@ h1{font-weight:400;font-size:30px;letter-spacing:.01em}
 .bk .kk b{width:4px;height:4px;border-radius:50%;background:var(--info)}
 .bk.drag{opacity:.25}
 #ins{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);border-radius:1px;display:none;pointer-events:none}
-#hint{position:absolute;inset:8px 0 2px;border:1px dashed #2a2a2a;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:15px;pointer-events:none}
-#ruler{position:relative;height:22px;margin-top:10px;color:var(--dim);font-size:11px}
+#hint{position:absolute;inset:8px 0 34px;border:1px dashed #2a2a2a;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:15px;pointer-events:none}
+#ruler{position:relative;height:22px;margin-top:10px;min-width:100%;color:var(--dim);font-size:11px}
 #ruler span{position:absolute;top:6px;transform:translateX(-50%)}
 #ruler span::before{content:"";position:absolute;left:50%;top:-6px;height:4px;border-left:1px solid #2a2a2a}
 #tot{display:flex;align-items:baseline;gap:18px;margin-top:16px}
@@ -266,8 +266,7 @@ footer{color:#333;font-size:12px;padding:0 36px 28px;display:flex;justify-conten
     <div id="cc">
       <input id="fname" placeholder="untitled" maxlength="28" spellcheck="false">
       <input id="fteach" placeholder="one line to carry with you" maxlength="80" spellcheck="false">
-      <div id="tl"><div id="strip"></div><div id="ins"></div><div id="hint">drag a practice here, or tap one</div></div>
-      <div id="ruler"></div>
+      <div id="tl"><div id="strip"></div><div id="ruler"></div><div id="ins"></div><div id="hint">drag a practice here, or tap one</div></div>
       <div id="tot"></div>
       <div id="ed"></div>
       <div id="keys">← → choose · ⌥ ← → move · delete removes · [ ] shorter, longer</div>
@@ -396,7 +395,7 @@ function rCompose(){
   $('pal').innerHTML=ORDER.filter(s=>!P[s].off).map(s=>`<div class="pt" draggable="true" data-s="${s}">${sv(s)}<span>${s}</span><i>${P[s].two?'for two':P[s].def+'m'}</i></div>`).join('');
   $('pal').querySelectorAll('.pt').forEach(e=>{e.onclick=()=>add(e.dataset.s);e.ondragstart=ev=>{ev.dataTransfer.setData('text/plain','new:'+e.dataset.s);ev.dataTransfer.effectAllowed='copy'}});
   $('fromL').innerHTML=LIB.map((f,i)=>`<div class="it" data-i="${i}">${esc(f.n)}<i>${len(total(f.b))}</i></div>`).join('')+st.mine.map((f,i)=>`<div class="it" data-m="${i}">${esc(f.n||'untitled')}<i>yours</i></div>`).join('')+`<div class="it" data-new="1" style="color:var(--dim)">empty</div>`;
-  $('fromL').querySelectorAll('.it').forEach(e=>e.onclick=()=>{if(e.dataset.new){st.draft={n:'',t:'',b:[]};sel=-1}else{const f=e.dataset.m!=null?st.mine[+e.dataset.m]:LIB[+e.dataset.i];st.draft=clone(f);st.draft.from=f.n;sel=0}save();draw()});
+  $('fromL').querySelectorAll('.it').forEach(e=>e.onclick=()=>{if(e.dataset.new){st.draft={n:'',t:'',b:[]};sel=-1}else{const f=e.dataset.m!=null?st.mine[+e.dataset.m]:LIB[+e.dataset.i];st.draft=clone(f);st.draft.from=f.n;sel=0}save();$('fname').value=D().n||'';$('fteach').value=D().t||'';draw()});
   $('fname').value=D().n||'';$('fteach').value=D().t||'';
   draw()}
 $('fname').oninput=e=>{D().n=e.target.value.toLowerCase();e.target.value=D().n;save();drawPv()};
@@ -418,7 +417,7 @@ function drawStrip(){const b=D().b,T=total(b)||1,W=Math.max(400,$('tl').clientWi
   const marks=T<=60?[15,30,45,60]:T<=180?[30,60,90,120,150,180]:[60,120,180,240,300,360,420,480];
   const els=[...$('strip').children];
   marks.filter(m=>m<T).forEach(m=>{let a=0;for(let i=0;i<b.length;i++){if(a+b[i].m>=m){const e=els[i],x=e.offsetLeft+e.offsetWidth*(m-a)/b[i].m;r+=`<span style="left:${x}px">${m<60?m+'m':len(m).replace(' min','')}</span>`;break}a+=b[i].m}});
-  $('ruler').innerHTML=b.length?r:'';
+  $('ruler').innerHTML=b.length?r:'';$('ruler').style.width=$('strip').scrollWidth+'px';
   const Tm=total(b);
   $('tot').innerHTML=b.length?`<span class="n">${len(Tm)}</span><span class="k">${b.length} part${b.length>1?'s':''}${two(b)?' · for two':''}</span><span class="lim">up to ${MAXP} parts and 8 hours</span>`:`<span class="k">nothing yet</span><span class="lim">up to ${MAXP} parts and 8 hours</span>`}
 /* dropping: a new practice from the left, or a block moved within the strip */
@@ -465,7 +464,7 @@ function puckSVG(f,i,mode,size){const b=f.b,T=total(b)||1,n=b.length,c=233,R=212
     const col=j<i?'#5a5a5a':j===i?INK:'#2a2a2a';
     if(n===1&&!gap)arcs+=`<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="${col}" stroke-width="6"/>`;
     else arcs+=`<path d="M${x0} ${y0}A${R} ${R} 0 ${span-gap>Math.PI?1:0} 1 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="${j===i?7:5}" stroke-linecap="round"/>`;a+=span});
-  const x=b[i];let left=0;for(let j=i;j<n;j++)left+=b[j].m;
+  const x=b[Math.max(0,i)];let left=0;for(let j=Math.max(0,i);j<n;j++)left+=b[j].m;
   const end=new Date(Date.now()+left*60000),clk=(end.getHours()%12||12)+':'+String(end.getMinutes()).padStart(2,'0');
   return `<svg width="${size}" height="${size}" viewBox="0 0 466 466"><circle cx="233" cy="233" r="233" fill="#000"/><circle cx="233" cy="233" r="230" fill="none" stroke="#1c1c1c" stroke-width="6"/>${arcs}
   ${x?`<g transform="translate(233 214) scale(2.1)">${S.g(x.s,INK)}</g>`:`<g transform="translate(233 214) scale(1.6)">${S.g('flow',DIM)}</g>`}
