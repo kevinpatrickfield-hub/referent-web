@@ -103,7 +103,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="research.js"></script>
 <script>
 {
-const VERSION='1.71'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='1.72'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;
@@ -294,7 +294,7 @@ function outFor(a){const k=APPS.indexOf(a);if(k<0)return;const d=ANG[POS[k]]+180
 $('out').addEventListener('click',()=>window.referentHome());
 window.referentBusy=on=>{$('out').classList.toggle('busy',!!on);$('out').style.opacity='';$('out').style.transition=''};
 window.referentFade=p=>{const o=$('out');if(o.classList.contains('busy'))return;o.style.transition=p>0?'none':'';o.style.opacity=p>0?String(1-p):''}; /* a practice's hold: its sign leaves the corner as the hold draws in, and comes back if you let go (Kevin, Dec 19) */ /* a practice running: its sign leaves the corner (Kevin, Dec 19) */
-window.referentHome=()=>{$('out').classList.remove('busy');$('out').classList.remove('on');setTimeout(()=>checkUpdate(true),900);Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>{$('home').classList.remove('away');window.referentResearch&&referentResearch.offer()},650);
+window.referentHome=()=>{$('out').classList.remove('busy');$('out').classList.remove('on');setTimeout(()=>checkUpdate(true),900);Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>{$('home').classList.remove('away');window.referentResearch&&referentResearch.offer()},650);setTimeout(()=>{const o=frames.orient;if(o&&!o.classList.contains('on'))try{o.contentWindow.referentTop()}catch(e){}},900); /* origin goes back to its list while hidden (Dec 21) */
   if(H.walk&&H.open){const a=APPS.find(x=>x.id===H.open);if(a&&!passed[a.id]())pass7(a.id)} /* test: leaving a practice counts as its 7 days (Kevin, Dec 19) */
   document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render()};
 $('centre').addEventListener('click',()=>{if(!asked())return;open(ORIENT)}); /* origin waits until reflect has been decided */
