@@ -55,6 +55,11 @@ body.picking #pk,body.picking #pkm{opacity:0}
 body:not(.picking) #nmrow{opacity:0;pointer-events:none;transition:opacity .3s}body.picking #nmrow{opacity:1;transition:opacity .4s ease .4s}
 #pnow{position:absolute;left:0;right:0;top:calc(66vh + 66px);display:flex;flex-direction:column;align-items:center}
 body.picking #pnow{opacity:0}
+/* the chosen flow's signs, small, under its name (Kevin, Dec 21: the page looked empty) */
+#rseq{position:absolute;left:24px;right:24px;top:calc(66vh + 64px);display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;transition:opacity .35s}
+#rseq .b{display:flex;flex-direction:column;align-items:center;gap:3px}#rseq svg{width:24px;height:24px}#rseq i{font-style:normal;font-size:10px;color:var(--info);height:12px}
+body.picking #rseq{opacity:0;pointer-events:none}
+#pnow{top:calc(66vh + 120px)!important}
 #pline{font-size:15px;line-height:1.5;color:var(--info);font-style:italic;text-align:center;max-width:300px;margin-top:10px;min-height:22px}
 #sizes,.sw{display:flex;justify-content:center;gap:20px;font-size:14px;color:var(--info)}
 #sizes{margin-top:18px}
@@ -126,6 +131,7 @@ body.picking #pnow{opacity:0}
     <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div></div></div>
   <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
   <div id="nmrow"></div>
+  <div id="rseq"></div>
   <div id="pnow"><div id="pbegin"></div><div id="count"></div></div>
 </div>
 <div id="sched" class="view">
@@ -253,8 +259,8 @@ function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
 let pi=0,swiped=false;
 const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]?st.cur:-1;
 function room(){const c=chosenF();document.body.classList.remove('picking');
-  if(c>=0){cur=c;renderPage();const p=pick(c),{b}=blocks(FLOWS[c],p.size,p.tog);$('pk').textContent=FLOWS[c].n;$('pkm').textContent=len(total(b))}
-  else{$('pk').textContent='select a flow';$('pkm').textContent=''}
+  if(c>=0){cur=c;renderPage();const p=pick(c),{b}=blocks(FLOWS[c],p.size,p.tog);$('pk').textContent=FLOWS[c].n;$('pkm').textContent=len(total(b));$('rseq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],'#8a8784')}<i>${n>1?'×'+n:''}</i></div>`).join('')}
+  else{$('pk').textContent='select a flow';$('pkm').textContent='';$('rseq').innerHTML=''}
   $('when').style.display=c>=0?'':'none'}
 function pickF(i){pi=(i+FLOWS.length)%FLOWS.length;cur=pi;renderPage();
   $('nmrow').innerHTML=FLOWS.map((f,j)=>`<span data-j="${j}" class="${j===pi?'on':Math.abs(j-pi)===1?'nb':'far'}" style="left:${(j-pi)*130}px">${esc(f.n)}</span>`).join('');
