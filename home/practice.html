@@ -30,7 +30,7 @@ body.picking #holdS{display:none}
 #pk{display:block;font-size:18px;line-height:25px;height:25px;transition:opacity .4s}
 #pkm{display:block;color:var(--info);font-size:13px;margin-top:4px;height:18px}
 #nmrow{position:absolute;left:180px;top:calc(282px + var(--cy,0px)*.4);height:30px;z-index:4}
-#nmrow span{position:absolute;top:0;line-height:25px;transform:translateX(-50%);white-space:nowrap;font-size:18px;color:var(--ink);transition:left .35s ease,color .35s ease,opacity .35s ease;cursor:pointer}
+#nmrow span{position:absolute;top:-12px;padding:12px 14px 22px;line-height:25px;transform:translateX(-50%);white-space:nowrap;font-size:18px;color:var(--ink);transition:left .35s ease,color .35s ease,opacity .35s ease;cursor:pointer}
 #nmrow span.nb{color:var(--info)}#nmrow span.far{color:#3a3a3a}
 #nmrow span:not(.on){opacity:1;transition:left .35s ease,color .35s ease,opacity .4s ease .4s}body:not(.picking) #nmrow{pointer-events:none}body.picking #nmrow span.on{opacity:1;transition:left .35s ease,color .35s ease}body:not(.picking) #nmrow span.on{opacity:0;transition:none}body:not(.picking) #nmrow span:not(.on){opacity:0;transition:opacity .35s ease}
 #pick{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .35s ease}
@@ -438,7 +438,7 @@ function openPick(){const ps=PRAC(),c=chosenP();pick(c?ps.indexOf(c):0);void $('
 function choose(){chosen=PRAC()[pi].id;try{localStorage.setItem(PK,chosen)}catch(e){}room()}
 /* edit, save and cancel come back here */
 function show(p){cur=p;go('vShow');const i=PRAC().indexOf(p);if(i>=0){openPick();pick(i)}else room()}
-$('pkb').addEventListener('click',()=>{if(running)return;if(document.body.classList.contains('picking'))choose();else openPick()});
+$('pkb').addEventListener('click',e=>{if(running)return;if(document.body.classList.contains('picking')){const r=$('pkb').getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),k=r.width/360;if(Math.abs(dx)>60*k){pick(pi+(dx>0?1:-1));return}choose()}else openPick()}); /* a tap left or right of the middle name picks its neighbour, even just under the words (Kevin, Dec 21) */
 let swiped=false;
 $('nmrow').addEventListener('click',e=>{const s=e.target.closest('span');if(!s||swiped)return;e.stopPropagation();const j=+s.dataset.j;if(j===pi)choose();else pick(j)});
 $('edit').addEventListener('click',()=>edit(cur));
