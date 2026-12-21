@@ -166,7 +166,7 @@ const FIRST={
   begin:{stage:0,text:['Choose 3 actions.','Give each one your undivided attention for 7&nbsp;minutes.'],tips:['Hold an action to begin it.','Interrupted? Hold it again to start it over.']},
   look:{stage:0,text:['Open one window a day, and notice.'],tips:['Hold to open a window. Hold again to notice.']},
   rest:{stage:0,text:['Begin with 20 minutes of stillness a day, in sits as long as you choose.'],tips:['Hold the stone to begin.','Interrupted? Hold the stone again during a sit to end it. It won\'t count.']},
-  ask:{stage:0,text:['Wonder for 30&nbsp;minutes, starting with the question ‘who am i?’'],tips:['Hold the stone to begin.','Interrupted? Hold the stone while you listen to end the session. Nothing is kept.']},
+  ask:{stage:0,text:['Wonder for 30&nbsp;minutes.'],tips:['Hold the stone to begin.','Interrupted? Hold the stone while you listen to end the session. Nothing is kept.']},
 };
 /* the lesson text, stage by stage, written here (Kevin's review, Dec 17): the practice only says which stage it's at.
    'To begin' for the first stage, 'To continue' after. Tips appear from stage 1 */
@@ -196,11 +196,11 @@ const TEXT={
     'The minutes are yours.'],
     tips:['Hold the sign until it opens. Keep holding and circle to set the minutes, then lift to begin.','Turn up your volume to hear the bell. You can close your eyes.']},
   ask:{st:['To begin, tap to select a practice, then press and hold the stone.','To continue, complete 3 different practices.','To continue, complete all 7 practices.',
-    'Now the 7 again, in front of a real mirror, with 3 new questions: who is in control? · what is life? · what is another?',
+    'Now the 7 again, in front of a real mirror.',
     'Now the 7 again, each twice as long.'],
-    tips:['Turn up your volume. A bell begins, a softer one marks every change, and two end it.','What you say is kept only until it plays, then deleted.']},
+    tips:['Tap the question to choose another of the 7.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.','What you say is kept only until it plays, then deleted.']},
   witness:{st:['To begin, tap to select a practice, then press and hold the stone together.','To continue, complete all 7 practices.'],
-    tips:['Turn up your volume. A bell begins, a softer one marks every change, and two end it.']}, /* Kevin, Dec 20 */
+    tips:['Tap the question to choose another of the 7. One of you chooses for both.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.']}, /* Kevin, Dec 20 */
 };
 function how(i){if(LESSONS[i]&&LESSONS[i][0]==='flow')return {stage:1,text:['To begin, tap to choose one, then press and hold the wave.'],tips:FLOWTIPS}; /* flow's lesson like the others (Kevin, Dec 21) */const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
   const stage=h?h.stage:0,T=TEXT[id];let st=T.st;
