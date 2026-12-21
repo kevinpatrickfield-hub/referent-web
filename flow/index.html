@@ -38,8 +38,23 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 #compose{margin-top:30px;color:#3a3a3a;font-size:15px;text-align:center}
 
 /* one flow */
-#page{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 30px) 22px calc(var(--sb) + 70px)}
-#ptitle{font-size:22px;text-align:center;margin-top:34px}
+/* flow's page, as wonder's (Kevin, Dec 21): the sign to hold, the chosen flow beneath it; a tap on the name opens the picker,
+   where the flows sit in a row to swipe or tap through, each with its line, its signs and its length */
+#page{overflow:hidden}
+#holdF{position:absolute;inset:0;z-index:1}body.picking #holdF{display:none} /* hold anywhere to begin (Kevin, Dec 21) */
+#go{position:absolute;left:0;right:0;top:calc(var(--st) + 16vh);display:flex;justify-content:center;transition:opacity .4s ease .4s;pointer-events:none}
+body.picking #go{opacity:0;pointer-events:none;transition:opacity .35s ease}
+#pbox{position:absolute;left:22px;right:22px;top:calc(var(--st) + 9vh);height:calc(54vh - var(--st));display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s ease}
+body.picking #pbox{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}
+#pkb{position:absolute;left:0;right:0;top:66vh;height:70px;background:none;border:0;color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:3}
+#pk{font-size:20px;line-height:28px;height:28px;transition:opacity .3s}#pkm{color:var(--info);font-size:14px;margin-top:4px;height:20px}
+body.picking #pk,body.picking #pkm{opacity:0}
+#nmrow{position:absolute;left:50%;top:66vh;height:30px;z-index:4}
+#nmrow span{position:absolute;top:-12px;padding:12px 14px 22px;line-height:28px;transform:translateX(-50%);white-space:nowrap;font-size:20px;color:var(--ink);transition:left .35s ease,color .35s ease;cursor:pointer}
+#nmrow span.nb{color:var(--info)}#nmrow span.far{color:#3a3a3a}
+body:not(.picking) #nmrow{opacity:0;pointer-events:none;transition:opacity .3s}body.picking #nmrow{opacity:1;transition:opacity .4s ease .4s}
+#pnow{position:absolute;left:0;right:0;top:calc(66vh + 66px);display:flex;flex-direction:column;align-items:center}
+body.picking #pnow{opacity:0}
 #pline{font-size:15px;line-height:1.5;color:var(--info);font-style:italic;text-align:center;max-width:300px;margin-top:10px;min-height:22px}
 #sizes,.sw{display:flex;justify-content:center;gap:20px;font-size:14px;color:var(--info)}
 #sizes{margin-top:18px}
@@ -84,7 +99,7 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 
 /* the big sign, drawn white by the hold */
 .big{width:min(46vw,190px);height:min(46vw,190px);position:relative}
-#gobig{width:min(40vw,160px);height:min(40vw,160px)}
+#gobig{width:min(52vw,210px);height:min(52vw,210px)}
 .big svg{position:absolute;inset:0;width:100%;height:100%}
 
 /* running */
@@ -105,15 +120,13 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 <body>
 <div id="list" class="view"></div>
 <div id="page" class="view">
+  <div id="holdF"></div>
   <div id="go"><div class="big" id="gobig"></div></div>
-  <div id="ptitle"></div>
-  <div id="pline"></div>
-  <div id="pbegin"></div>
-  <div id="count"></div>
-  <div id="seq"></div>
-  <div id="total"></div>
-  <div id="sizes"></div>
-  <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div></div>
+  <div id="pbox"><div id="pline"></div><div id="seq"></div><div id="total"></div><div id="sizes"></div>
+    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div></div></div>
+  <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
+  <div id="nmrow"></div>
+  <div id="pnow"><div id="pbegin"></div><div id="count"></div></div>
 </div>
 <div id="sched" class="view">
   <div id="shead"><span id="sname"></span></div>
@@ -132,7 +145,7 @@ body.run #name,body.run #out{opacity:0;pointer-events:none}
 <div id="cover"></div>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.8';
+const VERSION='0.9';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4a4845', INK='#faf9f6';
 /* ?quick: every minute lasts a second, for testing */
@@ -198,7 +211,7 @@ let cur=-1, running=false;
 function show(id){['list','page','sched','run'].forEach(v=>$(v).classList.toggle('on',v===id));
   $('when').style.display=id==='page'||id==='sched'?'':'none';if(cur>=0)whenTxt();
   document.body.classList.toggle('run',id==='run');
-  $('name').textContent=id==='list'?'flow':id==='page'||id==='sched'?FLOWS[cur].n:'';}
+  $('name').textContent=id==='list'||id==='page'?'flow':id==='sched'?FLOWS[cur].n:'';}
 
 function renderList(){
   $('list').innerHTML=FLOWS.map((f,i)=>{const {b}=blocks(f,f.sizes?pick(i).size:0,pick(i).tog);
@@ -235,11 +248,28 @@ let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
     const p=pick(cur);R={f:cur,size:p.size,tog:p.tog,t0:A.at};st.run=R;save();startRun(true);return}
   if(cur<0||!$('page').classList.contains('on'))return;
   cdFill();const a=armed();$('count').textContent=a?mmss(a.at-Date.now()):''};tickC();cdT=setInterval(tickC,250)}
-function openFlow(i){cur=i;renderPage();show('page');countdown()}
+function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
+/* the chosen flow, and the picker */
+let pi=0,swiped=false;
+const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]?st.cur:-1;
+function room(){const c=chosenF();document.body.classList.remove('picking');
+  if(c>=0){cur=c;renderPage();const p=pick(c),{b}=blocks(FLOWS[c],p.size,p.tog);$('pk').textContent=FLOWS[c].n;$('pkm').textContent=len(total(b))}
+  else{$('pk').textContent='select a flow';$('pkm').textContent=''}
+  $('when').style.display=c>=0?'':'none'}
+function pickF(i){pi=(i+FLOWS.length)%FLOWS.length;cur=pi;renderPage();
+  $('nmrow').innerHTML=FLOWS.map((f,j)=>`<span data-j="${j}" class="${j===pi?'on':Math.abs(j-pi)===1?'nb':'far'}" style="left:${(j-pi)*130}px">${esc(f.n)}</span>`).join('');
+  $('when').style.display='none'}
+function openPickF(){const c=chosenF();pickF(c>=0?c:0);document.body.classList.add('picking')}
+function chooseF(){st.cur=pi;save();room();countdown()}
+$('pkb').addEventListener('click',e=>{if(running)return;if(!document.body.classList.contains('picking')){openPickF();return}
+  const dx=e.clientX-innerWidth/2;if(Math.abs(dx)>65){pickF(pi+(dx>0?1:-1));return}chooseF()});
+$('nmrow').addEventListener('click',e=>{const s=e.target.closest('span');if(!s||swiped)return;e.stopPropagation();const j=+s.dataset.j;if(j===pi)chooseF();else pickF(j)});
+{let x0=null,y0=0;$('page').addEventListener('pointerdown',e=>{if(!document.body.classList.contains('picking'))return;x0=e.clientX;y0=e.clientY;swiped=false});
+ const end=e=>{if(x0==null)return;const dx=e.clientX-x0;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(e.clientY-y0)){swiped=true;pickF(pi+(dx<0?1:-1));setTimeout(()=>{swiped=false},350)}x0=null};
+ $('page').addEventListener('pointerup',end);$('page').addEventListener('pointercancel',end)}
 function renderPage(){
   const f=FLOWS[cur],p=pick(cur),{b,br}=blocks(f,p.size,p.tog);
-  $('ptitle').textContent=f.n;
-  $('sizes').style.display=f.sizes?'':'none';
+    $('sizes').style.display=f.sizes?'':'none';
   if(f.sizes){$('sizes').innerHTML=f.sizes.map((s,j)=>`<span data-v="${j}" class="${j===p.size?'on':''}">${s.n}</span>`).join('');
     $('sizes').querySelectorAll('span').forEach(e=>e.onclick=()=>{p.size=+e.dataset.v;save();renderPage()})}
   /* a long flow (as one, whole day) wraps in smaller signs */
@@ -271,15 +301,15 @@ function big(id,n,p){
 
 /* ---- the hold: 3 seconds draws the sign white; letting go early unwinds it ---- */
 const HOLD=3000;
-function holdOn(el,id,get,done){
+function holdOn(el,id,get,done,ms){
   let t0=0,raf=0,dir=0,p=0,last=0;
-  const step=t=>{const dt=t-last;last=t;p=Math.max(0,Math.min(1,p+dir*dt/(dir>0?HOLD:600)));
+  const step=t=>{const dt=t-last;last=t;p=Math.max(0,Math.min(1,p+dir*dt/(dir>0?(ms||HOLD):600)));
     big(id,get(),dir>0?p:p);
     if(p>=1&&dir>0){dir=0;done();return}
     if(p<=0&&dir<0){dir=0;return}raf=requestAnimationFrame(step)};
-  const down=e=>{e.preventDefault();audio();dir=1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step)};
+  const down=e=>{e.preventDefault();if(dir>0||(el.id==='holdF'&&chosenF()<0))return;audio();dir=1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step)};
   const up=()=>{if(dir>0){dir=-1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step)}};
-  el.style.touchAction='none';el.addEventListener('touchstart',e=>e.preventDefault(),{passive:false}); /* iPhone: a long touch must not turn into a scroll or a callout, which cancelled the hold (Kevin, Dec 21) */
+  el.style.touchAction='none';el.addEventListener('touchstart',e=>{e.preventDefault();down(e)},{passive:false});['touchend','touchcancel'].forEach(k=>el.addEventListener(k,up)); /* touches drive it directly too, in case the phone sends no pointer events */ /* iPhone: a long touch must not turn into a scroll or a callout, which cancelled the hold (Kevin, Dec 21) */
   el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId)}catch(_){}down(e)});['pointerup','pointercancel'].forEach(k=>el.addEventListener(k,up));el.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')up()});
   return {reset:()=>{p=0;dir=0;cancelAnimationFrame(raf)},get p(){return p}};
 }
@@ -328,14 +358,14 @@ function finish(ring){
     /* rings again every 3 seconds, for up to a minute, until the screen is touched (as arrive does) */
     let k=0;clearInterval(ringT);ringT=setInterval(()=>{if(++k>18||QUICK){clearInterval(ringT);return}bell()},3000)}
   const back=()=>{clearInterval(ringT);document.removeEventListener('pointerdown',back,true);
-    $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');$('cover').classList.remove('on')},1400)};
+    $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');room();$('cover').classList.remove('on')},1400)};
   setTimeout(()=>document.addEventListener('pointerdown',back,true),800);
 }
 /* holding the big sign during a flow unwinds it and ends the flow, unrung */
 function stop(){clearInterval(tick);setTimeout(()=>cancelAnimationFrame(sitRaf),1500);running=false;wake(false);st.run=null;save();
-  $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');$('cover').classList.remove('on')},1400)}
+  $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');room();$('cover').classList.remove('on')},1400)}
 
-const goHold=holdOn($('gobig'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(()=>{goHold.reset();begin()},500)});
+const goHold=holdOn($('holdF'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(()=>{goHold.reset();if(chosenF()<0||document.body.classList.contains('picking'))return;cur=chosenF();begin()},500)},6000); /* slow, 6 s: beginning a flow is meant (Kevin, Dec 21) */
 /* during a flow the sign is already white: the hold runs it back to grey */
 const runHold=(()=>{let raf=0,dir=0,p=0,last=0;const el=$('rbig');
   const draw=()=>{el.style.opacity=String(1-.85*p)}; /* holding fades the practice; let go and it comes back */
@@ -421,7 +451,7 @@ const EMBED=window.parent!==window;
 if(EMBED)try{const pd=parent.document,pr=pd.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
   pd.body.appendChild(pr);const cs=parent.getComputedStyle(pr);document.documentElement.style.setProperty('--st',cs.paddingTop);document.documentElement.style.setProperty('--sb',cs.paddingBottom);pr.remove()}catch(e){}
 $('out').onclick=()=>{if(EMBED&&parent.referentHome){parent.referentHome();return}location.href='../home/'}; /* inside the app, home is the app's */
-$('name').onclick=()=>{if(running)return;if(EMBED&&$('list').classList.contains('on')&&parent.referentLesson){parent.referentLesson('flow');return} /* in the app, flow's name opens its lesson, as a practice's does (Kevin, Dec 21) */if($('sched').classList.contains('on')){renderPage();show('page');return}if($('page').classList.contains('on')){renderList();show('list')}};
+$('name').onclick=()=>{if(running)return;if(EMBED&&($('list').classList.contains('on')||$('page').classList.contains('on'))&&parent.referentLesson){parent.referentLesson('flow');return} /* in the app, flow's name opens its lesson, as a practice's does (Kevin, Dec 21) */if($('sched').classList.contains('on')){renderPage();show('page');return}};
 
 /* ---- sound and wake (bell, chime and keep-awake as in the main app) ---- */
 let ac=null,wl=null;
@@ -450,7 +480,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){
 /* ---- open: carry on a flow that was running, as a sit survives a reload ---- */
 renderList();
 if(st.run&&FLOWS[st.run.f]){R=st.run;cur=R.f;startRun(false)}
-else if(st.arm&&FLOWS[st.arm.f]){openFlow(st.arm.f)}else show('list');
+else if(st.arm&&FLOWS[st.arm.f]){st.cur=st.arm.f;openFlow(st.arm.f)}else{if(chosenF()>=0)cur=chosenF();else cur=0;renderPage();show('page');room();countdown()}
 countdown();
 </script>
 </body></html>
