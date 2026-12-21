@@ -25,7 +25,7 @@ p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
 </main>
 <script src="../../home/signs.js"></script>
 <script>
-/* dream as the doorway on the puck (mockup v0.4, Dec 21; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
+/* dream as the doorway on the puck (mockup v0.5, Dec 21; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
    Kevin: dream is how the puck shuts off at night and wakes in the morning; the eye shuts, the eye opens, and from the eye
    the axes form; with dream mode on, the stone is taken out. The eye is dream's (dream/index.html); the axes and their
    timing are the opening sketch's (claude.ai artifact "referent · opening"), drawn at the puck's 466 x 466 screen. */
@@ -139,12 +139,12 @@ const NZ={gather:6.5,zoom:[6.5,9.5]};             // night: the axes draw in, th
 const CLOSE={ring:[0,3],lids:[2.8,4.4],pupil:[2.8,4.2],shut:[4.8,7.2],dim:[6.6,8.6],end:9};
 const OUTSIDE=300;                                // a radius past the round edge
 
-/* a hole of light: a white circle whose inside darkens as it grows, so you pass through it */
-function hole(r,fillA){g.setTransform(DPR,0,0,DPR,0,0);if(r<=0)return;
-  if(fillA>0){g.globalAlpha=fillA;g.fillStyle=rgb(INK);g.beginPath();g.arc(C,C,r,0,7);g.fill();g.globalAlpha=1}
-  g.strokeStyle=rgb(INK);g.lineWidth=Math.min(3,r);g.beginPath();g.arc(C,C,Math.max(.1,r-1.5),0,7);g.stroke()}
-const inside=r=>1-sm(PUPIL_R*1.6,PUPIL_R*5,r);   // a small light is solid; a large one is a ring you go through
-
+/* the doorway's circle (v0.5, Kevin): one line weight throughout, the width of origin's lines, so it neither thins as it grows
+   nor thickens as it shrinks; small enough, it closes into the point itself. band: the white's width, for the pupil opening into a ring */
+const WEIGHT=2*POINT;
+function hole(r,band=WEIGHT){g.setTransform(DPR,0,0,DPR,0,0);if(r<=0)return;g.fillStyle=g.strokeStyle=rgb(INK);
+  if(r<=band/2+.01){g.beginPath();g.arc(C,C,r,0,7);g.fill();return}
+  g.lineWidth=band;g.beginPath();g.arc(C,C,r-band/2,0,7);g.stroke()}
 /* what is inside: the dream, told (dream's speaking sign, its height following the voice; the line from dream's tell page),
    or the intention, said 3 times (dream's night page) */
 function words(txt,y,size,c,a){if(a<=0)return;g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=a;g.fillStyle=rgb(c);g.textAlign='center';g.textBaseline='middle';
@@ -160,22 +160,22 @@ function frame(st){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect
   if(st.m==='wake'&&t<EYE_OPEN){eye(ez(t/EYE_OPEN),t/EYE_OPEN,1,null);edgeRing(1,1-sm(0,.8,t));return}  // the ring closes: the eye opens
   if(st.m==='wake'){const t=st.t-EYE_OPEN;                                   // through the pupil
     const z=Math.exp(Math.log(OUTSIDE/PUPIL_R)*Math.pow(sm(.8,ZI,t),2)),r=PUPIL_R*z;
-    eye(1,1,1-sm(.8,2.4,t),{r:0},z);hole(r,inside(r));dreamView(sm(ZI-.6,ZI+.8,t),t-ZI);return}
+    eye(1,1,1-sm(.8,2.4,t),{r:0},z);hole(r,mix(PUPIL_R,WEIGHT,sm(.8,1.6,t)));dreamView(sm(ZI-.6,ZI+.8,t),t-ZI);return}
   if(st.m==='dream'){dreamView(1,t+.8);return}                               // the dream, told aloud; a touch ends it
   if(st.m==='out'){                                                          // back out: a ring comes in and becomes the point; the axes grow from it
-    if(t<OUT.axes){const k=Math.pow(ez(t/(OUT.ring[1])),.6),r=mix(OUTSIDE,POINT,k);dreamView(1-sm(0,1,t),t+5);hole(r,inside(r));return}
+    if(t<OUT.axes){const k=Math.pow(ez(t/(OUT.ring[1])),.6),r=mix(OUTSIDE,POINT,k);dreamView(1-sm(0,1,t),t+5);hole(r);return}
     axes(AX_START+(t-OUT.axes),true);return}
   if(st.m==='day'){axes(TL.end,false);edgeRing(ringOf(st.h||0));return}     // home; the long press wraps the ring
   if(st.m==='dusk'){                                                         // the axes draw into the point, then through the point
-    if(t<NZ.gather){gather(t,1);edgeRing(1,1-sm(0,.8,t));if(t>5)hole(POINT,1);return}
-    const r=POINT*Math.exp(Math.log(OUTSIDE/POINT)*Math.pow(sm(NZ.zoom[0],NZ.zoom[1],t),2));hole(r,inside(r));nightView(sm(NZ.zoom[1]-.4,NZ.zoom[1]+1.2,t),t-NZ.zoom[1]);return}
+    if(t<NZ.gather){gather(t,1);edgeRing(1,1-sm(0,.8,t));if(t>5)hole(POINT);return}
+    const r=POINT*Math.exp(Math.log(OUTSIDE/POINT)*Math.pow(sm(NZ.zoom[0],NZ.zoom[1],t),2));hole(r);nightView(sm(NZ.zoom[1]-.4,NZ.zoom[1]+1.2,t),t-NZ.zoom[1]);return}
   if(st.m==='intent'){nightView(1,t+1.2);return}                              // the intention, said aloud 3 times; a touch ends it
   if(st.m==='close'){                                                        // back out to the point; the lid forms round it and closes
     const k=Math.pow(ez(t/CLOSE.ring[1]),.6),r=t<CLOSE.ring[1]?mix(OUTSIDE,POINT,k):POINT;nightView(1-sm(0,1,t),t+3);
     const gr=ez((t-CLOSE.pupil[0])/(CLOSE.pupil[1]-CLOSE.pupil[0])),sh=ez((t-CLOSE.shut[0])/(CLOSE.shut[1]-CLOSE.shut[0])),dim=sm(CLOSE.dim[0],CLOSE.dim[1],t);
     eye(1-sh,1-dim,sm(CLOSE.lids[0],CLOSE.lids[1],t),{r:0});
     const pr=t<CLOSE.pupil[0]?r:mix(POINT,PUPIL_R,gr),pa=1-sm(0,.45,sh);
-    if(pa>0){g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=pa;hole(pr,inside(pr));g.globalAlpha=1}return}
+    if(pa>0){g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=pa;hole(pr,t<CLOSE.pupil[0]?WEIGHT:2*pr);g.globalAlpha=1}return}
 }
 
 /* ---- the finger ---- */
