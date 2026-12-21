@@ -201,7 +201,7 @@ const NEW=''; /* no new marks anywhere: things open one at a time by turning whi
 /* orient holds only its 2 lessons: origin (the loop) and the 3 dimensions; each practice's lesson opens from its own "?" (Kevin, Dec 19) */
 /* two lists (Kevin, Dec 19): the referent page (orient, the six, flow; the stone bottom right, back home) and, inside orient, origin and the 3 dimensions (the asterisk bottom right, back to referent) */
 let LV='top';
-window.referentTop=()=>{LV='top';try{$('lesson').classList.remove('on')}catch(e){}render();corner()};
+window.referentTop=()=>{const d=document.documentElement;d.classList.add('snap');setTimeout(()=>d.classList.remove('snap'),80); /* at once, while hidden: the last lesson never flashes through on the way back to origin's list (Kevin, Dec 21) */LV='top';try{$('lesson').classList.remove('on')}catch(e){}render();corner()};
 const SGM=i=>{try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}};
 window.render=()=>{$('list').classList.toggle('two',LV==='top');
   if(LV==='top'){const on=(isNew(-3)||isNew(-1)||isNew(-2));
