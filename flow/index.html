@@ -155,7 +155,7 @@ body.picking #pnow{opacity:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.12';
+const VERSION='0.13';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4a4845', INK='#faf9f6';
 /* ?quick: every minute lasts a second, for testing */
@@ -526,4 +526,6 @@ if(st.run&&FLOWS[st.run.f]){R=st.run;cur=R.f;startRun(false)}
 else if(st.arm&&FLOWS[st.arm.f]){st.cur=st.arm.f;openFlow(st.arm.f)}else{if(chosenF()>=0)cur=chosenF();else cur=0;renderPage();show('page');room();countdown()}
 countdown();
 </script>
+<script src="../home/paper.js"></script>
+<script>referentPaper(document.querySelector('#list'));referentPaper(document.querySelector('#sched'))</script>
 </body></html>
