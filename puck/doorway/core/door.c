@@ -397,7 +397,6 @@ static void gather(float tc, float hp, float ff)
 static const float LIDP[4][2] = { { -72, -2 }, { -40, -42 }, { 40, -42 }, { 72, -2 } };
 #define LID_IRIS 19.f
 #define LID_PUP 8.5f
-#define LID_CLEAR 7.f
 #define LID_OFF 13.f
 #define LID_LEN 18.f
 static float bzc(float t, int i) { float u = 1 - t; return u * u * u * LIDP[0][i] + 3 * u * u * t * LIDP[1][i] + 3 * u * t * t * LIDP[2][i] + t * t * t * LIDP[3][i]; }
@@ -431,7 +430,7 @@ static void lid_init(void)
         LIDY[q] = mix(py[i], py[i + 1], pm_clamp(f, 0, 1));
     }
 }
-static float __attribute__((unused)) lid_y(float x)   /* screen units; 0 outside the lid */
+static float lid_y(float x)   /* screen units; 0 outside the lid */
 {
     if (x <= -72 || x >= 72) return 0;
     float f = (x + 72) / 144 * LIDN;
@@ -439,28 +438,35 @@ static float __attribute__((unused)) lid_y(float x)   /* screen units; 0 outside
     if (i >= LIDN) i = LIDN - 1;
     return mix(LIDY[i], LIDY[i + 1], f - i);
 }
-static void drawn_eye(float open, float light, float z)
+/* a disc, shown only below the turned lid (and a hair of black under it) */
+static void disc_under_lid(float r, float v, float k, float cp, float lift, float gap)
+{
+    int y0 = (int)(C - r - 1), y1 = (int)(C + r + 2), x0 = y0, x1 = y1;
+    for (int y = y0; y < y1; y++)
+        for (int x = x0; x < x1; x++) {
+            float dx = x + .5f - C, dy = y + .5f - C, d = pm_sqrt(dx * dx + dy * dy);
+            float cv = pm_clamp(r - d + .5f, 0, 1);
+            if (cv <= 0) continue;
+            float edge = C + (lid_y(dx / k) * cp - lift) * k + gap;
+            blend(&FB[y * N + x], v, cv * pm_clamp(y + .5f - edge + .5f, 0, 1));
+        }
+}
+static void drawn_eye(float open, float light, float z, float lift)
 {
     float k = 2.33f * z, c = mix(GREY, INK, cl(light)), lw = pm_max(4, 5.5f * pm_min(z, 1.4f));
     float cp = pm_cos(PM_PI * (1 - ez(cl(open))));
-    /* the iris: as large as it can be and still stand clear of the lid (Kevin: it never touches it), up to its full size,
-       so it grows from the point as the lid lifts and shrinks back before it comes down */
-    float room = 0;
-    if (cp > 0) {
-        room = 1e9f;
-        for (int i = 0; i <= 64; i++) { float t = i / 64.f, x = bzc(t, 0), y = bzc(t, 1) * cp; room = pm_min(room, pm_sqrt(x * x + y * y)); }
-    }
-    float ri = pm_max(0, pm_min(LID_IRIS, room - lw / 2 / k - LID_CLEAR));
-    if (ri > 0) { disc(C, C, ri * k, c, 1); disc(C, C, ri * LID_PUP / LID_IRIS * k, 0, 1); }
+    /* the iris is always there, full size: the lid uncovers it as it lifts (Kevin), with a hair of black between them */
+    if (cp > .999f) { disc(C, C, LID_IRIS * k, c, 1); disc(C, C, LID_PUP * k, 0, 1); }
+    else if (cp > -.995f) { float gap = lw / 2 + 3; disc_under_lid(LID_IRIS * k, c, k, cp, lift, gap); disc_under_lid(LID_PUP * k, 0, k, cp, lift, gap); }
     mask_begin();
-    float px = C + LIDP[0][0] * k, py = C + LIDP[0][1] * k * cp;
+    float px = C + LIDP[0][0] * k, py = C + (LIDP[0][1] * cp - lift) * k;
     for (int i = 1; i <= 64; i++) {
-        float t = i / 64.f, x = C + bzc(t, 0) * k, y = C + bzc(t, 1) * k * cp;
+        float t = i / 64.f, x = C + bzc(t, 0) * k, y = C + (bzc(t, 1) * cp - lift) * k;
         mask_line(px, py, x, y, lw);
         px = x; py = y;
     }
     for (int j = 0; j < 5; j++) {
-        float ax = C + LASH[j][0] * k, ay = C + LASH[j][1] * k * cp, bx = C + LASH[j][2] * k, by = C + LASH[j][3] * k * cp;
+        float ax = C + LASH[j][0] * k, ay = C + (LASH[j][1] * cp - lift) * k, bx = C + LASH[j][2] * k, by = C + (LASH[j][3] * cp - lift) * k;
         float dx = bx - ax, dy = by - ay;
         if (dx * dx + dy * dy >= 1) mask_line(ax, ay, bx, by, lw);
     }
@@ -481,9 +487,10 @@ static void drawn_eye(float open, float light, float z)
 #define NZ_Z1 9.5f
 #define OUTSIDE 300.f
 #define CLOSE_END 10.f
-#define W_OPEN 2.f
-#define W_HOLD .6f
-#define W_ZOOM 3.f
+#define W_OPEN 3.5f
+#define W_HOLD 1.2f
+#define W_ZOOM 5.f
+#define W_LIFT 6.f
 #define W_LEN (W_OPEN + W_HOLD + W_ZOOM + .8f)
 #define OPEN_HOLD 1.f
 #define RIM 222.f   /* inside the pupil, a thin rim of the white iris stays round the edge (Kevin): you are inside the pupil */
@@ -589,12 +596,12 @@ static void frame(int m, float t, float h, uint16_t kept)
 {
     clear();
     switch (m) {
-    case DG_NIGHT: drawn_eye(0, 0, 1); edge_ring(ring_of(h), 1); return;   /* the closed eye, all night */
+    case DG_NIGHT: drawn_eye(0, 0, 1, 0); edge_ring(ring_of(h), 1); return;   /* the closed eye, all night */
     case DG_WAKE:   /* the lid opens; a moment; into the pupil's black */
-        if (t < W_OPEN) { drawn_eye(t / W_OPEN, t / W_OPEN, 1); edge_ring(1, 1 - sm(0, .8f, t)); return; }
+        if (t < W_OPEN) { drawn_eye(t / W_OPEN, t / W_OPEN, 1, 0); edge_ring(1, 1 - sm(0, .8f, t)); return; }
         {
             float t2 = t - W_OPEN - W_HOLD, z = pm_exp(pm_log(RIM / (LID_PUP * 2.33f)) * pm_pow(sm(0, W_ZOOM, t2), 2));
-            drawn_eye(1, 1, z);
+            drawn_eye(1, 1, z, W_LIFT * sm(-W_HOLD, W_ZOOM * .6f, t2));
             dream_view(sm(W_ZOOM - .2f, W_ZOOM + 1, t2), t2 - W_ZOOM);
         }
         return;
@@ -627,8 +634,8 @@ static void frame(int m, float t, float h, uint16_t kept)
         if (t < 3) { float k = pm_pow(ez(t / 3), .6f); disc(C, C, mix(OUTSIDE, POINT, k), INK, sm(0, .5f, t)); return; }
         {
             float gk = ez((t - 3) / 1.6f);
-            if (t < 4.6f) { drawn_eye(1, 1, mix(POINT / 205, 1, gk)); if (gk < .15f) disc(C, C, POINT, INK, 1 - gk / .15f); return; }
-            drawn_eye(1 - ez((t - 5.2f) / 2.2f), 1 - sm(6.6f, 8.6f, t), 1);
+            if (t < 4.6f) { drawn_eye(1, 1, mix(POINT / 205, 1, gk), 0); if (gk < .15f) disc(C, C, POINT, INK, 1 - gk / .15f); return; }
+            drawn_eye(1 - ez((t - 5.2f) / 2.2f), 1 - sm(6.6f, 8.6f, t), 1, 0);
         }
         return;
     }
