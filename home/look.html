@@ -331,7 +331,9 @@ function FADE(p){if(document.body.classList.contains('busy'))return;['name','how
 async function openCam(){
   camOpen=true;BUSY(true);$('cBack').hidden=true; /* once a window opens, the only way out is to notice (Kevin, Dec 19) */
   $('camMsg').textContent='';vfDraw(0);
-  const got=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},audio:false}).then(s=>s,()=>null):Promise.resolve(null);
+  const VID={facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},gum=c=>navigator.mediaDevices.getUserMedia(c);
+  /* camera and microphone asked for together, one prompt; the microphone is kept for the words after the photo (Kevin, Dec 21) */
+  const got=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?gum({video:VID,audio:voiceOK()}).catch(()=>gum({video:VID,audio:false})).then(s=>s,()=>null):Promise.resolve(null);
   // locked in: the stone fades and the corners grow out into the window (Kevin, Dec 19)
   const sp=$('stoneP');sp.style.transition='opacity 1.2s ease';sp.style.opacity=0;around.setAttribute('d','');
   await new Promise(ok=>{const t0=performance.now(),D=1500;const st=()=>{const q=Math.min(1,(performance.now()-t0)/D),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
@@ -343,8 +345,9 @@ async function openCam(){
   video.srcObject=stream;try{await video.play()}catch(e){}
   $('cam').hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('cam').classList.add('on');setTimeout(()=>{sign.innerHTML=''},900)}));
 }
-function closeCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;$('cam').hidden=true;$('cam').classList.remove('on');camOpen=false}
-$('cBack').onclick=()=>{closeCam();BUSY(false);render()};
+let micKeep=null;const dropMic=()=>{if(micKeep){micKeep.getTracks().forEach(t=>t.stop());micKeep=null}};
+function closeCam(){if(stream){const a=stream.getAudioTracks().filter(t=>t.readyState==='live');stream.getVideoTracks().forEach(t=>t.stop());micKeep=a.length?new MediaStream(a):null;stream=null}video.srcObject=null;$('cam').hidden=true;$('cam').classList.remove('on');camOpen=false}
+$('cBack').onclick=()=>{closeCam();dropMic();BUSY(false);render()};
 let pending=null;
 press($('camHold'),{ms:SHOT_MS,wait:0,back:300,can:()=>camOpen&&!pending,draw:vfDraw,onHold:take});
 async function take(){
@@ -366,7 +369,7 @@ async function take(){
 function openNotice(){$('nIn').value='';$('notice').classList.remove('out','kept','voice');$('notice').hidden=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>$('notice').classList.add('on')));
   if(voiceOK())openVoice();else{$('nStage').hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),400)}}
-function closeNotice(keep){
+function closeNotice(keep){dropMic();
   const d=pending;pending=null;stopVoice(true);
   if(d&&J.shots[d]&&keep&&!$('nIn').hidden)J.shots[d].note=$('nIn').value.trim().replace(/\s+/g,' ').slice(0,NOTE_MAX);
   save();$('nIn').blur();$('notice').classList.add('out');$('notice').classList.remove('on');
@@ -386,7 +389,8 @@ async function openVoice(){
   $('nSpeak').innerHTML=referentSign.speak(.08,'#4a4845');
   const n=J.voiceN||0;$('nHint').textContent=n<3?'say a few words · tap to skip':'';
   vSpoke=false;vEnding=false;vChunks=[];
-  try{vStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){vStream=null}
+  if(micKeep&&micKeep.getAudioTracks().some(t=>t.readyState==='live')){vStream=micKeep;micKeep=null}
+  else try{vStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){vStream=null}
   if(!vStream||!pending){if(!pending)return;st.hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),100);return} /* no microphone: type instead */
   const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
   try{vRec=new MediaRecorder(vStream,type?{mimeType:type}:undefined)}catch(e){vRec=new MediaRecorder(vStream)}
@@ -500,7 +504,7 @@ $('tDev').onclick=()=>{fillRoll();J.off+=DEVELOP;save();closeTest();render()};
 $('tReset').onclick=async()=>{await clearPhotos();urls={};[...daysEl.children].forEach(d=>d.innerHTML='');J=blank();save();closeTest();$('howPage').hidden=true;$('one').hidden=true;closeCam();render()};
 $('tClose').onclick=closeTest;
 
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream)closeCam()}else render()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream)closeCam();dropMic()}else render()});
 setInterval(()=>{if(!hold)render()},60000);
 
 /* the tester's 'play the sign' and 'play the opening' */
