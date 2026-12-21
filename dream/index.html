@@ -78,7 +78,7 @@ body:not(.typing) #tellT{display:none}
 #wrSign{width:min(50vw,220px);height:auto;overflow:visible}
 #wrMsg{color:var(--ink);font-size:17px}#wrSub{color:var(--info);font-size:13px;min-height:19px;padding:0 30px}
 /* choosing the images: the dream as text; suggested words lit; tap any word */
-#pick{flex:1;overflow-y:auto;padding:4px 26px 10px;font-size:19px;line-height:1.75;color:var(--dim);-webkit-overflow-scrolling:touch}
+#pick{flex:1;overflow-y:auto;touch-action:none;padding:4px 26px 10px;font-size:19px;line-height:1.75;color:var(--dim);-webkit-overflow-scrolling:touch}
 #pick span{cursor:pointer;transition:color .4s ease}
 #pick span.sel{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 #pick span.sel.act{font-style:italic}
@@ -159,7 +159,7 @@ body.bare #lineIn{opacity:.15}
 <section id="words" class="v">
   <div class="bar"><button id="wBack" aria-label="back">‹</button><span></span><button id="wKeep" class="act">BEGIN</button></div>
   <div id="pick"></div>
-  <div id="scHint">tap a word to set it aside</div>
+  <div id="scHint">tap or drag across every word that stands out</div>
 </section>
 
 <section id="visit" class="v">
@@ -196,7 +196,7 @@ body.bare #lineIn{opacity:.15}
     <div class="pg"><div class="kanji">夢</div><p style="text-align:center"><b>yume</b><br>a dream</p></div>
     <div class="pg">
       <p><b>1 · Tell</b> When you wake with a dream, tap the eye. It opens, and stays open through the day. Speak the dream as if it’s happening now. It’s written out on this phone.</p>
-      <p><b>2 · Choose</b> The most particular things are lit. Tap any word to add it or let it go.</p>
+      <p><b>2 · Choose</b> Tap each word that stands out, or drag across a phrase. Tap again to let it go.</p>
       <p><b>3 · Return</b> Each comes back one at a time, shuffled, 3 times. Write whatever each brings, starting fresh from the word.</p>
       <p><b>4 · Gather</b> The dream returns with your words beneath it.</p>
     </div>
@@ -226,7 +226,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.9';
+const VERSION='0.10';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
@@ -397,21 +397,37 @@ function runs(){const T=cur.toks,g=new Map();
     return {toks,v,w,lemma:v?(vb.root||clean(vb)):w}});
   return out.sort((a,b)=>a.toks[0]-b.toks[0])}
 let gid=0;
-function openWords(){if(!cur.toks){const r=readDream(cur.text);cur.toks=r.toks;cur.sel=new Map([...r.sel].map(i=>[i,++gid]))}
+function openWords(){if(!cur.toks){const r=readDream(cur.text);cur.toks=r.toks;cur.sel=new Map()} /* nothing lit: you choose every word that stands out (Kevin, Dec 21) */
   const box=$('pick');box.innerHTML='';
   cur.toks.forEach(t=>{if(t.pre)box.appendChild(document.createTextNode(t.pre));const sp=document.createElement('span');sp.textContent=t.text;sp.dataset.i=t.i;box.appendChild(sp);if(t.post)box.appendChild(document.createTextNode(t.post))});
-  box.onclick=e=>{const sp=e.target.closest('span');if(!sp)return;const i=+sp.dataset.i;
-    if(cur.sel.has(i)){const id=cur.sel.get(i);[...cur.sel.keys()].forEach(k=>{if(cur.sel.get(k)===id)cur.sel.delete(k)})}
-    else{const T=cur.toks;if(!clean(T[i]))return;
+  /* tap a word to add it or let it go; press and drag across words to take them as one phrase (Kevin, Dec 21) */
+  const T=cur.toks,spAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest&&e.closest('#pick span')};
+  let dr=null;
+  const tap=i=>{if(cur.sel.has(i)){const id=cur.sel.get(i);[...cur.sel.keys()].forEach(k=>{if(cur.sel.get(k)===id)cur.sel.delete(k)})}
+    else{if(!clean(T[i]))return;
       const near=[i-1,i+1].find(k=>cur.sel.has(k)&&T[k].si===T[i].si&&!/[.,;:!?]/.test(T[Math.min(i,k)].post));
       cur.sel.set(i,near!=null?cur.sel.get(near):++gid);if(runs().length>MAX_ALL){cur.sel.delete(i);hint(`${MAX_ALL} at most`);return}}
     paint()};
+  const span=(a,b)=>{const r=[];for(let k=Math.min(a,b);k<=Math.max(a,b);k++)if(clean(T[k]))r.push(k);return r};
+  const live=()=>{const on=new Set(span(dr.a,dr.b));box.querySelectorAll('span').forEach(sp=>{const i=+sp.dataset.i;sp.classList.toggle('sel',cur.sel.has(i)||on.has(i))})};
+  box.onpointerdown=e=>{const sp=e.target.closest('span');try{box.setPointerCapture(e.pointerId)}catch(_){}
+    dr={a:sp?+sp.dataset.i:null,b:sp?+sp.dataset.i:null,y:e.clientY,st:box.scrollTop,moved:false}};
+  box.onpointermove=e=>{if(!dr)return;
+    if(dr.a==null){box.scrollTop=dr.st-(e.clientY-dr.y);return} /* a drag that starts between words scrolls */
+    const sp=spAt(e.clientX,e.clientY);if(sp&&+sp.dataset.i!==dr.b){dr.b=+sp.dataset.i;dr.moved=true;live()}
+    const r=box.getBoundingClientRect();if(e.clientY>r.bottom-30)box.scrollTop+=8;else if(e.clientY<r.top+30)box.scrollTop-=8};
+  const end=e=>{const d=dr;dr=null;if(!d||d.a==null)return;
+    if(!d.moved||d.a===d.b){if(e.type==='pointerup')tap(d.a);else paint();return}
+    const ks=span(d.a,d.b);if(!ks.length){paint();return}
+    const was=new Map(cur.sel),id=++gid;ks.forEach(k=>cur.sel.set(k,id));
+    if(runs().length>MAX_ALL){cur.sel=was;hint(`${MAX_ALL} at most`)}paint()};
+  box.onpointerup=end;box.onpointercancel=end;
   paint();show('words')}
 function paint(){const rs=runs(),act=new Set();rs.forEach(r=>{if(r.v)r.toks.forEach(i=>act.add(i))});
   $('pick').querySelectorAll('span').forEach(sp=>{const i=+sp.dataset.i;sp.classList.toggle('sel',cur.sel.has(i));sp.classList.toggle('act',act.has(i))});
   hint();$('wKeep').style.visibility=rs.length?'visible':'hidden'}
 function hint(extra){const rs=runs(),n=rs.filter(r=>!r.v).length,v=rs.length-n;
-  $('scHint').textContent=extra||(rs.length?`${n} ${n===1?'image':'images'}${v?` · ${v} ${v===1?'action':'actions'}`:''} · tap any word to add it or let it go`:'tap the words that matter')}
+  $('scHint').textContent=extra||(rs.length?`${n} ${n===1?'image':'images'}${v?` · ${v} ${v===1?'action':'actions'}`:''} · tap a word, or drag across a phrase, to add it`:'tap or drag across every word that stands out')}
 $('wBack').onclick=()=>{typing(true);$('tellT').value=cur.text;$('tellQ').textContent='change anything that isn’t right';$('tellKeep').textContent='KEEP';delete cur.toks;show('tell')};
 $('wKeep').onclick=()=>{audio();
   const pool=runs().map(r=>({w:r.w,v:r.v,lemma:r.lemma,toks:r.toks,lines:[]}));if(!pool.length)return;
