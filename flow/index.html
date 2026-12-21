@@ -129,7 +129,7 @@ body.picking #pnow{opacity:0}
   <div id="holdF"></div>
   <div id="go"><div class="big" id="gobig"></div></div>
   <div id="pbox"><div id="pline"></div><div id="seq"></div><div id="total"></div><div id="sizes"></div>
-    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div></div></div>
+    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="pace"><span data-v="0">back to back</span><span data-v="1">through the day</span></div></div></div>
   <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
   <div id="nmrow"></div>
   <div id="rseq"></div>
@@ -211,7 +211,11 @@ const KEY='referent-flow-1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
 st.pick=st.pick||{};           /* per flow: size, together, timeless */
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
-const pick=i=>(st.pick[i]=st.pick[i]||{size:0,tog:0,tl:0});
+const pick=i=>{const p=(st.pick[i]=st.pick[i]||{size:0,tog:0,tl:0});if(p.day==null)p.day=0;return p};
+/* through the day (Kevin, Dec 21): the hold opens a 24-hour day; each hold after runs the next practice of the flow, whenever you come back; back to back runs them in a row */
+const DAY=24*3600e3;
+function dayOn(i){const D=st.day;if(!D)return null;if(Date.now()-D.t0>DAY){st.day=null;save();return null}return i==null||D.f===i?D:null}
+const nextJ=(D,n)=>{for(let j=0;j<n;j++)if(!D.done[j])return j;return -1};
 
 /* ---- views ---- */
 let cur=-1, running=false;
@@ -259,7 +263,11 @@ function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
 /* the chosen flow, and the picker */
 let pi=0,swiped=false;
 const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]?st.cur:-1;
-function under(i){const p=pick(i),{b}=blocks(FLOWS[i],p.size,p.tog);$('pkm').textContent=len(total(b));$('rseq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],'#8a8784')}<i>${n>1?'×'+n:''}</i></div>`).join('')}
+function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.size:p.size,D?D.tog:p.tog);
+  if(D){const left=Math.max(0,DAY-(Date.now()-D.t0)),h=Math.floor(left/3600e3),m=Math.floor(left/60e3)%60,n=b.filter((x,j)=>D.done[j]).length;
+    $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
+    $('rseq').innerHTML=b.map((x,j)=>`<div class="b">${sv(x[0],D.done[j]?INK:'#5a5855')}<i></i></div>`).join('');return} /* the day's practices one by one, white when done */
+  $('pkm').textContent=len(total(b));$('rseq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],'#8a8784')}<i>${n>1?'×'+n:''}</i></div>`).join('')}
 function room(){const c=chosenF();document.body.classList.remove('picking');
   if(c>=0){cur=c;renderPage();$('pk').textContent=FLOWS[c].n;under(c)}
   else{$('pk').textContent='select a flow';$('pkm').textContent='';$('rseq').innerHTML=''}
@@ -284,7 +292,7 @@ function renderPage(){
   $('seq').classList.toggle('many',b.length>12);
   $('seq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k&&x[0]!=='notice'?`<span class="k">${sv('notice','#808080')}×${x[2].k}</span>`:''}${x[0]==='notice'&&x[2]&&x[2].k>1?`<span class="k">×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */
   $('total').textContent=len(total(b));$('pline').textContent=f.t||'';
-  [['who','tog']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
+  [['who','tog'],['pace','day']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
   /* together matters only where there is wonder to swap for witness */
   $('who').style.visibility=f.sizes||f.b.some(x=>x[0]==='wonder')?'':'hidden';
@@ -325,10 +333,13 @@ function holdOn(el,id,get,done,ms){
 
 /* ---- running a flow ---- */
 let R=null,tick=0,lastI=-1,lastP=-1,ringT=0;
-function plan(){const f=FLOWS[R.f],{b}=blocks(f,R.size,R.tog);let t=R.t0;const L=labels(f,b);return b.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,lab:L[j]};t+=x[1]*MIN;s.z=t;return s})}
+function plan(){const f=FLOWS[R.f],{b:all}=blocks(f,R.size,R.tog);let t=R.t0;const L0=labels(f,all),b=R.only!=null?[all[R.only]]:all,L=R.only!=null?[L0[R.only]]:L0;return b.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,lab:L[j]};t+=x[1]*MIN;s.z=t;return s})}
 function begin(){
   const p=pick(cur);
   if(armed()){st.arm=null;save();renderPage();return}
+  if(p.day){let D=dayOn(cur);const n=blocks(FLOWS[cur],p.size,p.tog).b.length;
+    if(!D){D=st.day={f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
+    const j=nextJ(D,n);if(j<0)return;R={f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j};st.run=R;save();startRun(true);return}
   const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={f:cur,size:p.size,tog:p.tog,t0:Date.now()};st.run=R;save();
   startRun(true);
 }
@@ -360,6 +371,7 @@ function step(fresh){
 }
 function finish(ring){
   clearInterval(tick);running=false;wake(false);
+  if(R&&R.only!=null){const D=dayOn(R.f);if(D){D.done[R.only]=Date.now()}}
   st.run=null;save();
   $('rrow').querySelectorAll('.s').forEach(e=>e.classList.remove('now'));
   $('run').classList.add('fade');setTimeout(()=>cancelAnimationFrame(sitRaf),1500);
