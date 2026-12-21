@@ -276,7 +276,7 @@ function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.
   $('pkm').textContent=len(total(b));$('rseq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],'#8a8784')}<i>${n>1?'×'+n:''}</i></div>`).join('')}
 function room(){const c=chosenF();document.body.classList.remove('picking');
   if(c>=0){cur=c;renderPage();$('pk').textContent=FLOWS[c].n;under(c)}
-  else{$('pk').textContent='select a flow';$('pkm').textContent='';$('rseq').innerHTML=''}
+  else{$('pk').textContent='select one';$('pkm').textContent='';$('rseq').innerHTML=''}
   $('when').style.display=c>=0?'':'none'}
 function pickF(i){pi=(i+FLOWS.length)%FLOWS.length;cur=pi;renderPage();under(pi);
   $('nmrow').innerHTML=FLOWS.map((f,j)=>`<span data-j="${j}" class="${j===pi?'on':Math.abs(j-pi)===1?'nb':'far'}" style="left:${(j-pi)*130}px">${esc(f.n)}</span>`).join('');
