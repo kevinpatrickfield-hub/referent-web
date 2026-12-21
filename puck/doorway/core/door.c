@@ -609,10 +609,12 @@ static void frame(int m, float t, float h, uint16_t kept)
     case DG_WORDS: rim(1); dream_view(1 - sm(0, .8f, t), t + 5); words_view(t, kept, 1); return;
     case DG_OUT:
         if (t < OUT_AXES) {
-            float k = pm_pow(ez(t / OUT_RING), .6f), r = mix(OUTSIDE, POINT, k);
-            rim(1 - sm(.3f, .8f, t));
+            float r = 0;
+            (void)r;
             words_view(words_end(), kept, 1 - sm(0, 1, t));
-            disc(C, C, pm_max(r, POINT), INK, sm(0, .5f, t));
+            /* the white rim draws in and becomes the point (Kevin) */
+            float q = ez(t / OUT_RING), ro = mix(RIM + 24, POINT, q), ri = pm_max(0, ro - mix(24, POINT, q));
+            if (ri > 0) ring(C, C, (ro + ri) / 2, ro - ri, INK, 1, 1); else disc(C, C, ro, INK, 1);
             return;
         }
         axes(AX_START + (t - OUT_AXES), 1); return;
