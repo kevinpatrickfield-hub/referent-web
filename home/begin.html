@@ -457,7 +457,7 @@ function example(i){const n=EXAMPLES.length,h=[...today()].reduce((a,c)=>(a*31+c
 function openWrite(){
   const l=todayList(),i=editing;
   $('wTitle').textContent=(i+1)+' of '+THINGS;
-  const inp=$('wIn');inp.value=l[i].t;$('wEx').textContent='for example: '+[0,1,2].map(j=>example(i*3+j)).join(' · ');$('wEx').classList.toggle('off',!!inp.value.trim());
+  const inp=$('wIn');inp.value=l[i].t;$('wEx').textContent='for example: chop wood · carry water · drink tea'; /* the same three, always (Kevin, Dec 21); the long list is kept below, unused */$('wEx').classList.toggle('off',!!inp.value.trim());
   const last=true; /* one bar at a time */
   $('wGo').textContent=last?'DONE':'NEXT';
   inp.enterKeyHint=last?'done':'next';
