@@ -108,7 +108,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="research.js"></script>
 <script>
 {
-const VERSION='2.26'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='2.27'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -180,8 +180,8 @@ const passed={
 const complete={
   arrive:()=>{const j=read('referent-home-arrive');return !!j&&(!!j.closed||j.number>1)},
   begin:()=>{const j=read('referent-home-begin');return !!j&&(!!j.closed||j.number>1)},
-  look:()=>{const j=read('referent-home-look');return !!j&&(j.number>1||Object.keys(j.shots||{}).length>=(j.len||21))},
-  rest:()=>cpOf('rest')>=3,
+  look:()=>{const j=read('referent-home-look');return !!j&&(j.number>1||(j.cp||0)>=3)}, /* a gallery of 21 days (Dec 21) */
+  rest:()=>cpOf('rest')>=4, /* know's 21 days are its second version now (Dec 21) */
   ask:()=>{const j=read('referent-home-ask');return !!j&&Object.keys(j.done||{}).length>=7}, // all 7
   witness:()=>{const j=read('referent-home-witness');return !!j&&Object.keys(j.done||{}).length>=7},
 };

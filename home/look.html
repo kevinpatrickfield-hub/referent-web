@@ -23,18 +23,19 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #holdArea{position:absolute;inset:0;z-index:1;touch-action:none}
 #art{position:absolute;inset:0;width:360px;height:413px;pointer-events:none;z-index:2}
 /* the days: a column of 3 squares for each day's 3 windows, filled downward, evenly spaced (Kevin, Dec 20); at the end they grow to the size of the photos they'll hold */
-#days{position:absolute;left:0;right:0;top:292px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,17px);grid-template-columns:repeat(7,17px);gap:9px;justify-content:center;z-index:2;pointer-events:none;
+#days{position:absolute;left:0;right:0;top:292px;display:grid;grid-auto-flow:row;grid-template-rows:repeat(3,17px);grid-template-columns:repeat(7,17px);gap:9px;justify-content:center;z-index:2;pointer-events:none;
   transition:top 2.4s cubic-bezier(.4,0,.2,1),gap 2.4s cubic-bezier(.4,0,.2,1),grid-template-columns 2.4s cubic-bezier(.4,0,.2,1)}
 .day{width:17px;height:17px;border:1.5px solid var(--grey);position:relative;overflow:hidden;padding:0;opacity:0;
   transition:opacity 1s ease,border-color 1s ease,background 1.4s ease,width 2.4s cubic-bezier(.4,0,.2,1),height 2.4s cubic-bezier(.4,0,.2,1)}
 .day.taken{background:var(--dim);border-color:var(--dim)}
 .day.today{border-color:var(--ink)}
+.day .part{position:absolute;left:0;right:0;bottom:0;background:var(--dim);transition:height .9s ease} /* today's windows so far, filling its square from below */
+#gals{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:3}#gals button{width:9px;height:9px;padding:0;background:var(--ink);opacity:.85}#gals button.dark{background:none;border:1.3px solid var(--ink)} /* a gallery complete: a small white square for each, under the days; a tap plays it again (Kevin, Dec 21) */
+#keep{position:absolute;inset:0;background:#000;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;opacity:0;transition:opacity .9s ease}#keep.on{opacity:1}#keep p{margin:0;color:var(--info);font-size:15px;font-style:italic}#keep .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:330px}#keep .row button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px;color:var(--info);font-size:11px}#keep .row i{display:block;width:34px;height:34px;border:1.5px solid var(--grey);background:var(--dim)}#keep .row button:active i{border-color:var(--ink)}
 .day img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:0;transition:opacity 1.4s ease}
 .day img.in{opacity:1}
-body.v7 #days{grid-auto-flow:row;grid-template-rows:repeat(7,11px);grid-template-columns:repeat(7,11px);gap:5px}body.v7 .day{width:11px;height:11px;border-width:1.2px}
 body.end #days{top:var(--endTop,92px);gap:4px;grid-template-rows:repeat(3,42px);grid-template-columns:repeat(7,42px);pointer-events:auto}
 body.end .day{width:42px;height:42px}
-body.v7.end #days{grid-template-rows:repeat(7,42px);grid-template-columns:repeat(7,42px);gap:4px}body.v7.end .day{width:42px;height:42px;border-width:1.5px}
 #dev{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:var(--info);opacity:0;transition:opacity 2s ease 1.6s;z-index:3}
 #dev.on{opacity:1}
 #dev button{padding:12px;color:var(--ink)}
@@ -114,6 +115,8 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
   <svg id="art" viewBox="0 0 360 413" aria-hidden="true"><path id="stoneP" display="none" d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" transform="translate(117.08 93.7) scale(0.17978)" fill="none" stroke="#faf9f6" stroke-width="10.57" style="transition:opacity .9s ease"/><g id="sign" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><path id="around" fill="none" stroke="#faf9f6" stroke-width="8.33" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <div id="days"></div>
   <div id="dev"></div>
+  <div id="gals" aria-label="galleries"></div>
+  <section id="keep" hidden aria-label="the window that stays"><p>which window stays with you?</p><div class="row" id="keepRow"></div></section>
   <button id="again" hidden aria-label="hold to begin another journey"><svg viewBox="0 0 40 40"><g id="againG" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></g></svg></button>
   <button id="how" aria-label="How this works"><span>?</span></button>
   <button id="name" aria-label="notice: tap to go home"><span>notice</span></button>
@@ -207,22 +210,29 @@ const frames=()=>Object.keys(J.shots).sort();
 /* the versions (Kevin, Dec 21): each roll completed opens the next: 3 windows a day, then 7 windows a day, then 3 dark
    windows (the picture stays closed: only what you hear, feel, smell, taste). Every roll is 21 frames */
 const VER=Math.min(3,J.number||1),DARK=VER===3;
-const PER=[3,7,3][VER-1],LEN=PER===7?49:DAYS,ROWS=PER===7?7:3,dayOf=k=>k.slice(0,10),countOn=d=>Object.keys(J.shots).filter(k=>dayOf(k)===d).length;
+const PER=[3,7,3][VER-1],LEN=DAYS,ROWS=3,dayOf=k=>k.slice(0,10),countOn=d=>Object.keys(J.shots).filter(k=>dayOf(k)===d).length;
 const newKey=()=>{const d=today(),n=countOn(d);return n?d+'#'+(n+1):d};
 /* a day before today left short of 3 starts the 7 over: its frames, and all before it, leave the roll (kept aside in J.past) */
 /* any 7 full days, not in a row (Kevin, Dec 20): only a past day with fewer than 3 windows leaves the roll; full days stay */
 function streak(){if(!J.start)return;const ks=frames();if(!ks.length)return;const bad=new Set();for(let d=dayOf(ks[0]);d<today();d=addDays(d,1))if(countOn(d)<PER)bad.add(d);
   if(!bad.size)return;J.past=J.past||{};let ch=false;ks.filter(k=>bad.has(dayOf(k))).forEach(k=>{J.past[k]=J.shots[k];delete J.shots[k];ch=true});if(ch)save()}
-const dateAt=i=>frames()[i]||null;
-const shotAt=i=>J.start?J.shots[dateAt(i)]:null;
+/* the gallery (Kevin, Dec 21): 3 galleries of 21, one a version. Every full day gives one window to the gallery: the
+   one that stayed with you, chosen after the day's last window, or else the day's last. 21 days fill it */
+const keyIx=k=>+(k.split('#')[1]||1);
+const dayKeys=d=>Object.keys(J.shots).filter(k=>dayOf(k)===d).sort((a,b)=>keyIx(a)-keyIx(b));
+function gallery(){const ds=[...new Set(frames().map(dayOf))].filter(d=>countOn(d)>=PER).sort();J.keep=J.keep||{};
+  return ds.slice(0,DAYS).map(d=>{const ks=dayKeys(d),k=J.keep[d];return ks.includes(k)?k:ks[ks.length-1]})}
+let SHOW=null; /* a past gallery being shown again: its keys and shots */
+const dateAt=i=>SHOW?(SHOW.keys[i]||null):(gallery()[i]||null);
+const shotAt=i=>SHOW?SHOW.shots[SHOW.keys[i]]:J.start?J.shots[dateAt(i)]:null;
 const fmtDate=s=>{const [y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 const fmtTime=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(' ','').toLowerCase();
 /* none: before a journey. look: today's photo not yet taken. rest: taken. end: the journey is over */
-const ended=()=>!!J.start&&frames().length>=J.len;
+const ended=()=>!!J.start&&gallery().length>=DAYS;
 /* a deeper version left untouched for 7 days ends, and the one before it returns (Kevin, Dec 21) */
 if(VER>1&&J.start&&!ended()){const last=[J.start,...frames().map(dayOf)].sort().pop();if(dayNum(today())-dayNum(last)>=7){J.number--;J.start=null;J.shots={};J.revealed=false;save();location.reload()}}
 document.body.classList.toggle('v7',PER===7);document.body.classList.toggle('dark',DARK);
-const toDevelop=()=>{const f=frames();return f.length?Math.max(0,DEVELOP-(dayNum(today())-dayNum(f[f.length-1]))):DEVELOP};
+const toDevelop=()=>{const f=gallery();return f.length?Math.max(0,DEVELOP-(dayNum(today())-dayNum(f[f.length-1]))):DEVELOP};
 function mode(){if(!J.start)return'none';if(ended())return'end';return countOn(today())>=PER?'rest':'look'}
 
 /* ---- sound and touch: only a shutter click ---- */
@@ -277,24 +287,25 @@ function drawSign(p,rise){ // before a journey the stone is empty (Kevin, Dec 15
 function drawSquare(white,p){sign.innerHTML='<path d="'+cornersPath(CX,SQ_Y,CH,CA)+'" stroke="'+(white?'#faf9f6':'#4a4845')+'" stroke-width="'+CW+'"/>'; /* the corners rest grey; the hold sketches them white (Kevin, Dec 20) */
   around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
 
-J.len=LEN; /* version 2: 7 windows a day for 7 days, a roll of 49, seven rows of seven (Dec 21) */
+J.len=LEN; /* every gallery is 21: one window a day, 3 rows of 7 days */
 for(let i=0;i<LEN;i++){const d=document.createElement('button');d.className='day';d.setAttribute('aria-label','day '+(i+1));d.onclick=()=>{if(mode()==='end'&&J.revealed)openOne(i,true)};daysEl.appendChild(d)}
 let daysShown=null,shownFirst3=false,opening=false,hold=0,camOpen=false,lastMode=null,reveal=null;
 
 /* every 7 frames is a checkpoint; the first opens the next practice on the home. J.cp counts them */
-function checkpoint(){if(!J.start)return;if(!ended())streak();if(frames().some(k=>countOn(dayOf(k))>=PER)&&!J.full){J.full=true;save()}const c=frames().length>=J.len?1:0;if(c>(J.cp||0)){J.cp=c;save()}} /* the roll full is 7 days in a row: stage 1 done */
+function checkpoint(){if(!J.start)return;if(!ended())streak();if(frames().some(k=>countOn(dayOf(k))>=PER)&&!J.full){J.full=true;save()}const c=(VER-1)*3+Math.floor(Math.min(DAYS,gallery().length)/7);if(c>(J.cp||0)){J.cp=c;save()}} /* every 7 days of a gallery is a checkpoint, counted across the 3 (the home reads J.cp) */ /* the roll full is 7 days in a row: stage 1 done */
 window.completeDay=()=>{if(!J.start||ended())return;while(countOn(today())<PER)J.shots[newKey()]={id:null,t:Date.now(),note:''};save();render()};
 function render(){checkpoint();
   document.body.classList.toggle('fresh',!J.start&&!J.seenHow||!!J.seenHow&&J.howAt!==undefined&&J.howAt!==howStage());
-  const m=mode(),ti=frames().length-(m==='rest'?1:0);
+  const m=mode(),G=gallery(),ti=G.length-(m==='rest'?1:0),nT=countOn(today());
   if(opening)return;
-  const first3=(J.number||1)<=1&&frames().length<PER;
+  const first3=(J.number||1)<=1&&!G.length&&m!=='rest';
   const wave=(daysShown===false||shownFirst3&&!first3)&&m!=='none'&&frames().length>0;shownFirst3=first3;
   document.body.classList.toggle('end',m==='end');
   [...daysEl.children].forEach((d,i)=>{
-    d.classList.toggle('taken',!!shotAt(i)&&!(m==='end'&&J.revealed));
+    d.classList.toggle('taken',i<G.length&&!(m==='end'&&J.revealed));
+    {let pt=d.querySelector('.part');const f=m==='look'&&i===ti?nT/PER:0;if(f&&!pt){pt=document.createElement('i');pt.className='part';d.appendChild(pt)}if(pt)pt.style.height=(f*100).toFixed(1)+'%'}
     d.classList.toggle('today',m!=='end'&&m!=='none'&&i===ti);
-    d.style.opacity=m==='none'||!frames().length||first3&&i>=PER?0:1; /* the first day shows only its own column of 3; the 7 come up once it's done (Kevin, Dec 20) */
+    d.style.opacity=m==='none'||!frames().length||first3&&i>0?0:1; /* the first day shows only its own column of 3; the 7 come up once it's done (Kevin, Dec 20) */
     d.style.transitionDelay=wave?(i*.11)+'s':'';
   });
   daysShown=m!=='none'&&frames().length>0;
@@ -317,7 +328,7 @@ function render(){checkpoint();
   $('how').hidden=m==='end'&&J.revealed;
   if(m==='end'&&J.revealed)drawCorners($('againG'),20,20,10,7,mix(DIM,INK,againP),2);
   $('holdArea').hidden=!(m==='none'||m==='look');
-  lastMode=m;
+  lastMode=m;galsDraw(m);
 }
 
 /* ---- before a journey: hold anywhere, and a white line runs around the sign's square, and the days come
@@ -389,7 +400,7 @@ function closeNotice(keep){dropMic();
   const d=pending;pending=null;stopVoice(true);
   if(d&&J.shots[d]&&keep&&!$('nIn').hidden)J.shots[d].note=$('nIn').value.trim().replace(/\s+/g,' ').slice(0,NOTE_MAX);
   save();$('nIn').blur();$('notice').classList.add('out');$('notice').classList.remove('on');
-  setTimeout(()=>{$('notice').hidden=true;$('nStage').hidden=true;$('stoneP').style.transition='opacity 1.6s ease';render();$('black').classList.remove('on');BUSY(false)},1100);
+  setTimeout(()=>{$('notice').hidden=true;$('nStage').hidden=true;$('stoneP').style.transition='opacity 1.6s ease';render();$('black').classList.remove('on');BUSY(false);if(countOn(today())>=PER&&!(J.keep&&J.keep[today()]))setTimeout(askKeep,700)},1100);
 }
 /* ---- speaking, after the photo: it listens on its own; the speaking sign moves with the voice, a line fills with the time.
    A tap ends it (or skips, before any words); it also ends after VOICE_MAX, or a few seconds of quiet after speaking.
@@ -439,6 +450,19 @@ $('nKeep').hidden=true;$('nSkip').hidden=true; /* just the words and enter (Kevi
 $('nSkip').onclick=()=>closeNotice(false);
 $('nIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();closeNotice(true)}});
 
+/* ---- the window that stays (Kevin, Dec 21): after the day's last window, its windows come up as frames with their
+   times; a tap keeps one for the gallery. A tap anywhere else keeps the last. You choose from memory: no pictures ---- */
+function askKeep(){const d=today(),ks=dayKeys(d);if(ks.length<PER||(J.keep&&J.keep[d])){render();return}
+  const k=$('keep');$('keepRow').innerHTML=ks.map((x,i)=>`<button data-k="${x}"><i></i><span>${fmtTime(J.shots[x].t)}</span></button>`).join('');
+  k.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>k.classList.add('on')));
+  const done=x=>{J.keep=J.keep||{};J.keep[d]=x||ks[ks.length-1];save();k.classList.remove('on');k.onclick=null;setTimeout(()=>{k.hidden=true;render()},900)};
+  k.onclick=e=>{const b=e.target.closest('[data-k]');done(b?b.dataset.k:null)}}
+/* the galleries done, under the days: a small square each (outlined for the dark one); a tap plays it again */
+function galsDraw(m){const g=(J.galleries||[]).map((x,i)=>x?i:-1).filter(i=>i>=0),el=$('gals');
+  el.style.top=(292+3*17+2*9+12)+'px';el.style.opacity=m==='end'||m==='none'&&!g.length?0:1;el.style.pointerEvents=m==='end'?'none':'';
+  const h=g.map(i=>`<button data-g="${i}" class="${J.galleries[i].dark?'dark':''}" aria-label="gallery ${i+1}"></button>`).join('');if(el.innerHTML!==h)el.innerHTML=h}
+$('gals').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const G=J.galleries[+b.dataset.g];if(!G||!G.keys.length)return;SHOW=G;openOne(0,true)});
+
 /* ---- the end: "develop", and everything comes up at once, then the showing plays ---- */
 let urls={};
 async function url(id){if(!id)return null;if(urls[id])return urls[id];const b=await get(id);return urls[id]=b?URL.createObjectURL(b):null}
@@ -454,8 +478,8 @@ async function showPhotos(slow){
 let oneAt=0,playing=false,paused1=false,oAudio=null,oTimer=0,oRaf=0,oSeq=0;
 const HOLD_SILENT=4000,GAP=1200;
 function quiet(){clearTimeout(oTimer);oTimer=0;cancelAnimationFrame(oRaf);if(oAudio){oAudio.onended=null;oAudio.pause();oAudio=null}}
-function nextOne(){if(oneAt<J.len-1)openOne(oneAt+1,true);else closeOne()}
-function closeOne(){quiet();playing=false;oSeq++;$('one').hidden=true;$('oStage').classList.remove('out')}
+function nextOne(){if(oneAt<(SHOW?SHOW.keys.length:J.len)-1)openOne(oneAt+1,true);else closeOne()}
+function closeOne(){quiet();playing=false;oSeq++;$('one').hidden=true;$('oStage').classList.remove('out');SHOW=null}
 async function openOne(i,play){quiet();const seq=++oSeq;playing=!!play;paused1=false;const st=$('oStage');
   if(!$('one').hidden){st.classList.add('out');await new Promise(r=>setTimeout(r,600));if(seq!==oSeq)return}
   oneAt=i;const s=shotAt(i),p=$('oPic');p.innerHTML='';
@@ -482,25 +506,27 @@ $('one').addEventListener('click',e=>{if(e.target.closest('#oBack'))return;
 $('oBack').onclick=e=>{e.stopPropagation();closeOne()};
 {let x0=null;const o=$('one');o.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  o.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;
-  if(dx<-50&&oneAt<J.len-1)openOne(oneAt+1,true);else if(dx>50&&oneAt>0)openOne(oneAt-1,true)})}
+  if(dx<-50&&oneAt<(SHOW?SHOW.keys.length:J.len)-1)openOne(oneAt+1,true);else if(dx>50&&oneAt>0)openOne(oneAt-1,true)})}
 /* begin another journey: look's sign, small, bottom left; hold it until its corners turn white */
 let againP=0;
 press($('again'),{ms:AGAIN_MS,wait:0,back:300,draw:p=>{againP=p;drawCorners($('againG'),20,20,10,7,mix(DIM,INK,p),2)},
-  onHold:async()=>{againP=0;await clearPhotos();Object.values(urls).forEach(u=>u&&URL.revokeObjectURL(u));urls={};
+  onHold:async()=>{againP=0;const G=gallery(),keep={};G.forEach(k=>{keep[k]=J.shots[k]});J.galleries=J.galleries||[];J.galleries[VER-1]={keys:G,shots:keep,dark:DARK};
+    const ids=new Set();G.forEach(k=>{const x=J.shots[k];if(x){x.id&&ids.add(x.id);x.voice&&ids.add(x.voice.id)}});for(const x of Object.values(J.shots)){for(const id of [x&&x.id,x&&x.voice&&x.voice.id])if(id&&!ids.has(id))try{await delPhoto(id)}catch(e){}}
+    Object.values(urls).forEach(u=>u&&URL.revokeObjectURL(u));urls={};J.keep={};
     [...daysEl.children].forEach(d=>d.innerHTML='');J.start=null;J.shots={};J.revealed=false;J.number++;J.off=0;save();location.reload()}}); /* the next version: its own windows */
 
 /* ---- the name goes home; the ? opens the pages ---- */
 /* the words never take you out; only the symbol does (Kevin, Dec 19) */
 const HOW=[['1 · Look','Each day, press and hold the screen, and the camera opens. Hold again: as the corners close in, the photo is taken.'],
   ['2 · Notice','Then say a few words about what you noticed, or tap to skip.'],
-  ['3 · Let it go','You won\'t see the photo, only its frame filled in. The roll has 21 frames.'],
-  ['4 · Develop','3 days after the last frame, all 21 develop together, and play through with what you said.']];
+  ['3 · Let it go','You won\'t see the photos. Each day, the window that stays with you goes into a gallery of 21.'],
+  ['4 · Develop','3 days after the 21st day, the gallery develops, and plays through with what you said.']];
 const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, one meeting.</p><p><b>unseen</b> — so you look at the world, not the picture.</p><p><b>3 days</b> — long enough to forget, and see again.</p></div>';
 /* two pages, swiped, nothing scrolls: steps 1-2, steps 3-4. By design and 一期一会 (ichi-go ichi-e) moved to notice's lesson under orient (Dec 16) */
 /* one page, only the next step, changing as you go; the ? turns white when its words have changed since it was last opened (J.howAt; Kevin, Dec 17) */
 let hp=0;const NP=2; /* the step, then tips, swiped to (Kevin, Dec 17) */
 const TIPS='<p class="plain" style="font-size:12px;opacity:.75;margin:0 0 10px">tips</p><p class="plain">Hold to open a window. Hold again to notice.</p>';
-const howLines=()=>{const st=howStage();return st===4?['Now 7 windows a day, on 7 days. Your gallery of 49 develops 3 days after the last.']:st===5?['Now 3 dark windows a day. The picture stays closed: notice what you hear, feel, smell and taste, and say it.']:st===0?['Open a window, and notice.']:['Notice 3 moments a day. Your gallery develops 3 days after you fill the 21 windows.']};
+const howLines=()=>{const st=howStage();return st===4?['Now 7 windows a day, on 21 days. One a day stays in your second gallery.']:st===5?['Now 3 dark windows a day. The picture stays closed: notice what you hear, feel, smell and taste, and say it.']:st===0?['Open a window, and notice.']:['Notice 3 moments a day. One a day stays in your gallery of 21, which develops 3 days after the last.']};
 const howStage=()=>VER>1?2+VER:!frames().length&&!J.full?0:!J.full?1:(J.cp||0)>=1||J.number>1?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
 function showHow(i){hp=Math.max(0,Math.min(NP-1,i||0));const t=howLines();
   $('howBody').innerHTML=hp?TIPS:t.map(x=>'<p class="plain">'+x+'</p>').join('');$('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
@@ -515,7 +541,7 @@ function firstSeen(){J.seenHow=true;save();render();if(mode()==='none'&&!opening
 const closeTest=()=>{$('test').hidden=true};
 $('tNext').onclick=()=>{J.off++;save();render()};
 /* fill the roll with empty frames on past days */
-const fillRoll=()=>{if(!J.start)return;let k=1;while(frames().length<J.len){const d=addDays(today(),-k++);for(let n=1;n<=PER&&frames().length<J.len;n++){const kk=n>1?d+'#'+n:d;if(!J.shots[kk])J.shots[kk]={id:null,t:Date.now(),note:''}}}save()};
+const fillRoll=()=>{if(!J.start)return;let k=1;while(gallery().length<DAYS&&k<200){const d=addDays(today(),-k++);for(let n=1;n<=PER;n++){const kk=n>1?d+'#'+n:d;if(!J.shots[kk])J.shots[kk]={id:null,t:Date.now(),note:''}}}save()};
 $('tEnd').onclick=()=>{fillRoll();closeTest();render()};
 $('tDev').onclick=()=>{fillRoll();J.off+=DEVELOP;save();closeTest();render()};
 $('tReset').onclick=async()=>{await clearPhotos();urls={};[...daysEl.children].forEach(d=>d.innerHTML='');J=blank();save();closeTest();$('howPage').hidden=true;$('one').hidden=true;closeCam();render()};
