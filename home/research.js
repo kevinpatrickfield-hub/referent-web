@@ -27,7 +27,7 @@ const dayNow=()=>R.joined?Math.round((mid(Date.now())-mid(R.joined))/DAY)+1:0;
 const fmt=t=>new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 
 /* the 7 ratings: the WHO-5 as published (free to use; its 6 points and wording kept, so it stays comparable),
-   then 2 on attention, in the last day (to workshop) */
+   then 2 on attention, over the last 2 weeks like the rest */
 const WHO=['at no time','some of the time','less than half of the time','more than half of the time','most of the time','all of the time'];
 const OFT=['never','rarely','sometimes','often','very often','almost always'];
 const SCALES=[
@@ -36,8 +36,8 @@ const SCALES=[
   {h:'over the last 2 weeks',t:'I have felt active and vigorous.',o:WHO},
   {h:'over the last 2 weeks',t:'I woke up feeling fresh and rested.',o:WHO},
   {h:'over the last 2 weeks',t:'My daily life has been filled with things that interest me.',o:WHO},
-  {h:'in the last day',t:'How often was your mind somewhere other than what you were doing?',o:OFT},
-  {h:'in the last day',t:'How often did you notice something small you’d usually pass by?',o:OFT},
+  {h:'over the last 2 weeks',t:'How often was your mind somewhere other than what you were doing?',o:OFT}, /* 2 weeks like the rest, to match the check-ins (Kevin, Dec 21) */
+  {h:'over the last 2 weeks',t:'How often did you notice something small you’d usually pass by?',o:OFT},
 ];
 const HARD='If sitting makes you feel further from the world, open your eyes, put your feet on the floor, and tell someone.';
 /* the spoken questions, once a week: about 5 minutes, one at a time (to workshop) */
