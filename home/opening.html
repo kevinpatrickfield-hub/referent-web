@@ -92,6 +92,7 @@ function ring(a,hp){const RY=CY+(480-370)*SS;g.save();g.globalAlpha=a;g.fillStyl
     const span=cs.reduce((x,_,k)=>x+step(k),0)/RR;let t=low?centre+span/2:centre-span/2;
     cs.forEach((c,k)=>{const w=(c===' '?G2:cw(c))/RR,mid=low?t-w/2:t+w/2;if(c!==' '){g.save();g.translate(CX+RR*Math.cos(mid),RY+RR*Math.sin(mid));g.rotate(low?mid-Math.PI/2:mid+Math.PI/2);g.fillText(c,0,0);g.restore()}
       t+=(low?-1:1)*step(k)/RR})};
+  if(LAY==='none'){g.restore();return} /* v0.22: the stone alone, no words */
   if(LAY==='centre'){g.globalAlpha=a*(1-sm(0,.2,hp||0));if('letterSpacing' in g)g.letterSpacing='2px';g.fillText('am i dreaming?',CX,CY);g.restore();return} /* sketch v0.18: alone in the empty stone, where the light will grow; gone in the first fifth of the hold */
   if(LAY==='split'){arc('referent',-Math.PI/2,false);arc('am i dreaming?',Math.PI/2,true)}
   else if(LAY==='side')arc('referent · am i dreaming?',0,false); // running down the right-hand side

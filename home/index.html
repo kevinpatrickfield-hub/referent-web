@@ -343,7 +343,7 @@ function playOpening(){if($('opening'))return;const f=document.createElement('if
 window.referentOpened=()=>{H.opened=1;save();const f=$('opening');if(!f)return;f.style.opacity=0;
   setTimeout(()=>{f.remove();firstNext=true;opening=false;open(ORIENT)},2600)}; /* home shows through, in the same place; then origin's first lesson */
 $('tOpening').onclick=()=>{H.opening=!H.opening;if(H.opening)delete H.opened;save();opLabel()};
-const WORDSL={split:'top and bottom',side:'one side',repeat:'repeating',centre:'centre'},wordsNow=()=>{try{return localStorage.getItem('referent-opening-words')||'split'}catch(e){return 'split'}};
+const WORDSL={split:'top and bottom',side:'one side',repeat:'repeating',centre:'centre',none:'no words'},wordsNow=()=>{try{return localStorage.getItem('referent-opening-words')||'split'}catch(e){return 'split'}};
 function wordsLabel(){$('tWords').textContent='opening words: '+WORDSL[wordsNow()]}wordsLabel(); /* the sketch's three layouts, to compare (Kevin, Dec 21) */
 $('tWords').onclick=()=>{const k=Object.keys(WORDSL),n=k[(k.indexOf(wordsNow())+1)%k.length];try{localStorage.setItem('referent-opening-words',n)}catch(e){}wordsLabel()};
 $('tPlayOpening').onclick=()=>{$('test').hidden=true;window.referentHome();setTimeout(playOpening,700)};
