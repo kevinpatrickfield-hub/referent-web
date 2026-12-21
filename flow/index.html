@@ -63,6 +63,7 @@ body.picking #pnow{opacity:0}
 #pnow{top:calc(66vh + 70px)!important}
 #pline{font-size:15px;line-height:1.5;color:var(--info);font-style:italic;text-align:center;max-width:300px;margin-top:10px;min-height:22px}
 #sizes,.sw{display:flex;justify-content:center;gap:20px;font-size:14px;color:var(--info)}
+#wp{gap:12px;flex-wrap:wrap} /* focus: which of witness's seven to go deeper on */
 #sizes{margin-top:18px}
 #sizes span,.sw span{cursor:pointer;padding:4px 0;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
 #sizes span.on,.sw span.on{color:var(--ink);border-color:var(--ink)}
@@ -129,7 +130,7 @@ body.picking #pnow{opacity:0}
   <div id="holdF"></div>
   <div id="go"><div class="big" id="gobig"></div></div>
   <div id="pbox"><div id="pline"></div><div id="seq"></div><div id="total"></div><div id="sizes"></div>
-    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="pace"><span data-v="0">continuous</span><span data-v="1">woven</span></div></div></div>
+    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">dwell</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="pace"><span data-v="0">continuous</span><span data-v="1">woven</span></div></div></div>
   <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
   <div id="nmrow"></div>
   <div id="rseq"></div>
@@ -174,6 +175,7 @@ const FLOWS=[
   {n:'wander',t:'walking, the eyes open by themselves.',b:[['know',10],['become',20,{k:5}],['know',10]]}, /* a walk, noting 5 things on the way */
   {n:'settle',t:'muddy water, left still, becomes clear.',b:rep(3,[['know',25]],[['become',5]])}, /* the Zen shape: sits with walking between; stretches with tea */
   {n:'dissolve',t:'seven ways to wonder, until the one who wonders is gone.',b:[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',30],['become',5],['wonder',7]]}, /* all 7 of wonder's practices, gaze first and last, become between */
+  {n:'focus',t:'one way of witnessing, three times, deeper each time.',wit:true,b:[['witness',20],['become',7],['witness',20],['become',7],['witness',20]]}, /* three witnesses, two becomes between; the only choice is which (Kevin, Dec 21) */
   {n:'retreat',t:'the day itself becomes the practice.',sizes:[
     {n:'short',g:[RW(10,7,30),[...AN,['know',10]]]},
     {n:'half day',g:[RW(20,15,40),SH(21,20),SH(21,20)]},
@@ -190,7 +192,9 @@ function blocks(f,size,tog){
 }
 /* what a block is, for the schedule: a practice by its name (wonder by which of its 7), a become between sits by what you do */
 const WN7=['gaze','dwell','echo','drift','ask','pour','name','gaze'];
+const WIT7=['gaze','name','dwell','echo','drift','ask','follow']; /* witness's seven, as its picker names them */
 function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
+  if(f.wit&&x[0]==='witness')return WIT7[pick(FLOWS.indexOf(f)).wp||0];
   if(x[0]==='wonder'||x[0]==='witness')return f.n==='dissolve'?WN7[w++]:f.n==='loom'?'ask':x[0];
   if(x[0]!=='become')return x[0];
   if(x[2]&&x[2].k)return 'walk';
@@ -292,9 +296,11 @@ function renderPage(){
   $('seq').classList.toggle('many',b.length>12);
   $('seq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k&&x[0]!=='notice'?`<span class="k">${sv('notice','#808080')}×${x[2].k}</span>`:''}${x[0]==='notice'&&x[2]&&x[2].k>1?`<span class="k">×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */
   $('total').textContent=len(total(b));$('pline').textContent=f.t||'';
-  [['who','tog'],['pace','day']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
+  if(pick(cur).wp==null)pick(cur).wp=0;
+  [['who','tog'],['pace','day'],['wp','wp']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
   /* together matters only where there is wonder to swap for witness */
+  $('wp').style.display=f.wit?'':'none';
   $('who').style.visibility=f.sizes||f.b.some(x=>x[0]==='wonder')?'':'hidden';
   const A=armed();$('pbegin').textContent=A?'begins '+clock(A.at):p.start?'begins '+clock(startAt(p)):'';
   big('gobig','flow',0); /* the page's own sign to hold, flow's wave, not the first practice's (Kevin, Dec 20) */
