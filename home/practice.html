@@ -310,6 +310,8 @@ function flatten(p){const out=gazeMin(p)?[{kind:'gaze',min:gazeMin(p),r:0}]:[];i
 
 function unlock(){audio();wake(true);player=cur.video?vid:audioEl;try{player.muted=false;player.src=silentWav();player.play().catch(()=>{})}catch(e){}}
 $('beginBtn').addEventListener('click',()=>{unlock();begin()});
+/* unlocked for testing: the whole practice in about 10 seconds (Kevin, Dec 20) */
+const devQuick=()=>{try{return parent!==window&&!!parent.referentTester&&!!(parent.referentAllOn&&parent.referentAllOn())}catch(e){return false}};
 async function begin(){
   gapS=+cur.gap||0;seq=flatten(cur);idx=0;running=true;buildDial();$('run').classList.add('on');
   if(seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&gapS))){await micOn();micOff()}
@@ -319,7 +321,7 @@ function showQ(r){const q=cur.qs?cur.qs[Math.min(r,cur.qs.length-1)]:(r>0&&cur.q
 const RP=['say back what you heard, plainly','say how it made you feel'];
 async function startStep(){const s=seq[idx];if(idx===0)bell();else chime();showQ(s.r);if(s.rf&&cur.rp!=null){$('q').textContent=RP[cur.rp];$('q').classList.remove('long','xlong','xxlong')}if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
   document.querySelectorAll('#words span').forEach(e=>e.classList.toggle('on',e.dataset.k===(s.w||s.kind)));
-  t0=Date.now();tEnd=t0+s.min*60000;lastTick=0;lastVoice=t0;clearInterval(tick);tick=setInterval(step,200);
+  t0=Date.now();tEnd=t0+(devQuick()?Math.max(1200,10000*(+s.min||0)/Math.max(.01,seq.reduce((a,x)=>a+(+x.min||0),0))):s.min*60000);lastTick=0;lastVoice=t0;clearInterval(tick);tick=setInterval(step,200);
   if(cur.video)showVid(s);
   if(needsMic(s)){if(await micOn()&&running&&seq[idx]===s){if(s.kind==='gaze'){startRec(true);showVid(s)}else if(s.kind==='respond'&&s.rec)startRec()}}
   else if(s.kind==='listen')listen()}

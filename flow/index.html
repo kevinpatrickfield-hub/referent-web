@@ -136,7 +136,8 @@ const VERSION='0.7';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4a4845', INK='#faf9f6';
 /* ?quick: every minute lasts a second, for testing */
-const QUICK=/[?&]quick\b/.test(location.search), MIN=QUICK?1000:60000;
+const DEVQ=(()=>{try{return parent!==window&&!!parent.referentTester&&!!(parent.referentAllOn&&parent.referentAllOn())}catch(e){return false}})(); /* unlocked in the app: a flow in seconds */
+const QUICK=/[?&]quick\b/.test(location.search)||DEVQ, MIN=DEVQ?150:QUICK?1000:60000;
 
 /* ---- the flows: [sign, minutes]. become between two sits is the open time: a walk, tea, nothing in particular ---- */
 const AN=[['arrive',3],['notice',3,{k:1}]]; /* one noticing on arriving */
