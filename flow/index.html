@@ -61,7 +61,7 @@ body.picking #pnow{opacity:0}
 /* the chosen flow's signs, small, under its name (Kevin, Dec 21: the page looked empty) */
 #rseq{position:absolute;left:24px;right:24px;top:calc(var(--ny,66vh) - 58px);display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;transition:opacity .35s}
 #rseq .b{display:flex;flex-direction:column;align-items:center;gap:3px}#rseq svg{width:24px;height:24px}#rseq i{font-style:normal;font-size:10px;color:var(--info);height:12px}
-#rseq{cursor:pointer;z-index:4} /* the order of the practices above the name (Kevin, Dec 21) */
+#rseq{cursor:pointer;z-index:4}#rseq{flex-wrap:nowrap}#rseq.many{gap:10px 5px}#rseq.many svg{width:17px;height:17px} /* one line always; a long flow's signs smaller, never over the names */ /* the order of the practices above the name (Kevin, Dec 21) */
 #pnow{top:calc(var(--ny,66vh) + 70px)!important}
 #pline{font-size:15px;line-height:1.5;color:var(--info);font-style:italic;text-align:center;max-width:300px;margin-top:10px;min-height:22px}
 #sizes,.sw{display:flex;justify-content:center;gap:20px;font-size:14px;color:var(--info)}
@@ -132,7 +132,7 @@ body.picking #pnow{opacity:0}
   <div id="holdF"></div>
   <div id="go"><div class="big" id="gobig"></div></div>
   <div id="pbox"><div id="pline"></div><div id="seq"></div><div id="total"></div><div id="sizes"></div>
-    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">dwell</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div></div>
+    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">dwell</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="qq"><span class="on"></span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div></div>
   <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
   <div id="nmrow"></div>
   <div id="rseq"></div>
@@ -155,7 +155,7 @@ body.picking #pnow{opacity:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.11';
+const VERSION='0.12';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4a4845', INK='#faf9f6';
 /* ?quick: every minute lasts a second, for testing */
@@ -262,7 +262,7 @@ function cdFill(){if(cur<0)return 0;const A=armed(),left=A?A.at-Date.now():1;
 let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
   const A=st.arm;
   if(A&&!running&&A.at-Date.now()<=0){st.arm=null;save();chime();cur=A.f;
-    const p=pick(cur);R={f:cur,size:p.size,tog:p.tog,t0:A.at};st.run=R;save();startRun(true);return}
+    const p=pick(cur);R={f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
   if(cur<0||!$('page').classList.contains('on'))return;
   cdFill();const a=armed();$('count').textContent=a?mmss(a.at-Date.now()):''};tickC();cdT=setInterval(tickC,250)}
 function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
@@ -272,8 +272,8 @@ const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]?st.cur:-1;
 function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.size:p.size,D?D.tog:p.tog);
   if(D){const left=Math.max(0,DAY-(Date.now()-D.t0)),h=Math.floor(left/3600e3),m=Math.floor(left/60e3)%60,n=b.filter((x,j)=>D.done[j]).length;
     $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
-    $('rseq').innerHTML=b.map((x,j)=>`<div class="b">${sv(x[0],D.done[j]?INK:'#5a5855')}<i></i></div>`).join('');return} /* the day's practices one by one, white when done */
-  $('pkm').textContent=len(total(b));$('rseq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],'#8a8784')}<i>${n>1?'×'+n:''}</i></div>`).join('')}
+    $('rseq').classList.toggle('many',b.length>10);$('rseq').innerHTML=b.map((x,j)=>`<div class="b">${sv(x[0],D.done[j]?INK:'#5a5855')}<i></i></div>`).join('');return} /* the day's practices one by one, white when done */
+  $('pkm').textContent=len(total(b));$('rseq').classList.toggle('many',runs(b).length>10);$('rseq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],'#8a8784')}<i>${n>1?'×'+n:''}</i></div>`).join('')}
 function room(){const c=chosenF();document.body.classList.remove('picking');
   if(c>=0){cur=c;renderPage();$('pk').textContent=FLOWS[c].n;under(c)}
   else{$('pk').textContent='select one';$('pkm').textContent='';$('rseq').innerHTML=''}
@@ -303,6 +303,9 @@ function renderPage(){
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
   /* together matters only where there is wonder to swap for witness */
   $('wp').style.display=f.wit?'':'none';
+  /* one question through the flow (Kevin, Dec 21): a tap steps from each practice's own root question through the 7, carried through every part that asks */
+  {const asks=f.sizes||f.b.some(x=>x[0]==='wonder'||x[0]==='witness'),e=$('qq').firstChild;$('qq').style.display=asks?'':'none';if(p.q==null)p.q=-1;
+   e.textContent=p.q<0?'each its own question':SEVEN[p.q];e.style.fontStyle=p.q<0?'':'italic';e.onclick=()=>{p.q=p.q>=SEVEN.length-1?-1:p.q+1;save();renderPage()}}
   $('who').style.visibility=f.sizes||f.b.some(x=>x[0]==='wonder')?'':'hidden';
   const A=armed();$('pbegin').textContent=A?'begins '+clock(A.at):p.start?'begins '+clock(startAt(p)):'';
   big('gobig','flow',0); /* the page's own sign to hold, flow's wave, not the first practice's (Kevin, Dec 20) */
@@ -347,8 +350,8 @@ function begin(){
   if(armed()){st.arm=null;save();renderPage();return}
   if(p.day){let D=dayOn(cur);const n=blocks(FLOWS[cur],p.size,p.tog).b.length;
     if(!D){D=st.day={f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
-    const j=nextJ(D,n);if(j<0)return;R={f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j};st.run=R;save();startRun(true);return}
-  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={f:cur,size:p.size,tog:p.tog,t0:Date.now()};st.run=R;save();
+    const j=nextJ(D,n);if(j<0)return;R={f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
+  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q};st.run=R;save();
   startRun(true);
 }
 function startRun(fresh){
@@ -432,10 +435,16 @@ const SIT={
     const dash=`stroke-dasharray="${(2*Math.PI*r/4*.7558).toFixed(2)} ${(2*Math.PI*r/4*.2442).toFixed(2)}" transform="rotate(-79)"`;
     return `<defs>${pie('kq',q)}</defs>${rip}<circle r="${r.toFixed(2)}" fill="none" stroke="${G}" stroke-width="5" stroke-linecap="round" ${dash}/><g clip-path="url(#kq)"><circle r="${r.toFixed(2)}" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" ${dash}/></g>`+(dot>0?`<circle r="${(12*(1-.7*(1-dot))).toFixed(2)}" fill="${W}" opacity="${dot.toFixed(3)}"/>`:'')},
   /* wonder: the 3 dots, each breathing in turn; they turn white one by one over the minutes */
-  wonder:(q,t)=>[-31,0,31].map((x,i)=>{const b=.5-.5*Math.cos(2*Math.PI*(t/9000-i/3));return `<circle cx="${x}" r="${(7+2.2*b).toFixed(2)}" fill="${q*3>i+1?W:q*3>i?W:G}" opacity="${q*3>i?(.6+.4*b).toFixed(3):(.75+.25*b).toFixed(3)}"/>`}).join(''),
+  wonder:(q,t)=>[[0,-20],[-24,20],[24,20]].map(([x,y],i)=>{const b=.5-.5*Math.cos(2*Math.PI*(t/9000-i/3));return `<circle cx="${x}" cy="${y}" r="${(7+2.2*b).toFixed(2)}" fill="${q*3>i+1?W:q*3>i?W:G}" opacity="${q*3>i?(.6+.4*b).toFixed(3):(.75+.25*b).toFixed(3)}"/>`}).join('')+qText(),
   /* witness: two rings drawn one after the other over the minutes, as its hold draws them */
-  witness:(q,t)=>[-12,12].map((x,i)=>{const u=cl(q*2-i),C=2*Math.PI*24;return `<circle cx="${x}" r="24" fill="none" stroke="${G}" stroke-width="5"/><circle cx="${x}" r="24" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 ${x} 0)" stroke-dasharray="${(C*u).toFixed(2)} ${C.toFixed(2)}" opacity="${u>0?1:0}"/>`}).join('')
+  witness:(q,t)=>[-12,12].map((x,i)=>{const u=cl(q*2-i),C=2*Math.PI*24;return `<circle cx="${x}" r="24" fill="none" stroke="${G}" stroke-width="5"/><circle cx="${x}" r="24" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 ${x} 0)" stroke-dasharray="${(C*u).toFixed(2)} ${C.toFixed(2)}" opacity="${u>0?1:0}"/>`}).join('')+qText()
 };
+/* the 7 root questions, as wonder and witness have them (Kevin, Dec 21); gaze, name and pour ask nothing */
+const SEVEN=['what is this?','who am I?','who is in control?','what is life?','what is another?','where am I from?','what do I desire?'];
+const ROOTW={dwell:'what is this?',echo:'who am I?',drift:'what is life?'},ROOTT={dwell:'what is another?',echo:'what do I desire?',drift:'who is in control?',follow:'where am I from?'};
+function qNow(){if(!SEC||!R)return '';const l=SEC.lab||SEC.n;if(['gaze','name','pour'].includes(l))return '';
+  if(R.q!=null&&R.q>=0)return SEVEN[R.q];const t=SEC.n==='witness';return (t?ROOTT:ROOTW)[l]||'what is this?'}
+const qText=()=>{const q=qNow();return q?`<text y="47" text-anchor="middle" font-size="5" font-style="italic" fill="#8a8784" font-family="-apple-system,Helvetica,sans-serif">${esc(q)}</text>`:''};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* a prompt for each noticing, as notice is now heard, not photographed (Kevin, Dec 20): it moves on with each tap */
 const PROMPTS=['what do you hear?','what is moving?','what is closest?','what is the light doing?','what is still?','what is underfoot?','what is this?'];
