@@ -190,7 +190,7 @@ function fitStage(){
 const stageK=()=>parseFloat(document.documentElement.style.getPropertyValue('--k'))||1;
 fitStage();addEventListener('resize',fitStage);
 /* the journey's length: keep in step with DAYS in light-list's Journal.kt */
-const DAYS=21, THINGS=3, ITEM_MAX=60; // 3 things, 7 minutes each (Kevin, Dec 15: nari-kiru)
+const DAYS=21, ITEM_MAX=60;let THINGS=3; // 3 things, 7 minutes each (Kevin, Dec 15: nari-kiru)
 const HOLD_DELAY=0,LINES_MS=3600, OPEN_MS=2400, HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
 const SAMPLE=['make the bed','stretch','answer one letter','water the plants','clear the counter'];
 const K='referent-home-begin';
@@ -200,13 +200,15 @@ const $=id=>document.getElementById(id);
 const blank=()=>({start:null,lists:{},closed:false,number:1,off:0,seenHow:false,run:null,nameHidden:false,set:null});
 let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
+/* the versions (Kevin, Dec 21): each journey completed opens the next, set in advance: 3 actions of 7 minutes, then 3 of 14, then 1 of 40 */
+const VER=Math.min(3,J.number||1),VP=[[3,7],[3,14],[1,40]][VER-1];THINGS=VP[0];
 /* the days whose list has been set (held into place); from before v0.14, a list already written counts as set */
 for(const d in J.lists)if(J.lists[d].length>THINGS)J.lists[d]=J.lists[d].slice(0,THINGS); // lists from the 5-thing version
 if(!Array.isArray(J.set))J.set=Object.keys(J.lists).filter(d=>J.lists[d].length===THINGS&&J.lists[d].every(x=>x.t.trim()));
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 /* short timers (10 seconds) are for testing and never kept: every launch starts with 5-minute timers */
 let shortT=window.parent!==window&&!!parent.referentTester;
-const timerMs=()=>shortT?10e3:420e3;
+const timerMs=()=>shortT?10e3:VP[1]*60e3;
 
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
@@ -216,6 +218,9 @@ const dayIndex=()=>J.start?dayNum(today())-dayNum(J.start):0;
 const dateAt=i=>J.start?addDays(J.start,i):null;
 const listAt=d=>J.lists[d]||Array.from({length:THINGS},()=>({t:'',d:false,m:false}));
 const todayList=()=>listAt(today());
+/* a deeper version left untouched for 7 days ends, and the one before it returns (Kevin, Dec 21) */
+if(VER>1&&J.start&&!J.closed){const last=[J.start,...Object.keys(J.lists)].sort().pop(),gap=(new Date(today())-new Date(last))/864e5;
+  if(gap>=7){J.number--;J.start=null;J.lists={};J.set=[];J.run=null;save();location.reload()}}
 const editToday=()=>{const d=today();if(!J.lists[d])J.lists[d]=listAt(d);return J.lists[d]};
 /* one bar to begin; once one action has had its 7 minutes, two more appear (Kevin, Dec 20) */
 const everDone=()=>Object.values(J.lists).some(l=>l.some(x=>x.d));
@@ -558,8 +563,9 @@ const WHY='<div class="why"><h2>by design</h2>'+
 /* one page, one step: the ? says only what comes next, and changes as you go (Kevin's wording, instructions doc, Dec 17) */
 let hp=0;const NP=2; /* the steps, then tips, swiped to (Kevin, Dec 17) */
 /* the first two lines show from the start (Kevin, Dec 17); the ? turns white whenever its words have changed since it was last opened (J.howAt) */
-const howStage=()=>!everDone()?0:!Object.keys(J.lists).some(d=>J.lists[d].filter(x=>x.d).length>=THINGS)?1:((J.cp||0)>=1||J.number>1)?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
-function howText(){const A='Choose 3 actions.',B='Give each one your undivided attention for 7&nbsp;minutes.'; /* the hold is taught once, in arrive; here it's in the tips (Kevin, Dec 17) */
+const howStage=()=>VER>1?2+VER:!everDone()?0:!Object.keys(J.lists).some(d=>J.lists[d].filter(x=>x.d).length>=THINGS)?1:((J.cp||0)>=1||J.number>1)?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
+function howText(){const A='Choose 3 actions.',B='Give each one your undivided attention for 7&nbsp;minutes.';
+  if(VER>1)return '<div class="plainwrap"><p class="plain">'+(VER===2?'Now 3 actions of 14&nbsp;minutes a day, on 21&nbsp;days.':'Now 1 action of 40&nbsp;minutes a day, on 21&nbsp;days.')+'</p><p class="plain">Each full day counts.</p></div>'; /* each version's line, which relights the ? */ /* the hold is taught once, in arrive; here it's in the tips (Kevin, Dec 17) */
   const t=[[A,B],[A,B,'Become 3 actions in one day.'],['Become 3 actions a day, on 7&nbsp;days. Each full day counts.'],['Become 3 actions a day, on 21&nbsp;days. Each full day counts.']][howStage()];
   return '<div class="plainwrap">'+t.map(x=>'<p class="plain">'+x+'</p>').join('')+'</div>'}
 const TIPS='<div class="plainwrap"><p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Hold an action to begin it.</p><p class="plain">Interrupted? Hold it again to start it over.</p></div>';
@@ -602,7 +608,7 @@ function openReview(){
   $('review').hidden=false;
 }
 press($('again'),{ms:AGAIN_HOLD_MS,draw:p=>{$('again').querySelector('i').style.width=(p*100)+'%'},
-  onHold:()=>{$('again').querySelector('i').style.width='0';J.start=null;J.lists={};J.closed=false;J.run=null;J.number++;stopTimer();save();render(true)}});
+  onHold:()=>{$('again').querySelector('i').style.width='0';J.start=null;J.lists={};J.closed=false;J.run=null;J.number++;stopTimer();save();location.reload()}}); /* the next version: its own number of bars and minutes */
 
 /* ---- test settings ---- */
 function openTest(){$('tHead').textContent='test settings · v'+VERSION;$('tShort').textContent='short timers (10 seconds): '+(shortT?'on':'off');$('test').hidden=false}
