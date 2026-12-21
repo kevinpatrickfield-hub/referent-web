@@ -15,7 +15,7 @@ canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block}
 
 <script src="signs.js"></script>
 <script>
-/* referent · opening, in the app (from the exploration "referent · opening", v0.18, Dec 21). The first open: the plain stone,
+/* referent · opening, in the app (from the exploration "referent · opening", v0.20, Dec 21). The first open: the plain stone,
    the words round it; hold and a soft light grows in it, breathes once and shrinks into a dot no wider than a line; the
    outline fades; one line, then two, then three, loosely joined, turning until they lock into home's three axes, and the
    figure settles as home. Then the app takes over: the home screen is underneath, in the same place, and origin's first
@@ -52,7 +52,7 @@ const STONE=new Path2D('M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 
 const SS=.27;let CX=180,CY=210; // the centre: home's centre, where the light grows (measured from home's own star when inside the app)
 
 /* ---- the timeline, in seconds after the hold completes ---- */
-const TL={fade:[0,3],breath:[0,2],shrink:[2,7],grow:[[7.2,10.2],[10.2,13.2],[13.2,16.2]],tilt:12.7,lock:[16.8,21.8],spin:21.8,end:25.6};
+const TL={fade:[0,3],breath:[0,2],shrink:[2,7],grow:[[7.2,10.2],[10.2,13.2],[14.4,17.4]],tilt:14,lock:[18,23],spin:23,end:28.6}; /* v0.20: a point, one line, two lines, all still; then motion, and only then the third line (Kevin) */ /* v0.19: everything greys together, then what is open fades slowly to white (Kevin) */
 let DOT=AW*U/2; // the dot: as wide as a line, no wider
 const nrm=v=>{const n=Math.hypot(...v);return v.map(x=>x/n)};
 const RT=RF[0].map((_,c)=>RF.map(r=>r[c]));
@@ -92,6 +92,7 @@ function ring(a,hp){const RY=CY+(480-370)*SS;g.save();g.globalAlpha=a;g.fillStyl
     const span=cs.reduce((x,_,k)=>x+step(k),0)/RR;let t=low?centre+span/2:centre-span/2;
     cs.forEach((c,k)=>{const w=(c===' '?G2:cw(c))/RR,mid=low?t-w/2:t+w/2;if(c!==' '){g.save();g.translate(CX+RR*Math.cos(mid),RY+RR*Math.sin(mid));g.rotate(low?mid-Math.PI/2:mid+Math.PI/2);g.fillText(c,0,0);g.restore()}
       t+=(low?-1:1)*step(k)/RR})};
+  if(LAY==='none'){g.restore();return} /* v0.22: the stone alone, no words */
   if(LAY==='centre'){g.globalAlpha=a*(1-sm(0,.2,hp||0));if('letterSpacing' in g)g.letterSpacing='2px';g.fillText('am i dreaming?',CX,CY);g.restore();return} /* sketch v0.18: alone in the empty stone, where the light will grow; gone in the first fifth of the hold */
   if(LAY==='split'){arc('referent',-Math.PI/2,false);arc('am i dreaming?',Math.PI/2,true)}
   else if(LAY==='side')arc('referent · am i dreaming?',0,false); // running down the right-hand side
@@ -99,11 +100,15 @@ function ring(a,hp){const RY=CY+(480-370)*SS;g.save();g.globalAlpha=a;g.fillStyl
     let t=-Math.PI/2-(ws.slice(0,8).reduce((x,y)=>x+y,0)+7*sp)/2/RR;[...(P+P+P)].forEach((c,k)=>{const w=ws[k%P.length],mid=t+w/2/RR;
       g.save();g.translate(CX+RR*Math.cos(mid),RY+RR*Math.sin(mid));g.rotate(mid+Math.PI/2);g.fillText(c,0,0);g.restore();t+=(w+sp)/RR})}
   g.restore()}
+/* which signs are open on home: the same lit state home shows (its locked signs are dim) */
+const HID={arrive:'arrive',become:'begin',notice:'look',know:'rest',wonder:'ask',witness:'witness'},LIT={};
+function readLit(){SIGNS.forEach(([,n])=>{let on=0;try{const b=parent.document.querySelector('.sign[data-id="'+HID[n]+'"]');on=b&&!b.classList.contains('dim')&&!b.classList.contains('empty')?1:0}catch(e){}LIT[n]=on})}
+readLit();
 function axes(tb,core){
   const k=sm(TL.tilt,TL.spin,tb),wob=Math.sin(Math.PI*sm(TL.tilt,TL.spin,tb));
   const R=mul(RF,mul(rot(AXIS,ANGLE*(1-k)),rot([.2,1,.1],.9*wob*Math.sin((tb-TL.tilt)*.45))));
-  const loose=sm(TL.grow[1][0],TL.grow[2][1],tb)*(1-sm(TL.lock[0],TL.lock[1],tb));
-  const grey=sm(TL.spin,TL.spin+1.4,tb),gap=sm(TL.spin,TL.spin+1.2,tb),dash=sm(TL.spin,TL.spin+1.4,tb),settle=dash;
+  const loose=sm(TL.tilt,TL.tilt+2,tb)*(1-sm(TL.lock[0],TL.lock[1],tb));
+  const grey=sm(TL.spin,TL.spin+1.4,tb),open=sm(TL.spin+2,TL.spin+5,tb),gap=sm(TL.spin,TL.spin+1.2,tb),dash=sm(TL.spin,TL.spin+1.4,tb),settle=dash;
   const P=(v,r)=>[CX+v[0]*r*KF*U,CY+v[1]*r*KF*U,v[2]*r*KF];
   const segs=[];
   [[1,0,0],[0,1,0],[0,0,1]].forEach((e,ai)=>{const gw=sm(TL.grow[ai][0],TL.grow[ai][1],tb);if(gw<=0)return;
@@ -111,7 +116,7 @@ function axes(tb,core){
     const dir=nrm(ap(R,e.map((x,j)=>x+drift[j])));
     [1,-1].forEach(sg=>{const v=dir.map(x=>x*sg),len=AL*s23*gw/(1-(1-s23)*sm(TL.tilt,TL.spin,tb));
       const near=1-dash*(1-sm(-.14,.14,v[2])),shade=1;
-      const arm=Math.min(len,AR-5.5);segs.push({v,a:0,b:arm,al:1,c:0,z:0});
+      const arm=Math.min(len,AR-5.5);segs.push({v,a:0,b:arm,al:1,c:grey*(1-open),z:0}); /* origin's asterisk: open from the start, as on home */
       if(len>arm){const st=arm+(AR+AG+5.5-arm)*gap;
         if(near>0)segs.push({v,a:st,b:len,al:near*(dash+(1-dash)*shade),c:grey,z:v[2]});
         if(near<1)[1,2,3].forEach(k=>{const a=k*(AR+AG)+DW/2,b=k*(AR+AG)+AR-DW/2;segs.push({v,a:Math.max(a,st),b,al:1-near,c:grey,z:v[2]-.001})})}})});
@@ -120,7 +125,7 @@ function axes(tb,core){
     const w=r=>AW*U*(1+TK*s.v[2]*r/(AL*i3)*settle);
     rod(p1,p2,w(s.a),w(s.b),s.c,s.al)});
   if(tb<TL.grow[0][1]+.1&&core>0){g.globalAlpha=core;g.fillStyle=INK;g.beginPath();g.arc(CX,CY,DOT,0,7);g.fill();g.globalAlpha=1}
-  SIGNS.forEach(([e,n,i])=>{const a=sm(TL.spin+.2+i*.25,TL.spin+2.2+i*.25,tb)*.22;if(a<=0)return;
+  SIGNS.forEach(([e,n,i])=>{const a=sm(TL.spin,TL.spin+1.4,tb)*(.22+.78*open*LIT[n]);if(a<=0)return; /* all six come in grey together with the lines; the ones open on home then fade white */
     const v=ap(R,e),q=P(v,AL*134/(AL*U*KF*s23)*(U/(170/320)));g.globalAlpha=a;g.drawImage(IMG[n],q[0]-34.5,q[1]-34.5,69,69);g.globalAlpha=1});
 }
 function rod(p1,p2,w1,w2,grey,al){
