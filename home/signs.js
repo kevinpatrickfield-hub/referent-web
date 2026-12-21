@@ -19,7 +19,7 @@ const G={
   become:c=>L(c,-36,18,12,18)+L(c,-24,0,24,0)+L(c,-12,-18,36,-18), /* 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20) */
   notice:c=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
   know:c=>`<circle r="32" stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none" stroke-dasharray="37.98 12.29" transform="rotate(-79)"/>`+D(c,0,0,12), /* 4 arcs on the diagonals, like notice's corners closed round a point (Kevin, Dec 20) */
-  wonder:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
+  wonder:c=>D(c,0,-20,7)+D(c,-24,20,7)+D(c,24,20,7), /* to try (Kevin, Dec 21): 3 dots as a triangle, point up, the triangle of reference before its lines */ wonderRow:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
   witness:c=>O(c,-12,0,24)+O(c,12,0,24), /* two of arrive's circles, simply overlapping: arriving together; calmer and no wider than the rest (Kevin, Dec 20) */
   flow:c=>P(c,WAVE),
   reflect:(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);return P(c,`M-42 ${h}L-14 -${h}L-14 ${h}L14 -${h}L14 ${h}L42 -${h}`)}, /* a saw wave, 5 strokes (Kevin, Dec 20); also the one sign for speaking: its height follows the voice, lv 0 (flat) to 1 (the sign) to 1.25 (loud) */
