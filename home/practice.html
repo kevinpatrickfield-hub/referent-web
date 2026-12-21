@@ -28,6 +28,7 @@ body.picking #holdS{display:none}
 /* on iPhone the name, time and marks sit lower, with more air under the sign; on the Light Phone --cy is 0, so they stay put (Kevin, Dec 20) */
 #pkb{position:absolute;left:0;right:0;top:calc(282px + var(--cy,0px)*.4);height:62px;z-index:3;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1.4}
 #pk{display:block;font-size:18px;line-height:25px;height:25px;transition:opacity .4s}
+#pq{position:absolute;left:30px;right:30px;top:calc(240px + var(--cy,0px)*.4);height:34px;z-index:3;text-align:center;color:var(--info);font-style:italic;font-size:15px;transition:opacity .4s}body.picking #pq{opacity:0;pointer-events:none}
 #pkm{display:block;color:var(--info);font-size:13px;margin-top:4px;height:18px}
 #nmrow{position:absolute;left:180px;top:calc(282px + var(--cy,0px)*.4);height:30px;z-index:4}
 #nmrow span{position:absolute;top:-12px;padding:12px 14px 22px;line-height:25px;transform:translateX(-50%);white-space:nowrap;font-size:18px;color:var(--ink);transition:left .35s ease,color .35s ease,opacity .35s ease;cursor:pointer}
@@ -80,6 +81,7 @@ body.busy #name{opacity:0!important;pointer-events:none!important;transition:opa
   <svg id="stoneS" viewBox="-30 -20 760 990" aria-hidden="true"></svg>
   <div id="holdS"></div>
   <div id="pick"><button id="edit" class="fd">edit</button><div id="pd"></div><div id="pb"></div><div id="pt"></div></div><div id="pdots" class="fd"></div>
+  <button id="pq" class="fd" aria-label="the question"></button>
   <button id="pkb" class="fd"><span id="pk"></span><span id="pkm"></span></button>
   <div id="nmrow"></div>
 </section>
@@ -409,12 +411,15 @@ const VMAX=NOW_P==='witness'?1:3; /* Kevin, Dec 21: the mirror is wonder's secon
 let VER=1;{const j=rd();VER=Math.min(VMAX,j.ver||1);
   const last=Math.max(j.verAt||0,...Object.values(j[DK(VER)]||{}));
   if(VER>1&&Date.now()-last>=7*864e5){delete j[DK(VER)];VER--;if(VER===1){AG=true;j.again=1}delete j[DK(VER)];j.ver=VER;j.verAt=Date.now();try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}}}
-const HELD={share:'who is in control?',drift:'what is life?',echo:'what is another?'};
+/* the 7 root questions (Kevin, Dec 21): one for each practice that asks, each used once; a tap on the question steps through
+   all 7, and the room opens on the root again next time. They replace version 2's held-back questions */
+const SEVEN=['what is this?','who am I?','who is in control?','what is life?','what is another?','where am I from?','what do I desire?'];
+const ROOT={share:'what is this?',echo:'who am I?',drift:'what is life?',sharet:'what is another?',echot:'what do I desire?',driftt:'who is in control?',followt:'where am I from?'};
+const QPICK={};
 const VX=new WeakMap();
-function vx(p){if(VER===1)return p;let c=VX.get(p);if(c)return c;c=clone(p);
-  if(NOW_P!=='witness'&&VER===2&&HELD[p.id])c.q=HELD[p.id];
+function vx(p){let c=VER===1?p:VX.get(p);if(!c){c=clone(p);
   if(NOW_P!=='witness'&&VER===3){c.steps=c.steps.map(x=>Object.assign({},x,{min:+x.min*2}));if(+c.pre)c.pre=+c.pre*2;if(+c.close)c.close=+c.close*2}
-  VX.set(p,c);return c}
+  VX.set(p,c)}if(ROOT[p.id])c.q=QPICK[p.id]||ROOT[p.id];return c}
 const doneMap=j=>j[DK(VER)]||{};
 const doneN=()=>Object.keys(doneMap(rd())).filter(k=>IDS7.includes(k)).length;
 /* all 7 of this version done: the next one opens (seen the next time the room opens) */
@@ -429,12 +434,13 @@ function FADE(p){if(document.body.classList.contains('busy'))return;document.que
 /* the stone and its sign, as in every practice */
 const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
 {const cx=350,cy=370,INK='#faf9f6';let sg='';
- if(NOW_P==='wonder')sg=[-1,0,1].map(i=>`<circle class="pc" cx="${cx+i*124}" cy="${cy}" r="28" fill="${INK}" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`).join('');
+ const TRI=[[0,-80],[-96,80],[96,80]]; /* wonder's sign is a triangle of 3 dots, point up (Kevin, Dec 21) */
+ if(NOW_P==='wonder')sg=TRI.map(([dx,dy])=>`<circle class="pc" cx="${cx+dx}" cy="${cy+dy}" r="28" fill="${INK}" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`).join('');
  else{const r=92,o=46,W=19.2,C=2*Math.PI*r,y=Math.sqrt(r*r-o*o),GAP=5;
   const ar=(s,col,w)=>`<circle class="pr" data-s="${s<0?0:1}" cx="${cx+s*o}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="0 ${C}" transform="rotate(-90 ${cx+s*o} ${cy})" data-c="${C}"/>`;
   const over=(id,yc,s)=>`<clipPath id="${id}k" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${yc}" r="22"/></clipPath><clipPath id="${id}" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${yc}" r="30"/></clipPath><g clip-path="url(#${id}k)">${ar(s,'#000',W+2*GAP)}</g><g clip-path="url(#${id})">${ar(s,INK,W)}</g>`;
   sg=ar(-1,INK,W)+ar(1,INK,W)+over('wk1',cy-y,-1)+over('wk2',cy+y,1)} /* witness: the hold draws the two rings interlocked, each over the other once (Kevin, Dec 21); at rest the sign is the plain overlap (Dec 20) */
- const GR='#4a4845',grey=NOW_P==='wonder'?[-1,0,1].map(i=>`<circle cx="${cx+i*124}" cy="${cy}" r="28" fill="${GR}"/>`).join(''):[-1,1].map(s=>`<circle cx="${cx+s*46}" cy="${cy}" r="92" fill="none" stroke="${GR}" stroke-width="19.2"/>`).join(''); /* the sign rests grey; the hold draws it white (Kevin, Dec 20) */
+ const GR='#4a4845',grey=NOW_P==='wonder'?TRI.map(([dx,dy])=>`<circle cx="${cx+dx}" cy="${cy+dy}" r="28" fill="${GR}"/>`).join(''):[-1,1].map(s=>`<circle cx="${cx+s*46}" cy="${cy}" r="92" fill="none" stroke="${GR}" stroke-width="19.2"/>`).join(''); /* the sign rests grey; the hold draws it white (Kevin, Dec 20) */
  $('stoneS').innerHTML=`<g transform="translate(350 480) scale(2.5) translate(-350 -370)"><g>${grey}</g><g>${sg}</g></g>`} /* no stone in the practices: the sign alone, much bigger, where the stone was; the stone is the logo now (Kevin, Dec 20) */
 function sDraw(p){if(NOW_P==='wonder')document.querySelectorAll('.pc').forEach((c,i)=>{const q=Math.max(0,Math.min(1,p*3-i));c.style.transform='scale('+(q*(2-q)).toFixed(3)+')'});
   else document.querySelectorAll('.pr').forEach(c=>{const i=+c.dataset.s,C=+c.dataset.c,q=Math.max(0,Math.min(1,p*2-i));c.setAttribute('stroke-dasharray',(C*q).toFixed(1)+' '+C)})} /* witness: one circle, then the other joins it (Kevin, Dec 20) */
@@ -443,7 +449,7 @@ window.demoSign=window.demoOpening=()=>{if(running)return;const t0=performance.n
 
 /* the room */
 function dots7(at){const d=doneMap(rd());$('pdots').innerHTML=PRAC().map((q,j)=>`<i class="${d[q.id]?'dn':''}${j===at?' on':''}"></i>`).join('')}
-function room(){const p=chosenP();dots7(p?PRAC().indexOf(p):-1);$('pk').textContent=p?NM(p):'select a practice';$('pkm').textContent=p?fm(p):'';
+function room(){const p=chosenP();$('pq').textContent=p&&ROOT[p.id]?p.q:'';dots7(p?PRAC().indexOf(p):-1);$('pk').textContent=p?NM(p):'select a practice';$('pkm').textContent=p?fm(p):'';
   document.body.classList.remove('picking');$('nmrow').style.transform='';$('nmrow').querySelectorAll('span').forEach(s=>s.classList.toggle('far',true))}
 /* tester: complete today marks only the practice in the middle, and stays on it (Kevin, Dec 21; it used to mark all 7) */
 window.completeDay=undo=>{const ps=PRAC(),p=document.body.classList.contains('picking')?ps[pi]:(chosenP()||cur);if(!p)return;const j=rd(),k=DK(VER);j[k]=j[k]||{};
@@ -461,6 +467,7 @@ function choose(){chosen=PRAC()[pi].id;try{localStorage.setItem(PK,chosen)}catch
 /* edit, save and cancel come back here */
 function show(p){cur=p;go('vShow');const i=PRAC().indexOf(p);if(i>=0){openPick();pick(i)}else room()}
 $('pkb').addEventListener('click',e=>{if(running)return;if(document.body.classList.contains('picking')){const r=$('pkb').getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),k=r.width/360;if(Math.abs(dx)>60*k){pick(pi+(dx>0?1:-1));return}choose()}else openPick()}); /* a tap left or right of the middle name picks its neighbour, even just under the words (Kevin, Dec 21) */
+$('pq').addEventListener('click',()=>{if(running)return;const p=chosenP();if(!p||!ROOT[p.id])return;QPICK[p.id]=SEVEN[(SEVEN.indexOf(p.q)+1)%SEVEN.length];vx(p);room()});
 let swiped=false;
 $('nmrow').addEventListener('click',e=>{const s=e.target.closest('span');if(!s||swiped)return;e.stopPropagation();const j=+s.dataset.j;if(j===pi)choose();else pick(j)});
 $('edit').addEventListener('click',()=>edit(cur));
