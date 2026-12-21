@@ -31,6 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .day.today{border-color:var(--ink)}
 .day img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:0;transition:opacity 1.4s ease}
 .day img.in{opacity:1}
+body.v7 #days{grid-auto-flow:row}
 body.end #days{top:var(--endTop,92px);gap:4px;grid-template-rows:repeat(3,42px);grid-template-columns:repeat(7,42px);pointer-events:auto}
 body.end .day{width:42px;height:42px}
 #dev{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:var(--info);opacity:0;transition:opacity 2s ease 1.6s;z-index:3}
@@ -202,7 +203,10 @@ const dayIndex=()=>J.start?dayNum(today())-dayNum(J.start):0;
    was. Nothing resets and nothing is erased */
 const frames=()=>Object.keys(J.shots).sort();
 /* 3 windows a day (Kevin, Dec 20): a day's first frame keeps the plain date as its key, the next ones date#2, date#3; 7 full days in a row fill the roll of 21 */
-const PER=3,dayOf=k=>k.slice(0,10),countOn=d=>Object.keys(J.shots).filter(k=>dayOf(k)===d).length;
+/* the versions (Kevin, Dec 21): each roll completed opens the next: 3 windows a day, then 7 windows a day, then 3 dark
+   windows (the picture stays closed: only what you hear, feel, smell, taste). Every roll is 21 frames */
+const VER=Math.min(3,J.number||1),DARK=VER===3;
+const PER=[3,7,3][VER-1],dayOf=k=>k.slice(0,10),countOn=d=>Object.keys(J.shots).filter(k=>dayOf(k)===d).length;
 const newKey=()=>{const d=today(),n=countOn(d);return n?d+'#'+(n+1):d};
 /* a day before today left short of 3 starts the 7 over: its frames, and all before it, leave the roll (kept aside in J.past) */
 /* any 7 full days, not in a row (Kevin, Dec 20): only a past day with fewer than 3 windows leaves the roll; full days stay */
@@ -214,6 +218,9 @@ const fmtDate=s=>{const [y,m,d]=s.slice(0,10).split('-').map(Number);return new 
 const fmtTime=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(' ','').toLowerCase();
 /* none: before a journey. look: today's photo not yet taken. rest: taken. end: the journey is over */
 const ended=()=>!!J.start&&frames().length>=J.len;
+/* a deeper version left untouched for 7 days ends, and the one before it returns (Kevin, Dec 21) */
+if(VER>1&&J.start&&!ended()){const last=[J.start,...frames().map(dayOf)].sort().pop();if(dayNum(today())-dayNum(last)>=7){J.number--;J.start=null;J.shots={};J.revealed=false;save();location.reload()}}
+document.body.classList.toggle('v7',PER===7);document.body.classList.toggle('dark',DARK);
 const toDevelop=()=>{const f=frames();return f.length?Math.max(0,DEVELOP-(dayNum(today())-dayNum(f[f.length-1]))):DEVELOP};
 function mode(){if(!J.start)return'none';if(ended())return'end';return countOn(today())>=PER?'rest':'look'}
 
@@ -334,7 +341,7 @@ async function openCam(){
   $('camMsg').textContent='';vfDraw(0);
   const VID={facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},gum=c=>navigator.mediaDevices.getUserMedia(c);
   /* camera and microphone asked for together, one prompt; the microphone is kept for the words after the photo (Kevin, Dec 21) */
-  const got=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?gum({video:VID,audio:voiceOK()}).catch(()=>gum({video:VID,audio:false})).then(s=>s,()=>null):Promise.resolve(null);
+  const got=DARK?Promise.resolve(null):navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?gum({video:VID,audio:voiceOK()}).catch(()=>gum({video:VID,audio:false})).then(s=>s,()=>null):Promise.resolve(null);
   // locked in: the stone fades and the corners grow out into the window (Kevin, Dec 19)
   const sp=$('stoneP');sp.style.transition='opacity 1.2s ease';sp.style.opacity=0;around.setAttribute('d','');
   await new Promise(ok=>{const t0=performance.now(),D=1500;const st=()=>{const q=Math.min(1,(performance.now()-t0)/D),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
@@ -342,6 +349,7 @@ async function openCam(){
     sign.innerHTML='<path d="'+cornersPath(CX,cy,h,arm)+'" stroke="'+mix(INK,GREY,e)+'" stroke-width="'+w+'"/>';
     if(q<1)requestAnimationFrame(st);else ok()};requestAnimationFrame(st)});
   stream=await got;
+  if(DARK){camOpen=false;pending=newKey();J.shots[pending]={id:null,t:Date.now(),note:'',dark:1};save();buzz(60);$('black').classList.add('on');setTimeout(()=>{sign.innerHTML='';openNotice()},1400);return} /* a dark window: no picture, straight to the words */
   if(!stream){closeCam();camOpen=false;pending=newKey();J.shots[pending]={id:null,t:Date.now(),note:''};save();openNotice();return} /* no camera: straight to the words */
   video.srcObject=stream;try{await video.play()}catch(e){}
   cancelAnimationFrame(vfRaf);const vc=$('vfc').getContext('2d');const paint=()=>{if(!stream)return;const c=crop();if(c)vc.drawImage(video,c[0],c[1],c[2],c[2],0,0,360,360);vfRaf=requestAnimationFrame(paint)};vfRaf=requestAnimationFrame(paint);
@@ -372,7 +380,7 @@ async function take(){
 }
 
 /* ---- the note: KEEP keeps the words; SKIP leaves none ---- */
-function openNotice(){$('nIn').value='';$('notice').classList.remove('out','kept','voice');$('notice').hidden=false;
+function openNotice(){$('nIn').value='';$('nIn').placeholder='what do you notice?'; /* with no microphone the typing page showed nothing at all */$('notice').classList.remove('out','kept','voice');$('notice').hidden=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>$('notice').classList.add('on')));
   if(voiceOK())openVoice();else{$('nStage').hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),400)}}
 function closeNotice(keep){dropMic();
@@ -477,7 +485,7 @@ $('oBack').onclick=e=>{e.stopPropagation();closeOne()};
 let againP=0;
 press($('again'),{ms:AGAIN_MS,wait:0,back:300,draw:p=>{againP=p;drawCorners($('againG'),20,20,10,7,mix(DIM,INK,p),2)},
   onHold:async()=>{againP=0;await clearPhotos();Object.values(urls).forEach(u=>u&&URL.revokeObjectURL(u));urls={};
-    [...daysEl.children].forEach(d=>d.innerHTML='');J.start=null;J.shots={};J.revealed=false;J.number++;J.off=0;save();render()}});
+    [...daysEl.children].forEach(d=>d.innerHTML='');J.start=null;J.shots={};J.revealed=false;J.number++;J.off=0;save();location.reload()}}); /* the next version: its own windows */
 
 /* ---- the name goes home; the ? opens the pages ---- */
 /* the words never take you out; only the symbol does (Kevin, Dec 19) */
@@ -490,8 +498,9 @@ const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, on
 /* one page, only the next step, changing as you go; the ? turns white when its words have changed since it was last opened (J.howAt; Kevin, Dec 17) */
 let hp=0;const NP=2; /* the step, then tips, swiped to (Kevin, Dec 17) */
 const TIPS='<p class="plain" style="font-size:12px;opacity:.75;margin:0 0 10px">tips</p><p class="plain">Hold to open a window. Hold again to notice.</p>';
-const howStage=()=>!frames().length&&!J.full?0:!J.full?1:(J.cp||0)>=1||J.number>1?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
-function showHow(i){hp=Math.max(0,Math.min(NP-1,i||0));const t=[['Open one window a day, and notice.'],['Notice one moment a day. Your gallery develops 3 days after you fill the 21 windows.']][howStage()];
+const howLines=()=>{const st=howStage();return st===4?['Now 7 windows a day. Your gallery develops 3 days after you fill the 21.']:st===5?['Now 3 dark windows a day. The picture stays closed: notice what you hear, feel, smell and taste, and say it.']:st===0?['Open a window, and notice.']:['Notice 3 moments a day. Your gallery develops 3 days after you fill the 21 windows.']};
+const howStage=()=>VER>1?2+VER:!frames().length&&!J.full?0:!J.full?1:(J.cp||0)>=1||J.number>1?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
+function showHow(i){hp=Math.max(0,Math.min(NP-1,i||0));const t=howLines();
   $('howBody').innerHTML=hp?TIPS:t.map(x=>'<p class="plain">'+x+'</p>').join('');$('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
 $('how').onclick=()=>{if(window.parent!==window&&parent.referentLesson){parent.referentLesson('look');return}J.howAt=howStage();save();document.body.classList.remove('fresh');showHow(0);$('howPage').hidden=false};
 /* no hold to begin the first roll: closing the ? pages the first time begins it, as in arrive and become (Dec 16) */
@@ -525,7 +534,7 @@ window.demoOpening=()=>{if(opening)return;const keep=J.start?JSON.stringify(J):n
 /* the doorway (Kevin, Dec 17): the ? opens this practice's lesson in orient, which holds the how-to and tips.
    Orient reads them here, and marks the stage it showed (referent-home-seen-look); reading it back turns the ? grey,
    and the first time, once this page is showing, starts quietly as closing the ? used to */
-window.referentHowNow=()=>({stage:howStage(),text:[['Open one window a day, and notice.'],['Notice one moment a day. Your gallery develops 3 days after you fill the 21 windows.']][howStage()],tips:['Hold to open a window. Hold again to notice.']});
+window.referentHowNow=()=>({stage:howStage(),text:howLines(),tips:['Hold to open a window. Hold again to notice.']});
 function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-home-seen-look')}catch(e){}
   if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full){firstSeen()}}else if(full)render()}
 window.referentShown=()=>lessonSync(true);
