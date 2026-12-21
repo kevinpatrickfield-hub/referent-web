@@ -8,7 +8,7 @@
 /* referent · gather (Kevin, Dec 21; the gather doc): how a circle of up to 7 finds time to practise together. Someone
    offers a practice or a flow, now or at a time, and a place if they like. A countdown runs beside the offerer's dot;
    whoever wants to holds to join; at zero it begins for everyone who joined. Anyone can hold an offer to suggest
-   another time; the offerer can accept it. No check-ins, no messages, no sound: offers show as light.
+   another time; the offerer can accept it. Offers show as light, never sound. Before and after, letters: each speaks once, then hears the others.
    This is the one-phone prototype: no server; tap a dot in the circle to be that person. */
 :root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845;--line:#2a2927}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -45,6 +45,11 @@ html.emb #stage{left:0;top:0;transform:none}
 .hold b{position:absolute;left:18px;right:18px;bottom:6px;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:left}
 .who{font-size:13px;color:var(--info);text-align:center;max-width:300px}
 .sug{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--grey)}
+.letters #lQ{font-size:16px;color:var(--grey);text-align:center;max-width:280px;min-height:22px}
+#lC{width:150px;height:150px;touch-action:none;display:block}
+#lC svg{width:100%;height:100%;overflow:visible;display:block}
+#lHint{font-size:12px;color:var(--info);min-height:16px;text-align:center}
+#lPass{font-size:12px;color:var(--dim);padding:6px 10px}
 .sug button{color:var(--ink);font-size:12px;padding:2px 8px;border-bottom:1px solid var(--dim)}
 </style>
 </head>
@@ -71,6 +76,15 @@ html.emb #stage{left:0;top:0;transform:none}
     <button class="hold" id="sJoin"><span>hold to join</span><b></b></button>
     <div class="row" id="sAlt"><button class="pick soft" id="sAltT"></button><button class="hold" id="sAltGo"><span>hold to suggest this time</span><b></b></button></div>
   </section>
+  <section class="sheet letters" id="letters" hidden>
+    <div id="lQ"></div>
+    <div id="lC" aria-label="hold to speak"><svg viewBox="-80 -80 160 160"><g id="lG"><circle r="62" fill="none" stroke="#2a2927" stroke-width="3"/>
+      <circle id="lP" r="62" fill="none" stroke="#faf9f6" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="0 1" transform="rotate(-90)"/>
+      <circle id="lD" r="9" fill="#4a4845"/><text id="lN" y="6" text-anchor="middle" font-size="17" fill="#faf9f6"></text></g></svg></div>
+    <div id="lHint"></div>
+    <button id="lPass">pass</button>
+    <button class="hold" id="lGo" hidden><span></span><b></b></button>
+  </section>
 </main>
 <script src="signs.js"></script>
 <script>
@@ -91,7 +105,7 @@ const clock=t=>{const d=new Date(t),dd=Math.round((new Date(d).setHours(0,0,0,0)
   return dd<=0?tm:dd===1?'tomorrow '+tm:d.toLocaleDateString('en-US',{weekday:'short'}).toLowerCase()+' '+tm};
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 /* an offer lives until a little after it begins */
-function tidy(){for(const k of Object.keys(S.offers)){const o=S.offers[k];if(now()>o.at+15*MIN)delete S.offers[k]}}
+function tidy(){for(const k of Object.keys(S.offers)){const o=S.offers[k];if(now()>o.at+Math.max(15*MIN,180000))delete S.offers[k]}}
 
 /* the sign: three woven rings */
 /* the rings open out of one (Kevin, Dec 21): o is how far apart, 0 one ring, 1 the woven three; the line keeps its weight */
@@ -139,7 +153,7 @@ function render(){tidy();const R=$('ring');let h='';
   if(!$('seen').hidden)seenFill()}
 $('ring').addEventListener('click',e=>{const c=e.target.closest('.cd');if(c){openSeen(+c.dataset.o);return}
   if(e.target.closest('[data-add]')){if(S.members.length<7){S.members.push('abcdefg'[S.members.length]||'?');save();render()}return} /* an invitation, in the prototype: a new member at once */
-  const m=e.target.closest('.m');if(m){S.me=+m.dataset.i;save();render()}}); /* be someone else */
+  const m=e.target.closest('.m');if(m){S.me=+m.dataset.i;save();render();setTimeout(afterCheck,300)}}); /* be someone else */
 signHold(0);setTimeout(()=>openTo(3,4200),300); /* on arriving, the three rings draw themselves in turn, weaving */
 
 /* offering: what, when, where; hold to offer */
@@ -167,7 +181,7 @@ function seenFill(){const o=S.offers[cur];if(!o){closeSheet('seen');return}const
   $('sSug').innerHTML=Object.entries(o.sug||{}).map(([i,t])=>`<div>${+i===S.me?'you':S.members[i]}: ${clock(t)}?${mine?` <button data-acc="${i}">accept</button>`:''}</div>`).join('');
   $('sAlt').hidden=mine||left<=0;$('sAltT').textContent=(WHENS()[aT]||WHENS()[1])[0];
   /* at zero: those coming begin together; alone, it can still begin */
-  if(left<=0&&joined){const b=$('sBegin')||Object.assign(document.createElement('button'),{id:'sBegin',className:'hold'});b.innerHTML='<span>'+(o.in.length>1?'begin together':'begin alone')+'</span><b></b>';if(!b.parentNode){$('seen').appendChild(b);hold(b,1200,()=>begin(cur))}}else if($('sBegin'))$('sBegin').remove()}
+  if(left<=0&&joined&&!(o.began||[]).includes(S.me)){const b=$('sBegin')||Object.assign(document.createElement('button'),{id:'sBegin',className:'hold'});b.innerHTML='<span>'+(o.in.length>1?'hold to share intentions':'begin alone')+'</span><b></b>';if(!b.parentNode){$('seen').appendChild(b);hold(b,1200,()=>{const o=S.offers[cur];if(!o)return;const by=cur;closeSheet('seen');if(o.in.length<2){begin(by);return}letters('intent',by+'-'+o.at,o.in,()=>begin(by,o))})}}else if($('sBegin'))$('sBegin').remove()}
 $('sSug').addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(!b)return;const o=S.offers[cur];o.at=o.sug[b.dataset.acc];o.sug={};save();seenFill();render()}); /* accepted: the offer moves for everyone */
 $('sAltT').onclick=()=>{aT=aT%(WHENS().length-1)+1;seenFill()};
 hold($('sJoin'),1500,()=>{const o=S.offers[cur];if(!o||o.in.includes(S.me))return;o.in.push(S.me);save();cycle(S.me);seenFill();render()});
@@ -175,13 +189,57 @@ hold($('sAltGo'),1500,()=>{const o=S.offers[cur];if(!o)return;o.sug=o.sug||{};o.
 /* joining: the colours cycle once on your dot, the one time colours appear */
 function cycle(i){let k=0;const step=()=>{const d=document.querySelector(`.m[data-i="${i}"] i`);if(!d)return;if(k<COLS.length){d.style.background=COLS[k++];setTimeout(step,200)}else d.style.background=''};setTimeout(step,560)}
 /* beginning: the three, white, come together into one; then the practice opens. Back here, they open again */
-function begin(by){const o=S.offers[by];if(!o)return;delete S.offers[by];save();closeSheet('seen');render();HP=1;
+function begin(by,snap){const o=S.offers[by]||snap;if(!o)return;const gid=by+'-'+o.at;if(!S.after||S.after.id!==gid)S.after={id:gid,in:o.in.slice(),at:now(),done:[]};o.began=o.began||[];o.began.push(S.me);if(S.offers[by]&&o.in.every(i=>o.began.includes(i)))delete S.offers[by];save(); /* one phone: the offer stays until everyone who joined has begun */if(!EMB)setTimeout(afterCheck,6000); /* standalone: no practice to open, so the closing letters come after a moment */closeSheet('seen');render();HP=1;
   setTimeout(()=>openTo(1,2200,()=>{try{if(EMB&&parent.referentGo){setTimeout(()=>{parent.referentGo(o.what);HP=0;OP=1;drawSign();setTimeout(()=>openTo(3,2200),1200)},400);return}}catch(e){}setTimeout(()=>{HP=0;openTo(3,2200)},900)}),500)}
 
 /* the countdowns tick; at zero, an offer you've joined opens itself */
-let opened={};setInterval(()=>{render();for(const [by,o] of Object.entries(S.offers))if(o.at<=now()&&o.in.includes(S.me)&&!opened[by+o.at]){opened[by+o.at]=1;openSeen(+by)}},1000);
+let opened={};setInterval(()=>{render();for(const [by,o] of Object.entries(S.offers))if(o.at<=now()&&o.in.includes(S.me)&&!(o.began||[]).includes(S.me)&&!opened[by+o.at+':'+S.me]&&$('letters').hidden){opened[by+o.at+':'+S.me]=1;openSeen(+by)}},1000);
+
+/* ---- letters (Kevin, Dec 21): before a gathering, each says their intention; after it, what they noticed. Spoken, not
+   written: you hold the circle and speak for up to a minute; then about 10 seconds more are kept while the circle slowly
+   fades, so no one is cut off mid-word; then it's sent. Once yours is sent you hear everyone else's, one after another
+   (a tap moves on). No replies. In the prototype the letters stay on this phone (IndexedDB), and each person is a dot. */
+const REC=TESTER?6000:60000,GRACE=TESTER?3000:10000,Q={intent:'what is your intention?',notice:'what do you notice?'};
+const db=new Promise(r=>{try{const q=indexedDB.open('referent-gather-letters',1);q.onupgradeneeded=()=>q.result.createObjectStore('l');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const put=(k,v)=>db.then(d=>d&&new Promise(r=>{const t=d.transaction('l','readwrite');t.objectStore('l').put(v,k);t.oncomplete=r;t.onerror=r}));
+const get=k=>db.then(d=>d?new Promise(r=>{const q=d.transaction('l').objectStore('l').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}):null);
+let L=null;
+const lRing=(p,c)=>{$('lP').setAttribute('stroke-dasharray',`${Math.max(0,Math.min(1,p)).toFixed(4)} 1`);if(c)$('lP').setAttribute('stroke',c)};
+function letters(phase,id,who,done){L={phase,id,who,done,rec:null,chunks:[],t0:0,raf:0};$('lQ').textContent=Q[phase];$('lN').textContent='';$('lD').style.opacity=1;
+  $('lG').style.opacity=1;$('lG').style.transition='';lRing(0,'#faf9f6');$('lHint').textContent='hold to speak';$('lPass').hidden=false;$('lGo').hidden=true;
+  get(`${id}:${phase}:${S.me}`).then(v=>{if(v)listen()}); /* already sent: straight to listening */
+  openSheet('letters')}
+hold($('lC'),900,async()=>{if(!L||L.rec||L.listening)return;
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){$('lHint').textContent='the microphone is off';return}
+  const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  const r=new MediaRecorder(st,mt?{mimeType:mt}:{});L.rec=r;L.chunks=[];r.ondataavailable=e=>e.data&&e.data.size&&L.chunks.push(e.data);
+  r.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(L.chunks,{type:r.mimeType||mt||'audio/webm'});put(`${L.id}:${L.phase}:${S.me}`,b).then(()=>{L.rec=null;$('lG').style.transition='opacity .8s';$('lG').style.opacity=1;listen()})};
+  r.start(250);L.t0=performance.now();$('lPass').hidden=true;$('lHint').textContent='speaking · tap to send';$('lD').style.fill='#faf9f6';
+  const st2=()=>{if(!L||L.rec!==r)return;const e=performance.now()-L.t0;lRing(e/REC);
+    if(e>REC)$('lG').style.opacity=String(Math.max(0,1-(e-REC)/GRACE)); /* the minute is up: still listening while the circle fades */
+    if(e>=REC+GRACE){r.state!=='inactive'&&r.stop();return}L.raf=requestAnimationFrame(st2)};L.raf=requestAnimationFrame(st2)},
+  p=>{if(L&&!L.rec&&!L.listening)lRing(p*.04)});
+$('lC').addEventListener('click',()=>{if(!L)return;if(L.rec&&performance.now()-L.t0>1200){L.rec.state!=='inactive'&&L.rec.stop();return}if(L.listening&&L.audio){L.audio.pause();L.next()}});
+$('lPass').onclick=()=>{if(!L)return;put(`${L.id}:${L.phase}:${S.me}`,'pass').then(listen)};
+async function listen(){if(!L)return;L.listening=true;$('lPass').hidden=true;$('lD').style.fill='#4a4845';
+  const others=[];for(const i of L.who)if(i!==S.me){const v=await get(`${L.id}:${L.phase}:${i}`);if(v&&v!=='pass')others.push([i,v])}
+  let k=0;$('lD').style.opacity=0;
+  L.next=()=>{if(!L)return;if(L.audio){L.audio.pause();URL.revokeObjectURL(L.audio.src);L.audio=null}
+    if(k>=others.length){$('lN').textContent='';$('lD').style.opacity=1;lRing(1,'#4a4845');
+      $('lHint').textContent=others.length?'':L.who.length>1?'no one else has spoken yet':'';endLetters();return}
+    const [i,b]=others[k++],a=new Audio(URL.createObjectURL(b));L.audio=a;$('lN').textContent=S.members[i];$('lHint').textContent='tap for the next';lRing(0,'#faf9f6');
+    a.ontimeupdate=()=>{if(a.duration&&isFinite(a.duration))lRing(a.currentTime/a.duration)};a.onended=()=>setTimeout(()=>L&&L.audio===a&&L.next(),900);
+    a.play().catch(()=>{$('lHint').textContent='tap to hear '+S.members[i];$('lC').addEventListener('click',()=>a.play(),{once:true})})};
+  L.next()}
+function endLetters(){const g=$('lGo');g.hidden=false;g.querySelector('span').textContent=L.phase==='intent'?'hold to begin':'hold to close'}
+hold($('lGo'),1200,()=>{if(!L)return;const d=L.done,ph=L.phase;L=null;closeSheet('letters');if(ph==='notice'&&S.after){S.after.done.push(S.me);save()}d&&d()});
+/* after a gathering: the closing letters, the next time gather is open */
+function afterCheck(){const a=S.after;if(!a)return;if(now()>a.at+24*60*MIN){delete S.after;save();return}
+  const began=!Object.values(S.offers).some(o=>a.id===Object.keys(S.offers).find(k=>S.offers[k]===o)+'-'+o.at&&!(o.began||[]).includes(S.me));
+  if(began&&a.in.includes(S.me)&&!a.done.includes(S.me)&&$('letters').hidden&&!document.hidden)letters('notice',a.id,a.in,null)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(afterCheck,600)});
 window.resetGather=()=>{S={members:['a','b','c'],me:0,offers:{}};save();render()};
-render();
+render();setTimeout(afterCheck,1200);
 }
 </script>
 </body>
