@@ -24,7 +24,7 @@ p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
   <div id="door"><span>at night:</span><button data-d="big" class="on">the closed eye</button><button data-d="symbol">the point and words</button><button data-d="eye">the small eye</button></div>
   <div id="esize"><span>the eye:</span><button data-s="inside">inside the words</button><button data-s="full" class="on">filling the screen</button></div>
   <div id="iris"><span>pupil:</span><button data-i="0" class="on">alone</button><button data-i="1">with a grey iris</button></div>
-  <div id="lower"><span>lower lid:</span><button data-l="1" class="on">drawn</button><button data-l="0">gone while open</button></div>
+  <div id="lower"><span>lower lid:</span><button data-l="1">drawn</button><button data-l="0" class="on">gone while open</button></div>
   <div id="sun"><span>shape:</span><button data-u="3" class="on">your drawing</button><button data-u="0">eye</button><button data-u="2">eye with a line through it</button><button data-u="1">rising sun</button></div>
   <div id="face"><span>resting face:</span><button data-f="cw" class="on">compass watch</button><button data-f="cwn">with north</button><button data-f="cwl">N E S W</button><button data-f="60">watch</button><button data-f="plain">none</button></div>
   <div id="cross"><span>the crossing:</span><button data-c="white" class="on">into white</button><button data-c="ring">a ring</button></div>
@@ -34,7 +34,7 @@ p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
 </main>
 <script src="../../home/signs.js"></script>
 <script>
-/* dream as the doorway on the puck (mockup v0.12, Dec 21; v0.12: the lid oblong, each lash halfway between square to the lid and square to the rim; v0.11: Kevin's drawn eye: white lines on black, two lids apart at the corners, a solid white iris with a black pupil, five floating lashes on lines from the centre; the lower lid switchable; v0.10: a 1 s hold opens the day's resting face; the eye with a line through it, or the rising sun; the big eye, white with a black pupil, its lid rolling round it; closed all night; v0.9: the resting face looks like a watch (hour marks subdivided) and tells no time; v0.8: no stone, the point at rest; the day's resting face, a quick or slow wake from it, and the crossing into white; v0.7: words round the whole edge, the dream\'s words one at a time, am I dreaming? at night; v0.6 rests on the symbol with its words round the edge; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
+/* dream as the doorway on the puck (mockup v0.12, Dec 21; v0.12: the lid oblong and a little flatter, lines a little thinner, no lower lid, each lash halfway between square to the lid and square to the rim; v0.11: Kevin's drawn eye: white lines on black, two lids apart at the corners, a solid white iris with a black pupil, five floating lashes on lines from the centre; the lower lid switchable; v0.10: a 1 s hold opens the day's resting face; the eye with a line through it, or the rising sun; the big eye, white with a black pupil, its lid rolling round it; closed all night; v0.9: the resting face looks like a watch (hour marks subdivided) and tells no time; v0.8: no stone, the point at rest; the day's resting face, a quick or slow wake from it, and the crossing into white; v0.7: words round the whole edge, the dream\'s words one at a time, am I dreaming? at night; v0.6 rests on the symbol with its words round the edge; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
    Kevin: dream is how the puck shuts off at night and wakes in the morning; the eye shuts, the eye opens, and from the eye
    the axes form; with dream mode on, the stone is taken out. The eye is dream's (dream/index.html); the axes and their
    timing are the opening sketch's (claude.ai artifact "referent · opening"), drawn at the puck's 466 x 466 screen. */
@@ -190,14 +190,14 @@ const eyeR=()=>EYE_SIZE==='full'?205:150,EYE_UP=.7,EYE_LO=.4,PUP=.3,LASH=[-.78,-
 /* Kevin's drawn eye (whiteboard, Dec 21): two lids, apart at the corners; a ring of iris round a small solid pupil; five lashes
    floating off the upper lid, fanned like rays. Closed, the upper lid lies on the lower: one curve, the lashes hanging below.
    FILL: white lines on black ('lines'), or the white of the eye filled, the iris ring and pupil black ('filled') */
-let DRAWN=true,LOWER=true;   // LOWER: the lower lid drawn while the eye is open; without it, one lid line only   // Kevin: everything black but the lines, which are white; the iris solid white, the pupil black (the zoom goes into it)
+let DRAWN=true,LOWER=false;   // LOWER: the lower lid drawn while the eye is open; without it, one lid line only   // Kevin: everything black but the lines, which are white; the iris solid white, the pupil black (the zoom goes into it)
 const D_UP=.56,D_LO=.5,D_IRIS=.32,D_PUP=.11,
   D_LASH_X=[-60,-30,0,30,60].map(deg=>{const a=deg*Math.PI/180;let lo=-1,hi=1;for(let i=0;i<40;i++){const f=(lo+hi)/2,ang=Math.atan2(f,D_UP*Math.pow(1-f*f,.9));if(ang<a)lo=f;else hi=f}return (lo+hi)/2}),D_LASH=[-.9,-.48,0,.48,.9];
 /* v0.12 (Kevin): the lid oblong, a cubic from (-70,-3) to (70,-3) through (-40,-50) and (40,-50), on a screen of radius 100;
    each lash halfway between square to the lid and square to the rim (the average of the lid's normal and the line from the
    centre), at 16, 34, 50, 66 and 84% along the lid, 13 off it and 18 long. Opening and closing, the lid turns about the eye's
    horizontal axis, as a lid rolls over an eyeball: open it arches above the iris, edge-on it is a line, closed it hangs below */
-const DL={lid:[[-70,-3],[-40,-50],[40,-50],[70,-3]],at:[.16,.34,.5,.66,.84],off:13,len:18,iris:23,pup:10};
+const DL={lid:[[-72,-2],[-40,-42],[40,-42],[72,-2]],at:[.16,.34,.5,.66,.84],off:13,len:18,iris:23,pup:10};
 const bz=(t,i)=>{const q=DL.lid,u=1-t;return u*u*u*q[0][i]+3*u*u*t*q[1][i]+3*u*t*t*q[2][i]+t*t*t*q[3][i]};
 const DL_LASH=(()=>{const N=400,pts=[],acc=[0];for(let i=0;i<=N;i++)pts.push([bz(i/N,0),bz(i/N,1)]);
   for(let i=1;i<=N;i++)acc.push(acc[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
@@ -205,12 +205,12 @@ const DL_LASH=(()=>{const N=400,pts=[],acc=[0];for(let i=0;i<=N;i++)pts.push([bz
     let nx=ty/tm,ny=-tx/tm;if(ny>0){nx=-nx;ny=-ny}                 // the lid's normal, outward (up)
     const rm=Math.hypot(p[0],p[1]),rx=p[0]/rm,ry=p[1]/rm,dx=nx+rx,dy=ny+ry,dm=Math.hypot(dx,dy);
     const ux=dx/dm,uy=dy/dm;return [[p[0]+ux*DL.off,p[1]+uy*DL.off],[p[0]+ux*(DL.off+DL.len),p[1]+uy*(DL.off+DL.len)]]})})();
-function drawnEye(open,light,z=1,a=1){if(a<=0)return;const k=2.33*z,c=cmix(GREY,INK,cl(light)),n=64,lw=Math.max(5,7*Math.min(z,1.4));
+function drawnEye(open,light,z=1,a=1){if(a<=0)return;const k=2.33*z,c=cmix(GREY,INK,cl(light)),n=64,lw=Math.max(4,5.5*Math.min(z,1.4));
   const cp=Math.cos(Math.PI*(1-ez(cl(open)))),T=(p,f=cp)=>[p[0]*k,p[1]*k*f];   // turned about the horizontal axis
   g.setTransform(DPR,0,0,DPR,0,0);g.save();g.globalAlpha=a;g.translate(C,C);g.lineCap='round';g.lineJoin='round';g.lineWidth=lw;
   const lid=(f,rev)=>{for(let i=0;i<=n;i++){const t=rev?1-i/n:i/n,q=T([bz(t,0),bz(t,1)],f);g.lineTo(q[0],q[1])}};
   const isOpen=cp>-.995;
-  if(isOpen){g.save();g.beginPath();lid(cp);if(LOWER)lid(-1,true);else{g.lineTo(70*k,300*k);g.lineTo(-70*k,300*k)}g.closePath();g.clip();
+  if(isOpen){g.save();g.beginPath();lid(cp);lid(-1,true);g.closePath();g.clip();   // the iris shows only between the lid and where it rests, drawn or not
     g.fillStyle=rgb(c);g.beginPath();g.arc(0,0,DL.iris*k,0,7);g.fill();g.fillStyle='#000';g.beginPath();g.arc(0,0,DL.pup*k,0,7);g.fill();g.restore()}
   g.strokeStyle=rgb(c);
   g.beginPath();lid(cp);g.stroke();                               // the lid
