@@ -201,7 +201,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.6';
+const VERSION='0.7';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
@@ -482,6 +482,10 @@ $('tClose').onclick=()=>{$('test').hidden=true};
 function kb(){const v=window.visualViewport;if(!v)return;const k=Math.max(0,innerHeight-v.height-v.offsetTop);document.documentElement.style.setProperty('--kb',k+'px')}
 if(window.visualViewport){visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}
 if(EMB)try{const pd=parent.document,pr=pd.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)';pd.body.appendChild(pr);document.documentElement.style.setProperty('--sb',parent.getComputedStyle(pr).paddingBottom);pr.remove()}catch(e){} /* the frame has no safe area of its own: take the app's */
+/* in the app, the eye is the size of the other practices' signs and sits where they sit; the ring of z's comes with it (review, Dec 21) */
+function placeEye(){try{const F=parent.referentFit&&parent.referentFit();if(!F)return;const w=257.8*F.k,gy=F.fy+F.k*180.5,st=$('stone');
+  st.style.cssText='position:fixed;left:50%;width:'+w.toFixed(1)+'px;margin-left:'+(-w/2).toFixed(1)+'px;top:'+(gy-w/2-.054*w).toFixed(1)+'px'}catch(e){}} /* the closed eye's weight sits below its centre: lift it to the signs' line */
+if(EMB){placeEye();addEventListener('resize',()=>setTimeout(placeEye,60))}
 if(EMB){const goHome=()=>{try{parent.referentHome()}catch(e){}};$('out').innerHTML=referentSign.svg('origin','#9a9a9a');$('out').onclick=goHome;$('name').onclick=goHome}
 drawHome();
 </script>

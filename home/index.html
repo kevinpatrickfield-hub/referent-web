@@ -87,6 +87,8 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
     <div>
       <span class="h">test settings</span>
       <button id="tDev"></button>
+      <button id="tOpening"></button>
+      <button id="tPlayOpening">play the opening</button>
       <button id="tResearch">research</button>
       <button id="tReset">reset everything</button>
       <button id="tClose">close</button>
@@ -103,7 +105,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="research.js"></script>
 <script>
 {
-const VERSION='2.05'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='2.06'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -287,7 +289,7 @@ function open(a){
     f.src=a.page+(a.page.includes('?')?'&':'?')+'v='+VERSION;$('stage').appendChild(f);frames[a.id]=f}
   // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
   $('home').classList.add('away');H.open=a.id;save();if(a.id==='orient')$('out').classList.remove('on'); /* orient keeps its own corner: a practice's sign must not stay over its lesson (Dec 20) */
-  Promise.all([ready,new Promise(ok=>setTimeout(ok,700))]).then(()=>{if(a.id==="orient")try{if(lessonNext==null&&f.contentWindow.referentTop)f.contentWindow.referentTop();f.contentWindow.render();if(lessonNext!=null)f.contentWindow.showLesson(lessonNext,true)}catch(e){}lessonNext=null;
+  Promise.all([ready,new Promise(ok=>setTimeout(ok,700))]).then(()=>{if(a.id==="orient")try{if(lessonNext==null&&f.contentWindow.referentTop)f.contentWindow.referentTop();f.contentWindow.render();if(firstNext){firstNext=false;f.contentWindow.referentFirst&&f.contentWindow.referentFirst()}if(lessonNext!=null)f.contentWindow.showLesson(lessonNext,true)}catch(e){}lessonNext=null;
     f.classList.add("on");outFor(a);opening=false;bar();try{f.contentWindow.referentShown&&f.contentWindow.referentShown()}catch(e){}
     try{f.contentWindow.focus()}catch(e){}});
 }
@@ -329,6 +331,20 @@ $('tReset').onclick=async()=>{
   H={all:false,tester:false};save();referentResearch.reset();$('test').hidden=true;window.referentHome()};
 $('tClose').onclick=()=>{$('test').hidden=true};
 $('tResearch').onclick=()=>{$('test').hidden=true;referentResearch.page()};
+/* ---- the opening (Dec 21, from the exploration "referent · opening"): the first open, before anything else. The stone and
+   its words; hold, and the light becomes a line, three lines, home's axes; then home is underneath, and origin's first
+   lesson opens. A test setting until Kevin has tried it (H.opening); H.opened marks it seen ---- */
+let firstNext=false;
+function opLabel(){$('tOpening').textContent='opening on first open: '+(H.opening?'on':'off')}
+function playOpening(){if($('opening'))return;const f=document.createElement('iframe');f.id='opening';f.title='referent · opening';
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:8;opacity:1;transition:opacity 1.8s ease';
+  f.src='opening.html?v='+VERSION;document.body.appendChild(f)}
+window.referentOpened=()=>{H.opened=1;save();const f=$('opening');if(!f)return;f.style.opacity=0;
+  setTimeout(()=>{f.remove();firstNext=true;opening=false;open(ORIENT)},2600)}; /* home shows through, in the same place; then origin's first lesson */
+$('tOpening').onclick=()=>{H.opening=!H.opening;if(H.opening)delete H.opened;save();opLabel()};
+$('tPlayOpening').onclick=()=>{$('test').hidden=true;window.referentHome();setTimeout(playOpening,700)};
+opLabel();
+{const go=()=>{if(H.opening&&!H.opened&&!H.open)playOpening()};const hn=$('hint');if(hn.hidden)go();else{const was=hn.onclick;hn.onclick=e=>{was&&was(e);go()}}}
 
 /* ---- first visit: in Safari, how to add referent to the home screen; at home, the bell ---- */
 {
