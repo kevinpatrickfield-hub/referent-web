@@ -62,16 +62,19 @@ body.fresh #how span{color:var(--ink)}
 #notice.on{opacity:1}
 #notice.out{transition:opacity 1s ease}
 #notice .ask{margin:56px 24px 0;color:var(--info);font-size:16px}
+#nIn::placeholder{color:#808080;font-style:italic}
 #nIn{display:block;width:calc(100% - 48px);margin:66px 24px 0;background:none;border:0;color:var(--ink);font:inherit;font-size:18px;padding:8px 0;outline:none;resize:none;caret-color:var(--ink);-webkit-user-select:text;user-select:text;height:5.4em}
 /* the photo, then a few spoken words on the same page (Kevin, Dec 21) */
 #nStage{z-index:1}#nPic{position:absolute;left:90px;top:104.5px;width:180px;height:180px;background:#2a2928;overflow:hidden}#nPic img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity 1.4s ease}#nPic img.gone{opacity:0}
 #nArt{position:absolute;inset:0;width:360px;height:413px;pointer-events:none}
 #nQ{position:absolute;left:0;right:0;top:296px;margin:0;text-align:center;font-size:16px;font-style:italic;color:var(--info);transition:opacity .6s}
 #nLine{position:absolute;left:40px;right:40px;top:330px;height:1px;background:#2e2d2b;transition:opacity .6s}#nLine i{display:block;height:1px;width:0;background:var(--ink)}
-#nSpeak{position:absolute;left:180px;top:356px;width:76px;height:38px;transform:translate(-50%,-50%);overflow:visible;transition:all .8s ease}
+#nSpeak{position:absolute;left:180px;top:352px;width:76px;height:38px;transform:translate(-50%,-50%);overflow:visible;transition:all .8s ease}
 #nLen{position:absolute;left:0;right:0;top:372px;margin:0;text-align:center;font-size:12px;color:var(--info);opacity:0;transition:opacity .6s}
-#nHint{position:absolute;left:0;right:0;top:392px;margin:0;text-align:center;font-size:12px;color:#4a4845;transition:opacity .6s}
-#notice.kept #nSpeak{top:330px;width:32px;height:16px}#notice.kept #nLen{opacity:1;top:346px}#notice.kept #nQ,#notice.kept #nLine,#notice.kept #nHint{opacity:0}
+#nHint{position:absolute;left:0;right:0;top:372px;margin:0;text-align:center;font-size:12px;color:#4a4845;transition:opacity .6s}
+#notice.kept #nSpeak{top:330px;width:32px;height:16px}#notice.kept #nLen{opacity:1;top:346px}#notice.kept #nQ,#notice.kept #nLine,#notice.kept #nHint,#notice.kept #nMode{opacity:0;pointer-events:none}
+/* talk is the way, in white; type is there to tap, in grey (Kevin, Dec 21) */
+#nMode{position:absolute;left:0;right:0;top:386px;display:flex;justify-content:center;gap:26px;font-size:13px;transition:opacity .6s}#nMode span{padding:6px 8px;color:var(--info)}#nMode .on{color:var(--ink)}
 #notice .btns{display:flex;justify-content:space-between;margin:18px 24px 0}
 #notice .btns button{padding:12px 4px;font-size:15px;letter-spacing:.06em}
 
@@ -133,6 +136,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
     <svg id="nSpeak" viewBox="-50 -25 100 50" aria-hidden="true"></svg>
     <p id="nLen"></p>
     <p id="nHint"></p>
+    <div id="nMode"><span class="on">talk</span><span id="nType">type</span></div>
   </div>
   <p class="ask" hidden>what do you notice?</p>
   <textarea id="nIn" maxlength="200" rows="3" autocomplete="off" autocapitalize="none" aria-label="a short note"></textarea>
@@ -327,7 +331,9 @@ function FADE(p){if(document.body.classList.contains('busy'))return;['name','how
 async function openCam(){
   camOpen=true;BUSY(true);$('cBack').hidden=true; /* once a window opens, the only way out is to notice (Kevin, Dec 19) */
   $('camMsg').textContent='';vfDraw(0);
-  const got=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},audio:false}).then(s=>s,()=>null):Promise.resolve(null);
+  const VID={facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},gum=c=>navigator.mediaDevices.getUserMedia(c);
+  /* camera and microphone asked for together, one prompt; the microphone is kept for the words after the photo (Kevin, Dec 21) */
+  const got=navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?gum({video:VID,audio:voiceOK()}).catch(()=>gum({video:VID,audio:false})).then(s=>s,()=>null):Promise.resolve(null);
   // locked in: the stone fades and the corners grow out into the window (Kevin, Dec 19)
   const sp=$('stoneP');sp.style.transition='opacity 1.2s ease';sp.style.opacity=0;around.setAttribute('d','');
   await new Promise(ok=>{const t0=performance.now(),D=1500;const st=()=>{const q=Math.min(1,(performance.now()-t0)/D),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
@@ -339,8 +345,9 @@ async function openCam(){
   video.srcObject=stream;try{await video.play()}catch(e){}
   $('cam').hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('cam').classList.add('on');setTimeout(()=>{sign.innerHTML=''},900)}));
 }
-function closeCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;$('cam').hidden=true;$('cam').classList.remove('on');camOpen=false}
-$('cBack').onclick=()=>{closeCam();BUSY(false);render()};
+let micKeep=null;const dropMic=()=>{if(micKeep){micKeep.getTracks().forEach(t=>t.stop());micKeep=null}};
+function closeCam(){if(stream){const a=stream.getAudioTracks().filter(t=>t.readyState==='live');stream.getVideoTracks().forEach(t=>t.stop());micKeep=a.length?new MediaStream(a):null;stream=null}video.srcObject=null;$('cam').hidden=true;$('cam').classList.remove('on');camOpen=false}
+$('cBack').onclick=()=>{closeCam();dropMic();BUSY(false);render()};
 let pending=null;
 press($('camHold'),{ms:SHOT_MS,wait:0,back:300,can:()=>camOpen&&!pending,draw:vfDraw,onHold:take});
 async function take(){
@@ -362,7 +369,7 @@ async function take(){
 function openNotice(){$('nIn').value='';$('notice').classList.remove('out','kept','voice');$('notice').hidden=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>$('notice').classList.add('on')));
   if(voiceOK())openVoice();else{$('nStage').hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),400)}}
-function closeNotice(keep){
+function closeNotice(keep){dropMic();
   const d=pending;pending=null;stopVoice(true);
   if(d&&J.shots[d]&&keep&&!$('nIn').hidden)J.shots[d].note=$('nIn').value.trim().replace(/\s+/g,' ').slice(0,NOTE_MAX);
   save();$('nIn').blur();$('notice').classList.add('out');$('notice').classList.remove('on');
@@ -382,7 +389,8 @@ async function openVoice(){
   $('nSpeak').innerHTML=referentSign.speak(.08,'#4a4845');
   const n=J.voiceN||0;$('nHint').textContent=n<3?'say a few words · tap to skip':'';
   vSpoke=false;vEnding=false;vChunks=[];
-  try{vStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){vStream=null}
+  if(micKeep&&micKeep.getAudioTracks().some(t=>t.readyState==='live')){vStream=micKeep;micKeep=null}
+  else try{vStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){vStream=null}
   if(!vStream||!pending){if(!pending)return;st.hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),100);return} /* no microphone: type instead */
   const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
   try{vRec=new MediaRecorder(vStream,type?{mimeType:type}:undefined)}catch(e){vRec=new MediaRecorder(vStream)}
@@ -409,7 +417,8 @@ function endVoice(){if(vEnding||!vRec)return;vEnding=true;const said=vSpoke,ms=p
     setTimeout(()=>{if(pending===d)closeNotice(false)},1800)};
   cancelAnimationFrame(vRaf);if(vMeter){vMeter.close();vMeter=null}
   try{vRec.stop()}catch(e){const f=vDone;vDone=null;f&&f()}vRec=null;if(vStream){vStream.getTracks().forEach(t=>t.stop());vStream=null}}
-document.addEventListener('click',e=>{if($('notice').hidden||$('nStage').hidden||$('notice').classList.contains('kept'))return;if(vRec)endVoice();else if(pending&&!vStream)closeNotice(false)});
+$('nType').addEventListener('click',e=>{e.stopPropagation();if(vEnding)return;stopVoice(true);$('nStage').hidden=true;const t=$('nIn');t.placeholder='what do you notice?';t.hidden=false;t.focus()});
+document.addEventListener('click',e=>{if($('notice').hidden||$('nStage').hidden||$('notice').classList.contains('kept')||e.target.closest('#nMode'))return;if(vRec)endVoice();else if(pending&&!vStream)closeNotice(false)});
 $('nKeep').hidden=true;$('nSkip').hidden=true; /* just the words and enter (Kevin, Dec 19) */$('nKeep').onclick=()=>closeNotice(true);
 $('nSkip').onclick=()=>closeNotice(false);
 $('nIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();closeNotice(true)}});
@@ -495,7 +504,7 @@ $('tDev').onclick=()=>{fillRoll();J.off+=DEVELOP;save();closeTest();render()};
 $('tReset').onclick=async()=>{await clearPhotos();urls={};[...daysEl.children].forEach(d=>d.innerHTML='');J=blank();save();closeTest();$('howPage').hidden=true;$('one').hidden=true;closeCam();render()};
 $('tClose').onclick=closeTest;
 
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream)closeCam()}else render()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream)closeCam();dropMic()}else render()});
 setInterval(()=>{if(!hold)render()},60000);
 
 /* the tester's 'play the sign' and 'play the opening' */
