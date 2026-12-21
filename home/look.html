@@ -31,9 +31,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .day.today{border-color:var(--ink)}
 .day img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:0;transition:opacity 1.4s ease}
 .day img.in{opacity:1}
-body.v7 #days{grid-auto-flow:row}
+body.v7 #days{grid-auto-flow:row;grid-template-rows:repeat(7,11px);grid-template-columns:repeat(7,11px);gap:5px}body.v7 .day{width:11px;height:11px;border-width:1.2px}
 body.end #days{top:var(--endTop,92px);gap:4px;grid-template-rows:repeat(3,42px);grid-template-columns:repeat(7,42px);pointer-events:auto}
 body.end .day{width:42px;height:42px}
+body.v7.end #days{grid-template-rows:repeat(7,42px);grid-template-columns:repeat(7,42px);gap:4px}body.v7.end .day{width:42px;height:42px;border-width:1.5px}
 #dev{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:var(--info);opacity:0;transition:opacity 2s ease 1.6s;z-index:3}
 #dev.on{opacity:1}
 #dev button{padding:12px;color:var(--ink)}
@@ -206,7 +207,7 @@ const frames=()=>Object.keys(J.shots).sort();
 /* the versions (Kevin, Dec 21): each roll completed opens the next: 3 windows a day, then 7 windows a day, then 3 dark
    windows (the picture stays closed: only what you hear, feel, smell, taste). Every roll is 21 frames */
 const VER=Math.min(3,J.number||1),DARK=VER===3;
-const PER=[3,7,3][VER-1],dayOf=k=>k.slice(0,10),countOn=d=>Object.keys(J.shots).filter(k=>dayOf(k)===d).length;
+const PER=[3,7,3][VER-1],LEN=PER===7?49:DAYS,ROWS=PER===7?7:3,dayOf=k=>k.slice(0,10),countOn=d=>Object.keys(J.shots).filter(k=>dayOf(k)===d).length;
 const newKey=()=>{const d=today(),n=countOn(d);return n?d+'#'+(n+1):d};
 /* a day before today left short of 3 starts the 7 over: its frames, and all before it, leave the roll (kept aside in J.past) */
 /* any 7 full days, not in a row (Kevin, Dec 20): only a past day with fewer than 3 windows leaves the roll; full days stay */
@@ -276,7 +277,8 @@ function drawSign(p,rise){ // before a journey the stone is empty (Kevin, Dec 15
 function drawSquare(white,p){sign.innerHTML='<path d="'+cornersPath(CX,SQ_Y,CH,CA)+'" stroke="'+(white?'#faf9f6':'#4a4845')+'" stroke-width="'+CW+'"/>'; /* the corners rest grey; the hold sketches them white (Kevin, Dec 20) */
   around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
 
-for(let i=0;i<DAYS;i++){const d=document.createElement('button');d.className='day';d.setAttribute('aria-label','day '+(i+1));d.onclick=()=>{if(mode()==='end'&&J.revealed)openOne(i,true)};daysEl.appendChild(d)}
+J.len=LEN; /* version 2: 7 windows a day for 7 days, a roll of 49, seven rows of seven (Dec 21) */
+for(let i=0;i<LEN;i++){const d=document.createElement('button');d.className='day';d.setAttribute('aria-label','day '+(i+1));d.onclick=()=>{if(mode()==='end'&&J.revealed)openOne(i,true)};daysEl.appendChild(d)}
 let daysShown=null,shownFirst3=false,opening=false,hold=0,camOpen=false,lastMode=null,reveal=null;
 
 /* every 7 frames is a checkpoint; the first opens the next practice on the home. J.cp counts them */
@@ -302,8 +304,8 @@ function render(){checkpoint();
   // the end: the days grow (centred, with the line beneath), and count down to developing
   const dv=$('dev');
   if(m==='end'){
-    document.documentElement.style.setProperty('--endTop',Math.round(MID-(3*46+44)/2)+'px');
-    dv.style.top=(MID-(3*46+44)/2+3*46+4)+'px';
+    document.documentElement.style.setProperty('--endTop',Math.round(MID-(ROWS*46+44)/2)+'px');
+    dv.style.top=(MID-(ROWS*46+44)/2+ROWS*46+4)+'px';
     const n=toDevelop();
     if(J.revealed)dv.innerHTML='';
     else if(n>0)dv.textContent=n>1?'develop in '+n+' days':'develop in 1 day';
@@ -498,7 +500,7 @@ const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, on
 /* one page, only the next step, changing as you go; the ? turns white when its words have changed since it was last opened (J.howAt; Kevin, Dec 17) */
 let hp=0;const NP=2; /* the step, then tips, swiped to (Kevin, Dec 17) */
 const TIPS='<p class="plain" style="font-size:12px;opacity:.75;margin:0 0 10px">tips</p><p class="plain">Hold to open a window. Hold again to notice.</p>';
-const howLines=()=>{const st=howStage();return st===4?['Now 7 windows a day. Your gallery develops 3 days after you fill the 21.']:st===5?['Now 3 dark windows a day. The picture stays closed: notice what you hear, feel, smell and taste, and say it.']:st===0?['Open a window, and notice.']:['Notice 3 moments a day. Your gallery develops 3 days after you fill the 21 windows.']};
+const howLines=()=>{const st=howStage();return st===4?['Now 7 windows a day, on 7 days. Your gallery of 49 develops 3 days after the last.']:st===5?['Now 3 dark windows a day. The picture stays closed: notice what you hear, feel, smell and taste, and say it.']:st===0?['Open a window, and notice.']:['Notice 3 moments a day. Your gallery develops 3 days after you fill the 21 windows.']};
 const howStage=()=>VER>1?2+VER:!frames().length&&!J.full?0:!J.full?1:(J.cp||0)>=1||J.number>1?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
 function showHow(i){hp=Math.max(0,Math.min(NP-1,i||0));const t=howLines();
   $('howBody').innerHTML=hp?TIPS:t.map(x=>'<p class="plain">'+x+'</p>').join('');$('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
