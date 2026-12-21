@@ -467,6 +467,7 @@ $('out').onclick=()=>{if(EMB)parent.referentHome()};
 $('back').onclick=e=>{e.stopPropagation();if(EMB)parent.referentHome()};
 /* bottom left, the page's own name steps back one level: origin home, begin to the list, a lesson to where it opened from (Kevin, Dec 20) */
 $('name').onclick=e=>{e.stopPropagation();if($('carry').classList.contains('on')){closeCarry();return}if($('lesson').classList.contains('on')){if(cur&&cur.id!=='referent'&&cur.id!=='dims'&&cur.id!=='what')LV='top';$('lesson').classList.remove('on');render();corner();return}if(LV==='orient'){LV='top';render();corner();return}if(EMB)parent.referentHome()}; /* the asterisk steps back to referent; the stone goes home (Kevin, Dec 19) */
+window.referentFirst=()=>{LV='orient';render();corner();const b=document.querySelector('#list button[data-i="-3"]');if(b)b.click()}; /* after the opening: origin's first lesson, what is this? */
 render();corner();addEventListener('focus',render);
 }
 

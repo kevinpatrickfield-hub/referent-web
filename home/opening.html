@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>referent · opening</title>
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<script src="signs.js"></script>
+<script>
+/* referent · opening, in the app (from the exploration "referent · opening", v0.13, Dec 21). The first open: the plain stone,
+   the words round it; hold and a soft light grows in it, breathes once and shrinks into a dot no wider than a line; the
+   outline fades; one line, then two, then three, loosely joined, turning until they lock into home's three axes, and the
+   figure settles as home. Then the app takes over: the home screen is underneath, in the same place, and origin's first
+   lesson opens. Behind a test setting until Kevin has tried it */
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const INK='#faf9f6',DIM='#4a4845',GREY='#8a8784';
+let W=0,H=0,K=1,OX=0,OY=0,DPR=1;
+function fit(){DPR=Math.min(3,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
+  let F=null;try{F=parent!==window&&parent.referentFit&&parent.referentFit()}catch(e){}
+  if(F){K=F.k;OX=F.fx;OY=F.fy}else{K=Math.min(W/360,(H-150)/413);OX=(W-360*K)/2;OY=Math.max(0,(H-413*K)/2-H*.03)}} /* the app's own frame, so the end lands exactly on home */
+fit();addEventListener('resize',fit);
+
+/* ---- maths ---- */
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const sm=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
+const mul=(A,B)=>A.map((r,i)=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+const rot=(u,a)=>{const n=Math.hypot(...u),[x,y,z]=u.map(v=>v/n),c=Math.cos(a),s=Math.sin(a),C=1-c;
+  return [[c+x*x*C,x*y*C-z*s,x*z*C+y*s],[y*x*C+z*s,c+y*y*C,y*z*C-x*s],[z*x*C-y*s,z*y*C+x*s,c+z*z*C]]};
+const ap=(M,v)=>[0,1,2].map(i=>M[i][0]*v[0]+M[i][1]*v[1]+M[i][2]*v[2]);
+/* home's pose: camera x right, y down, z toward you. The near ends (solid) point down-right, down-left and up */
+const s23=Math.sqrt(2/3),i3=1/Math.sqrt(3);
+const RF=[[Math.SQRT1_2,-Math.SQRT1_2,0],[1/Math.sqrt(6),1/Math.sqrt(6),-s23],[i3,i3,i3]];
+const KF=1/s23; // 3D length per unit of home's drawn length
+
+/* home's axes, in its own units (svg viewBox 320 in 170 px) */
+let U=170/320;const AR=28,AG=12,AW=11,DW=8,AL=4*AR+3*AG,TK=.24;
+/* the six signs, on the ends of the axes as on home: +x notice, -x know, +y wonder, -y witness, +z arrive, -z become */
+const SIGNS=[[[0,0,1],'arrive',0],[[0,0,-1],'become',1],[[1,0,0],'notice',2],[[-1,0,0],'know',3],[[0,1,0],'wonder',4],[[0,-1,0],'witness',5]];
+const IMG={};SIGNS.forEach(([,n])=>{const s=referentSign.svg(n,INK).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"');
+  const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);IMG[n]=im});
+
+/* the stone: the soft pin, waiting, with nothing in it */
+const STONE=new Path2D('M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z');
+const SS=.27;let CX=180,CY=210; // the centre: home's centre, where the light grows (measured from home's own star when inside the app)
+
+/* ---- the timeline, in seconds after the hold completes ---- */
+const TL={fade:[0,3],breath:[0,2],shrink:[2,7],grow:[[7.2,10.2],[10.2,13.2],[13.2,16.2]],tilt:12.7,lock:[16.8,21.8],spin:21.8,end:25.6};
+let DOT=AW*U/2; // the dot: as wide as a line, no wider
+const nrm=v=>{const n=Math.hypot(...v);return v.map(x=>x/n)};
+const RT=RF[0].map((_,c)=>RF.map(r=>r[c]));
+const ANGLE=Math.acos(cl((RT[0][0]+RT[1][1]+RT[2][2]-1)/2,-1,1)),AXIS=[RT[2][1]-RT[1][2],RT[0][2]-RT[2][0],RT[1][0]-RT[0][1]];
+const LOOSE=[[0,.35,-.25],[.3,0,.3],[-.3,.25,0]];
+
+/* inside the app: take the centre and scale of home's own star, so the last frame is home */
+function fromHome(){try{const c=parent.document.getElementById('centre'),sv=c&&c.querySelector('svg');if(!sv)return;const r=sv.getBoundingClientRect();if(!r.width)return;
+  CX=(r.left+r.width/2-OX)/K;CY=(r.top+r.height/2-OY)/K;U=(r.width/K)/320;DOT=AW*U/2}catch(e){}}
+fromHome();addEventListener('resize',()=>setTimeout(fromHome,60));
+
+function frame(st){
+  g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
+  g.setTransform(DPR*K,0,0,DPR*K,DPR*OX,DPR*OY);
+  const tb=st.mode==='run'?st.tb:-1;
+  {const a=tb<0?1:1-sm(TL.fade[0],TL.fade[1],tb);if(a>0){g.save();g.globalAlpha=a;g.translate(CX,CY);g.scale(SS,SS);g.translate(-350,-370);
+    g.strokeStyle=INK;g.lineWidth=2/SS;g.lineJoin='round';g.stroke(STONE);g.restore();
+    ring(a)}}
+  let gr,ga,core;
+  const ez=x=>.5-.5*Math.cos(Math.PI*cl(x)),IN=HOLD+TL.breath[1];
+  if(tb<0){gr=26*ez(st.p*HOLD/IN);ga=1;core=0}
+  else{const b=ez((HOLD+tb)/IN),k=ez((tb-TL.shrink[0])/(TL.shrink[1]-TL.shrink[0]));
+    gr=26*b*(1-k)+DOT*k;ga=1;core=sm(TL.shrink[1]-.3,TL.shrink[1],tb);if(core>=1)gr=0}
+  if(gr>0&&ga>0){const q=g.createRadialGradient(CX,CY,0,CX,CY,gr);q.addColorStop(0,`rgba(250,249,246,${ga})`);q.addColorStop(Math.max(0,1-2.4/gr),`rgba(250,249,246,${ga})`);q.addColorStop(1,'rgba(250,249,246,0)');g.fillStyle=q;g.beginPath();g.arc(CX,CY,gr,0,7);g.fill()}
+  if(tb<0)return;
+  axes(tb,core);
+}
+
+/* the words in a circle round the stone, as they might run round the edge of the puck */
+const WORDS='referent · am i dreaming? · ',RR=150;
+function ring(a){const RY=CY+(480-370)*SS;g.save();g.globalAlpha=a;g.fillStyle=GREY;g.font='13px -apple-system,"Helvetica Neue",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  const txt=WORDS+WORDS+WORDS,ws=[...txt].map(c=>g.measureText(c).width),tot=ws.reduce((x,y)=>x+y,0),sp=(2*Math.PI*RR-tot)/txt.length;
+  let ang=-Math.PI/2-(ws.slice(0,8).reduce((x,y)=>x+y,0)+8*sp)/2/RR;[...txt].forEach((c,i)=>{const w=ws[i]+sp,mid=ang+(w/2)/RR;g.save();g.translate(CX+RR*Math.cos(mid),RY+RR*Math.sin(mid));g.rotate(mid+Math.PI/2);g.fillText(c,0,0);g.restore();ang+=w/RR});
+  g.restore()}
+function axes(tb,core){
+  const k=sm(TL.tilt,TL.spin,tb),wob=Math.sin(Math.PI*sm(TL.tilt,TL.spin,tb));
+  const R=mul(RF,mul(rot(AXIS,ANGLE*(1-k)),rot([.2,1,.1],.9*wob*Math.sin((tb-TL.tilt)*.45))));
+  const loose=sm(TL.grow[1][0],TL.grow[2][1],tb)*(1-sm(TL.lock[0],TL.lock[1],tb));
+  const grey=sm(TL.spin,TL.spin+1.4,tb),gap=sm(TL.spin,TL.spin+1.2,tb),dash=sm(TL.spin,TL.spin+1.4,tb),settle=dash;
+  const P=(v,r)=>[CX+v[0]*r*KF*U,CY+v[1]*r*KF*U,v[2]*r*KF];
+  const segs=[];
+  [[1,0,0],[0,1,0],[0,0,1]].forEach((e,ai)=>{const gw=sm(TL.grow[ai][0],TL.grow[ai][1],tb);if(gw<=0)return;
+    const drift=LOOSE[ai].map((x,j)=>x*loose*Math.sin(tb*(.3+.07*ai)+j*2.1+ai));
+    const dir=nrm(ap(R,e.map((x,j)=>x+drift[j])));
+    [1,-1].forEach(sg=>{const v=dir.map(x=>x*sg),len=AL*s23*gw/(1-(1-s23)*sm(TL.tilt,TL.spin,tb));
+      const near=1-dash*(1-sm(-.14,.14,v[2])),shade=1;
+      const arm=Math.min(len,AR-5.5);segs.push({v,a:0,b:arm,al:1,c:0,z:0});
+      if(len>arm){const st=arm+(AR+AG+5.5-arm)*gap;
+        if(near>0)segs.push({v,a:st,b:len,al:near*(dash+(1-dash)*shade),c:grey,z:v[2]});
+        if(near<1)[1,2,3].forEach(k=>{const a=k*(AR+AG)+DW/2,b=k*(AR+AG)+AR-DW/2;segs.push({v,a:Math.max(a,st),b,al:1-near,c:grey,z:v[2]-.001})})}})});
+  segs.sort((p,q)=>p.z-q.z);
+  segs.forEach(s=>{if(s.b<=s.a)return;const p1=P(s.v,s.a),p2=P(s.v,s.b);
+    const w=r=>AW*U*(1+TK*s.v[2]*r/(AL*i3)*settle);
+    rod(p1,p2,w(s.a),w(s.b),s.c,s.al)});
+  if(tb<TL.grow[0][1]+.1&&core>0){g.globalAlpha=core;g.fillStyle=INK;g.beginPath();g.arc(CX,CY,DOT,0,7);g.fill();g.globalAlpha=1}
+  SIGNS.forEach(([e,n,i])=>{const a=sm(TL.spin+.2+i*.25,TL.spin+2.2+i*.25,tb)*.22;if(a<=0)return;
+    const v=ap(R,e),q=P(v,AL*134/(AL*U*KF*s23)*(U/(170/320)));g.globalAlpha=a;g.drawImage(IMG[n],q[0]-34.5,q[1]-34.5,69,69);g.globalAlpha=1});
+}
+function rod(p1,p2,w1,w2,grey,al){
+  const L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);if(L<.01){g.globalAlpha=al;g.fillStyle=col(grey);g.beginPath();g.arc(p1[0],p1[1],Math.max(w1,w2)/2,0,7);g.fill();g.globalAlpha=1;return}
+  const nx=-(p2[1]-p1[1])/L,ny=(p2[0]-p1[0])/L,an=Math.atan2(ny,nx),a=w1/2,c=w2/2;
+  g.beginPath();g.moveTo(p1[0]+nx*a,p1[1]+ny*a);g.lineTo(p2[0]+nx*c,p2[1]+ny*c);g.arc(p2[0],p2[1],c,an,an+Math.PI,true);
+  g.lineTo(p1[0]-nx*a,p1[1]-ny*a);g.arc(p1[0],p1[1],a,an+Math.PI,an,true);g.closePath();
+  g.globalAlpha=al;g.fillStyle=col(grey);g.fill();g.globalAlpha=1}
+function col(k){const m=(a,b)=>Math.round(a+(b-a)*k);return `rgb(${m(250,74)},${m(249,72)},${m(246,69)})`}
+
+/* ---- the bell, as the hold completes ---- */
+let AC=null;
+function bell(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createGain();o.gain.value=.22;o.connect(AC.destination);
+  [[220,1,6],[440*1.19,.5,4],[220*2.76,.32,3],[220*5.4,.12,1.6]].forEach(([f,a,d])=>{const s=AC.createOscillator(),e=AC.createGain();s.frequency.value=f;s.connect(e);e.connect(o);
+    e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(a,t+.01);e.gain.exponentialRampToValueAtTime(.0001,t+d);s.start(t);s.stop(t+d+.1)})}catch(e){}}
+
+/* ---- the hold ---- */
+const HOLD=3;
+let mode='rest',p=0,down=false,t0=0,last=performance.now(),told=false;
+function press(e){e.preventDefault();if(mode!=='rest')return;down=true;try{if(AC&&AC.state==='suspended')AC.resume();else if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+function lift(){down=false}
+cv.addEventListener('pointerdown',press);addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
+let auto=null; // for testing: window.__at(seconds) draws one frame of the whole sequence, hold included
+window.__at=s=>{auto=s;draw(performance.now())};
+function draw(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(auto!=null){const s=auto;if(s<1)frame({mode:'rest',p:0});else if(s<1+HOLD)frame({mode:'rest',p:(s-1)/HOLD});else frame({mode:'run',tb:s-1-HOLD});return}
+  if(mode==='rest'){p=down?p+dt/HOLD:Math.max(0,p-dt/1.2);if(p>=1){p=1;mode='run';t0=now;bell()}frame({mode:'rest',p})}
+  else if(mode==='run'){const tb=(now-t0)/1000;frame({mode:'run',tb});if(tb>TL.end){mode='done';setTimeout(()=>{if(told)return;told=true;try{parent.referentOpened&&parent.referentOpened()}catch(e){}},1200)}}
+  else frame({mode:'run',tb:TL.end});
+}
+function loop(now){if(auto==null)draw(now);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
