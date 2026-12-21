@@ -46,7 +46,7 @@ Building on your own computer also sets the clock fallback to your local time.
 Over USB serial (`idf.py monitor`, or any serial terminal): `status`, `time 2026-12-21 09:30`, `short` (10-second sits), `next` (next day), `sit` (count a sit now), `reset`.
 On the puck itself: a short press of **BOOT** turns short sits on and off; holding BOOT for 2 seconds skips to the next day.
 
-## Decisions made for this prototype (Kevin away; each can be changed)
+## Decisions made for this prototype (each can be changed)
 
 1. **Stack: ESP-IDF 5.4 in plain C, no LVGL.** No earlier puck thread had picked one. arrive is a few circles and one outline, so a tiny anti-aliased drawer is smaller and lets the browser simulator run the very same code. The drivers are written against plain ESP-IDF, so it builds without Espressif's component registry. LVGL is still the right choice once the puck needs text and menus (letters, the "?" pages).
 2. **The code lives in referent-web (public).** No personal details are in it. Its simulator can be served by GitHub Pages next to the phone apps.
