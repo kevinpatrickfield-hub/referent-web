@@ -76,6 +76,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #carry .merch{display:flex;flex-direction:column;gap:4px;margin-top:8px}#carry .merch button{display:flex;align-items:center;gap:14px;padding:9px 0;color:var(--info);font-size:16px;text-align:left}#carry .merch button i{width:12px;height:12px;border-radius:50%;border:1.5px solid #4a4845;flex:none}#carry .merch button.on{color:var(--ink)}#carry .merch button.on i{background:var(--ink);border-color:var(--ink)}
 #carry .why{color:var(--info);font-size:12px;min-height:17px}
 #out{position:absolute;right:0;bottom:0;width:58px;height:54px;display:flex;align-items:center;justify-content:center}#out svg{width:20px;height:27px;overflow:visible}
+body:has(.whole.wk) #name .t{opacity:0}#name .t{transition:opacity .6s ease} /* the page's own heading names it; the corner steps aside (nothing repeats on a page, Kevin, Dec 21) */
 #name{position:absolute;bottom:0;left:2px;padding:12px;color:var(--info);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:9px;z-index:2}
 #name .s{width:28px;height:28px;display:flex}#name .s svg{width:28px;height:28px;overflow:visible} /* bigger in the lessons (Kevin, Dec 17) */#name .s svg line{stroke:var(--ink)!important}#name .s svg.stone{width:15px;height:20px;margin:-2px auto 0}
 body:has(#lesson.grey) #name{color:#6b655c}body:has(#lesson.grey) #back svg *{stroke:#333!important} /* the corner name readable on the warm ground */
@@ -167,43 +168,43 @@ const FIRST={
 /* the lesson text, stage by stage, written here (Kevin's review, Dec 17): the practice only says which stage it's at.
    'To begin' for the first stage, 'To continue' after. Tips appear from stage 1 */
 const TEXT={
-  arrive:{st:['To begin, complete one 3-minute moment.',
-    ['To begin, complete one 3-minute moment.','To continue, complete 7 moments in one day.'],
-    ['To begin, complete one 3-minute moment.','To continue, complete 7 moments a day, on 7 days.'],
-    ['To begin, complete one 3-minute moment.','To continue, complete 7 moments a day. Each full day adds up toward 21.'],
-    'Now 7 moments of 5&nbsp;minutes a day. Each full day adds up toward 21.',
-    'Now 3 moments of 12&nbsp;minutes a day. Each full day adds up toward 21.'], /* the deeper versions (Kevin, Dec 21) */ /* the first line stays; the second changes as you go (Kevin, Dec 21) */
-    tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold the stone again during a moment to undo it. That moment won\'t count.']},
-  begin:{st:['To begin, choose one action and give it your undivided attention for 7&nbsp;minutes.','To continue, choose 3 actions in one day, 7&nbsp;minutes each.',
-    'To continue, complete 3 actions a day, on 7 days.',
-    'To continue, complete 3 actions a day. Each full day adds up toward 21.',
-    'Now 3 actions of 14&nbsp;minutes a day. Each full day adds up toward 21.',
-    'Now 1 action of 40&nbsp;minutes a day. Each full day adds up toward 21.'],
-    tips:['Hold an action to begin it. You can rename an action any time it isn\'t running.','Interrupted? Hold it again to undo it. It won\'t count.']},
-  look:{st:['To begin, open one window and make a note.','To continue, open 3 windows in one day.',
-    'To continue, open 3 windows a day, on 7 days.','To continue, open 3 windows a day. Each full day adds up toward 21.',
-    'Now 7 windows a day, on 7 days: a roll of 49.',
-    'Now 3 dark windows a day. The picture stays closed: notice what you hear, feel, smell and taste, and say it.'],
+  arrive:{st:['To begin, stay for 3&nbsp;minutes.',
+    ['To begin, stay for 3&nbsp;minutes.','To continue, complete 7 in a day.'],
+    ['To begin, stay for 3&nbsp;minutes.','To continue, complete 7 daily for a week.'],
+    ['To begin, stay for 3&nbsp;minutes.','To continue, complete 7 daily. Full days build toward 21.'],
+    'Now 7 of 5&nbsp;minutes daily. Full days build toward 21.',
+    'Now 3 of 12&nbsp;minutes daily. Full days build toward 21.'], /* nothing repeats on a page (Kevin, Dec 21): the subheader already says moment */ /* the deeper versions (Kevin, Dec 21) */ /* the first line stays; the second changes as you go (Kevin, Dec 21) */
+    tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold the stone again to undo it. It won\'t count.']},
+  begin:{st:['To begin, choose an action and give it your undivided attention for 7&nbsp;minutes.','To continue, choose 3 in a day, 7&nbsp;minutes each.',
+    'To continue, complete 3 daily for a week.',
+    'To continue, complete 3 daily. Full days build toward 21.',
+    'Now 3 of 14&nbsp;minutes daily. Full days build toward 21.',
+    'Now 1 of 40&nbsp;minutes daily. Full days build toward 21.'],
+    tips:['Hold an action to start it, and again to undo it if you\'re interrupted. Rename it any time it isn\'t running.']},
+  look:{st:['To begin, look through a window and make a note.','To continue, look through 3 windows in a day.',
+    'To continue, look through 3 windows daily for a week.','To continue, look through 3 windows daily. Full days build toward 21.',
+    'Now 7 windows daily for a week: a roll of 49.',
+    'Now 3 dark windows daily, with the picture closed.'],
     tips:['Note one specific thing: something you see, hear, feel, taste or smell, within you or beyond you. Anything counts.']},
   rest:{st:['To begin, complete one 10-minute rest.','To continue, complete 2 rests in one day.',
-    'To continue, complete 2 rests a day, on 7 days.','To continue, complete 2 rests a day. Each full day adds up toward 21.',
-    'Now 2 rests of 20&nbsp;minutes a day. Each full day adds up toward 21.',
+    'To continue, complete 2 rests daily for a week.','To continue, complete 2 rests daily. Full days build toward 21.',
+    'Now 2 rests of 20&nbsp;minutes daily. Full days build toward 21.',
     'Now 60 minutes a day, in rests as long as you choose. Tap the number to set the next one.',
     'The minutes are yours. Tap the number to change them.'],
-    tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold the stone again during a rest to end it. It won\'t count.']},
+    tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold the stone again to end it. It won\'t count.']},
   ask:{st:['To begin, tap to select a practice, then press and hold the stone.','To continue, complete 3 different practices.','To continue, complete all 7 practices.',
-    'Now the 7 again, with three questions held back until now: who is in control? · what is life? · what is another?',
+    'Now the 7 again, with 3 new questions: who is in control? · what is life? · what is another?',
     'Now the 7 again, each twice as long.'],
-    tips:['Turn up your volume. A bell begins the practice, a softer one marks each change, and two bells end it.','What you say is kept only until it is played back, then deleted.']},
+    tips:['Turn up your volume. A bell begins, a softer one marks every change, and two end it.','What you say is kept only until it plays, then deleted.']},
   witness:{st:['To begin, tap to select a practice, then press and hold the stone together.','To continue, complete all 7 practices.',
     'Now the 7 alone, in front of a mirror. Your reflection is the other: speak on A, and look and listen on B.'],
-    tips:['Turn up your volume. A bell begins the practice, a softer one marks each change, and two bells end it.']}, /* Kevin, Dec 20 */
+    tips:['Turn up your volume. A bell begins, a softer one marks every change, and two end it.']}, /* Kevin, Dec 20 */
 };
-function how(i){if(LESSONS[i]&&LESSONS[i][0]==='flow')return {stage:1,text:['To begin, tap to choose a flow, then press and hold the wave.'],tips:FLOWTIPS}; /* flow's lesson like the others (Kevin, Dec 21) */const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
+function how(i){if(LESSONS[i]&&LESSONS[i][0]==='flow')return {stage:1,text:['To begin, tap to choose one, then press and hold the wave.'],tips:FLOWTIPS}; /* flow's lesson like the others (Kevin, Dec 21) */const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
   const stage=h?h.stage:0,T=TEXT[id];let st=T.st;
   if(typeof st==='function'){const m=h&&h.text&&String(h.text[0]).match(/‘([^’]+)’/);st=st(m?m[1]:null)}
   const t=st[Math.min(stage,st.length-1)];return {stage,text:Array.isArray(t)?t:[t],tips:T.tips}}
-const FLOWTIPS=['Set a start time at the top right, and the wave counts down to it.','Interrupted? Hold the wave during a flow to end it.'];
+const FLOWTIPS=['Set a start time at the top right for a countdown.','Interrupted? Do the same to end it.']; /* nothing repeats on a page (Kevin, Dec 21) */
 const seenKey=i=>'referent-home-seen-'+(IDS[i]||LESSONS[i][0]);
 function seen(i){try{const v=localStorage.getItem(seenKey(i));return v==null?null:+v}catch(e){return null}}
 /* an asterisk on a lesson with something new: a how-to not yet read, or changed since */
@@ -386,7 +387,7 @@ function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('less
   else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
   else b.innerHTML='<div class="pg">'+p+'</div>';
   /* a deeper version: a long hold on this line steps back to the version before, and this one doesn't count (Kevin, Dec 21) */
-  if(p==='how'&&EMB&&deeper(cur.id,cur.how.stage)){const s=document.createElement('button');s.className='stepb';s.innerHTML='<span>hold to step back to the version before</span><i></i>';const pg=b.querySelector('.pg');pg.insertBefore(s,pg.querySelector('.tip'));stepHold(s,cur.id)} /* under the words, above the tips, clear of the corners */
+  if(p==='how'&&EMB&&deeper(cur.id,cur.how.stage)){const s=document.createElement('button');s.className='stepb';s.innerHTML='<span>keep pressing here to step back a version</span><i></i>';const pg=b.querySelector('.pg');pg.insertBefore(s,pg.querySelector('.tip'));stepHold(s,cur.id)} /* under the words, above the tips, clear of the corners */
   $('ldots').innerHTML=ps.length<2?'':ps.map((_,k)=>'<i class="'+(k===pg?'on':'')+'"></i>').join('');
   const pw=b.querySelector('.pw');if(pw&&EMB&&(IDS.includes(cur.id)||cur.id==='flow')&&parent.referentCanGo&&parent.referentCanGo(cur.id)){pw.classList.add('go');pw.onclick=ev=>{ev.stopPropagation();goIn(pw,cur.id)}}
   /* flow, once open: its wave under the word, held or tapped, goes into flow itself (Dec 20: flow joins the app, behind its unlock) */
