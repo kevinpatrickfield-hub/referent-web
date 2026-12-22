@@ -143,6 +143,7 @@ st.textContent=`
 #rs .pk{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px;border-radius:50%;border:2.5px solid #faf9f6;box-shadow:0 0 0 1px #000;opacity:0;transition:opacity .3s ease;pointer-events:none}#rs .pk.on{opacity:1}
 #rs .sl{position:relative;height:64px;margin:40px 4px 0;touch-action:none}#rs .sl:before{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:var(--grey)}
 #rs .th{position:absolute;top:50%;width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--ink);opacity:0;transition:opacity .25s ease}#rs .th.on{opacity:1}
+#rs .sd{display:flex;flex-direction:column;align-items:flex-start;margin:16px 0 0}#rs .sd button{font-weight:600;letter-spacing:.04em;font-size:15px;min-height:36px;padding:0}#rs .sd .st{color:var(--ink);min-height:18px}
 #rs .rd{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-right:7px;vertical-align:1px;animation:rsr 1.6s ease-in-out infinite}
 @keyframes rsr{50%{opacity:.25}}
 #rs .rec-row{display:grid;grid-template-columns:84px 1fr;align-items:center;margin:0 0 12px;font-size:15px}
@@ -462,7 +463,7 @@ function stop(cont,back){
 function thanks(cont){
   show(`<div class="rx" style="top:0;bottom:56px"><div class="ctr"><p>thank you.</p>
     <p class="g">${TRIAL?'This was a tester run. Send it to see what arrives; then it’s gone.':'Your answers are on this phone.<br>Send them when you’re ready.'}</p></div></div>`+btns('LATER','SEND'),{
-    l:()=>cont(),r:()=>send().then(cont)})}
+    l:()=>cont(),r:()=>sendPage(()=>thanks(cont))})}
 
 /* what arrives: plain words a person can read, one block per check-in; the raw numbers travel as a separate file */
 function report(){
@@ -489,15 +490,72 @@ function report(){
 const data=()=>JSON.stringify({v:5,colours:R.col||[],last_week:R.w||[],scale_words:MS,scale_note:'each value runs from 0 at the first word (a) to 1 at the second (b)',weeks:WEEKS,tester:!!TRIAL,study:studyOn(),journal:R.j||[],q:R.q,s:R.s,joined:R.joined,stopped:R.stopped||null,c:R.c||{}});
 const jName=e=>{const d=new Date(e.at),p=n=>String(n).padStart(2,'0');return 'referent-journal-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'-'+e.kind+'.'+ext(e.type)};
 const clipName=(c,k,type)=>'referent-day'+String(c).padStart(2,'0')+'-'+k+'.'+ext(type);
-/* the share sheet with the words, the recordings and the numbers as files, where the phone allows it; otherwise the words alone */
-function send(){const text=report();
-  return allClips().catch(()=>[]).then(cl=>{
-    const files=[];try{files.push(new File([text],'referent-reflect.txt',{type:'text/plain'}));
-      cl.forEach(([key,b])=>{if(!b)return;const [c,k]=String(key).split('-');const je=c==='j'&&(R.j||[]).find(e=>String(e.at)===k);if(c==='j'&&!je)return;files.push(new File([b],je?jName(je):clipName(c,k,b.type),{type:b.type||'audio/mp4'}))});
-      files.push(new File([data()],'referent-reflect-data.json',{type:'application/json'}))}catch(e){}
-    if(navigator.canShare&&files.length&&navigator.canShare({files}))return navigator.share({title:'referent · reflect',files}).catch(()=>{});
-    if(navigator.share)return navigator.share({title:'referent · reflect',text}).then(()=>cl.length&&flash('the recordings couldn’t be attached here')).catch(()=>{});
-    return (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>flash('copied')).catch(()=>flash('could not copy'))})}
+/* ---- sending (Dec 22): one readable report, an HTML page that opens on any phone or computer, day by day; the
+   recordings and the raw numbers as their own shares, so nothing in the report reads as code. The files are made
+   first, and each share is its own tap, so iPhone never loses the tap while they're read. Sending deletes nothing ---- */
+const H=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+const sec=p=>p?p.s.toFixed(1)+'s'+(p.interrupted?' (interrupted)':''):'';
+function reportHTML(){
+  const ev=[];
+  (R.j||[]).forEach(e=>ev.push({at:e.at,kind:e.kind,practice:e.practice,t:'j',e}));
+  (R.col||[]).forEach(e=>ev.push({at:e.at,kind:colKind(e),practice:e.practice,t:'c',e}));
+  (R.w||[]).forEach(e=>ev.push({at:e.at,kind:e.kind,practice:null,t:'w',e}));
+  ev.sort((a,b)=>a.at-b.at);
+  const days=[];ev.forEach(x=>{const k=dkey(x.at);let d=days[days.length-1];if(!d||d.k!==k){d={k,at:x.at,m:[]};days.push(d)}
+    const kk=x.kind+'|'+(x.practice||'');let m=d.m.find(y=>y.kk===kk&&Math.abs(x.at-y.at)<45*60e3);if(!m){m={kk,kind:x.kind,practice:x.practice,at:x.at,xs:[]};d.m.push(m)}m.xs.push(x)});
+  const ORD={w:0,c:1,j:2};days.forEach(d=>{d.m.sort((a,b)=>a.at-b.at);d.m.forEach(m=>m.xs.sort((a,b)=>ORD[a.t]-ORD[b.t]||a.at-b.at))}); /* a moment reads in the order it was made: scales, colour, words */
+  const line=(f,m)=>`<div class="sc"><span class="w">${H(m.k)}</span><span class="a">${H(m.a)}</span><svg viewBox="0 0 200 16"><line x1="4" y1="8" x2="196" y2="8" stroke="#bbb" stroke-width="1.5"/>${f==null?'':`<circle cx="${(4+192*f).toFixed(1)}" cy="8" r="6" fill="#111"/>`}</svg><span class="b">${H(m.b)}</span><span class="t">${f==null?'skipped':Math.round(f*100)}</span></div>`;
+  const body=days.map(d=>`<h2>${H(new Date(d.at).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}))}</h2>`+d.m.map(m=>{
+    const head=`${H(m.kind)}${m.practice?' '+H(nm(m.practice)):''} <span class="tm">${H(hm(m.at))}</span>`;
+    const parts=m.xs.map(x=>{const e=x.e;
+      if(x.t==='w')return `<div class="blk"><div class="lb">${H(e.about||'the last week')}${e.took?` <span class="q">· took ${sec(e.took)}</span>`:''}</div>`+MS.filter(k=>e.v&&k.k in e.v).map(k=>line(e.v[k.k],k)+(e.pause&&e.pause[k.k]?'':'')).join('')+
+        (e.pause&&Object.keys(e.pause).length?`<div class="q">pause before each: ${MS.filter(k=>e.pause[k.k]).map(k=>H(k.k)+' '+sec(e.pause[k.k])).join(', ')}</div>`:'')+`</div>`;
+      if(x.t==='c')return `<div class="blk"><div class="lb">colour</div>${e.skip?'<div class="q">skipped</div>':`<div class="cl"><span class="sw" style="background:${H(e.hex)}"></span><span>${H(e.hex)} <span class="q">hue ${e.h}°, lightness ${e.l}%${e.pause?' · pause '+sec(e.pause):''}${e.took?' · took '+sec(e.took):''}</span></span></div>`}</div>`;
+      const said=e.ms!=null?`<p>spoken, ${mmss(e.ms)} <span class="q">· the recording ${H(jName(e))}</span></p>`:e.words?`<p class="wd">${H(e.words).replace(/\n/g,'<br>')}</p>`:'<p class="q">nothing kept</p>';
+      const pr=e.today&&Object.keys(e.today).length?Object.entries(e.today).map(([a,k])=>H(nm(a))+' '+k+(k>1?' sits':' sit')).join(', '):'none yet';
+      const pz=e.pause&&(e.pause.begin||e.pause.first_sound)?`<div class="q">${e.pause.begin?'pause before beginning '+sec(e.pause.begin):''}${e.pause.first_sound?' · to the first sound '+sec(e.pause.first_sound):''}</div>`:'';
+      return `<div class="blk"><div class="lb">${H(e.prompt)}</div>${said}<div class="q">practice today: ${pr}</div>${pz}</div>`}).join('');
+    return `<section><h3>${head}</h3>${parts}</section>`}).join('')).join('');
+  const study=R.c&&Object.keys(R.c).length?`<h2>the weekly study</h2><pre>${H(report().split('\n').filter((l,i,a)=>true).join('\n'))}</pre>`:'';
+  const n=(R.j||[]).length;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>referent · reflect · ${stamp()}</title>
+<style>body{font:16px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;color:#111;background:#fff;max-width:640px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:22px;font-weight:600;margin:0}h2{font-size:17px;font-weight:600;margin:40px 0 4px;padding-top:14px;border-top:1px solid #ddd}
+h3{font-size:15px;font-weight:600;margin:22px 0 6px}.tm{color:#888;font-weight:400}.sub,.q{color:#888;font-size:13px}
+.blk{margin:0 0 12px}.lb{color:#555;font-size:14px;margin-bottom:4px}p{margin:2px 0 4px}.wd{white-space:normal}
+.sc{display:grid;grid-template-columns:62px 70px 1fr 70px 34px;align-items:center;gap:6px;font-size:13px;margin:2px 0}.sc .w{color:#555}.sc .a{text-align:right;color:#888}.sc .b{color:#888}.sc .t{color:#aaa;text-align:right;font-variant-numeric:tabular-nums}.sc svg{width:100%;height:16px}
+.cl{display:flex;align-items:center;gap:10px}.sw{display:inline-block;width:44px;height:44px;border-radius:4px;border:1px solid #ddd}
+pre{white-space:pre-wrap;font:13px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;color:#333}
+@media(max-width:420px){.sc{grid-template-columns:54px 58px 1fr 58px 28px;font-size:12px}}</style></head><body>
+<h1>referent · reflect</h1><div class="sub">${TRIAL?'a tester run, nothing here is kept · ':''}joined ${R.joined?H(fmt(R.joined)):'–'}${R.stopped?' · stopped '+H(fmt(R.stopped)):''} · ${n} ${n===1?'entry':'entries'} · made ${H(fmt(Date.now()))}, ${H(hm(Date.now()))}</div>
+<p class="q" style="margin-top:10px">The recordings travel as their own files, named as they are here. Each scale runs from the word on the left (0) to the word on the right (100). Pauses and times are seconds.</p>
+${body||'<p>Nothing kept yet.</p>'}${study}</body></html>`}
+/* the files, read once before any share: the report, the recordings, the data */
+function files(){return allClips().catch(()=>[]).then(cl=>{const rec=[];
+  cl.forEach(([key,b])=>{if(!b)return;const [c,k]=String(key).split('-');const je=c==='j'&&(R.j||[]).find(e=>String(e.at)===k);if(c==='j'&&!je)return;
+    try{rec.push(new File([b],je?jName(je):clipName(c,k,b.type),{type:b.type||'audio/mp4'}))}catch(e){}});
+  let rep=null,dat=null;try{rep=new File([reportHTML()],'referent-reflect-'+stamp()+'.html',{type:'text/html'})}catch(e){}
+  try{dat=new File([data()],'referent-reflect-data-for-analysis-'+stamp()+'.json',{type:'application/json'})}catch(e){}
+  return {rep,rec,dat}})}
+const mb=fs=>{const b=fs.reduce((a,f)=>a+f.size,0);return b<1e6?Math.max(1,Math.round(b/1e3))+' KB':(b/1e6).toFixed(b<1e7?1:0)+' MB'};
+/* one share: says plainly whether it went, was cancelled, or failed */
+function share(fs,say){if(!fs.length){say('nothing to send');return}
+  if(!(navigator.canShare&&navigator.share)){say('this browser can’t share files');return}
+  let ok=false;try{ok=navigator.canShare({files:fs})}catch(e){}
+  if(!ok){say('this phone won’t share these files together');return}
+  say('…');navigator.share({files:fs,title:'referent · reflect'}).then(()=>say('sent ✓')).catch(e=>say(e&&e.name==='AbortError'?'cancelled. Nothing was lost.':'couldn’t send: '+(e&&e.message||e)))}
+function sendPage(back){
+  show(bar('send',true)+`<div class="rx"><p class="g sm" style="margin-top:8px">getting it ready…</p></div>`,{back});
+  files().then(F=>{if(!box.querySelector('.rx')||!box.textContent.includes('getting it ready'))return;
+    const row=(a,t,sub)=>`<div class="sd"><button data-a="${a}">${t}</button><span class="g sm">${sub}</span><span class="g sm st" data-s="${a}"></span></div>`;
+    show(bar('send',true)+`<div class="rx"><p class="g sm" style="margin-top:4px">Send each to yourself: email, Messages, or save to Files. Nothing is deleted.</p>
+      ${row('rep','THE REPORT','one page to read · '+(F.rep?mb([F.rep]):'–'))}
+      ${row('rec','THE RECORDINGS',F.rec.length?F.rec.length+' '+(F.rec.length>1?'files':'file')+' · '+mb(F.rec)+(F.rec.reduce((a,f)=>a+f.size,0)>2e7?' · too big for email; use AirDrop or Files':''):'none yet')}
+      ${row('dat','THE DATA','for analysis, not for reading · '+(F.dat?mb([F.dat]):'–'))}</div>`,{back,
+      rep:()=>share(F.rep?[F.rep]:[],t=>say('rep',t)),rec:()=>share(F.rec,t=>say('rec',t)),dat:()=>share(F.dat?[F.dat]:[],t=>say('dat',t))});
+    const say=(a,t)=>{const el=box.querySelector(`[data-s="${a}"]`);if(el)el.textContent=t}})}
+const send=()=>new Promise(ok=>sendPage(ok)); /* the old way in: a page, back when done */
 function flash(t){const p=document.createElement('p');p.className='g sm';p.style.cssText='position:absolute;left:0;right:0;bottom:60px;text-align:center';p.textContent=t;box.appendChild(p);return new Promise(ok=>setTimeout(()=>{p.remove();ok()},1400))}
 
 /* ---- reflect (Kevin, Dec 20): research as its own sign, a saw wave, open from the start. Its page shows a growing
@@ -541,7 +599,7 @@ function overview(back){const any=(R.c&&Object.keys(R.c).length)||(R.j&&R.j.leng
   show(bar('reflect',true)+`<div class="rx"><p class="g sm" style="margin-top:6px">${jm?'reflect is a qualitative research program: a few minutes of speaking each morning and evening, with the time and the day’s practice noted for you; a colour each time; and a few quick scales.':'reflect is referent’s research: a small study of attention, in your own words. A conversation to begin, then a check-in every week for 8 weeks.'}</p>
     <p class="g sm">${jm?'It also keeps how long you pause, and how long each step takes. ':''}Taking part is your choice. You can stop at any time, and delete everything at once. Nothing leaves your phone until you press send.</p>
     <div style="display:flex;gap:16px;margin-top:6px">${on()?lk('stop','stop'):''}${any&&(jm||!on()||dayNow()>=LAST)?lk('send','send'):''}${any?lk('del','delete everything'):''}</div></div>`,{
-    back,stop:()=>stop(back,back),send:()=>send().then(back),del:()=>wipe(()=>overview(back))})}
+    back,stop:()=>stop(back,back),send:()=>sendPage(()=>overview(back)),del:()=>wipe(()=>overview(back))})}
 /* delete everything at once: every answer and recording on this phone; taking part stays as it was */
 function wipe(back){show(bar('delete everything?')+`<div class="rx"><p class="g" style="margin-top:20px">Every answer and recording on this phone is removed, all at once. This can’t be undone.</p></div>`+btns('KEEP','DELETE'),{
   l:back,r:()=>{R.c={};R.j=[];R.col=[];R.w=[];save();clearClips().then(()=>flash('deleted')).then(back)}})}
@@ -609,7 +667,7 @@ window.referentResearch={
   /* as a practice opens: the opt-in once, before the first; true while it's showing */
   around,
   before(cont){if(R.asked)return false;onDone=null;optIn(()=>{close();setTimeout(cont,650)});return true},
-  offer,page,send,report,reflect:()=>{if(!box.hidden)return;const h=$('home');if(h&&h.classList.contains('away')&&window.referentHome)window.referentHome();reflect(close)},
+  offer,page,send,report,reportHTML,reflect:()=>{if(!box.hidden)return;const h=$('home');if(h&&h.classList.contains('away')&&window.referentHome)window.referentHome();reflect(close)},
   reset(){R={};later=false;clearClips();paintHome()}
 };
 paintHome();
