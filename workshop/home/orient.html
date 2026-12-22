@@ -169,10 +169,10 @@ const dreamOpen=()=>{try{return !!parent.referentDreamOpen()}catch(e){return fal
 /* bloom's page (Kevin, Dec 22): its sign, and three things, each grey until it opens; a tap on a grey one says what opens it */
 function drawBloom(){const B=$('bloomP'),why=id=>{try{return parent.referentWhy(id)}catch(e){return ''}},so=()=>{try{return !!parent.referentStreamOpen()}catch(e){return false}},io=()=>{try{return !!parent.referentIncenseOpen()}catch(e){return false}};
   let when='sun 8am';try{when=parent.referentTalkWhen()||when}catch(e){}
-  const DESC={incense:'Words that burn for a day, then disappear.',droplet:'A live sit with Kevin · '+when,stream:'A live retreat, in pairs.',cup:'Lessons from Kevin, one at a time.'}; /* drafts (Dec 22) */
+  const DESC={incense:'Words that burn for a day, then disappear.',droplet:'A live sit with Kevin · '+when,stream:'A live retreat, in pairs.',cup:'A lesson from Kevin, once a week.'}; /* drafts (Dec 22) */
   const doneT=k=>{try{return !!parent.referentBloomToday(k)}catch(e){return false}}; /* incense burned today shows its ash; droplet after Sunday's sit shows its arcs, for the rest of that day. The incense and droplet code supply referentBloomToday(k) */
   const cupFull=()=>{try{return parent.referentCupFull()!==false}catch(e){return true}}; /* the cup's page isn't built yet: full until it says otherwise */
-  const ITEMS=[['incense','incense',io()],['droplet','droplet',true],['stream','stream',so()],['cup',cupFull()?'cup':'cupEmpty',true]];
+  const ITEMS=[['incense','incense',io()],['cup',cupFull()?'cup':'cupEmpty',true],['droplet','droplet',true],['stream','stream',so()]]; /* by how often each comes: a poem a day, a lesson a week, Sunday's sit, a retreat now and then (Dec 22, not yet confirmed) */
   /* wordless: the first touch on a sign shows its name and one line, the next goes in, and after that one touch goes in; a shut one shows what opens it (Dec 22) */
   B.innerHTML=`<div class="bs">${referentSign.svg('bloom','#faf9f6').replace(/stroke-width="5"/g,'stroke-width="2.2"')}</div><div class="bl">`+ITEMS.map(([k,sg,o])=>`<button data-k="${k}" class="${o?'':'shut'}" aria-label="${k}"><svg viewBox="-50 -50 100 100" aria-hidden="true">${o&&(k==='incense'||k==='droplet')&&doneT(k)?referentSign.day(k,'#faf9f6',1):referentSign.svg(sg,'#faf9f6').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></button>`).join('')+`</div><p id="bname"></p>`;
   const N=$('bname');let cur='';
