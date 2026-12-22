@@ -24,6 +24,7 @@ const G={
   flow:c=>P(c,WAVE),
   reflect:(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);return P(c,`M-42 ${h}L-14 -${h}L-14 ${h}L14 -${h}L14 ${h}L42 -${h}`)}, /* a saw wave, 5 strokes (Kevin, Dec 20); also the one sign for speaking: its height follows the voice, lv 0 (flat) to 1 (the sign) to 1.25 (loud) */
   carry:c=>`<g transform="rotate(14)">${P(c,'M-34 -5.0A34 14 0 1 1 34 -5.0A34 14 0 1 1 -34 -5.0ZM-34 -5.0V5.0A34 14 0 0 0 34 5.0V-5.0')}</g>`,
+  bloom:(c,d)=>[...Array(9).keys()].map(i=>{const a=(i/9*360-90)*Math.PI/180;return D(d||c,(32*Math.cos(a)).toFixed(2),(32*Math.sin(a)).toFixed(2),5)}).join('')+O(c,0,0,10), /* a live talk (Kevin, Dec 22): the inner circle, with nine dots round it; d greys the dots alone */
   dream:c=>P(c,'M-36 -6C-22 14 22 14 36 -6')+L(c,-24.48,5.6,-28.68,16.6)+L(c,-8.64,10.4,-10.04,21.4)+L(c,8.64,10.4,10.04,21.4)+L(c,24.48,5.6,28.68,16.6),
 };
 /* g(name, colour): the sign's shapes; svg(name, colour, class): the sign in its own 100-unit svg */
