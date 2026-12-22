@@ -171,14 +171,14 @@ const PHRASE={flow:'weave the practices',arrive:'be for one moment',begin:'do on
 const FIRST={
   arrive:{stage:0,text:['Hold the circle, then be still for 3&nbsp;minutes.'],tips:['Interrupted? Hold it again to stop. That one won\'t count.']},
   begin:{stage:0,text:['Write an action, like making tea. Hold it, then give it your undivided attention for 7&nbsp;minutes.'],tips:['Interrupted? Hold it again to start it over.']},
-  look:{stage:0,text:['Hold the screen to open the camera. Hold again to take a photo you won\'t see. Then say what you noticed.'],tips:['Note one specific thing. Anything counts.']},
+  look:{stage:0,text:['Hold the screen to open the camera. Hold again to take a photo you won\'t see. Then say what is here.'],tips:['Begin with the thing itself. Leave out \'I see\'.']},
   rest:{stage:0,text:['Rest 20 minutes today, in one sit or several of at least 5 minutes.'],tips:['Hold to open, circle to choose, tap to begin.']},
   ask:{stage:0,text:['Tap to choose one of the 7 practices, then hold the dots to begin.'],tips:['Interrupted? Hold the dots while you listen to end it. Nothing is kept.']},
 };
 /* the lesson text, stage by stage (Kevin, Dec 22: plain sentences for someone who has never seen the app: what to do, how
    often, and how it finishes). The practice only says which stage it's at. Nothing repeats on a page */
 const AR1='Hold the circle, then be still for 3&nbsp;minutes.',BE1='Write an action, like making tea. Hold it, then give it your undivided attention for 7&nbsp;minutes.',
-  LO1='Hold the screen to open the camera. Hold again to take a photo you won\'t see. Then say what you noticed.',
+  LO1='Hold the screen to open the camera. Hold again to take a photo you won\'t see. Then say what is here.',
   AS1='Tap to choose one of the 7 practices, then hold the dots to begin.';
 const TEXT={
   arrive:{st:(()=>{const S=referentArriveStages,a=AR1+' Do this 7 times a day.';return [a,[a,S[0]+' full days open become. After that, arrive as much or as little as you like.'],[a,S[1]+' full days in all open the last stage.'],[a,S[2]+' full days in all complete arrive.'],['All '+S[2]+' days are complete.','Arrive whenever you like.']]})(),
@@ -191,8 +191,10 @@ const TEXT={
   look:{st:[LO1,[LO1,'Do this 3 times today.'],[LO1,'Do this 3 times a day, for 7 days.'],
     [LO1,'Do this 3 times a day. After 21 full days, and 3 days more, your photos play once as a slideshow, then they\'re deleted.'],
     [LO1,'Now 7 times a day. After 21 full days, your second gallery plays once, then it\'s deleted.'],
-    ['Hold the screen to open a dark window: the picture stays closed. Say what you hear, feel, smell or taste.','Do this 3 times a day. After 21 full days, your third gallery plays once.']],
-    tips:['Note one specific thing: something you see, hear, feel, taste or smell, within you or beyond you. Anything counts.']},
+    ['Hold the screen to open a dark window: the picture stays closed. Say what is here: a sound, a touch, a smell or a taste.','Do this 3 times a day. After 21 full days, your third gallery plays once.']],
+    /* tips (Kevin, Dec 22): the thing itself, no 'I see'; one example at a time, a different one each day; after 7 full days, no 'my' */
+    tips:st=>{const day=Math.floor(Date.now()/864e5),dark=st>=5,EX=dark?['a fan humming in the next room.','cool air on the back of the hand.','coffee, bitter, then sweet.']:['a palm with wilting leaves on the desk.','fluorescent light on a laminated desk.','a ceramic mug, a painted cactus, geometric lines.'];
+      return [dark?'Begin with the thing itself. Leave out \'I hear\' and \'I feel\'.':'Begin with the thing itself. Leave out \'I see\'.','For example: \u201c'+EX[day%3]+'\u201d'].concat(st>=3?['Leave out \'my\'. The desk doesn\'t know it\'s yours.']:[])}},
   rest:{st:['Rest 20 minutes today, in one sit or several of at least 5 minutes.','Rest 20 minutes a day, in sits of at least 5 minutes, for 7 days.',
     '','',
     'Now rest 40 minutes a day. After 21 full days, the next step opens.',
@@ -209,7 +211,7 @@ const TEXT={
 function how(i){if(LESSONS[i]&&LESSONS[i][0]==='flow')return {stage:1,text:['Tap to choose a flow, then hold the wave to begin.'],tips:FLOWTIPS}; /* flow's lesson like the others (Kevin, Dec 21) */const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
   const stage=h?h.stage:0,T=TEXT[id];let st=T.st;
   if(typeof st==='function'){const m=h&&h.text&&String(h.text[0]).match(/‘([^’]+)’/);st=st(m?m[1]:null)}
-  const t=st[Math.min(stage,st.length-1)];return {stage,text:Array.isArray(t)?t:[t],tips:T.tips}}
+  const t=st[Math.min(stage,st.length-1)];return {stage,text:Array.isArray(t)?t:[t],tips:typeof T.tips==='function'?T.tips(stage):T.tips}}
 const FLOWTIPS=['Set a start time at the top right for a countdown.','Interrupted? Do the same to end it.']; /* nothing repeats on a page (Kevin, Dec 21) */
 const seenKey=i=>'referent-home-seen-'+(IDS[i]||LESSONS[i][0]);
 function seen(i){try{const v=localStorage.getItem(seenKey(i));return v==null?null:+v}catch(e){return null}}
