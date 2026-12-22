@@ -88,6 +88,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
     <div>
       <span class="h">test settings</span>
       <button id="tDev"></button>
+      <button id="tReal"></button>
       <button id="tOpening"></button>
       <button id="tPlayOpening">play the opening</button>
       <button id="tResearch">research</button>
@@ -109,7 +110,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="research.js"></script>
 <script>
 {
-const VERSION='2.44'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='2.45'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -263,6 +264,7 @@ function render(){
   const done=window.referentDone();$('centre').querySelectorAll('[data-i]').forEach(l=>{const q=+l.dataset.i;l.classList.toggle('on',done[AT[q]]&&done[AT[(q+3)%6]])});
   $('pips').querySelectorAll('.pip').forEach(p=>{const k=AT[+p.dataset.i],a=APPS[k],ok=done[k]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[k])});
   $('tDev').textContent=dev()?'unlock everything: on':'unlock everything: off';
+  $('tReal').textContent='all open, real time: '+(H.all&&!H.tester?'on':'off');
   $('ver').textContent='referent v'+VERSION;$('build').textContent='v'+VERSION;
   window.referentTester=H.tester;
   bar();
@@ -321,6 +323,10 @@ const dev=()=>!!(H.all&&H.tester);
 function setDev(on){H.all=on;H.tester=on;save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];
   const o=frames.orient;if(o)try{o.contentWindow.render()}catch(e){}render()}
 $('tDev').onclick=()=>setDev(!dev());
+/* all open, real time (Kevin, Dec 22: to go through the practices himself, one a day): every practice, flow and open unlocked,
+   with real timers and the days counted as usual. Only the switches change; nothing recorded is touched */
+function setReal(on){setDev(false);if(on){H.all=true;save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];const o=frames.orient;if(o)try{o.contentWindow.render()}catch(e){}render()}}
+$('tReal').onclick=()=>setReal(!(H.all&&!H.tester));
 /* the versions, for testing: 3 dots for each practice, the one it's on now filled. A tap sets that version, fresh (its journey not yet begun) */
 const VAPPS=[['become','begin'],['notice','look'],['know','rest'],['wonder','ask']];
 const vGet=id=>{try{const j=JSON.parse(localStorage.getItem('referent-home-'+id))||{};return id==='ask'?(j.ver||1):(j.number||1)}catch(e){return 1}};

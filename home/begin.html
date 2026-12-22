@@ -218,12 +218,10 @@ const dayIndex=()=>J.start?dayNum(today())-dayNum(J.start):0;
 const dateAt=i=>J.start?addDays(J.start,i):null;
 const listAt=d=>J.lists[d]||Array.from({length:THINGS},()=>({t:'',d:false,m:false}));
 const todayList=()=>listAt(today());
-/* a deeper version left untouched for 7 days ends, and the one before it returns (Kevin, Dec 21) */
-if(VER>1&&J.start&&!J.closed){const last=[J.start,...Object.keys(J.lists)].sort().pop(),gap=(new Date(today())-new Date(last))/864e5;
-  if(gap>=7){J.number--;J.start=null;J.lists={};J.set=[];J.run=null;save();location.reload()}}
+/* time away never undoes anything: the practice waits (Kevin, Dec 22; until then a deeper version left untouched for 7 days ended and the one before returned) */
 const editToday=()=>{const d=today();if(!J.lists[d])J.lists[d]=listAt(d);return J.lists[d]};
 /* one bar to begin; once one action has had its 7 minutes, two more appear (Kevin, Dec 20) */
-const everDone=()=>Object.values(J.lists).some(l=>l.some(x=>x.d));
+const everDone=()=>!!J.ever||(J.number||1)>1||(J.cp||0)>=1||Object.values(J.lists).some(l=>l.some(x=>x.d)); /* J.ever: an action has been done once, kept, as an unfinished day drops out the next day (Dec 22: the first-time single action came back every day) */
 const shown=()=>everDone()?THINGS:1;
 const curIdx=()=>{const l=todayList(),k=l.slice(0,shown()).findIndex(x=>!x.d);return k<0?shown():k}; /* the action now: the first not done */
 const allWritten=l=>l.length===THINGS&&l.slice(0,shown()).every(x=>x.t.trim());
@@ -331,7 +329,7 @@ function checkpoint(){if(!J.start||J.closed)return;
   const r=referentRebase({start:J.start,today:today(),maps:[J.lists],complete:d=>!!J.lists[d]&&J.lists[d].filter(x=>x.d).length>=THINGS});
   let ch=false;if(r.moved){J.start=r.start;J.set=Object.keys(J.lists).filter(d=>allWritten(J.lists[d]));ch=true}
   if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}if(ch)save()}
-window.completeDay=()=>{if(!J.start)return;const l=editToday();l.forEach((x,i)=>{if(!x.t.trim())x.t='thing '+(i+1);x.d=true});if(!J.set.includes(today()))J.set.push(today());save();render(true)};
+window.completeDay=()=>{if(!J.start)return;const l=editToday();l.forEach((x,i)=>{if(!x.t.trim())x.t='thing '+(i+1);x.d=true});J.ever=true;if(!J.set.includes(today()))J.set.push(today());save();render(true)};
 function render(instant){checkpoint();
   if(J.learned===false&&J.start&&completeAt(0)){J.learned=true;save()}
   syncVis(instant);
@@ -509,7 +507,7 @@ function holdThing(i){
 }
 function tapThing(i){
   if(!active()||running!==i)return;
-  const l=editToday();stopTimer();l[i].d=true;l[i].m=false;afterDone(false);
+  const l=editToday();stopTimer();l[i].d=true;l[i].m=false;J.ever=true;afterDone(false);
 }
 function startLoop(){
   running=J.run.i;wake(true);clearInterval(timer);
@@ -518,7 +516,7 @@ function startLoop(){
 function stopTimer(){clearInterval(timer);timer=null;running=null;J.run=null;wake(false)}
 function finishTimer(){
   const i=J.run.i;stopTimer();
-  const l=editToday();if(l[i]&&!l[i].d){l[i].d=true;l[i].m=true;beep();afterDone(true)}else{save();render()}
+  const l=editToday();if(l[i]&&!l[i].d){l[i].d=true;l[i].m=true;J.ever=true;beep();afterDone(true)}else{save();render()}
 }
 function afterDone(timed){
   const complete=completeToday();

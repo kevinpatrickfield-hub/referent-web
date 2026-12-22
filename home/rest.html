@@ -95,8 +95,7 @@ const VER=()=>J.number||1,free=()=>VER()>=4,split=()=>!free();const TOTAL=()=>TO
 const levelOn=d=>J.start?Math.min(CPS[Math.min(3,VER())-1]-1,Math.max(0,Math.floor((dayN(d)-dayN(J.start))/PER))):0; /* which 7 of this version's 21 */
 const need=d=>1;
 const doneOn=d=>(J.m[d]||0)>=TOTAL();
-/* a deeper version left untouched for 7 days ends, and the one before it returns (Kevin, Dec 21) */
-if(VER()>1&&!free()&&J.start){const last=[J.start,...Object.keys(J.days)].sort().pop();if(dayN(today())-dayN(last)>=7){J.number--;J.start=null;J.wk=0;save()}}
+/* time away never undoes anything: the practice waits (Kevin, Dec 22; until then a deeper version left untouched for 7 days ended and the one before returned) */
 function checkpoint(){if(!J.full&&Object.keys(J.m||{}).some(doneOn)){J.full=true;save()}if(!J.start||free())return;
   const r=referentRebase({start:J.start,today:today(),maps:[J.days,J.m],per:PER,complete:doneOn});
   if(r.moved)J.start=r.start;J.wk=r.cp;J.cp=Math.max(J.cp||0,CPBASE[VER()-1]+r.cp);
@@ -164,7 +163,7 @@ async function wake(on){BUSY(on);try{
   else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
 
 /* the ? says only the next step, and changes as you go (instructions doc, Dec 17); white until first read, and again whenever its words change */
-const howStage=()=>{checkpoint();return free()?6:VER()>1?2+VER():!Object.keys(J.days||{}).length?0:1}; /* first sit, version 1, 2, 3, then free */ /* once, a full day (2 rests), 7 days in a row, then adding up (Kevin, Dec 20) */
+const howStage=()=>{checkpoint();return free()?6:VER()>1?2+VER():!Object.keys(J.days||{}).length&&!J.ever?0:1} /* J.ever: a rest has been done once, kept, as an unfinished day drops out the next day (Dec 22) */; /* first sit, version 1, 2, 3, then free */ /* once, a full day (2 rests), 7 days in a row, then adding up (Kevin, Dec 20) */
 function howText(){const st=howStage();
   const t=st===0?'Begin with 20 minutes of stillness a day, in sits as long as you choose.':st===6?'The minutes are yours.':st===4?'Now 40 minutes a day, on 21 days.':st===5?'Now 60 minutes a day, on 21 days.':'20 minutes a day, on 7 days.';
   return '<p class="plain">'+t+'</p>'}
@@ -192,7 +191,7 @@ let raf=0;
 function begin(n){CHOOSE=false;const mn=n||minsNow();R={t0:Date.now(),mins:mn,dur:short?SHORT_MS:mn*60e3};SELN=mn;bell();wake(true);render();sitShow(true);
   const step=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
 function end(rang){cancelAnimationFrame(raf);const R0=R?R.mins:0;R=null;
-  if(rang&&!free()){const t=today(),mn=R0;if(!J.start)J.start=t;J.days[t]=(J.days[t]||0)+1;J.m[t]=(J.m[t]||0)+mn;checkpoint();save()}wake(false);if(rang){bell();setTimeout(bell,2600);setTimeout(bell,5200)}
+  if(rang&&!free()){const t=today(),mn=R0;if(!J.start)J.start=t;J.days[t]=(J.days[t]||0)+1;J.m[t]=(J.m[t]||0)+mn;J.ever=true;checkpoint();save()}wake(false);if(rang){bell();setTimeout(bell,2600);setTimeout(bell,5200)}
   sitShow(false);render()}
 /* choosing: the angle of your thumb round the centre sets where the sit ends, clockwise from the top */
 const defSel=()=>free()?Math.max(MIN,Math.min(60,J.mins||20)):Math.max(MIN,TN()-doneT());
