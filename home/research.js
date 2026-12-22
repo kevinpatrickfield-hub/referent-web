@@ -133,7 +133,13 @@ st.textContent=`
 #rs .nb .mid svg{width:34px;height:34px;overflow:visible}
 #rs .nb button.hid{opacity:0;pointer-events:none}#rs .nb.lt button[data-a="r"]{font-weight:500;letter-spacing:.03em;font-size:14px}
 #rs .saw{display:grid;place-items:center;width:200px;height:80px;margin-top:6px}#rs .saw svg{width:104px;height:104px;overflow:visible}#rs .saw path{transition:stroke .5s ease}
-#rs .cw{position:absolute;left:50%;top:62px;width:270px;height:270px;margin-left:-135px;touch-action:none}#rs .cw canvas{width:100%;height:100%;display:block}
+#rs .ar{position:absolute;left:0;right:0;top:6px;margin:0;text-align:center}
+#rsc{position:absolute;inset:0;z-index:8;opacity:0;transition:opacity .5s ease}#rsc.on{opacity:1}
+#rsc .fd{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 60px);bottom:calc(var(--sb,0px) + 70px);border-radius:3px;touch-action:none}
+#rsc .pk{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;border:2.5px solid #faf9f6;box-shadow:0 0 0 1px #000;opacity:0;transition:opacity .3s ease;pointer-events:none}#rsc .pk.on{opacity:1}
+#rsc button{position:absolute;color:var(--ink);font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 18px;transition:opacity .3s ease}#rsc button.hid{opacity:0;pointer-events:none}
+#rsc .bk{left:4px;top:calc(env(safe-area-inset-top,0px) + 8px);width:48px;display:grid;place-items:center;padding:0}#rsc .bk svg{width:12px;height:20px}
+#rsc .sk{left:4px;bottom:calc(var(--sb,0px) + 14px)}#rsc .dn{right:4px;bottom:calc(var(--sb,0px) + 14px)}
 #rs .pk{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px;border-radius:50%;border:2.5px solid #faf9f6;box-shadow:0 0 0 1px #000;opacity:0;transition:opacity .3s ease;pointer-events:none}#rs .pk.on{opacity:1}
 #rs .sl{position:relative;height:64px;margin:40px 4px 0;touch-action:none}#rs .sl:before{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:var(--grey)}
 #rs .th{position:absolute;top:50%;width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--ink);opacity:0;transition:opacity .25s ease}#rs .th.on{opacity:1}
@@ -174,7 +180,7 @@ function show(html,acts){const was=box.classList.contains('on')&&!box.hidden;cle
   void box.offsetWidth;
   if(!was&&!curHome&&!blackWas){box.classList.remove('on');fadeT=setTimeout(()=>box.classList.add('on'),620)}else box.classList.add('on');
   box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>acts[b.dataset.a](b))}
-function close(){clearTimeout(fadeT);box.classList.remove('on');frameActs=null;curHome=null;signShown();
+function close(){clearTimeout(fadeT);fld.classList.remove('on');setTimeout(()=>{if(!fld.classList.contains('on'))fld.hidden=true},400);box.classList.remove('on');frameActs=null;curHome=null;signShown();
   closeT=setTimeout(()=>frame.classList.remove('on'),600);
   setTimeout(()=>{if(!box.classList.contains('on')){box.hidden=true;box.innerHTML=''}},600);
   const f=onDone;onDone=null;if(f)setTimeout(f,950)}
@@ -197,7 +203,7 @@ function sits(){const out={};
    that day's practice; and a recording before or after a practice or a retreat. The morning runs 4am to noon, the
    evening from 5pm until 4am ---- */
 const JT={morning:'morning',evening:'evening',before:'before',after:'after'};
-const JP={morning:'how is your mind this morning?',evening:'how did the practice go today?',before:'before you begin: what’s here, right now?',after:'after: what’s here now?'};
+const JP={morning:'describe what is.',evening:'describe what is.',before:'describe what is.',after:'describe what is.'};
 const slot=()=>{const h=new Date().getHours();return h>=4&&h<12?'morning':h>=17||h<4?'evening':null};
 const dkey=t=>{const d=new Date(t);if(d.getHours()<4)d.setDate(d.getDate()-1);return d.toDateString()};
 const didSlot=k=>(R.j||[]).some(e=>e.kind===k&&dkey(e.at)===dkey(Date.now()));
@@ -209,9 +215,9 @@ function today(){const out={},k=dkey(Date.now());
 const SHOWN={look:'notice',rest:'know',ask:'wonder'},nm=id=>SHOWN[id]||id; /* the names people see */
 const hm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase().replace(' ','');
 /* one recording: tap to start, it runs until DONE (or write instead); leaving with the back arrow keeps what was said */
-function journalRec(kind,back){
-  const at=Date.now(),key='j-'+at,goal=300000;let r=null,acc=0,t0=0,tick=0,cap=0,lv=.6,writing=false,parts=[],kept=false;
-  const keepE=x=>{if(kept)return;kept=true;R.j=(R.j||[]).concat([Object.assign({at,kind,prompt:JP[kind],today:today()},x)]);save()};
+function journalRec(kind,back,o){o=o||{};
+  const at=Date.now(),key='j-'+at,goal=o.goal||300000;let r=null,acc=0,t0=0,tick=0,cap=0,lv=.6,writing=false,parts=[],kept=false;
+  const keepE=x=>{if(kept)return;kept=true;R.j=(R.j||[]).concat([Object.assign({at,kind,prompt:JP[kind],today:today()},o.practice?{practice:o.practice}:{},x)]);save()};
   const el=()=>acc+(r&&r.state==='recording'?Date.now()-t0:0);
   const paint=()=>{if(!box.querySelector('.saw'))return;const ms=el(),f=Math.min(1,ms/goal);
     const fl=box.querySelector('.fl i');if(fl)fl.style.transform='scaleX('+f+')';
@@ -225,7 +231,7 @@ function journalRec(kind,back){
   function start(){const M=MIME();if(M==null){writing=true;draw();return}
     (mic?Promise.resolve(mic):navigator.mediaDevices.getUserMedia({audio:true})).then(st=>{mic=st;if(!MET&&window.referentSign&&referentSign.meter)MET=referentSign.meter(st);
       r=new MediaRecorder(st,M?{mimeType:M}:undefined);parts=[];r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};r.start(1000);acc=0;t0=Date.now();
-      draw();tick=setInterval(paint,200);cap=setTimeout(()=>finish(()=>flash('kept').then(back)),1200000)}) /* 20 minutes at most */
+      draw();tick=setInterval(paint,200);cap=setTimeout(()=>finish(()=>flash('kept').then(back)),o.goal?o.goal+10000:1200000)}) /* 20 minutes at most; around a practice, its length and 10 seconds more once the line is full */
     .catch(()=>{writing=true;draw();flash('the microphone is off, so write instead')})}
   function draw(){show(bar(JT[kind],true)+`<div class="rx"><p style="margin-top:4px">${esc(JP[kind])}</p>
       ${writing?`<textarea maxlength="4000" aria-label="${esc(JP[kind])}"></textarea>`
@@ -261,23 +267,43 @@ const wDue=kind=>{if(!measOn())return false;
 /* the wheel: hue round the circle; white at the centre, the full colour two thirds out, darkening to the rim */
 const hsl=(h,r)=>r<=.62?[h,1,1-.5*r/.62]:[h,1,.5-.4*(r-.62)/.38];
 const hex=([h,s,l])=>{const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l),c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)};
-function colour(then,back,kind){let pick=null;
-  show(bar('',true)+`<div class="cw"><canvas width="480" height="480"></canvas><i class="pk"></i></div>`+btns('SKIP','DONE','hid'),{
-    back,l:()=>{R.col=(R.col||[]).concat([{at:Date.now(),kind,skip:true}]);save();then()},
-    r:()=>{if(!pick)return;R.col=(R.col||[]).concat([Object.assign({at:Date.now(),kind},pick)]);save();then()}});
-  const cv=box.querySelector('canvas'),g=cv.getContext('2d'),W=480,im=g.createImageData(W,W);
-  for(let y=0;y<W;y++)for(let x=0;x<W;x++){const dx=x-W/2+.5,dy=y-W/2+.5,r=Math.hypot(dx,dy)/(W/2),o=4*(y*W+x);if(r>1)continue;
-    const c=hex(hsl((Math.atan2(dy,dx)*180/Math.PI+450)%360,r));im.data[o]=parseInt(c.slice(1,3),16);im.data[o+1]=parseInt(c.slice(3,5),16);im.data[o+2]=parseInt(c.slice(5,7),16);
-    im.data[o+3]=r>.99?Math.round(255*(1-r)/.01):255}
-  g.putImageData(im,0,0);
-  const wrap=box.querySelector('.cw'),pk=box.querySelector('.pk');
-  const at=e=>{const b=cv.getBoundingClientRect(),dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2;let r=Math.hypot(dx,dy)/(b.width/2);
-    const a=Math.atan2(dy,dx);if(r>1)r=1;const h=Math.round((a*180/Math.PI+450)%360),v=hsl(h,r),c=hex(v);
-    pick={hex:c,h,s:100,l:Math.round(v[2]*100),r:+r.toFixed(3)};
-    const k=cv.offsetWidth/2;pk.style.transform=`translate(${(k+Math.cos(a)*r*k).toFixed(1)}px,${(k+Math.sin(a)*r*k).toFixed(1)}px)`;pk.style.background=c;pk.classList.add('on');
-    const d=box.querySelector('[data-a="r"]');if(d)d.classList.remove('hid')};
-  wrap.onpointerdown=e=>{wrap.setPointerCapture(e.pointerId);at(e);wrap.onpointermove=at};
-  wrap.onpointerup=wrap.onpointercancel=()=>{wrap.onpointermove=null}}
+/* the colour field (Kevin, Dec 22: "I like a field square… most of the screen, so maybe a rectangle"): hue across,
+   white at the top through the full colour to dark at the bottom; drag a finger over it. A chosen colour is never shown
+   again in the app: you see it only while choosing */
+const fld=document.createElement('div');fld.id='rsc';fld.hidden=true;
+const HUES='linear-gradient(to right,'+[0,60,120,180,240,300,360].map(h=>hex([h,1,.5])).join(',')+')';
+function colour(then,back,kind,extra){let pick=null;
+  const off=()=>{fld.classList.remove('on');setTimeout(()=>{if(!fld.classList.contains('on'))fld.hidden=true},400)};
+  const keep=x=>{R.col=(R.col||[]).concat([Object.assign({at:Date.now(),kind},extra||{},x)]);save();off();then()};
+  show('<div></div>',{});
+  if(!fld.parentNode)box.after(fld);
+  fld.innerHTML=`<div class="fd"><i class="pk"></i></div><button class="bk" data-c="back" aria-label="back">${BACK}</button>
+    <button class="sk" data-c="l">SKIP</button><button class="dn hid" data-c="r">DONE</button>`;
+  fld.querySelector('.fd').style.background=`linear-gradient(to bottom,#fff 0%,rgba(255,255,255,0) 62%,rgba(0,0,0,0) 62%,rgba(0,0,0,.8) 100%),${HUES}`;
+  fld.hidden=false;void fld.offsetWidth;setTimeout(()=>fld.classList.add('on'),box.classList.contains('on')?0:620);
+  const A={back:()=>{off();back()},l:()=>keep({skip:true}),r:()=>{if(pick)keep(pick)}};
+  fld.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>A[b.dataset.c]());
+  const fd=fld.querySelector('.fd'),pk=fld.querySelector('.pk');
+  const at=e=>{const b=fd.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),y=Math.max(0,Math.min(1,(e.clientY-b.top)/b.height));
+    const h=Math.min(359.9,x*360),v=hsl(h,Math.min(y,.999)),c=hex(v);pick={hex:c,h:Math.round(h),s:100,l:Math.round(v[2]*100),x:+x.toFixed(3),y:+y.toFixed(3)};
+    pk.style.left=x*100+'%';pk.style.top=y*100+'%';pk.style.background=c;pk.classList.add('on');fld.querySelector('.dn').classList.remove('hid')};
+  fd.onpointerdown=e=>{fd.setPointerCapture(e.pointerId);at(e);fd.onpointermove=at};
+  fd.onpointerup=fd.onpointercancel=()=>{fd.onpointermove=null}}
+/* around witness and flow (Kevin, Dec 22): a switch on reflect's page. When on, a colour as witness or flow opens, and
+   another back on the home if the practice's journal changed while it was open. Colour only, never the scales */
+const VOICE_AROUND={before:60000,after:120000}; /* up to 1 minute before and 2 after (Kevin, Dec 22); 0 turns one off */
+const AROUND={witness:'referent-home-witness',flow:'referent-flow-1'};
+const aroundOn=()=>!!(R.ar&&R.jn);
+let snap=null,passNext=null;
+function around(id,phase,cont){if(!AROUND[id]||TRIAL)return false;
+  if(phase==='before'){if(passNext===id){passNext=null;return false}snap={id,v:localStorage.getItem(AROUND[id])};
+    if(!aroundOn()||!box.hidden)return false;
+    const go=()=>{passNext=id;close();setTimeout(cont,650)};
+    colour(()=>VOICE_AROUND.before?journalRec('before',go,{practice:id,goal:VOICE_AROUND.before}):go(),()=>close(),'before',{practice:id});return true}
+  if(!snap||snap.id!==id)return false;const changed=localStorage.getItem(AROUND[id])!==snap.v;snap=null;
+  if(!changed||!aroundOn()||!box.hidden)return false;
+  const fin=()=>{close();cont&&cont()};
+  colour(()=>VOICE_AROUND.after?journalRec('after',fin,{practice:id,goal:VOICE_AROUND.after}):fin(),()=>close(),'after',{practice:id});return true}
 function scales(then,back,kind){const v={},M=msFor(kind),wk=scWeek();
   const go=i=>{if(i>=M.length){R.w=(R.w||[]).concat([{at:Date.now(),kind:wk?'week':kind,about:wk?'the last week':'right now',v:Object.assign({},v)}]);save();then();return}
     const m=M[i];
@@ -434,11 +460,11 @@ function thanks(cont){
 function report(){
   const L=['referent · reflect'+(TRIAL?' (tester run: nothing here is kept)':''),'joined '+(R.joined?fmt(R.joined):'–')+(R.stopped?' · stopped '+fmt(R.stopped):''),''];
   let n=0;
-  if(R.j&&R.j.length){L.push('JOURNAL','');R.j.forEach(e=>{n++;L.push(fmt(e.at).replace(/, \d{4}$/,'')+', '+hm(e.at)+' · '+e.kind,e.prompt,
+  if(R.j&&R.j.length){L.push('JOURNAL','');R.j.forEach(e=>{n++;L.push(fmt(e.at).replace(/, \d{4}$/,'')+', '+hm(e.at)+' · '+e.kind+(e.practice?' '+nm(e.practice):''),e.prompt,
     '   '+(e.ms!=null?'spoken, '+mmss(e.ms)+' (the recording '+jName(e)+')':e.words||'(nothing)'),
     '   practice today: '+(e.today&&Object.keys(e.today).length?Object.entries(e.today).map(([a,k])=>nm(a)+' '+k+(k>1?' sits':' sit')).join(', '):'none yet'),'')});L.push('')}
   const cols=(R.col||[]).filter(e=>!e.skip);
-  if(cols.length){n++;L.push('COLOURS','');cols.forEach(e=>L.push(fmt(e.at).replace(/, \d{4}$/,'')+', '+hm(e.at)+' · '+colKind(e)+' · '+e.hex+' (hue '+e.h+'°, lightness '+e.l+'%)'));L.push('','')}
+  if(cols.length){n++;L.push('COLOURS','');cols.forEach(e=>L.push(fmt(e.at).replace(/, \d{4}$/,'')+', '+hm(e.at)+' · '+colKind(e)+(e.practice?' '+nm(e.practice):'')+' · '+e.hex+' (hue '+e.h+'°, lightness '+e.l+'%)'));L.push('','')}
   if(R.w&&R.w.length){n++;L.push('QUICK SCALES','');R.w.forEach(e=>{L.push(fmt(e.at).replace(/, \d{4}$/,'')+', '+hm(e.at)+' · '+(e.about||'the last week'));const p=Math.max(...MS.map(m=>m.k.length+m.a.length));
     MS.forEach(m=>{const f=e.v&&e.v[m.k];if(!(e.v&&m.k in e.v))return;L.push('   '+(m.k+': '+m.a).padEnd(p+3)+' '+bar7(f)+' '+m.b+(f!=null?'  ('+Math.round(f*100)+' of 100)':''))});L.push('')});L.push('')}
   Object.keys(R.c||{}).map(Number).sort((a,b)=>a-b).forEach(c=>{const r=R.c[c];if(!r)return;n++;const qs=QS[c]||(c===7?WEEK1:WEEK);
@@ -485,14 +511,13 @@ function reflect(cont){cont=cont||close;paintFrame();
       <div class="nb" style="justify-content:center"><button data-a="r">${R.stopped?'TAKE PART AGAIN':'TAKE PART'}</button></div>`,{
       ...fr,r:()=>optIn(back)});return}
   if(!studyOn()){const k=jDue(),sl=slot(),mo=didSlot('morning'),ev=didSlot('evening'),n=(R.j||[]).length;
-    const row=`<div class="wk" style="bottom:56px"><button class="lk" style="margin:0;padding:6px 10px" data-a="bef">before a practice</button><button class="lk" style="margin:0;padding:6px 10px" data-a="aft">after</button></div>
-      <div class="wk"><span>today:</span><span style="display:flex;gap:6px;margin-left:4px">${['morning','evening'].map(k=>{const c=colToday(k),d=k==='morning'?mo:ev;
-        return c&&c.hex&&d?`<i class="f" style="background:${c.hex};border-color:${c.hex}"></i>`:`<i class="${d?'f':sl===k?'n':''}"></i>`}).join('')}</span></div>`;
-    const acts={...fr,bef:()=>journalRec('before',back),aft:()=>journalRec('after',back)};
+    const row=`<div class="wk"><span>today:</span><span style="display:flex;gap:6px;margin-left:4px"><i class="${mo?'f':sl==='morning'?'n':''}"></i><i class="${ev?'f':sl==='evening'?'n':''}"></i></span></div>`;
+    const acts={...fr,bef:()=>journalRec('before',back),aft:()=>journalRec('after',back),ar:()=>{R.ar=!R.ar;save();back()}};
+    const arT=`<button class="lk ar" data-a="ar">before and after witness and flow: ${R.ar?'on':'off'}</button>`;
     if(k){show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><p>${k}</p><p class="g">${esc(JP[k])}</p>
-      <button data-a="r" style="margin-top:18px;font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 12px">BEGIN</button></div></div>${row}`,{...acts,r:()=>measures(()=>journalRec(k,back),back,k)});return}
+      <button data-a="r" style="margin-top:18px;font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 12px">BEGIN</button></div></div>${row}${arT}`,{...acts,r:()=>measures(()=>journalRec(k,back),back,k)});return}
     show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><span style="display:inline-block;width:96px;height:96px">${SAW('#9a9a9a')}</span>
-      <p class="g sm" style="margin-top:12px">${sl==='morning'||(!sl&&!ev)?'next: this evening':'next: tomorrow morning'}${n?' · '+n+(n>1?' entries':' entry'):''}</p></div></div>${row}`,acts);return}
+      <p class="g sm" style="margin-top:12px">${sl==='morning'||(!sl&&!ev)?'next: this evening':'next: tomorrow morning'}${n?' · '+n+(n>1?' entries':' entry'):''}</p></div></div>${row}${arT}`,acts);return}
   const c=todo(),d=dayNow(),next=days().find(x=>!(R.c&&R.c[x]&&R.c[x].done)&&x>d);
   const wk=c>1?(c-1)/7:Math.min(WEEKS,Math.max(1,Math.ceil((d-1)/7)));
   const weeks=`<div class="wk"><span>week ${wk}:</span><span style="display:flex;gap:6px;margin-left:4px">${CHECKS.slice(1).map(x=>`<i class="${R.c&&R.c[x]&&R.c[x].done?'f':x===c?'n':''}"></i>`).join('')}</span></div>`;
@@ -504,7 +529,7 @@ function reflect(cont){cont=cont||close;paintFrame();
     <p class="g sm" style="margin-top:12px">${end?'all 8 weeks are done. Thank you.':'next: '+label(next)+', '+fmt(R.joined+(next-1)*DAY).replace(/, \d{4}$/,'')}</p></div></div>${weeks}`,fr)}
 /* the overview, from reflect's name: what it is, the promise, and the ways out */
 function overview(back){const any=(R.c&&Object.keys(R.c).length)||(R.j&&R.j.length)||(R.col&&R.col.length)||(R.w&&R.w.length),jm=!studyOn(),lk=(a,t)=>`<button class="lk" style="padding-left:0;margin-top:0" data-a="${a}">${t}</button>`;
-  show(bar('reflect',true)+`<div class="rx"><p class="g sm" style="margin-top:6px">${jm?'reflect is a qualitative research program: a few minutes of speaking each morning and evening, about your mind and your practice, with the time and the day’s practice noted for you; a colour each time; and a few quick scales.':'reflect is referent’s research: a small study of attention, in your own words. A conversation to begin, then a check-in every week for 8 weeks.'}</p>
+  show(bar('reflect',true)+`<div class="rx"><p class="g sm" style="margin-top:6px">${jm?'reflect is a qualitative research program: a few minutes of speaking each morning and evening, with the time and the day’s practice noted for you; a colour each time; and a few quick scales.':'reflect is referent’s research: a small study of attention, in your own words. A conversation to begin, then a check-in every week for 8 weeks.'}</p>
     <p class="g sm">Taking part is your choice. You can stop at any time, and delete everything at once. Nothing leaves your phone until you press send.</p>
     <div style="display:flex;gap:16px;margin-top:6px">${on()?lk('stop','stop'):''}${any&&(jm||!on()||dayNow()>=LAST)?lk('send','send'):''}${any?lk('del','delete everything'):''}</div></div>`,{
     back,stop:()=>stop(back,back),send:()=>send().then(back),del:()=>wipe(()=>overview(back))})}
@@ -538,7 +563,7 @@ function page(){
       <button class="ln" data-a="study">weekly questions and scales: ${studyOn()?'on':'off (journal only)'}</button>
       <button class="ln" data-a="meas">colour and quick scales: ${measOn()?'on':'off'}</button>
       <button class="ln" data-a="scw">quick scales: ${scWeek()?'once a week, about the last week':'with each entry, about right now'}</button>
-      <button class="ln" data-a="t" data-t="meas">tester: colour and quick scales</button>
+            <button class="ln" data-a="t" data-t="meas">tester: colour and quick scales</button>
       <button class="ln" data-a="change">change</button>
       <button class="ln" data-a="send">send answers</button>
       <span class="ln h">tester: each page as it appears</span>
@@ -573,6 +598,7 @@ function trial(t,back){
 
 window.referentResearch={
   /* as a practice opens: the opt-in once, before the first; true while it's showing */
+  around,
   before(cont){if(R.asked)return false;onDone=null;optIn(()=>{close();setTimeout(cont,650)});return true},
   offer,page,send,report,reflect:()=>{if(!box.hidden)return;const h=$('home');if(h&&h.classList.contains('away')&&window.referentHome)window.referentHome();reflect(close)},
   reset(){R={};later=false;clearClips();paintHome()}
