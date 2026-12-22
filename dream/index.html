@@ -198,7 +198,7 @@ body.bare #lineIn{opacity:.15}
     <div class="pg"><div class="kanji">夢</div><p style="text-align:center"><b>yume</b><br>a dream</p></div>
     <div class="pg">
       <p><b>1 · Tell</b> When you wake up, tap the eye. Speak your dream as if it’s happening now. It’s kept in the book, and your day can begin.</p>
-      <p><b>2 · Choose</b> Later, when you have time, open the book and tap <i>interpret</i>. Choose images that stand out. Tap a word, or drag across a phrase. Up to 8.</p>
+      <p><b>2 · Choose</b> Later, when you have time, open the book and tap <i>interpret</i>. Your words are written out; once you keep them, the recording is deleted. Choose images that stand out. Tap a word, or drag across a phrase. Up to 8.</p>
       <p><b>3 · Return</b> Each image comes back, shuffled: 3 times if you chose 4 or fewer, twice if you chose more. Write the first thing that comes to mind, then another.</p>
       <p><b>4 · Gather</b> The dream returns with your words beneath it.</p>
     </div>
@@ -231,7 +231,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.20';
+const VERSION='0.21';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
@@ -366,7 +366,9 @@ $('tellKeep').onclick=async()=>{
 /* v0.20 (Kevin, Dec 22: you'd want to record and interpret the dream at different times): telling ends here. The dream is kept in the book
    at once, and the day can start; you interpret it later, from the book */
 function keepTold(){if(cur.pretend){openWords();return}
-  if(cur.rec){cur.rec.text=cur.text;delete cur.rec.pending;save();openWords();return} /* written out from the book: on to choosing */
+  if(cur.rec){const a=cur.rec.audio;cur.rec.text=cur.text;delete cur.rec.pending;
+    /* v0.21 (Kevin, Dec 22: nothing recorded is kept): once you've checked the words and kept them, the recording is deleted. The written dream stays */
+    if(a&&cur.audio===a&&cur.wrote){ /* only after it was written out; if that failed, it waits to be tried again */cur.rec.audio=null;cur.audio=null;idbDel(a)}save();openWords();return} /* written out from the book: on to choosing */
  const r={at:Date.now(),text:cur.text,audio:cur.audio||null,toks:null,words:[],part:'',intent:lastNight()};
   J.dreams.push(r);delete J.draft;save();cur=null;typing(false);drawHome();show('home')}
 const lastNight=()=>!!(J.nights[nightKey()]||J.nights[key(new Date(dayStart()-6*3600e3))]); /* the night before: after 4 am nightKey is already today's */
@@ -393,13 +395,14 @@ async function writeOut(blob){show('writing');wake(true);const t0=performance.no
     const a=await getASR(p=>{$('wrSub').textContent='getting ready, the first time only · '+Math.round(p*100)+'%'});
     $('wrSub').textContent='';const out=await a(pcm,{chunk_length_s:30,stride_length_s:5});
     const text=(Array.isArray(out)?out.map(o=>o.text).join(' '):out.text||'').replace(/\s+/g,' ').trim();
-    wr=false;wake(false);typing(true);$('tellT').value=text;if(!(cur&&cur.rec)){J.draft=text;save()}
+    wr=false;wake(false);typing(true);$('tellT').value=text;if(cur)cur.wrote=true;if(!(cur&&cur.rec)){J.draft=text;save()}
     $('tellQ').textContent=text?'change anything that isn’t right':'nothing came through; you can type it instead';$('tellKeep').textContent='KEEP';show('tell')}
   catch(e){wr=false;wake(false);toTyping('it couldn’t be written out this time; your recording is kept, and you can type it');show('tell');console.error(e)}}
 
 /* the recordings, in this phone's own storage (IndexedDB) */
 function idb(){return new Promise((ok,no)=>{const r=indexedDB.open('referent-dream',1);r.onupgradeneeded=()=>r.result.createObjectStore('audio');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function idbGet(k){try{const d=await idb();return await new Promise((ok,no)=>{const t=d.transaction('audio','readonly'),q=t.objectStore('audio').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>no(q.error)})}catch(e){return null}}
+async function idbDel(k){try{const d=await idb();await new Promise((ok,no)=>{const t=d.transaction('audio','readwrite');t.objectStore('audio').delete(k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}catch(e){}}
 async function idbPut(k,v){try{const d=await idb();await new Promise((ok,no)=>{const t=d.transaction('audio','readwrite');t.objectStore('audio').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}catch(e){}}
 
 /* ---- finding the specific things: physical nouns, bodily and sensory verbs, the rarest first (lexicon.js) ---- */
