@@ -256,6 +256,9 @@ void audio_play(const int16_t *mono, int n)
     }
 }
 
+/* the shared I2C bus, for a program that adds its own devices */
+void *board_i2c_bus(void) { return i2c_bus; }
+
 /* ---------------- all of it ---------------- */
 esp_err_t board_init(void)
 {
@@ -272,8 +275,10 @@ esp_err_t board_init(void)
     gpio_config_t bt = { .pin_bit_mask = (1ULL << PIN_BOOT), .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE };
     gpio_config(&bt);
 
+#ifndef BOARD_NO_AUDIO   /* the voice test brings its own audio (both codecs, through esp_codec_dev) */
     i2s_init();          /* MCLK must run before the codec is set up */
     codec_init();
+#endif
     touch_init();
     display_init();
     ESP_LOGI(TAG, "board ready");
