@@ -451,13 +451,14 @@ static void disc_under_lid(float r, float v, float k, float cp, float lift, floa
             blend(&FB[y * N + x], v, cv * pm_clamp(y + .5f - edge + .5f, 0, 1));
         }
 }
-static void drawn_eye(float open, float light, float z, float lift)
+static void drawn_eye(float open, float light, float z, float lift, float la)
 {
     float k = 2.33f * z, c = mix(GREY, INK, cl(light)), lw = pm_max(4, 5.5f * pm_min(z, 1.4f));
     float cp = pm_cos(PM_PI * (1 - ez(cl(open))));
     /* the iris is always there, full size: the lid uncovers it as it lifts (Kevin), with a hair of black between them */
     if (cp > .999f) { disc(C, C, LID_IRIS * k, c, 1); disc(C, C, LID_PUP * k, 0, 1); }
     else if (cp > -.995f) { float gap = lw / 2 + 3; disc_under_lid(LID_IRIS * k, c, k, cp, lift, gap); disc_under_lid(LID_PUP * k, 0, k, cp, lift, gap); }
+    if (la <= .002f) return;
     mask_begin();
     float px = C + LIDP[0][0] * k, py = C + (LIDP[0][1] * cp - lift) * k;
     for (int i = 1; i <= 64; i++) {
@@ -470,7 +471,7 @@ static void drawn_eye(float open, float light, float z, float lift)
         float dx = bx - ax, dy = by - ay;
         if (dx * dx + dy * dy >= 1) mask_line(ax, ay, bx, by, lw);
     }
-    mask_end(c, 1);
+    mask_end(c, la);
 }
 
 /* ---- the long press, and the doorway's circle ---- */
@@ -495,6 +496,22 @@ static void drawn_eye(float open, float light, float z, float lift)
 #define OPEN_HOLD 1.f
 #define RIM 222.f   /* inside the pupil, a thin rim of the white iris stays round the edge (Kevin): you are inside the pupil */
 static void rim(float a) { ring(C, C, RIM + 12, 24, INK, a, 1); }
+/* the evening (Kevin): origin draws back into the point; the point opens into the iris, a black pupil at its centre, no lid yet;
+   into the pupil (the white rim round the edge), where am I dreaming? is said; back out, and only then the lid and lashes; the lid closes */
+#define EV_PUP0 6.6f
+#define EV_PUP1 8.2f
+#define EV_Z0 6.6f
+#define EV_Z1 11.6f
+#define EV_W0 11.4f
+#define EV_W1 12.8f
+#define EV_DUSK 12.8f
+#define EV_END 12.8f
+static void iris_at(float z, float pf)
+{
+    float k = 2.33f * z;
+    disc(C, C, LID_IRIS * k, INK, 1);
+    if (pf > 0) disc(C, C, LID_PUP * k * pf, 0, 1);
+}
 #define FOLD .9f
 #define BLOOM .8f
 static void edge_ring(float q, float a) { if (q > 0) ring(C, C, EDGE, 3.5f, INK, a, cl(q)); }
@@ -596,12 +613,12 @@ static void frame(int m, float t, float h, uint16_t kept)
 {
     clear();
     switch (m) {
-    case DG_NIGHT: drawn_eye(0, 0, 1, 0); edge_ring(ring_of(h), 1); return;   /* the closed eye, all night */
+    case DG_NIGHT: drawn_eye(0, 0, 1, 0, 1); edge_ring(ring_of(h), 1); return;   /* the closed eye, all night */
     case DG_WAKE:   /* the lid opens; a moment; into the pupil's black */
-        if (t < W_OPEN) { drawn_eye(t / W_OPEN, t / W_OPEN, 1, 0); edge_ring(1, 1 - sm(0, .8f, t)); return; }
+        if (t < W_OPEN) { drawn_eye(t / W_OPEN, t / W_OPEN, 1, 0, 1); edge_ring(1, 1 - sm(0, .8f, t)); return; }
         {
             float t2 = t - W_OPEN - W_HOLD, z = pm_exp(pm_log(RIM / (LID_PUP * 2.33f)) * pm_pow(sm(0, W_ZOOM, t2), 2));
-            drawn_eye(1, 1, z, W_LIFT * sm(-W_HOLD, W_ZOOM * .6f, t2));
+            drawn_eye(1, 1, z, W_LIFT * sm(-W_HOLD, W_ZOOM * .6f, t2), 1);
             dream_view(sm(W_ZOOM - .2f, W_ZOOM + 1, t2), t2 - W_ZOOM);
         }
         return;
@@ -624,20 +641,20 @@ static void frame(int m, float t, float h, uint16_t kept)
     case DG_BLOOM: gather(0, 1, ez(pm_min(1, t / BLOOM))); hole(POINT, WEIGHT); { float k = .8f * (1 - sm(0, BLOOM * .5f, t)); ring_words(k); clock_face(k); } return;
     case DG_DUSK:
         if (t < NZ_GATHER) { gather(t, 1, -1); edge_ring(1, 1 - sm(0, .8f, t)); if (t > 5) hole(POINT, WEIGHT); return; }
+        if (t < EV_PUP0) { hole(POINT, WEIGHT); return; }
         {
-            float r = POINT * pm_exp(pm_log(OUTSIDE / POINT) * pm_pow(sm(NZ_Z0, NZ_Z1, t), 2));
-            night_view(sm(NZ_Z1 - .2f, NZ_Z1 + 1.4f, t), t - NZ_Z1);
-            disc(C, C, r, INK, 1 - sm(NZ_Z1, NZ_Z1 + .9f, t));
+            float z0 = POINT / (LID_IRIS * 2.33f), zm = RIM / (LID_PUP * 2.33f), e = sm(EV_Z0, EV_Z1, t);
+            iris_at(pm_exp(pm_log(z0) + (pm_log(zm) - pm_log(z0)) * e * e), ez(cl((t - EV_PUP0) / (EV_PUP1 - EV_PUP0))));
+            night_view(sm(EV_W0, EV_W1, t), t - EV_W0);
         }
         return;
-    case DG_INTENT: night_view(1, t + 1.2f); return;
-    case DG_CLOSE:   /* white down to the point; the point grows into the open eye; the lid rolls down */
+    case DG_INTENT: rim(1); night_view(1, t + 1.2f); return;
+    case DG_CLOSE:   /* out of the pupil; the lid and lashes come into view; it closes */
+        rim(1 - sm(1, 1.6f, t));
         night_view(1 - sm(0, 1, t), t + 3);
-        if (t < 3) { float k = pm_pow(ez(t / 3), .6f); disc(C, C, mix(OUTSIDE, POINT, k), INK, sm(0, .5f, t)); return; }
         {
-            float gk = ez((t - 3) / 1.6f);
-            if (t < 4.6f) { drawn_eye(1, 1, mix(POINT / 205, 1, gk), 0); if (gk < .15f) disc(C, C, POINT, INK, 1 - gk / .15f); return; }
-            drawn_eye(1 - ez((t - 5.2f) / 2.2f), 1 - sm(6.6f, 8.6f, t), 1, 0);
+            float e = sm(1, 6.5f, t), zm = pm_log(RIM / (LID_PUP * 2.33f));
+            drawn_eye(1 - ez((t - 7.6f) / 3.5f), 1 - sm(9.8f, 12, t), pm_exp(zm * (1 - e) * (1 - e)), 0, sm(4.6f, 6.6f, t));
         }
         return;
     }
@@ -713,9 +730,9 @@ uint32_t door_tick(door_t *d, uint32_t now_ms, int32_t day)
         if (d->h >= OPEN_HOLD) go(d, DG_BLOOM);
         break;
     case DG_BLOOM: if (t > BLOOM) { go(d, DG_DAY); d->idle = now; } break;
-    case DG_DUSK: if (t > NZ_Z1 + 1.2f) go(d, DG_INTENT); break;
+    case DG_DUSK: if (t > EV_DUSK) go(d, DG_INTENT); break;
     case DG_INTENT: if (d->tap && t > .6f) go(d, DG_CLOSE); d->tap = 0; break;
-    case DG_CLOSE: if (t > CLOSE_END) { go(d, DG_NIGHT); d->down = 0; d->closed_day = day; d->events |= DG_EV_SAVE; } break;
+    case DG_CLOSE: if (t > EV_END) { go(d, DG_NIGHT); d->down = 0; d->closed_day = day; d->events |= DG_EV_SAVE; } break;
     }
     uint32_t e = d->events;
     d->events = 0;
@@ -737,7 +754,7 @@ typedef struct { int m; float len; int hold; } seq_t;
 static const seq_t SEQ[] = {
     { DG_NIGHT, 1.5f, 0 }, { DG_NIGHT, FULL, 1 }, { DG_WAKE, W_LEN, 0 }, { DG_DREAM, 4, 0 }, { DG_WORDS, NWORDS * WORD_T + 1.2f, 0 },
     { DG_OUT, AX_END, 0 }, { DG_DAY, 2, 0 }, { DG_FOLD, FOLD, 0 }, { DG_REST, 3, 0 }, { DG_BLOOM, BLOOM, 0 }, { DG_DAY, 1.5f, 0 }, { DG_DAY, FULL, 1 },
-    { DG_DUSK, NZ_Z1 + 1.2f, 0 }, { DG_INTENT, 4, 0 }, { DG_CLOSE, CLOSE_END, 0 }, { DG_NIGHT, 2, 0 } };
+    { DG_DUSK, EV_DUSK, 0 }, { DG_INTENT, 4, 0 }, { DG_CLOSE, EV_END, 0 }, { DG_NIGHT, 2, 0 } };
 float door_seq_len(void) { float s = 0; for (unsigned i = 0; i < sizeof SEQ / sizeof SEQ[0]; i++) s += SEQ[i].len; return s; }
 void door_render_at(door_t *d, float s, uint8_t *fb)
 {
