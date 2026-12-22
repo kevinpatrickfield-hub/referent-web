@@ -18,7 +18,7 @@
    that size (arrive.html is made by tools/build-home.py; begin.html (become), look.html (look) and ask.html are edited by hand). */
 :root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;background:#000}
+html,body{height:100%;margin:0;background:#000}html.kb,html.kb body{height:var(--sh)} /* the keys are up: the screen keeps its full height, so nothing re-centres (Dec 22) */
 body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 [hidden]{display:none!important}
@@ -116,7 +116,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="keep.js"></script>
 <script>
 {
-const VERSION='2.67',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='2.68',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -126,12 +126,34 @@ let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the
 function pin(f){const w=f.contentWindow,d=f.contentDocument,typing=()=>{const a=d.activeElement;return a&&/^(TEXTAREA|INPUT)$/.test(a.tagName)};
   const back=()=>{if(typing())return;if(w.scrollY||w.scrollX)w.scrollTo(0,0);if(d.scrollingElement&&d.scrollingElement.scrollTop)d.scrollingElement.scrollTop=0;
     if(scrollY||scrollX)scrollTo(0,0);const st=$('stage');if(st&&st.scrollTop)st.scrollTop=0};
-  w.addEventListener('scroll',back);d.addEventListener('focusout',()=>setTimeout(back,60));d.addEventListener('focusout',()=>setTimeout(back,400))}
+  w.addEventListener('scroll',back);d.addEventListener('touchmove',noDrag,{passive:false});d.addEventListener('focusin',settleSoon);d.addEventListener('focusout',()=>setTimeout(()=>{if(!typingEl()&&FIT&&(innerHeight!==FIT.H||innerWidth!==FIT.W))fit()},250));w.addEventListener('scroll',settle);d.addEventListener('focusout',()=>setTimeout(back,60));d.addEventListener('focusout',()=>setTimeout(back,400))}
 addEventListener('scroll',()=>{const a=document.activeElement;if(a&&/^(TEXTAREA|INPUT)$/.test(a.tagName))return;if(scrollY)scrollTo(0,0)});
+/* the keyboard (Kevin, Dec 22: in become the screen jumped up and down while he wrote). While a line is being written, anywhere:
+   the app keeps its size (no refit to the shorter screen above the keys), the screen can't be dragged, and if the phone slides
+   the page up, it slides back down, as long as the line being written stays above the keys */
+function typingEl(){let d=document;for(let n=0;n<4;n++){const a=d&&d.activeElement;if(!a)return null;
+  if(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!/^(range|checkbox|radio|file|button|submit)$/.test(a.type)))return a;
+  if(a.tagName!=='IFRAME')return null;try{d=a.contentDocument}catch(e){return null}}return null}
+function settle(){const a=typingEl();if(!a)return;const v=window.visualViewport,w=a.ownerDocument.defaultView;
+  const moved=scrollY||(v&&(v.offsetTop||v.pageTop))||w.scrollY;if(!moved)return;
+  /* where the line's foot would be with nothing slid: in the frame's own coordinates, then the app's */
+  const r=a.getBoundingClientRect();let y=r.top+Math.min(r.height,56)+w.scrollY; /* a tall note box: its first lines, where the writing starts */
+  if(w!==window)try{const fr=w.frameElement.getBoundingClientRect();y=fr.top+scrollY+y*(fr.height/w.innerHeight)}catch(e){return}
+  const room=v?v.height:innerHeight;if(y>room-12)return; /* low on the page: the phone is right to lift it */
+  if(w!==window&&(w.scrollY||w.scrollX))w.scrollTo(0,0);if(scrollY||scrollX)scrollTo(0,0)}
+function settleSoon(){settle();setTimeout(settle,60);setTimeout(settle,300);setTimeout(settle,700)}
+if(window.visualViewport){visualViewport.addEventListener('scroll',settle);visualViewport.addEventListener('resize',settleSoon)}
+addEventListener('scroll',settle);
+function noDrag(e){const a=typingEl();if(!a)return;let t=e.target;
+  while(t&&t.nodeType===1){if(t===a&&a.tagName==='TEXTAREA'&&a.scrollHeight>a.clientHeight+1)return; /* a long note still scrolls inside itself */t=t.parentElement}
+  if(e.cancelable)e.preventDefault()}
+document.addEventListener('touchmove',noDrag,{passive:false});document.addEventListener('focusin',settleSoon);
 function fitFrame(f){if(!FIT)return;try{const d=f.contentDocument.documentElement,{k,fx,fy,H,sb}=FIT;
   d.style.setProperty('--fk',String(k));d.style.setProperty('--fx',fx+'px');d.style.setProperty('--fy',fy+'px');
   d.style.setProperty('--cl',(-fx/k)+'px');d.style.setProperty('--cr',(fx/k)+'px');d.style.setProperty('--cy',((H-sb-fy)/k-413)+'px')}catch(e){}}
 function fit(){
+  if(FIT&&innerWidth===FIT.W&&typingEl()){document.documentElement.classList.add('kb');return} /* the keys are up: keep the size and place (Dec 22) */
+  document.documentElement.classList.remove('kb');
   /* v1.41: the Light Phone's 360 x 413 screen, as wide as the iPhone, a little above the middle; the corners at the iPhone's own corners */
   const W=innerWidth,Hh=innerHeight,k=Math.min(W/360,(Hh-150)/413),fx=(W-360*k)/2,fy=Math.max(0,(Hh-413*k)/2-Hh*.03);
   const pr=document.createElement('div');pr.style.cssText='position:fixed;bottom:0;height:env(safe-area-inset-bottom);width:1px;visibility:hidden';document.body.appendChild(pr);const sb=Math.max(10,pr.offsetHeight);pr.remove();
