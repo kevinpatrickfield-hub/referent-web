@@ -179,12 +179,15 @@ const FLOWS=[
   {n:'settle',t:'muddy water, left still, becomes clear.',b:rep(3,[['know',25]],[['become',5]])}, /* the Zen shape: sits with walking between; stretches with tea */
   {n:'dissolve',t:'seven ways to wonder, until the one who wonders is gone.',full:1,b:[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',29],['become',5],['wonder',24],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',7]]}, /* all 7 of wonder's practices in wonder's own order: gaze, name, pour, drift, ask, dwell, echo, then gaze again; become between (Kevin, Dec 22).
    full: each wonder runs the real practice, at its own length (ask's 24 is a guess: it has no timer), and the flow waits for it */
-  {n:'focus',t:'one way of witnessing, three times, deeper each time.',wit:true,b:[['witness',20],['become',7],['witness',20],['become',7],['witness',20]]}, /* three witnesses, two becomes between; the only choice is which (Kevin, Dec 21) */
-  {n:'retreat',t:'the day itself becomes the practice.',sizes:[
+  {n:'labyrinth',t:'one way, three times, deeper each time.',wit:true, /* was focus (Kevin, Dec 22) */b:[['witness',20],['become',7],['witness',20],['become',7],['witness',20]]}, /* three witnesses, two becomes between; the only choice is which (Kevin, Dec 21) */
+  {n:'retreat',hide:1,t:'the day itself becomes the practice.',sizes:[ /* off the list (Kevin, Dec 22): kept here so a saved retreat still reads */
     {n:'short',g:[RW(10,7,30),[...AN,['know',10]]]},
     {n:'half day',g:[RW(20,15,40),SH(21,20),SH(21,20)]},
     {n:'whole day',g:[RW(10,7,40),SH(7,10),SH(7,10),[['become',60]],RW(10,7,40),SH(7,10),SH(7,10),[...AN,['know',20]]]}]}
 ];
+/* the seven, in Kevin's order (Dec 22): each done once, dissolve last. Places in FLOWS stay as they were, so what's saved still points right */
+const ORDER=[0,1,2,3,4,6,5];
+const stepF=(i,d)=>{let k=ORDER.indexOf(i);if(k<0)k=0;return ORDER[((k+d)%ORDER.length+ORDER.length)%ORDER.length]};
 /* a flow's blocks, and where its groups break (for as one) */
 function blocks(f,size,tog){
   let b,br=[];
@@ -239,7 +242,7 @@ function show(id){['list','page','sched','run'].forEach(v=>$(v).classList.toggle
   $('name').textContent=id==='list'||id==='page'?'flow':id==='sched'?FLOWS[cur].n:'';}
 
 function renderList(){
-  $('list').innerHTML=FLOWS.map((f,i)=>{const {b}=blocks(f,f.sizes?pick(i).size:0,pick(i).tog);
+  $('list').innerHTML=ORDER.map(i=>[FLOWS[i],i]).map(([f,i])=>{const {b}=blocks(f,f.sizes?pick(i).size:0,pick(i).tog);
     return `<div class="it" data-i="${i}"><div class="hd"><span class="nm">${f.n}</span><span class="ln">${len(total(b))}</span></div>
     <div class="sq">${b.map(x=>sv(x[0],'#8a8784')).join('')}</div></div>`}).join('')+
     `<div id="compose">compose</div>`;
@@ -276,7 +279,7 @@ let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
 function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
 /* the chosen flow, and the picker */
 let pi=0,swiped=false;
-const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]?st.cur:-1;
+const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]&&(!FLOWS[st.cur].hide||dayOn(st.cur)||(st.run&&st.run.f===st.cur))?st.cur:-1;
 function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.size:p.size,D?D.tog:p.tog);
   if(D){const left=Math.max(0,DAY-(Date.now()-D.t0)),h=Math.floor(left/3600e3),m=Math.floor(left/60e3)%60,n=b.filter((x,j)=>D.done[j]).length;
     $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
@@ -286,16 +289,16 @@ function room(){const c=chosenF();document.body.classList.remove('picking');
   if(c>=0){cur=c;renderPage();$('pk').textContent=FLOWS[c].n;under(c)}
   else{$('pk').textContent='select one';$('pkm').textContent='';$('rseq').innerHTML=''}
   $('when').style.display=c>=0?'':'none'}
-function pickF(i){pi=(i+FLOWS.length)%FLOWS.length;cur=pi;renderPage();under(pi);
-  $('nmrow').innerHTML=FLOWS.map((f,j)=>`<span data-j="${j}" class="${j===pi?'on':Math.abs(j-pi)===1?'nb':'far'}" style="left:${(j-pi)*130}px">${esc(f.n)}</span>`).join('');
+function pickF(i){pi=ORDER.includes(i)?i:ORDER[0];cur=pi;renderPage();under(pi);const k0=ORDER.indexOf(pi);
+  $('nmrow').innerHTML=ORDER.map((j,k)=>`<span data-j="${j}" class="${j===pi?'on':Math.abs(k-k0)===1?'nb':'far'}" style="left:${(k-k0)*130}px">${esc(FLOWS[j].n)}</span>`).join('');
   $('when').style.display='none'}
 function openPickF(){const c=chosenF();pickF(c>=0?c:0);document.body.classList.add('picking')}
 function chooseF(){st.cur=pi;save();room();countdown()}
 $('pkb').addEventListener('click',e=>{if(running)return;if(!document.body.classList.contains('picking')){openPickF();return}
-  const dx=e.clientX-innerWidth/2;if(Math.abs(dx)>65){pickF(pi+(dx>0?1:-1));return}chooseF()});
+  const dx=e.clientX-innerWidth/2;if(Math.abs(dx)>65){pickF(stepF(pi,dx>0?1:-1));return}chooseF()});
 $('nmrow').addEventListener('click',e=>{const s=e.target.closest('span');if(!s||swiped)return;e.stopPropagation();const j=+s.dataset.j;if(j===pi)chooseF();else pickF(j)});
 {let x0=null,y0=0;$('page').addEventListener('pointerdown',e=>{if(!document.body.classList.contains('picking'))return;x0=e.clientX;y0=e.clientY;swiped=false});
- const end=e=>{if(x0==null)return;const dx=e.clientX-x0;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(e.clientY-y0)){swiped=true;pickF(pi+(dx<0?1:-1));setTimeout(()=>{swiped=false},350)}x0=null};
+ const end=e=>{if(x0==null)return;const dx=e.clientX-x0;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(e.clientY-y0)){swiped=true;pickF(stepF(pi,dx<0?1:-1));setTimeout(()=>{swiped=false},350)}x0=null};
  $('page').addEventListener('pointerup',end);$('page').addEventListener('pointercancel',end)}
 function renderPage(){
   const f=FLOWS[cur],p=pick(cur),{b,br}=blocks(f,p.size,p.tog);
@@ -311,6 +314,8 @@ function renderPage(){
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
   /* together matters only where there is wonder to swap for witness */
   $('wp').style.display=f.wit?'':'none';
+  /* no unbroken or woven (Kevin, Dec 22): a flow runs in one go; a woven day already under way carries on */
+  $('pace').style.display='none';if(p.day&&!dayOn(cur)){p.day=0;save()}
   /* one question through the flow (Kevin, Dec 21): a tap steps from each practice's own root question through the 7, carried through every part that asks */
   {const asks=f.sizes||f.b.some(x=>x[0]==='wonder'||x[0]==='witness'),e=$('qq').firstChild;$('qq').style.display=asks?'':'none';if(p.q==null)p.q=-1;
    e.textContent=p.q<0?'each its own question':SEVEN[p.q];e.style.fontStyle=p.q<0?'':'italic';e.onclick=()=>{p.q=p.q>=SEVEN.length-1?-1:p.q+1;save();renderPage()}}
@@ -487,7 +492,7 @@ function qNow(){if(!SEC||!R)return '';const l=SEC.lab||SEC.n;if(['gaze','name','
 const qText=()=>{const q=qNow();return q?`<text y="47" text-anchor="middle" font-size="5" font-style="italic" fill="#8a8784" font-family="-apple-system,Helvetica,sans-serif">${esc(q)}</text>`:''};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* a prompt for each noticing, as notice is now heard, not photographed (Kevin, Dec 20): it moves on with each tap */
-const PROMPTS=['what do you hear?','what is moving?','what is closest?','what is the light doing?','what is still?','what is underfoot?','what is this?'];
+const PROMPTS=['find something you wouldn\'t have noticed if you hadn\'t looked for it.']; /* one prompt, every time (Kevin, Dec 22) */
 const prompt=()=>{const m=(R&&R.marks&&R.marks[SEC.i])||0,n=(SEC.i*3+Math.min(m,SEC.k-1))%PROMPTS.length;return PROMPTS[n]};
 function bar(q,k,y=22){const x0=-40,x1=40,x=x0+(x1-x0)*q,m=(R&&R.marks&&R.marks[SEC.i])||0;let w='';
   for(let j=0;j<(k||0);j++){const cx=x0+(x1-x0)*(j+.5)/k;w+=`<rect x="${(cx-2.6).toFixed(2)}" y="${y-2.6}" width="5.2" height="5.2" fill="${j<m?W:'#000'}" stroke="${j<m?W:G}" stroke-width="1.1"/>`}

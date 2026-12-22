@@ -119,7 +119,7 @@ body.fresh #how span{color:var(--ink)}
   <div class="bar"><button id="howBack" aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><h2></h2><span></span></div>
   <nav class="tabs" role="tablist"><button data-p="paneHow" class="on">how this works</button><button data-p="paneHow2">why this</button><button data-p="paneWhat">what this is</button></nav>
   <div class="panes">
-  <div class="steps pane" id="paneTips" hidden><p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Interrupted? Hold the circle again to stop. That one won't count.</p></div>
+  <div class="steps pane" id="paneTips" hidden><p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Interrupted? Hold the circle again to stop. That moment won't count.</p></div>
   <div class="steps pane" id="paneHow">
     <h3>1 · Begin</h3><p>Press and hold the sign to start a <span style="white-space:nowrap">21-day</span> journey.</p>
     <h3>2 · Pause</h3><p>Each day, press and hold to begin 3 minutes of attention. 7 sits complete the day.</p>
@@ -327,7 +327,7 @@ function syncVis(){const n=ringN();if(n!==RN&&!revealing){if(sitting||veiled||st
     layoutRing(n)}
   const t=visTarget();if(vis<0||t<vis){vis=t;return}if(t>vis&&!revealing&&!veiled&&!starting){const from=vis;revealing=true;setTimeout(()=>revealDays(from,t),from===0?2200:5200)}}
 const anySit=()=>!!J.ever||!!J.start&&Object.values(J.sits).some(a=>a&&a.length); /* J.ever: a moment has been done once, kept, as an unfinished day drops out the next day (Dec 22) */
-const howLine=()=>{const S=referentArriveStages,a='Hold the circle, then be still for 3&nbsp;minutes. Do this 7 times a day.';return [a,a+' '+S[0]+' full days open become. After that, arrive as much or as little as you like.',a+' '+S[1]+' full days in all open the last stage.',a+' '+S[2]+' full days in all complete arrive.','All '+S[2]+' days are complete. Arrive whenever you like.'][howStage()]};
+const howLine=()=>{const S=referentArriveStages,a='Hold the circle, then be still for 3&nbsp;minutes. Do this 7 times a day.';return [a,a+' '+S[0]+' full days open become.',a+' '+S[1]+' full days in all open the last stage.',a+' '+S[2]+' full days in all complete arrive.','All '+S[2]+' days are complete. Arrive whenever you like.'][howStage()]};
 const howStage=()=>!anySit()&&!(J.prevFull>0)?0:referentArriveStage(J); /* 0 before the first moment; then 1 to 3, the stage by full days all told; 4 when all are through (Kevin, Dec 22) */
 function howText(){const p=$('paneHow');if(!p)return;const t=howLine();p.innerHTML='<p class="plain">'+t+'</p>';if(J.seenHow&&J.howAt!==undefined)document.body.classList.toggle('fresh',J.howAt!==howStage())}
 const paused=()=>false&&(()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}})() /* practices keep going after their first 7 full days (Kevin, Dec 22); the rest while the others opened is off */; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;

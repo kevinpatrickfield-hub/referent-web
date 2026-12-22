@@ -211,7 +211,7 @@ function sits(){const out={};
    that day's practice; and a recording before or after a practice or a retreat. The morning runs 4am to noon, the
    evening from 5pm until 4am ---- */
 const JT={morning:'morning',evening:'evening',before:'before',after:'after'};
-const JP={morning:'describe what is.',evening:'describe what is.',before:'describe what is.',after:'describe what is.'};
+const JP={morning:'what is this?',evening:'what is this?',before:'what is this?',after:'what is this?'}; /* Kevin, Dec 22: in place of 'describe what is.' */
 const slot=()=>{const h=new Date().getHours();return h>=4&&h<12?'morning':h>=17||h<4?'evening':null};
 const dkey=t=>{const d=new Date(t);if(d.getHours()<4)d.setDate(d.getDate()-1);return d.toDateString()};
 const didSlot=k=>(R.j||[]).some(e=>e.kind===k&&dkey(e.at)===dkey(Date.now()));
@@ -346,7 +346,7 @@ function scales(then,back,kind){const v={},M=msFor(kind),wk=scWeek(),ps={},pt=pa
     const m=M[i];
     show(bar(wk?'the last week':'right now',true)+dots(M.length,i)+`<div class="rx"><p class="it" style="text-align:center;margin-top:52px">${m.k}</p>
       <div class="sl"><i class="th${v[m.k]!=null?' on':''}" style="left:${(v[m.k]!=null?v[m.k]:.5)*100}%"></i></div>
-      <div class="lb"><span>${m.a}</span><span>${m.b}</span></div>${i?'':'<p class="g sm" style="text-align:center;margin-top:40px">neither end is better.</p>'}</div>`+btns('SKIP','',''),{
+      <div class="lb"><span>${m.a}</span><span>${m.b}</span></div></div>`+btns('SKIP','',''),{
       back:()=>i?go(i-1):back(),l:()=>{v[m.k]=null;go(i+1)},r:()=>{}});
     const sl=box.querySelector('.sl'),th=box.querySelector('.th');let t=0;const pz=pause();
     const set=e=>{const b=sl.getBoundingClientRect();const f=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width));v[m.k]=+f.toFixed(2);th.style.left=f*100+'%';th.classList.add('on')};
@@ -360,8 +360,8 @@ const lit=()=>{if(TRIAL)return;try{window.referentRender&&window.referentRender(
 /* ---- the opt-in ---- */
 function optIn(cont){
   if(!studyOn()){show(`<div class="rx" style="top:84px;text-align:center"><span style="display:inline-block;width:56px;height:56px">${SAW()}</span>
-      <p style="margin-top:14px">reflect is a qualitative research program.</p><p class="g">A few minutes of speaking each morning and evening, a colour each time, and a few quick scales.</p>
-      <p class="g sm">It also keeps how long you pause, and how long each step takes. Taking part is your choice, and nothing leaves your phone until you press send.</p></div>`+btns('NOT NOW','TAKE PART'),{
+      <p style="margin-top:14px">reflect is a qualitative research program.</p><p class="g">A few minutes of speaking, a colour and a few quick scales, each morning and evening.</p>
+      <p class="g sm">Taking part is your choice, and nothing leaves your phone until you press send.</p></div>`+btns('NOT NOW','TAKE PART'),{
       l:()=>{R.asked=Date.now();save();lit();cont()},
       r:()=>{R.asked=Date.now();R.jn=true;R.stopped=null;if(!R.joined)R.joined=Date.now();save();lit();cont()}});return}
   const pick={q:!!R.q,s:!!R.s};
@@ -657,8 +657,8 @@ function reflect(cont,auto){cont=cont||close;paintFrame();
     <p class="g sm" style="margin-top:12px">${end?'all 8 weeks are done. Thank you.':'next: '+label(next)+', '+fmt(R.joined+(next-1)*DAY).replace(/, \d{4}$/,'')}</p></div></div>${weeks}`,fr)}
 /* the overview, from reflect's name: what it is, the promise, and the ways out */
 function overview(back){const any=(R.c&&Object.keys(R.c).length)||(R.j&&R.j.length)||(R.col&&R.col.length)||(R.w&&R.w.length),jm=!studyOn(),lk=(a,t)=>`<button class="lk" style="padding-left:0;margin-top:0" data-a="${a}">${t}</button>`;
-  show(bar('reflect',true)+`<div class="rx"><p class="g sm" style="margin-top:6px">${jm?'reflect is a qualitative research program: a few minutes of speaking each morning and evening, with the time and the day’s practice noted for you; a colour each time; and a few quick scales.':'reflect is referent’s research: a small study of attention, in your own words. A conversation to begin, then a check-in every week for 8 weeks.'}</p>
-    <p class="g sm">${jm?'It also keeps how long you pause, and how long each step takes. ':''}Taking part is your choice. You can stop at any time, and delete everything at once. Nothing leaves your phone until you press send.</p>
+  show(bar('reflect',true)+`<div class="rx"><p class="g sm" style="margin-top:6px">${jm?'reflect is a qualitative research program: a few minutes of speaking, a colour and a few quick scales, each morning and evening, with the time and the day’s practice noted for you.':'reflect is referent’s research: a small study of attention, in your own words. A conversation to begin, then a check-in every week for 8 weeks.'}</p>
+    <p class="g sm">Taking part is your choice. You can stop at any time, and delete everything at once. Nothing leaves your phone until you press send.</p>
     <div style="display:flex;gap:16px;margin-top:6px">${on()?lk('stop','stop'):''}${any&&(jm||!on()||dayNow()>=LAST)?lk('send','send'):''}${any?lk('del','delete everything'):''}</div></div>`,{
     back,stop:()=>stop(back,back),send:()=>sendPage(()=>overview(back)),del:()=>wipe(()=>overview(back))})}
 /* delete everything at once: every answer and recording on this phone; taking part stays as it was */
