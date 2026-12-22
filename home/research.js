@@ -238,7 +238,7 @@ function journalRec(kind,back){
       rec:()=>{if(!r)start()},write:()=>{writing=true;draw()}});
     paint();if(!writing)requestAnimationFrame(wave)}
   draw()}
-/* ---- quick measures beside the journal (Kevin, Dec 21): a colour for the day, dragged out of a wheel, and once a
+/* ---- quick measures beside the journal (Kevin, Dec 21): a colour each time, dragged out of a wheel, and once a
    week a few continuums about the last week, swiped quickly. No numbers or ticks, only the two ends named; every word
    here is used nowhere else in the app (Kevin, Dec 22). iPhone only for now ---- */
 /* the ends are mixed, so the easier word isn't always on the same side; the order stays fixed week to week (Dec 22).
@@ -246,8 +246,11 @@ function journalRec(kind,back){
 const MS=[{k:'sleep',a:'rested',b:'restless'},{k:'day',a:'hazy',b:'vivid'},{k:'energy',a:'drained',b:'lively'},{k:'mood',a:'buoyant',b:'heavy'},
   {k:'heart',a:'sensitive',b:'guarded'},{k:'interest',a:'flat',b:'excited'},{k:'mind',a:'settled',b:'scattered'},{k:'others',a:'distant',b:'connected'}];
 const measOn=()=>!(R.cfg&&R.cfg.meas===false);
-const colToday=()=>(R.col||[]).find(e=>dkey(e.at)===dkey(Date.now()));
-const cDue=()=>measOn()&&!colToday();
+/* a colour with each morning and evening entry, so a day has two (Kevin, Dec 22); a colour kept before then counts for
+   the entry it was made with, told by its hour */
+const colKind=e=>e.kind||(()=>{const h=new Date(e.at).getHours();return h>=4&&h<12?'morning':'evening'})();
+const colToday=k=>(R.col||[]).find(e=>colKind(e)===k&&dkey(e.at)===dkey(Date.now()));
+const cDue=k=>measOn()&&(k==='morning'||k==='evening')&&!colToday(k);
 /* when the scales come (Dec 22, still open): 'entry' asks them about right now with each morning and evening entry,
    sleep in the morning and the day in the evening, so a day's change shows; 'week' asks about the last week, once a week. A switch in research */
 const scWeek=()=>!!(R.cfg&&R.cfg.scw==='week');
@@ -258,10 +261,10 @@ const wDue=kind=>{if(!measOn())return false;
 /* the wheel: hue round the circle; white at the centre, the full colour two thirds out, darkening to the rim */
 const hsl=(h,r)=>r<=.62?[h,1,1-.5*r/.62]:[h,1,.5-.4*(r-.62)/.38];
 const hex=([h,s,l])=>{const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l),c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)};
-function colour(then,back){let pick=null;
+function colour(then,back,kind){let pick=null;
   show(bar('',true)+`<div class="cw"><canvas width="480" height="480"></canvas><i class="pk"></i></div>`+btns('SKIP','DONE','hid'),{
-    back,l:()=>{R.col=(R.col||[]).concat([{at:Date.now(),skip:true}]);save();then()},
-    r:()=>{if(!pick)return;R.col=(R.col||[]).concat([Object.assign({at:Date.now()},pick)]);save();then()}});
+    back,l:()=>{R.col=(R.col||[]).concat([{at:Date.now(),kind,skip:true}]);save();then()},
+    r:()=>{if(!pick)return;R.col=(R.col||[]).concat([Object.assign({at:Date.now(),kind},pick)]);save();then()}});
   const cv=box.querySelector('canvas'),g=cv.getContext('2d'),W=480,im=g.createImageData(W,W);
   for(let y=0;y<W;y++)for(let x=0;x<W;x++){const dx=x-W/2+.5,dy=y-W/2+.5,r=Math.hypot(dx,dy)/(W/2),o=4*(y*W+x);if(r>1)continue;
     const c=hex(hsl((Math.atan2(dy,dx)*180/Math.PI+450)%360,r));im.data[o]=parseInt(c.slice(1,3),16);im.data[o+1]=parseInt(c.slice(3,5),16);im.data[o+2]=parseInt(c.slice(5,7),16);
@@ -288,13 +291,13 @@ function scales(then,back,kind){const v={},M=msFor(kind),wk=scWeek();
     sl.onpointerup=()=>{sl.onpointermove=null;t=setTimeout(()=>go(i+1),450)};sl.onpointercancel=()=>{sl.onpointermove=null}};
   go(0)}
 /* before a morning or evening entry: the colour, if not yet today; the continuums, if a week has passed */
-const measures=(then,back,kind)=>{const s2=()=>wDue(kind)?scales(then,back,kind):then();cDue()?colour(s2,back):s2()};
+const measures=(then,back,kind)=>{const s2=()=>wDue(kind)?scales(then,back,kind):then();cDue(kind)?colour(s2,back,kind):s2()};
 const bar7=f=>f==null?'(skipped)':'·'.repeat(Math.round(f*10))+'●'+'·'.repeat(10-Math.round(f*10));
 const lit=()=>{if(TRIAL)return;try{window.referentRender&&window.referentRender()}catch(e){}};
 /* ---- the opt-in ---- */
 function optIn(cont){
   if(!studyOn()){show(`<div class="rx" style="top:84px;text-align:center"><span style="display:inline-block;width:56px;height:56px">${SAW()}</span>
-      <p style="margin-top:14px">reflect is a qualitative research program.</p><p class="g">A few minutes of speaking each morning and evening, a colour for the day, and a few quick scales.</p>
+      <p style="margin-top:14px">reflect is a qualitative research program.</p><p class="g">A few minutes of speaking each morning and evening, a colour each time, and a few quick scales.</p>
       <p class="g sm">Taking part is your choice, and nothing leaves your phone until you press send.</p></div>`+btns('NOT NOW','TAKE PART'),{
       l:()=>{R.asked=Date.now();save();lit();cont()},
       r:()=>{R.asked=Date.now();R.jn=true;R.stopped=null;if(!R.joined)R.joined=Date.now();save();lit();cont()}});return}
@@ -435,7 +438,7 @@ function report(){
     '   '+(e.ms!=null?'spoken, '+mmss(e.ms)+' (the recording '+jName(e)+')':e.words||'(nothing)'),
     '   practice today: '+(e.today&&Object.keys(e.today).length?Object.entries(e.today).map(([a,k])=>nm(a)+' '+k+(k>1?' sits':' sit')).join(', '):'none yet'),'')});L.push('')}
   const cols=(R.col||[]).filter(e=>!e.skip);
-  if(cols.length){n++;L.push('COLOUR OF THE DAY','');cols.forEach(e=>L.push(fmt(e.at).replace(/, \d{4}$/,'')+', '+hm(e.at)+' · '+e.hex+' (hue '+e.h+'°, lightness '+e.l+'%)'));L.push('','')}
+  if(cols.length){n++;L.push('COLOURS','');cols.forEach(e=>L.push(fmt(e.at).replace(/, \d{4}$/,'')+', '+hm(e.at)+' · '+colKind(e)+' · '+e.hex+' (hue '+e.h+'°, lightness '+e.l+'%)'));L.push('','')}
   if(R.w&&R.w.length){n++;L.push('QUICK SCALES','');R.w.forEach(e=>{L.push(fmt(e.at).replace(/, \d{4}$/,'')+', '+hm(e.at)+' · '+(e.about||'the last week'));const p=Math.max(...MS.map(m=>m.k.length+m.a.length));
     MS.forEach(m=>{const f=e.v&&e.v[m.k];if(!(e.v&&m.k in e.v))return;L.push('   '+(m.k+': '+m.a).padEnd(p+3)+' '+bar7(f)+' '+m.b+(f!=null?'  ('+Math.round(f*100)+' of 100)':''))});L.push('')});L.push('')}
   Object.keys(R.c||{}).map(Number).sort((a,b)=>a-b).forEach(c=>{const r=R.c[c];if(!r)return;n++;const qs=QS[c]||(c===7?WEEK1:WEEK);
@@ -483,7 +486,8 @@ function reflect(cont){cont=cont||close;paintFrame();
       ...fr,r:()=>optIn(back)});return}
   if(!studyOn()){const k=jDue(),sl=slot(),mo=didSlot('morning'),ev=didSlot('evening'),n=(R.j||[]).length;
     const row=`<div class="wk" style="bottom:56px"><button class="lk" style="margin:0;padding:6px 10px" data-a="bef">before a practice</button><button class="lk" style="margin:0;padding:6px 10px" data-a="aft">after</button></div>
-      <div class="wk"><span>today:</span><span style="display:flex;gap:6px;margin-left:4px"><i class="${mo?'f':sl==='morning'?'n':''}"></i><i class="${ev?'f':sl==='evening'?'n':''}"></i>${(()=>{const c=colToday();return c&&c.hex?`<i style="background:${c.hex};border-color:${c.hex};margin-left:8px"></i>`:''})()}</span></div>`;
+      <div class="wk"><span>today:</span><span style="display:flex;gap:6px;margin-left:4px">${['morning','evening'].map(k=>{const c=colToday(k),d=k==='morning'?mo:ev;
+        return c&&c.hex&&d?`<i class="f" style="background:${c.hex};border-color:${c.hex}"></i>`:`<i class="${d?'f':sl===k?'n':''}"></i>`}).join('')}</span></div>`;
     const acts={...fr,bef:()=>journalRec('before',back),aft:()=>journalRec('after',back)};
     if(k){show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><p>${k}</p><p class="g">${esc(JP[k])}</p>
       <button data-a="r" style="margin-top:18px;font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 12px">BEGIN</button></div></div>${row}`,{...acts,r:()=>measures(()=>journalRec(k,back),back,k)});return}
@@ -500,7 +504,7 @@ function reflect(cont){cont=cont||close;paintFrame();
     <p class="g sm" style="margin-top:12px">${end?'all 8 weeks are done. Thank you.':'next: '+label(next)+', '+fmt(R.joined+(next-1)*DAY).replace(/, \d{4}$/,'')}</p></div></div>${weeks}`,fr)}
 /* the overview, from reflect's name: what it is, the promise, and the ways out */
 function overview(back){const any=(R.c&&Object.keys(R.c).length)||(R.j&&R.j.length)||(R.col&&R.col.length)||(R.w&&R.w.length),jm=!studyOn(),lk=(a,t)=>`<button class="lk" style="padding-left:0;margin-top:0" data-a="${a}">${t}</button>`;
-  show(bar('reflect',true)+`<div class="rx"><p class="g sm" style="margin-top:6px">${jm?'reflect is a qualitative research program: a few minutes of speaking each morning and evening, about your mind and your practice, with the time and the day’s practice noted for you; a colour for the day; and a few quick scales.':'reflect is referent’s research: a small study of attention, in your own words. A conversation to begin, then a check-in every week for 8 weeks.'}</p>
+  show(bar('reflect',true)+`<div class="rx"><p class="g sm" style="margin-top:6px">${jm?'reflect is a qualitative research program: a few minutes of speaking each morning and evening, about your mind and your practice, with the time and the day’s practice noted for you; a colour each time; and a few quick scales.':'reflect is referent’s research: a small study of attention, in your own words. A conversation to begin, then a check-in every week for 8 weeks.'}</p>
     <p class="g sm">Taking part is your choice. You can stop at any time, and delete everything at once. Nothing leaves your phone until you press send.</p>
     <div style="display:flex;gap:16px;margin-top:6px">${on()?lk('stop','stop'):''}${any&&(jm||!on()||dayNow()>=LAST)?lk('send','send'):''}${any?lk('del','delete everything'):''}</div></div>`,{
     back,stop:()=>stop(back,back),send:()=>send().then(back),del:()=>wipe(()=>overview(back))})}
