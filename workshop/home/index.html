@@ -486,15 +486,21 @@ $('tDreamOpen').onclick=()=>{H.kept=H.kept||{};H.kept.dream=1;save();$('tDreamOp
    from the same checks that do the opening, so they can't disagree; '' when it's open */
 const NAMEOF={arrive:'arrive',begin:'become',look:'notice',rest:'know',ask:'wonder',witness:'witness'};
 window.referentWhy=id=>{try{window.referentOpenInOrder();{const g=id==='arrive'?'':id==='witness'?'witness':(APPS.find(x=>x.id===id)||{}).after||id;if(waits.has(g))return 'Opens tomorrow.'}
-  const open7=OPEN_DAYS,days=DAYS21(),flows=BLOOM.flows===1?'a flow':BLOOM.flows+' flows';
-  if(id==='bloom')return window.referentBloomOpen()?'':BLOOM.arriveDays===1?'Complete 1 day of arrive to open.':`Complete ${BLOOM.arriveDays} full days of arrive to open.`;
-  if(id==='incense')return window.referentIncenseOpen()?'':OPENS.incenseDroplets===1?'Complete a droplet to open.':`Complete ${OPENS.incenseDroplets} droplets to open.`;
-  if(id==='carry')return window.referentCarryOpen()?'':'Complete all 7 wonder practices to open.';
-  if(id==='stream')return window.referentStreamOpen()?'':`Complete ${flows} to open.`;
-  if(id==='dream')return window.referentDreamOpen()?'':OPENS.dreamFlows===1?'Complete a flow to open.':`Complete ${OPENS.dreamFlows} flows to open.`; /* one flow opens stream, one stream opens dream (Kevin, Dec 22) */
-  if(id==='flow')return window.referentFlowOpen()?'':`Complete ${OPENS.flowDays} days each of arrive, become, notice and know to open.`; /* like the rest, the step just before it (flow also needs the 21 days of the four before, which wonder already needs) */
-  const a=APPS.find(x=>x.id===id);if(!a||lit(a))return '';if(a.id==='arrive')return 'Read begin to open.';if(a.after==='wonder1')return OPENS.witnessWonders===1?'Complete 1 wonder practice to open.':`Complete ${OPENS.witnessWonders} wonder practices to open.`;
-  return `Complete ${open7} days of ${NAMEOF[a.after]} to open.`}catch(e){return ''}};
+  /* the practice as the verb, counting down (Kevin, Dec 22: "Arrive for 6 more days to open.") */
+  const left=(V,n,total,one,many,first)=>{const r=Math.max(1,total-n);return n<=0?(first||`${V} for ${total} ${total===1?one:many} to open.`):`${V} ${V==='Complete'?'':'for '}${r} more ${r===1?one:many} to open.`.replace('  ',' ')};
+  const times=(V,n,total,first,one,many)=>{const r=Math.max(1,total-n);return n<=0?first:`${V} ${r} more ${r===1?one:many} to open.`};
+  const arrD=()=>{const j=read('referent-workshop-arrive');return j?arrTotal(j):0},wonN=()=>{const j=read('referent-workshop-ask');return j?Object.keys(j.done||{}).length:0};
+  if(id==='bloom')return window.referentBloomOpen()?'':left('Arrive',arrD(),BLOOM.arriveDays,'day','days');
+  if(id==='incense')return window.referentIncenseOpen()?'':times('Complete',dropletsDone(),OPENS.incenseDroplets,OPENS.incenseDroplets===1?'Complete a droplet to open.':`Complete ${OPENS.incenseDroplets} droplets to open.`,'droplet','droplets');
+  if(id==='carry')return window.referentCarryOpen()?'':times('Wonder',wonN(),7,'Wonder all 7 ways to open.','way','ways');
+  if(id==='stream')return window.referentStreamOpen()?'':times('Flow',flowsWhole(),OPENS.streamFlows,OPENS.streamFlows===1?'Flow once to open.':`Flow ${OPENS.streamFlows} times to open.`,'time','times');
+  if(id==='dream')return window.referentDreamOpen()?'':times('Flow',flowsWhole(),OPENS.dreamFlows,OPENS.dreamFlows===1?'Flow once to open.':`Flow ${OPENS.dreamFlows} times to open.`,'time','times');
+  if(id==='flow')return window.referentFlowOpen()?'':`Arrive, become, notice and know for ${OPENS.flowDays} days each to open.`; /* four counts at once: no countdown */
+  const a=APPS.find(x=>x.id===id);if(!a||lit(a))return '';if(a.id==='arrive')return 'Read begin to open.';
+  if(a.after==='wonder1')return times('Wonder',wonN(),OPENS.witnessWonders,OPENS.witnessWonders===1?'Wonder once to open.':`Wonder ${OPENS.witnessWonders} times to open.`,'time','times');
+  if(a.after==='arrive')return left('Arrive',arrD(),OPEN_DAYS,'day','days');
+  if(a.after==='rest')return left('Know',restFull(),OPEN_DAYS,'day','days');
+  return `${NAMEOF[a.after][0].toUpperCase()+NAMEOF[a.after].slice(1)} for ${OPEN_DAYS} days to open.`}catch(e){return ''}};
 const streamsWhole=()=>((read('referent-stream-1')||{}).whole||0); /* retreats (stream) aren't built yet: none are complete so far */
 window.referentDreamOpen=()=>!!(H.all||keptOr('dream',flowsWhole()>=OPENS.dreamFlows)||H.dm||((read('referent-workshop-dream-1')||{}).dreams||[]).some(d=>!d.pretend&&!d.test));
 /* each check in the order of the list, so on a day when two are ready the earlier one opens */
