@@ -93,7 +93,7 @@ body.fresh #how span{color:var(--ink)}
 #test .h{color:var(--grey);font-size:13px;margin-bottom:6px}
 #review .scroll{flex:1;overflow:auto;padding:30px 28px 40px;-webkit-overflow-scrolling:touch}
 #grid{display:block;margin:0 auto 18px;width:min(350px,100%);height:auto}
-.rday{margin-top:18px}.rday .d{color:var(--info);font-size:13px}.rday div{font-size:16px;margin-top:2px}
+.poem{margin:40px 0 30px}.poem p{font-size:17px;line-height:1.55;color:var(--ink);margin:0}.rday{margin-top:18px}.rday .d{color:var(--info);font-size:13px}.rday div{font-size:16px;margin-top:2px}
 #again{display:block;margin:34px auto 10px;border:1px solid var(--grey);border-radius:22px;padding:12px 22px;font-size:14px;position:relative;overflow:hidden}
 #again i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(250,249,246,.2)}
 #hint{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:32px;text-align:center}
@@ -596,6 +596,7 @@ function quietStart(){const solo=willIntro();if(solo)J.learned=false;J.start=tod
  hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showTab(hp+1);else if(dx>60)showTab(hp-1);x0=null})}
 
 /* ---- the end of the journey: the dots, then everything that was done ---- */
+let POEM=null;
 function openReview(){
   const g=$('grid');g.setAttribute('viewBox','0 0 '+DAYS*25+' '+THINGS*25);let s='';
   for(let d=0;d<DAYS;d++)for(let k=0;k<THINGS;k++){
@@ -604,6 +605,12 @@ function openReview(){
   }
   g.innerHTML=s;
   const fmt=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+  /* the ending (Kevin, Dec 22): everything you did, read once, like a poem. Lowercase, a full stop each, no dates. Seen once, it doesn't come back */
+  if(POEM==null)POEM=!J.poemSeen;
+  if(POEM){if(!J.poemSeen){J.poemSeen=true;save()}const rl=$('rList');rl.innerHTML='';rl.className='poem';
+    for(let d=0;d<DAYS;d++)(J.lists[dateAt(d)]||[]).filter(x=>x.t.trim()&&x.d).forEach(x=>{const p=document.createElement('p');let t=x.t.trim();t=t[0].toLowerCase()+t.slice(1);if(!/[.!?]$/.test(t))t+='.';p.textContent=t;rl.appendChild(p)});
+    $('grid').style.display='none';$('review').hidden=false;return}
+  $('grid').style.display='';$('rList').className='';
   let h='';
   for(let d=0;d<DAYS;d++){
     const date=dateAt(d),l=(J.lists[date]||[]).filter(x=>x.t.trim()&&x.d);
@@ -617,7 +624,7 @@ function openReview(){
   $('review').hidden=false;
 }
 press($('again'),{ms:AGAIN_HOLD_MS,draw:p=>{$('again').querySelector('i').style.width=(p*100)+'%'},
-  onHold:()=>{$('again').querySelector('i').style.width='0';J.start=null;J.lists={};J.closed=false;J.run=null;J.number++;stopTimer();save();location.reload()}}); /* the next version: its own number of bars and minutes */
+  onHold:()=>{$('again').querySelector('i').style.width='0';J.start=null;J.lists={};J.closed=false;J.run=null;J.number++;delete J.poemSeen;stopTimer();save();location.reload()}}); /* the next version: its own number of bars and minutes */
 
 /* ---- test settings ---- */
 function openTest(){$('tHead').textContent='test settings · v'+VERSION;$('tShort').textContent='short timers (10 seconds): '+(shortT?'on':'off');$('test').hidden=false}
