@@ -95,6 +95,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
       <button id="tDream">dream</button>
       <button id="tGather">gather</button>
       <button id="tPhoto"></button>
+      <span class="nm">sample gallery</span><span><button class="tSam" data-c="7">7 s</button> <button class="tSam" data-c="10">10 s</button> <button class="tSam" data-c="20">20 s</button></span>
       <button id="tReset">reset everything</button>
       <button id="tClose">close</button>
       <span class="ver" id="ver"></span>
@@ -112,7 +113,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="keep.js"></script>
 <script>
 {
-const VERSION='2.65',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='2.66',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -351,6 +352,10 @@ $('tDream').onclick=()=>{$('test').hidden=true;window.referentGo('dream')};
 /* notice: the photo on screen while speaking, to compare with the black window (Kevin, Dec 22) */
 {const lab=()=>{let on=false;try{on=localStorage.getItem('referent-dev-photo')==='1'}catch(e){}$('tPhoto').textContent='notice: photo while speaking: '+(on?'on':'off')};lab();
  $('tPhoto').onclick=()=>{try{if(localStorage.getItem('referent-dev-photo')==='1')localStorage.removeItem('referent-dev-photo');else localStorage.setItem('referent-dev-photo','1')}catch(e){}lab()}}
+/* a sample of notice's gallery (Kevin, Dec 22): look on its own storage over everything, to try clip lengths; nothing real is touched */
+document.querySelectorAll('.tSam').forEach(b=>b.onclick=()=>{$('test').hidden=true;if(frames.sample){frames.sample.remove();delete frames.sample}
+  open({id:'sample',page:'look.html?sample&clip='+b.dataset.c})});
+window.referentSampleClose=()=>{window.referentHome();setTimeout(()=>{if(frames.sample){frames.sample.remove();delete frames.sample}},900)};
 $('tGather').onclick=()=>{$('test').hidden=true;window.referentGo('gather')}; /* dream is off origin's list (Kevin, Dec 21); reached here for testing */
 /* ---- the opening (Dec 21, from the exploration "referent · opening"): the first open, before anything else. The stone and
    its words; hold, and the light becomes a line, three lines, home's axes; then home is underneath, and origin's first
