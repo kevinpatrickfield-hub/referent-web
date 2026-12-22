@@ -109,7 +109,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="research.js"></script>
 <script>
 {
-const VERSION='2.42'; // shown at the bottom of the screen while testing; raise it with every change
+const VERSION='2.43'; // shown at the bottom of the screen while testing; raise it with every change
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -322,7 +322,7 @@ function setDev(on){H.all=on;H.tester=on;save();Object.values(frames).forEach(f=
   const o=frames.orient;if(o)try{o.contentWindow.render()}catch(e){}render()}
 $('tDev').onclick=()=>setDev(!dev());
 /* the versions, for testing: 3 dots for each practice, the one it's on now filled. A tap sets that version, fresh (its journey not yet begun) */
-const VAPPS=[['arrive','arrive'],['become','begin'],['notice','look'],['know','rest'],['wonder','ask']];
+const VAPPS=[['become','begin'],['notice','look'],['know','rest'],['wonder','ask']];
 const vGet=id=>{try{const j=JSON.parse(localStorage.getItem('referent-home-'+id))||{};return id==='ask'?(j.ver||1):(j.number||1)}catch(e){return 1}};
 function vSet(id,v){let j={};try{j=JSON.parse(localStorage.getItem('referent-home-'+id))||{}}catch(e){}
   if(id==='ask'){j.ver=v;j.verAt=Date.now();delete j.again}else{j.number=v;j.start=null;j.run=null;j.closed=false;j.wk=0;if(id==='begin'){j.lists={};j.set=[]}if(id==='arrive')j.sits={};if(id==='look')j.shots={};if(id==='rest'){j.days={};j.m={}}j.seenHow=true;j.learned=true}
