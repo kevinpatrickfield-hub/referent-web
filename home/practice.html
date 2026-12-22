@@ -198,7 +198,7 @@ function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{go(b.dataset.go);if(b.dataset.go==='vList')renderList()}));
 
 const SIGN={wonder:'<svg viewBox="-15 -10 30 20"><circle cx="-8" r="2.6" fill="#faf9f6"/><circle r="2.6" fill="#faf9f6"/><circle cx="8" r="2.6" fill="#faf9f6"/></svg>',
-  witness:'<svg viewBox="-15 -10 30 20"><circle cx="-4" r="6.5" fill="none" stroke="#faf9f6" stroke-width="1.4"/><circle cx="4" r="6.5" fill="none" stroke="#faf9f6" stroke-width="1.4"/></svg>'};
+  witness:'<svg viewBox="-15 -10 30 20"><path d="M0 -5.08A6.5 6.5 0 0 1 0 5.08A6.5 6.5 0 0 1 0 -5.08Z" fill="#faf9f6"/><circle cx="-4.06" r="6.5" fill="none" stroke="#faf9f6" stroke-width="1.4"/><circle cx="4.06" r="6.5" fill="none" stroke="#faf9f6" stroke-width="1.4"/></svg>'}; /* the shared middle filled (Kevin, Dec 22) */
 const together=p=>!!p.w||p.steps.some(s=>s.kind==='a'||s.kind==='b');
 function renderList(){const row=(p,i)=>`<button class="row${p===cur?' sel':''}" data-i="${i}"><span>${esc(p.name)}</span><small>${fmt(total(p))} min</small></button>`;
   const g=w=>list.map((p,i)=>[p,i]).filter(([p])=>together(p)===(w==='witness'));
@@ -497,14 +497,14 @@ function FADE(p){if(document.body.classList.contains('busy'))return;document.que
 {const cx=350,cy=370,INK='#faf9f6';let sg='';
  const TRI=[[0,-80],[-96,80],[96,80]]; /* wonder's sign is a triangle of 3 dots, point up (Kevin, Dec 21) */
  if(NOW_P==='wonder')sg=TRI.map(([dx,dy])=>`<circle class="pc" cx="${cx+dx}" cy="${cy+dy}" r="28" fill="${INK}" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`).join('');
- else{const r=92,o=46,W=19.2,C=2*Math.PI*r,y=Math.sqrt(r*r-o*o),GAP=5;
+ else{const r=92,o=57.5,W=19.2,C=2*Math.PI*r,y=Math.sqrt(r*r-o*o),GAP=5;
   const ar=(s,col,w)=>`<circle class="pr" data-s="${s<0?0:1}" cx="${cx+s*o}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="0 ${C}" transform="rotate(-90 ${cx+s*o} ${cy})" data-c="${C}"/>`;
   const over=(id,yc,s)=>`<clipPath id="${id}k" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${yc}" r="22"/></clipPath><clipPath id="${id}" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${yc}" r="30"/></clipPath><g clip-path="url(#${id}k)">${ar(s,'#000',W+2*GAP)}</g><g clip-path="url(#${id})">${ar(s,INK,W)}</g>`;
-  sg=ar(-1,INK,W)+ar(1,INK,W)+over('wk1',cy-y,-1)+over('wk2',cy+y,1)} /* witness: the hold draws the two rings interlocked, each over the other once (Kevin, Dec 21); at rest the sign is the plain overlap (Dec 20) */
- const GR='#4a4845',grey=NOW_P==='wonder'?TRI.map(([dx,dy])=>`<circle cx="${cx+dx}" cy="${cy+dy}" r="28" fill="${GR}"/>`).join(''):[-1,1].map(s=>`<circle cx="${cx+s*46}" cy="${cy}" r="92" fill="none" stroke="${GR}" stroke-width="19.2"/>`).join(''); /* the sign rests grey; the hold draws it white (Kevin, Dec 20) */
+  sg=`<path class="pl" d="M${cx} ${cy-y}A${r} ${r} 0 0 1 ${cx} ${cy+y}A${r} ${r} 0 0 1 ${cx} ${cy-y}Z" fill="${INK}" opacity="0"/>`+ar(-1,INK,W)+ar(1,INK,W)+over('wk1',cy-y,-1)+over('wk2',cy+y,1)} /* the middle fills as the second ring closes (Dec 22) */ /* witness: the hold draws the two rings interlocked, each over the other once (Kevin, Dec 21); at rest the sign is the plain overlap (Dec 20) */
+ const GR='#4a4845',grey=NOW_P==='wonder'?TRI.map(([dx,dy])=>`<circle cx="${cx+dx}" cy="${cy+dy}" r="28" fill="${GR}"/>`).join(''):(()=>{const y=Math.sqrt(92*92-57.5*57.5);return `<path d="M${cx} ${cy-y}A92 92 0 0 1 ${cx} ${cy+y}A92 92 0 0 1 ${cx} ${cy-y}Z" fill="${GR}"/>`})()+[-1,1].map(s=>`<circle cx="${cx+s*57.5}" cy="${cy}" r="92" fill="none" stroke="${GR}" stroke-width="19.2"/>`).join(''); /* the sign rests grey; the hold draws it white (Kevin, Dec 20) */
  $('stoneS').innerHTML=`<g transform="translate(350 480) scale(2.5) translate(-350 -370)"><g>${grey}</g><g>${sg}</g></g>`} /* no stone in the practices: the sign alone, much bigger, where the stone was; the stone is the logo now (Kevin, Dec 20) */
 function sDraw(p){if(NOW_P==='wonder')document.querySelectorAll('.pc').forEach((c,i)=>{const q=Math.max(0,Math.min(1,p*3-i));c.style.transform='scale('+(q*(2-q)).toFixed(3)+')'});
-  else document.querySelectorAll('.pr').forEach(c=>{const i=+c.dataset.s,C=+c.dataset.c,q=Math.max(0,Math.min(1,p*2-i));c.setAttribute('stroke-dasharray',(C*q).toFixed(1)+' '+C)})} /* witness: one circle, then the other joins it (Kevin, Dec 20) */
+  else{document.querySelectorAll('.pr').forEach(c=>{const i=+c.dataset.s,C=+c.dataset.c,q=Math.max(0,Math.min(1,p*2-i));c.setAttribute('stroke-dasharray',(C*q).toFixed(1)+' '+C)});document.querySelectorAll('.pl').forEach(l=>l.setAttribute('opacity',Math.max(0,Math.min(1,p*4-3)).toFixed(3)))}} /* witness: one circle, then the other joins it (Kevin, Dec 20) */
 /* the tester's 'play the sign': the hold's drawing on its own, then back */
 window.demoSign=window.demoOpening=()=>{if(running)return;const t0=performance.now(),run=n=>{const t=(n-t0)/1000,p=t<3?t/3:t<4?1:Math.max(0,1-(t-4)/.6);sDraw(p);if(t<4.6)requestAnimationFrame(run);else sDraw(0)};requestAnimationFrame(run)};
 

@@ -112,6 +112,7 @@ body:has(#home.away) #talk,body:has(#talkP.on) #talk,body:has(#test:not([hidden]
       <button id="tGather" hidden>gather</button> <!-- the old circle gather, off the menu (Kevin, Dec 22) -->
       <button id="tPhoto"></button>
       <button id="tTalk"></button>
+      <button id="tDreamOpen">open dream</button>
       <span class="nm">sample gallery</span><span><button class="tSam" data-c="7">7 s</button> <button class="tSam" data-c="10">10 s</button> <button class="tSam" data-c="20">20 s</button></span>
       <button id="tReset">reset everything</button>
       <button id="tClose">close</button>
@@ -131,7 +132,7 @@ body:has(#home.away) #talk,body:has(#talkP.on) #talk,body:has(#test:not([hidden]
 <script src="night.js"></script>
 <script>
 {
-const VERSION='2.82',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='2.90',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -421,6 +422,7 @@ $('tClose').onclick=()=>{$('test').hidden=true};
 $('tResearch').onclick=()=>{$('test').hidden=true;referentResearch.page()};
 /* dream mode (Dec 22; night.js): origin folds into the eye at night, and the closed eye is the first thing in the morning */
 const night=referentNight({H:()=>H,save,dev,ready:asked,
+  arms:()=>ANG.map((d,i)=>({d,near:!(i%2),on:!!$('centre').querySelector(`[data-i="${i}"].on`)})), /* origin's six half-lines as they are now, for the night's way out of home */
   load:()=>{const f=make(DREAMP);return f.ready.then(()=>f.contentWindow)},frame:()=>frames.dream&&frames.dream.contentWindow,
   free:()=>!H.open&&$('test').hidden&&$('hint').hidden&&!$('opening')&&!($('rs')&&!$('rs').hidden),
   show:()=>{H.open='dream';save();frames.dream.classList.add('on');bar()},
@@ -445,10 +447,10 @@ if(!H.m282){H.m282=1;try{if(window.referentSevenAll()){H.kept=H.kept||{};H.kept.
 window.referentCarryOpen=()=>!!H.all||keptOr('carry',['arrive','begin','look','rest'].every(id=>passed[id]())&&(()=>{const j=read('referent-home-ask');return !!j&&Object.keys(j.done||{}).length>=1})()); /* carry: 7 full days each of arrive, become, notice and know, and one wonder (unconfirmed: Kevin is choosing) */
 window.referentBloomOpen=()=>{if(H.all)return true;const j=read('referent-home-arrive');return keptOr('bloom',!!j&&arrTotal(j)>=BLOOM.arriveDays)};
 window.referentStreamOpen=()=>!!H.all||keptOr('stream',flowsWhole()>=BLOOM.flows);
-/* incense: the third Sunday, counting from the first day of arrive (a proposal) */
+/* incense: the second Sunday, counting from the first day of arrive (a proposal) */
 const sundaysSince=()=>{const j=read('referent-home-arrive');if(!j)return 0;const ks=[...Object.keys(j.sits||{}),...(j.past||[]).flatMap(p=>Object.keys(p.sits||{}))].filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort();if(!ks.length)return 0;
   const d=new Date(ks[0]+'T12:00:00'),now=new Date();now.setHours(12,0,0,0);let n=0;for(;d<=now;d.setDate(d.getDate()+1))if(d.getDay()===0)n++;return n};
-BLOOM.incenseSunday=3; /* Kevin, Dec 22: maybe 3 Sundays */
+BLOOM.incenseSunday=2; /* Kevin, Dec 22 */
 window.referentIncenseOpen=()=>!!H.all||keptOr('incense',window.referentBloomOpen()&&sundaysSince()>=BLOOM.incenseSunday);
 function nextTalk(){const now=Date.now(),len=BLOOM.minutes*60e3;
   if(H.talkPv){const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7||7));d.setHours(8,0,0,0);return {at:d.getTime(),pv:1}} /* preview: next Sunday, 8 am (Kevin, Dec 22) */
@@ -468,18 +470,21 @@ window.referentTalk=talkPage;window.referentTalkWhen=()=>{const t=nextTalk(),d=t
 $('talk').onclick=talkPage;
 {const lab=()=>{$('tTalk').textContent='preview the live talk: '+(H.talkPv?'on':'off')};lab();$('tTalk').onclick=()=>{H.talkPv=!H.talkPv;if(!H.talkPv)delete H.talkPv;save();lab();talkCorner()}}
 setInterval(talkCorner,60e3);talkCorner();
+$('tDreamOpen').onclick=()=>{H.kept=H.kept||{};H.kept.dream=1;save();$('tDreamOpen').textContent='dream is open';try{const o=frames.orient;o&&o.contentWindow.render()}catch(e){}}; /* if dream closed on a phone that had it (Dec 22): open it again, and it stays open */
 /* what opens a grey thing (Kevin, Dec 22): a tap on any grey name says, in one line, what opens it. Each line is built
    from the same checks that do the opening, so they can't disagree; '' when it's open */
 const NAMEOF={arrive:'arrive',begin:'become',look:'notice',rest:'know',ask:'wonder',witness:'witness'};
 window.referentWhy=id=>{try{const open7=OPEN_DAYS,days=DAYS21(),flows=BLOOM.flows===1?'a flow':BLOOM.flows+' flows';
   if(id==='bloom')return window.referentBloomOpen()?'':BLOOM.arriveDays===1?'Complete a full day of arrive to open.':`Complete ${BLOOM.arriveDays} full days of arrive to open.`;
-  if(id==='incense')return window.referentIncenseOpen()?'':'Opens on the third Sunday.';
+  if(id==='incense')return window.referentIncenseOpen()?'':'Opens on the second Sunday.';
   if(id==='carry')return window.referentCarryOpen()?'':`Complete ${open7} days of each practice, and one wonder, to open.`;
-  if(id==='stream'||id==='dream'){const ok=id==='stream'?window.referentStreamOpen():window.referentDreamOpen();return ok?'':`Complete ${flows} to open.`}
+  if(id==='stream')return window.referentStreamOpen()?'':`Complete ${flows} to open.`;
+  if(id==='dream')return window.referentDreamOpen()?'':'Complete a stream to open.'; /* one flow opens stream, one stream opens dream (Kevin, Dec 22) */
   if(id==='flow')return window.referentSevenAll()?'':'Complete each of wonder’s 7 practices to open.'; /* like the rest, the step just before it (flow also needs the 21 days of the four before, which wonder already needs) */
   const a=APPS.find(x=>x.id===id);if(!a||lit(a))return '';if(a.id==='arrive')return 'Read begin to open.';
   return `Complete ${open7} days of ${NAMEOF[a.after]} to open.`}catch(e){return ''}};
-window.referentDreamOpen=()=>!!(H.all||keptOr('dream',flowsWhole()>=BLOOM.flows)||H.dm||((read('referent-dream-1')||{}).dreams||[]).some(d=>!d.pretend&&!d.test));
+const streamsWhole=()=>((read('referent-stream-1')||{}).whole||0); /* retreats (stream) aren't built yet: none are complete so far */
+window.referentDreamOpen=()=>!!(H.all||keptOr('dream',streamsWhole()>=1)||H.dm||((read('referent-dream-1')||{}).dreams||[]).some(d=>!d.pretend&&!d.test));
 window.referentDreamBook=()=>intoDream('dreamLog'); /* the book of dreams, from dream's page in origin: where a dream is interpreted, later */
 $('tDream').onclick=()=>{$('test').hidden=true;intoDream('dreamTest')}; /* dream's own test settings: pretend dreams, copying dreams in and out */
 /* notice: the photo on screen while speaking, to compare with the black window (Kevin, Dec 22) */
