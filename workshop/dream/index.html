@@ -230,7 +230,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.17';
+const VERSION='0.18';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-workshop-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
@@ -292,7 +292,7 @@ const awake=()=>lateNow()?(J.shut||0)<eveStart():(J.wake||0)>=dayStart()&&(J.wak
    closed, it opens and you tell the dream; open, it closes and you set the intention.
    closed in the evening (you didn't tell a dream today), a tap goes to the intention */
 function drawHome(){
-  $('stone').innerHTML=`<g id="eyeB" class="tsign"><rect x="-120" y="-90" width="240" height="180" fill="transparent"/><g id="eyeG"></g></g>`;
+  $('stone').innerHTML=`<g id="eyeB" class="tsign"><rect x="-120" y="-90" width="240" height="180" fill="transparent"/><g id="eyeG" pointer-events="none"></g></g>`; /* the touch always lands on the steady rect, never on a line redrawn under the finger */
   eyeOpen=awake()?1:0;eyeLight=0;setEye(eyeOpen,0);
   document.body.classList.toggle('fresh',!J.seenHow);
   const eb=$('eyeB');eb.onpointerdown=eyeDown;
@@ -305,7 +305,9 @@ function eyeDown(e){if(going||hold||doorOn)return; /* v0.16 (Kevin, Dec 22: the 
   if(!night){if(!EMB&&playDoor('open',()=>{J.wake=Date.now();save();eyeOpen=1;setEye(1,0);openTell()})){audio();return}begin();return}
   /* v0.16: at night the open eye simply closes under the hold (no figure: it would need the eye to open a second time) */
   audio();const o0=eyeOpen,t0=performance.now();hold={up:false};
-  const up=()=>{if(hold)hold.up=true};addEventListener('pointerup',up,{once:true});addEventListener('pointercancel',up,{once:true});
+  /* v0.18 (Kevin, Dec 22: the eye still wouldn't close on his iPhone): only lifting the finger lets go. iPhone can cancel a long press
+     (pointercancel) while the finger is still down, which used to count as letting go, so the eye reopened. A drifting finger still holds */
+  const up=()=>{if(hold)hold.up=true;removeEventListener('pointerup',up);removeEventListener('touchend',up)};addEventListener('pointerup',up);addEventListener('touchend',up);
   let p=0,last=t0;
   const f=t=>{const dt=t-last;last=t;if(!hold)return;
     p=hold.up?Math.max(0,p-dt/600):Math.min(1,p+dt/NIGHT_HOLD);eyeLight=p;eyeOpen=o0*(1-p);setEye(eyeOpen,eyeLight);
@@ -536,7 +538,7 @@ function openNight(){const i=J.intent||INTENTS[0];$('intent').textContent=i;$('i
   requestAnimationFrame(()=>requestAnimationFrame(()=>{sh.style.transition=`opacity ${D/1000}s linear`;sh.style.opacity=1}));
   clearTimeout(nT);nT=setTimeout(endNight,D)}
 function endNight(){clearTimeout(nT);wake(false);const sh=$('nShade');sh.style.transition='none';sh.style.opacity=0;drawHome();show('home')}
-$('night').addEventListener('click',endNight);$('nShade').addEventListener('click',endNight);
+$('night').addEventListener('pointerdown',endNight);$('nShade').addEventListener('pointerdown',endNight); /* a new touch, not the click left over from lifting the hold (v0.18) */
 
 /* ---- ? pages, and the test menu behind a 15 s hold ---- */
 let qT=0,qOpened=false;
@@ -599,6 +601,8 @@ function hideDoor(){const f=$('door');if(!f)return;f.style.transition='opacity .
 window.dreamDoorDone=()=>{const d=doorOn;if(!d)return;doorOn=null;d.done();setTimeout(hideDoor,120)};
 window.dreamDoorCancel=()=>{doorOn=null;hideDoor()};
 loadDoor();
+/* no long-press callout, magnifier or selection on the eye: the touch stays the hold's (as in arrive) */
+$('stone').addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 /* for dream mode in referent (Dec 22): the app opens and closes dream's eye from its own home */
 window.dreamTest=()=>openTest(); /* from referent's dev settings */
 window.dreamLog=()=>openLog(); /* from dream's page in origin */
@@ -609,10 +613,10 @@ window.dreamSlept=()=>{J.sleep=J.shut=Date.now();J.nights[nightKey()]=true;save(
    if the version is newer it loads it at a fresh address. Only on the eye's own screen: never while telling, choosing, returning or at night.
    Saved dreams and a half-told draft are in this phone's storage and stay as they are */
 const onHome=()=>$('home').classList.contains('on')&&!cur&&!hold&&!doorOn&&!going&&$('test').hidden;
-function checkUpdate(){if(EMB||!onHome())return;
+function checkUpdate(){if(!onHome())return; /* v0.18: in referent too: its frame can hold an older dream from the cache (the app's address changes only with the app's version) */
   fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION='([^']+)'/);
     if(m&&m[1]!==VERSION&&onHome())location.replace('./?v='+m[1])}).catch(()=>{})}
-if(!/[?&]v=/.test(location.search))setTimeout(checkUpdate,300);
+if(new URLSearchParams(location.search).get('v')!==VERSION)setTimeout(checkUpdate,300); /* not when just loaded at this version's own address */
 {let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();return}if(away&&Date.now()-away>30*60e3)checkUpdate();away=0})}
 drawHome();
 </script>
