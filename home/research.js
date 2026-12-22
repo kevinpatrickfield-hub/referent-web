@@ -496,40 +496,50 @@ const clipName=(c,k,type)=>'referent-day'+String(c).padStart(2,'0')+'-'+k+'.'+ex
 const H=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
 const sec=p=>p?p.s.toFixed(1)+'s'+(p.interrupted?' (interrupted)':''):'';
+/* the report (Kevin, Dec 22: "a lot for a single day"): each day one small block that fits a phone screen. The day's
+   two colours side by side; the seven lines drawn once, a hollow mark for the morning and a solid one for the evening
+   (sleep is the morning's alone, the day the evening's); one line of practice; the words or recordings, a line each.
+   Witness and flow as a small line of their own. No timings here: they travel in the data file */
+function sitsOn(k){const out={};
+  ['arrive','begin','look','rest','ask','witness'].forEach(id=>{const j=read('referent-home-'+id);if(!j||!j.sits||typeof j.sits!=='object')return;let n=0;
+    Object.values(j.sits).forEach(a=>{if(Array.isArray(a))a.forEach(t=>{if(typeof t==='number'&&t>1e12&&dkey(t)===k)n++})});if(n)out[id]=n});return out}
 function reportHTML(){
-  const ev=[];
-  (R.j||[]).forEach(e=>ev.push({at:e.at,kind:e.kind,practice:e.practice,t:'j',e}));
-  (R.col||[]).forEach(e=>ev.push({at:e.at,kind:colKind(e),practice:e.practice,t:'c',e}));
-  (R.w||[]).forEach(e=>ev.push({at:e.at,kind:e.kind,practice:null,t:'w',e}));
-  ev.sort((a,b)=>a.at-b.at);
-  const days=[];ev.forEach(x=>{const k=dkey(x.at);let d=days[days.length-1];if(!d||d.k!==k){d={k,at:x.at,m:[]};days.push(d)}
-    const kk=x.kind+'|'+(x.practice||'');let m=d.m.find(y=>y.kk===kk&&Math.abs(x.at-y.at)<45*60e3);if(!m){m={kk,kind:x.kind,practice:x.practice,at:x.at,xs:[]};d.m.push(m)}m.xs.push(x)});
-  const ORD={w:0,c:1,j:2};days.forEach(d=>{d.m.sort((a,b)=>a.at-b.at);d.m.forEach(m=>m.xs.sort((a,b)=>ORD[a.t]-ORD[b.t]||a.at-b.at))}); /* a moment reads in the order it was made: scales, colour, words */
-  const line=(f,m)=>`<div class="sc"><span class="w">${H(m.k)}</span><span class="a">${H(m.a)}</span><svg viewBox="0 0 200 16"><line x1="4" y1="8" x2="196" y2="8" stroke="#bbb" stroke-width="1.5"/>${f==null?'':`<circle cx="${(4+192*f).toFixed(1)}" cy="8" r="6" fill="#111"/>`}</svg><span class="b">${H(m.b)}</span><span class="t">${f==null?'skipped':Math.round(f*100)}</span></div>`;
-  const body=days.map(d=>`<h2>${H(new Date(d.at).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}))}</h2>`+d.m.map(m=>{
-    const head=`${H(m.kind)}${m.practice?' '+H(nm(m.practice)):''} <span class="tm">${H(hm(m.at))}</span>`;
-    const parts=m.xs.map(x=>{const e=x.e;
-      if(x.t==='w')return `<div class="blk"><div class="lb">${H(e.about||'the last week')}${e.took?` <span class="q">· took ${sec(e.took)}</span>`:''}</div>`+MS.filter(k=>e.v&&k.k in e.v).map(k=>line(e.v[k.k],k)+(e.pause&&e.pause[k.k]?'':'')).join('')+
-        (e.pause&&Object.keys(e.pause).length?`<div class="q">pause before each: ${MS.filter(k=>e.pause[k.k]).map(k=>H(k.k)+' '+sec(e.pause[k.k])).join(', ')}</div>`:'')+`</div>`;
-      if(x.t==='c')return `<div class="blk"><div class="lb">colour</div>${e.skip?'<div class="q">skipped</div>':`<div class="cl"><span class="sw" style="background:${H(e.hex)}"></span><span>${H(e.hex)} <span class="q">hue ${e.h}°, lightness ${e.l}%${e.pause?' · pause '+sec(e.pause):''}${e.took?' · took '+sec(e.took):''}</span></span></div>`}</div>`;
-      const said=e.ms!=null?`<p>spoken, ${mmss(e.ms)} <span class="q">· the recording ${H(jName(e))}</span></p>`:e.words?`<p class="wd">${H(e.words).replace(/\n/g,'<br>')}</p>`:'<p class="q">nothing kept</p>';
-      const pr=e.today&&Object.keys(e.today).length?Object.entries(e.today).map(([a,k])=>H(nm(a))+' '+k+(k>1?' sits':' sit')).join(', '):'none yet';
-      const pz=e.pause&&(e.pause.begin||e.pause.first_sound)?`<div class="q">${e.pause.begin?'pause before beginning '+sec(e.pause.begin):''}${e.pause.first_sound?' · to the first sound '+sec(e.pause.first_sound):''}</div>`:'';
-      return `<div class="blk"><div class="lb">${H(e.prompt)}</div>${said}<div class="q">practice today: ${pr}</div>${pz}</div>`}).join('');
-    return `<section><h3>${head}</h3>${parts}</section>`}).join('')).join('');
-  const study=R.c&&Object.keys(R.c).length?`<h2>the weekly study</h2><pre>${H(report().split('\n').filter((l,i,a)=>true).join('\n'))}</pre>`:'';
-  const n=(R.j||[]).length;
+  const days={},day=t=>{const k=dkey(t);return days[k]=days[k]||{k,at:t,col:{},w:{},j:[],ar:{}}};
+  const arKey=e=>e.practice+'|'+Math.floor(e.at/(4*3600e3)); /* a practice's before and after, held together */
+  (R.col||[]).forEach(e=>{if(e.skip)return;const d=day(e.at),k=colKind(e);
+    if(e.practice){const a=d.ar[e.practice]=d.ar[e.practice]||[];let g=a.find(g=>k==='after'?!g.after&&e.at-g.at<6*3600e3:false);if(!g){g={at:e.at,practice:e.practice,j:[]};a.push(g)}g[k]=e}
+    else if(k==='morning'||k==='evening')d.col[k]=e});
+  (R.w||[]).forEach(e=>{const d=day(e.at);d.w[e.kind]=e});
+  (R.j||[]).forEach(e=>{const d=day(e.at);
+    if(e.practice){const a=d.ar[e.practice]=d.ar[e.practice]||[];let g=a.filter(g=>Math.abs(e.at-g.at)<6*3600e3).pop();if(!g){g={at:e.at,practice:e.practice,j:[]};a.push(g)}g.j.push(e)}
+    else d.j.push(e)});
+  const sq=(e,big)=>e&&e.hex?`<span class="sw${big?'':' s'}" style="background:${H(e.hex)}" title="${H(e.hex)}"></span>`:'';
+  const said=e=>`<div class="ln"><span class="k">${H(e.kind)}</span> ${e.ms!=null?`spoken ${mmss(e.ms)} <span class="f">${H(jName(e))}</span>`:H(e.words||'')}</div>`;
+  const lines=d=>{const mo=d.w.morning,ev=d.w.evening,wk=d.w.week;if(!mo&&!ev&&!wk)return '';
+    const rows=MS.map(m=>{const a=mo&&mo.v&&mo.v[m.k],b=ev&&ev.v&&ev.v[m.k],c=wk&&wk.v&&wk.v[m.k];if(a==null&&b==null&&c==null)return '';
+      const x=f=>(4+152*f).toFixed(1);
+      return `<div class="sc"><span class="a">${H(m.a)}</span><svg viewBox="0 0 160 14"><line x1="4" y1="7" x2="156" y2="7" stroke="#ccc" stroke-width="1.2"/>${a!=null?`<circle cx="${x(a)}" cy="7" r="4.6" fill="#fff" stroke="#111" stroke-width="1.6"/>`:''}${b!=null?`<circle cx="${x(b)}" cy="7" r="4.6" fill="#111"/>`:''}${c!=null?`<circle cx="${x(c)}" cy="7" r="4.6" fill="#888"/>`:''}</svg><span class="b">${H(m.b)}</span></div>`}).join('');
+    return rows?`<div class="lines">${rows}</div>`:''};
+  const order=Object.values(days).sort((a,b)=>a.at-b.at);
+  const body=order.map(d=>{
+    const cols=d.col.morning||d.col.evening?`<div class="cols">${d.col.morning?`<span class="cw">${sq(d.col.morning,1)}<i>morning</i></span>`:''}${d.col.evening?`<span class="cw">${sq(d.col.evening,1)}<i>evening</i></span>`:''}</div>`:'';
+    const pr=sitsOn(d.k),prl=Object.keys(pr).length?`<div class="pr">${Object.entries(pr).map(([a,n])=>H(nm(a))+' '+n).join(' · ')}</div>`:'';
+    const words=d.j.sort((a,b)=>a.at-b.at).map(said).join('');
+    const ar=Object.values(d.ar).flat().sort((a,b)=>a.at-b.at).map(g=>`<div class="ar"><div class="ln"><span class="k">${H(nm(g.practice))}</span> ${H(hm(g.at))} ${sq(g.before)}${g.before&&g.after?'<span class="to">→</span>':''}${sq(g.after)}</div>${g.j.sort((a,b)=>a.at-b.at).map(said).join('')}</div>`).join('');
+    return `<section><h2>${H(new Date(d.at).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}</h2><div class="top">${cols}${lines(d)}</div>${prl}${words}${ar}</section>`}).join('');
+  const study=R.c&&Object.keys(R.c).length?`<h2>the weekly study</h2><pre>${H(report().split('JOURNAL')[0]+report().split(/\n(?=TO BEGIN|WEEK \d)/).slice(1).join('\n'))}</pre>`:'';
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>referent · reflect · ${stamp()}</title>
-<style>body{font:16px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;color:#111;background:#fff;max-width:640px;margin:0 auto;padding:28px 20px 60px}
-h1{font-size:22px;font-weight:600;margin:0}h2{font-size:17px;font-weight:600;margin:40px 0 4px;padding-top:14px;border-top:1px solid #ddd}
-h3{font-size:15px;font-weight:600;margin:22px 0 6px}.tm{color:#888;font-weight:400}.sub,.q{color:#888;font-size:13px}
-.blk{margin:0 0 12px}.lb{color:#555;font-size:14px;margin-bottom:4px}p{margin:2px 0 4px}.wd{white-space:normal}
-.sc{display:grid;grid-template-columns:62px 70px 1fr 70px 34px;align-items:center;gap:6px;font-size:13px;margin:2px 0}.sc .w{color:#555}.sc .a{text-align:right;color:#888}.sc .b{color:#888}.sc .t{color:#aaa;text-align:right;font-variant-numeric:tabular-nums}.sc svg{width:100%;height:16px}
-.cl{display:flex;align-items:center;gap:10px}.sw{display:inline-block;width:44px;height:44px;border-radius:4px;border:1px solid #ddd}
-pre{white-space:pre-wrap;font:13px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;color:#333}
-@media(max-width:420px){.sc{grid-template-columns:54px 58px 1fr 58px 28px;font-size:12px}}</style></head><body>
-<h1>referent · reflect</h1><div class="sub">${TRIAL?'a tester run, nothing here is kept · ':''}joined ${R.joined?H(fmt(R.joined)):'–'}${R.stopped?' · stopped '+H(fmt(R.stopped)):''} · ${n} ${n===1?'entry':'entries'} · made ${H(fmt(Date.now()))}, ${H(hm(Date.now()))}</div>
-<p class="q" style="margin-top:10px">The recordings travel as their own files, named as they are here. Each scale runs from the word on the left (0) to the word on the right (100). Pauses and times are seconds.</p>
+<style>body{font:15px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;color:#111;background:#fff;max-width:560px;margin:0 auto;padding:22px 16px 48px}
+h1{font-size:19px;font-weight:600;margin:0}.sub{color:#888;font-size:12px;margin-top:2px}
+section{border-top:1px solid #e4e4e4;padding:12px 0 10px;break-inside:avoid}h2{font-size:15px;font-weight:600;margin:0 0 8px}
+.top{display:flex;gap:14px;align-items:flex-start}.cols{display:flex;gap:6px;flex:none;width:86px}.cw{display:flex;flex-direction:column;align-items:center}.cw i{font-style:normal;font-size:10px;color:#999;margin-top:2px}
+.sw{display:inline-block;width:40px;height:40px;border-radius:4px;border:1px solid #e0e0e0;vertical-align:middle}.sw.s{width:16px;height:16px;border-radius:3px}
+.lines{flex:1;min-width:0}.sc{display:grid;grid-template-columns:58px 1fr 62px;align-items:center;gap:4px;font-size:11px;color:#888;line-height:1}.sc .a{text-align:right}.sc svg{width:100%;height:14px}
+.pr{font-size:12px;color:#888;margin:8px 0 2px}.ln{font-size:13px;margin:3px 0}.k{color:#888}.f{color:#aaa;font-size:11px}.to{color:#aaa;margin:0 4px}.ar{margin-top:4px}
+.key{font-size:11px;color:#999;margin:8px 0 4px}.key svg{width:12px;height:12px;vertical-align:-2px}
+pre{white-space:pre-wrap;font:12px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;color:#333}</style></head><body>
+<h1>referent · reflect</h1><div class="sub">${TRIAL?'a tester run · ':''}${R.joined?'joined '+H(fmt(R.joined))+' · ':''}made ${H(fmt(Date.now()))}</div>
+<div class="key"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.4" fill="#fff" stroke="#111" stroke-width="1.5"/></svg> morning &nbsp; <svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.6" fill="#111"/></svg> evening &nbsp;·&nbsp; recordings travel as their own files</div>
 ${body||'<p>Nothing kept yet.</p>'}${study}</body></html>`}
 /* the files, read once before any share: the report, the recordings, the data */
 function files(){return allClips().catch(()=>[]).then(cl=>{const rec=[];
