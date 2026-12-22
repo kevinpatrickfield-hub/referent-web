@@ -217,8 +217,7 @@ body.bare #lineIn{opacity:.15}
   <button id="tPretend">pretend dream</button>
   <button id="tClear">clear pretend dreams</button>
   <button id="tFill">add 3 sample dreams</button>
-  <button id="tDoorM">play the morning door</button>
-  <button id="tDoorE">play the evening door</button>
+  <button id="tDoorM">play the morning eye</button>
   <button id="tReset" class="dim">reset everything</button>
   <button id="tClose" class="dim">close</button>
   <div style="color:var(--dim);font-size:11px;margin-top:12px" id="tVer"></div>
@@ -301,8 +300,7 @@ function drawHome(){
 const NIGHT_HOLD=3000;let going=false,hold=null;
 function eyeDown(e){if(going||!J.seenHow||hold||doorOn)return;const night=eyeOpen>.5||lateNow();
   if(!night){if(!EMB&&playDoor('open',()=>{J.wake=Date.now();save();eyeOpen=1;setEye(1,0);openTell()})){audio();return}begin();return}
-  if(!EMB&&eyeOpen>.5){holdingNow=true;const up=()=>{holdingNow=false};addEventListener('pointerup',up,{once:true});addEventListener('pointercancel',up,{once:true});
-    if(playDoor('close',()=>{J.sleep=J.shut=Date.now();save();eyeOpen=0;setEye(0,0);openNight()})){audio();return}holdingNow=false}
+  /* v0.16: at night the open eye simply closes under the hold (no figure: it would need the eye to open a second time) */
   audio();const o0=eyeOpen,t0=performance.now();hold={up:false};
   const up=()=>{if(hold)hold.up=true};addEventListener('pointerup',up,{once:true});addEventListener('pointercancel',up,{once:true});
   let p=0,last=t0;
@@ -555,7 +553,7 @@ $('tNight').onclick=()=>{J.force=J.force==='night'?'day':J.force==='day'?undefin
 const PRETEND='I was walking barefoot through my grandmother’s kitchen, but the floor was warm sand. A grey horse stood by the sink, drinking from the tap. I tried to call my brother on an old black telephone, and the cord kept stretching across the room. Then the window opened onto a frozen lake, and someone was skating there in a red coat.';
 $('tPretend').onclick=()=>{$('test').hidden=true;audio();cur={text:PRETEND,pretend:true};openWords()};
 $('tFill').onclick=()=>{for(let k=0;k<3;k++)J.dreams.push({at:Date.now()-k*864e5,text:'A white horse stood in the kitchen.',words:[{w:'white horse',v:false,lines:['power','my father']}],part:'the part that waits',pretend:true});save();drawHome()};
-$('tDoorM').onclick=()=>{$('test').hidden=true;eyeOpen=0;setEye(0,0);playDoor('open',()=>drawHome())};$('tDoorE').onclick=()=>{$('test').hidden=true;eyeOpen=1;setEye(1,0);holdingNow=true;setTimeout(()=>holdingNow=false,3400);playDoor('close',()=>drawHome())};
+$('tDoorM').onclick=()=>{$('test').hidden=true;eyeOpen=0;setEye(0,0);playDoor('open',()=>drawHome())};
 $('tClear').onclick=()=>{J.dreams=J.dreams.filter(d=>!d.pretend&&!d.test);save();$('test').hidden=true;drawHome()};
 $('tReset').onclick=()=>{localStorage.removeItem(KEY);location.reload()};
 $('tClose').onclick=()=>{$('test').hidden=true};
@@ -570,11 +568,11 @@ function placeEye(){try{const F=parent.referentFit&&parent.referentFit();if(!F)r
 if(EMB){placeEye();addEventListener('resize',()=>setTimeout(placeEye,60))}
 if(EMB){const goHome=()=>{try{parent.referentHome()}catch(e){}};$('out').innerHTML=referentSign.svg('origin','#9a9a9a');$('out').onclick=goHome;$('name').onclick=goHome}
 /* the door (v0.16, Kevin, Dec 22: the animation was confusing): nothing plays when dream opens. The touch is the animation.
-   On its own (not in the app): the morning tap opens the eye, its pupil becomes the light and the figure grows, then you tell the dream;
-   the night hold whitens the figure, which draws in, and the eye opens round it and closes; then the intention. In the day it rests open.
+   On its own (not in the app): the morning tap opens the eye and its pupil becomes the light, in 3 s, and you tell the dream straight away
+   (a dream fades: no figure in between). At night the open eye closes under the hold. In the day it rests open.
    The door is loaded hidden and draws dream's eye exactly where it is, so the eye is never seen in two states */
 let doorOn=null,holdingNow=false;
-function loadDoor(){if(EMB||$('door'))return;const f=document.createElement('iframe');f.id='door';f.src='door.html';f.setAttribute('aria-hidden','true');
+function loadDoor(){if(EMB||$('door'))return;const f=document.createElement('iframe');f.id='door';f.src='door.html?v='+VERSION;f.setAttribute('aria-hidden','true');
   f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:50;opacity:0;pointer-events:none;transition:opacity .5s ease';document.body.appendChild(f)}
 window.dreamEyeFit=()=>{const r=$('stone').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,u:EK*r.width/400}};
 window.dreamHolding=()=>holdingNow;
@@ -586,6 +584,16 @@ function hideDoor(){const f=$('door');if(!f)return;f.style.transition='opacity .
 window.dreamDoorDone=()=>{const d=doorOn;if(!d)return;doorOn=null;d.done();setTimeout(hideDoor,120)};
 window.dreamDoorCancel=()=>{doorOn=null;hideDoor()};
 loadDoor();
+/* updates (v0.16, Kevin, Dec 22: still v0.13 after the merge): Safari and GitHub Pages can keep an old copy for a while.
+   On its own, on opening and on coming back after a long while away, dream asks the server for its latest page, uncached;
+   if the version is newer it loads it at a fresh address. Only on the eye's own screen: never while telling, choosing, returning or at night.
+   Saved dreams and a half-told draft are in this phone's storage and stay as they are */
+const onHome=()=>$('home').classList.contains('on')&&!cur&&!hold&&!doorOn&&!going&&$('test').hidden;
+function checkUpdate(){if(EMB||!onHome())return;
+  fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION='([^']+)'/);
+    if(m&&m[1]!==VERSION&&onHome())location.replace('./?v='+m[1])}).catch(()=>{})}
+if(!/[?&]v=/.test(location.search))setTimeout(checkUpdate,300);
+{let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();return}if(away&&Date.now()-away>30*60e3)checkUpdate();away=0})}
 drawHome();
 </script>
 <script src="../home/paper.js"></script>

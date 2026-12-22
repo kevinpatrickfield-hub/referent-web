@@ -196,7 +196,7 @@ function bell(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)(
 const HOLD=3;
 let mode='rest',p=0,down=false,t0=0,last=performance.now();
 /* v0.16: dream loads this page hidden and starts it at the touch, so its first frame is the eye already on the screen.
-   open (the morning tap): the eye opens, its pupil is the light, the figure grows; then dream asks you to tell it.
+   open (the morning tap): the eye opens and its pupil is the light (3 s); then dream asks you to tell it, with no figure in between.
    close (the night hold): the figure whitens while you hold (let go and it fades back); then it draws in, the eye returns and closes */
 let PLAY='open',started=false,finished=false,T0=0,held=false;
 function finish(){if(finished)return;finished=true;try{parent.dreamDoorDone&&parent.dreamDoorDone()}catch(e){}}
@@ -211,7 +211,7 @@ function draw(now){
     else if(s<e2)frame({mode:'run',tb:TL.end,now:s*1000});else if(s<e2+HOLD)frame({mode:'close',tc:-1,hp:(s-e2)/HOLD});else frame({mode:'close',tc:s-e2-HOLD,hp:1});return}
   if(!started){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);return}
   if(PLAY==='open')down=true;else{try{down=!!(parent.dreamHolding&&parent.dreamHolding())}catch(e){down=false}}
-  if(mode==='rest'){p=down?p+dt/HOLD:Math.max(0,p-dt/1.2);if(p>=1){p=1;mode='run';t0=now;bell()}frame({mode:'rest',p,now})}
+  if(mode==='rest'){p=down?p+dt/HOLD:Math.max(0,p-dt/1.2);if(p>=1){p=1;mode='run';t0=now;bell();if(PLAY==='open')finish() /* dream's morning: the eye open, the light in it; then straight to telling */}frame({mode:'rest',p,now})}
   else if(mode==='run'){const tb=(now-t0)/1000;frame({mode:'run',tb,now});if(tb>TL.end){mode='end';finish()}}
   else if(mode==='end')frame({mode:'run',tb:TL.end,now});
   else if(mode==='done'){hc=down?hc+dt/HOLD:Math.max(0,hc-dt/.6);if(down)held=true;if(hc>=1){hc=0;mode='close';t0=now}
