@@ -18,7 +18,7 @@ const G={
   arrive:c=>O(c,0,0,32),
   become:c=>L(c,-36,18,12,18)+L(c,-24,0,24,0)+L(c,-12,-18,36,-18), /* 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20) */
   notice:c=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
-  know:c=>`<circle r="32" stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none" stroke-dasharray="37.98 12.29" transform="rotate(-79)"/>`+D(c,0,0,12), /* 4 arcs on the diagonals, like notice's corners closed round a point (Kevin, Dec 20) */
+  know:c=>L(c,-38,10,38,10)+D(c,0,-6,11), /* K-c, the dot resting on a line (Kevin, Dec 22) */
   wonder:c=>D(c,0,-20,7)+D(c,-24,20,7)+D(c,24,20,7), /* to try (Kevin, Dec 21): 3 dots as a triangle, point up, the triangle of reference before its lines */ wonderRow:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
   witness:c=>O(c,-12,0,24)+O(c,12,0,24), /* two of arrive's circles, simply overlapping: arriving together; calmer and no wider than the rest (Kevin, Dec 20) */
   flow:c=>P(c,WAVE),
@@ -27,7 +27,7 @@ const G={
   droplet:c=>`<path d="M0 -30 C12 -10 21 2 21 13 A21 21 0 0 1 -21 13 C-21 2 -12 -10 0 -30 Z" stroke="${c}"${A}/>`, /* the Sunday sit (Kevin, Dec 22) */
   bloom:(c,d)=>[...Array(9).keys()].map(i=>{const a=(i/9*360-90)*Math.PI/180;return D(d||c,(32*Math.cos(a)).toFixed(2),(32*Math.sin(a)).toFixed(2),5)}).join('')+`<g transform="translate(0 -0.88) scale(0.44)"><path d="M0 -30 C12 -10 21 2 21 13 A21 21 0 0 1 -21 13 C-21 2 -12 -10 0 -30 Z" fill="none" stroke="${c}" stroke-width="11.36" stroke-linejoin="round"/></g>`, /* nine dots round the droplet (Kevin, Dec 22); d greys the dots alone */
   stream:c=>[-10,10].map(o=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-36+72*t,y=o-11*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}return P(c,d)}).join(''), /* retreats: two of flow's waves, parallel (Kevin, Dec 22) */
-  incense:c=>P(c,'M-5.5 -38.5C-5.5 -24 -14.3 -13 -14.3 -1.4C-14.3 14.5 14 13.5 14 25.6C14 33 4.5 38.2 -0.3 38.5'), /* the wisp Kevin drew and chose (Dec 22), an even line */
+  incense:c=>P(c,'M-4.89 -38.17C-5.25 -31.50 -6.67 -24.90 -8.98 -18.63C-11.29 -12.36 -14.47 -5.95 -13.47 0.66C-12.48 7.27 -6.43 11.83 -0.18 14.20C6.07 16.56 13.22 20.29 13.64 26.96C14.06 33.63 6.75 38.83 0.11 38.07'), /* the wisp Kevin drew and chose, smoothed (Dec 22) */
   dream:c=>P(c,'M-36 -6C-22 14 22 14 36 -6')+L(c,-24.48,5.6,-28.68,16.6)+L(c,-8.64,10.4,-10.04,21.4)+L(c,8.64,10.4,10.04,21.4)+L(c,24.48,5.6,28.68,16.6),
 };
 /* g(name, colour): the sign's shapes; svg(name, colour, class): the sign in its own 100-unit svg */
