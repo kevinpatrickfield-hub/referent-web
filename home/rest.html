@@ -150,7 +150,11 @@ $('stone').innerHTML=`<defs><mask id="kArcs" maskUnits="userSpaceOnUse" x="-2000
 OPEN=restOpen();drawRing();
 const cl=v=>Math.max(0,Math.min(1,v));
 /* the hold draws the sign white: the ring round from the top, the centre filling (Kevin, Dec 19). Let go and it goes back */
-const signFill=p=>{p=cl(p);$('hRing').setAttribute('stroke-dasharray',(PC*p).toFixed(1)+' '+PC);$('hDot').setAttribute('opacity',String(p));FADE(p)};
+/* the light runs through the gaps between arcs at twice its speed along them, so it never seems to jump (Kevin, Dec 22) */
+function gapAng(p){const iv=tickGeom().out.map(([a,b])=>[Math.max(0,a),Math.min(360,b)]).sort((x,y)=>x[0]-y[0]),seg=[];let at=0;
+  for(const [a,b] of iv){if(a>at)seg.push([a-at,0]);if(b>a)seg.push([b-Math.max(a,at),1]);at=Math.max(at,b)}if(at<360)seg.push([360-at,0]);
+  const T=seg.reduce((t,[l,v])=>t+(v?l:l/2),0);let t=p*T,A=0;for(const [l,v] of seg){const c=v?l:l/2;if(t<=c)return A+(v?t:t*2);t-=c;A+=l}return 360}
+const signFill=p=>{p=cl(p);$('hRing').setAttribute('stroke-dasharray',(PC*gapAng(p)/360).toFixed(1)+' '+PC);$('hDot').setAttribute('opacity',String(p));FADE(p)};
 const dotCol=()=>{const d=doneT();return d>=TN()&&!free()?WH:DIMC};
 /* the sit: the centre dot shrinks over the minutes; the ring holds the day */
 const setProg=p=>{p=cl(p);$('hDot').setAttribute('opacity','1');$('hDot').setAttribute('r',(42*(1-p)).toFixed(2))};

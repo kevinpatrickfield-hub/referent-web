@@ -23,6 +23,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #holdArea{position:absolute;inset:0;z-index:1;touch-action:none}
 #art{position:absolute;inset:0;width:360px;height:413px;pointer-events:none;z-index:2}
 /* the days: a column of 3 squares for each day's 3 windows, filled downward, evenly spaced (Kevin, Dec 20); at the end they grow to the size of the photos they'll hold */
+#tw{position:absolute;left:0;right:0;top:254px;display:flex;justify-content:center;gap:7px;z-index:2;pointer-events:none;transition:opacity .6s}#tw i{width:9px;height:9px;border:1.5px solid var(--grey);box-sizing:border-box;transition:background .9s ease,border-color .9s ease}#tw i.on{background:var(--ink);border-color:var(--ink)}body.v7 #tw{gap:5px}body.v7 #tw i{width:7px;height:7px}body.end #tw{opacity:0}
 #days{position:absolute;left:0;right:0;top:292px;display:grid;grid-auto-flow:row;grid-template-rows:repeat(3,17px);grid-template-columns:repeat(7,17px);gap:9px;justify-content:center;z-index:2;pointer-events:none;
   transition:top 2.4s cubic-bezier(.4,0,.2,1),gap 2.4s cubic-bezier(.4,0,.2,1),grid-template-columns 2.4s cubic-bezier(.4,0,.2,1)}
 .day{width:17px;height:17px;border:1.5px solid var(--grey);position:relative;overflow:hidden;padding:0;opacity:0;
@@ -113,6 +114,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 <main id="home" class="stage" aria-label="referent · notice">
   <div id="holdArea" aria-label="press and hold"></div>
   <svg id="art" viewBox="0 0 360 413" aria-hidden="true"><g id="sign" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><path id="around" fill="none" stroke="#faf9f6" stroke-width="8.33" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div id="tw" aria-hidden="true"></div>
   <div id="days"></div>
   <div id="dev"></div>
   <div id="gals" aria-label="galleries"></div>
@@ -136,14 +138,14 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
   <div class="stage" id="nStage" hidden>
     <div id="nPic"></div>
     <svg id="nArt" viewBox="0 0 360 413"><g id="nC" fill="none" stroke-linecap="round" stroke-linejoin="round"></g></svg>
-    <p id="nQ">what do you notice?</p>
+    <p id="nQ">say what is here.</p>
     <div id="nLine"><i></i></div>
     <svg id="nSpeak" viewBox="-50 -25 100 50" aria-hidden="true"></svg>
     <p id="nLen"></p>
     <p id="nHint"></p>
-    <div id="nMode"><span class="on">talk</span><span id="nType">type</span></div>
+    <div id="nMode"><span class="on">talk</span><span id="nType">type</span><span id="nSkipV">skip</span></div>
   </div>
-  <p class="ask" hidden>what do you notice?</p>
+  <p class="ask" hidden>say what is here.</p>
   <textarea id="nIn" maxlength="200" rows="3" autocomplete="off" autocapitalize="none" aria-label="a short note"></textarea>
   <div class="btns"><button id="nSkip">SKIP</button><button id="nKeep">KEEP</button></div>
 </section>
@@ -275,7 +277,9 @@ const sign=$('sign'),around=$('around'),daysEl=$('days');
 const CH=20*2.5,CA=14*2.5,CW=3.33*2.5; /* no stone in the practices: the sign alone, much bigger, where the stone was; the stone is the logo now (Kevin, Dec 20) */
 /* the hold runs once round the square at an even pace, clockwise from the upper left, drawing only where the corners
    are: the gaps between them take their time too, so it never jumps (Kevin, Dec 20) */
-function cornersPart(cx,cy,h,arm,p){if(p<=0)return'';const L=p*8*h;
+/* the light moves through the gaps between corners at twice its speed along them, so it never seems to jump (Kevin, Dec 22) */
+function gapPace(p,on,off,n){const T=n*(on+off/2);let t=p*T,L=0;for(let k=0;k<n;k++){if(t<=on)return L+t;L+=on;t-=on;if(t<=off/2)return L+t*2;L+=off;t-=off/2}return L}
+function cornersPart(cx,cy,h,arm,p){if(p<=0)return'';const L=gapPace(p,2*arm,2*h-2*arm,4)+0*h;
   const V=[[cx-h,cy-h+arm],[cx-h,cy-h],[cx+h,cy-h],[cx+h,cy+h],[cx-h,cy+h],[cx-h,cy-h+arm]],full=[[0,arm],[2*h-arm,2*h]];
   const vis=[[[0,arm]],full,full,full,[[0,arm]]];let d='',s0=0,pen=null;
   for(let k=0;k<5;k++){const a=V[k],b=V[k+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),P=t=>[a[0]+(b[0]-a[0])*t/len,a[1]+(b[1]-a[1])*t/len];
@@ -304,12 +308,13 @@ function render(){checkpoint();
   document.body.classList.toggle('end',m==='end');
   [...daysEl.children].forEach((d,i)=>{
     d.classList.toggle('taken',i<G.length&&!(m==='end'&&J.revealed));
-    {let pt=d.querySelector('.part');const f=m==='look'&&i===ti?nT/PER:0;if(f&&!pt){pt=document.createElement('i');pt.className='part';d.appendChild(pt)}if(pt)pt.style.height=(f*100).toFixed(1)+'%'}
     d.classList.toggle('today',m!=='end'&&m!=='none'&&i===ti);
     d.style.opacity=m==='none'||!frames().length||first3&&i>0?0:1; /* the first day shows only its own column of 3; the 7 come up once it's done (Kevin, Dec 20) */
     d.style.transitionDelay=wave?(i*.11)+'s':'';
   });
   daysShown=m!=='none'&&frames().length>0;
+  /* today's windows, one small square each, filled as they're taken (Kevin, Dec 22: separate windows, not one square filling) */
+  {const tw=$('tw'),on=m==='look'||m==='rest',h=on?Array.from({length:PER},(_,k)=>'<i class="'+(k<nT?'on':'')+'"></i>').join(''):'';if(tw.dataset.h!==h){tw.dataset.h=h;tw.innerHTML=h}}
   if(m==='none'){sign.style.opacity=1;drawSign(hold,0)}
   else if(m==='end'){sign.style.transition='opacity .9s ease';sign.style.opacity=0;around.setAttribute('d','')}
   else{sign.style.transition='';sign.style.opacity=1;drawSquare(m==='rest',hold)}
@@ -394,10 +399,10 @@ async function take(){
 }
 
 /* ---- the note: KEEP keeps the words; SKIP leaves none ---- */
-function openNotice(){$('nIn').value='';$('nIn').placeholder='what do you notice?'; /* with no microphone the typing page showed nothing at all */$('notice').classList.remove('out','kept','voice');$('notice').hidden=false;
+function openNotice(){$('nIn').value='';$('nIn').placeholder='write what is here.'; /* with no microphone the typing page showed nothing at all */$('notice').classList.remove('out','kept','voice');$('notice').hidden=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>$('notice').classList.add('on')));
   if(voiceOK())openVoice();else{$('nStage').hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),400)}}
-function closeNotice(keep){dropMic();
+function closeNotice(keep){vWait=false;dropMic();
   const d=pending;pending=null;stopVoice(true);
   if(d&&J.shots[d]&&keep&&!$('nIn').hidden)J.shots[d].note=$('nIn').value.trim().replace(/\s+/g,' ').slice(0,NOTE_MAX);
   save();$('nIn').blur();$('notice').classList.add('out');$('notice').classList.remove('on');
@@ -410,12 +415,22 @@ const VOICE_MAX=20000 /* 21 clips of at most 20 s: a showing of 7 minutes at mos
 const voiceOK=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder&&window.referentSign);
 let vRec=null,vStream=null,vMeter=null,vRaf=0,vT0=0,vSpoke=false,vQuiet=0,vChunks=[],vDone=null,vEnding=false;
 const mmss=ms=>{const t=Math.max(1,Math.round(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+/* after the photo (Kevin, Dec 22): the window goes black and the words ask 'say what is here.'; you look up at the thing
+   itself, and nothing records until a tap. The photo isn't seen again until the gallery. A test switch keeps it on
+   screen while speaking (referent-dev-photo), to compare. TAP_TO_SPEAK off would record straight away, as before */
+const TAP_TO_SPEAK=true,photoStays=()=>{try{return localStorage.getItem('referent-dev-photo')==='1'}catch(e){return false}};
+let vWait=false;
 async function openVoice(){
   const sh=J.shots[pending],st=$('nStage');st.hidden=false;$('nIn').hidden=true;
-  const pic=$('nPic');pic.innerHTML='';const u=sh&&sh.id?await url(sh.id):null;if(u){const im=new Image();im.src=u;im.alt='';pic.appendChild(im);setTimeout(()=>im.classList.add('gone'),700)} /* the photo goes grey: you speak to what's there, not to the picture (Kevin, Dec 21) */
+  const pic=$('nPic');pic.innerHTML='';const u=sh&&sh.id&&photoStays()?await url(sh.id):null;if(u){const im=new Image();im.src=u;im.alt='';pic.appendChild(im)}
+  pic.style.background=u?'':'#000';
+  if(TAP_TO_SPEAK){drawCorners($('nC'),180,194.5,89,24,'#4a4845',2.5);$('nLine').firstChild.style.width='0';$('nLen').textContent='';$('nSpeak').innerHTML=referentSign.speak(.08,'#4a4845');
+    $('nHint').textContent='tap to begin';vWait=true;return}
+  startVoice()}
+async function startVoice(){vWait=false;const st=$('nStage');
   drawCorners($('nC'),180,194.5,89,24,'#faf9f6',2.5);$('nLine').firstChild.style.width='0';$('nLen').textContent='';
   $('nSpeak').innerHTML=referentSign.speak(.08,'#4a4845');
-  const n=J.voiceN||0;$('nHint').textContent=n<3?'say a few words · tap to skip':'';
+  const n=J.voiceN||0;$('nHint').textContent=n<3?'tap when done':'';
   vSpoke=false;vEnding=false;vChunks=[];
   if(micKeep&&micKeep.getAudioTracks().some(t=>t.readyState==='live')){vStream=micKeep;micKeep=null}
   else try{vStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){vStream=null}
@@ -445,8 +460,9 @@ function endVoice(){if(vEnding||!vRec)return;vEnding=true;const said=vSpoke,ms=p
     setTimeout(()=>{if(pending===d)closeNotice(false)},1800)};
   cancelAnimationFrame(vRaf);if(vMeter){vMeter.close();vMeter=null}
   try{vRec.stop()}catch(e){const f=vDone;vDone=null;f&&f()}vRec=null;if(vStream){vStream.getTracks().forEach(t=>t.stop());vStream=null}}
-$('nType').addEventListener('click',e=>{e.stopPropagation();if(vEnding)return;stopVoice(true);$('nStage').hidden=true;const t=$('nIn');t.placeholder='what do you notice?';t.hidden=false;t.focus()});
-document.addEventListener('click',e=>{if($('notice').hidden||$('nStage').hidden||$('notice').classList.contains('kept')||e.target.closest('#nMode'))return;if(vRec)endVoice();else if(pending&&!vStream)closeNotice(false)});
+$('nSkipV').addEventListener('click',e=>{e.stopPropagation();if(vEnding)return;vWait=false;stopVoice(true);closeNotice(false)});
+$('nType').addEventListener('click',e=>{e.stopPropagation();if(vEnding)return;vWait=false;stopVoice(true);$('nStage').hidden=true;const t=$('nIn');t.placeholder='write what is here.';t.hidden=false;t.focus()});
+document.addEventListener('click',e=>{if($('notice').hidden||$('nStage').hidden||$('notice').classList.contains('kept')||e.target.closest('#nMode'))return;if(vWait){startVoice();return}if(vRec)endVoice();else if(pending&&!vStream)closeNotice(false)});
 $('nKeep').hidden=true;$('nSkip').hidden=true; /* just the words and enter (Kevin, Dec 19) */$('nKeep').onclick=()=>closeNotice(true);
 $('nSkip').onclick=()=>closeNotice(false);
 $('nIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();closeNotice(true)}});
@@ -517,7 +533,7 @@ press($('again'),{ms:AGAIN_MS,wait:0,back:300,draw:p=>{againP=p;drawCorners($('a
 /* ---- the name goes home; the ? opens the pages ---- */
 /* the words never take you out; only the symbol does (Kevin, Dec 19) */
 const HOW=[['1 · Look','Each day, press and hold the screen, and the camera opens. Hold again: as the corners close in, the photo is taken.'],
-  ['2 · Notice','Then say a few words about what you noticed, or tap to skip.'],
+  ['2 · Notice','Then say what is here, in a few words, or skip.'],
   ['3 · Let it go','You won\'t see the photos. 21 full days make a gallery.'],
   ['4 · Develop','3 days after the 21st day, the gallery develops and plays through once, with what you said. Then the photos are deleted.']];
 const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, one meeting.</p><p><b>unseen</b> — so you look at the world, not the picture.</p><p><b>3 days</b> — long enough to forget, and see again.</p></div>';
@@ -525,7 +541,7 @@ const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, on
 /* one page, only the next step, changing as you go; the ? turns white when its words have changed since it was last opened (J.howAt; Kevin, Dec 17) */
 let hp=0;const NP=2; /* the step, then tips, swiped to (Kevin, Dec 17) */
 const TIPS='<p class="plain" style="font-size:12px;opacity:.75;margin:0 0 10px">tips</p><p class="plain">Hold to open a window. Hold again to notice.</p>';
-const howLines=()=>{const st=howStage();return st===4?['Now 7 windows a day, on 21 days, for your second gallery.']:st===5?['Now 3 dark windows a day. The picture stays closed: notice what you hear, feel, smell and taste, and say it.']:st===0?['Open a window, and notice.']:['Notice 3 moments a day. After 21 full days, your gallery develops and plays once.']};
+const howLines=()=>{const st=howStage();return st===4?['Now 7 windows a day, on 21 days, for your second gallery.']:st===5?['Now 3 dark windows a day. The picture stays closed: say what is here, in sound, touch, smell or taste.']:st===0?['Open a window, and notice.']:['Notice 3 moments a day. After 21 full days, your gallery develops and plays once.']};
 const howStage=()=>VER>1?2+VER:!frames().length&&!J.full&&!J.ever?0:!J.full?1:(J.cp||0)>=1||J.number>1?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
 function showHow(i){hp=Math.max(0,Math.min(NP-1,i||0));const t=howLines();
   $('howBody').innerHTML=hp?TIPS:t.map(x=>'<p class="plain">'+x+'</p>').join('');$('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
