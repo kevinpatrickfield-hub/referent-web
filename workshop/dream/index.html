@@ -228,7 +228,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.14';
+const VERSION='0.15';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-workshop-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
@@ -282,7 +282,10 @@ const lateNow=()=>{if(J.force)return J.force==='night';const h=new Date().getHou
 /* the eye keeps the day (v0.6, Kevin, Dec 20): it opens in the morning, stays open through the day, and closes at night.
    a day starts at 3 am, so an eye left open yesterday is closed again by morning */
 const dayStart=()=>{const d=new Date();if(d.getHours()<3)d.setDate(d.getDate()-1);d.setHours(3,0,0,0);return d.getTime()};
-const awake=()=>(J.wake||0)>=dayStart()&&(J.wake||0)>(J.sleep||0);
+/* v0.15 (Kevin, Dec 22: he wanted to close the eye at night and it was already closed): from 5 pm until 3 am the eye is open
+   until the press and hold closes it that night (J.shut, written only by the hold). In the day it's open once you've told a dream */
+const eveStart=()=>{const d=new Date(),h=d.getHours();if(h>=3&&h<17)return dayStart(); /* only when the test menu forces night */if(h<3)d.setDate(d.getDate()-1);d.setHours(17,0,0,0);return d.getTime()};
+const awake=()=>lateNow()?(J.shut||0)<eveStart():(J.wake||0)>=dayStart()&&(J.wake||0)>(J.sleep||0);
 /* v0.8 (Kevin, Dec 20): no sun and no moon. the eye itself says the time of day, so you tap the eye.
    closed, it opens and you tell the dream; open, it closes and you set the intention.
    closed in the evening (you didn't tell a dream today), a tap goes to the intention */
@@ -303,7 +306,7 @@ function eyeDown(e){if(going||!J.seenHow||hold)return;const night=eyeOpen>.5||la
   let p=0,last=t0;
   const f=t=>{const dt=t-last;last=t;if(!hold)return;
     p=hold.up?Math.max(0,p-dt/600):Math.min(1,p+dt/NIGHT_HOLD);eyeLight=p;eyeOpen=o0*(1-p);setEye(eyeOpen,eyeLight);
-    if(p>=1){hold=null;going=true;J.sleep=Date.now();save();setTimeout(()=>{going=false;openNight()},250);return}
+    if(p>=1){hold=null;going=true;J.sleep=J.shut=Date.now();save();setTimeout(()=>{going=false;openNight()},250);return}
     if(hold.up&&p<=0){hold=null;setEye(o0,0);eyeOpen=o0;return}
     requestAnimationFrame(f)};
   requestAnimationFrame(f)}
@@ -570,7 +573,7 @@ if(EMB){const goHome=()=>{try{parent.referentHome()}catch(e){}};$('out').innerHT
 function playDoor(which){if($('door'))return;const f=document.createElement('iframe');f.id='door';f.src='door.html?play='+which;f.setAttribute('aria-hidden','true');
   f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:50;opacity:1;transition:opacity .9s ease';document.body.appendChild(f)}
 window.dreamDoorDone=()=>{const f=$('door');if(!f||f.dataset.going)return;f.dataset.going=1;f.style.opacity=0;setTimeout(()=>f.remove(),950)};
-if(!EMB){const k=key(new Date())+(lateNow()?' evening':' morning');if(J.door!==k){J.door=k;save();playDoor(lateNow()?'close':'open')}}
+if(!EMB){const k=key(new Date())+(lateNow()?' evening':' morning');if(J.door!==k){J.door=k;save();playDoor(lateNow()&&!awake()?'close':'open')}} /* the morning door opens; at night it closes only once the eye has been closed */
 drawHome();
 </script>
 <script src="../home/paper.js"></script>
