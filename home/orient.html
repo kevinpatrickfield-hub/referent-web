@@ -170,7 +170,7 @@ const dreamOpen=()=>{try{return !!parent.referentDreamOpen()}catch(e){return fal
 function drawBloom(){const B=$('bloomP'),why=id=>{try{return parent.referentWhy(id)}catch(e){return ''}},so=()=>{try{return !!parent.referentStreamOpen()}catch(e){return false}},io=()=>{try{return !!parent.referentIncenseOpen()}catch(e){return false}};
   let when='sun 8am';try{when=parent.referentTalkWhen()||when}catch(e){}
   const row=(k,sg,t,sub,open)=>`<button data-k="${k}" class="${open?'':'shut'}"><i>${referentSign.svg(sg,'#faf9f6')}</i><span>${t}<small>${sub}</small></span></button>`;
-  B.innerHTML=`<div class="bs">${referentSign.svg('bloom','#faf9f6')}</div><div class="bl">`+row('incense','incense','incense','a note, read once',io())+row('droplet','droplet','droplet',when+' · live',true)+row('stream','stream','stream','retreats',so())+`</div><p id="bwhy"></p>`;
+  B.innerHTML=`<div class="bs">${referentSign.svg('bloom','#faf9f6')}</div><div class="bl">`+row('droplet','droplet','droplet',when+' · live',true)+row('incense','incense','incense','a note, read once',io())+row('stream','stream','stream','retreats',so())+`</div><p id="bwhy"></p>`;
   B.querySelectorAll('.bl button').forEach(b=>b.onclick=()=>{if(b.classList.contains('shut')){const w=$('bwhy');w.textContent=why(b.dataset.k);w.classList.add('on');clearTimeout(whyT);whyT=setTimeout(()=>w.classList.remove('on'),4500);return}
     mark(b.dataset.k);if(b.dataset.k==='droplet')try{parent.referentTalk()}catch(e){}})}
 function openBloom(){drawBloom();$('bloomP').classList.add('on');corner()}
@@ -202,7 +202,7 @@ const SK=k=>'referent-home-seen-'+k,sk=k=>{try{return localStorage.getItem(SK(k)
 const ND=a=>a.length?'<span class="nd">'+a.map(x=>'<i class="'+x+'"></i>').join('')+'</span>':'';
 function rowDots(k){try{
   if(k==='o')return ND([-3,-1,-2].map(i=>!dimOpen(i)?'':isNew(i)?'n':'w')); /* begin: one per lesson */
-  if(k==='b'){if(!bloomOpen())return '';let so=false;try{so=!!parent.referentStreamOpen()}catch(e){}let io=false;try{io=!!parent.referentIncenseOpen()}catch(e){}return ND([['incense',io],['droplet',true],['stream',so]].map(([n,o])=>!o?'':sk(n)==null?'n':'w'))} /* bloom: incense, the sit, retreats */
+  if(k==='b'){if(!bloomOpen())return '';let so=false;try{so=!!parent.referentStreamOpen()}catch(e){}let io=false;try{io=!!parent.referentIncenseOpen()}catch(e){}return ND([['droplet',true],['incense',io],['stream',so]].map(([n,o])=>!o?'':sk(n)==null?'n':'w'))} /* bloom: the sit, incense, retreats, in the order they open */
   if(k==='c'||k==='d'){const o=k==='c'?carryOpen():dreamOpen(),n=k==='c'?'carry':'dream';return o&&sk(n)==null?ND(['n']):''}
   const i=+k;if(!open(i))return '';
   if(IDS[i]==='ask'){let v=1;try{v=Math.min(3,(JSON.parse(localStorage.getItem('referent-home-ask'))||{}).ver||1)}catch(e){}const s=+(sk('wonder-ver')||0);return ND([1,2,3].map(r=>r>v?'':r<=s?'w':'n'))} /* wonder: its 3 rounds, white once looked at; the finished rounds show inside wonder */
