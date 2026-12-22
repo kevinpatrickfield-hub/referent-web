@@ -216,6 +216,8 @@ body.bare #lineIn{opacity:.15}
   <button id="tModel"></button>
   <button id="tPretend">pretend dream</button>
   <button id="tClear">clear pretend dreams</button>
+  <button id="tCopy">copy my dreams</button>
+  <button id="tPaste">bring in dreams</button>
   <button id="tFill">add 3 sample dreams</button>
   <button id="tDoorM">play the morning eye</button>
   <button id="tReset" class="dim">reset everything</button>
@@ -298,7 +300,7 @@ function drawHome(){
    v0.14 (Kevin, Dec 22): at night you press and hold: the eye closes as you hold (the pupil goes first, then the lid), and the intention follows.
    let go early and it opens again. In the evening the closed eye takes the hold too, and brightens */
 const NIGHT_HOLD=3000;let going=false,hold=null;
-function eyeDown(e){if(going||!J.seenHow||hold||doorOn)return;const night=eyeOpen>.5||lateNow();
+function eyeDown(e){if(going||hold||doorOn)return; /* v0.16 (Kevin, Dec 22: the eye wouldn't close in the app): the eye works before the ? is opened; the ? stays bright until it is */const night=eyeOpen>.5||lateNow();
   if(!night){if(!EMB&&playDoor('open',()=>{J.wake=Date.now();save();eyeOpen=1;setEye(1,0);openTell()})){audio();return}begin();return}
   /* v0.16: at night the open eye simply closes under the hold (no figure: it would need the eye to open a second time) */
   audio();const o0=eyeOpen,t0=performance.now();hold={up:false};
@@ -544,7 +546,7 @@ const closeAbout=()=>{if(!J.seenHow){J.seenHow=true;save()}drawHome();show('home
 $('aName').onclick=closeAbout;$('aOrigin').onclick=closeAbout;
 $('aOrigin').querySelector('svg').innerHTML=[-90,-30,30,90,150,210].map(d=>`<line x1="0" y1="0" x2="${(32*Math.cos(d*Math.PI/180)).toFixed(2)}" y2="${(32*Math.sin(d*Math.PI/180)).toFixed(2)}" stroke="rgba(138,135,131,.85)" stroke-width="7" stroke-linecap="round"/>`).join('');
 $('aboutPages').addEventListener('scroll',()=>{const p=Math.round($('aboutPages').scrollLeft/$('aboutPages').clientWidth);[...$('aDots').children].forEach((d,i)=>d.classList.toggle('on',i===p))});
-function testLabels(){$('tModel').textContent='speech model: '+(J.model==='tiny'?'tiny (faster)':'base');$('tQuick').textContent='quick test: '+(J.quick?'on':'off');$('tNight').textContent='time of day: '+(J.force==='night'?'night':J.force==='day'?'morning':'by the hour')}
+function testLabels(){$('tCopy').textContent='copy my dreams';$('tPaste').textContent='bring in dreams';$('tModel').textContent='speech model: '+(J.model==='tiny'?'tiny (faster)':'base');$('tQuick').textContent='quick test: '+(J.quick?'on':'off');$('tNight').textContent='time of day: '+(J.force==='night'?'night':J.force==='day'?'morning':'by the hour')}
 function openTest(){testLabels();$('test').hidden=false}
 $('tModel').onclick=()=>{J.model=J.model==='tiny'?'base':'tiny';save();testLabels()};
 $('tQuick').onclick=()=>{J.quick=!J.quick;testLabels()};
@@ -554,6 +556,18 @@ const PRETEND='I was walking barefoot through my grandmother’s kitchen, but th
 $('tPretend').onclick=()=>{$('test').hidden=true;audio();cur={text:PRETEND,pretend:true};openWords()};
 $('tFill').onclick=()=>{for(let k=0;k<3;k++)J.dreams.push({at:Date.now()-k*864e5,text:'A white horse stood in the kitchen.',words:[{w:'white horse',v:false,lines:['power','my father']}],part:'the part that waits',pretend:true});save();drawHome()};
 $('tDoorM').onclick=()=>{$('test').hidden=true;eyeOpen=0;setEye(0,0);playDoor('open',()=>drawHome())};
+/* moving dreams between dream on its own and dream in referent (Dec 22): each home-screen app keeps its own storage.
+   copy puts every dream (words, lines, part; not the recordings) on the clipboard; bring in adds the ones this side doesn't have yet,
+   matched by when they were told. Nothing is ever removed on either side */
+$('tCopy').onclick=async()=>{const t=JSON.stringify({referentDreams:1,dreams:J.dreams.filter(d=>!d.pretend&&!d.test).map(d=>Object.assign({},d,{audio:null}))});
+  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove()}
+  $('tCopy').textContent=ok?(n=>'copied '+n+(n===1?' dream':' dreams'))(J.dreams.filter(d=>!d.pretend&&!d.test).length):'couldn’t copy'};
+$('tPaste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}
+  if(!t)t=prompt('paste the copied dreams here')||'';let n=0;
+  try{const o=JSON.parse(t);if(!o||!o.referentDreams||!Array.isArray(o.dreams))throw 0;const have=new Set(J.dreams.map(d=>d.at));
+    o.dreams.forEach(d=>{if(d&&d.at&&!have.has(d.at)){J.dreams.push(d);have.add(d.at);n++}});J.dreams.sort((a,b)=>a.at-b.at);save();$('tPaste').textContent='brought in '+n+(n===1?' dream':' dreams')}
+  catch(e){$('tPaste').textContent='nothing to bring in'}};
 $('tClear').onclick=()=>{J.dreams=J.dreams.filter(d=>!d.pretend&&!d.test);save();$('test').hidden=true;drawHome()};
 $('tReset').onclick=()=>{localStorage.removeItem(KEY);location.reload()};
 $('tClose').onclick=()=>{$('test').hidden=true};
