@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#000">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>droplet · speak</title>
+<style>
+/* the teacher's page for a droplet (Dec 22): one microphone, one clock, the typed questions. It opens with the words only
+   Kevin knows, which are checked by the service, never here. */
+:root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--dim:#4a4845;--line:#2a2927}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#000}[hidden]{display:none!important}
+body{color:var(--ink);font:16px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;display:flex;justify-content:center;padding:56px 24px}
+main{width:100%;max-width:920px}button,input{font:inherit;color:inherit;background:none;border:0;padding:0}button{cursor:pointer}button:disabled{opacity:.35;cursor:default}
+p{margin:0}.g{color:var(--grey);font-size:14px}
+#key{max-width:320px;margin:20vh auto 0;text-align:center}#key svg{width:44px;height:44px;overflow:visible;margin-bottom:26px}#key input{width:100%;text-align:center;border-bottom:1px solid var(--dim);padding:9px 0;outline:none}#key .g{margin-top:14px;min-height:21px}
+#desk{display:grid;grid-template-columns:320px 1fr;gap:72px}@media(max-width:760px){#desk{grid-template-columns:1fr;gap:44px}}
+h1{font-size:20px;font-weight:400;margin:0 0 4px;display:flex;align-items:center;gap:10px}h1 svg{width:24px;height:24px;overflow:visible}
+#clock{font-size:54px;font-weight:200;font-variant-numeric:tabular-nums;line-height:1.1;margin:34px 0 4px}
+ol{list-style:none;margin:28px 0 0;padding:0}ol li{display:flex;gap:18px;color:var(--dim);padding:3px 0;font-variant-numeric:tabular-nums;transition:color .5s}ol li.on{color:var(--ink)}ol li span{width:48px}
+.big{width:100%;border:1.5px solid var(--ink);border-radius:26px;padding:12px 0;margin-top:34px;transition:background .3s,color .3s}.big.on{background:var(--ink);color:#000}
+#lev{height:2px;background:var(--line);margin:16px 26px 0}#lev i{display:block;height:100%;width:0;background:var(--ink)}
+#note{margin-top:12px;text-align:center;min-height:42px}
+.row{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);font-size:14px;color:var(--grey);text-align:left;width:100%}.row b{font-weight:400;color:var(--ink)}#set{margin-top:30px}
+h2{font-size:14px;font-weight:400;color:var(--grey);margin:6px 0 14px}
+.q{border-top:1px solid var(--line);padding:16px 0;display:flex;gap:20px;justify-content:space-between;align-items:baseline;overflow-wrap:anywhere}.q p{font-size:18px;line-height:1.45}.q button{color:var(--grey);font-size:14px;white-space:nowrap}.q.on button{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+  <form id="key"><span></span><input type="password" placeholder="your words" aria-label="your words" autocomplete="current-password"><p class="g"></p></form>
+  <div id="desk" hidden>
+    <section>
+      <h1><span id="sg"></span>droplet</h1><p class="g" id="when"></p>
+      <div id="clock"></div><p class="g" id="count"></p>
+      <ol id="plan"></ol>
+      <button class="big" id="live"></button><div id="lev"><i></i></div><p class="g" id="note"></p>
+      <div id="set">
+        <button class="row" id="weekly"><span>every Sunday, 8am</span><b></b></button>
+        <button class="row" id="skip"><span></span><b></b></button>
+        <button class="row" id="rehearse"><span>an 8-minute rehearsal, from now</span><b>start</b></button>
+        <button class="row" id="end"><span>end for everyone</span><b>end</b></button>
+      </div>
+    </section>
+    <section><h2 id="qh"></h2><div id="qs"></div></section>
+  </div>
+</main>
+<script src="signs.js"></script>
+<script src="voice.js"></script>
+<script>
+{
+/* the same address as droplet.js */
+const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8787':'';
+const $=id=>document.getElementById(id),K='referent-workshop-speak';
+document.querySelector('#key span').innerHTML=referentSign.svg('droplet');$('sg').innerHTML=referentSign.svg('droplet');
+let ws=null,st=null,off=0,cap=null,P=null,pass='',ok=false,tries=0,phase0='',wl=null;try{pass=localStorage.getItem(K)||''}catch(e){}
+const say=t=>{document.querySelector('#key .g').textContent=t},send=m=>{if(ws&&ws.readyState===1)ws.send(m instanceof ArrayBuffer?m:JSON.stringify(m))},now=()=>Date.now()+off;
+const hm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/ ?[AP]M/,''),day=t=>new Date(t).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+const phase=(s,t)=>{const x=t-s.at,p=s.plan;return x<0?'before':x<p.sit?'doors':x<p.talk?'sit':x<p.ask?'talk':'ask'};
+function connect(){if(!SERVER){say('the voice service isn’t set up yet');return}const w=ws=new WebSocket(SERVER.replace(/^http/,'ws')+'/host');w.binaryType='arraybuffer';let refused=false;
+  w.onopen=()=>w.send(JSON.stringify({key:pass}));
+  w.onmessage=e=>{if(ws!==w)return;if(e.data instanceof ArrayBuffer){name(new Uint8Array(e.data,1));return}const m=JSON.parse(e.data);
+    if(m.t==='no'){refused=true;pass='';try{localStorage.removeItem(K)}catch(x){}say('those aren’t the words');return}
+    if(m.t==='state'){if(!ok){ok=true;try{localStorage.setItem(K,pass)}catch(x){}$('key').hidden=true;$('desk').hidden=false}
+      const back=tries;tries=0;off=m.now-Date.now();st=m;if(back&&cap&&!m.live)send({t:'live',on:true});draw()}};
+  w.onclose=()=>{if(ws!==w||refused)return;tries++;if(ok)draw();else say('can’t reach the service');if(pass)setTimeout(connect,Math.min(5000,500*tries))}}
+$('key').onsubmit=e=>{e.preventDefault();pass=e.target.querySelector('input').value.trim();if(!pass)return;say('');sound();connect()};
+function sound(){if(!P)P=referentVoice.player();else if(P.ctx.resume)P.ctx.resume()}addEventListener('pointerdown',sound);
+/* names are heard here too, one after another, but never while your microphone is on */
+let queue=[],saying=false;function name(b){queue.push(b);next()}function next(){if(saying||!queue.length||!P||cap)return;saying=true;const b=queue.shift();P.push(b,.1);setTimeout(()=>{saying=false;next()},b.length/24+500)}
+
+async function mic(on){
+  if(!on){if(cap){cap.stop();cap=null}send({t:'live',on:false});if(wl)wl.release().catch(()=>{}),wl=null;draw();return}
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    s.getAudioTracks()[0].addEventListener('ended',()=>mic(false)); /* the microphone was unplugged */
+    cap=await referentVoice.capture(s,b=>{const m=new Uint8Array(b.length+1);m[0]=1;m.set(b,1);if(!ws||ws.bufferedAmount<120000)send(m.buffer)});
+    send({t:'live',on:true});try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
+  catch(e){cap=null;$('note').textContent='the microphone is off for this page. allow it in the browser, then try again.';return}draw()}
+$('live').onclick=()=>mic(!cap);
+let sure={};const twice=(b,fn)=>{b.onclick=()=>{if(sure[b.id]){delete sure[b.id];fn()}else{sure[b.id]=1;setTimeout(()=>{delete sure[b.id];draw()},3000)}draw()}};
+$('weekly').onclick=()=>send({t:'weekly',on:!st.weekly});$('rehearse').onclick=()=>send({t:'rehearse'});
+$('skip').onclick=()=>{const k=$('skip').dataset;send({t:'skip',key:k.key,on:k.on==='1'})};
+twice($('end'),()=>{if(cap){cap.stop();cap=null}send({t:'end'})});
+
+function draw(){if(!st)return;const s=st.session,t=now(),ph=s?phase(s,t):'',up=ws&&ws.readyState===1;
+  $('when').textContent=!up?'finding the service again…':!s?'nothing is planned':s.rehearsal?'a rehearsal, for phones with rehearsal on':day(s.at);
+  $('plan').innerHTML=s?[['doors',0,'doors open'],['sit',s.plan.sit,'the sit'],['talk',s.plan.talk,'the talk'],['ask',s.plan.ask,'questions'],['',s.plan.end,'the end']].map(([k,a,l])=>`<li class="${k&&k===ph?'on':''}"><span>${hm(s.at+a)}</span>${l}</li>`).join(''):'';
+  $('count').textContent=!s?'':ph==='before'?`${st.coming} dropping in`:`${st.here} here · ${st.coming} said they’d come`;
+  const L=$('live');L.disabled=!s||!up;L.classList.toggle('on',!!cap);L.textContent=cap?'microphone on':'turn on your microphone';
+  $('note').textContent=!s?'':cap?(ph==='talk'||ph==='ask'?'everyone hears you. kept for 24 hours.':`no one hears you until ${hm(s.at+s.plan.talk)}`):st.live?'live from another window':'';
+  $('weekly').lastElementChild.textContent=st.weekly?'on':'off';
+  const sk=$('skip'),n=st.sunday,g=st.skipped[0];sk.hidden=!n&&!g;if(g){sk.dataset.key=g;sk.dataset.on='0';sk.firstElementChild.textContent=day(g+'T12:00:00')+' is off';sk.lastElementChild.textContent='bring back'}else if(n){sk.dataset.key=n.key;sk.dataset.on='1';sk.firstElementChild.textContent=day(n.at);sk.lastElementChild.textContent='skip';sk.hidden=phase(n,t)!=='before'}
+  $('rehearse').hidden=!!s&&(s.rehearsal||s.at-t<30*6e4);$('end').hidden=!s||ph==='before';$('end').lastElementChild.textContent=sure.end?'press again to end':'end';
+  const Q=st.questions;$('qh').textContent=Q.length?'questions, only here. deleted a day after the start.':'questions appear here';
+  $('qs').innerHTML='';Q.slice().reverse().forEach(q=>{const d=document.createElement('div');d.className='q'+(st.shown===q.n?' on':'');const p=document.createElement('p');p.textContent=q.text;d.append(p);
+    if(s&&ph!=='before'){const b=document.createElement('button');b.textContent=st.shown===q.n?'take away':'show everyone';b.onclick=()=>send({t:'show',n:st.shown===q.n?0:q.n});d.append(b)}$('qs').append(d)})}
+setInterval(()=>{if(!st)return;const s=st.session,t=now();$('lev').firstElementChild.style.width=(cap?Math.min(100,cap.level()*420):0)+'%';
+  if(!s){$('clock').textContent='';phase0='';return}const ph=phase(s,t),p=s.plan,to=s.at+({before:0,doors:p.sit,sit:p.talk,talk:p.ask,ask:p.end}[ph]),l=Math.round((to-t)/1000),a=Math.abs(l);
+  $('clock').textContent=l>86400?Math.ceil(l/86400)+' days':a>=3600?Math.floor(a/3600)+' h '+Math.floor(a%3600/60)+' min':(l<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0');
+  if(phase0&&ph!==phase0){if(P&&(ph==='sit'||ph==='talk'))P.bell();draw()}phase0=ph},100);
+addEventListener('beforeunload',e=>{if(cap)e.preventDefault()});
+if(pass)connect();
+}
+</script>
+</body>
+</html>
