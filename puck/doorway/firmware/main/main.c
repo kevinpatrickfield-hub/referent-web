@@ -16,7 +16,7 @@
 #include "door.h"
 
 static const char *TAG = "door";
-#define VERSION "puck doorway 0.6 (mockup v0.16)"
+#define VERSION "puck doorway 0.7 (mockup v0.17)"
 #define SLEEP_AFTER_MS 30000      /* at rest, the screen goes dark after 30 s untouched */
 #define FRAME_MS 33
 

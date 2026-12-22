@@ -315,8 +315,12 @@ static void sign(int i, v3 q, float a)   /* a sign, centred on q (home units), a
 static v3 P(v3 v, float r) { v3 p = { v.x * r * KF * U, v.y * r * KF * U, v.z * r * KF }; return p; }
 
 /* waking: one line, then two, then all three, loosely joined, turning until they lock into home's pose */
+/* the swell (Kevin): the lines grow out of the point to cover most of the puck, then shrink as they turn, home size as they lock; the weight stays */
+#define SWELL 1.85f
+static float swell(float tb) { return 1 + (SWELL - 1) * sm(7.2f, 11.5f, tb) * (1 - sm(14.4f, 22.6f, tb)); }
 static void axes(float tb, int showDot)
 {
+    float sw = swell(tb);
     float k = sm(TL_TILT, TL_SPIN, tb), wob = pm_sin(PM_PI * k);
     v3 w1 = { .2f, 1, .1f };
     m3 R = mul(RF, mul(rot(AXIS, ANGLE * (1 - k)), rot(w1, .9f * wob * pm_sin((tb - TL_TILT) * .45f))));
@@ -352,7 +356,7 @@ static void axes(float tb, int showDot)
         seg_t *s = &SEG[i];
         if (s->b <= s->a) continue;
         float wa = AW * U * (1 + TK * s->v.z * s->a / (AL * i3) * settle), wb = AW * U * (1 + TK * s->v.z * s->b / (AL * i3) * settle);
-        rod(s->v, s->a, s->b, wa, wb, s->c, s->al);
+        rod(s->v, s->a * sw, s->b * sw, wa, wb, s->c, s->al);
     }
     if (showDot && tb < TLg[0][1] + .1f) disc(C, C, DOT * HS, INK, 1);
     float sa = sm(TL_SPIN, TL_SPIN + 1.4f, tb) * .3f;
