@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="⠀">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>referent</title>
+<meta name="claude:search" content="A wordless practice of attention: a dot sits inside a ring of twenty-one dots. Press and hold for three seconds to sit for three minutes while the light breathes, seven times a day for twenty-one days, then write one thing you noticed. Like a monochrome habit ring or a minimalist timer.">
+<style>
+/* VOICE  quiet, wordless, monochrome; the same object as the Light Phone tool
+   IDEA   a stone in a ring of days, drawn in one thin white line on black
+   PICTURE the stone's window is the light: it draws in, breathes, glows
+   COLOUR and TYPE  black, one warm white, greys for what is empty; system sans, small
+   LAYOUT  the stone centred; 3/7 beneath; "how it works" in a corner; nothing else */
+:root{color-scheme:dark;--bg:#000;--ink:#faf9f6;--soft:#7f7c78;--dim:#4a4845;--line:#2a2927}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
+.screen{position:fixed;inset:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html.in #quick{display:none!important}
+html.in .tabs{display:none}
+body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease} /* during a practice the corners go; its sign is the only one on screen (Kevin, Dec 19) */
+html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
+</style>
+<script src="words.js"></script><script src="sittrack.js"></script>
+</head>
+<body>
+<script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
+<script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
+
+<style>
+#home{display:grid;place-items:center}
+#stoneWrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px}
+#stone{width:min(94vw,440px,62vh);height:auto;overflow:visible}
+html.in #stone{width:288px;transform:translateY(-26.5px)}
+html.in #how{bottom:0;left:2px;padding:8px 12px}html.in #how span{width:22px;height:26px;font-size:24px}html.in #name{bottom:0;right:2px;padding:12px}html.in #name span{font-size:12px}
+#count{fill:var(--soft);font-size:15px;font-family:inherit;font-variant-numeric:tabular-nums}
+#how{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);left:6px;padding:14px;z-index:3}
+#how span{display:grid;place-items:center;width:26px;height:26px;color:rgba(138,135,131,.85);font-size:27px;line-height:1;transition:color 1.2s ease}
+body.fresh #how span{color:var(--ink)}
+/* the name, bottom right across from the ?: on the start screen and once the day is complete; a tap hides it, a tap on the corner brings it back */
+#name{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px;padding:18px 14px;z-index:3}
+#name span{color:rgba(138,135,131,.85);font-size:13px;letter-spacing:.02em;transition:opacity .9s ease}
+#name.off span{opacity:0}
+#quick{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;justify-content:center;gap:28px;z-index:3}
+#quick button{padding:12px;color:var(--ink);font-size:14px}
+#hint{position:fixed;inset:0;z-index:6;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;color:var(--ink);width:100%}
+#hint[hidden]{display:none}
+.hbox{max-width:300px}
+.hbox p{margin:0 0 22px;font-size:19px;line-height:1.5}
+.hbox b{font-weight:500}
+.hbox .sub{color:var(--soft);font-size:16px}
+.hbox .ok{color:var(--dim);font-size:13px;margin:10px 0 0}
+.shr{width:17px;height:21px;vertical-align:-3px;margin:0 2px}
+.fade{transition:opacity 1.6s ease}
+.sitting .fade{opacity:0;transition:opacity 4s ease}
+.hush .fade{opacity:0;transition:none}
+#veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4;transition:opacity 1.4s ease}
+#veil.on{opacity:1;pointer-events:auto}
+#note{opacity:0;transition:opacity .9s ease}
+#note.shown{opacity:1;transition:opacity 2.4s ease}
+/* the breath fades in as a sit begins (fill-opacity), so it never appears with a jump */
+.breath{transform-box:fill-box;transform-origin:center;animation:br 10s ease-in-out infinite,brin 2.5s ease-out both}
+@keyframes brin{from{fill-opacity:0;opacity:0}to{fill-opacity:1;opacity:1}}
+/* stone mode: the grown light becomes the breath at its fullest, then breathes out */
+.breath.full{animation:br 10s ease-in-out -5s infinite}
+@keyframes br{0%,100%{transform:scale(.3);opacity:.12}50%{transform:scale(1);opacity:.95}}
+/* the breath as an HTML layer over the stone (Dec 22): iPhone animates an SVG shape's scale in whole-pixel steps, which read as
+   jitter; a composited layer drawn at full size and scaled down moves smoothly. At its fullest it stops short of the circle,
+   with a black gap as wide as the circle's line all round (Kevin, Dec 22) */
+#breathO{position:absolute;pointer-events:none;opacity:0;z-index:1}
+#breathO.on{animation:brin 2.5s ease-out both}
+#breathO i{position:absolute;inset:0;border-radius:50%;background:var(--ink);will-change:transform,opacity;transform:scale(.3);opacity:.12;backface-visibility:hidden}
+#breathO.on i{animation:br 10s ease-in-out infinite}
+#breathO.on.full i{animation:br 10s ease-in-out -5s infinite}
+</style>
+<main id="home" class="screen" aria-label="Press and hold to sit">
+  <div id="stoneWrap">
+    <svg id="stone" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+    <div id="breathO" aria-hidden="true"><i></i></div>
+    
+  </div>
+</main>
+<button id="how" aria-label="How it works"><span>?</span></button>
+<button id="name" aria-label="referent · arrive (tap to hide or show)"><span>arrive</span></button>
+<div id="quick" hidden><button id="qSit">complete a sit</button><button id="qNext">next day →</button></div>
+<div id="hint" hidden role="dialog"></div>
+
+<style>
+.page{background:var(--bg);z-index:5;display:flex;flex-direction:column}
+.bar{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;height:56px;flex:none}
+.bar button{height:48px;display:grid;place-items:center}
+.bar button svg{width:12px;height:20px}
+.bar h2{margin:0;text-align:center;font-weight:500;font-size:17px}
+</style>
+<div id="veil"></div>
+<section id="note" class="screen page" hidden role="dialog" aria-label="what do you notice?">
+  <div class="bar"><button id="noteBack" aria-label="Skip"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><h2>what do you notice?</h2><span></span></div>
+  <textarea id="noteT" maxlength="200" rows="4" aria-label="what do you notice?"></textarea>
+  <div class="nb"><button id="noteSkip">SKIP</button><button id="noteKeep">KEEP</button></div>
+</section>
+<style>
+#noteT{flex:1;margin:8px 22px;resize:none;background:transparent;border:0;outline:none;color:var(--ink);font:17px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:text;user-select:text;caret-color:var(--ink)}
+.nb{display:flex;justify-content:space-between;padding:0 22px 22px;flex:none}
+.nb button{min-height:48px;padding:0 10px;font-weight:600;letter-spacing:.04em;font-size:16px}
+</style>
+
+<section id="howPage" class="screen page" hidden role="dialog" aria-label="About referent">
+  <div class="bar"><button id="howBack" aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><h2></h2><span></span></div>
+  <nav class="tabs" role="tablist"><button data-p="paneHow" class="on">how this works</button><button data-p="paneHow2">why this</button><button data-p="paneWhat">what this is</button></nav>
+  <div class="panes">
+  <div class="steps pane" id="paneTips" hidden><p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Interrupted? Hold the circle again to stop. That one won't count.</p></div>
+  <div class="steps pane" id="paneHow">
+    <h3>1 · Begin</h3><p>Press and hold the sign to start a <span style="white-space:nowrap">21-day</span> journey.</p>
+    <h3>2 · Pause</h3><p>Each day, press and hold to begin 3 minutes of attention. 7 sits complete the day.</p>
+    <div class="key7" id="key7" aria-label="The colours of the 7 sits, in order, the 7th white"></div>
+    <h3>3 · Notice</h3><p>After each sit, write down one thing you notice.</p>
+    <h3>4 · Reflect</h3><p>After 21 days, you'll receive a report of your journey.</p>
+  </div>
+  <div class="about pane" id="paneWhat" hidden>
+    <h3 class="word">referent:</h3>
+    <p class="def">that which a sign / word points to</p>
+    <svg viewBox="80 0 200 330" class="ladder" aria-label="A sun above, a cube in the middle in white, its shadow below; the sun and the shadow in grey.">
+      <polygon points="160.8,235.9 263.2,266 199.2,314.1 96.8,284" fill="none" stroke="var(--soft)" stroke-width="1.0" stroke-linejoin="round"/>
+      <polygon points="173.4,261.6 208.6,271.9 186.6,288.4 151.4,278.1" fill="var(--soft)" opacity=".4"/>
+      <line x1="173.4" y1="169.9" x2="151.4" y2="186.4" stroke="var(--soft)" stroke-width="1.0" stroke-dasharray="2.5 3"/>
+      <line x1="173.4" y1="169.9" x2="173.4" y2="133.2" stroke="var(--soft)" stroke-width="1.0" stroke-dasharray="2.5 3"/>
+      <line x1="173.4" y1="169.9" x2="208.6" y2="180.2" stroke="var(--soft)" stroke-width="1.0" stroke-dasharray="2.5 3"/>
+      <line x1="151.4" y1="186.4" x2="151.4" y2="149.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="151.4" y1="186.4" x2="186.6" y2="196.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="173.4" y1="133.2" x2="151.4" y2="149.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="173.4" y1="133.2" x2="208.6" y2="143.6" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="151.4" y1="149.8" x2="186.6" y2="160.1" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="208.6" y1="180.2" x2="186.6" y2="196.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="208.6" y1="180.2" x2="208.6" y2="143.6" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="186.6" y1="196.8" x2="186.6" y2="160.1" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="208.6" y1="143.6" x2="186.6" y2="160.1" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="180" cy="55" r="30" fill="none" stroke="var(--soft)" stroke-width="1.5"/>
+      <line x1="216" y1="55" x2="225" y2="55" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="211.2" y1="73" x2="219" y2="77.5" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="198" y1="86.2" x2="202.5" y2="94" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="180" y1="91" x2="180" y2="100" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="162" y1="86.2" x2="157.5" y2="94" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="148.8" y1="73" x2="141" y2="77.5" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="144" y1="55" x2="135" y2="55" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="148.8" y1="37" x2="141" y2="32.5" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="162" y1="23.8" x2="157.5" y2="16" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="180" y1="19" x2="180" y2="10" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="198" y1="23.8" x2="202.5" y2="16" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="211.2" y1="37" x2="219" y2="32.5" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="about why pane" id="paneLadder" hidden>
+    <svg viewBox="-24 -10 308 214" class="tri" aria-label="A triangle: sign and attention joined by a solid line, attention and referent joined by a solid line, sign and referent joined only by a dotted line, crossed by an X">
+      <line x1="130" y1="34" x2="44" y2="158" stroke="var(--ink)" stroke-width="1.8"/>
+      <line x1="130" y1="34" x2="216" y2="158" stroke="var(--ink)" stroke-width="1.8"/>
+      <line x1="52" y1="158" x2="115" y2="158" stroke="var(--soft)" stroke-width="2.2" stroke-dasharray="0.1 7" stroke-linecap="round"/>
+      <line x1="145" y1="158" x2="208" y2="158" stroke="var(--soft)" stroke-width="2.2" stroke-dasharray="0.1 7" stroke-linecap="round"/>
+      <path d="M124 152l12 12M136 152l-12 12" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="44" cy="158" r="6" fill="var(--bg,#000)" stroke="var(--ink)" stroke-width="1.8"/>
+      <circle cx="216" cy="158" r="7.5" fill="var(--ink)"/>
+      <text x="130" y="10" text-anchor="middle" fill="var(--ink)" font-size="25">attention</text>
+      <text x="44" y="196" text-anchor="middle" fill="var(--ink)" font-size="25">sign</text>
+      <text x="216" y="196" text-anchor="middle" fill="var(--ink)" font-size="25">referent</text>
+    </svg>
+    <p>When we forget the difference between images and what they point to, we trade the richness of life for shadows on a wall.</p>
+    <p>By asking <i class="w">what is this?</i>, we remember the difference.</p>
+    <p>Turning from the shadows, we wake to the wonder of being.</p>
+  </div>
+  <div class="about why pane" id="paneHow2" hidden>
+    <h3 class="head">by design</h3>
+    <p><span class="w">3 minutes</span> — short enough to begin anywhere, long enough to arrive.</p>
+    <p><span class="w">7 times a day</span> — practice is about returning.</p>
+    <p><span class="w">21 days</span> — long enough to shift your perception.</p>
+    <p>No notifications. You choose it. <span class="w">Remembering is the practice.</span></p>
+  </div>
+  <div class="pane" id="paneWord" hidden style="position:relative;flex:1;min-height:300px"></div>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="ver" id="ver"></div>
+</section>
+
+
+<style>
+.tolink{display:block;margin:0 auto;padding:12px;font-size:13px;color:var(--ink)}
+.tabs{display:flex;justify-content:center;gap:16px;flex:none;padding:6px 8px 10px}
+.tabs button{font-size:18px;color:var(--dim);padding:12px 2px;letter-spacing:.01em}
+.tabs button.on{color:var(--ink)}
+.panes{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+.pane[hidden]{display:none!important}
+.why{display:flex;flex-direction:column;justify-content:center;flex:1;padding-top:0}
+.why p{margin:0 0 22px}
+.about .head{font-size:24px;font-weight:400;margin:0 0 22px;color:var(--ink)}
+.dots{display:flex;justify-content:center;gap:10px;height:8px;margin:10px 0 6px;flex:none}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.dots i.on{background:var(--ink)}
+.pane{animation:pin .35s ease}
+@keyframes pin{from{opacity:0}to{opacity:1}}
+.about{max-width:460px;margin:0 auto;padding:4px 26px 40px}
+.about .word{font-size:24px;font-weight:400;margin:44px 0 6px;letter-spacing:.02em}
+.about .def{color:var(--soft);font-size:19px;font-style:italic;margin:0 0 30px}
+.about .tri{display:block;width:min(86%,270px);margin:30px auto 30px}
+.about .ladder{display:block;width:min(60%,230px);margin:6px auto 0}
+.about .close{margin-top:26px}
+.key7{display:none;gap:12px;margin:2px 0 6px}
+body.stone .key7{display:flex}
+.key7 i{width:11px;height:11px;border-radius:50%}
+.about p{font-size:18px;line-height:1.6;margin:0 0 14px;color:var(--soft)}
+.about .w{color:var(--ink)}
+html.in .panes{overflow:hidden}html.in .bar{height:40px}html.in .bar button{height:40px}
+html.in .steps{padding:4px 24px 0;display:flex;flex-direction:column;justify-content:center;flex:1}html.in .steps p.plain{font-size:15px;line-height:1.5;margin:0 0 18px;color:var(--soft)}html.in .steps p.undo{font-size:12px;opacity:.75;margin:0}html.in .steps h3{font-size:15px;margin:0 0 1px}html.in .steps p{font-size:13px;margin:0 0 12px;line-height:1.4}
+html.in .about{padding:0 24px 8px}html.in .about p{font-size:13px;line-height:1.45;margin:0 0 9px}
+html.in .about .word{font-size:18px;margin:14px 0 2px}html.in .about .def{font-size:14px;margin:0 0 10px}
+html.in .about .ladder{width:44%}html.in .about .tri{width:58%;margin:4px auto 12px}
+html.in .why{padding:0 24px}html.in .why p{font-size:13px;margin:0 0 12px}html.in .about .head{font-size:18px;margin:0 0 12px}
+html.in .ver{font-size:10px;padding:2px 0 6px}html.in .dots{margin:4px 0 2px}
+</style>
+<style>
+.steps{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 26px 20px;max-width:520px;margin:0 auto;width:100%}
+.steps h3{margin:20px 0 4px;font-weight:500;font-size:20px}
+.steps p{margin:0;color:var(--soft);font-size:18px;line-height:1.5}
+.ver{text-align:center;color:var(--dim);font-size:11px;padding-bottom:16px}
+</style>
+
+<section id="review" class="screen page" hidden aria-label="Your journey">
+  <div id="rv"></div>
+</section>
+<style>
+#review{overflow-y:auto;-webkit-overflow-scrolling:touch;display:block}
+#rv{max-width:520px;margin:0 auto;padding:26px 20px 40px}
+.rk{color:var(--soft);font-size:12px}
+#rv h1{margin:2px 0 0;font-weight:500;font-size:24px}
+.ax,.rw{display:grid;grid-template-columns:26px 18px 1fr 40px;align-items:center}
+.ax{height:22px;margin-top:14px;font-size:10.5px;color:var(--dim)}
+.ax .tk{position:relative;height:100%;grid-column:3}
+.ax .tk span{position:absolute;top:4px;translate:-50% 0;white-space:nowrap}
+.rw{height:24px}
+.rw .dn{font-size:11px;color:var(--soft);font-variant-numeric:tabular-nums}
+.mk{width:8px;height:8px;border-radius:50%;border:1px solid var(--dim)}
+.mk.soft{background:var(--soft);border-color:var(--soft)}.mk.full{background:var(--ink);border-color:var(--ink)}
+.tr{position:relative;height:100%}
+.tr::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line)}
+.sd{position:absolute;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--ink)}
+.ct{text-align:right;font-size:11px;color:var(--soft);font-variant-numeric:tabular-nums}
+.tot{display:flex;justify-content:space-around;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
+.tot b{display:block;font-weight:500;font-size:20px;font-variant-numeric:tabular-nums}.tot small{font-size:11px;color:var(--soft)}
+.nl h4{margin:24px 0 4px;font-weight:500;font-size:16px}
+/* the noticings: one neat entry each, its day, date and time above the words */
+.nt{padding:11px 0;border-top:1px solid rgba(255,255,255,.08);font-size:13px;line-height:1.45}
+.nt:first-of-type{border-top:0}
+.nt span{display:block;color:var(--soft);font-size:10.5px;letter-spacing:.02em;margin-bottom:3px;font-variant-numeric:tabular-nums}
+.nt div{overflow-wrap:anywhere}
+#again{display:block;margin:30px auto 0;min-height:46px;padding:0 20px;border:1px solid var(--dim);border-radius:23px;font-size:14px;position:relative;overflow:hidden;touch-action:none}
+#again i{position:absolute;inset:0;background:rgba(255,255,255,.18);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+#again span{position:relative}
+</style>
+
+<section id="test" class="screen page" hidden role="dialog" aria-label="Test settings">
+  <div class="tl">
+    <small id="tVer">test settings</small>
+    <button id="tQuick"></button>
+    <button id="tShort"></button>
+    <button id="tStone"></button>
+    <button id="tNext">next day</button>
+    <button id="tEnd">skip to the end of the journey</button>
+    <button id="tReset">reset everything</button>
+    <button id="tClose">close</button>
+  </div>
+</section>
+<style>
+#test{display:grid;place-items:center}
+.tl{display:flex;flex-direction:column;align-items:flex-start}
+.tl small{color:var(--soft);font-size:12px;margin-bottom:10px}
+.tl button{padding:12px 0;font-size:16px;text-align:left}
+</style>
+
+<script>
+{
+const VERSION='0.70', K='referent-workshop-arrive', DAYS=21, HOLD=3000, BEGIN_HOLD=6000;
+const $=id=>document.getElementById(id);
+const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:false,seenHow:false});
+/* stone mode (iPhone only, in the test menu): previews the physical stone. The window shows the colour of the latest sit
+   instead of the seven small circles, and press and hold grows the light. Sits 1 to 6 have a colour; the 7th is white. */
+const COLS=['#e79a8f','#e8ad62','#e2cf6e','#5cc8c0','#4a68b8','#a58ad6'];
+let J=blank();
+try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
+/* arrive is always 7 moments of 3 minutes (Kevin, Dec 22: only know changes in length); a finished journey begins another of the same.
+   J.number still counts journeys. A journey begun on the old third version (3 of 12) can't carry over, so it's set aside, whole, in J.past */
+const VER=1,SITS=7,MINS=3;
+if((J.number||1)>=3&&J.start&&!J.closed&&!J.v242){J.past=(J.past||[]).concat([{start:J.start,sits:J.sits,notes:J.notes,number:J.number}]);J.start=null;J.sits={};J.notes={};J.run=null;delete J.sitT0;delete J.sitDur}
+if(!J.v242){J.v242=1;try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}}
+/* v0.61 put both links in the Light Phone mode (the 7 circles) and cleared the test settings, once; the test menu itself opens by holding the ? for 15 s (v0.63) */
+if(!J.m61){J.stone=false;J.quick=false;J.short=false;J.m61=true;try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}}
+/* short sits (10 s) are for testing only and never kept between visits: every open starts with full 3-minute sits (v0.64) */
+J.short=false;
+if(window.parent!==window){J.quick=!!parent.referentTester;J.short=J.quick} /* in the app, quick follows the tester switch, so "all open, real time" is real (Dec 22) */
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
+
+/* ---- days ---- */
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const noon=d=>{const x=new Date(d);x.setHours(12,0,0,0);return x};
+const today=()=>{const d=noon(new Date());d.setDate(d.getDate()+J.off);return d};
+const startDate=()=>{const[y,m,d]=J.start.split('-').map(Number);return new Date(y,m-1,d,12)};
+const dayIdx=()=>J.start?Math.round((today()-startDate())/864e5):0;
+const keyAt=i=>{const d=startDate();d.setDate(d.getDate()+i);return key(d)};
+const countAt=i=>J.start?(J.sits[keyAt(i)]||[]).length:0;
+const countToday=()=>(J.sits[key(today())]||[]).length;
+let hideOne=false,veiled=false;
+const shownAt=i=>countAt(i)-(hideOne&&i===dayIdx()?1:0);
+const shownToday=()=>countToday()-(hideOne?1:0);
+let vis=-1,revealing=false;
+const willIntro=()=>window.parent!==window&&(J.learned===false||(J.learned===undefined&&!(J.number>1)));
+const visTarget=()=>!(window.parent!==window)?RN:!J.start||J.learned===false?0:RN; /* the ring appears once the first full day is done (Kevin, Dec 22) */
+function revealDays(from,to){const t0=performance.now(),N=to-from,W=3.2,T=1400+N*230;const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};const f=t=>{const p=Math.min(1,(t-t0)/T);for(let i=from;i<to;i++){const o=sm((p*(N+W-1)-(i-from))/W).toFixed(3);$('d'+i).setAttribute('opacity',o);$('g'+i).setAttribute('opacity',o)}if(p<1)requestAnimationFrame(f);else{vis=to;revealing=false;for(let i=0;i<RN;i++)$('g'+i).removeAttribute('opacity');render()}};requestAnimationFrame(f)}
+function syncVis(){const n=ringN();if(n!==RN&&!revealing){if(sitting||veiled||starting)return; /* a new stage's ring: the old fades, the new one comes up around the whole circle, never during a sit */
+    if(vis>0){revealing=true;const g=$('fadeA');g.style.transition='opacity 1.2s ease';g.style.opacity='0';setTimeout(()=>{layoutRing(n);vis=0;g.style.opacity='';setTimeout(()=>{g.style.transition='';revealing=false;render()},50)},1300);return}
+    layoutRing(n)}
+  const t=visTarget();if(vis<0||t<vis){vis=t;return}if(t>vis&&!revealing&&!veiled&&!starting){const from=vis;revealing=true;setTimeout(()=>revealDays(from,t),from===0?2200:5200)}}
+const anySit=()=>!!J.ever||!!J.start&&Object.values(J.sits).some(a=>a&&a.length); /* J.ever: a moment has been done once, kept, as an unfinished day drops out the next day (Dec 22) */
+const howLine=()=>{const S=referentArriveStages,a='Hold the circle, then be still for 3&nbsp;minutes. Do this 7 times a day.';return [a,a+' '+S[0]+' full days open the next stage.',a+' '+S[1]+' full days in all open the last stage.',a+' '+S[2]+' full days in all complete arrive.','All '+S[2]+' days are complete. Keep arriving, 7 times a day.'][howStage()]};
+const howStage=()=>!anySit()&&!(J.prevFull>0)?0:referentArriveStage(J); /* 0 before the first moment; then 1 to 3, the stage by full days all told; 4 when all are through (Kevin, Dec 22) */
+function howText(){const p=$('paneHow');if(!p)return;const t=howLine();p.innerHTML='<p class="plain">'+t+'</p>';if(J.seenHow&&J.howAt!==undefined)document.body.classList.toggle('fresh',J.howAt!==howStage())}
+const paused=()=>false&&(()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}})() /* practices keep going after their first 7 full days (Kevin, Dec 22); the rest while the others opened is off */; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
+function checkpoint(){if(!(window.parent!==window)||!J.start||J.closed)return;const r=referentRebase({start:J.start,today:key(today()),maps:[J.sits,J.notes],complete:d=>(J.sits[d]||[]).length>=SITS});let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}
+window.completeDay=()=>{if(!J.start)return;const d=key(today());J.sits[d]=Array.from({length:SITS},(_,i)=>Date.now()-i*1000);save();render()};
+/* in the app nothing ends at 21: days add up to 49 and on, and there's no report asking to begin again (Kevin, Dec 22).
+   A journey closed before this opens again, with everything in it kept. */
+function checkEnd(){checkpoint();if(window.parent!==window){if(J.closed){J.closed=false;save()}return}if(!J.start||J.closed)return;const i=dayIdx();if(i>=DAYS||(i===DAYS-1&&countAt(DAYS-1)>=SITS)){J.closed=true;save()}}
+
+/* ---- the stone ---- */
+const SW=178,k=SW/700,ox=-SW/2,oy=-950*k/2,WX=0,WY=0,WR=128*k*2.5,DOTR=WR*.86,CIRC=2*Math.PI*DOTR;
+const RING=174,GAP=0,DOT=6.2;
+/* the ring of days (Kevin, Dec 22): one dot for each full day of the stage, all told, spaced evenly around the whole circle:
+   7, then 21, then 49. A dot fills as a day is full; today's has a white rim. Up to 49 are made; the stage's count are shown */
+const RMAX=49;let RN=7;
+const ringN=()=>{const S=referentArriveStages,st=Math.max(1,referentArriveStage(J));return S[Math.min(3,st)-1]};
+const ringDot=()=>RN>21?4.4:DOT;
+const ang=(i,n)=>-Math.PI/2+(i+.5)*2*Math.PI/(n||RN);
+function layoutRing(n){RN=n;const r=ringDot();for(let i=0;i<RMAX;i++){const on=i<n,x=on?(RING*Math.cos(ang(i))).toFixed(1):0,y=on?(RING*Math.sin(ang(i))).toFixed(1):0;
+  ['d','g','t'].forEach(k=>{const c=$(k+i);c.setAttribute('cx',x);c.setAttribute('cy',y);c.style.display=on?'':'none'});$('g'+i).setAttribute('r',r);$('t'+i).setAttribute('r',r-.8)}}
+/* which ring dot is which: the full days before today, all told, then today's */
+const ringBase=()=>referentArriveTotal(J)-(countToday()>=SITS?1:0);
+let dots='';
+for(let i=0;i<RMAX;i++){const x=(RING*Math.cos(ang(i,RMAX))).toFixed(1),y=(RING*Math.sin(ang(i,RMAX))).toFixed(1);
+  dots+=`<circle id="d${i}" cx="${x}" cy="${y}" r="${DOT}"/><circle id="g${i}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/><circle id="t${i}" cx="${x}" cy="${y}" r="${DOT-.8}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity="0"/>`}
+$('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
+  <circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="#4a4845" stroke-width="11.0" style="transition:opacity .9s ease,stroke .9s ease"/>
+  <circle id="wFill" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0" style="transform-box:fill-box;transform-origin:center"/>
+  <circle id="wBreath" cx="${WX}" cy="${WY}" r="${DOTR-3}" fill="var(--ink)" opacity="0"/>
+  <g id="fadeB" class="fade">${Array.from({length:SITS},(_,i)=>{const r=WR+19,a=(-90+(i+.5)*360/SITS)*Math.PI/180;
+    return `<circle id="s${i}" cx="${(WX+r*Math.cos(a)).toFixed(2)}" cy="${(WY+r*Math.sin(a)).toFixed(2)}" r="4.6"/>`}).join('')}
+  </g><circle id="sweepHalo" r="10.8" fill="var(--ink)" opacity="0"/><circle id="sweepDot" r="${DOT}" fill="var(--ink)" opacity="0"/>
+  <circle id="wGrow" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" style="opacity:0;transform-box:fill-box;transform-origin:center"/>
+  <circle id="wHold" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--ink)" stroke-width="11.0" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>
+  <circle id="sitLine" cx="0" cy="0" r="${RING}" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="${2*Math.PI*RING}" stroke-dashoffset="${2*Math.PI*RING}" transform="rotate(-90)" style="opacity:0;transition:opacity 1.2s ease"/>`;
+layoutRing(ringN());
+/* the sit's time: a very thin line fills in around the outside over the 3 minutes, so it's clear how long it takes (Kevin, Dec 21) */
+function tick(){if(!sitting)return;const p=Math.min(1,(Date.now()-t0)/dur);if(p>=1)finish(new Date(t0))}
+/* the sit's line runs as one smooth animation over the whole sit (Dec 22): stepping it every quarter second read as shaky on iPhone,
+   which doesn't ease changes to an SVG attribute */
+let lineAnim=null;
+function lineRun(){const C=2*Math.PI*RING,l=$('sitLine'),e=Math.min(dur,Date.now()-t0);if(lineAnim)lineAnim.cancel();
+  lineAnim=l.animate([{strokeDashoffset:C*(1-e/dur)},{strokeDashoffset:0}],{duration:Math.max(1,dur-e),easing:'linear',fill:'forwards'})}
+/* the breath leaves gently: from wherever it is, it fades out, then stops */
+function breathOut(){const o=$('breathO');if(!o.classList.contains('on')||o.dataset.out)return;o.dataset.out=1;const a=o.animate([{opacity:getComputedStyle(o).opacity},{opacity:0}],{duration:1400,easing:'ease',fill:'forwards'});
+  a.onfinish=()=>{o.classList.remove('on','full');delete o.dataset.out;requestAnimationFrame(()=>a.cancel())}}
+
+function paintRing(growToday){
+  const b=ringBase(),ti=J.start&&!J.closed?b:-1,todayFull=shownAt(dayIdx())>=SITS,R=ringDot();
+  for(let i=0;i<RN;i++){
+    const full=i<b||(i===b&&J.start&&todayFull),d=$('d'+i),g=$('g'+i);
+    if(full){d.setAttribute('fill','var(--soft)');d.setAttribute('stroke','none');d.setAttribute('r',R)}
+    else{d.setAttribute('fill','none');d.setAttribute('stroke','var(--dim)');d.setAttribute('stroke-width','1.6');d.setAttribute('r',R-.8)}
+    if(growToday&&i===ti&&full){g.style.transition='none';g.style.transform='scale(0)';void g.getBoundingClientRect();
+      setTimeout(()=>{g.style.transition='transform 2.6s cubic-bezier(.3,.6,.3,1)';g.style.transform='scale(1)'},600)}
+    else{g.style.transition='none';g.style.transform=full?'scale(1)':'scale(0)'}
+    $('t'+i).setAttribute('opacity',i===ti&&!full?'1':'0');
+  }
+}
+let holdP=0;
+function windBack(){const from=holdP,t0=performance.now();const f=t=>{if(holding)return;const e=Math.min(1,(t-t0)/(500*from+80));setHold(from*(1-e*(2-e)));if(e<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function setHold(p){holdP=p;if(!sitting)FADE(p); /* the hold fades the corners with it (Kevin, Dec 19) */
+  const g=$('wGrow');
+  if(!J.stone){$('wHold').setAttribute('stroke-dashoffset',(CIRC*(1-p)).toFixed(2));g.style.opacity=0;return}
+  $('wHold').setAttribute('stroke-dashoffset',CIRC.toFixed(2));
+  // stone mode: the light grows from the centre of the window; once a sit is under way it gives way to the breath
+  if(sitting&&!holding){g.style.transition='none';g.style.opacity=0;return}
+  // the day's colour rests as a small dot at the centre; holding grows it to fill the window, turning white as it goes
+  const sc='scale('+(DOT0+(1-DOT0)*p).toFixed(3)+')',w=$('wFill');
+  g.style.transition='none';g.style.opacity=(.95*p).toFixed(3);g.style.transform=sc;
+  if(!sitting){w.style.transition='none';w.style.transform=sc}
+}
+/* the breath's layer sits over the window's centre; its fullest radius leaves a gap as wide as the circle's line (11) inside the circle's inner edge */
+const BREATH_R=DOTR-5.5-11;
+function placeBreath(){const o=$('breathO'),w=$('stoneWrap'),s=$('stone').getBoundingClientRect(),b=w.getBoundingClientRect();if(!s.width||!w.offsetWidth)return;
+  const z=b.width/w.offsetWidth,k=s.width/400/z,r=BREATH_R*k,cx=(s.left-b.left)/z+(s.width/z)/2+WX*k,cy=(s.top-b.top)/z+(s.height/z)/2+WY*k;
+  Object.assign(o.style,{left:(cx-r).toFixed(2)+'px',top:(cy-r).toFixed(2)+'px',width:(2*r).toFixed(2)+'px',height:(2*r).toFixed(2)+'px'})}
+addEventListener('resize',()=>{if(sitting)placeBreath()});
+/* stone mode: the window's colour for n sits today */
+const DOT0=.3; // the resting dot's size, as a share of the window (the breath's smallest size too)
+const colourFor=n=>n<=0?null:n>=SITS?'var(--ink)':COLS[n-1];
+function paintWindow(n,ms){const w=$('wFill'),c=colourFor(n);
+  w.style.transition=ms?'opacity '+ms+'ms ease, fill '+ms+'ms ease':'none';
+  if(!J.stone||sitting||!c){w.style.opacity=0;return}
+  w.style.transform='scale('+DOT0+')';
+  w.style.fill=c;w.style.opacity=n>=SITS?.92:1}
+/* stone mode, 7th sit: white, then once through every colour, then white again */
+function cycleWindow(done){const w=$('wFill'),seq=[...COLS,'var(--ink)'];let i=0;
+  const step=()=>{w.style.transition='fill 900ms ease, opacity 900ms ease';w.style.fill=seq[i];w.style.opacity=.9;
+    if(++i<seq.length)setTimeout(step,1000);else setTimeout(done,1200)};
+  setTimeout(step,1400)}
+const setFill=v=>$('wFill').setAttribute('opacity',v);
+
+/* ---- state ---- */
+let sitting=false,t0=0,dur=0,timer=null,wl=null,ac=null,noteFor=null,lastCount=countToday();
+
+/* stone mode: under "2 · Pause", the 7 sit colours in order, as a key (like the journal cover) */
+$('key7').innerHTML=[...COLS,'var(--ink)'].map(c=>`<i style="background:${c}"></i>`).join('');
+function render(){
+  document.body.classList.toggle('stone',!!J.stone);
+  document.body.classList.toggle('fresh',!J.start&&!J.seenHow);
+  checkEnd();
+  if(window.parent!==window){if(J.learned===false&&J.start&&shownAt(0)>=SITS&&!veiled){J.learned=true;save()}syncVis();howText()}
+  const n=shownToday(),full=n>=SITS;
+  paintRing(false);
+  setFill(0);paintWindow(n,0);
+  $('fadeB').style.display=J.stone?'none':'';
+  placeBreath();if(sitting){const o=$('breathO');o.getAnimations().forEach(a=>{if(a.effect&&a.effect.target===o&&!(a instanceof CSSAnimation))a.cancel()});delete o.dataset.out;o.classList.add('on');o.classList.toggle('full',!!J.stone)}else breathOut();
+  {const l=$('sitLine');l.style.opacity=sitting?1:0;if(sitting&&!lineAnim)lineRun();if(!sitting&&lineAnim)setTimeout(()=>{if(!sitting&&lineAnim){lineAnim.cancel();lineAnim=null}},1300)} /* its fade (1.2 s) stays: clearing the transition had made it pop in and out */
+
+  for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','4.6');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
+    else{d.setAttribute('r','3.7');d.setAttribute('fill','none');d.setAttribute('stroke',i===n&&J.start&&!J.closed?'var(--ink)':'var(--dim)');d.setAttribute('stroke-width','1.4')}} /* the next sit: a white rim, as today on the ring (v0.68) */
+  /* arrive's mark (v0.70): a dot where the window ring was; grey, white once the day is complete; it gives way to the breath during a sit, and to the colour in stone mode */
+  $('winLine').style.stroke=full?'var(--ink)':'#4a4845';$('winLine').style.opacity=sitting||J.stone?0:1; /* the sign rests grey in the stone, so you know where you are; the hold draws it white (Kevin, Dec 20) */
+  if(!starting){const pre=!J.start?'0':'1';for(let i=0;i<RN;i++){const h=window.parent!==window&&i>=vis;$('d'+i).setAttribute('opacity',h?'0':pre);if(h){$('g'+i).setAttribute('opacity','0');$('t'+i).setAttribute('opacity','0')}}const sp=window.parent!==window&&J.learned===false&&!anySit()?'0':pre;for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',sp)}
+  $('quick').hidden=!(J.quick&&J.start&&!sitting&&!J.closed);
+  $('qSit').hidden=full;
+  $('how').hidden=sitting;
+  $('name').hidden=sitting||!!noteFor||!$('review').hidden||(!(window.parent!==window)&&!(!J.start||countToday()>=SITS));$('name').classList.toggle('off',!(window.parent!==window)&&!!J.nameHidden);
+  document.body.classList.toggle('sitting',sitting);
+  if(J.closed&&!noteFor&&!veiled)openReview();
+}
+
+/* ---- sound and wake ---- */
+function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function bell(){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
+/* keeping the screen on during a sit: the Wake Lock where it works, and a silent looping video as well,
+   because the Wake Lock has been unreliable in home-screen apps on iPhone (the video is NoSleep.js's, MIT licence) */
+const NOSLEEP='data:video/mp4;base64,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';
+let nsv=null;
+function noSleep(on){try{
+  if(!nsv){nsv=document.createElement('video');nsv.setAttribute('playsinline','');nsv.setAttribute('aria-hidden','true');nsv.muted=false;
+    nsv.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';nsv.src=NOSLEEP;
+    nsv.addEventListener('timeupdate',()=>{if(nsv.currentTime>.5)nsv.currentTime=Math.random()});document.body.appendChild(nsv)}
+  if(on){const q=nsv.play();if(q&&q.catch)q.catch(()=>{})}else nsv.pause()}catch(e){}}
+function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition='';e.style.opacity=''}});parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}}
+let fadeLast=-1;function FADE(p){if(document.body.classList.contains('busy'))return;if(p>0&&p<1&&Math.abs(p-fadeLast)<.04)return;fadeLast=p; /* fewer writes per frame across the two pages while the hold draws (Dec 22: the start felt jittery) */['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition=p>0?'none':'';e.style.opacity=p>0?String(1-p):''}});try{parent!==window&&parent.referentFade&&parent.referentFade(p)}catch(e){}} /* the hold draws the sign in as the corners fade; let go and they come back (Kevin, Dec 19) */ /* the corners fade while a practice runs (Kevin, Dec 19) */
+async function wake(on){BUSY(on);noSleep(on);try{
+  if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen');
+    wl.addEventListener('release',()=>{if(sitting&&!document.hidden)wake(true)})}
+  else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
+/* the bell rings again every 3 seconds, for up to a minute, until the phone is touched */
+let ringT=0;
+function stopRing(){clearInterval(ringT);ringT=0;if(!sitting)referentTrack.stop()}
+function ringUntilTouched(){stopRing();let n=0;ringT=setInterval(()=>{if(document.hidden||referentTrack.playing())return;if(++n>20){stopRing();return}bell();buzz(300)},3000)}
+['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,stopRing,true));
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+
+/* ---- the sit ---- */
+function beginSit(){
+  
+  sitting=true;t0=Date.now();dur=J.short?10e3:MINS*60e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);referentTrack.start();buzz(120);render();lineRun();if(J.stone)setHold(0);
+  timer=setInterval(tick,250);tick();
+}
+function cancelSit(){referentTrack.stop();clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;save();wake(false);setHold(0);render()}
+function finish(at){
+  clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;wake(false);releaseHold(1400);
+  if(!J.start){J.start=key(today());J.closed=false}
+  const kd=key(today()),m=at.getHours()*60+at.getMinutes();
+  (J.sits[kd]=J.sits[kd]||[]).push(m);J.ever=true;save();if(!referentTrack.playing())bell();buzz(400); /* the track rings it, if it's playing */if(!J.quick)ringUntilTouched();
+  // the whole device fades to black, then the question appears
+  if(window.parent!==window){hideOne=true;render();const n=countToday(),fresh=n>lastCount;lastCount=n;const fw=J.learned===false&&n===1&&fresh;if(fw)for(let i=0;i<SITS;i++){const s=$('s'+i);s.style.transition='none';s.style.opacity='0';void s.getBoundingClientRect();s.style.transition='opacity 1.6s ease '+(.6+i*.45)+'s';s.style.opacity='1'}setTimeout(()=>{if(fw)for(let i=0;i<SITS;i++){$('s'+i).style.transition='';$('s'+i).style.opacity=''}hideOne=false;render();if(J.closed||!fresh||n>SITS)return;const c=$('s'+(n-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';setTimeout(()=>{c.style.transition='';c.style.transform=''},1500);if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200)},fw?5200:900);return}
+  noteFor={k:kd,m};hideOne=true;veiled=true;
+  document.body.classList.add('hush');render();
+  $('veil').classList.add('on');
+  if(window.parent!==window)setTimeout(()=>closeNote(false),1400);else setTimeout(openNote,2200);
+}
+function quickSit(){if(!J.quick||sitting||countToday()>=SITS)return;audio();const n=countToday(),d=new Date();d.setHours(0,390+n*125+Math.floor(Math.random()*50),0,0);finish(d)}
+
+/* ---- the seventh sit: a light travels the ring from the gap to today, which turns white ---- */
+function celebrate(){
+  const t=ringBase(),g=$('g'+t),hd=$('sweepHalo'),dd=$('sweepDot');if(!g||t>=RN)return;
+  g.style.transition='none';g.style.transform='scale(0)';
+  const D=Math.min(2600,900+t*90*21/RN),t0=performance.now()+500;
+  const f=now=>{const e=now-t0;if(e<0){requestAnimationFrame(f);return}
+    const p=Math.min(1,e/D),q=1-Math.pow(1-p,2),pos=q*t,a=-Math.PI/2+(pos+.5)*2*Math.PI/RN;
+    const x=RING*Math.cos(a),y=RING*Math.sin(a);[hd,dd].forEach(c=>{c.setAttribute('cx',x);c.setAttribute('cy',y)});
+    hd.setAttribute('opacity',.25);dd.setAttribute('opacity',1);
+    if(p<1){requestAnimationFrame(f);return}
+    hd.setAttribute('opacity',0);dd.setAttribute('opacity',0);
+    g.style.transition='transform 1.8s cubic-bezier(.3,.6,.3,1)';g.style.transform='scale(1)'};
+  requestAnimationFrame(f);
+}
+
+/* ---- noticing ---- */
+function openNote(){if(!noteFor)return;$('noteT').value='';$('note').hidden=false;void $('note').offsetWidth;$('note').classList.add('shown');try{$('noteT').focus({preventScroll:true})}catch(e){}}
+function closeNote(keep){
+  const v=$('noteT').value.trim().slice(0,200);
+  if(keep&&v&&noteFor){(J.notes[noteFor.k]=J.notes[noteFor.k]||[]).push({m:noteFor.m,t:v});save()}
+  $('noteT').blur();$('note').classList.remove('shown');noteFor=null;
+  const n=countToday(),fresh=n>lastCount;lastCount=n;
+  // the question fades, the stone returns, the circles return, then the new sit fills in
+  setTimeout(()=>{$('note').hidden=true;$('veil').classList.remove('on')},950);
+  setTimeout(()=>{document.body.classList.remove('hush')},950+1500);
+  setTimeout(()=>{
+    if(J.stone){veiled=false;render();hideOne=false;if(J.closed||!fresh){render();return}
+      requestAnimationFrame(()=>paintWindow(n,1800));
+      if(n===SITS)setTimeout(()=>cycleWindow(celebrate),1800);
+      return}
+    hideOne=false;veiled=false;render();
+    if(J.closed||!fresh)return;
+    if(n<=SITS){const c=$('s'+(Math.min(n,SITS)-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';
+      c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();
+      c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';
+      setTimeout(()=>{c.style.transition='';c.style.transform=''},1500)}
+    if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200);
+  },950+1500+1800);
+}
+$('noteKeep').onclick=()=>closeNote(true);
+$('noteSkip').onclick=()=>closeNote(false);
+$('noteBack').onclick=()=>closeNote(true); /* going back keeps what was written (v0.65) */
+$('name').onclick=()=>{if(window.parent!==window)return; /* the words never take you out; only the symbol does (Kevin, Dec 19) */J.nameHidden=!J.nameHidden;save();render()};
+
+/* ---- beginning a journey: the ring lights one day at a time, then settles ---- */
+let starting=false;
+function beginAnim(){
+  /* a slow wave: each dot fades in over several dots' time, so one is just arriving as another is fully lit;
+     first the seven, then the 21 days; then the light fades away in the same order */
+  starting=true;buzz(250);const t0=performance.now()+400,IN=3600,P=200,C=(window.parent!==window)?(willIntro()?1:4200):9600,H=600,F=3400,W=3.2;
+  const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+  const wave=(p,n,i)=>sm((p*(n+W-1)-i)/W);
+  const sdot=(d,lit,shown)=>{d.setAttribute('opacity',shown.toFixed(3));d.setAttribute('r',(3.7+.9*lit).toFixed(2));
+    d.setAttribute('fill','var(--ink)');d.setAttribute('fill-opacity',lit.toFixed(3));
+    d.setAttribute('stroke','var(--dim)');d.setAttribute('stroke-width','1.4');d.setAttribute('stroke-opacity',(1-lit).toFixed(3))};
+  const f=t=>{const e=t-t0,er=e-IN-P,fe=er-C-H;
+    const fp=Math.max(0,Math.min(1,fe/F));
+    for(let i=0;i<SITS;i++){const shown=wave(Math.max(0,Math.min(1,e/IN)),SITS,i),out=fe>0?wave(fp,SITS,i):0;{const so=window.parent!==window&&willIntro()?0:1;sdot($('s'+i),shown*(1-out)*so,shown*so)}}
+    for(let i=0;i<RN;i++){const d=$('d'+i),g=$('g'+i);
+      const shown=wave(Math.max(0,Math.min(1,er/C)),RN,i),out=fe>0?wave(fp,RN,i):0;
+      const solo=!(window.parent!==window)||!willIntro()?1:0;d.setAttribute('opacity',(shown*solo).toFixed(3));
+      g.style.transition='none';g.style.transform='scale(1)';g.setAttribute('opacity',(shown*(1-out)*solo).toFixed(3))}
+    if(fe<F){requestAnimationFrame(f);return}
+    for(let i=0;i<RN;i++)$('g'+i).removeAttribute('opacity');
+    for(let i=0;i<SITS;i++)['fill-opacity','stroke-opacity'].forEach(a=>$('s'+i).removeAttribute(a));
+    releaseHold(1800);
+    if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:RN;save();lastCount=0;starting=false;render()};
+  requestAnimationFrame(f);
+}
+
+/* ---- press and hold anywhere ---- */
+let holdRaf=0,holding=false;
+const openAny=()=>{try{return window.parent!==window&&(!!parent.referentTester||!!(parent.referentAllOn&&parent.referentAllOn()))}catch(e){return false}};
+function holdStart(e){
+  if(e.target.closest('button')||starting||veiled)return;
+  const canBegin=!J.start, canSit=J.start&&!J.closed&&countToday()<SITS&&!paused(); /* after the 7th sit the stone rests until tomorrow (v0.61) */
+  if(!sitting&&!canBegin&&!canSit)return;
+  audio();noSleep(true);if(!sitting)referentTrack.prime(J.short?10e3:MINS*60e3);holding=true;const h0=performance.now(); /* the silent video starts with the touch, as iPhone requires */
+  const was=sitting;
+  /* before the ? pages have been seen, the stone does nothing: the white ? is the way in. After that, one slow circle begins the journey */
+  /* testers and locks off can open arrive before its lesson (there's no ? inside the app), so the hold must work for them too:
+     it didn't (Kevin, Dec 20), as arrive was the one practice without the tester exception */
+  
+  const D=!J.start?BEGIN_HOLD:HOLD;
+  const f=t=>{if(!holding)return;const p=Math.min(1,(t-h0)/D);setHold(was?1-p:p);
+    if(p>=1){holding=false;
+      if(sitting)cancelSit();
+      else if(!J.start){beginAnim()}
+      else beginSit();
+      return}
+    holdRaf=requestAnimationFrame(f)};
+  holdRaf=requestAnimationFrame(f);
+}
+function holdEnd(){if(!holding)return;holding=false;cancelAnimationFrame(holdRaf);if(sitting||starting)setHold(1);else windBack();if(!sitting)noSleep(false)}
+/* the bold ring fades once its moment is over */
+function releaseHold(ms){const h=$('wHold'),g=$('wGrow');h.style.transition='opacity '+ms+'ms ease';h.style.opacity='0';
+  g.style.transition='opacity '+ms+'ms ease';g.style.opacity=0;
+  setTimeout(()=>{h.style.transition='none';setHold(0);h.style.opacity='1'},ms+50)}
+const home=$('home');
+home.addEventListener('pointerdown',holdStart);
+['pointerup','pointercancel','pointerleave'].forEach(ev=>home.addEventListener(ev,holdEnd));
+document.addEventListener('contextmenu',e=>e.preventDefault());
+home.addEventListener('touchstart',e=>{if(!e.target.closest('button'))e.preventDefault()},{passive:false});
+
+/* ---- how it works ---- */
+$('ver').textContent='v'+VERSION;
+/* a tap opens the pages; holding the ? for 15 seconds opens the test menu instead */
+let qTimer=0,qOpened=false;
+$('how').addEventListener('pointerdown',()=>{qOpened=false;clearTimeout(qTimer);qTimer=setTimeout(()=>{qOpened=true;openTest()},15000)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('how').addEventListener(ev,()=>clearTimeout(qTimer)));
+$('how').onclick=()=>{if(qOpened){qOpened=false;return}if(window.parent!==window&&parent.referentLesson){parent.referentLesson('arrive');return}if(window.parent!==window){J.howAt=howStage();save();document.body.classList.remove('fresh')}showPage(0);$('howPage').hidden=false};
+$('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow)firstSeen()};
+function firstSeen(){J.seenHow=true;save();render();if(window.parent!==window&&!J.start&&!starting&&!sitting){if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:RN;save();lastCount=0;render()}}
+/* the ? pages: three tabs, swipe through every page; dots show the pages within a tab */
+const PAGES=[['paneHow',0],['paneTips',0]];let pageAt=0;
+function showPage(i){pageAt=Math.max(0,Math.min(PAGES.length-1,i));const[id,tab]=PAGES[pageAt];
+  document.querySelectorAll('.tabs button').forEach((x,j)=>x.classList.toggle('on',j===tab));
+  document.querySelectorAll('.pane').forEach(x=>x.hidden=x.id!==id);document.querySelector('.panes').scrollTop=0;
+  const sib=window.parent!==window?PAGES:PAGES.filter(p=>p[1]===tab);$('dots').innerHTML=sib.length>1?sib.map(p=>`<i class="${p[0]===id?'on':''}"></i>`).join(''):''}
+document.querySelectorAll('.tabs button').forEach((b,j)=>b.onclick=()=>showPage(PAGES.findIndex(p=>p[1]===j)));
+{let sx=0,sy=0;const pn=$('howPage');
+  pn.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  pn.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3)showPage(pageAt+(dx<0?1:-1))},{passive:true});}
+
+/* ---- the report ---- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtD=d=>d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const tpos=m=>Math.min(1,Math.max(0,(m/60-5)/19));
+const hm=m=>{const h=Math.floor(m/60)%24;return (h%12||12)+':'+String(m%60).padStart(2,'0')+(h<12?'am':'pm')};
+function openReview(){
+  if(!$('review').hidden||!J.start)return;
+  const s=startDate(),e=new Date(s);e.setDate(e.getDate()+DAYS-1);
+  let rows='',tot=0,ds=0,nl='',cnt=0;
+  for(let i=0;i<DAYS;i++){
+    const ts=(J.sits[keyAt(i)]||[]).slice().sort((a,b)=>a-b),n=ts.length;tot+=n;if(n)ds++;
+    const xs=ts.map(tpos);for(let j=1;j<xs.length;j++)xs[j]=Math.max(xs[j],xs[j-1]+.045);
+    if(xs.length&&xs[xs.length-1]>1){xs[xs.length-1]=1;for(let j=xs.length-2;j>=0;j--)xs[j]=Math.min(xs[j],xs[j+1]-.045)}
+    rows+=`<div class="rw"><span class="dn">${i+1}</span><i class="mk ${n>=SITS?'full':n?'soft':''}"></i><div class="tr">${xs.map(x=>`<i class="sd" style="left:${(x*100).toFixed(1)}%"></i>`).join('')}</div><span class="ct">${n?n*MINS+'m':''}</span></div>`;
+    const ns=(J.notes[keyAt(i)]||[]).slice().sort((a,b)=>a.m-b.m);
+    if(ns.length){const d=new Date(s);d.setDate(d.getDate()+i);cnt+=ns.length;
+      nl+=ns.map(x=>`<div class="nt"><span>day ${i+1} · ${esc(fmtD(d))} · ${hm(x.m)}</span><div>${esc(x.t)}</div></div>`).join('')}
+  }
+  $('rv').innerHTML=`<div class="rk">journey ${String(J.number).padStart(2,'0')}</div><h1>Twenty-one days</h1><div class="rk">${esc(fmtD(s))} – ${esc(fmtD(e))}</div>
+    <div class="ax"><div class="tk"><span style="left:5.26%">6am</span><span style="left:36.8%">noon</span><span style="left:68.4%">6pm</span></div></div>${rows}
+    <div class="tot"><div><b>${tot}</b><small>sits</small></div><div><b>${tot*3}</b><small>minutes</small></div><div><b>${ds}</b><small>days with a sit</small></div></div>
+    ${cnt?`<div class="nl"><h4>${cnt} things you noticed</h4>${nl}</div>`:''}
+    <button id="again"><i></i><span>hold to begin another journey</span></button>`;
+  $('review').hidden=false;
+  const b=$('again');let raf=0;
+  b.addEventListener('pointerdown',()=>{const t=performance.now();const f=n=>{const p=Math.min(1,(n-t)/HOLD);b.style.setProperty('--p',p);
+    if(p>=1){J.prevFull=(J.prevFull||0)+Object.keys(J.sits).filter(d=>(J.sits[d]||[]).length>=SITS).length;J.start=null;J.sits={};J.notes={};J.closed=false;J.number++;save();$('review').hidden=true;lastCount=0;render();return}raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{cancelAnimationFrame(raf);b.style.setProperty('--p',0)}));
+}
+
+/* ---- test settings ---- */
+function openTest(){
+  $('tVer').textContent='test settings · v'+VERSION;
+  $('tQuick').textContent='quick test: '+(J.quick?'on':'off');
+  $('tShort').textContent='short sits (10 seconds): '+(J.short?'on':'off');
+  $('tStone').textContent='stone mode (colour): '+(J.stone?'on':'off');
+  $('test').hidden=false;
+}
+const closeTest=()=>{$('test').hidden=true};
+$('tQuick').onclick=()=>{J.quick=!J.quick;save();openTest();render()};
+$('tShort').onclick=()=>{J.short=!J.short;save();openTest()};
+$('tStone').onclick=()=>{J.stone=!J.stone;save();setHold(0);openTest();render()};
+$('tNext').onclick=()=>{if(sitting)cancelSit();J.off++;save();lastCount=countToday();render()};
+$('tEnd').onclick=()=>{if(sitting)cancelSit();if(!J.start)J.start=key(today());J.off+=Math.max(0,DAYS-dayIdx());save();closeTest();render()};
+$('tReset').onclick=()=>{if(sitting)cancelSit();J=blank();save();try{localStorage.removeItem('referent-workshop-vol')}catch(e){}location.reload()};
+$('tClose').onclick=closeTest;
+$('test').addEventListener('click',e=>{if(e.target.id==='test')closeTest()});
+$('qSit').onclick=quickSit;
+$('qNext').onclick=()=>{J.off++;save();lastCount=countToday();render()};
+
+/* ---- first visit: in Safari, how to add referent to the home screen; at home, the bell ---- */
+{
+  const standalone=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  const SHARE='<svg class="shr" viewBox="0 0 20 24" aria-label="Share"><path d="M10 2v13M5.5 6.5 10 2l4.5 4.5M6.5 10H3v12h14V10h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  const VOL='<p class="sub">Make sure your volume is up.<br>A bell ends each sit.</p>';
+  let seenVol=false;try{seenVol=localStorage.getItem('referent-workshop-vol')==='1'}catch(e){}
+  const h=$('hint');
+  if(window.parent!==window){}else if(ios&&!standalone){
+    // every visit in Safari: a journey begun here would not carry over to the home screen
+    h.innerHTML='<div class="hbox"><p>Tap '+SHARE+' Share, then <b>Add to Home Screen</b>, and open referent from there.</p>'+VOL+'<p class="ok">tap to close</p></div>';
+    h.hidden=false;
+  }else if(standalone&&!seenVol){
+    h.innerHTML='<div class="hbox">'+VOL+'<p class="ok">tap to begin</p></div>';
+    h.hidden=false;
+  }
+  h.onclick=()=>{h.hidden=true;if(standalone)try{localStorage.setItem('referent-workshop-vol','1')}catch(e){}};
+}
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(sitting&&Date.now()-t0>=dur)finish(new Date(t0));else{if(sitting)wake(true);render()}}});
+setInterval(()=>{if(!sitting&&!holding&&!starting)render()},60000);
+/* a sit survives the app being closed or reloaded (an update, or iPhone closing it in the background):
+   reopened, it carries on, or ends as it would have, so today's count is kept (v0.66) */
+if(J.sitT0&&J.start){t0=J.sitT0;dur=J.sitDur||180e3;
+  if(Date.now()-t0>=dur)finish(new Date(t0));
+  else{sitting=true;wake(true);render();setHold(J.stone?0:1);timer=setInterval(tick,250);tick()}}
+referentTrack.prepare(J.short?10e3:MINS*60e3); /* the sit's track, made ahead of the first touch */
+/* the tester's 'play the sign': the hold's animation on its own, then back */
+window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>{if(!sitting)setHold(p)})(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{if(!sitting)setHold(0)},1400)};requestAnimationFrame(step)};
+/* the tester's 'play the opening': the hold that begins a journey, then the opening. A journey under way is set aside for it and put back afterwards */
+const runP=(ms,f,done)=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
+window.demoOpening=()=>{if(starting||sitting)return;const keep=J.start?JSON.stringify(J):null;J=Object.assign(blank(),{seenHow:true,quick:J.quick,short:J.short,m61:true});render();runP(BEGIN_HOLD,p=>setHold(p),()=>{setHold(1);beginAnim();if(keep)setTimeout(()=>{J=Object.assign(blank(),JSON.parse(keep));save();render()},19000)})};
+referentWord($('paneWord'),'ma');
+window.referentHowNow=()=>({stage:howStage(),text:[howLine()],tips:['Interrupted? Hold it again to stop. That one won\'t count.']});
+function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-workshop-seen-arrive')}catch(e){}
+  if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full)firstSeen()}else if(full)render()}
+window.referentShown=()=>lessonSync(true);
+lessonSync(false);
+render();
+}
+</script>
+<script src="paper.js"></script>
+<script>referentPaper(document.querySelector('#howPage .panes'));referentPaper(document.querySelector('#review'))</script>
+</body>
+</html>
