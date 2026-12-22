@@ -497,7 +497,7 @@ function canHold(i){
   if(running!==i&&l.slice(0,i).some(x=>!x.d))return false; /* one at a time, in order (Kevin, Dec 21) */
   return running===i||(!l[i].d&&running===null);
 }
-const paused=()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}}; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
+const paused=()=>false&&(()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}})() /* practices keep going after their first 7 full days (Kevin, Dec 22); the rest while the others opened is off */; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
 function holdThing(i){
   if(!canHold(i))return;
   const l=editToday();

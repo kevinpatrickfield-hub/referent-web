@@ -89,7 +89,7 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>{const d=new Date();d.setDate(d.getDate()+(J.off||0));return ymd(d)};
 const dayN=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
-const paused=()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)===2&&!J.start&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}}; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
+const paused=()=>false&&(()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)===2&&!J.start&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}})() /* practices keep going after their first 7 full days (Kevin, Dec 22); the rest while the others opened is off */; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
 if(!J.m)J.m={};
 const VER=()=>J.number||1,free=()=>VER()>=4,split=()=>!free();const TOTAL=()=>TOTALS[Math.min(3,VER())-1];
 const levelOn=d=>J.start?Math.min(CPS[Math.min(3,VER())-1]-1,Math.max(0,Math.floor((dayN(d)-dayN(J.start))/PER))):0; /* which 7 of this version's 21 */
