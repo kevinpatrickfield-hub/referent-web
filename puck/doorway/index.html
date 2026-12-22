@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#151413">
 <title>dream as the doorway · puck mockup</title>
 <style>
+@font-face{font-family:Outfit;src:url(fonts/Outfit.ttf) format("truetype");font-weight:100 900;font-display:block}
 :root{color-scheme:dark;--ink:#faf9f6;--soft:#7f7c78}
-html,body{margin:0;height:100%;background:#151413;color:var(--soft);font:14px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:#151413;color:var(--soft);font:14px/1.5 Outfit,-apple-system,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px 12px;box-sizing:border-box}
 .puck{width:min(86vw,520px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a29d95,#86817a 60%,#77726b);
   box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 2px 3px rgba(255,255,255,.18),inset 0 -3px 6px rgba(0,0,0,.25);display:grid;place-items:center;touch-action:none}
@@ -44,14 +45,14 @@ p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
 </main>
 <script src="../../home/signs.js"></script>
 <script>
-/* dream as the doorway on the puck (mockup v0.19, Dec 22; v0.19: tilt, with weight (a soft spring): origin's loose lines lean a little with the way the phone is held, and settle home exactly; v0.18: true size, matched once against a bank card held upright; the dream's words as told, shuffled, or recombined into little pairs; v0.17: origin's lines swell out to cover most of the puck, then shrink as they turn and lock home; v0.16: the evening as Kevin drew it: origin back into the point, the point opens into the iris and its pupil with no lid, into the pupil for am I dreaming?, back out as the lid and lashes come into view, and the lid closes; v0.15: after the dream the white rim draws in and becomes the point, and the day begins; v0.14: the iris is there from the start and the lid uncovers it, slower, the lid lifting a little more as you go in; v0.13: the iris never touches the lid, growing from the point as it lifts; inside the pupil a thin white rim stays round the edge; v0.12: the lid oblong and a little flatter, lines a little thinner, no lower lid, each lash halfway between square to the lid and square to the rim; v0.11: Kevin's drawn eye: white lines on black, two lids apart at the corners, a solid white iris with a black pupil, five floating lashes on lines from the centre; the lower lid switchable; v0.10: a 1 s hold opens the day's resting face; the eye with a line through it, or the rising sun; the big eye, white with a black pupil, its lid rolling round it; closed all night; v0.9: the resting face looks like a watch (hour marks subdivided) and tells no time; v0.8: no stone, the point at rest; the day's resting face, a quick or slow wake from it, and the crossing into white; v0.7: words round the whole edge, the dream\'s words one at a time, am I dreaming? at night; v0.6 rests on the symbol with its words round the edge; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
+/* dream as the doorway on the puck (mockup v0.20, Dec 22; v0.20: the lettering in Outfit Regular; v0.19: tilt, with weight (a soft spring): origin's loose lines lean a little with the way the phone is held, and settle home exactly; v0.18: true size, matched once against a bank card held upright; the dream's words as told, shuffled, or recombined into little pairs; v0.17: origin's lines swell out to cover most of the puck, then shrink as they turn and lock home; v0.16: the evening as Kevin drew it: origin back into the point, the point opens into the iris and its pupil with no lid, into the pupil for am I dreaming?, back out as the lid and lashes come into view, and the lid closes; v0.15: after the dream the white rim draws in and becomes the point, and the day begins; v0.14: the iris is there from the start and the lid uncovers it, slower, the lid lifting a little more as you go in; v0.13: the iris never touches the lid, growing from the point as it lifts; inside the pupil a thin white rim stays round the edge; v0.12: the lid oblong and a little flatter, lines a little thinner, no lower lid, each lash halfway between square to the lid and square to the rim; v0.11: Kevin's drawn eye: white lines on black, two lids apart at the corners, a solid white iris with a black pupil, five floating lashes on lines from the centre; the lower lid switchable; v0.10: a 1 s hold opens the day's resting face; the eye with a line through it, or the rising sun; the big eye, white with a black pupil, its lid rolling round it; closed all night; v0.9: the resting face looks like a watch (hour marks subdivided) and tells no time; v0.8: no stone, the point at rest; the day's resting face, a quick or slow wake from it, and the crossing into white; v0.7: words round the whole edge, the dream\'s words one at a time, am I dreaming? at night; v0.6 rests on the symbol with its words round the edge; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
    Kevin: dream is how the puck shuts off at night and wakes in the morning; the eye shuts, the eye opens, and from the eye
    the axes form; with dream mode on, the stone is taken out. The eye is dream's (dream/index.html); the axes and their
    timing are the opening sketch's (claude.ai artifact "referent · opening"), drawn at the puck's 466 x 466 screen. */
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 const N=466,C=233;let DPR=1;
 function fit(){DPR=Math.min(3,Math.max(1,(cv.getBoundingClientRect().width*(devicePixelRatio||1))/N));cv.width=cv.height=Math.round(N*DPR)}
-fit();addEventListener('resize',fit);
+fit();addEventListener('resize',fit);document.fonts&&document.fonts.load('400 20px Outfit');
 /* true size (v0.18): the case 56 mm across, the screen 44 mm; matched once on each device against a bank card held upright (54 x 85.6 mm) */
 const SZ_KEY='puck-doorway-mm';let MM=+localStorage.getItem(SZ_KEY)||(matchMedia('(pointer:coarse)').matches?5.9:3.78);
 const setMM=v=>{MM=Math.max(2,Math.min(12,v));document.body.style.setProperty('--mm',MM+'px')};setMM(MM);
@@ -188,7 +189,7 @@ function hole(r,band=WEIGHT){g.setTransform(DPR,0,0,DPR,0,0);if(r<=0)return;g.fi
 /* what is inside: the dream, told (dream's speaking sign, its height following the voice; the line from dream's tell page),
    or the intention, said 3 times (dream's night page) */
 function words(txt,y,size,c,a){if(a<=0)return;g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=a;g.fillStyle=rgb(c);g.textAlign='center';g.textBaseline='middle';
-  g.font=`${size}px -apple-system,"Helvetica Neue",Arial,sans-serif`;g.fillText(txt,C,y);g.globalAlpha=1}
+  g.font=`${size}px Outfit,-apple-system,sans-serif`;g.fillText(txt,C,y);g.globalAlpha=1}
 function dreamView(a,t){if(a<=0)return;g.setTransform(DPR*1.6,0,0,DPR*1.6,DPR*C,DPR*(C-14));
   const lv=.35+.65*Math.abs(Math.sin(t*2.1)*Math.sin(t*.73+1)),h=12*lv;g.globalAlpha=a;g.strokeStyle=rgb(INK);g.lineWidth=5;g.lineCap='round';g.lineJoin='round';
   g.beginPath();g.moveTo(-45,h);for(let i=1;i<=5;i++){const x=-45+18*i;g.lineTo(x,-h);if(i<5)g.lineTo(x,h)}g.stroke();g.globalAlpha=1;
@@ -213,7 +214,7 @@ function wordsView(t,kept,a=1){const i=Math.floor(t/WORD_T),f=t/WORD_T-i;
   kept.forEach((k,j)=>{const since=t-k*WORD_T-(kept.at?0:0),born=sm(k*WORD_T,k*WORD_T+.6,t);
     if(born<=0)return;const y=mix(C-14,C+56,ez(born)),sz=mix(28,17,ez(born));
     const row=kept.filter(x=>x*WORD_T<=t),n=row.length,idx=row.indexOf(k),x=C+(idx-(n-1)/2)*(WMODE==='pairs'?0:72)*ez(born),yy=WMODE==='pairs'?(idx-(n-1)/2)*24*ez(born):0;
-    g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=a;g.fillStyle=rgb(INK);g.textAlign='center';g.textBaseline='middle';g.font=`${sz.toFixed(1)}px -apple-system,"Helvetica Neue",Arial,sans-serif`;g.fillText(DREAM_WORDS[k],x,y+yy);g.globalAlpha=1})}
+    g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=a;g.fillStyle=rgb(INK);g.textAlign='center';g.textBaseline='middle';g.font=`${sz.toFixed(1)}px Outfit,-apple-system,sans-serif`;g.fillText(DREAM_WORDS[k],x,y+yy);g.globalAlpha=1})}
 function nightView(a,t){words('am I dreaming?',C-8,26,INK,a);words('say it aloud, 3 times',C+30,16,GREY,a*(1-sm(8,10,t)))}
 
 /* ---- at rest (v0.6, Kevin; v0.8 takes the stone out): the opening and closing screen is the point, with
@@ -281,7 +282,7 @@ const STONE=new Path2D('M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 
 /* as the philosophy thread's opening screen, option A (device/puck-screens/puck-opening-am-i-dreaming-v1.png): a small, bold stone;
    "referent" in white over the top, "am I dreaming?" in grey along the bottom, both widely spaced */
 const SK=.17,TR=176;                              // the stone's scale (119 px wide), and the radius the words run on
-function arcText(txt,centre,low,a,col,size,G1,G2){g.save();g.globalAlpha=a;g.fillStyle=rgb(col);g.font=`300 ${size}px -apple-system,"Helvetica Neue",Arial,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+function arcText(txt,centre,low,a,col,size,G1,G2){g.save();g.globalAlpha=a;g.fillStyle=rgb(col);g.font=`400 ${size}px Outfit,-apple-system,sans-serif`;g.textAlign='center';g.textBaseline='middle';
   const cw=c=>c===' '?G2:g.measureText(c).width+G1,cs=[...txt],span=(cs.reduce((x,c)=>x+cw(c),0)-G1)/TR;
   let th=low?centre+span/2:centre-span/2;
   cs.forEach(c=>{const w=cw(c)/TR,mid=low?th-(w-G1/TR)/2:th+(w-G1/TR)/2;
@@ -291,7 +292,7 @@ function arcText(txt,centre,low,a,col,size,G1,G2){g.save();g.globalAlpha=a;g.fil
 /* v0.7 (Kevin): option C, the words round the whole edge, read as you turn it: just the two, "referent" in white and
    "am I dreaming?" in grey, each once, spread so together they fill the circle */
 function ringWords(a){if(a<=0)return;g.setTransform(DPR,0,0,DPR,0,0);g.save();g.globalAlpha=a;g.textAlign='center';g.textBaseline='middle';
-  g.font='300 19px -apple-system,"Helvetica Neue",Arial,sans-serif';
+  g.font='400 19px Outfit,-apple-system,sans-serif';
   const parts=[['referent',INK],['am I dreaming?',GREY]],chars=[];parts.forEach(([txt,col],pi)=>{[...txt].forEach(c=>chars.push({c,col,w:c===' '?6:g.measureText(c).width}));chars.push({gap:true})});
   const R=TR,circ=2*Math.PI*R,natural=chars.reduce((x,q)=>x+(q.gap?0:q.w),0),letters=chars.filter(q=>!q.gap).length;
   const sp=(circ-natural)/(letters+2*3),gap=3*sp;   // even letter spacing, and a wider gap (three spaces) between the two
@@ -313,7 +314,7 @@ function clockFace(a){if(a<=0||FACE==='plain')return;g.setTransform(DPR,0,0,DPR,
     g.lineWidth=hour?(cw&&card?3:2.4):1.3;g.globalAlpha=a*(cw&&card?.85:hour?.55:.4);g.strokeStyle=rgb(cw&&card?INK:GREY);
     g.beginPath();g.moveTo(C+r0*c,C+r0*s);g.lineTo(C+221*c,C+221*s);g.stroke()}
   if(FACE==='cwn'){g.globalAlpha=a*.9;g.fillStyle=rgb(INK);g.beginPath();g.moveTo(C,C-222);g.lineTo(C-6.5,C-205);g.lineTo(C+6.5,C-205);g.closePath();g.fill()}   // north: a small solid triangle
-  if(FACE==='cwl'){g.font='500 13px -apple-system,"Helvetica Neue",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  if(FACE==='cwl'){g.font='400 13px Outfit,-apple-system,sans-serif';g.textAlign='center';g.textBaseline='middle';
     ['N','E','S','W'].forEach((L,k)=>{const th=k*Math.PI/2-Math.PI/2;g.globalAlpha=a*(k?.6:.9);g.fillStyle=rgb(k?GREY:INK);
       g.save();g.translate(C+212*Math.cos(th),C+212*Math.sin(th));g.rotate(th+Math.PI/2);g.fillText(L,0,0);g.restore()})}
   g.restore()}
