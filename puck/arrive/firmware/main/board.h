@@ -26,6 +26,7 @@
 #define AUDIO_RATE 16000
 
 esp_err_t board_init(void);
+void *board_i2c_bus(void);   /* i2c_master_bus_handle_t */
 
 /* display: 466 x 466 grey frame, mapped to warm RGB565 and sent in bands */
 void display_push(const uint8_t *grey);
