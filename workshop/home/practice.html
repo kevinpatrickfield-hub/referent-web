@@ -39,7 +39,7 @@ body.picking #pick{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s
 body.picking #vShow{touch-action:none} /* the swipe is ours, not the page's */
 #pd{position:absolute;top:92px;left:40px;right:40px;text-align:center;color:var(--info);font-style:italic;font-size:15px;line-height:1.35}
 #pb{position:absolute;top:168px;left:50px;right:50px}#pb svg{margin:0!important;max-width:none!important}
-#pt{position:absolute;top:206px;left:0;right:0;text-align:center;color:var(--info);font-size:13px}
+#pt{position:absolute;top:206px;left:44px;right:44px;line-height:1.4;text-align:center;color:var(--info);font-size:13px}
 #pdots{position:absolute;bottom:calc(62px - var(--cy,0px)*.4);left:60px;right:60px;text-align:center;line-height:0;z-index:4;transition:opacity .6s}#pdots i{display:inline-block;width:20px;height:3px;border-radius:2px;background:#4a4845;margin:0 5px;vertical-align:middle}#pdots i.dn{background:var(--ink)}#pdots i.on{height:6px;width:28px}#pdots i.on:not(.dn){background:#8a8784} /* the 7 as short marks, so they don't echo wonder's 3 dots (Kevin, Dec 20); the chosen one a little thicker */ /* bigger dots, a fainter, thinner ring (Kevin, Dec 20) */ /* the 7: done white, not yet an empty circle; the chosen one ringed, as today is on arrive's ring (Kevin, Dec 20) */body.busy #pdots{opacity:0}
 #edit{position:absolute;top:8px;right:10px;padding:10px;color:var(--info);font-size:13px}
 #name{position:absolute;bottom:0;left:2px;padding:12px;z-index:5;color:var(--info);font-size:12px}
@@ -56,7 +56,7 @@ body.busy #name{opacity:0!important;pointer-events:none!important;transition:opa
 /* the sit: no timer, only the question and what to do (Kevin, Dec 20) */
 #run{position:absolute;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:9}
 #run.on{display:flex}
-#dw{position:relative;width:300px;height:300px}
+#dw{position:relative;width:300px;height:300px;touch-action:none;-webkit-touch-callout:none}
 #dial{display:none}
 #ov{position:absolute;inset:8%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #q{font-size:17px;line-height:1.3;color:var(--info);font-style:italic;max-width:100%}
@@ -149,7 +149,7 @@ const DEFAULTS=[
   Object.assign(P('ask1','ask','','',24,[S('respond',1)]),{qs:Q24,open:1}),
   Object.assign(P('ask2','ask · set 2','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[1]}),
   Object.assign(P('ask3','ask · set 3','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[2]}),
-  P('stream','pour','','',3,[S('respond',7),S('quiet',3)],0,12),
+  P('stream','pour','','',3,[S('respond',7),S('quiet',3)]), /* no gap: pour runs on time alone and the microphone never opens, so 'nothing is recorded' holds (Kevin, Dec 22) */
   P('note','name',SIX,'',1,[S('note',20),S('listen',5),S('quiet',5)]),
   P('sharew','dwell, written','what is this?','',3,[S('quiet',5),S('write',7)]),
   Object.assign(P('sharev','dwell, with video','what is this?','',3,[S('respond',5),S('listen',5)]),{video:true}),
@@ -169,6 +169,7 @@ let list;try{list=JSON.parse(localStorage.getItem(KEY)).list}catch(e){}
 if(!Array.isArray(list)){try{const old=JSON.parse(localStorage.getItem('referent-workshop-timer-3')).list.filter(p=>!p.id);if(old.length)list=clone(DEFAULTS).concat(old)}catch(e){}}
 if(!Array.isArray(list))list=clone(DEFAULTS);
 DEFAULTS.forEach(d=>{if(!list.some(p=>p.id===d.id))list.push(clone(d))});
+list.forEach(p=>{if(p.id==='stream')p.gap=0});
 ['ask1','askt'].forEach(id=>{const i=list.findIndex(p=>p.id===id),d=DEFAULTS.find(x=>x.id===id);if(i>=0&&!list[i].open)list[i]=clone(d)}); /* the 24 replace the 36 (Kevin, Dec 21) */  
 /* the new names reach a saved list, unless you renamed it yourself (Kevin, Dec 20): share is dwell, the stream is pour (follow stays follow, together), labeling and note are name */
 {const OLD={share:'share',stream:'the stream',note:'labeling',sharew:'share, written',sharev:'share, with video',sharet:'share, together',notet:'note, together'};
@@ -199,6 +200,11 @@ function bars(p){const st=[...(gazeMin(p)?[S('gaze',gazeMin(p))]:[]),...(+p.pre?
     else{h+=rect(0,w,BAR[s.kind]??'');if(s.kind==='note')h=h.replace(/fill="#faf9f6"\/>$/,'fill="none" stroke="#faf9f6" stroke-dasharray="1 3"/>')}x+=w});
   const H=two?24:10,lab=two?`<text x="-8" y="9" fill="#808080" font-size="10" text-anchor="end">A</text><text x="-8" y="23" fill="#808080" font-size="10" text-anchor="end">B</text>`:'';
   return `<svg viewBox="${two?-16:0} 0 ${W+(two?16:0)+40} ${H}" style="width:100%;max-width:380px;margin:22px 0 0;display:block">${lab}${h}<text x="${W+8}" y="${two?16:9}" fill="#faf9f6" font-size="11">${p.rounds>1?'× '+p.rounds:''}</text></svg>`}
+/* before it begins, each practice says plainly what happens to your voice (Kevin, Dec 22). True to the code: the microphone
+   opens only for a step that plays back; recordings live in memory and are dropped as soon as they've played */
+function privacy(p){const k=p.steps.map(x=>x.kind),back=k.includes('listen'),two=k.includes('a')||k.includes('b'),speak=two||k.includes('respond')||k.includes('reflect');
+  if(back)return p.video?'you\u2019ll see and hear yourself, then it\u2019s deleted':'you\u2019ll hear yourself, then it\u2019s deleted';
+  if(two)return 'nothing is recorded';if(speak)return 'nothing is recorded. no one will hear this, not even you';return ''}
 const wide=()=>matchMedia('(min-width:760px)').matches;
 const DESC={share:'one question, answered again and again',echo:'say back what you heard, as plainly as you can',drift:'one thought leads to the next',gaze:'looking, with no words at all',
   ask1:'a new question each time, answered and let go',ask2:'a new question each time, answered and let go',ask3:'a new question each time, answered and let go',stream:'keep going, without stopping',
@@ -294,7 +300,10 @@ function forgetGaze(){vid.classList.remove('on');try{vid.pause()}catch(e){}vid.s
 function forget(){listening=false;try{player.pause()}catch(e){}player.onended=null;player.removeAttribute('src');try{player.load()}catch(e){}
   if(recURL)URL.revokeObjectURL(recURL);recURL='';recs=[];chunks=[];$('tapListen').style.display='none'}
 function playNext(){if(!listening)return;if(recURL){URL.revokeObjectURL(recURL);recURL=''}
-  const b=recs.shift();if(!b){listening=false;if(cur.skip&&running&&seq[idx].kind==='listen'&&!busy)advance();return}recURL=URL.createObjectURL(b);player.src=recURL;player.onended=playNext;
+  const b=recs.shift();if(!b){listening=false;if(cur.skip&&running&&seq[idx].kind==='listen'&&!busy)advance();return}recURL=URL.createObjectURL(b);player.ontimeupdate=null;player.onpause=null;
+  if(b._n){const a=Math.max(0,b._a-.15),z=b._z+.3;let gone=false;const next=()=>{if(gone)return;gone=true;player.ontimeupdate=player.onpause=null;setTimeout(playNext,500)};
+    player.src=recURL+'#t='+a.toFixed(2);player.onended=next;player.ontimeupdate=()=>{if(player.currentTime>=z){player.pause();next()}}}
+  else{player.src=recURL;player.onended=playNext}
   const q=player.play();if(q&&q.catch)q.catch(()=>{$('tapListen').style.display='inline-block'})}
 function listen(){session('playback');if(!recs.length){$('sub').textContent='nothing was recorded';return}listening=true;playNext()}
 $('tapListen').addEventListener('click',()=>{$('tapListen').style.display='none';player.play().catch(()=>{})});
@@ -327,6 +336,7 @@ const needsMic=s=>s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec|
 function showQ(r){const q=cur.qs?cur.qs[Math.min(r,cur.qs.length-1)]:(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').classList.toggle('long',q.length>40);$('q').classList.toggle('xlong',q.length>85);$('q').classList.toggle('xxlong',q.length>130)}
 const RP=['say back what you heard, plainly','say how it made you feel'];
 async function startStep(){const s=seq[idx];if(idx===0)bell();else chime();showQ(s.r);if(s.rf&&cur.rp!=null){$('q').textContent=RP[cur.rp];$('q').classList.remove('long','xlong','xxlong')}if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
+  if(idx===0){const pv=privacy(cur);if(pv){$('sub').textContent=pv;setTimeout(()=>{if($('sub').textContent===pv)$('sub').textContent=''},7000)}}
   document.querySelectorAll('#words span').forEach(e=>e.classList.toggle('on',e.dataset.k===(s.w||s.kind)));
   t0=Date.now();tEnd=t0+(devQuick()?Math.max(1200,10000*(+s.min||0)/Math.max(.01,seq.reduce((a,x)=>a+(+x.min||0),0))):s.min*60000);lastTick=0;lastVoice=t0;clearInterval(tick);tick=setInterval(step,200);
   if(cur.video)showVid(s);
@@ -356,9 +366,12 @@ $('endBtn').addEventListener('click',()=>stopAll());
 $('nextBtn').addEventListener('click',()=>{if(running&&!busy)advance()});
 $('dw').addEventListener('click',()=>{if(running&&!busy&&cur&&cur.open&&seq[idx].kind!=='note'&&Date.now()-t0>2500)advance()}); /* ask: a tap goes on to the next question */
 
-/* labeling: a tap on the dial records a few words; a circle completes in 10 seconds, or tap again to stop */
-function endNote(){noteT0=0;stopRec()}
-$('dw').addEventListener('click',()=>{if(!running||seq[idx].kind!=='note'||!stream)return;if(noteT0){endNote();return}noteT0=Date.now();startRec()});
+/* name: hold the dial to speak, let go to finish (at most 10 seconds), as everything else here is held (Kevin, Dec 22).
+   The silence before and after the words is noted, so playback runs word after word with a short breath between */
+let noteA=null,noteZ=null;
+function endNote(){if(!noteT0)return;const a=noteA,z=noteZ;noteT0=0;stopRec().then(()=>{const b=recs[recs.length-1];if(b&&a!=null&&!b._n){b._n=1;b._a=a/1000;b._z=z/1000}})}
+$('dw').addEventListener('pointerdown',e=>{if(!running||seq[idx].kind!=='note'||!stream||noteT0)return;e.preventDefault();try{$('dw').setPointerCapture(e.pointerId)}catch(_){}noteA=noteZ=null;noteT0=Date.now();startRec()});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>$('dw').addEventListener(t,()=>{if(noteT0)endNote()}));
 
 /* the sign in the middle: the voice as a circle when the microphone listens, the note's circle, or a quiet ring while listening */
 /* the voice as a quiet sawtooth line: flat in silence, a little taller as you speak */
@@ -368,6 +381,7 @@ function frame(){if(!running)return;const s=seq[idx],now=Date.now();let h='';
   if(stream){const l=level();floor=l<floor?l:floor+(l-floor)*.003;const dt=Math.min(100,now-(frame.t||now));frame.t=now;
    /* speech, not a tap: voice must last about half a second (a word or two) before it counts */
    voiced=l>Math.max(VOICE,floor*3)?voiced+dt:Math.max(0,voiced-dt*.5);if(voiced>=450)lastVoice=now;  /* voice is well above the room's own noise, which a laptop mic often lifts */
+   if(noteT0&&l>Math.max(VOICE,floor*3)){const t=now-noteT0;if(noteA==null)noteA=t;noteZ=t}
    lvl=lvl*.7+Math.min(1,l*12)*.3}
   /* cutting the silences: the recording pauses after 1.2 seconds without voice, and resumes when you speak again */
   if(cur.skip&&mr&&!mr._g&&s.kind==='respond'){const q=now-lastVoice>1200;try{if(q&&mr.state==='recording')mr.pause();else if(!q&&mr.state==='paused')mr.resume()}catch(e){}}
@@ -462,7 +476,7 @@ window.completeDay=undo=>{const ps=PRAC(),p=document.body.classList.contains('pi
 function afterRun(){sDraw(0);$('stoneS').style.opacity=1;BUSY(false);if(nextVer()){location.reload();return}room()}
 /* the picker: the names in a row, the one in the middle where the name was */
 function pick(i){const ps=PRAC();pi=(i+ps.length)%ps.length;const p=ps[pi];cur=p;
-  $('pd').textContent=p.d||DESC[p.id]||p.q||'';$('pb').innerHTML=bars(p).replace(/<text[^>]*>[^<]*<\/text>/g,'');$('pt').textContent='';$('pkm').textContent=fm(p); /* the length stays under the name, where it was, while picking (Kevin, Dec 21) */
+  $('pd').textContent=p.d||DESC[p.id]||p.q||'';$('pb').innerHTML=bars(p).replace(/<text[^>]*>[^<]*<\/text>/g,'');$('pt').textContent=privacy(p);$('pkm').textContent=fm(p); /* the length stays under the name, where it was, while picking (Kevin, Dec 21) */
   $('nmrow').innerHTML=ps.map((q,j)=>`<span data-j="${j}" class="${j===pi?'on':Math.abs(j-pi)===1?'nb':'far'}" style="left:${(j-pi)*120}px">${esc(NM(q))}</span>`).join('');
   dots7(pi)}
 function openPick(){const ps=PRAC(),c=chosenP();pick(c?ps.indexOf(c):0);void $('nmrow').offsetWidth;$('pk').textContent='';document.body.classList.add('picking')}
