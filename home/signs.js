@@ -24,6 +24,10 @@ const G={
   flow:c=>P(c,WAVE),
   reflect:(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);return P(c,`M-42 ${h}L-14 -${h}L-14 ${h}L14 -${h}L14 ${h}L42 -${h}`)}, /* a saw wave, 5 strokes (Kevin, Dec 20); also the one sign for speaking: its height follows the voice, lv 0 (flat) to 1 (the sign) to 1.25 (loud) */
   carry:c=>`<g transform="rotate(14)">${P(c,'M-34 -5.0A34 14 0 1 1 34 -5.0A34 14 0 1 1 -34 -5.0ZM-34 -5.0V5.0A34 14 0 0 0 34 5.0V-5.0')}</g>`,
+  droplet:c=>`<path d="M0 -30 C12 -10 21 2 21 13 A21 21 0 0 1 -21 13 C-21 2 -12 -10 0 -30 Z" stroke="${c}"${A}/>`, /* the Sunday sit (Kevin, Dec 22) */
+  bloom:(c,d)=>[...Array(9).keys()].map(i=>{const a=(i/9*360-90)*Math.PI/180;return D(d||c,(32*Math.cos(a)).toFixed(2),(32*Math.sin(a)).toFixed(2),5)}).join('')+`<g transform="translate(0 -0.88) scale(0.44)"><path d="M0 -30 C12 -10 21 2 21 13 A21 21 0 0 1 -21 13 C-21 2 -12 -10 0 -30 Z" fill="none" stroke="${c}" stroke-width="11.36" stroke-linejoin="round"/></g>`, /* nine dots round the droplet (Kevin, Dec 22); d greys the dots alone */
+  stream:c=>[-10,10].map(o=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-36+72*t,y=o-11*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}return P(c,d)}).join(''), /* retreats: two of flow's waves, parallel (Kevin, Dec 22) */
+  incense:c=>P(c,'M-5.5 -38.5C-5.5 -24 -14.3 -13 -14.3 -1.4C-14.3 14.5 14 13.5 14 25.6C14 33 4.5 38.2 -0.3 38.5'), /* the wisp Kevin drew and chose (Dec 22), an even line */
   dream:c=>P(c,'M-36 -6C-22 14 22 14 36 -6')+L(c,-24.48,5.6,-28.68,16.6)+L(c,-8.64,10.4,-10.04,21.4)+L(c,8.64,10.4,10.04,21.4)+L(c,24.48,5.6,28.68,16.6),
 };
 /* g(name, colour): the sign's shapes; svg(name, colour, class): the sign in its own 100-unit svg */

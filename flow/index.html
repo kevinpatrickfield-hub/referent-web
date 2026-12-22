@@ -409,7 +409,9 @@ function step(fresh){
 }
 function finish(ring){
   clearInterval(tick);running=false;wake(false);prac(-1);
-  if(R&&R.only!=null){const D=dayOn(R.f);if(D){D.done[R.only]=Date.now()}}
+  if(R&&R.only!=null){const D=dayOn(R.f);if(D){D.done[R.only]=Date.now();
+    if(nextJ(D,blocks(FLOWS[R.f],D.size,D.tog).b.length)<0)st.whole=(st.whole||0)+1}} /* a flow through the day is whole when its last practice is done */
+  else if(R)st.whole=(st.whole||0)+1; /* complete flows, counted (Dec 22): one opens bloom and carry. A flow stopped early isn't counted */
   st.run=null;save();
   $('rrow').querySelectorAll('.s').forEach(e=>e.classList.remove('now'));
   $('run').classList.add('fade');setTimeout(()=>cancelAnimationFrame(sitRaf),1500);
