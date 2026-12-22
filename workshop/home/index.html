@@ -95,7 +95,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
       <button id="tOpening"></button>
       <button id="tPlayOpening">play the opening</button>
       <button id="tResearch">research</button>
-      <button id="tDream">dream</button>
+      <button id="tDream">dream’s settings</button>
       <button id="tGather" hidden>gather</button> <!-- the old circle gather, off the menu (Kevin, Dec 22) -->
       <button id="tPhoto"></button>
       <span class="nm">sample gallery</span><span><button class="tSam" data-c="7">7 s</button> <button class="tSam" data-c="10">10 s</button> <button class="tSam" data-c="20">20 s</button></span>
@@ -114,9 +114,10 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="signs.js"></script>
 <script src="research.js"></script>
 <script src="keep.js"></script>
+<script src="night.js"></script>
 <script>
 {
-const VERSION='2.73',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='2.80',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -322,17 +323,20 @@ let nameT=0,opening=false;
 function say(el,txt,ms){document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));clearTimeout(nameT);
   const n=el.querySelector('.nm');n.textContent=txt;void n.offsetWidth;n.classList.add('on');nameT=setTimeout(()=>n.classList.remove('on'),ms)}
 const frames={};
+/* a practice's frame, made once; f.ready resolves when it has loaded (dream mode loads dream ahead, unseen) */
+function make(a){
+  let f=frames[a.id];
+  if(!f){f=document.createElement('iframe');f.className='frame';f.title='referent · '+a.id;
+    f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');
+    f.ready=new Promise(ok=>{f.addEventListener('load',()=>{if(a.id==='flow'||a.id==='dream'){setTimeout(ok,120);return} /* flow and dream lay themselves out on the whole screen */try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}#name{right:auto!important;left:2px!important}html.emb{overflow:hidden}html.emb body{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fk,1))!important;overflow:visible!important}#holdArea::before,#camHold::before,#home.screen::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(var(--cy,0px)*-1)}html.emb #stage,html.emb #stg{overflow:visible!important}#holdS::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(282px - 413px - var(--cy,0px))}#holdArea:has(~#mins)::before{bottom:calc(var(--cy,0px)*-1 - 46px)}#devb{top:calc(var(--fy,0px)/var(--fk,1)*-1)!important;margin-right:calc(-1 * var(--cr,0px))!important}#name,#again{margin-left:var(--cl,0px)!important;margin-bottom:calc(-1 * var(--cy,0px))!important}#back,#out{margin-right:calc(-1 * var(--cr,0px))!important;margin-bottom:calc(-1 * var(--cy,0px))!important}';fitFrame(f);pin(f) /* names bottom left, the way out bottom right (Kevin, Dec 17) */;f.contentDocument.head.appendChild(st);if(a.id!=='orient'){const nm=f.contentDocument.getElementById('name');if(nm)nm.addEventListener('click',e=>{if(f.contentDocument.body.classList.contains('busy'))return;e.stopImmediatePropagation();e.preventDefault();window.referentLesson(a.id)},true)} /* a practice's name, bottom left, opens its lesson (Kevin, Dec 20) */}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
+    f.src=a.page+(a.page.includes('?')?'&':'?')+'v='+VERSION+(a.id==='dream'?'&t='+Date.now():'');$('stage').appendChild(f);frames[a.id]=f} /* dream changes on its own, so its address is always new */
+  return f}
 function open(a){
   if(opening)return;
   if(a!==ORIENT&&H.open!==a.id&&window.referentResearch&&referentResearch.before(()=>open(a)))return; /* research: asked once, before the first practice (Kevin, Dec 20) */
   if(H.open!==a.id&&window.referentResearch&&referentResearch.around&&referentResearch.around(a.id,'before',()=>open(a)))return; /* reflect: a colour before witness and flow, if switched on (Dec 22) */
   opening=true;
-  let f=frames[a.id];
-  let ready=Promise.resolve();
-  if(!f){f=document.createElement('iframe');f.className='frame';f.title='referent · '+a.id;
-    f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');
-    ready=new Promise(ok=>{f.addEventListener('load',()=>{if(a.id==='flow'||a.id==='dream'){setTimeout(ok,120);return} /* flow and dream lay themselves out on the whole screen */try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}#name{right:auto!important;left:2px!important}html.emb{overflow:hidden}html.emb body{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fk,1))!important;overflow:visible!important}#holdArea::before,#camHold::before,#home.screen::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(var(--cy,0px)*-1)}html.emb #stage,html.emb #stg{overflow:visible!important}#holdS::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(282px - 413px - var(--cy,0px))}#holdArea:has(~#mins)::before{bottom:calc(var(--cy,0px)*-1 - 46px)}#devb{top:calc(var(--fy,0px)/var(--fk,1)*-1)!important;margin-right:calc(-1 * var(--cr,0px))!important}#name,#again{margin-left:var(--cl,0px)!important;margin-bottom:calc(-1 * var(--cy,0px))!important}#back,#out{margin-right:calc(-1 * var(--cr,0px))!important;margin-bottom:calc(-1 * var(--cy,0px))!important}';fitFrame(f);pin(f) /* names bottom left, the way out bottom right (Kevin, Dec 17) */;f.contentDocument.head.appendChild(st);if(a.id!=='orient'){const nm=f.contentDocument.getElementById('name');if(nm)nm.addEventListener('click',e=>{if(f.contentDocument.body.classList.contains('busy'))return;e.stopImmediatePropagation();e.preventDefault();window.referentLesson(a.id)},true)} /* a practice's name, bottom left, opens its lesson (Kevin, Dec 20) */}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
-    f.src=a.page+(a.page.includes('?')?'&':'?')+'v='+VERSION;$('stage').appendChild(f);frames[a.id]=f}
+  const f=make(a),ready=f.ready;
   // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
   $('home').classList.add('away');H.open=a.id;save();if(a.id==='orient')$('out').classList.remove('on'); /* orient keeps its own corner: a practice's sign must not stay over its lesson (Dec 20) */
   Promise.all([ready,new Promise(ok=>setTimeout(ok,700))]).then(()=>{if(a.id==="orient")try{if(lessonNext==null&&f.contentWindow.referentTop)f.contentWindow.referentTop();f.contentWindow.render();if(firstNext){firstNext=false;f.contentWindow.referentFirst&&f.contentWindow.referentFirst()}if(lessonNext!=null)f.contentWindow.showLesson(lessonNext,true)}catch(e){}lessonNext=null;
@@ -348,7 +352,7 @@ function outFor(a){const k=APPS.indexOf(a);if(k<0&&a!==FLOW&&a!==OPENP&&a!==DREA
   void d;$('out').innerHTML=referentSign.svg('origin','#9a9a9a','arr'); /* doors open outward (Kevin, Dec 20): bottom right is always origin, the way home */
   $('out').classList.add('on')}
 $('out').addEventListener('click',()=>window.referentHome());
-window.referentBusy=on=>{$('out').classList.toggle('busy',!!on);$('out').style.opacity='';$('out').style.transition=''};
+window.referentBusy=on=>{if(!on&&H.open==='dream')night.told(); /* dream mode: the telling is over */$('out').classList.toggle('busy',!!on);$('out').style.opacity='';$('out').style.transition=''};
 window.referentFade=p=>{const o=$('out');if(o.classList.contains('busy'))return;o.style.transition=p>0?'none':'';o.style.opacity=p>0?String(1-p):''}; /* a practice's hold: its sign leaves the corner as the hold draws in, and comes back if you let go (Kevin, Dec 19) */ /* a practice running: its sign leaves the corner (Kevin, Dec 19) */
 window.referentHome=()=>{const was=H.open;setTimeout(()=>{window.referentResearch&&referentResearch.around&&referentResearch.around(was,'after')},700); /* reflect: a colour after witness and flow (Dec 22) */$('out').classList.remove('busy');$('out').classList.remove('on');Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>{$('home').classList.remove('away');window.referentResearch&&referentResearch.offer()},650);setTimeout(()=>{const o=frames.orient;if(o&&!o.classList.contains('on'))try{o.contentWindow.referentTop()}catch(e){}},900); /* origin goes back to its list while hidden (Dec 21) */
   if(H.walk&&H.open){const a=APPS.find(x=>x.id===H.open);if(a&&!passed[a.id]())pass7(a.id)} /* test: leaving a practice counts as its 7 days (Kevin, Dec 19) */
@@ -391,7 +395,18 @@ $('tReset').onclick=async()=>{
   H={all:false,tester:false};save();referentResearch.reset();$('test').hidden=true;window.referentHome()};
 $('tClose').onclick=()=>{$('test').hidden=true};
 $('tResearch').onclick=()=>{$('test').hidden=true;referentResearch.page()};
-$('tDream').onclick=()=>{$('test').hidden=true;window.referentGo('dream')};
+/* dream mode (Dec 22; night.js): origin folds into the eye at night, and the closed eye is the first thing in the morning */
+const night=referentNight({H:()=>H,save,dev,ready:asked,
+  load:()=>{const f=make(DREAMP);return f.ready.then(()=>f.contentWindow)},frame:()=>frames.dream&&frames.dream.contentWindow,
+  free:()=>!H.open&&$('test').hidden&&$('hint').hidden&&!$('opening')&&!($('rs')&&!$('rs').hidden),
+  show:()=>{H.open='dream';save();frames.dream.classList.add('on');bar()},
+  hide:()=>{if(frames.dream)frames.dream.classList.remove('on');$('out').classList.remove('on');delete H.open;save();render()},
+  fallback:()=>{opening=false;open(DREAMP)},
+  home:()=>{render();referentResearch.offer('open')}});
+window.referentDreamMode={on:night.on,toggle:night.toggle,words:night.words}; /* its switch is on dream's page, in origin's list */
+const intoDream=fn=>{window.referentGo('dream');make(DREAMP).ready.then(()=>{const w=frames.dream&&frames.dream.contentWindow;try{w&&w[fn]&&w[fn]()}catch(e){}})};
+window.referentDreamBook=()=>intoDream('dreamLog'); /* the book of dreams, from dream's page in origin: where a dream is interpreted, later */
+$('tDream').onclick=()=>{$('test').hidden=true;intoDream('dreamTest')}; /* dream's own test settings: pretend dreams, copying dreams in and out */
 /* notice: the photo on screen while speaking, to compare with the black window (Kevin, Dec 22) */
 {const lab=()=>{let on=false;try{on=localStorage.getItem('referent-dev-photo')==='1'}catch(e){}$('tPhoto').textContent='notice: photo while speaking: '+(on?'on':'off')};lab();
  $('tPhoto').onclick=()=>{try{if(localStorage.getItem('referent-dev-photo')==='1')localStorage.removeItem('referent-dev-photo');else localStorage.setItem('referent-dev-photo','1')}catch(e){}lab()}}
@@ -399,7 +414,7 @@ $('tDream').onclick=()=>{$('test').hidden=true;window.referentGo('dream')};
 document.querySelectorAll('.tSam').forEach(b=>b.onclick=()=>{$('test').hidden=true;if(frames.sample){frames.sample.remove();delete frames.sample}
   open({id:'sample',page:'look.html?sample&clip='+b.dataset.c})});
 window.referentSampleClose=()=>{window.referentHome();setTimeout(()=>{if(frames.sample){frames.sample.remove();delete frames.sample}},900)};
-$('tGather').onclick=()=>{$('test').hidden=true;window.referentGo('gather')}; /* dream is off origin's list (Kevin, Dec 21); reached here for testing */
+$('tGather').onclick=()=>{$('test').hidden=true;window.referentGo('gather')}; 
 /* ---- the opening (Dec 21, from the exploration "referent · opening"): the first open, before anything else. The stone and
    its words; hold, and the light becomes a line, three lines, home's axes; then home is underneath, and origin's first
    lesson opens. A test setting until Kevin has tried it (H.opening); H.opened marks it seen ---- */
@@ -470,7 +485,7 @@ function bar(){
 
 /* opened again with a practice open (a sit running, say): go straight back into it */
 render();
-if(!H.open)setTimeout(()=>referentResearch.offer('open'),300); /* 'open': reflect may come first in the morning and evening (Dec 22) */ /* a check-in that's due, on the home as it opens */
+if(!H.open&&!night.wake())setTimeout(()=>referentResearch.offer('open'),300); /* dream mode: the closed eye comes before anything */ /* 'open': reflect may come first in the morning and evening (Dec 22) */ /* a check-in that's due, on the home as it opens */
 if(H.open){const a=H.open==='orient'?ORIENT:H.open==='flow'?FLOW:H.open==='open'?OPENP:H.open==='dream'?DREAMP:H.open==='gather'?GATHERP:APPS.find(x=>x.id===H.open);if(a&&a.page&&(a===ORIENT||a===OPENP||a===DREAMP||a===GATHERP||(a===FLOW?window.referentCanGo('flow'):lit(a)))){opening=false;open(a)}} /* a running flow carries on after a reload, as a sit does */
 /* updates wait for a fresh open (Kevin, Dec 22: a reload on the way home flashed in front of him): on launch, or on coming back after the app has been away a long while */
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}render();if(hiddenAt&&Date.now()-hiddenAt>30*60e3)checkUpdate();hiddenAt=0});
@@ -479,7 +494,7 @@ let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hid
 /* each practice loads with the version in its address, so its page is never an old copy from the cache */
 /* on launch it always checks, even when the app reopens straight into a practice (a sit carries on across a reload);
    later it waits until no practice is open, and checks again on the way back home */
-function checkUpdate(force){if(!force&&H.open&&frames[H.open]&&frames[H.open].classList.contains('on'))return;{const rs=$('rs');if(rs&&!rs.hidden)return} /* never in the middle of a reflect check-in (Dec 22) */
+function checkUpdate(force){if(night.busy())return; /* never while a dream is being told */if(!force&&H.open&&frames[H.open]&&frames[H.open].classList.contains('on'))return;{const rs=$('rs');if(rs&&!rs.hidden)return} /* never in the middle of a reflect check-in (Dec 22) */
   fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION='([^']+)'/);
     /* a newer version: fade to black first, so the reload isn't a flash (Kevin, Dec 20) */
     if(m&&m[1]!==VERSION){const c=document.createElement('div');c.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s ease;z-index:99';
