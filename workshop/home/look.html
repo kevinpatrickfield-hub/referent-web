@@ -216,7 +216,7 @@ const frames=()=>Object.keys(J.shots).sort();
 /* 3 windows a day (Kevin, Dec 20): a day's first frame keeps the plain date as its key, the next ones date#2, date#3; 7 full days in a row fill the roll of 21 */
 /* the versions (Kevin, Dec 21): each roll completed opens the next: 3 windows a day, then 7 windows a day, then 3 dark
    windows (the picture stays closed: only what you hear, feel, smell, taste). Every roll is 21 frames */
-const VER=Math.min(3,J.number||1),DARK=VER===3;
+const GV=Math.min(3,J.number||1),VER=1,DARK=false; /* no deeper versions (Kevin, Dec 22): 3 windows a day, never dark; GV is the journey, so each gallery keeps its own place */
 const PER=[3,7,3][VER-1],LEN=DAYS,ROWS=3,dayOf=k=>k.slice(0,10),countOn=d=>Object.keys(J.shots).filter(k=>dayOf(k)===d).length;
 const newKey=()=>{const d=today(),n=countOn(d);return n?d+'#'+(n+1):d};
 /* a day before today left short of 3 starts the 7 over: its frames, and all before it, leave the roll (kept aside in J.past) */
@@ -303,7 +303,7 @@ for(let i=0;i<LEN;i++){const d=document.createElement('button');d.className='day
 let daysShown=null,shownFirst3=false,opening=false,hold=0,camOpen=false,lastMode=null,reveal=null;
 
 /* every 7 frames is a checkpoint; the first opens the next practice on the home. J.cp counts them */
-function checkpoint(){if(!J.start)return;if(!ended())streak();if(frames().some(k=>countOn(dayOf(k))>=PER)&&!J.full){J.full=true;save()}const c=(VER-1)*3+Math.floor(Math.min(DAYS,gallery().length)/7);if(c>(J.cp||0)){J.cp=c;save()}} /* every 7 days of a gallery is a checkpoint, counted across the 3 (the home reads J.cp) */ /* the roll full is 7 days in a row: stage 1 done */
+function checkpoint(){if(!J.start)return;if(!ended())streak();if(frames().some(k=>countOn(dayOf(k))>=PER)&&!J.full){J.full=true;save()}const c=(GV-1)*3+Math.floor(Math.min(DAYS,gallery().length)/7);if(c>(J.cp||0)){J.cp=c;save()}} /* every 7 days of a gallery is a checkpoint, counted across the 3 (the home reads J.cp) */ /* the roll full is 7 days in a row: stage 1 done */
 window.completeDay=()=>{if(!J.start||ended())return;while(countOn(today())<PER)J.shots[newKey()]={id:null,t:Date.now(),note:''};save();render()};
 function render(){checkpoint();
   document.body.classList.toggle('fresh',!J.start&&!J.seenHow||!!J.seenHow&&J.howAt!==undefined&&J.howAt!==howStage());
@@ -496,7 +496,7 @@ const HOLD_SILENT=4000,GAP=1200;
 function quiet(){clearTimeout(oTimer);oTimer=0;cancelAnimationFrame(oRaf);if(oAudio){oAudio.onended=null;oAudio.pause();oAudio=null}}
 function nextOne(){if(oneAt<slideKeys().length-1)openOne(oneAt+1,true);else if(SAMPLE){closeOne();sampleWipe(true)}else{const last=!SHOW&&mode()==='end'&&J.revealed;closeOne();if(last)letGo()}}
 /* the slideshow played through to the end: the gallery is let go. Its photos and voices are deleted; a small square under the days remembers it */
-async function letGo(){if(J.let)return;const ks=Object.keys(J.shots);J.let=true;J.galleries=J.galleries||[];J.galleries[VER-1]={keys:[],shots:{},dark:DARK,n:galDays().length};save();
+async function letGo(){if(J.let)return;const ks=Object.keys(J.shots);J.let=true;J.galleries=J.galleries||[];J.galleries[GV-1]={keys:[],shots:{},dark:DARK,n:galDays().length};save();
   [...daysEl.children].forEach(d=>{const im=d.querySelector('img');if(im){im.style.transition='opacity 2.4s ease';im.style.opacity=0}});
   for(const k of ks){const x=J.shots[k];for(const id of [x&&x.id,x&&x.voice&&x.voice.id])if(id)try{await delPhoto(id)}catch(e){}}
   Object.values(urls).forEach(u=>u&&URL.revokeObjectURL(u));urls={};setTimeout(()=>{[...daysEl.children].forEach(d=>d.innerHTML='');render()},2600)}
@@ -531,7 +531,7 @@ $('oBack').onclick=e=>{e.stopPropagation();closeOne()};
 /* begin another journey: look's sign, small, bottom left; hold it until its corners turn white */
 let againP=0;
 press($('again'),{ms:AGAIN_MS,wait:0,back:300,draw:p=>{againP=p;drawCorners($('againG'),20,20,10,7,mix(DIM,INK,p),2)},
-  onHold:async()=>{againP=0;const G=gallery(),keep={};G.forEach(k=>{keep[k]=J.shots[k]});J.galleries=J.galleries||[];if(!J.let)J.galleries[VER-1]={keys:G,shots:keep,dark:DARK};
+  onHold:async()=>{againP=0;const G=gallery(),keep={};G.forEach(k=>{keep[k]=J.shots[k]});J.galleries=J.galleries||[];if(!J.let)J.galleries[GV-1]={keys:G,shots:keep,dark:DARK};
     const ids=new Set();G.forEach(k=>{const x=J.shots[k];if(x){x.id&&ids.add(x.id);x.voice&&ids.add(x.voice.id)}});for(const x of Object.values(J.shots)){for(const id of [x&&x.id,x&&x.voice&&x.voice.id])if(id&&!ids.has(id))try{await delPhoto(id)}catch(e){}}
     Object.values(urls).forEach(u=>u&&URL.revokeObjectURL(u));urls={};J.keep={};J.let=false;
     [...daysEl.children].forEach(d=>d.innerHTML='');J.start=null;J.shots={};J.revealed=false;J.number++;J.off=0;save();location.reload()}}); /* the next version: its own windows */
@@ -548,7 +548,7 @@ const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, on
 let hp=0;const NP=2; /* the step, then tips, swiped to (Kevin, Dec 17) */
 const TIPS='<p class="plain" style="font-size:12px;opacity:.75;margin:0 0 10px">tips</p><p class="plain">Hold to open a window. Hold again to notice.</p>';
 const howLines=()=>{const st=howStage();return st===4?['Now 7 windows a day, on 21 days, for your second gallery.']:st===5?['Now 3 dark windows a day. The picture stays closed: say what is here, in sound, touch, smell or taste.']:st===0?['Open a window, and notice.']:['Notice 3 moments a day. After 21 full days, your gallery develops and plays once.']};
-const howStage=()=>VER>1?2+VER:!frames().length&&!J.full&&!J.ever?0:!J.full?1:(J.cp||0)>=1||J.number>1?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
+const howStage=()=>(J.number||1)>1?4:!frames().length&&!J.full&&!J.ever?0:!J.full?1:(J.cp||0)>=1||J.number>1?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
 function showHow(i){hp=Math.max(0,Math.min(NP-1,i||0));const t=howLines();
   $('howBody').innerHTML=hp?TIPS:t.map(x=>'<p class="plain">'+x+'</p>').join('');$('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
 $('how').onclick=()=>{if(window.parent!==window&&parent.referentLesson){parent.referentLesson('look');return}J.howAt=howStage();save();document.body.classList.remove('fresh');showHow(0);$('howPage').hidden=false};

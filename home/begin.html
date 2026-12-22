@@ -202,7 +202,7 @@ const blank=()=>({start:null,lists:{},closed:false,number:1,off:0,seenHow:false,
 let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
 /* the versions (Kevin, Dec 21): each journey completed opens the next, set in advance: 3 actions of 7 minutes, then 3 of 14, then 1 of 40 */
-const VER=Math.min(3,J.number||1),VP=[[3,7],[3,14],[1,40]][VER-1];THINGS=VP[0];
+const VER=1,VP=[[3,7],[3,14],[1,40]][VER-1];THINGS=VP[0]; /* no deeper versions (Kevin, Dec 22): always 3 actions of 7 minutes; J.number still counts journeys */
 /* the days whose list has been set (held into place); from before v0.14, a list already written counts as set */
 for(const d in J.lists)if(J.lists[d].length>THINGS)J.lists[d]=J.lists[d].slice(0,THINGS); // lists from the 5-thing version
 if(!Array.isArray(J.set))J.set=Object.keys(J.lists).filter(d=>J.lists[d].length===THINGS&&J.lists[d].every(x=>x.t.trim()));
@@ -568,7 +568,7 @@ const WHY='<div class="why"><h2>by design</h2>'+
 /* one page, one step: the ? says only what comes next, and changes as you go (Kevin's wording, instructions doc, Dec 17) */
 let hp=0;const NP=2; /* the steps, then tips, swiped to (Kevin, Dec 17) */
 /* the first two lines show from the start (Kevin, Dec 17); the ? turns white whenever its words have changed since it was last opened (J.howAt) */
-const howStage=()=>VER>1?2+VER:!everDone()?0:!Object.keys(J.lists).some(d=>J.lists[d].filter(x=>x.d).length>=THINGS)?1:((J.cp||0)>=1||J.number>1)?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
+const howStage=()=>(J.closed||(J.number||1)>1)?4:!everDone()?0:!Object.keys(J.lists).some(d=>J.lists[d].filter(x=>x.d).length>=THINGS)?1:((J.cp||0)>=1||J.number>1)?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
 function howText(){const A='Choose 3 actions.',B='Give each one your undivided attention for 7&nbsp;minutes.';
   if(VER>1)return '<div class="plainwrap"><p class="plain">'+(VER===2?'Now 3 actions of 14&nbsp;minutes a day, on 21&nbsp;days.':'Now 1 action of 40&nbsp;minutes a day, on 21&nbsp;days.')+'</p><p class="plain">Each full day counts.</p></div>'; /* each version's line, which relights the ? */ /* the hold is taught once, in arrive; here it's in the tips (Kevin, Dec 17) */
   const t=[[A,B],[A,B,'Become 3 actions in one day.'],['Become 3 actions a day, on 7&nbsp;days. Each full day counts.'],['Become 3 actions a day, on 21&nbsp;days. Each full day counts.']][howStage()];

@@ -162,7 +162,7 @@ const INTRO={arrive:'arrive helps you pause during your day.',begin:'become help
   witness:'witness helps you discover another.'};
 const IDS=['arrive','begin','look','rest','ask','witness'];
 /* where you are in each practice's 3 versions: tiny dots under its name, finished ones filled, the one now ringed, the rest faint. Under the name and much smaller than wonder's sign, so they never read as it (Kevin, Dec 21) */
-function VDOTS(i){const id=IDS[i];if(!id||id==='witness')return '';let v=1;try{const j=JSON.parse(localStorage.getItem('referent-home-'+id))||{};v=id==='ask'?(j.ver||1):id==='arrive'?referentArriveStage(j):(j.number||1)}catch(e){}v=Math.min(id==='arrive'?4:3,v); /* arrive: its stages by full days, all filled once through (Kevin, Dec 22) */
+function VDOTS(i){const id=IDS[i];if(!id||id!=='ask')return ''; /* no versions now but wonder's (Kevin, Dec 22) */let v=1;try{const j=JSON.parse(localStorage.getItem('referent-home-'+id))||{};v=id==='ask'?(j.ver||1):id==='arrive'?referentArriveStage(j):(j.number||1)}catch(e){}v=Math.min(id==='arrive'?4:3,v); /* arrive: its stages by full days, all filled once through (Kevin, Dec 22) */
   return '<span class="vd">'+[1,2,3].map(k=>'<i class="'+(k<v?'f':k===v?'c':'')+'"></i>').join('')+'</span>'}
 /* the six in a phrase each, in pairs: be / do, open / focus, yourself / another (Kevin, Dec 18) */
 /* each practice's pair: the practice stands where the two meet (Kevin, Dec 19) */
@@ -183,23 +183,18 @@ const AR1='Hold the circle, then be still for 3&nbsp;minutes.',BE1='Type an acti
 const TEXT={
   arrive:{st:(()=>{const S=referentArriveStages,a=AR1+' Do this 7 times a day.';return [a,[a,S[0]+' full days open become.'],[a,S[1]+' full days in all open the last stage.'],[a,S[2]+' full days in all complete arrive.'],['All '+S[2]+' days are complete.','Arrive whenever you like.']]})(),
     tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold it again to stop. That moment won\'t count.']},
-  begin:{st:[[BE1,BEX],[BE1,'To continue, do 3 actions in a day.'],[BE1,'3 actions a day, for 7 days, open notice.'],
-    [BE1,'Do 3 a day. After 21 full days, the journey is complete.'],
-    ['Write 3 actions. Give each one your undivided attention for 14&nbsp;minutes.','Do this every day. After 21 full days, the journey is complete.'],
-    ['Write 1 action. Give it your undivided attention for 40&nbsp;minutes.','Do this every day. After 21 full days, the journey is complete.']],
+  begin:{st:[[BE1,BEX],[BE1,'To continue, do 3 actions in a day.'],[BE1,'3 actions a day, for 21 days, open notice.'],[BE1,'3 actions a day, for 21 days, open notice.'],
+    ['All 21 days are complete.','Become whenever you like.']], /* no stages (Kevin, Dec 22) */
     tips:['Hold an action to start it, and again to start over if you\'re interrupted. Rename it any time it isn\'t running.']},
-  look:{st:[[LO1,'For example: \u201ca palm with wilting leaves on the desk.\u201d'],[LO1,'To continue, open 3 windows today.'],[LO1,'To continue, open 3 windows a day, for 7 days.'],
+  look:{st:[[LO1,'For example: \u201ca palm with wilting leaves on the desk.\u201d'],[LO1,'To continue, open 3 windows today.'],[LO1,'To continue, open 3 windows a day, for 21 days.'],
     [LO1,'Do this 3 times a day. After 21 full days, and 3 days more, your photos play once as a slideshow, then they\'re deleted.'],
-    [LO1,'Now 7 times a day. After 21 full days, your second gallery plays once, then it\'s deleted.'],
-    ['Hold the screen to open a dark window: the picture stays closed. Say what is here: a sound, a touch, a smell or a taste.','Do this 3 times a day. After 21 full days, your third gallery plays once.']],
+    ['All 21 days are complete.','Notice whenever you like.']], /* no stages, no dark window (Kevin, Dec 22) */
     /* tips (Kevin, Dec 22): the thing itself, no 'I see'; one example, a new one with each step: the palm first (in the text), then the light, then the mug. No line on 'my' (Kevin, Dec 22: not needed) */
     tips:st=>{const day=st>=5?Math.floor(Date.now()/864e5):st<=1?1:2,dark=st>=5,EX=dark?['a fan humming in the next room.','cool air on the back of the hand.','coffee, bitter, then sweet.']:['a palm with wilting leaves on the desk.','fluorescent light on a laminated desk.','a ceramic mug, a painted cactus, geometric lines.'];
       return [dark?'Begin with the thing itself. Leave out \'I hear\' and \'I feel\'.':'Begin with the thing itself. Leave out \'I see\'.','For example: \u201c'+EX[day%3]+'\u201d']}},
-  rest:{st:[['Rest 20 minutes today, in one sit or several of at least 5 minutes.','Hold to open, circle to choose, tap to begin.'],'Rest 20 minutes a day, in sits of at least 5 minutes, for 7 days.',
+  rest:{st:[['Rest 20 minutes today, in one sit or several of at least 5 minutes.','Hold to open, circle to choose, tap to begin.'],'Rest 20 minutes a day, in sits of at least 5 minutes, for 21 days.',
     '','',
-    'Now rest 40 minutes a day. After 21 full days, the next step opens.',
-    'Now rest 60 minutes a day. After 21 full days, the minutes are yours.',
-    'The minutes are yours. Rest as long as you like.'],
+    ['All 21 days are complete.','Know whenever you like.'],['All 21 days are complete.','Know whenever you like.'],['All 21 days are complete.','Know whenever you like.']], /* no stages (Kevin, Dec 22) */
     tips:['Hold to open, circle to choose, tap to begin.','Press and hold to stop early. You can keep that time.','Turn up your volume to hear the bell. You can close your eyes.']},
   ask:{st:[AS1,[AS1,'Do 3 different ones, on any days.'],[AS1,'Do all 7. Then they open again, in a new way.'],
     'Now do all 7 again, each in front of a real mirror.',

@@ -29,7 +29,10 @@ function referentWord(el,key){const w=REFERENT_WORDS[key];if(!el||!w)return;
    date], complete: date => bool, per: days per checkpoint (7), drop: (date, value) => ()}. Returns {start, cp, moved} ---- */
 /* arrive's stages (Kevin, Dec 22): always 3 minutes, 7 times a day; the stages are numbers of full days (all 7), counted
    all told across journeys, never reset by a missed day. Change the numbers here: arrive and orient both read them */
-window.referentArriveStages=[7,21,49];
+/* no stages (Kevin, Dec 22): 21 full days each of arrive, become, notice and know, and the 21st opens the next. The three
+   numbers are kept so the old code reads the same: all 21. referentPlan holds the counts in one place */
+window.referentPlan={days:21,wonderEach:3,witnessEach:1,flowEach:1};
+window.referentArriveStages=[21,21,21];
 window.referentArriveTotal=function(j){if(!j)return 0;const full=m=>Object.keys(m||{}).filter(d=>(m[d]||[]).length>=7).length;
   return (j.prevFull||0)+full(j.sits)+(j.past||[]).reduce((a,p)=>a+full(p.sits),0)};
 window.referentArriveStage=function(j){const t=window.referentArriveTotal(j),S=window.referentArriveStages;return t<S[0]?1:t<S[1]?2:t<S[2]?3:4};
