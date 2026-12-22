@@ -216,7 +216,11 @@ body.bare #lineIn{opacity:.15}
   <button id="tQuick"></button>
   <button id="tNight"></button>
   <button id="tModel"></button>
+  <button id="tPretend">pretend dream</button>
+  <button id="tClear">clear pretend dreams</button>
   <button id="tFill">add 3 sample dreams</button>
+  <button id="tDoorM">play the morning door</button>
+  <button id="tDoorE">play the evening door</button>
   <button id="tReset" class="dim">reset everything</button>
   <button id="tClose" class="dim">close</button>
   <div style="color:var(--dim);font-size:11px;margin-top:12px" id="tVer"></div>
@@ -226,7 +230,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.12';
+const VERSION='0.13';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
@@ -432,6 +436,7 @@ $('wBack').onclick=()=>{typing(true);$('tellT').value=cur.text;$('tellQ').textCo
 $('wKeep').onclick=()=>{audio();
   const pool=runs().map(r=>({w:r.w,v:r.v,lemma:r.lemma,toks:r.toks,lines:[]}));if(!pool.length)return;
   cur.items=pool;cur.plan=passes(pool.length);cur.step=0;cur.t=Date.now();
+  startRecord();
   wake(true);show('visit');try{$('lineIn').focus({preventScroll:true})}catch(e){} /* the keyboard opens from this tap and stays */
   setTimeout(()=>visit(0),900)};
 /* three passes; each meets every word once in a fresh order; no word twice in a row, even across a join */
@@ -464,7 +469,7 @@ function visit(k){cancelAnimationFrame(vRaf);clearTimeout(vT);
     vRaf=requestAnimationFrame(f)},bareMs)}
 /* each line is a spoke: a dot where the ring had reached when you wrote it */
 function commit(){const v=$('lineIn').value.trim();if(!v||vPhase!=='open')return;
-  cur.items[vIdx].lines.push(v);vDots.push(Math.min(1,(performance.now()-vStart)/vDur));
+  cur.items[vIdx].lines.push(v);saveRecord();vDots.push(Math.min(1,(performance.now()-vStart)/vDur));
   const d=document.createElement('div');d.textContent=v;const L=$('lines');[...L.children].forEach(c=>c.style.color='');d.style.color='var(--ink)';L.appendChild(d);
   while(L.children.length>6)L.removeChild(L.firstChild);$('lineIn').value=''}
 $('lineIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commit()}});
@@ -482,9 +487,12 @@ function gatherHtml(toks,items){const at={};items.forEach(it=>(it.toks||[]).forE
   return h}
 function finishVisits(){cancelAnimationFrame(vRaf);clearTimeout(vT);bell(1);$('lineIn').blur();wake(false);
   $('gather').innerHTML=gatherHtml(cur.toks,cur.items);$('partIn').value='';show('gathered')}
-function keepDream(part){
-  J.dreams.push({at:Date.now(),text:cur.text,audio:cur.audio||null,toks:cur.toks.map(t=>[t.text,t.pre,t.post,t.si]),
-    words:cur.items.map(i=>({w:i.w,v:i.v,toks:i.toks,lines:i.lines})),part:part||'',intent:!!J.nights[nightKey()]});
+/* v0.13 (Kevin, Dec 22: an interpretation didn't last): the dream goes into the log the moment the visits begin,
+   and every line is saved as you write it, so leaving the app at any point keeps what's been done. KEEP or SKIP adds the last line */
+function startRecord(){const r={at:Date.now(),text:cur.text,audio:cur.audio||null,toks:cur.toks.map(t=>[t.text,t.pre,t.post,t.si]),words:[],part:'',intent:!!J.nights[nightKey()]};
+  if(cur.pretend)r.pretend=true;J.dreams.push(r);cur.rec=r;delete J.draft;saveRecord()}
+function saveRecord(){if(!cur||!cur.rec)return;cur.rec.words=cur.items.map(i=>({w:i.w,v:i.v,toks:i.toks,lines:i.lines.slice()}));save()}
+function keepDream(part){if(!cur.rec)startRecord();cur.rec.part=part||'';saveRecord();
   delete J.draft;save();cur=null;$('partIn').blur();drawHome();show('home')}
 /* ---- the log: a quiet record of every dream; tap one to read it again ---- */
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -492,7 +500,7 @@ function when(ms){const d=new Date(ms),h=d.getHours();return `${MON[d.getMonth()
 function openLog(){const L=$('logList'),ds=J.dreams.filter(d=>!d.test).slice().reverse();
   L.innerHTML=ds.length?ds.map((d,k)=>{const toks=(d.toks||[]).map((t,i)=>({text:t[0],pre:t[1],post:t[2],si:t[3],i}));
     const full=toks.length?gatherHtml(toks,d.words||[]):'<p>'+esc(d.text||'')+'</p>';
-    return `<div class="e"><div class="d">${when(d.at)}${d.intent?' · after an intention':''}</div><div class="w">${(d.words||[]).map(w=>esc(w.w)).join(' · ')||'—'}</div>${d.part?`<div class="pt">${esc(d.part)}</div>`:''}<div class="full">${full}</div></div>`}).join('')
+    return `<div class="e"><div class="d">${when(d.at)}${d.intent?' · after an intention':''}${d.pretend?' · pretend':''}</div><div class="w">${(d.words||[]).map(w=>esc(w.w)).join(' · ')||'—'}</div>${d.part?`<div class="pt">${esc(d.part)}</div>`:''}<div class="full">${full}</div></div>`}).join('')
     :'<div class="none">your dreams will gather here</div>';
   L.querySelectorAll('.e').forEach(e=>e.onclick=()=>e.classList.toggle('open'));L.scrollTop=0;show('log')}
 $('logB').onclick=openLog;$('lName').onclick=()=>{drawHome();show('home')};
@@ -524,7 +532,12 @@ function openTest(){testLabels();$('test').hidden=false}
 $('tModel').onclick=()=>{J.model=J.model==='tiny'?'base':'tiny';save();testLabels()};
 $('tQuick').onclick=()=>{J.quick=!J.quick;testLabels()};
 $('tNight').onclick=()=>{J.force=J.force==='night'?'day':J.force==='day'?undefined:'night';save();testLabels()};
-$('tFill').onclick=()=>{for(let k=0;k<3;k++)J.dreams.push({at:Date.now()-k*864e5,text:'A white horse stood in the kitchen.',words:[{w:'white horse',v:false,lines:['power','my father']}],part:'the part that waits',test:false});save();drawHome()};
+/* a pretend dream at any hour (Kevin, Dec 22): straight to choosing; it's kept in the log marked pretend, apart from real ones */
+const PRETEND='I was walking barefoot through my grandmother’s kitchen, but the floor was warm sand. A grey horse stood by the sink, drinking from the tap. I tried to call my brother on an old black telephone, and the cord kept stretching across the room. Then the window opened onto a frozen lake, and someone was skating there in a red coat.';
+$('tPretend').onclick=()=>{$('test').hidden=true;audio();cur={text:PRETEND,pretend:true};openWords()};
+$('tFill').onclick=()=>{for(let k=0;k<3;k++)J.dreams.push({at:Date.now()-k*864e5,text:'A white horse stood in the kitchen.',words:[{w:'white horse',v:false,lines:['power','my father']}],part:'the part that waits',pretend:true});save();drawHome()};
+$('tDoorM').onclick=()=>{$('test').hidden=true;playDoor('open')};$('tDoorE').onclick=()=>{$('test').hidden=true;playDoor('close')};
+$('tClear').onclick=()=>{J.dreams=J.dreams.filter(d=>!d.pretend&&!d.test);save();$('test').hidden=true;drawHome()};
 $('tReset').onclick=()=>{localStorage.removeItem(KEY);location.reload()};
 $('tClose').onclick=()=>{$('test').hidden=true};
 
@@ -537,6 +550,13 @@ function placeEye(){try{const F=parent.referentFit&&parent.referentFit();if(!F)r
   st.style.cssText='position:fixed;left:50%;width:'+w.toFixed(1)+'px;margin-left:'+(-w/2).toFixed(1)+'px;top:'+(gy-w/2).toFixed(1)+'px'}catch(e){}} /* the stone's centre on the signs' line: since v0.9 the open pupil sits at its centre, and the lid drifts up into place as it opens (Kevin) */
 if(EMB){placeEye();addEventListener('resize',()=>setTimeout(placeEye,60))}
 if(EMB){const goHome=()=>{try{parent.referentHome()}catch(e){}};$('out').innerHTML=referentSign.svg('origin','#9a9a9a');$('out').onclick=goHome;$('name').onclick=goHome}
+/* the door (v0.13, Kevin, Dec 22): on its own (not in the app), dream opens as if loading: the opening's eye doorway,
+   in the morning the eye opens and the figure grows; in the evening the figure draws in and the eye closes.
+   once each morning and each evening; the test menu plays either at any hour; a tap goes straight on */
+function playDoor(which){if($('door'))return;const f=document.createElement('iframe');f.id='door';f.src='door.html?play='+which;f.setAttribute('aria-hidden','true');
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:50;opacity:1;transition:opacity .9s ease';document.body.appendChild(f)}
+window.dreamDoorDone=()=>{const f=$('door');if(!f||f.dataset.going)return;f.dataset.going=1;f.style.opacity=0;setTimeout(()=>f.remove(),950)};
+if(!EMB){const k=key(new Date())+(lateNow()?' evening':' morning');if(J.door!==k){J.door=k;save();playDoor(lateNow()?'close':'open')}}
 drawHome();
 </script>
 <script src="../home/paper.js"></script>
