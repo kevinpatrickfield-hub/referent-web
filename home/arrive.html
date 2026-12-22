@@ -568,7 +568,7 @@ function holdStart(e){
   /* before the ? pages have been seen, the stone does nothing: the white ? is the way in. After that, one slow circle begins the journey */
   /* testers and locks off can open arrive before its lesson (there's no ? inside the app), so the hold must work for them too:
      it didn't (Kevin, Dec 20), as arrive was the one practice without the tester exception */
-  if(!J.start&&!J.seenHow&&!openAny()){holding=false;return}
+  
   const D=!J.start?BEGIN_HOLD:HOLD;
   const f=t=>{if(!holding)return;const p=Math.min(1,(t-h0)/D);setHold(was?1-p:p);
     if(p>=1){holding=false;

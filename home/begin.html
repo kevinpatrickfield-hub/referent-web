@@ -239,7 +239,7 @@ const setToday=()=>J.set.includes(today());
    on the ? pages: the white ? only invites */
 const canWrite=()=>!J.closed&&active(); /* the bars are always editable, except the one running (Kevin, Dec 20) */
 const TESTER=window.parent!==window&&!!parent.referentTester;
-const canBeginJourney=()=>!J.start&&!J.closed&&(J.seenHow||TESTER);
+const canBeginJourney=()=>!J.start&&!J.closed; /* nothing waits on the how-to having been read: you find a practice by doing it (Kevin, Dec 22) */
 const canSet=()=>canWrite()&&allWritten(todayList());
 const placed=()=>!!J.start&&setToday();
 
