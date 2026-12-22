@@ -51,7 +51,7 @@ const dot=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
 const ringC=(x,y,r,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(x,y,r,0,7);g.stroke()};
 const line=(x1,y1,x2,y2,c,w=SW,dash)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.setLineDash(dash||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])};
 /* the edge: one mark for each day of the stretch; full days white, today with a white rim, the rest quiet */
-function edge(n,full,today=true){
+function edge(n,full,today=true){if(!n)return;
   const R=n<=7?206:n<=21?210:214,r=n<=7?9:n<=21?7:4.6;
   for(let i=0;i<n;i++){const a=-Math.PI/2+2*Math.PI*(i+.5)/n,x=C+R*Math.cos(a),y=C+R*Math.sin(a);
     if(i<full)dot(x,y,r,INK);
@@ -63,22 +63,28 @@ const TODAY={
   become:{parts:3,draw:k=>{const L=[[-36,18,12,18],[-24,0,24,0],[-12,-18,36,-18]];L.forEach(([a,b,c,d],i)=>line(C+a*2.2,C+b*2.2,C+c*2.2,C+d*2.2,i<k?INK:GREY,SW,i<k?null:[1,20]))}},
   notice:{parts:3,draw:k=>{const s=3;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([x,y])=>{g.strokeStyle=k>=3?INK:GREY;g.lineWidth=SW;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(C+30*x*s,C+10*y*s);g.lineTo(C+30*x*s,C+30*y*s);g.lineTo(C+10*x*s,C+30*y*s);g.stroke()});
     for(let i=0;i<3;i++){const y=C-40+i*40;g.lineWidth=3;i<k?(g.fillStyle=INK,g.fillRect(C-15,y-15,30,30)):(g.strokeStyle=GREY,g.strokeRect(C-14,y-14,28,28))}}},
-  know:{parts:2,draw:k=>{const r=70;for(let q=0;q<4;q++){const on=q<2?k>=1:k>=2,a0=(-79+q*90)*Math.PI/180+0,a1=a0+2*Math.PI*37.98/(37.98+12.29)/4;
-    g.strokeStyle=on?INK:GREY;g.lineWidth=SW;g.lineCap='round';g.beginPath();g.arc(C,C,r,a0+.18,a1+.18);g.stroke()}dot(C,C,26,k>=2?INK:GREY)}},
+  know:{parts:4,draw:k=>{const r=70;for(let q=0;q<4;q++){const on=q<k,a0=(-79+q*90)*Math.PI/180+0,a1=a0+2*Math.PI*37.98/(37.98+12.29)/4;
+    g.strokeStyle=on?INK:GREY;g.lineWidth=SW;g.lineCap='round';g.beginPath();g.arc(C,C,r,a0+.18,a1+.18);g.stroke()}dot(C,C,26,k>=4?INK:GREY)}},
 };
 /* notice on the puck: voice only. The hold (the long press ring), speaking (the voice swelling the centre, a thin arc for the clip's time),
    and the gallery: 21 days round the edge, each a short column of its 3 clips, lighting one by one as each plays and staying lit */
 function nHold(p){ringC(C,C,221,'#222',4);g.strokeStyle=INK;g.lineWidth=5;g.lineCap='round';g.beginPath();g.arc(C,C,221,-Math.PI/2,-Math.PI/2+2*Math.PI*p);g.stroke();TODAY.notice.draw(1)}
 function nSpeak(p,lv){g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.arc(C,C,221,-Math.PI/2,-Math.PI/2+2*Math.PI*p);g.stroke();dot(C,C,10+70*lv,INK)}
+/* know: a day's total of minutes, split as you like. Hold to open; circle to choose a sit's minutes (a tick each, the number in the middle);
+   tap to begin. During the sit the edge is the whole day: a tick a minute of the day's total, closing as it's done; at rest the edge is the days again */
+function ticks(n,done,cur,R=214){for(let i=0;i<n;i++){const a=-Math.PI/2+2*Math.PI*(i+.5)/n,c=Math.cos(a),s=Math.sin(a);
+  const col=i<done?INK:i<done+cur?'#55524f':'#232120';line(C+(R-9)*c,C+(R-9)*s,C+(R+5)*c,C+(R+5)*s,col,4.4)}}
+function kChoose(m,total,done){ticks(total,done,m);g.fillStyle=INK;g.font='400 64px Outfit,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(m),C,C+4)}
+function kSit(total,done,cur,p){ticks(total,done+Math.floor(cur*p),cur-Math.floor(cur*p));dot(C,C,26*(1-p)+4,INK)}
 function gallery(playing,lv){for(let d=0;d<21;d++)for(let j=0;j<3;j++){const i=d*3+j,a=-Math.PI/2+2*Math.PI*(d+.5)/21,R=212-j*15,x=C+R*Math.cos(a),y=C+R*Math.sin(a);
   i<playing?dot(x,y,4.2,INK):i===playing?dot(x,y,7,INK):dot(x,y,4.2,DIM)}
   if(playing<63)dot(C,C,10+60*lv,INK);else dot(C,C,10,INK)}
 
 const SHEET=[
- {t:'arrive',d:'7 sits a day; a journey is 21 days.',p:'arrive',cells:[['a new day',0,21,6],['part way: 3 of 7',3,21,6],['the day full',7,21,7,false],['the first 7',4,7,4],['21',5,21,12],['49',2,49,33]]},
+ {t:'arrive',d:'7 sits a day; its stages are 7, 21 and 49 full days in all, so the edge grows 7, then 21, then 49.',p:'arrive',cells:[['a new day',0,21,6],['part way: 3 of 7',3,21,6],['the day full',7,21,7,false],['the first 7',4,7,4],['21',5,21,12],['49',2,49,33]]},
  {t:'become',d:'3 actions a day (7 minutes, then 14); its third version is 1 action of 40.',p:'become',cells:[['a new day',0,21,6],['part way: 1 of 3',1,21,6],['the day full',3,21,7,false],['the first 7',2,7,4],['21',1,21,12],['49',0,49,33]]},
  {t:'notice',d:'3 windows a day; 21 full days make the gallery of 63.',p:'notice',cells:[['a new day',0,21,6],['part way: 2 of 3',2,21,6],['the day full',3,21,7,false],['the first 7',1,7,4],['21',2,21,12],['49',1,49,33]]},
- {t:'know',d:'2 sits a day (at least 5 minutes each).',p:'know',cells:[['a new day',0,21,6],['part way: 1 of 2',1,21,6],['the day full',2,21,7,false],['the first 7',1,7,4],['21',0,21,12],['49',1,49,33]]},
+ {t:'know',d:"a day's total of minutes, split however you like, at least 5 a sit: 20 a day for 7 days, then 40 for 21, then 60 for 21, then free. Its sign fills by quarters of the day.",p:'know',cells:[['at rest: 20 of 40 today',2,21,6],['hold, then circle: 15 minutes',null,0,0,false,()=>kChoose(15,40,20)],['tap: the sit begins; the edge is the whole day',null,0,0,false,()=>kSit(40,20,15,.1)],['part way through the sit',null,0,0,false,()=>kSit(40,20,15,.6)],['the day closes',null,0,0,false,()=>kSit(40,40,0,1)],['at rest again: the day full',4,21,7,false]]},
 ];
 const NOTICE=[['the hold',()=>nHold(.62)],['speaking (7 s)',()=>nSpeak(.45,.55)],['the gallery begins',()=>gallery(0,.4)],['clip 26 of 63',()=>gallery(25,.6)],['clip 61',()=>gallery(60,.3)],['the gallery heard',()=>gallery(63,0)]];
 
@@ -86,7 +92,7 @@ const cells=[];
 function fig(cap,fn){const f=document.createElement('figure');f.innerHTML=`<div class="puck"><div class="glass"><canvas></canvas></div></div><figcaption>${cap}</figcaption>`;cells.push([f.querySelector('canvas'),fn]);return f}
 SHEET.forEach(s=>{const h=document.createElement('h2');h.textContent=s.t;sheet.appendChild(h);const q=document.createElement('p');q.textContent=s.d;sheet.appendChild(q);
   const row=document.createElement('div');row.className='row';sheet.appendChild(row);
-  s.cells.forEach(([cap,k,n,full,today])=>row.appendChild(fig(cap,()=>{edge(n,full,today!==false);TODAY[s.p].draw(k)})))});
+  s.cells.forEach(([cap,k,n,full,today,fn])=>row.appendChild(fig(cap,fn||(()=>{edge(n,full,today!==false);TODAY[s.p].draw(k)}))))});
 {const h=document.createElement('h2');h.textContent='notice on the puck: voice only';sheet.appendChild(h);
  const q=document.createElement('p');q.textContent='Hold to begin, say what you notice, let go. At the end of 21 full days the gallery plays all 63 clips, a mark lighting for each.';sheet.appendChild(q);
  const row=document.createElement('div');row.className='row';sheet.appendChild(row);NOTICE.forEach(([cap,fn])=>row.appendChild(fig(cap,fn)))}
