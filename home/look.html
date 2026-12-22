@@ -335,7 +335,7 @@ function render(){checkpoint();
 /* ---- before a journey: hold anywhere, and a white line runs around the sign's square, and the days come
    up beneath it in a wave ---- */
 const canBegin=()=>mode()==='none'&&(J.seenHow||TESTER)&&!opening;
-const paused=()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}};window.referentPaused=paused; /* the 21 noticings done, notice rests until all the 7-day series are through; then the next roll opens (Kevin, Dec 20) */
+const paused=()=>false&&(()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}})() /* practices keep going after their first 7 full days (Kevin, Dec 22); the rest while the others opened is off */;window.referentPaused=paused; /* the 21 noticings done, notice rests until all the 7-day series are through; then the next roll opens (Kevin, Dec 20) */
 const canLook=()=>mode()==='look'&&!camOpen;
 press($('holdArea'),{wait:0,ms:()=>mode()==='none'?BEGIN_MS:DAY_MS,can:()=>canBegin()||canLook(),
   draw:p=>{hold=p;FADE(p);if(mode()==='none')drawSign(p,0);else drawSquare(false,p)},
