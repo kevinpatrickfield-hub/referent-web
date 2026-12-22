@@ -155,7 +155,7 @@ body.picking #pnow{opacity:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.14';
+const VERSION='0.15';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4a4845', INK='#faf9f6';
 /* ?quick: every minute lasts a second, for testing */
@@ -174,7 +174,7 @@ const FLOWS=[
   {n:'loom',t:'four threads, one cloth.',b:[['arrive',3],['become',21],['notice',12,{k:3}],['know',20],['wonder',30]]}, /* one of each; wonder is ask, the core question */
   {n:'still · moving',t:'stillness gives rise to movement; movement returns to stillness.',b:rep(3,[['become',7],['know',5]])},
   {n:'tide',t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',9,{k:3}],['know',10]])},
-  {n:'touch grass',t:'the ground was here the whole time.',b:[['know',5],['become',20,{touch:1}],['know',5]]}, /* in place of wander (Kevin, Dec 22): 20 minutes outside, phone in your pocket, shoes off if you can; one soft bell halfway: stop, and put a hand on something living. Same place and three blocks as wander, so a saved or half-done wander carries on as this */
+  {n:'touch grass',t:'the ground was here the whole time.',b:[['know',5],['become',20,{touch:1}],['know',5]]}, /* in place of wander (Kevin, Dec 22): 20 minutes outside, phone in your pocket, shoes off if you can; one soft bell halfway, and the words say touch grass (Kevin, Dec 22). Same place and three blocks as wander, so a saved or half-done wander carries on as this */
   {n:'settle',t:'muddy water, left still, becomes clear.',b:rep(3,[['know',25]],[['become',5]])}, /* the Zen shape: sits with walking between; stretches with tea */
   {n:'dissolve',t:'seven ways to wonder, until the one who wonders is gone.',b:[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',30],['become',5],['wonder',7]]}, /* all 7 of wonder's practices, gaze first and last, become between */
   {n:'focus',t:'one way of witnessing, three times, deeper each time.',wit:true,b:[['witness',20],['become',7],['witness',20],['become',7],['witness',20]]}, /* three witnesses, two becomes between; the only choice is which (Kevin, Dec 21) */
@@ -371,9 +371,9 @@ function step(fresh){
   /* a walk with noticings: a soft chime, and notice's sign for 30 seconds, k times spread through the walk */
   const s=B[i],pk=-1; /* the walk's noticings are windows on its bar now, not prompts (Kevin, Dec 20) */
   SEC={n:s.n,a:s.a,z:s.z,i,k:s.n==='notice'?(s.k||1):s.k,lab:s.lab};
-  /* touch grass: one soft bell halfway; for a while the words ask for a hand on something living */
+  /* touch grass: one soft bell halfway; for a while the words say touch grass */
   if(s.touch){const mid=s.a+(s.z-s.a)/2,key=(R.only!=null?R.only:i)+':'+R.t0;if(now>=mid){R.touched=R.touched||{};if(!R.touched[key]){R.touched[key]=1;st.run=R;save();if(now-mid<5000)chime()}
-    if(now<mid+Math.min(30000,(s.z-s.a)/4))SEC.lab='a hand on something living'}}
+    if(now<mid+Math.min(30000,(s.z-s.a)/4))SEC.lab='touch grass'}}
   if(i===lastI&&pk!==lastP){if(pk>=0)chime();lastP=pk}
   if(i!==lastI){lastP=pk;
     /* a chime as each new section begins (not when reopened long after it began) */
