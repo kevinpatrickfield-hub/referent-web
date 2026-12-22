@@ -30,6 +30,8 @@ body.picking #holdS{display:none}
 #pk{display:block;font-size:18px;line-height:25px;height:25px;transition:opacity .4s}
 #pq{position:absolute;left:30px;right:30px;top:calc(240px + var(--cy,0px)*.4);height:34px;z-index:3;text-align:center;color:var(--info);font-style:italic;font-size:15px;transition:opacity .4s}body.picking #pq{opacity:0;pointer-events:none}
 #pkm{display:block;color:var(--info);font-size:13px;margin-top:4px;height:18px}
+.inflow #pdots{display:none}
+.inflow #pkm{height:auto;white-space:pre-line;max-width:300px;margin:6px auto 0;line-height:1.4}
 #nmrow{position:absolute;left:180px;top:calc(282px + var(--cy,0px)*.4);height:30px;z-index:4}
 #nmrow span{position:absolute;top:-12px;padding:12px 14px 22px;line-height:25px;transform:translateX(-50%);white-space:nowrap;font-size:18px;color:var(--ink);transition:left .35s ease,color .35s ease,opacity .35s ease;cursor:pointer}
 #nmrow span.nb{color:var(--info)}#nmrow span.far{color:#3a3a3a}
@@ -181,6 +183,11 @@ const fmt=m=>{const w=Math.floor(m);return Math.abs(m-w-.5)<.01?(w||'')+'½':Str
 /* the opening gaze (video) is as long as the longest respond */
 const gazeMin=p=>p.video?Math.max(0,...p.steps.filter(s=>s.kind==='respond').map(s=>+s.min)):0;
 const total=p=>gazeMin(p)+(+p.pre||0)+p.rounds*p.steps.reduce((a,s)=>a+(+s.min||0),0)+(+p.close||0);
+/* inside a flow (dissolve, Kevin, Dec 22): ?flow=<practice> runs that one practice in full, from step ?from=, and tells the
+   flow when it begins, where it is, and when it's done. Nothing here is marked done in wonder itself */
+const QS_=new URLSearchParams(location.search),FLOW=QS_.get('flow'),FROM=Math.max(0,+(QS_.get('from')||0));
+const toFlow=m=>{try{FLOW&&parent.referentFlowMsg&&parent.referentFlowMsg(m)}catch(e){}};
+if(FLOW)document.documentElement.classList.add('inflow');
 let cur=null;const NOW_P=new URLSearchParams(location.search).get('p')==='witness'?'witness':'wonder';
 function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id===v));scrollTo(0,0)}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{go(b.dataset.go);if(b.dataset.go==='vList')renderList()}));
@@ -332,16 +339,16 @@ function flatten(p){const out=gazeMin(p)?[{kind:'gaze',min:gazeMin(p),r:0}]:[];i
 function unlock(){audio();wake(true);player=cur.video?vid:audioEl;try{player.muted=false;player.src=silentWav();player.play().catch(()=>{})}catch(e){}}
 $('beginBtn').addEventListener('click',()=>{unlock();begin()});
 /* unlocked for testing: the whole practice in about 10 seconds (Kevin, Dec 20) */
-const devQuick=()=>{try{return parent!==window&&!!parent.referentTester&&!!(parent.referentAllOn&&parent.referentAllOn())}catch(e){return false}};
+const devQuick=()=>{if(FLOW&&QS_.has('quick'))return true;try{const T=top;return T!==window&&!!T.referentTester&&!!(T.referentAllOn&&T.referentAllOn())}catch(e){return false}}; /* top: inside a flow, the app is two frames up */
 async function begin(){
-  gapS=+cur.gap||0;seq=flatten(cur);idx=0;running=true;buildDial();$('run').classList.add('on');
+  gapS=+cur.gap||0;seq=flatten(cur);idx=FLOW?Math.min(FROM,seq.length-1):0;toFlow({begin:1});startStep.first=true;startStep.n=0;running=true;buildDial();$('run').classList.add('on');
   noMic=false;if(seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound)))){if(!await micOn())noMic=true;else micOff()}
   if(running){startStep();requestAnimationFrame(frame)}}
 const needsMic=s=>s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec||gapS>0||!!cur.sound));
 function showQ(r){const q=cur.qs?cur.qs[Math.min(r,cur.qs.length-1)]:(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').classList.toggle('long',q.length>40);$('q').classList.toggle('xlong',q.length>85);$('q').classList.toggle('xxlong',q.length>130)}
 const RP=['say back what you heard, plainly','say how it made you feel'];
-async function startStep(){const s=seq[idx];if(idx===0)bell();else chime();showQ(s.r);if(s.rf&&cur.rp!=null){$('q').textContent=RP[cur.rp];$('q').classList.remove('long','xlong','xxlong')}if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
-  if(idx===0&&!noMic){const pv=privacy(cur);if(pv){$('sub').textContent=pv;setTimeout(()=>{if($('sub').textContent===pv)$('sub').textContent=''},7000)}}
+async function startStep(){const s=seq[idx];toFlow({step:idx});startStep.first=startStep.first&&startStep.n++===0;if(idx===0)bell();else chime();showQ(s.r);if(s.rf&&cur.rp!=null){$('q').textContent=RP[cur.rp];$('q').classList.remove('long','xlong','xxlong')}if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
+  if(startStep.first&&!noMic){const pv=privacy(cur);if(pv){$('sub').textContent=pv;setTimeout(()=>{if($('sub').textContent===pv)$('sub').textContent=''},7000)}}
   document.querySelectorAll('#words span').forEach(e=>e.classList.toggle('on',e.dataset.k===(s.w||s.kind)));
   t0=Date.now();tEnd=t0+(devQuick()?Math.max(1200,10000*(+s.min||0)/Math.max(.01,seq.reduce((a,x)=>a+(+x.min||0),0))):s.min*60000);lastTick=0;lastVoice=t0;heard=0;shoutT=0;clearInterval(tick);tick=setInterval(step,200);
   if(cur.video)showVid(s);
@@ -419,9 +426,9 @@ const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean).map(vx);
 const NAMES={gaze:'gaze',note:'name',stream:'pour',share:'dwell',echo:'echo',drift:'drift',ask1:'ask',follow:'follow'}; /* together, pour is follow: the listener asks what's under that (Kevin, Dec 20) */ /* Kevin, Dec 20: share is dwell, labeling is name */
 const NM=p=>NAMES[(NOW_P==='witness'?p.id.replace(/t$/,''):p.id).replace(/^ask$/,'ask1')]||String(p.name).replace(/, together$/,'');
 const NOTE={gaze:'a mirror'};const noteOf=p=>NOTE[p.id]||(NOW_P!=='witness'&&VER===2?'a real mirror':''); /* wonder's second version: each of the 7 in front of a real mirror (Kevin, Dec 21) */ /* a practice that needs something says so, briefly, by its time (Kevin, Dec 20) */
-const fm=p=>fmt(total(p))+'m'+(noteOf(p)?' · '+noteOf(p):'');
+const fm=p=>(p.sound?p.rounds+' questions':fmt(total(p))+'m')+(noteOf(p)?' · '+noteOf(p):'');
 const PK='referent-workshop-pick-'+NOW_P;
-let chosen=null;try{chosen=localStorage.getItem(PK)}catch(e){}
+let chosen=null;try{chosen=localStorage.getItem(PK)}catch(e){}if(FLOW)chosen=FLOW;
 const chosenP=()=>PRAC().find(p=>p.id===chosen)||null;
 let pi=0;
 function chime(){if(!ac)return;try{ac.resume();const n=ac.currentTime;[[1176,.16,1.6],[2352,.04,2.6]].forEach(([f,a,d])=>{
@@ -450,7 +457,7 @@ const doneMap=j=>j[DK(VER)]||{};
 const doneN=()=>Object.keys(doneMap(rd())).filter(k=>IDS7.includes(k)).length;
 /* all 7 of this version done: the next one opens (seen the next time the room opens) */
 function nextVer(){const j=rd();if(VER>=VMAX||IDS7.some(k=>!doneMap(j)[k]))return false;VER++;j.ver=VER;j.verAt=Date.now();delete j.again;AG=false;try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}return true}
-function markDone(){const j=rd();const k=DK(VER);j[k]=j[k]||{};j[k][cur.id]=Date.now();try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}}
+function markDone(){if(FLOW)return;const j=rd();const k=DK(VER);j[k]=j[k]||{};j[k][cur.id]=Date.now();try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}}
 const howStage=()=>{const n=doneN();return VER>1?(NOW_P==='witness'?2:VER+1):NOW_P==='witness'?(n?1:0):(n>=3?2:n?1:0)};
 window.referentHowNow=()=>({stage:howStage(),text:[]});
 
@@ -473,24 +480,24 @@ window.demoSign=window.demoOpening=()=>{if(running)return;const t0=performance.n
 
 /* the room */
 function dots7(at){const d=doneMap(rd());$('pdots').innerHTML=PRAC().map((q,j)=>`<i class="${d[q.id]?'dn':''}${j===at?' on':''}"></i>`).join('')}
-function room(){const p=chosenP();$('pq').textContent=p&&ROOT[p.id]?p.q:'';dots7(p?PRAC().indexOf(p):-1);$('pk').textContent=p?NM(p):'select a practice';$('pkm').textContent=p?fm(p):'';
+function room(){const p=chosenP();$('pq').textContent=p&&ROOT[p.id]?p.q:'';dots7(p?PRAC().indexOf(p):-1);$('pk').textContent=p?NM(p):'select a practice';$('pkm').textContent=p?(FLOW?privacy(p):fm(p)):'';
   document.body.classList.remove('picking');$('nmrow').style.transform='';$('nmrow').querySelectorAll('span').forEach(s=>s.classList.toggle('far',true))}
 /* tester: complete today marks only the practice in the middle, and stays on it (Kevin, Dec 21; it used to mark all 7) */
 window.completeDay=undo=>{const ps=PRAC(),p=document.body.classList.contains('picking')?ps[pi]:(chosenP()||cur);if(!p)return;const j=rd(),k=DK(VER);j[k]=j[k]||{};
   if(undo)delete j[k][p.id];else j[k][p.id]=Date.now();try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}
   if(!undo&&nextVer()){location.reload();return}
   if(document.body.classList.contains('picking'))dots7(pi);else room()};
-function afterRun(){sDraw(0);$('stoneS').style.opacity=1;BUSY(false);if(nextVer()){location.reload();return}room()}
+function afterRun(){if(FLOW){toFlow({done:1});return}sDraw(0);$('stoneS').style.opacity=1;BUSY(false);if(nextVer()){location.reload();return}room()}
 /* the picker: the names in a row, the one in the middle where the name was */
 function pick(i){const ps=PRAC();pi=(i+ps.length)%ps.length;const p=ps[pi];cur=p;
   $('pd').textContent=p.d||DESC[p.id]||p.q||'';$('pb').innerHTML=bars(p).replace(/<text[^>]*>[^<]*<\/text>/g,'');$('pt').textContent=privacy(p);$('pkm').textContent=fm(p); /* the length stays under the name, where it was, while picking (Kevin, Dec 21) */
   $('nmrow').innerHTML=ps.map((q,j)=>`<span data-j="${j}" class="${j===pi?'on':Math.abs(j-pi)===1?'nb':'far'}" style="left:${(j-pi)*120}px">${esc(NM(q))}</span>`).join('');
   dots7(pi)}
 function openPick(){const ps=PRAC(),c=chosenP();pick(c?ps.indexOf(c):0);void $('nmrow').offsetWidth;$('pk').textContent='';document.body.classList.add('picking')}
-function choose(){chosen=PRAC()[pi].id;try{localStorage.setItem(PK,chosen)}catch(e){}room()}
+function choose(){if(FLOW)return;chosen=PRAC()[pi].id;try{localStorage.setItem(PK,chosen)}catch(e){}room()}
 /* edit, save and cancel come back here */
 function show(p){cur=p;go('vShow');const i=PRAC().indexOf(p);if(i>=0){openPick();pick(i)}else room()}
-$('pkb').addEventListener('click',e=>{if(running)return;if(document.body.classList.contains('picking')){const r=$('pkb').getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),k=r.width/360;if(Math.abs(dx)>60*k){pick(pi+(dx>0?1:-1));return}choose()}else openPick()}); /* a tap left or right of the middle name picks its neighbour, even just under the words (Kevin, Dec 21) */
+$('pkb').addEventListener('click',e=>{if(running||FLOW)return;if(document.body.classList.contains('picking')){const r=$('pkb').getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),k=r.width/360;if(Math.abs(dx)>60*k){pick(pi+(dx>0?1:-1));return}choose()}else openPick()}); /* a tap left or right of the middle name picks its neighbour, even just under the words (Kevin, Dec 21) */
 $('pq').addEventListener('click',()=>{if(running)return;const p=chosenP();if(!p||!ROOT[p.id])return;QPICK[p.id]=SEVEN[(SEVEN.indexOf(p.q)+1)%SEVEN.length];vx(p);room()});
 let swiped=false;
 $('nmrow').addEventListener('click',e=>{const s=e.target.closest('span');if(!s||swiped)return;e.stopPropagation();const j=+s.dataset.j;if(j===pi)choose();else pick(j)});
@@ -501,12 +508,12 @@ $('edit').addEventListener('click',()=>edit(cur));
 addEventListener('keydown',e=>{if(!document.body.classList.contains('picking'))return;if(e.key==='ArrowLeft')pick(pi-1);if(e.key==='ArrowRight')pick(pi+1);if(e.key==='Enter')choose()});
 /* the hold: draws the sign; let go and it runs back; drawn, the practice begins */
 {const el=$('holdS');let t0=0,on=false,raf=0,last=0;const HOLD=3000;
- el.addEventListener('pointerdown',e=>{if(running||e.button>0||document.body.classList.contains('picking'))return;const p=chosenP();if(!p)return;cur=p;unlock();on=true;t0=performance.now();cancelAnimationFrame(raf);
+ el.addEventListener('pointerdown',e=>{if(running||e.button>0||document.body.classList.contains('picking'))return;const p=chosenP();if(!p)return;cur=p;unlock();toFlow({touch:1});on=true;t0=performance.now();cancelAnimationFrame(raf);
    const st=()=>{if(!on)return;const f=Math.min(1,(performance.now()-t0)/HOLD);last=f;sDraw(f);FADE(f);if(f>=1){on=false;BUSY(true);$('stoneS').style.opacity=0;setTimeout(begin,900);return}raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)});
  const up=()=>{if(!on)return;on=false;cancelAnimationFrame(raf);const from=last,s0=performance.now();const bk=()=>{const q=Math.min(1,(performance.now()-s0)/400),f=from*(1-q);sDraw(f);FADE(f);if(q<1)requestAnimationFrame(bk)};requestAnimationFrame(bk)};
  ['pointerup','pointercancel','pointerleave'].forEach(v=>el.addEventListener(v,up));el.addEventListener('contextmenu',e=>e.preventDefault())}
-$('name').textContent=NOW_P;
-nextVer();cur=chosenP()||PRAC()[0];room();
+$('name').textContent=FLOW?'dissolve':NOW_P;
+if(!FLOW)nextVer();cur=chosenP()||PRAC()[0];room();
 window.sketchEnter=()=>{};
 
 </script>
