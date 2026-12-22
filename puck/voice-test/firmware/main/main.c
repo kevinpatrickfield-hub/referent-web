@@ -2,6 +2,9 @@
    Hold the glass: it records while you hold (up to 5 minutes), and the ring fills round the edge as it goes,
    the disc in the middle swelling with your voice. Let go: it plays it back, the ring emptying as it plays.
    Touch during playback to stop. No words on screen; the serial log says what happened.
+   Silences (0.2): it plays back with the silences trimmed, leaving about half a second between phrases;
+   a tap (under 0.4 s) at rest plays the same recording again the other way (whole, then trimmed, and so on).
+   While playing, the disc is white when trimmed and grey when whole. The log says how soon playback began after letting go.
 
    Audio: the two front microphones through the ES7210, the speaker through the ES8311 and its NS4150B amplifier,
    both driven by Espressif's esp_codec_dev (vendored in components/, Apache 2.0), set up as Waveshare's own BSP does.
@@ -19,7 +22,7 @@
 #include "esp_codec_dev_defaults.h"
 #include "board.h"
 
-#define VERSION "puck voice test 0.1"
+#define VERSION "puck voice test 0.2"
 #define RATE 16000
 #define MAX_S (5 * 60)
 #define FRAME 320                      /* 20 ms */
@@ -60,9 +63,17 @@ static int adpcm_dec(adpcm_t *s, uint8_t code)
 
 /* ---------------- audio ---------------- */
 static esp_codec_dev_handle_t spk, mic;
-static uint8_t *REC;                    /* two samples a byte */
+#define NFR (MAX_S * RATE / FRAME)
+static uint8_t *RECS[2], *ENGS[2];      /* two takes, so a tap can replay the last one: ADPCM (two samples a byte), and each 20 ms frame's level (dBFS + 100) */
+static int nrecs[2], cur;
+static uint8_t *REC, *ENG;
 static volatile int n_rec;              /* samples recorded */
-static volatile int n_play;             /* samples played */
+static volatile int trim = 1;           /* play back with the silences trimmed */
+static volatile int64_t t_let_go;       /* when the finger came off, to time the start of playback */
+#define TAP_US 400000
+#define GAP_FR 13                       /* silence kept from each pause beyond the 120 ms hold either side: with it, about half a second between phrases */
+#define HANG_FR 6                       /* speech is extended 120 ms either side, so word edges aren't clipped */
+static volatile int n_play, n_total;    /* frames played, of how many */
 static volatile float level;            /* 0..1, smoothed, for the screen */
 enum { IDLE, RECORDING, PLAYING };
 static volatile int state = IDLE;
@@ -111,12 +122,39 @@ static void audio_init(void)
     ESP_LOGI(TAG, "audio ready: ES7210 in (%.0f dB), ES8311 out (vol %d), %d Hz", IN_GAIN_DB, OUT_VOL, RATE);
 }
 
-static float rms01(const int16_t *m, int n)
+static float dbfs(const int16_t *m, int n)
 {
     double a = 0;
     for (int i = 0; i < n; i++) a += (double)m[i] * m[i];
-    float db = 10 * log10f((float)(a / n) + 1) - 90.3f;   /* dBFS */
-    return fminf(1, fmaxf(0, (db + 60) / 54));          /* -60..-6 dBFS */
+    return 10 * log10f((float)(a / n) + 1) - 90.3f;
+}
+static float rms01(const int16_t *m, int n) { return fminf(1, fmaxf(0, (dbfs(m, n) + 60) / 54)); }   /* -60..-6 dBFS */
+
+/* which frames to play when trimming: speech is anything 9 dB above the room's own quiet (its 15th-percentile level),
+   held 120 ms either side; of each silence only the first and last quarter second are kept, with the hold either side, phrases stay about half a second apart */
+static uint8_t KEEP[NFR];
+static int plan_trim(int nfr)
+{
+    int hist[101] = { 0 }, floor = 0, acc = 0;
+    for (int i = 0; i < nfr; i++) hist[ENG[i] > 100 ? 100 : ENG[i]]++;
+    for (int v = 0; v <= 100; v++) { acc += hist[v]; if (acc >= nfr * 15 / 100) { floor = v; break; } }
+    int thr = floor + 9;
+    for (int i = 0; i < nfr; i++) KEEP[i] = 0;
+    for (int i = 0; i < nfr; i++)
+        if (ENG[i] >= thr) for (int j = i - HANG_FR; j <= i + HANG_FR; j++) if (j >= 0 && j < nfr) KEEP[j] = 1;
+    int kept = 0;
+    for (int i = 0; i < nfr;) {
+        if (KEEP[i]) { kept++; i++; continue; }
+        int j = i; while (j < nfr && !KEEP[j]) j++;
+        int len = j - i, lead = i == 0, tail = j == nfr;
+        for (int k = 0; k < len; k++) {
+            int keep = lead ? k >= len - GAP_FR / 2 : tail ? k < GAP_FR / 2 : (k < GAP_FR / 2 || k >= len - GAP_FR / 2);
+            if (keep) { KEEP[i + k] = 1; kept++; }
+        }
+        i = j;
+    }
+    ESP_LOGI(TAG, "trim: quiet at %d dBFS, speech above %d dBFS; %.1f s of %.1f s kept", floor - 100, thr - 100, kept * FRAME / (float)RATE, nfr * FRAME / (float)RATE);
+    return kept;
 }
 
 static void audio_task(void *arg)
@@ -127,32 +165,42 @@ static void audio_task(void *arg)
             adpcm_t s = { 0, 0 };
             int peak = 0, drops = 0;
             int64_t t0 = esp_timer_get_time();
+            int prev = cur; cur ^= 1; REC = RECS[cur]; ENG = ENGS[cur];
             n_rec = 0;
             while (!stop_req && n_rec + FRAME <= MAX_S * RATE) {
                 if (esp_codec_dev_read(mic, st, sizeof st) != ESP_CODEC_DEV_OK) { drops++; continue; }
                 for (int i = 0; i < FRAME; i++) { int v = (st[2 * i] + st[2 * i + 1]) / 2; mono[i] = v; if (abs(v) > peak) peak = abs(v); }
                 for (int i = 0; i < FRAME; i += 2) REC[(n_rec + i) / 2] = adpcm_enc(&s, mono[i]) | adpcm_enc(&s, mono[i + 1]) << 4;
+                float db = dbfs(mono, FRAME);
+                ENG[n_rec / FRAME] = (uint8_t)clampi((int)lrintf(db + 100), 0, 255);
                 n_rec += FRAME;
-                level += (rms01(mono, FRAME) - level) * .35f;
+                level += (fminf(1, fmaxf(0, (db + 60) / 54)) - level) * .35f;
             }
+            if (esp_timer_get_time() - t0 < TAP_US && nrecs[prev] > 0) {   /* a tap, not a hold: play the last take again, the other way */
+                cur = prev; REC = RECS[cur]; ENG = ENGS[cur]; n_rec = nrecs[cur]; trim ^= 1;
+                ESP_LOGI(TAG, "a tap: the last take again, %s", trim ? "trimmed" : "whole");
+                stop_req = 0; state = PLAYING; continue;
+            }
+            nrecs[cur] = n_rec; trim = 1;
             float secs = n_rec / (float)RATE;
             ESP_LOGI(TAG, "recorded %.1f s in %.1f s (%d bytes, peak %d of 32767, %d failed reads)", secs,
                      (esp_timer_get_time() - t0) / 1e6, n_rec / 2, peak, drops);
             stop_req = 0;
-            vTaskDelay(pdMS_TO_TICKS(500));
             state = PLAYING;
         } else if (state == PLAYING) {
             adpcm_t s = { 0, 0 };
-            n_play = 0;
-            while (!stop_req && n_play < n_rec) {
-                int k = n_rec - n_play < FRAME ? n_rec - n_play : FRAME;
-                for (int i = 0; i < k; i++) { uint8_t b = REC[(n_play + i) / 2]; mono[i] = adpcm_dec(&s, (n_play + i) & 1 ? b >> 4 : b & 15); }
-                for (int i = 0; i < k; i++) st[2 * i] = st[2 * i + 1] = mono[i];
-                esp_codec_dev_write(spk, st, k * 4);
-                n_play += k;
-                level += (rms01(mono, k) - level) * .35f;
+            int nfr = n_rec / FRAME, kept = trim ? plan_trim(nfr) : nfr, done = 0, first = 1;
+            n_play = 0; n_total = kept;
+            for (int f = 0; f < nfr && !stop_req; f++) {
+                for (int i = 0; i < FRAME; i++) { int n = f * FRAME + i; uint8_t b = REC[n / 2]; mono[i] = adpcm_dec(&s, n & 1 ? b >> 4 : b & 15); }   /* every frame is decoded, to keep the ADPCM state */
+                if (trim && !KEEP[f]) continue;
+                for (int i = 0; i < FRAME; i++) st[2 * i] = st[2 * i + 1] = mono[i];
+                esp_codec_dev_write(spk, st, sizeof st);
+                if (first) { first = 0; ESP_LOGI(TAG, "playback (%s) began %.0f ms after letting go", trim ? "trimmed" : "whole", (esp_timer_get_time() - t_let_go) / 1e3); }
+                n_play = ++done;
+                level += (rms01(mono, FRAME) - level) * .35f;
             }
-            ESP_LOGI(TAG, "played %.1f s%s", n_play / (float)RATE, stop_req ? " (stopped by a touch)" : "");
+            ESP_LOGI(TAG, "played %.1f s (%s)%s", done * FRAME / (float)RATE, trim ? "trimmed" : "whole", stop_req ? ", stopped by a touch" : "");
             stop_req = 0;
             state = IDLE;
         } else {
@@ -213,7 +261,7 @@ static void draw(void)
     memset(FB, 0, N * N);
     float lv = level;
     if (state == RECORDING) { ring(220, 6, n_rec / (float)(MAX_S * RATE)); disc(8 + 70 * lv, 245); }
-    else if (state == PLAYING) { ring(220, 6, n_rec ? 1 - n_play / (float)n_rec : 0); disc(8 + 70 * lv, 160); }
+    else if (state == PLAYING) { ring(220, 6, n_total ? 1 - n_play / (float)n_total : 0); disc(8 + 70 * lv, trim ? 245 : 140); }
     else disc(8, 245);                                  /* at rest: the point */
 }
 
@@ -223,9 +271,10 @@ void app_main(void)
     board_init();
     pmu_init();
     battery_log("at start");
-    REC = heap_caps_malloc(MAX_S * RATE / 2, MALLOC_CAP_SPIRAM);
+    for (int i = 0; i < 2; i++) { RECS[i] = heap_caps_malloc(MAX_S * RATE / 2, MALLOC_CAP_SPIRAM); ENGS[i] = heap_caps_malloc(NFR, MALLOC_CAP_SPIRAM); }
+    REC = RECS[0]; ENG = ENGS[0];
     FB = heap_caps_malloc(N * N, MALLOC_CAP_SPIRAM);
-    if (!REC || !FB) { ESP_LOGE(TAG, "no PSRAM for the recording"); return; }
+    if (!RECS[0] || !RECS[1] || !ENGS[0] || !ENGS[1] || !FB) { ESP_LOGE(TAG, "no PSRAM for the recording"); return; }
     audio_init();
     xTaskCreatePinnedToCore(audio_task, "audio", 8192, NULL, 10, NULL, 1);
     int was = 0;
@@ -235,7 +284,7 @@ void app_main(void)
             if (state == IDLE) { battery_log("before recording"); state = RECORDING; ESP_LOGI(TAG, "recording: hold, and speak"); }
             else if (state == PLAYING) stop_req = 1;
         }
-        if (!down && was && state == RECORDING) stop_req = 1;
+        if (!down && was && state == RECORDING) { t_let_go = esp_timer_get_time(); stop_req = 1; }
         static int last = IDLE;
         if (state == IDLE && last == PLAYING) battery_log("after playback");
         last = state;
