@@ -18,14 +18,14 @@ const G={
   arrive:c=>O(c,0,0,32),
   become:c=>L(c,-36,18,12,18)+L(c,-24,0,24,0)+L(c,-12,-18,36,-18), /* 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20) */
   notice:c=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
-  know:c=>L(c,-38,10,38,10)+D(c,0,-6,11), /* K-c, the dot resting on a line (Kevin, Dec 22) */
+  know:c=>L(c,-38,10,38,10)+D(c,0,-10,11), /* the dot lifted a little off the line (Kevin, Dec 22) */ /* K-c, the dot resting on a line (Kevin, Dec 22) */
   wonder:c=>D(c,0,-20,7)+D(c,-24,20,7)+D(c,24,20,7), /* to try (Kevin, Dec 21): 3 dots as a triangle, point up, the triangle of reference before its lines */ wonderRow:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
   witness:(c,_,d)=>{d=d==null?WD:d;const h=Math.sqrt(24*24-d*d).toFixed(2);return `<path d="M0 -${h}A24 24 0 0 1 0 ${h}A24 24 0 0 1 0 -${h}Z" fill="${c}"/>`+O(c,-d,0,24)+O(c,d,0,24)}, /* two circles, the shared middle filled (Kevin, Dec 22: number 1), set a little further apart than before (12) */
   flow:c=>P(c,WAVE),
   reflect:(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);return P(c,`M-42 ${h}L-14 -${h}L-14 ${h}L14 -${h}L14 ${h}L42 -${h}`)}, /* a saw wave, 5 strokes (Kevin, Dec 20); also the one sign for speaking: its height follows the voice, lv 0 (flat) to 1 (the sign) to 1.25 (loud) */
   carry:c=>`<g transform="rotate(14)">${P(c,'M-34 -5.0A34 14 0 1 1 34 -5.0A34 14 0 1 1 -34 -5.0ZM-34 -5.0V5.0A34 14 0 0 0 34 5.0V-5.0')}</g>`,
   droplet:c=>`<path d="M0 -30 C12 -10 21 2 21 13 A21 21 0 0 1 -21 13 C-21 2 -12 -10 0 -30 Z" stroke="${c}"${A}/>`, /* the Sunday sit (Kevin, Dec 22) */
-  bloom:(c,d)=>[...Array(9).keys()].map(i=>{const a=(i/9*360-90)*Math.PI/180;return D(d||c,(32*Math.cos(a)).toFixed(2),(32*Math.sin(a)).toFixed(2),5)}).join('')+`<g transform="translate(0 -0.88) scale(0.44)"><path d="M0 -30 C12 -10 21 2 21 13 A21 21 0 0 1 -21 13 C-21 2 -12 -10 0 -30 Z" fill="none" stroke="${c}" stroke-width="11.36" stroke-linejoin="round"/></g>`, /* nine dots round the droplet (Kevin, Dec 22); d greys the dots alone */
+  bloom:(c,d)=>[...Array(9).keys()].map(i=>{const a=(i/9*360-90)*Math.PI/180;return D(d||c,(32*Math.cos(a)).toFixed(2),(32*Math.sin(a)).toFixed(2),5)}).join(''), /* nine dots, open in the centre: bloom holds three things now (Kevin, Dec 22) */
   stream:c=>[-10,10].map(o=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-36+72*t,y=o-11*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}return P(c,d)}).join(''), /* retreats: two of flow's waves, parallel (Kevin, Dec 22) */
   incense:c=>P(c,'M-4.89 -38.17C-5.25 -31.50 -6.67 -24.90 -8.98 -18.63C-11.29 -12.36 -14.47 -5.95 -13.47 0.66C-12.48 7.27 -6.43 11.83 -0.18 14.20C6.07 16.56 13.22 20.29 13.64 26.96C14.06 33.63 6.75 38.83 0.11 38.07'), /* the wisp Kevin drew and chose, smoothed (Dec 22) */
   dream:c=>P(c,'M-36 -6C-22 14 22 14 36 -6')+L(c,-24.48,5.6,-28.68,16.6)+L(c,-8.64,10.4,-10.04,21.4)+L(c,8.64,10.4,10.04,21.4)+L(c,24.48,5.6,28.68,16.6),
