@@ -60,7 +60,7 @@ html.emb #name{right:auto;left:1px;bottom:calc(var(--sb,0px) + 3px)}html.emb #na
 #logList .none{color:var(--info);text-align:center;padding-top:40%}
 html.emb #how{display:none!important} /* in referent the how-to lives on dream's page in origin (Dec 22) */
 html:not(.emb) #name{display:none!important} /* on its own, dream has no name (v0.5); in the app its name sits bottom left like every practice */
-html.emb #logB{bottom:auto;top:calc(env(safe-area-inset-top) + 6px)} /* in the app the corner bottom right is origin's, so the log's triangle goes top right, across from the ? */
+html.emb #logB{bottom:auto;top:calc(env(safe-area-inset-top) + 6px)} /* in the app the corner bottom right is origin's, so the log's book goes top right, across from the ? */
 #ver{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;color:var(--dim);font-size:11px;pointer-events:none}
 
 /* tell */
@@ -138,7 +138,7 @@ body.bare #lineIn{opacity:.15}
   <svg id="stone" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
 </main>
 <button id="how" aria-label="how this works"><span>?</span></button>
-<button id="logB" aria-label="your dreams"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0 -30L30 24H-30Z" stroke="currentColor" stroke-width="7" stroke-linejoin="round" fill="none"/></svg></button>
+<button id="logB" aria-label="your dreams"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0 -18C-10 -26 -26 -26 -36 -20V24C-26 18 -10 18 0 26C10 18 26 18 36 24V-20C26 -26 10 -26 0 -18ZM0 -18V26" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
 <button id="name" aria-label="referent · dream"><span>dream</span></button>
 <div id="ver"></div>
 <button id="out" aria-label="home"></button>
@@ -230,7 +230,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.18';
+const VERSION='0.19';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
