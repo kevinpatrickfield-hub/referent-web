@@ -146,7 +146,11 @@ st.textContent=`
 #rs .pk{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px;border-radius:50%;border:2.5px solid #faf9f6;box-shadow:0 0 0 1px #000;opacity:0;transition:opacity .3s ease;pointer-events:none}#rs .pk.on{opacity:1}
 #rs .sl{position:relative;height:64px;margin:40px 4px 0;touch-action:none}#rs .sl:before{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:var(--grey)}
 #rs .th{position:absolute;top:50%;width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--ink);opacity:0;transition:opacity .25s ease}#rs .th.on{opacity:1}
-#rs .sd{display:flex;flex-direction:column;align-items:flex-start;margin:16px 0 0}#rs .sd button{font-weight:600;letter-spacing:.04em;font-size:15px;min-height:36px;padding:0}#rs .sd .st{color:var(--ink);min-height:18px}
+#rs .sd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 0}#rs .sd b{display:block;font-weight:500}#rs .sd .sm{display:block}
+#rs .sd button{flex:none;font-weight:600;letter-spacing:.05em;font-size:14px;min-height:40px;padding:0 16px;border:1.5px solid var(--ink);border-radius:20px;transition:background .15s ease,color .15s ease}#rs .sd button.tap{background:var(--ink);color:#000}
+#rs .sd.off{opacity:.35}#rs .st{color:var(--ink);min-height:0;margin:4px 0 0}
+#rsv{position:absolute;inset:0;z-index:9;background:#fff}#rsv iframe{width:100%;height:100%;border:0}#rsv button{position:absolute;right:12px;bottom:calc(var(--sb,0px) + 12px);background:#111;color:#fff;font-weight:600;letter-spacing:.05em;font-size:13px;padding:10px 16px;border-radius:20px}
+#rs .nb .sw2{font-weight:400;letter-spacing:0;font-size:13px;color:var(--info)}#rs .me{color:var(--ink);text-align:center;margin:10px 4px 0;max-width:280px}
 #rs .rd{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-right:7px;vertical-align:1px;animation:rsr 1.6s ease-in-out infinite}
 @keyframes rsr{50%{opacity:.25}}
 #rs .rec-row{display:grid;grid-template-columns:84px 1fr;align-items:center;margin:0 0 12px;font-size:15px}
@@ -213,9 +217,16 @@ const dkey=t=>{const d=new Date(t);if(d.getHours()<4)d.setDate(d.getDate()-1);re
 const didSlot=k=>(R.j||[]).some(e=>e.kind===k&&dkey(e.at)===dkey(Date.now()));
 const jDue=()=>!studyOn()&&R.jn&&slot()&&!didSlot(slot())?slot():null;
 /* each practice's sits today, from its own journal */
-function today(){const out={},k=dkey(Date.now());
-  ['arrive','begin','look','rest','ask','witness'].forEach(id=>{const j=read('referent-home-'+id);if(!j||!j.sits||typeof j.sits!=='object')return;let n=0;
-    Object.values(j.sits).forEach(a=>{if(Array.isArray(a))a.forEach(t=>{if(typeof t==='number'&&t>1e12&&dkey(t)===k)n++})});if(n)out[id]=n});return out}
+/* each practice's sits on a day, from its own journal: arrive keeps sits[YYYY-MM-DD] as a list, know keeps days[YYYY-MM-DD]
+   as a count; anything kept as timestamps is counted too (Dec 22: arrive's sits were missed, kept as minutes of the day) */
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function sitsOn(k){const out={},d=ymd(new Date(k));
+  ['arrive','begin','look','rest','ask','witness'].forEach(id=>{const j=read('referent-home-'+id);if(!j)return;let n=0;
+    if(j.sits&&typeof j.sits==='object'){const a=j.sits[d];if(Array.isArray(a))n=a.length;
+      else Object.values(j.sits).forEach(a=>{if(Array.isArray(a))a.forEach(t=>{if(typeof t==='number'&&t>1e12&&dkey(t)===k)n++})})}
+    if(!n&&j.days&&typeof j.days==='object'&&typeof j.days[d]==='number')n=j.days[d];
+    if(n)out[id]=n});return out}
+const today=()=>sitsOn(dkey(Date.now()));
 const SHOWN={look:'notice',rest:'know',ask:'wonder'},nm=id=>SHOWN[id]||id; /* the names people see */
 const hm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase().replace(' ','');
 /* one recording: tap to start, it runs until DONE (or write instead); leaving with the back arrow keeps what was said */
@@ -224,34 +235,48 @@ const hm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-dig
 function pause(){const t0=performance.now();let hid=false,out=null;const f=()=>{if(document.hidden)hid=true};document.addEventListener('visibilitychange',f);
   return ()=>{if(!out){document.removeEventListener('visibilitychange',f);out={s:+((performance.now()-t0)/1000).toFixed(2)};if(hid)out.interrupted=true}return out}}
 const secs=p=>p?p.s+'s'+(p.interrupted?' (interrupted)':''):'–';
-function journalRec(kind,back,o){o=o||{};let pBegin=null,pSound=null,heard=null;
+function journalRec(kind,back,o){o=o||{};let pBegin=null,pSound=null,heard=null,draft='',micErr='';
   const at=Date.now(),key='j-'+at,goal=o.goal||300000;let r=null,acc=0,t0=0,tick=0,cap=0,lv=.6,writing=false,parts=[],kept=false;
   const keepE=x=>{if(kept)return;kept=true;R.j=(R.j||[]).concat([Object.assign({at,kind,prompt:JP[kind],today:today()},o.practice?{practice:o.practice}:{},x,{pause:Object.assign({},pBegin&&{begin:pBegin()},heard&&{first_sound:heard})})]);save()};
   const el=()=>acc+(r&&r.state==='recording'?Date.now()-t0:0);
   const paint=()=>{if(!box.querySelector('.saw'))return;const ms=el(),f=Math.min(1,ms/goal);
     const fl=box.querySelector('.fl i');if(fl)fl.style.transform='scaleX('+f+')';
     const tm=box.querySelector('.tm');if(tm)tm.innerHTML=r?'<i class="rd"></i>'+mmss(ms):'tap to start';
-    const d=box.querySelector('[data-a="r"]');if(d)d.classList.toggle('hid',!r)};
+    const d=box.querySelector('[data-a="r"]');if(d)d.classList.toggle('hid',!r);const w=box.querySelector('.sw2');if(w)w.classList.toggle('hid',!!r)};
   const wave=()=>{const sv=box.querySelector('.saw path');if(!sv)return;const sp=r&&r.state==='recording',target=sp?(MET?Math.min(1,MET.level()*.6):.6):.6;
     if(sp&&pSound&&!heard&&MET&&MET.level()>.25)heard=pSound();
     lv+=(target-lv)*(target>lv?.08:.025);sv.setAttribute('d',SPKD(lv));requestAnimationFrame(wave)};
   const finish=then=>{clearInterval(tick);clearTimeout(cap);if(!r){then();return}if(r.state==='recording')acc+=Date.now()-t0;
-    r.onstop=()=>{const bl=new Blob(parts,{type:r.mimeType||'audio/mp4'}),ms=acc;r=null;micOff();putClip(key,bl).catch(()=>{}).then(()=>{keepE({ms,type:bl.type});then()})};r.stop()};
-  const grab=()=>{const ta=box.querySelector('textarea');if(ta){const v=ta.value.trim();if(v)keepE({words:v})}};
-  function start(){const M=MIME();if(M==null){writing=true;draw();return}
-    (mic?Promise.resolve(mic):navigator.mediaDevices.getUserMedia({audio:true})).then(st=>{mic=st;if(!MET&&window.referentSign&&referentSign.meter)MET=referentSign.meter(st);
-      r=new MediaRecorder(st,M?{mimeType:M}:undefined);parts=[];r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};r.start(1000);acc=0;t0=Date.now();pSound=pause();
+    r.onstop=()=>{const bl=new Blob(parts,{type:r.mimeType||'audio/mp4'}),ms=acc;r=null;micOff();putClip(key,bl).catch(()=>{}).then(()=>{keepE(Object.assign({ms,type:bl.type},draft.trim()?{words:draft.trim()}:{}));then()})};r.stop()};
+  const grab=()=>{const ta=box.querySelector('textarea');if(ta)draft=ta.value;const v=draft.trim();if(v)keepE({words:v})};
+  /* the microphone (Dec 22: Kevin found himself in writing with no way back): if it can't start, say why on the page and
+     stay here, so a tap tries again; writing is only ever chosen, and speaking is always one tap away, keeping what's typed */
+  const why=e=>{const n=e&&e.name||'';
+    return n==='NotAllowedError'||n==='SecurityError'?'the microphone isn’t allowed. In Settings, find Safari (or referent) → Microphone → Allow, then tap again.'
+      :n==='NotFoundError'?'no microphone was found.':n==='NotReadableError'?'the microphone is in use by something else. Close it there, then tap again.'
+      :'the microphone couldn’t start'+(n?' ('+n+')':'')+'. Tap to try again.'};
+  function start(){const M=MIME();
+    if(M==null||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micErr='this phone can’t record here. You can write instead.';draw();return}
+    micErr='';const live=mic&&mic.getAudioTracks().some(t=>t.readyState==='live');
+    (live?Promise.resolve(mic):navigator.mediaDevices.getUserMedia({audio:true})).then(st=>{mic=st;
+      try{if(!MET&&window.referentSign&&referentSign.meter)MET=referentSign.meter(st)}catch(e){MET=null}
+      try{r=new MediaRecorder(st,M?{mimeType:M}:undefined)}catch(e){r=new MediaRecorder(st)}
+      parts=[];r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};r.onerror=e=>{micErr=why(e&&e.error);};
+      r.start(1000);acc=0;t0=Date.now();pSound=pause();
       draw();tick=setInterval(paint,200);cap=setTimeout(()=>finish(()=>flash('kept').then(back)),o.goal?o.goal+10000:1200000)}) /* 20 minutes at most; around a practice, its length and 10 seconds more once the line is full */
-    .catch(()=>{writing=true;draw();flash('the microphone is off, so write instead')})}
-  function draw(){show(bar(JT[kind],true)+`<div class="rx"><p style="margin-top:4px">${esc(JP[kind])}</p>
-      ${writing?`<textarea maxlength="4000" aria-label="${esc(JP[kind])}"></textarea>`
+    .catch(e=>{r=null;micOff();micErr=why(e);draw()})}
+  function draw(){const ta0=box.querySelector('textarea');if(ta0)draft=ta0.value;
+    show(bar(JT[kind],true)+`<div class="rx"><p style="margin-top:4px">${esc(JP[kind])}</p>
+      ${writing?`<textarea maxlength="4000" aria-label="${esc(JP[kind])}">${esc(draft)}</textarea>`
       :`<div class="mic"><button class="saw" data-a="rec" aria-label="speak"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SPKD(lv)}" fill="none" stroke="#9a9a9a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <div class="fl"><i></i></div><div class="tm"></div>${r?'':'<button class="wr" data-a="write">or write instead</button>'}</div>`}
-      <p class="g sm note">${hm(at)}${Object.keys(today()).length?' · today: '+Object.entries(today()).map(([a,n])=>nm(a)+' '+n).join(', '):''}</p></div>`
-      +btns('',writing?'KEEP':'DONE',writing?'':'hid').replace('class="nb"','class="nb lt"'),{
-      l:()=>{},back:()=>{if(writing){grab();back()}else finish(back)},
+        <div class="fl"><i></i></div><div class="tm"></div>${micErr?`<p class="sm me">${esc(micErr)}</p>`:''}</div>`}
+      <p class="g sm note">${hm(at)}${Object.keys(today()).length?' · today: '+Object.entries(today()).map(([a,n])=>nm(a)+' '+n).join(', '):''}</p></div>
+      <div class="nb lt"><button class="sw2${r?' hid':''}" data-a="l">${writing?'speak instead':'write instead'}</button><button data-a="r"${writing?'':' class="hid"'}>${writing?'KEEP':'DONE'}</button></div>`,{
+      l:()=>{if(r)return;if(pBegin)pBegin();if(writing){const ta=box.querySelector('textarea');if(ta)draft=ta.value;writing=false}else writing=true;draw()},
+      back:()=>{if(writing){grab();back()}else finish(back)},
       r:()=>{if(writing){grab();back();return}finish(()=>flash('kept').then(back))},
-      rec:()=>{if(pBegin)pBegin();if(!r)start()},write:()=>{if(pBegin)pBegin();writing=true;draw()}});
+      rec:()=>{if(pBegin)pBegin();if(!r)start()}});
+    const ta=box.querySelector('textarea');if(ta)ta.oninput=()=>{draft=ta.value};
     paint();if(!writing)requestAnimationFrame(wave)}
   draw();pBegin=pause()}
 /* ---- quick measures beside the journal (Kevin, Dec 21): a colour each time, dragged out of a wheel, and once a
@@ -451,9 +476,24 @@ function offerPage(c,cont){
   show(`<div class="rx" style="top:0;bottom:56px"><div class="ctr"><i class="d"></i><p>${label(c)}</p><p class="g">${what(c)}</p>
     <button class="lk" data-a="stop">or stop taking part</button></div></div>`+btns('LATER','BEGIN'),{
     l:()=>{later=true;cont()},r:()=>checkIn(c,cont),stop:()=>stop(cont,()=>offerPage(c,cont))})}
-function offer(){
-  paintHome();if(later||!box.hidden)return false;const c=due();if(c==null)return false;
+function offer(why){
+  paintHome();if(!box.hidden)return false;if(come(why||'home'))return true;if(later)return false;const c=due();if(c==null)return false;
   offerPage(c,close);return true}
+/* reflect comes to you (Kevin, Dec 22: "can it pop up as the first thing… in the morning"), never by notification:
+   the first open of the morning (4am to noon), and in the evening from 7pm, or as soon as the day's seventh arrive
+   is done after 5pm. "later" lets you past and it waits for the next open; at most two offers a morning or evening;
+   a missed one just passes. Only on the home, so never in a practice or over something running */
+let openedAt=0;
+function come(why){if(TRIAL||!R.jn||studyOn()||!measOk())return false;const k=jDue();if(!k)return false;
+  const h=new Date().getHours(),seven=(today().arrive||0)>=7;
+  if(k==='evening'&&h<19&&h>=4&&!(why==='home'&&seven))return false;
+  const key=dkey(Date.now())+'|'+k,n=R.ao&&R.ao.k===key?R.ao.n:0;if(n>=2)return false;
+  if(why==='home'&&!(k==='evening'&&seven&&n===0))return false;
+  if(why==='open'){if(Date.now()-openedAt<3000)return false;openedAt=Date.now()}
+  const hm2=$('home');if(hm2&&hm2.classList.contains('away'))return false;
+  R.ao={k:key,n:n+1};save();reflect(close,true);return true}
+const measOk=()=>!(R.cfg&&R.cfg.auto===false);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{if(box.hidden)come('open')},700)});
 
 function stop(cont,back){
   show(bar('stop taking part?')+`<div class="rx"><p class="g" style="margin-top:20px">Nothing more will be asked. What you’ve said and written so far stays on this phone, unless you delete it.</p>
@@ -503,9 +543,6 @@ const sec=p=>p?p.s.toFixed(1)+'s'+(p.interrupted?' (interrupted)':''):'';
    two colours side by side; the seven lines drawn once, a hollow mark for the morning and a solid one for the evening
    (sleep is the morning's alone, the day the evening's); one line of practice; the words or recordings, a line each.
    Witness and flow as a small line of their own. No timings here: they travel in the data file */
-function sitsOn(k){const out={};
-  ['arrive','begin','look','rest','ask','witness'].forEach(id=>{const j=read('referent-home-'+id);if(!j||!j.sits||typeof j.sits!=='object')return;let n=0;
-    Object.values(j.sits).forEach(a=>{if(Array.isArray(a))a.forEach(t=>{if(typeof t==='number'&&t>1e12&&dkey(t)===k)n++})});if(n)out[id]=n});return out}
 function reportHTML(){
   const days={},day=t=>{const k=dkey(t);return days[k]=days[k]||{k,at:t,col:{},w:{},j:[],ar:{}}};
   const arKey=e=>e.practice+'|'+Math.floor(e.at/(4*3600e3)); /* a practice's before and after, held together */
@@ -520,8 +557,8 @@ function reportHTML(){
   const said=e=>`<div class="ln"><span class="k">${H(e.kind)}</span> ${e.ms!=null?`spoken ${mmss(e.ms)} <span class="f">${H(jName(e))}</span>`:H(e.words||'')}</div>`;
   const lines=d=>{const mo=d.w.morning,ev=d.w.evening,wk=d.w.week;if(!mo&&!ev&&!wk)return '';
     const rows=MS.map(m=>{const a=mo&&mo.v&&mo.v[m.k],b=ev&&ev.v&&ev.v[m.k],c=wk&&wk.v&&wk.v[m.k];if(a==null&&b==null&&c==null)return '';
-      const x=f=>(4+152*f).toFixed(1);
-      return `<div class="sc"><span class="a">${H(m.a)}</span><svg viewBox="0 0 160 14"><line x1="4" y1="7" x2="156" y2="7" stroke="#ccc" stroke-width="1.2"/>${a!=null?`<circle cx="${x(a)}" cy="7" r="4.6" fill="#fff" stroke="#111" stroke-width="1.6"/>`:''}${b!=null?`<circle cx="${x(b)}" cy="7" r="4.6" fill="#111"/>`:''}${c!=null?`<circle cx="${x(c)}" cy="7" r="4.6" fill="#888"/>`:''}</svg><span class="b">${H(m.b)}</span></div>`}).join('');
+      const x=f=>(9+142*f).toFixed(1); /* room at the ends so a dot at 0 or 100 shows whole */
+      return `<div class="sc"><span class="a">${H(m.a)}</span><svg viewBox="0 0 160 14"><line x1="9" y1="7" x2="151" y2="7" stroke="#ccc" stroke-width="1.2"/>${a!=null?`<circle cx="${x(a)}" cy="7" r="4.6" fill="#fff" stroke="#111" stroke-width="1.6"/>`:''}${b!=null?`<circle cx="${x(b)}" cy="7" r="4.6" fill="#111"/>`:''}${c!=null?`<circle cx="${x(c)}" cy="7" r="4.6" fill="#888"/>`:''}</svg><span class="b">${H(m.b)}</span></div>`}).join('');
     return rows?`<div class="lines">${rows}</div>`:''};
   const order=Object.values(days).sort((a,b)=>a.at-b.at);
   const body=order.map(d=>{
@@ -545,29 +582,40 @@ pre{white-space:pre-wrap;font:12px/1.4 -apple-system,"Helvetica Neue",Arial,sans
 <div class="key"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.4" fill="#fff" stroke="#111" stroke-width="1.5"/></svg> morning &nbsp; <svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.6" fill="#111"/></svg> evening &nbsp;·&nbsp; recordings travel as their own files</div>
 ${body||'<p>Nothing kept yet.</p>'}${study}</body></html>`}
 /* the files, read once before any share: the report, the recordings, the data */
-function files(){return allClips().catch(()=>[]).then(cl=>{const rec=[];
+function files(){let late=false;return Promise.race([allClips().catch(()=>null),new Promise(ok=>setTimeout(()=>{late=true;ok(null)},5000))]).then(cl=>{const rec=[],stuck=cl==null;cl=cl||[];
   cl.forEach(([key,b])=>{if(!b)return;const [c,k]=String(key).split('-');const je=c==='j'&&(R.j||[]).find(e=>String(e.at)===k);if(c==='j'&&!je)return;
     try{rec.push(new File([b],je?jName(je):clipName(c,k,b.type),{type:b.type||'audio/mp4'}))}catch(e){}});
   let rep=null,dat=null;try{rep=new File([reportHTML()],'referent-reflect-'+stamp()+'.html',{type:'text/html'})}catch(e){}
   try{dat=new File([data()],'referent-reflect-data-for-analysis-'+stamp()+'.json',{type:'application/json'})}catch(e){}
-  return {rep,rec,dat}})}
+  return {rep,rec,dat,stuck}})}
 const mb=fs=>{const b=fs.reduce((a,f)=>a+f.size,0);return b<1e6?Math.max(1,Math.round(b/1e3))+' KB':(b/1e6).toFixed(b<1e7?1:0)+' MB'};
-/* one share: says plainly whether it went, was cancelled, or failed */
-function share(fs,say){if(!fs.length){say('nothing to send');return}
-  if(!(navigator.canShare&&navigator.share)){say('this browser can’t share files');return}
-  let ok=false;try{ok=navigator.canShare({files:fs})}catch(e){}
-  if(!ok){say('this phone won’t share these files together');return}
-  say('…');navigator.share({files:fs,title:'referent · reflect'}).then(()=>say('sent ✓')).catch(e=>say(e&&e.name==='AbortError'?'cancelled. Nothing was lost.':'couldn’t send: '+(e&&e.message||e)))}
+/* one share: tries the files; if this phone won't take a file as it is, the same file as plain text, then the words
+   alone; and says plainly whether it went, was cancelled, or failed, and why */
+function share(fs,say,text){if(!fs.length){say('nothing to send');return}
+  if(!navigator.share){say('this browser can’t share. Use “show the report here” below.');return}
+  const can=x=>{try{return !!(navigator.canShare&&navigator.canShare(x))}catch(e){return false}};
+  let d=null;if(can({files:fs}))d={files:fs};
+  else{const alt=fs.map(f=>new File([f],f.name.replace(/\.(html|json)$/,'.txt'),{type:'text/plain'}));if(can({files:alt}))d={files:alt};else if(text)d={text}}
+  if(!d){say('this phone won’t share these files. Use “show the report here” below.');return}
+  say('opening the share sheet…');
+  navigator.share(Object.assign({title:'referent · reflect'},d)).then(()=>say('sent ✓')).catch(e=>say(e&&e.name==='AbortError'?'cancelled. Nothing was lost.':'couldn’t send: '+(e&&(e.name+' '+(e.message||''))||e)))}
+/* the report shown here, full screen, so it can always be read, shared or printed from the page itself */
+function showReport(back){const w=document.createElement('div');w.id='rsv';
+  w.innerHTML='<iframe title="the report"></iframe><button aria-label="close">CLOSE</button>';($('stage')||document.body).appendChild(w);
+  w.querySelector('iframe').srcdoc=reportHTML();w.querySelector('button').onclick=()=>{w.remove();back&&back()}}
 function sendPage(back){
   show(bar('send',true)+`<div class="rx"><p class="g sm" style="margin-top:8px">getting it ready…</p></div>`,{back});
   files().then(F=>{if(!box.querySelector('.rx')||!box.textContent.includes('getting it ready'))return;
-    const row=(a,t,sub)=>`<div class="sd"><button data-a="${a}">${t}</button><span class="g sm">${sub}</span><span class="g sm st" data-s="${a}"></span></div>`;
-    show(bar('send',true)+`<div class="rx"><p class="g sm" style="margin-top:4px">Send each to yourself: email, Messages, or save to Files. Nothing is deleted.</p>
-      ${row('rep','THE REPORT','one page to read · '+(F.rep?mb([F.rep]):'–'))}
-      ${row('rec','THE RECORDINGS',F.rec.length?F.rec.length+' '+(F.rec.length>1?'files':'file')+' · '+mb(F.rec)+(F.rec.reduce((a,f)=>a+f.size,0)>2e7?' · too big for email; use AirDrop or Files':''):'none yet')}
-      ${row('dat','THE DATA','for analysis, not for reading · '+(F.dat?mb([F.dat]):'–'))}</div>`,{back,
-      rep:()=>share(F.rep?[F.rep]:[],t=>say('rep',t)),rec:()=>share(F.rec,t=>say('rec',t)),dat:()=>share(F.dat?[F.dat]:[],t=>say('dat',t))});
-    const say=(a,t)=>{const el=box.querySelector(`[data-s="${a}"]`);if(el)el.textContent=t}})}
+    const row=(a,t,sub,off)=>`<div class="sd${off?' off':''}"><div><b>${t}</b><span class="g sm">${sub}</span></div><button data-a="${a}"${off?' disabled':''}>SEND</button></div><p class="sm st" data-s="${a}"></p>`;
+    const n=F.rec.length,big=F.rec.reduce((a,f)=>a+f.size,0)>2e7;
+    show(bar('send',true)+`<div class="rx tst" style="bottom:4px"><p class="g sm" style="margin:4px 0 6px">Tap SEND, then choose Mail, Messages or Save to Files. Nothing is deleted.</p>
+      ${row('rep','the report','one page to read · '+(F.rep?mb([F.rep]):'–'))}
+      ${row('rec','the recordings',n?n+' '+(n>1?'files':'file')+' · '+mb(F.rec)+(big?' · too big for email: use AirDrop or Files':''):F.stuck?'couldn’t be read just now':'none yet',!n)}
+      ${row('dat','the data','for analysis, not for reading · '+(F.dat?mb([F.dat]):'–'))}
+      <button class="lk" style="padding-left:0;margin-top:10px" data-a="see">show the report here</button></div>`,{back,
+      rep:b=>{b.classList.add('tap');share(F.rep?[F.rep]:[],t=>say('rep',t),report())},rec:b=>{b.classList.add('tap');share(F.rec,t=>say('rec',t))},
+      dat:b=>{b.classList.add('tap');share(F.dat?[F.dat]:[],t=>say('dat',t),data())},see:()=>showReport()});
+    const say=(a,t)=>{const el=box.querySelector(`[data-s="${a}"]`);if(el)el.textContent=t;const b=box.querySelector(`[data-a="${a}"]`);if(b)setTimeout(()=>b.classList.remove('tap'),300)}})}
 const send=()=>new Promise(ok=>sendPage(ok)); /* the old way in: a page, back when done */
 function flash(t){const p=document.createElement('p');p.className='g sm';p.style.cssText='position:absolute;left:0;right:0;bottom:60px;text-align:center';p.textContent=t;box.appendChild(p);return new Promise(ok=>setTimeout(()=>{p.remove();ok()},1400))}
 
@@ -583,7 +631,7 @@ function tally(c){const r=R.c&&R.c[c]||{},n=(hasS(c)?SCALES.length:0)+(hasV(c)?Q
 /* reflect's page (Kevin, Dec 21): like a practice's page. Its name bottom left opens the overview (what reflect is,
    the promise, stop and delete); origin bottom right goes home. In the middle, what there is to do now, or the sign
    when there's nothing; at the bottom, the 8 weeks as circles */
-function reflect(cont){cont=cont||close;paintFrame();
+function reflect(cont,auto){cont=cont||close;paintFrame();
   const back=()=>reflect(cont),fr={name:()=>overview(back),out:cont};
   if(!on()){
     show(`<div class="rx" style="top:96px;text-align:center"><span style="display:inline-block;width:56px;height:56px">${SAW()}</span>
@@ -595,7 +643,7 @@ function reflect(cont){cont=cont||close;paintFrame();
     const acts={...fr,bef:()=>journalRec('before',back),aft:()=>journalRec('after',back),ar:()=>{R.ar=!R.ar;save();back()}};
     const arT=`<button class="lk ar" data-a="ar">before and after witness and flow: ${R.ar?'on':'off'}</button>`;
     if(k){show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><p>${k}</p><p class="g">${esc(JP[k])}</p>
-      <button data-a="r" style="margin-top:18px;font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 12px">BEGIN</button></div></div>${row}${arT}`,{...acts,r:()=>measures(()=>journalRec(k,back),back,k)});return}
+      <button data-a="r" style="margin-top:18px;font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 12px">BEGIN</button>${auto?'<button class="lk" style="margin-top:8px" data-a="later">later</button>':''}</div></div>${row}${arT}`,{...acts,later:cont,r:()=>measures(()=>journalRec(k,back),back,k)});return}
     show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><span style="display:inline-block;width:96px;height:96px">${SAW('#9a9a9a')}</span>
       <p class="g sm" style="margin-top:12px">${sl==='morning'||(!sl&&!ev)?'next: this evening':'next: tomorrow morning'}${n?' · '+n+(n>1?' entries':' entry'):''}</p></div></div>${row}${arT}`,acts);return}
   const c=todo(),d=dayNow(),next=days().find(x=>!(R.c&&R.c[x]&&R.c[x].done)&&x>d);
@@ -643,7 +691,8 @@ function page(){
       <button class="ln" data-a="study">weekly questions and scales: ${studyOn()?'on':'off (journal only)'}</button>
       <button class="ln" data-a="meas">colour and quick scales: ${measOn()?'on':'off'}</button>
       <button class="ln" data-a="scw">quick scales: ${scWeek()?'once a week, about the last week':'with each entry, about right now'}</button>
-                  <button class="ln" data-a="t" data-t="meas">tester: colour and quick scales</button>
+                  <button class="ln" data-a="auto">comes to you, morning and evening: ${measOk()?'on':'off'}</button>
+      <button class="ln" data-a="t" data-t="meas">tester: colour and quick scales</button>
       <button class="ln" data-a="change">change</button>
       <button class="ln" data-a="send">send answers</button>
       <span class="ln h">tester: each page as it appears</span>
@@ -658,7 +707,7 @@ function page(){
       <span class="ln h">tester: the real thing</span>
       <button class="ln" data-a="skip">move to the next check-in</button>
       <button class="ln" data-a="reset">reset research (asks again)</button></div>`,{
-      back:close,scw:()=>{R.cfg=Object.assign({},R.cfg,{scw:scWeek()?'entry':'week'});save();draw()},meas:()=>{R.cfg=Object.assign({},R.cfg,{meas:!measOn()});save();draw()},study:()=>{R.cfg=Object.assign({},R.cfg,{study:!studyOn()});save();draw()},change:()=>optIn(draw),send:()=>send().then(draw),t:b=>trial(b.dataset.t,draw),
+      back:close,auto:()=>{R.cfg=Object.assign({},R.cfg,{auto:!measOk()});save();draw()},scw:()=>{R.cfg=Object.assign({},R.cfg,{scw:scWeek()?'entry':'week'});save();draw()},meas:()=>{R.cfg=Object.assign({},R.cfg,{meas:!measOn()});save();draw()},study:()=>{R.cfg=Object.assign({},R.cfg,{study:!studyOn()});save();draw()},change:()=>optIn(draw),send:()=>send().then(draw),t:b=>trial(b.dataset.t,draw),
       skip:()=>{if(!R.joined){flash('not taking part');return}const d=dayNow(),n=CHECKS.find(x=>x>d&&(hasS(x)||hasV(x)));if(!n){flash('no check-ins left');return}
         R.joined-=(n-d)*DAY;later=false;save();box.hidden=true;box.classList.remove('on');if(!offer())draw()},
       reset:()=>{R={};later=false;save();clearClips();draw()}})};
@@ -680,7 +729,7 @@ window.referentResearch={
   /* as a practice opens: the opt-in once, before the first; true while it's showing */
   around,
   before(cont){if(R.asked)return false;onDone=null;optIn(()=>{close();setTimeout(cont,650)});return true},
-  offer,page,send,report,reportHTML,reflect:()=>{if(!box.hidden)return;const h=$('home');if(h&&h.classList.contains('away')&&window.referentHome)window.referentHome();reflect(close)},
+  offer,come,page,send,report,reportHTML,reflect:()=>{if(!box.hidden)return;const h=$('home');if(h&&h.classList.contains('away')&&window.referentHome)window.referentHome();reflect(close)},
   reset(){R={};later=false;clearClips();paintHome()}
 };
 paintHome();
