@@ -228,7 +228,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.15';
+const VERSION='0.16';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
@@ -299,8 +299,10 @@ function drawHome(){
    v0.14 (Kevin, Dec 22): at night you press and hold: the eye closes as you hold (the pupil goes first, then the lid), and the intention follows.
    let go early and it opens again. In the evening the closed eye takes the hold too, and brightens */
 const NIGHT_HOLD=3000;let going=false,hold=null;
-function eyeDown(e){if(going||!J.seenHow||hold)return;const night=eyeOpen>.5||lateNow();
-  if(!night){begin();return}
+function eyeDown(e){if(going||!J.seenHow||hold||doorOn)return;const night=eyeOpen>.5||lateNow();
+  if(!night){if(!EMB&&playDoor('open',()=>{J.wake=Date.now();save();eyeOpen=1;setEye(1,0);openTell()})){audio();return}begin();return}
+  if(!EMB&&eyeOpen>.5){holdingNow=true;const up=()=>{holdingNow=false};addEventListener('pointerup',up,{once:true});addEventListener('pointercancel',up,{once:true});
+    if(playDoor('close',()=>{J.sleep=J.shut=Date.now();save();eyeOpen=0;setEye(0,0);openNight()})){audio();return}holdingNow=false}
   audio();const o0=eyeOpen,t0=performance.now();hold={up:false};
   const up=()=>{if(hold)hold.up=true};addEventListener('pointerup',up,{once:true});addEventListener('pointercancel',up,{once:true});
   let p=0,last=t0;
@@ -553,7 +555,7 @@ $('tNight').onclick=()=>{J.force=J.force==='night'?'day':J.force==='day'?undefin
 const PRETEND='I was walking barefoot through my grandmother’s kitchen, but the floor was warm sand. A grey horse stood by the sink, drinking from the tap. I tried to call my brother on an old black telephone, and the cord kept stretching across the room. Then the window opened onto a frozen lake, and someone was skating there in a red coat.';
 $('tPretend').onclick=()=>{$('test').hidden=true;audio();cur={text:PRETEND,pretend:true};openWords()};
 $('tFill').onclick=()=>{for(let k=0;k<3;k++)J.dreams.push({at:Date.now()-k*864e5,text:'A white horse stood in the kitchen.',words:[{w:'white horse',v:false,lines:['power','my father']}],part:'the part that waits',pretend:true});save();drawHome()};
-$('tDoorM').onclick=()=>{$('test').hidden=true;playDoor('open')};$('tDoorE').onclick=()=>{$('test').hidden=true;playDoor('close')};
+$('tDoorM').onclick=()=>{$('test').hidden=true;eyeOpen=0;setEye(0,0);playDoor('open',()=>drawHome())};$('tDoorE').onclick=()=>{$('test').hidden=true;eyeOpen=1;setEye(1,0);holdingNow=true;setTimeout(()=>holdingNow=false,3400);playDoor('close',()=>drawHome())};
 $('tClear').onclick=()=>{J.dreams=J.dreams.filter(d=>!d.pretend&&!d.test);save();$('test').hidden=true;drawHome()};
 $('tReset').onclick=()=>{localStorage.removeItem(KEY);location.reload()};
 $('tClose').onclick=()=>{$('test').hidden=true};
@@ -567,13 +569,23 @@ function placeEye(){try{const F=parent.referentFit&&parent.referentFit();if(!F)r
   st.style.cssText='position:fixed;left:50%;width:'+w.toFixed(1)+'px;margin-left:'+(-w/2).toFixed(1)+'px;top:'+(gy-w/2).toFixed(1)+'px'}catch(e){}} /* the stone's centre on the signs' line: since v0.9 the open pupil sits at its centre, and the lid drifts up into place as it opens (Kevin) */
 if(EMB){placeEye();addEventListener('resize',()=>setTimeout(placeEye,60))}
 if(EMB){const goHome=()=>{try{parent.referentHome()}catch(e){}};$('out').innerHTML=referentSign.svg('origin','#9a9a9a');$('out').onclick=goHome;$('name').onclick=goHome}
-/* the door (v0.13, Kevin, Dec 22): on its own (not in the app), dream opens as if loading: the opening's eye doorway,
-   in the morning the eye opens and the figure grows; in the evening the figure draws in and the eye closes.
-   once each morning and each evening; the test menu plays either at any hour; a tap goes straight on */
-function playDoor(which){if($('door'))return;const f=document.createElement('iframe');f.id='door';f.src='door.html?play='+which;f.setAttribute('aria-hidden','true');
-  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:50;opacity:1;transition:opacity .9s ease';document.body.appendChild(f)}
-window.dreamDoorDone=()=>{const f=$('door');if(!f||f.dataset.going)return;f.dataset.going=1;f.style.opacity=0;setTimeout(()=>f.remove(),950)};
-if(!EMB){const k=key(new Date())+(lateNow()?' evening':' morning');if(J.door!==k){J.door=k;save();playDoor(lateNow()&&!awake()?'close':'open')}} /* the morning door opens; at night it closes only once the eye has been closed */
+/* the door (v0.16, Kevin, Dec 22: the animation was confusing): nothing plays when dream opens. The touch is the animation.
+   On its own (not in the app): the morning tap opens the eye, its pupil becomes the light and the figure grows, then you tell the dream;
+   the night hold whitens the figure, which draws in, and the eye opens round it and closes; then the intention. In the day it rests open.
+   The door is loaded hidden and draws dream's eye exactly where it is, so the eye is never seen in two states */
+let doorOn=null,holdingNow=false;
+function loadDoor(){if(EMB||$('door'))return;const f=document.createElement('iframe');f.id='door';f.src='door.html';f.setAttribute('aria-hidden','true');
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:50;opacity:0;pointer-events:none;transition:opacity .5s ease';document.body.appendChild(f)}
+window.dreamEyeFit=()=>{const r=$('stone').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,u:EK*r.width/400}};
+window.dreamHolding=()=>holdingNow;
+function playDoor(which,done){const f=$('door');let w=null;try{w=f&&f.contentWindow;if(!w.doorStart)w=null}catch(e){w=null}
+  if(!w)return false;doorOn={which,done};w.doorStart(which);
+  f.style.transition=which==='close'?'opacity .5s ease':'none';f.style.background='#000';f.style.pointerEvents=which==='open'?'auto':'none' /* the night hold stays with dream's own touch */;f.style.opacity=1;return true}
+function hideDoor(){const f=$('door');if(!f)return;f.style.transition='opacity .9s ease';f.style.opacity=0;f.style.pointerEvents='none';
+  setTimeout(()=>{if(!doorOn){f.style.background='transparent';try{f.contentWindow.location.reload()}catch(e){}}},950)}
+window.dreamDoorDone=()=>{const d=doorOn;if(!d)return;doorOn=null;d.done();setTimeout(hideDoor,120)};
+window.dreamDoorCancel=()=>{doorOn=null;hideDoor()};
+loadDoor();
 drawHome();
 </script>
 <script src="../home/paper.js"></script>
