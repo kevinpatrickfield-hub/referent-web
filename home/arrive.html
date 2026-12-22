@@ -32,7 +32,7 @@ html.in .tabs{display:none}
 body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease} /* during a practice the corners go; its sign is the only one on screen (Kevin, Dec 19) */
 html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
 </style>
-<script src="words.js"></script>
+<script src="words.js"></script><script src="sittrack.js"></script>
 </head>
 <body>
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
@@ -460,23 +460,23 @@ async function wake(on){BUSY(on);noSleep(on);try{
   else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
 /* the bell rings again every 3 seconds, for up to a minute, until the phone is touched */
 let ringT=0;
-function stopRing(){clearInterval(ringT);ringT=0}
-function ringUntilTouched(){stopRing();let n=0;ringT=setInterval(()=>{if(document.hidden)return;if(++n>20){stopRing();return}bell();buzz(300)},3000)}
+function stopRing(){clearInterval(ringT);ringT=0;if(!sitting)referentTrack.stop()}
+function ringUntilTouched(){stopRing();let n=0;ringT=setInterval(()=>{if(document.hidden||referentTrack.playing())return;if(++n>20){stopRing();return}bell();buzz(300)},3000)}
 ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,stopRing,true));
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 /* ---- the sit ---- */
 function beginSit(){
   
-  sitting=true;t0=Date.now();dur=J.short?10e3:MINS*60e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);buzz(120);render();lineRun();if(J.stone)setHold(0);
+  sitting=true;t0=Date.now();dur=J.short?10e3:MINS*60e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);referentTrack.start();buzz(120);render();lineRun();if(J.stone)setHold(0);
   timer=setInterval(tick,250);tick();
 }
-function cancelSit(){clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;save();wake(false);setHold(0);render()}
+function cancelSit(){referentTrack.stop();clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;save();wake(false);setHold(0);render()}
 function finish(at){
   clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;wake(false);releaseHold(1400);
   if(!J.start){J.start=key(today());J.closed=false}
   const kd=key(today()),m=at.getHours()*60+at.getMinutes();
-  (J.sits[kd]=J.sits[kd]||[]).push(m);J.ever=true;save();bell();buzz(400);if(!J.quick)ringUntilTouched();
+  (J.sits[kd]=J.sits[kd]||[]).push(m);J.ever=true;save();if(!referentTrack.playing())bell();buzz(400); /* the track rings it, if it's playing */if(!J.quick)ringUntilTouched();
   // the whole device fades to black, then the question appears
   if(window.parent!==window){hideOne=true;render();const n=countToday(),fresh=n>lastCount;lastCount=n;const fw=J.learned===false&&n===1&&fresh;if(fw)for(let i=0;i<SITS;i++){const s=$('s'+i);s.style.transition='none';s.style.opacity='0';void s.getBoundingClientRect();s.style.transition='opacity 1.6s ease '+(.6+i*.45)+'s';s.style.opacity='1'}setTimeout(()=>{if(fw)for(let i=0;i<SITS;i++){$('s'+i).style.transition='';$('s'+i).style.opacity=''}hideOne=false;render();if(J.closed||!fresh||n>SITS)return;const c=$('s'+(n-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';setTimeout(()=>{c.style.transition='';c.style.transform=''},1500);if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200)},fw?5200:900);return}
   noteFor={k:kd,m};hideOne=true;veiled=true;
@@ -563,7 +563,7 @@ function holdStart(e){
   if(e.target.closest('button')||starting||veiled)return;
   const canBegin=!J.start, canSit=J.start&&!J.closed&&countToday()<SITS&&!paused(); /* after the 7th sit the stone rests until tomorrow (v0.61) */
   if(!sitting&&!canBegin&&!canSit)return;
-  audio();noSleep(true);holding=true;const h0=performance.now(); /* the silent video starts with the touch, as iPhone requires */
+  audio();noSleep(true);if(!sitting)referentTrack.prime(J.short?10e3:MINS*60e3);holding=true;const h0=performance.now(); /* the silent video starts with the touch, as iPhone requires */
   const was=sitting;
   /* before the ? pages have been seen, the stone does nothing: the white ? is the way in. After that, one slow circle begins the journey */
   /* testers and locks off can open arrive before its lesson (there's no ? inside the app), so the hold must work for them too:
@@ -687,6 +687,7 @@ setInterval(()=>{if(!sitting&&!holding&&!starting)render()},60000);
 if(J.sitT0&&J.start){t0=J.sitT0;dur=J.sitDur||180e3;
   if(Date.now()-t0>=dur)finish(new Date(t0));
   else{sitting=true;wake(true);render();setHold(J.stone?0:1);timer=setInterval(tick,250);tick()}}
+referentTrack.prepare(J.short?10e3:MINS*60e3); /* the sit's track, made ahead of the first touch */
 /* the tester's 'play the sign': the hold's animation on its own, then back */
 window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>{if(!sitting)setHold(p)})(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{if(!sitting)setHold(0)},1400)};requestAnimationFrame(step)};
 /* the tester's 'play the opening': the hold that begins a journey, then the opening. A journey under way is set aside for it and put back afterwards */
