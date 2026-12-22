@@ -470,12 +470,12 @@ function openWrite(){
   const last=true; /* one bar at a time */
   $('wGo').textContent=last?'DONE':'NEXT';
   inp.enterKeyHint=last?'done':'next';
-  $('write').hidden=false;inp.focus();
+  $('write').hidden=false;inp.focus({preventScroll:true});
 }
 function writeDone(text){
   const i=editing;if(i===null)return;
   // a blank line doesn't close the writing: it waits for the words
-  if(text!=null&&!text.trim()){$('wIn').focus();return}
+  if(text!=null&&!text.trim()){$('wIn').focus({preventScroll:true});return}
   if(text==null){
     // back: on the first pass it steps back a line; from line 1, or once all 5 are written, it closes
     const l=todayList();
