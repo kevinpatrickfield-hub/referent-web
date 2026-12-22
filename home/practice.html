@@ -41,6 +41,10 @@ body.picking #pick{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s
 body.picking #vShow{touch-action:none} /* the swipe is ours, not the page's */
 #pd{position:absolute;top:92px;left:40px;right:40px;text-align:center;color:var(--info);font-style:italic;font-size:15px;line-height:1.35}
 #pb{position:absolute;top:168px;left:50px;right:50px}#pb svg{margin:0!important;max-width:none!important}
+#pm{position:absolute;top:262px;left:0;right:0;text-align:center;font-size:14px;color:#4a4845}#pm span{padding:10px 8px;cursor:pointer}#pm span.on{color:var(--ink)}#pm.off{display:none}
+#wt{display:none;position:absolute;top:28px;left:26px;right:26px;height:84px;background:none;border:0;border-bottom:1px solid #4a4845;color:var(--ink);font:inherit;font-size:17px;line-height:1.4;resize:none;outline:none;caret-color:var(--ink);-webkit-user-select:text;user-select:text;z-index:2;text-align:center}
+#wt.on{display:block}
+#wshow{position:absolute;top:36px;left:30px;right:30px;text-align:center;color:var(--ink);font-size:19px;line-height:1.4;font-style:italic;opacity:0;transition:opacity .8s ease;pointer-events:none;z-index:2}#wshow.on{opacity:1}
 #pt{position:absolute;top:206px;left:44px;right:44px;line-height:1.4;white-space:pre-line;text-align:center;color:var(--info);font-size:13px}
 #pdots{position:absolute;bottom:calc(62px - var(--cy,0px)*.4);left:60px;right:60px;text-align:center;line-height:0;z-index:4;transition:opacity .6s}#pdots i{display:inline-block;width:20px;height:3px;border-radius:2px;background:#4a4845;margin:0 5px;vertical-align:middle}#pdots i.dn{background:var(--ink)}#pdots i.on{height:6px;width:28px}#pdots i.on:not(.dn){background:#8a8784} /* the 7 as short marks, so they don't echo wonder's 3 dots (Kevin, Dec 20); the chosen one a little thicker */ /* bigger dots, a fainter, thinner ring (Kevin, Dec 20) */ /* the 7: done white, not yet an empty circle; the chosen one ringed, as today is on arrive's ring (Kevin, Dec 20) */body.busy #pdots{opacity:0}
 #edit{position:absolute;top:8px;right:10px;padding:10px;color:var(--info);font-size:13px}
@@ -82,7 +86,7 @@ body.busy #name{opacity:0!important;pointer-events:none!important;transition:opa
 <section id="vShow" class="v on">
   <svg id="stoneS" viewBox="-30 -20 760 990" aria-hidden="true"></svg>
   <div id="holdS"></div>
-  <div id="pick"><button id="edit" class="fd">edit</button><div id="pd"></div><div id="pb"></div><div id="pt"></div></div><div id="pdots" class="fd"></div>
+  <div id="pick"><button id="edit" class="fd">edit</button><div id="pd"></div><div id="pb"></div><div id="pt"></div><div id="pm"><span data-m="speak">speak</span>·<span data-m="write">write</span></div></div><div id="pdots" class="fd"></div>
   <button id="pq" class="fd" aria-label="the question"></button>
   <button id="pkb" class="fd"><span id="pk"></span><span id="pkm"></span></button>
   <div id="nmrow"></div>
@@ -109,6 +113,7 @@ body.busy #name{opacity:0!important;pointer-events:none!important;transition:opa
   <button class="act quiet" id="resetBtn"></button>
 </section>
 <div id="run">
+  <textarea id="wt" rows="3" maxlength="400" autocomplete="off" autocorrect="on" autocapitalize="none" enterkeyhint="done" placeholder="write" aria-label="write"></textarea><div id="wshow"></div>
   <div id="dw">
     <svg id="dial" viewBox="-112 -112 224 224" aria-hidden="true">
       <circle id="bezel" r="108" fill="none" stroke="#161616" stroke-width="5"/>
@@ -209,7 +214,13 @@ function bars(p){const st=[...(gazeMin(p)?[S('gaze',gazeMin(p))]:[]),...(+p.pre?
   return `<svg viewBox="${two?-16:0} 0 ${W+(two?16:0)+40} ${H}" style="width:100%;max-width:380px;margin:22px 0 0;display:block">${lab}${h}<text x="${W+8}" y="${two?16:9}" fill="#faf9f6" font-size="11">${p.rounds>1?'× '+p.rounds:''}</text></svg>`}
 /* before it begins, each practice says plainly what happens to your voice (Kevin, Dec 22). True to the code: the microphone
    opens only for a step that plays back; recordings live in memory and are dropped as soon as they've played */
-function privacy(p){const k=p.steps.map(x=>x.kind),back=k.includes('listen'),two=k.includes('a')||k.includes('b'),speak=two||k.includes('respond')||k.includes('reflect');
+/* speak or write (Kevin, Dec 22): under each of wonder's practices but gaze. Writing keeps the same turns: where your voice
+   would play back, your words show once instead; nothing is kept either way. The last choice is remembered; speaking first */
+const MK='referent-wonder-mode';
+const canWrite=p=>NOW_P==='wonder'&&!!p&&p.id!=='gaze'&&!p.video;
+const writing=p=>{p=p||cur;if(!canWrite(p))return false;try{return localStorage.getItem(MK)==='write'}catch(e){return false}};
+function privacy(p){if(writing(p)){const k=p.steps.map(x=>x.kind);if(p.sound)return 'answer in a word or a line.\nnothing is kept.';
+    if(k.includes('listen'))return 'you\u2019ll see your words once, then they\u2019re gone';if(k.includes('note'))return 'a word or two at a time, then done.\nyou\u2019ll see them once, then they\u2019re gone';return 'nothing is kept. no one will read this, not even you'}const k=p.steps.map(x=>x.kind),back=k.includes('listen'),two=k.includes('a')||k.includes('b'),speak=two||k.includes('respond')||k.includes('reflect');
   if(p.sound)return 'answer out loud. a word, a sound, a shout.\nthe microphone hears, but records nothing.';
   if(back)return p.video?'you\u2019ll see and hear yourself, then it\u2019s deleted':'you\u2019ll hear yourself, then it\u2019s deleted';
   if(two)return 'nothing is recorded';if(speak)return 'nothing is recorded. no one will hear this, not even you';return ''}
@@ -342,18 +353,37 @@ $('beginBtn').addEventListener('click',()=>{unlock();begin()});
 const devQuick=()=>{if(FLOW&&QS_.has('quick'))return true;try{const T=top;return T!==window&&!!T.referentTester&&!!(T.referentAllOn&&T.referentAllOn())}catch(e){return false}}; /* top: inside a flow, the app is two frames up */
 async function begin(){
   gapS=+cur.gap||0;seq=flatten(cur);idx=FLOW?Math.min(FROM,seq.length-1):0;toFlow({begin:1});startStep.first=true;startStep.n=0;running=true;buildDial();$('run').classList.add('on');
-  noMic=false;if(seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound)))){if(!await micOn())noMic=true;else micOff()}
+  WR=writing(cur);writes=[];$('wt').value='';noMic=false;if(!WR&&seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound)))){if(!await micOn())noMic=true;else micOff()}
   if(running){startStep();requestAnimationFrame(frame)}}
-const needsMic=s=>s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec||gapS>0||!!cur.sound));
+const needsMic=s=>(WR&&s.kind!=='gaze')?false:s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec||gapS>0||!!cur.sound));
 function showQ(r){const q=cur.qs?cur.qs[Math.min(r,cur.qs.length-1)]:(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').classList.toggle('long',q.length>40);$('q').classList.toggle('xlong',q.length>85);$('q').classList.toggle('xxlong',q.length>130)}
 const RP=['say back what you heard, plainly','say how it made you feel'];
+/* writing: a box at the top, clear of the keyboard; what's written for a turn that plays back is held in memory, shown once, then dropped */
+let WR=false,writes=[],wsT=[];
+const wt=$('wt');
+function wStep(s){const box=s.kind==='respond'||s.kind==='note';wt.classList.toggle('on',box);wt.value='';wt.placeholder=s.kind==='note'?'a word or two, then done':'write';
+  wt.enterKeyHint=s.kind==='note'||cur.sound?'done':'return';$('viz').style.visibility=box?'hidden':'';
+  if(s.kind==='listen')wShow()}
+function wTake(){const v=wt.value.trim();wt.value='';return v}
+function wEnd(s){if(s.kind==='respond'&&s.rec){const v=wTake();if(v)writes.push(v)}else if(s.kind==='respond'||s.kind==='note'){const v=wTake();if(s.kind==='note'&&v)writes.push(v)}
+  wt.classList.remove('on');try{wt.blur()}catch(e){}$('viz').style.visibility='';$('wshow').classList.remove('on')}
+function wShow(){const ws=writes;writes=[];if(!ws.length){$('sub').textContent='nothing was written';return}const s=seq[idx],per=Math.max(3000,Math.min(9000,(tEnd-t0)/ws.length));
+  wsT.forEach(clearTimeout);wsT=[];ws.forEach((w,i)=>{wsT.push(setTimeout(()=>{$('wshow').textContent=w;$('wshow').classList.add('on')},i*per));wsT.push(setTimeout(()=>{$('wshow').classList.remove('on')},i*per+per-900))});
+  wsT.push(setTimeout(()=>{$('wshow').textContent=''},ws.length*per))}
+function wForget(){wsT.forEach(clearTimeout);wsT=[];writes=[];wt.value='';wt.classList.remove('on');$('wshow').classList.remove('on');$('wshow').textContent='';$('viz').style.visibility=''}
+wt.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const s=running&&seq[idx];if(!s)return;
+  if(s.kind==='note'){e.preventDefault();const v=wTake();if(v){writes.push(v);$('sub').textContent='';}return} /* name: each word or two goes in, and the box is clear for the next */
+  if(cur.sound){e.preventDefault();if(wt.value.trim()&&!busy)advance()}}); /* ask: done answers, and goes on */
+wt.addEventListener('input',()=>{if(running&&cur.sound&&seq[idx].kind==='respond')heard=wt.value.trim()?SOUND_MS:0});
+wt.addEventListener('click',e=>e.stopPropagation());wt.addEventListener('pointerdown',e=>e.stopPropagation());
 async function startStep(){const s=seq[idx];toFlow({step:idx});startStep.first=startStep.first&&startStep.n++===0;if(idx===0)bell();else chime();showQ(s.r);if(s.rf&&cur.rp!=null){$('q').textContent=RP[cur.rp];$('q').classList.remove('long','xlong','xxlong')}if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
   if(startStep.first&&!noMic){const pv=privacy(cur);if(pv){$('sub').textContent=pv;setTimeout(()=>{if($('sub').textContent===pv)$('sub').textContent=''},7000)}}
   document.querySelectorAll('#words span').forEach(e=>e.classList.toggle('on',e.dataset.k===(s.w||s.kind)));
   t0=Date.now();tEnd=t0+(devQuick()?Math.max(1200,10000*(+s.min||0)/Math.max(.01,seq.reduce((a,x)=>a+(+x.min||0),0))):s.min*60000);lastTick=0;lastVoice=t0;heard=0;shoutT=0;clearInterval(tick);tick=setInterval(step,200);
   if(cur.video)showVid(s);
+  if(WR)wStep(s);
   if(needsMic(s)){if(!await micOn()){if(cur.sound)noMic=true}else if(running&&seq[idx]===s){if(s.kind==='gaze'){startRec(true);showVid(s)}else if(s.kind==='respond'&&s.rec)startRec()}}
-  else if(s.kind==='listen')listen()}
+  else if(s.kind==='listen'&&!WR)listen()}
 /* video: the gaze is the mirror (live), then plays back, silent and looping, while you respond; listen back shows you responding */
 function showVid(s){vid.loop=false;vid.muted=true;
   if(s.kind==='gaze'&&stream){vid.removeAttribute('src');vid.srcObject=stream;vid.classList.add('on');vid.play().catch(()=>{})}
@@ -368,13 +398,13 @@ function step(){if(!running||busy)return;const now=Date.now();
   if(noteT0&&now-noteT0>=NOTE_MS)endNote();
   if(!cur.talk&&seq[idx].kind==='respond'&&gapS&&stream&&now-lastVoice>gapS*1000){stopEarly();return}
   if(now>=tEnd){if(!cur.open||seq[idx].kind==='quiet')advance();else if(!seq[idx].cued){seq[idx].cued=1;chime();$('sub').textContent='tap to go on'}}}
-async function advance(){busy=true;const s=seq[idx];fill(idx,1);noteT0=0;
+async function advance(){busy=true;const s=seq[idx];fill(idx,1);noteT0=0;if(WR)wEnd(s);
   await stopRec();if(!seq[idx+1]||!needsMic(seq[idx+1]))micOff();if(s.kind==='listen')forget();
   busy=false;if(!running)return;idx++;if(idx>=seq.length)finish();else startStep()}
 function finish(){clearInterval(tick);bell();bell(1.8);markDone();running=false;$('viz').innerHTML='';
   document.querySelectorAll('#words span').forEach(e=>e.classList.remove('on'));setTimeout(stopAll,5200)}
-async function stopEarly(){running=false;clearInterval(tick);bell();await stopRec();micOff();forget();$('viz').innerHTML='';$('sub').textContent='the pause ended it';setTimeout(stopAll,4000)}
-async function stopAll(){$('pz').setAttribute('d','');running=false;clearInterval(tick);await stopRec();micOff();forget();forgetGaze();wake(false);$('run').classList.remove('on');afterRun()}
+async function stopEarly(){wForget();running=false;clearInterval(tick);bell();await stopRec();micOff();forget();$('viz').innerHTML='';$('sub').textContent='the pause ended it';setTimeout(stopAll,4000)}
+async function stopAll(){wForget();$('pz').setAttribute('d','');running=false;clearInterval(tick);await stopRec();micOff();forget();forgetGaze();wake(false);$('run').classList.remove('on');afterRun()}
 $('endBtn').addEventListener('click',()=>stopAll());
 $('nextBtn').addEventListener('click',()=>{if(running&&!busy)advance()});
 $('dw').addEventListener('click',()=>{if(running&&!busy&&cur&&cur.open&&seq[idx].kind!=='note'&&Date.now()-t0>2500&&(!cur.sound||seq[idx].kind!=='respond'||noMic||heard>=SOUND_MS||devQuick()))advance()}); /* ask: a tap goes on to the next question */
@@ -490,9 +520,11 @@ window.completeDay=undo=>{const ps=PRAC(),p=document.body.classList.contains('pi
 function afterRun(){if(FLOW){toFlow({done:1});return}sDraw(0);$('stoneS').style.opacity=1;BUSY(false);if(nextVer()){location.reload();return}room()}
 /* the picker: the names in a row, the one in the middle where the name was */
 function pick(i){const ps=PRAC();pi=(i+ps.length)%ps.length;const p=ps[pi];cur=p;
-  $('pd').textContent=p.d||DESC[p.id]||p.q||'';$('pb').innerHTML=bars(p).replace(/<text[^>]*>[^<]*<\/text>/g,'');$('pt').textContent=privacy(p);$('pkm').textContent=fm(p); /* the length stays under the name, where it was, while picking (Kevin, Dec 21) */
+  $('pd').textContent=p.d||DESC[p.id]||p.q||'';$('pb').innerHTML=bars(p).replace(/<text[^>]*>[^<]*<\/text>/g,'');$('pt').textContent=privacy(p);modeUI(p);$('pkm').textContent=fm(p); /* the length stays under the name, where it was, while picking (Kevin, Dec 21) */
   $('nmrow').innerHTML=ps.map((q,j)=>`<span data-j="${j}" class="${j===pi?'on':Math.abs(j-pi)===1?'nb':'far'}" style="left:${(j-pi)*120}px">${esc(NM(q))}</span>`).join('');
   dots7(pi)}
+function modeUI(p){const pm=$('pm');pm.classList.toggle('off',!canWrite(p));const w=writing(p);pm.querySelectorAll('span').forEach(e=>e.classList.toggle('on',(e.dataset.m==='write')===w))}
+$('pm').addEventListener('click',e=>{const t=e.target.closest('span');if(!t)return;e.stopPropagation();try{localStorage.setItem(MK,t.dataset.m)}catch(_){}const p=PRAC()[pi];if(p){$('pt').textContent=privacy(p);modeUI(p)}});
 function openPick(){const ps=PRAC(),c=chosenP();pick(c?ps.indexOf(c):0);void $('nmrow').offsetWidth;$('pk').textContent='';document.body.classList.add('picking')}
 function choose(){if(FLOW)return;chosen=PRAC()[pi].id;try{localStorage.setItem(PK,chosen)}catch(e){}room()}
 /* edit, save and cancel come back here */
