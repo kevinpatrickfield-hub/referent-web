@@ -42,5 +42,18 @@ function meter(stream){const AC=window.AudioContext||window.webkitAudioContext;i
 /* speak(level): the one sign for speaking, in notice, flow and reflect (Kevin, Dec 20): reflect's saw drawn longer,
    9 strokes (5 rises), so it's its own thing but plainly kin; h = 12 x level, as saw */
 const SPEAK=(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);let d=`M-45 ${h}`;for(let i=1;i<=5;i++){const x=(-45+18*i).toFixed(0);d+=`L${x} -${h}`+(i<5?`L${x} ${h}`:'')}return P(c,d)};
-window.referentSign={meter,saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
+/* the day's signs on home (Dec 22, Kevin's idea, drawn by the coordinator): each starts open in the morning and completes itself
+   once that practice is done for the day. day(n,c,done) */
+const PILL=(c,x,X,y,f)=>{const h=6;return `<rect x="${x-h}" y="${y-h}" width="${X-x+2*h}" height="${2*h}" rx="${h}" `+(f?`fill="${c}" stroke="${c}" stroke-width="4"/>`:`stroke="${c}" stroke-width="4" fill="none"/>`)};
+const OW=(c,x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
+const DAY={
+  arrive:(c,d)=>O(c,0,0,24)+(d?D(c,0,0,25):''),
+  become:(c,d)=>PILL(c,-32,8,20,d)+PILL(c,-20,20,0,d)+PILL(c,-8,32,-20,d),
+  notice:(c,d)=>d?`<rect x="-30" y="-30" width="60" height="60" stroke="${c}"${A}/>`:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
+  know:(c,d)=>L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)), /* floats, then lands just above the line (Kevin, Dec 22) */
+  wonder:(c,d)=>[[0,-20],[-24,20],[24,20]].map(([x,y])=>d?D(c,x,y,10):OW(c,x,y,7.7,4.6)).join(''),
+  droplet:(c,d)=>d?[13,34].map(r=>`<ellipse cx="0" cy="8" rx="${r}" ry="${(r*.36).toFixed(2)}" stroke="${c}" stroke-width="4.6" fill="none"/>`).join(''):G.droplet(c), /* done: two calm ripples */
+  incense:(c,d)=>d?`<path d="M-15 33C-9 33 -6 24.5 0 24.5C6 24.5 9 33 15 33Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`:G.incense(c), /* done: a little ash; smoke only while it burns */
+  witness:(c,d)=>{const h=Math.sqrt(24*24-15*15).toFixed(2);return (d?`<path d="M0 -${h}A24 24 0 0 1 0 ${h}A24 24 0 0 1 0 -${h}Z" fill="${c}"/>`:'')+O(c,-15,0,24)+O(c,15,0,24)}};
+window.referentSign={meter,day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
 })();

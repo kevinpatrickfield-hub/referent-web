@@ -42,7 +42,8 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 
 .sign.empty{pointer-events:none}
 .sign svg{position:absolute;left:50%;top:50%;width:69px;height:69px;margin:-34.5px 0 0 -34.5px;overflow:visible;transition:opacity .6s ease}
-.sign.dim svg{opacity:.22}
+.sign.dim svg{opacity:.22}.sign svg.dy.d{opacity:0;transition:opacity 2.4s ease .5s}.sign.today svg.dy.d{opacity:1}.sign.today svg.dy.o{opacity:0;transition:opacity 2.4s ease .5s}.sign.snap svg.dy{transition:none!important} /* done today: the sign completes itself, slowly (Dec 22) */
+#black{position:fixed;inset:0;background:#000;z-index:60;opacity:0;pointer-events:none;transition:opacity 3s ease}#black.on{opacity:1;pointer-events:auto} /* everything done today: home goes dark; a touch brings it back */
 .sign .nm{position:absolute;left:50%;top:calc(50% + 50px);transform:translateX(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .sign .nm.on{opacity:1}
 /* wordless: the corner is empty; holding it 5 s opens the test settings */
@@ -95,7 +96,7 @@ body:has(#home.away) #talk,body:has(#talkP.on) #talk,body:has(#test:not([hidden]
   <div id="home"><span id="hname" hidden>referent</span><!-- the name moved to the list's title (Kevin, Dec 20) -->
     <button id="centre" aria-label="origin"></button>
     <div id="pips" hidden></div><!-- the small circles, gone: the axes show progress now (Kevin, Dec 17) -->
-    <div id="signs"></div>
+    <div id="signs"></div><div id="black"></div>
   </div>
   <button id="out" aria-label="back"></button>
   <button id="talk" aria-label="a live talk" hidden></button>
@@ -132,7 +133,7 @@ body:has(#home.away) #talk,body:has(#talkP.on) #talk,body:has(#test:not([hidden]
 <script src="night.js"></script>
 <script>
 {
-const VERSION='2.94',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='2.96',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -296,7 +297,8 @@ const lit=a=>H.all||(a.id==='arrive'?begun():!a.after||passed[a.after]());
    Until all are through, each practice rests after its first 7; then the 21 days open, and flow, carry and the puck */
 window.referentSevenAll=()=>window.referentFlowOpen(); /* the name is old: it now means flow is open (see OPENS) */
 $('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,R=134,x=180+R*Math.cos(an),y=210+R*Math.sin(an); /* v1.29: the whole figure 15% bigger, to fill the screen, and centred in it; the six signs one size, all the same distance out (Kevin: the depth is in the axes only) (Kevin, Dec 19) */ /* the far signs a little closer in, for depth (Kevin, Dec 19) */
-  return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?bare(a.sign):''}<span class="nm"></span></button>`}).join('');
+  const n=SN[a.sign],dy=k=>`<svg viewBox="-50 -50 100 100" class="dy ${k?'d':'o'}" aria-hidden="true">${referentSign.day(n,'#faf9f6',k)}</svg>`; /* the day's sign: open, and done over it (Dec 22) */
+  return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?dy(0)+dy(1):''}<span class="nm"></span></button>`}).join('');
 /* orient: six half-axes from the centre, one per practice. At the centre, in a small gap, a small asterisk of six even
    arms, always white: the still point (Kevin, Dec 17). New things are marked in orient's list. An axis turns white when both its practices are complete */
 const AR=28,AG=12,AW=11,DW=8,AL=4*AR+3*AG; /* the far dashes a little thinner than the front lines, for depth (Kevin, Dec 17) */ /* the asterisk as thick as the axes; every half starts after the same gap (Kevin, Dec 17) */ /* each far half: 3 dashes as long as the asterisk's arms (Kevin, Dec 17) */ /* the asterisk a little smaller and thinner than the axes (Kevin, Dec 17) */ /* the near halves run on from the asterisk's arms, touching it (Kevin, Dec 17) */ /* the far halves are dashes, each as long as the centre's arms, so every arm starts from the still point (Kevin, Dec 17) */
@@ -341,6 +343,26 @@ const first=()=>!H.all&&seenOf('arrive')==null;
    how-to has changed since its lesson was last read, and the asterisk in orient shows which */
 const anyNew=()=>APPS.some(a=>{if(a.id==='witness'||!lit(a))return false;const h=window.referentHow(a.id),st=h?h.stage:0,v=seenOf(a.id);return v==null||+v!==st})||(lit(APPS[2])&&seenOf('referent')==null); /* the 2 ways of knowing is notice's second page now */
 window.referentDone=()=>APPS.map(a=>!!complete[a.id]());
+/* done today (Dec 22): each practice's own day, in its own storage (with its test offset) */
+const dk=off=>{const t=new Date();t.setDate(t.getDate()+(off||0));return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const DONE_TODAY={
+  arrive:()=>{const j=read('referent-home-arrive');if(!j)return false;const k=dk(j.off);return (j.sits&&j.sits[k]||[]).length>=arrNeed(j,k)},
+  begin:()=>{const j=read('referent-home-begin');if(!j)return false;const k=dk(j.off),l=j.lists&&j.lists[k];return Array.isArray(l)&&l.filter(x=>x&&x.d).length>=(j.from2&&k<j.from2?3:2)},
+  look:()=>{const j=read('referent-home-look');if(!j)return false;const k=dk(j.off),ks=[...Object.keys(j.shots||{}),...(j.gals||[]).flatMap(g=>g&&g.keys||[])];return ks.filter(x=>x.slice(0,10)===k).length>=3},
+  rest:()=>{const j=read('referent-home-rest');if(!j)return false;const k=dk(j.off);return ((j.m||{})[k]||0)>=(j.from12&&k<j.from12?20:12)},
+  ask:()=>{const j=read('referent-home-ask');if(!j)return false;const k=dk(j.off);return Object.keys(j).filter(x=>/^done/.test(x)).some(x=>Object.values(j[x]||{}).some(v=>typeof v==='number'&&dk(0)===k&&new Date(v).toDateString()===new Date().toDateString()))},
+  witness:()=>{const j=read('referent-home-witness');if(!j)return false;return Object.keys(j).filter(x=>/^done/.test(x)).some(x=>Object.values(j[x]||{}).some(v=>typeof v==='number'&&new Date(v).toDateString()===new Date().toDateString()))}};
+window.referentDoneToday=()=>APPS.map(a=>{try{return lit(a)&&DONE_TODAY[a.id]()}catch(e){return false}});
+const DAILY=['arrive','begin','look','rest']; /* wonder and witness aren't daily: they never hold the dark back */
+function dayState(){const t=dk(0);if(!H.dayShown||H.dayShown.d!==t)H.dayShown={d:t,ids:[]};const dn=window.referentDoneToday();let ch=false;
+  APPS.forEach((a,i)=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);if(!b)return;const was=H.dayShown.ids.includes(a.id);
+    if(dn[i]&&was){b.classList.add('snap','today');requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.remove('snap')))}
+    else if(dn[i]){setTimeout(()=>b.classList.add('today'),400);H.dayShown.ids.push(a.id);ch=true}
+    else b.classList.remove('today')});
+  if(ch)save();
+  const all=APPS.every((a,i)=>!DAILY.includes(a.id)||!lit(a)||dn[i])&&dn[0];let nw=false;try{nw=anyNew()}catch(e){}
+  if(all&&!nw&&H.darkOn!==t&&!$('black').classList.contains('on'))setTimeout(()=>{if(!H.open&&!document.querySelector('#rs.on'))$('black').classList.add('on')},ch?4200:1500)} /* not while reflect's question is up */
+$('black').onclick=()=>{$('black').classList.remove('on');H.darkOn=dk(0);save()};
 function render(){try{window.referentOpenInOrder&&window.referentOpenInOrder()}catch(e){}
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a))}); /* arrive is white from the very first open: the one thing to hold (Dec 22) */
   $('centre').classList.toggle('first',asked()&&(first()||anyNew()));$('centre').classList.toggle('rest',!asked());
@@ -351,6 +373,7 @@ function render(){try{window.referentOpenInOrder&&window.referentOpenInOrder()}c
   $('ver').textContent='referent v'+VERSION+' · '+COPYNAME;$('dev').textContent='dev  v'+VERSION+(COPYNAME==='workshop'?'  workshop':''); /* the version beside dev, so Kevin knows which one he has (Dec 22) */$('build').textContent='v'+VERSION;
   window.referentTester=H.tester;
   bar();try{talkCorner()}catch(e){}
+  try{dayState()}catch(e){}
 }
 
 /* ---- a tap on a sign: its name fades in beside it, then the practice opens. A dim one says what opens it;
