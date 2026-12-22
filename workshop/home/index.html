@@ -224,9 +224,11 @@ const was7={
   rest:()=>cpOf('rest')>=1};
 const DAYS21=()=>21; /* the same 21 as referentPlan in words.js */
 const arrTotal=j=>{const full=m=>Object.keys(m||{}).filter(d=>(m[d]||[]).length>=7).length;return (j.prevFull||0)+full(j.sits)+(j.past||[]).reduce((a,p)=>a+full(p.sits),0)}; /* as referentArriveTotal in words.js */
+/* become: any complete days, not in a row (Kevin, Dec 22: a missed day never starts it over) */
+const becomeDays=()=>{const j=read('referent-workshop-begin');if(!j)return 0;return Object.values(j.lists||{}).filter(l=>Array.isArray(l)&&l.filter(x=>x&&x.d).length>=3).length};
 const rule21={
   arrive:()=>{const j=read('referent-workshop-arrive');return !!j&&(arrTotal(j)>=DAYS21()||!!j.closed)},
-  begin:()=>{const j=read('referent-workshop-begin');return !!j&&((j.cp||0)>=3||!!j.closed||j.number>1)},
+  begin:()=>{const j=read('referent-workshop-begin');return !!j&&((j.cp||0)>=3||becomeDays()>=DAYS21()||!!j.closed||j.number>1)},
   look:()=>{const j=read('referent-workshop-look');return !!j&&((j.cp||0)>=3||j.number>1)},
   rest:()=>restFull()>=DAYS21()};
 /* 7 full days open the next practice; 21 complete it (Dec 22: a proposal, OPEN_DAYS, easy to change) */
@@ -235,7 +237,7 @@ const OPEN_DAYS=7;window.referentOpenDays=OPEN_DAYS;
 const OPENS={incenseDroplets:2,witnessWonders:3,flowDays:21,streamFlows:1,dreamFlows:3};window.referentOpens=OPENS;
 const rule7={
   arrive:()=>{const j=read('referent-workshop-arrive');return !!j&&(arrTotal(j)>=OPEN_DAYS||!!j.closed)},
-  begin:()=>{const j=read('referent-workshop-begin');return !!j&&((j.cp||0)>=1||!!j.closed||j.number>1)},
+  begin:()=>{const j=read('referent-workshop-begin');return !!j&&((j.cp||0)>=1||becomeDays()>=OPEN_DAYS||!!j.closed||j.number>1)},
   look:()=>{const j=read('referent-workshop-look');return !!j&&((j.cp||0)>=1||j.number>1)},
   rest:()=>restFull()>=OPEN_DAYS};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -501,6 +503,7 @@ window.referentWhy=id=>{try{window.referentOpenInOrder();{const g=id==='arrive'?
   if(a.after==='wonder1')return times('Wonder',wonN(),OPENS.witnessWonders,OPENS.witnessWonders===1?'Wonder once to open.':`Wonder ${OPENS.witnessWonders} times to open.`,'time','times');
   if(a.after==='arrive')return left('Arrive',arrD(),OPEN_DAYS,'day','days');
   if(a.after==='rest')return left('Know',restFull(),OPEN_DAYS,'day','days');
+  if(a.after==='begin')return left('Become',becomeDays(),OPEN_DAYS,'day','days');
   return `${NAMEOF[a.after][0].toUpperCase()+NAMEOF[a.after].slice(1)} for ${OPEN_DAYS} days to open.`}catch(e){return ''}};
 const streamsWhole=()=>((read('referent-stream-1')||{}).whole||0); /* retreats (stream) aren't built yet: none are complete so far */
 window.referentDreamOpen=()=>!!(H.all||keptOr('dream',flowsWhole()>=OPENS.dreamFlows)||H.dm||((read('referent-workshop-dream-1')||{}).dreams||[]).some(d=>!d.pretend&&!d.test));
