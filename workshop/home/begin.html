@@ -202,9 +202,11 @@ const blank=()=>({start:null,lists:{},closed:false,number:1,off:0,seenHow:false,
 let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
 /* the versions (Kevin, Dec 21): each journey completed opens the next, set in advance: 3 actions of 7 minutes, then 3 of 14, then 1 of 40 */
-const VER=1,VP=[[3,7],[3,14],[1,40]][VER-1];THINGS=VP[0]; /* no deeper versions (Kevin, Dec 22): always 3 actions of 7 minutes; J.number still counts journeys */
+/* 2 actions of 7 minutes a day (Kevin, Dec 22; it was 3). Days before the change (J.from2) still needed 3. The numbers live here */
+const BECOME=[2,7];
+const VER=1,VP=[BECOME,[3,14],[1,40]][VER-1];THINGS=VP[0]; /* no deeper versions (Kevin, Dec 22): always 3 actions of 7 minutes; J.number still counts journeys */
 /* the days whose list has been set (held into place); from before v0.14, a list already written counts as set */
-for(const d in J.lists)if(J.lists[d].length>THINGS)J.lists[d]=J.lists[d].slice(0,THINGS); // lists from the 5-thing version
+for(const d in J.lists)if(J.lists[d].length>3)J.lists[d]=J.lists[d].slice(0,3); // lists from the 5-thing version (3-thing lists are kept whole)
 if(!Array.isArray(J.set))J.set=Object.keys(J.lists).filter(d=>J.lists[d].length===THINGS&&J.lists[d].every(x=>x.t.trim()));
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 /* short timers (10 seconds) are for testing and never kept: every launch starts with 5-minute timers */
@@ -217,6 +219,8 @@ const dayNum=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.U
 const today=()=>{const d=new Date();d.setDate(d.getDate()+J.off);return ymd(d)};
 const dayIndex=()=>J.start?dayNum(today())-dayNum(J.start):0;
 const dateAt=i=>J.start?addDays(J.start,i):null;
+if(!J.from2&&Object.keys(J.lists||{}).length){const t=new Date();t.setDate(t.getDate()+(J.off||0));J.from2=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}}
+const needOn=d=>J.from2&&d<J.from2?3:THINGS; /* actions a day needed: 3 before the change */
 const listAt=d=>J.lists[d]||Array.from({length:THINGS},()=>({t:'',d:false,m:false}));
 const todayList=()=>listAt(today());
 /* time away never undoes anything: the practice waits (Kevin, Dec 22; until then a deeper version left untouched for 7 days ended and the one before returned) */
@@ -225,9 +229,9 @@ const editToday=()=>{const d=today();if(!J.lists[d])J.lists[d]=listAt(d);return 
 const everDone=()=>!!J.ever||(J.number||1)>1||(J.cp||0)>=1||Object.values(J.lists).some(l=>l.some(x=>x.d)); /* J.ever: an action has been done once, kept, as an unfinished day drops out the next day (Dec 22: the first-time single action came back every day) */
 const shown=()=>everDone()?THINGS:1;
 const curIdx=()=>{const l=todayList(),k=l.slice(0,shown()).findIndex(x=>!x.d);return k<0?shown():k}; /* the action now: the first not done */
-const allWritten=l=>l.length===THINGS&&l.slice(0,shown()).every(x=>x.t.trim());
+const allWritten=l=>l.length>=THINGS&&l.slice(0,shown()).every(x=>x.t.trim());
 const doneCount=i=>{const d=dateAt(i);return d&&J.lists[d]?J.lists[d].filter(x=>x.d).length:0};
-const completeAt=i=>doneCount(i)>=THINGS;
+const completeAt=i=>{const d=dateAt(i);return !!d&&doneCount(i)>=needOn(d)};
 const completeToday=()=>!!J.start&&completeAt(dayIndex());
 function checkEnd(lastDay=true){
   if(!J.start||J.closed)return;
@@ -327,7 +331,7 @@ function revealDays(from,to){const ds=[...openDays.children],grid=mode()==='empt
 function syncVis(instant){const t=visTarget();if(vis<0||t<vis){vis=t;return}
   if(t>vis&&!revealing){const from=vis;revealing=true;setTimeout(()=>revealDays(from,t),instant?50:3000)}}
 function checkpoint(){if(!J.start||J.closed)return;
-  const r=referentRebase({start:J.start,today:today(),maps:[J.lists],complete:d=>!!J.lists[d]&&J.lists[d].filter(x=>x.d).length>=THINGS});
+  const r=referentRebase({start:J.start,today:today(),maps:[J.lists],complete:d=>!!J.lists[d]&&J.lists[d].filter(x=>x.d).length>=needOn(d)});
   let ch=false;if(r.moved){J.start=r.start;J.set=Object.keys(J.lists).filter(d=>allWritten(J.lists[d]));ch=true}
   if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}if(ch)save()}
 window.completeDay=()=>{if(!J.start)return;const l=editToday();l.forEach((x,i)=>{if(!x.t.trim())x.t='thing '+(i+1);x.d=true});J.ever=true;if(!J.set.includes(today()))J.set.push(today());save();render(true)};
@@ -568,10 +572,10 @@ const WHY='<div class="why"><h2>by design</h2>'+
 /* one page, one step: the ? says only what comes next, and changes as you go (Kevin's wording, instructions doc, Dec 17) */
 let hp=0;const NP=2; /* the steps, then tips, swiped to (Kevin, Dec 17) */
 /* the first two lines show from the start (Kevin, Dec 17); the ? turns white whenever its words have changed since it was last opened (J.howAt) */
-const howStage=()=>(J.closed||(J.number||1)>1)?4:!everDone()?0:!Object.keys(J.lists).some(d=>J.lists[d].filter(x=>x.d).length>=THINGS)?1:((J.cp||0)>=1||J.number>1)?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
-function howText(){const A='Choose 3 actions.',B='Give each one your undivided attention for 7&nbsp;minutes.';
+const howStage=()=>(J.closed||(J.number||1)>1)?4:!everDone()?0:!Object.keys(J.lists).some(d=>J.lists[d].filter(x=>x.d).length>=needOn(d))?1:((J.cp||0)>=1||J.number>1)?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
+function howText(){const A='Choose '+THINGS+' actions.',B='Give each one your undivided attention for 7&nbsp;minutes.';
   if(VER>1)return '<div class="plainwrap"><p class="plain">'+(VER===2?'Now 3 actions of 14&nbsp;minutes a day, on 21&nbsp;days.':'Now 1 action of 40&nbsp;minutes a day, on 21&nbsp;days.')+'</p><p class="plain">Each full day counts.</p></div>'; /* each version's line, which relights the ? */ /* the hold is taught once, in arrive; here it's in the tips (Kevin, Dec 17) */
-  const t=[[A,B],[A,B,'Become 3 actions in one day.'],['Become 3 actions a day, on 7&nbsp;days. Each full day counts.'],['Become 3 actions a day, on 21&nbsp;days. Each full day counts.']][howStage()];
+  const t=[[A,B],[A,B,'Become '+THINGS+' actions in one day.'],['Become '+THINGS+' actions a day, on 7&nbsp;days. Each full day counts.'],['Become '+THINGS+' actions a day, on 21&nbsp;days. Each full day counts.']][howStage()];
   return '<div class="plainwrap">'+t.map(x=>'<p class="plain">'+x+'</p>').join('')+'</div>'}
 const TIPS='<div class="plainwrap"><p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Hold an action to begin it.</p><p class="plain">Interrupted? Hold it again to start it over.</p></div>';
 function showTab(t){hp=Math.max(0,Math.min(NP-1,t));

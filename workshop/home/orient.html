@@ -219,7 +219,7 @@ const FIRST={
   arrive:{stage:0,text:['Hold the circle, then be still for 3&nbsp;minutes.'],tips:['Interrupted? Hold it again to stop. That moment won\'t count.']},
   begin:{stage:0,text:['Type an action. Hold it to begin. Then give it your undivided attention for 7&nbsp;minutes.','for example: chop wood · carry water · drink tea · take a walk · cloud gaze · stargaze'],tips:['Interrupted? Hold it again to start it over.']},
   look:{stage:0,text:['Hold the screen to open a window. Then briefly describe what you notice.','For example: \u201ca palm with wilting leaves on the desk.\u201d'],tips:['Begin with the thing itself. Leave out \'I see\'.']},
-  rest:{stage:0,text:['Rest 20 minutes today, in one sit or several of at least 5 minutes.','Hold to open, circle to choose, tap to begin.'],tips:['Press and hold to stop early. You can keep that time.']},
+  rest:{stage:0,text:['Rest 12 minutes today, in one sit.','Hold the sign to begin.'],tips:['Press and hold to stop early. You can keep that time.']},
   ask:{stage:0,text:['Tap to choose one of the 7 practices, then hold the dots to begin.'],tips:['Interrupted? Hold the dots while you listen to end it. Nothing is kept.']},
 };
 /* the lesson text, stage by stage (Kevin, Dec 22: plain sentences for someone who has never seen the app: what to do, how
@@ -230,7 +230,7 @@ const AR1='Hold the circle, then be still for 3&nbsp;minutes.',BE1='Type an acti
 const TEXT={
   arrive:{st:(()=>{const S=referentArriveStages,a=AR1+' Do this 3 times a day.';return [a,[a,'7 full days open become.'],[a,S[2]+' full days complete arrive.'],[a,S[2]+' full days complete arrive.'],['All '+S[2]+' days are complete.','Arrive whenever you like.']]})(),
     tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold it again to stop. That moment won\'t count.']},
-  begin:{st:[[BE1,BEX],[BE1,'To continue, do 3 actions in a day.'],[BE1,'3 actions a day, for 7 days, open notice.'],[BE1,'3 actions a day, for 21 days, complete become.'],
+  begin:{st:[[BE1,BEX],[BE1,'To continue, do 2 actions in a day.'],[BE1,'2 actions a day, for 7 days, open notice.'],[BE1,'2 actions a day, for 21 days, complete become.'],
     ['All 21 days are complete.','Become whenever you like.']], /* no stages (Kevin, Dec 22) */
     tips:['Hold an action to start it, and again to start over if you\'re interrupted. Rename it any time it isn\'t running.']},
   look:{st:[[LO1,'For example: \u201ca palm with wilting leaves on the desk.\u201d'],[LO1,'To continue, open 3 windows today.'],[LO1,'Open 3 windows a day. 7 full days open know.'],
@@ -239,10 +239,10 @@ const TEXT={
     /* tips (Kevin, Dec 22): the thing itself, no 'I see'; one example, a new one with each step: the palm first (in the text), then the light, then the mug. No line on 'my' (Kevin, Dec 22: not needed) */
     tips:st=>{const day=st>=5?Math.floor(Date.now()/864e5):st<=1?1:2,dark=st>=5,EX=dark?['a fan humming in the next room.','cool air on the back of the hand.','coffee, bitter, then sweet.']:['a palm with wilting leaves on the desk.','fluorescent light on a laminated desk.','a ceramic mug, a painted cactus, geometric lines.'];
       return [dark?'Begin with the thing itself. Leave out \'I hear\' and \'I feel\'.':'Begin with the thing itself. Leave out \'I see\'.','For example: \u201c'+EX[day%3]+'\u201d']}},
-  rest:{st:[['Rest 20 minutes today, in one sit or several of at least 5 minutes.','Hold to open, circle to choose, tap to begin.'],'Rest 20 minutes a day, in sits of at least 5 minutes. 7 full days open wonder and witness.',
+  rest:{st:[['Rest 12 minutes today, in one sit.','Hold the sign to begin.'],'Rest 12 minutes a day, in one sit. 7 full days open wonder.',
     '','',
     ['All 21 days are complete.','Know whenever you like.'],['All 21 days are complete.','Know whenever you like.'],['All 21 days are complete.','Know whenever you like.']], /* no stages (Kevin, Dec 22) */
-    tips:['Hold to open, circle to choose, tap to begin.','Press and hold to stop early. You can keep that time.','Turn up your volume to hear the bell. You can close your eyes.']},
+    tips:['Hold the sign to begin.','Press and hold to stop early. You can keep that time.','Turn up your volume to hear the bell. You can close your eyes.']},
   ask:{st:[AS1,[AS1,'Do 3 different ones, on any days.'],[AS1,'Do all 7. Then they open again, in a new way.'],
     'Now do all 7 again, each in front of a real mirror.',
     'Now do all 7 again, each twice as long.'],

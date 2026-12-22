@@ -132,7 +132,7 @@ body:has(#home.away) #talk,body:has(#talkP.on) #talk,body:has(#test:not([hidden]
 <script src="night.js"></script>
 <script>
 {
-const VERSION='2.93',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='2.94',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -216,7 +216,7 @@ const bare=g=>referentSign.svg(SN[g]); /* every sign at one stroke weight, from 
 const cpOf=id=>{const j=read('referent-workshop-'+id);return j?(j.cp||0):0};
 /* no stages (Kevin, Dec 22): 21 full days of a practice open the next. Anything open before stays open: what each rule
    said under 7 days is kept once, in H.kept, and from then on whatever has opened is kept there too, so nothing closes */
-const restFull=()=>{const j=read('referent-workshop-rest');return j?Object.values(j.m||{}).filter(v=>v>=20).length:0};
+const restFull=()=>{const j=read('referent-workshop-rest');return j?Object.keys(j.m||{}).filter(d=>j.m[d]>=(j.from12&&d<j.from12?20:12)).length:0}; /* know: 12 minutes a day, 20 before the change (as in rest.html) */
 const was7={
   arrive:()=>{const j=read('referent-workshop-arrive');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)},
   begin:()=>{const j=read('referent-workshop-begin');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)},
@@ -227,7 +227,7 @@ const arrNeed=(j,d)=>j&&j.from3&&d<j.from3?7:3; /* as referentArriveNeed in word
 {try{const j=read('referent-workshop-arrive');if(j&&!j.from3){const t=new Date();j.from3=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');localStorage.setItem('referent-workshop-arrive',JSON.stringify(j))}}catch(e){}} /* once: the day arrive became 3 a day */
 const arrTotal=j=>{const full=m=>Object.keys(m||{}).filter(d=>(m[d]||[]).length>=arrNeed(j,d)).length;return (j.prevFull||0)+full(j.sits)+(j.past||[]).reduce((a,p)=>a+full(p.sits),0)}; /* as referentArriveTotal in words.js */
 /* become: any complete days, not in a row (Kevin, Dec 22: a missed day never starts it over) */
-const becomeDays=()=>{const j=read('referent-workshop-begin');if(!j)return 0;return Object.values(j.lists||{}).filter(l=>Array.isArray(l)&&l.filter(x=>x&&x.d).length>=3).length};
+const becomeDays=()=>{const j=read('referent-workshop-begin');if(!j)return 0;return Object.keys(j.lists||{}).filter(d=>{const l=j.lists[d];return Array.isArray(l)&&l.filter(x=>x&&x.d).length>=(j.from2&&d<j.from2?3:2)}).length}; /* 2 a day, 3 before the change (as in begin.html) */
 const rule21={
   arrive:()=>{const j=read('referent-workshop-arrive');return !!j&&(arrTotal(j)>=DAYS21()||!!j.closed)},
   begin:()=>{const j=read('referent-workshop-begin');return !!j&&((j.cp||0)>=3||becomeDays()>=DAYS21()||!!j.closed||j.number>1)},
