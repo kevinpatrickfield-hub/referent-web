@@ -79,7 +79,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #dreamP{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease;padding:40px 30px 46px;display:flex;flex-direction:column}#dreamP.on{opacity:1;pointer-events:auto;transition:opacity .45s ease .35s}#dreamP:not(.on){transition:opacity .35s ease}#wrap:has(#dreamP.on) #list{opacity:0;pointer-events:none;transition:opacity .35s ease} /* through black, as the lessons do */
 #dreamP .pw{display:flex;align-items:center;gap:12px;font-size:24px;line-height:1.2;color:var(--ink);margin:0 0 20px}#dreamP .pw svg{width:40px;height:40px;overflow:visible}
 #dreamP p{margin:0 0 13px;color:var(--info);font-size:16px;line-height:1.45}#dreamP p i{color:var(--ink)}
-#dreamP .sw{display:flex;align-items:center;gap:14px;padding:10px 0;margin-top:6px;color:var(--info);font-size:16px;transition:color .4s ease}#dreamP .sw i{width:12px;height:12px;border-radius:50%;border:1.5px solid #8a8784;flex:none;transition:background .4s ease,border-color .4s ease}#dreamP .sw.on{color:var(--ink)}#dreamP .sw.on i{background:var(--ink);border-color:var(--ink)}
+#dreamP .rw{display:flex;justify-content:space-between;align-items:center;margin-top:6px}#dreamP .bk{display:flex;align-items:center;gap:12px;padding:10px 0;color:var(--ink);font-size:16px}#dreamP .bk svg{width:26px;height:26px;overflow:visible}#dreamP .sw{display:flex;align-items:center;gap:14px;padding:10px 0;color:var(--info);font-size:16px;transition:color .4s ease}#dreamP .sw i{width:12px;height:12px;border-radius:50%;border:1.5px solid #8a8784;flex:none;transition:background .4s ease,border-color .4s ease}#dreamP .sw.on{color:var(--ink)}#dreamP .sw.on i{background:var(--ink);border-color:var(--ink)}
 #out{position:absolute;right:0;bottom:0;width:58px;height:54px;display:flex;align-items:center;justify-content:center}#out svg{width:20px;height:27px;overflow:visible}
 body:has(.whole.wk) #name .t{opacity:0}#name .t{transition:opacity .6s ease} /* the page's own heading names it; the corner steps aside (nothing repeats on a page, Kevin, Dec 21) */
 #name{position:absolute;bottom:0;left:2px;padding:12px;color:var(--info);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:9px;z-index:2}
@@ -150,11 +150,12 @@ window.COIN_PAGE=openCarry;
 /* ---- dream's page: a tap on its name goes in; the switch is dream mode (night.js) ---- */
 function drawDream(){const M=EMB&&parent.referentDreamMode,on=!!(M&&M.on()),D=$('dreamP');
   D.innerHTML=`<button class="pw">${referentSign.svg('dream')}dream</button>
-    <p>When you wake up, tap the eye. Speak your dream as if it’s happening now.</p>
+    <p>When you wake up, tap the eye. Speak your dream as if it’s happening now. It’s kept in the book, and your day can begin.</p>
     <p>${on?'At night, press and hold origin. ':'At night, '}${on?'S':'s'}peak your intention 3 times: <i>${M?M.words:''}</i> Press and hold, and the eye closes until morning.</p>
     <p>You interpret your own dreams.</p>
-    <button class="sw${on?' on':''}" role="switch" aria-checked="${on}"><i></i>dream mode</button>`;
+    <div class="rw"><button class="bk"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0 -18C-10 -26 -26 -26 -36 -20V24C-26 18 -10 18 0 26C10 18 26 18 36 24V-20C26 -26 10 -26 0 -18ZM0 -18V26" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>the book</button><button class="sw${on?' on':''}" role="switch" aria-checked="${on}"><i></i>dream mode</button></div>`;
   D.querySelector('.pw').onclick=()=>{try{parent.referentGo('dream')}catch(e){}setTimeout(closeDream,900)};
+  D.querySelector('.bk').onclick=()=>{try{parent.referentDreamBook()}catch(e){}setTimeout(closeDream,900)};
   D.querySelector('.sw').onclick=()=>{if(M){M.toggle();drawDream()}}}
 function openDream(){drawDream();$('dreamP').classList.add('on');corner()}
 function closeDream(){$('dreamP').classList.remove('on');corner()}

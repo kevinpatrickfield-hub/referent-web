@@ -404,7 +404,9 @@ const night=referentNight({H:()=>H,save,dev,ready:asked,
   fallback:()=>{opening=false;open(DREAMP)},
   home:()=>{render();referentResearch.offer('open')}});
 window.referentDreamMode={on:night.on,toggle:night.toggle,words:night.words}; /* its switch is on dream's page, in origin's list */
-$('tDream').onclick=()=>{$('test').hidden=true;window.referentGo('dream');make(DREAMP).ready.then(()=>setTimeout(()=>{const w=frames.dream&&frames.dream.contentWindow;w&&w.dreamTest&&w.dreamTest()},900))}; /* dream's own test settings: pretend dreams, copying dreams in and out */
+const intoDream=fn=>{window.referentGo('dream');make(DREAMP).ready.then(()=>{const w=frames.dream&&frames.dream.contentWindow;try{w&&w[fn]&&w[fn]()}catch(e){}})};
+window.referentDreamBook=()=>intoDream('dreamLog'); /* the book of dreams, from dream's page in origin: where a dream is interpreted, later */
+$('tDream').onclick=()=>{$('test').hidden=true;intoDream('dreamTest')}; /* dream's own test settings: pretend dreams, copying dreams in and out */
 /* notice: the photo on screen while speaking, to compare with the black window (Kevin, Dec 22) */
 {const lab=()=>{let on=false;try{on=localStorage.getItem('referent-dev-photo')==='1'}catch(e){}$('tPhoto').textContent='notice: photo while speaking: '+(on?'on':'off')};lab();
  $('tPhoto').onclick=()=>{try{if(localStorage.getItem('referent-dev-photo')==='1')localStorage.removeItem('referent-dev-photo');else localStorage.setItem('referent-dev-photo','1')}catch(e){}lab()}}
