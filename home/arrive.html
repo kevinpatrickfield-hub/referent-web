@@ -348,9 +348,17 @@ $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
   </g><circle id="sweepHalo" r="10.8" fill="var(--ink)" opacity="0"/><circle id="sweepDot" r="${DOT}" fill="var(--ink)" opacity="0"/>
   <circle id="wGrow" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" style="opacity:0;transform-box:fill-box;transform-origin:center"/>
   <circle id="wHold" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--ink)" stroke-width="11.0" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>
-  <circle id="sitLine" cx="0" cy="0" r="${RING}" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="${2*Math.PI*RING}" stroke-dashoffset="${2*Math.PI*RING}" transform="rotate(-90)" style="opacity:0;transition:opacity 1.2s ease,stroke-dashoffset .25s linear"/>`;
+  <circle id="sitLine" cx="0" cy="0" r="${RING}" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="${2*Math.PI*RING}" stroke-dashoffset="${2*Math.PI*RING}" transform="rotate(-90)" style="opacity:0;transition:opacity 1.2s ease"/>`;
 /* the sit's time: a very thin line fills in around the outside over the 3 minutes, so it's clear how long it takes (Kevin, Dec 21) */
-function tick(){if(!sitting)return;const p=Math.min(1,(Date.now()-t0)/dur),l=$('sitLine');l.setAttribute('stroke-dashoffset',(2*Math.PI*RING*(1-p)).toFixed(2));if(p>=1)finish(new Date(t0))}
+function tick(){if(!sitting)return;const p=Math.min(1,(Date.now()-t0)/dur);if(p>=1)finish(new Date(t0))}
+/* the sit's line runs as one smooth animation over the whole sit (Dec 22): stepping it every quarter second read as shaky on iPhone,
+   which doesn't ease changes to an SVG attribute */
+let lineAnim=null;
+function lineRun(){const C=2*Math.PI*RING,l=$('sitLine'),e=Math.min(dur,Date.now()-t0);if(lineAnim)lineAnim.cancel();
+  lineAnim=l.animate([{strokeDashoffset:C*(1-e/dur)},{strokeDashoffset:0}],{duration:Math.max(1,dur-e),easing:'linear',fill:'forwards'})}
+/* the breath leaves gently: from wherever it is, it fades out, then stops */
+function breathOut(){const o=$('breathO');if(!o.classList.contains('on')||o.dataset.out)return;o.dataset.out=1;const a=o.animate([{opacity:getComputedStyle(o).opacity},{opacity:0}],{duration:1400,easing:'ease',fill:'forwards'});
+  a.onfinish=()=>{o.classList.remove('on','full');delete o.dataset.out;requestAnimationFrame(()=>a.cancel())}}
 
 function paintRing(growToday){
   const t=J.start&&!J.closed?dayIdx():-1;
@@ -413,8 +421,8 @@ function render(){
   paintRing(false);
   setFill(0);paintWindow(n,0);
   $('fadeB').style.display=J.stone?'none':'';
-  placeBreath();$('breathO').classList.toggle('on',sitting);$('breathO').classList.toggle('full',sitting&&J.stone);
-  {const l=$('sitLine');l.style.opacity=sitting?1:0;if(!sitting)setTimeout(()=>{if(!sitting){l.style.transition='opacity 1.2s ease';l.setAttribute('stroke-dashoffset',(2*Math.PI*RING).toFixed(2));void l.getBoundingClientRect();l.style.transition=''}},1300)}
+  placeBreath();if(sitting){const o=$('breathO');o.getAnimations().forEach(a=>{if(a.effect&&a.effect.target===o&&!(a instanceof CSSAnimation))a.cancel()});delete o.dataset.out;o.classList.add('on');o.classList.toggle('full',!!J.stone)}else breathOut();
+  {const l=$('sitLine');l.style.opacity=sitting?1:0;if(sitting&&!lineAnim)lineRun();if(!sitting&&lineAnim)setTimeout(()=>{if(!sitting&&lineAnim){lineAnim.cancel();lineAnim=null}},1300)} /* its fade (1.2 s) stays: clearing the transition had made it pop in and out */
 
   for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','4.6');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
     else{d.setAttribute('r','3.7');d.setAttribute('fill','none');d.setAttribute('stroke',i===n&&J.start&&!J.closed?'var(--ink)':'var(--dim)');d.setAttribute('stroke-width','1.4')}} /* the next sit: a white rim, as today on the ring (v0.68) */
@@ -460,7 +468,7 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 /* ---- the sit ---- */
 function beginSit(){
   
-  sitting=true;t0=Date.now();dur=J.short?10e3:MINS*60e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);buzz(120);render();if(J.stone)setHold(0);
+  sitting=true;t0=Date.now();dur=J.short?10e3:MINS*60e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);buzz(120);render();lineRun();if(J.stone)setHold(0);
   timer=setInterval(tick,250);tick();
 }
 function cancelSit(){clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;save();wake(false);setHold(0);render()}

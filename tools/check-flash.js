@@ -1,0 +1,30 @@
+// check-flash (Dec 22): fails if a sudden bright or dark jump shows between two frames, through the end of a first arrive
+// and the way home, and opening and closing each practice. Run before each release, with the site served on :8765:
+//   python3 -m http.server 8765 &  node tools/check-flash.js
+// It compares the mean brightness of the whole screen frame to frame (about 30 a second); a fade changes it a little each
+// frame, a flash all at once.
+const {chromium,devices}=require('playwright');
+const JUMP=0.7,BLIP=0.3; // the largest change in mean brightness (0-255) allowed between two frames; and a blip: up then down again (or down then up), each more than BLIP, within two frames
+(async()=>{const b=await chromium.launch();const c=await b.newContext({...devices['iPhone 13'],deviceScaleFactor:1});const p=await c.newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const mean=async()=>{const buf=await p.screenshot({type:'png'});return p.evaluate(async b64=>{const im=new Image();im.src='data:image/png;base64,'+b64;await im.decode();
+  const cv=new OffscreenCanvas(im.width,im.height),x=cv.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,im.width,im.height).data;let s=0;for(let i=0;i<d.length;i+=4)s+=(d[i]+d[i+1]+d[i+2])/3;return s/(d.length/4)},buf.toString('base64'))};
+const watch=async(name,ms)=>{const t0=Date.now(),v=[];while(Date.now()-t0<ms)v.push([Date.now()-t0,await mean()]);let bad='';
+  for(let i=1;i<v.length&&!bad;i++){const d=(v[i][1]-v[i-1][1])*Math.min(1,40/Math.max(1,v[i][0]-v[i-1][0])); /* per 40 ms: a slow screenshot spans more of a fade */if(Math.abs(d)>JUMP)bad='a jump of '+d.toFixed(2)+' at '+v[i][0]+' ms';
+    for(let j=i+1;j<=i+2&&j<v.length&&!bad;j++){const e=v[j][1]-v[j-1][1];if(Math.abs(d)>BLIP&&Math.abs(e)>BLIP&&Math.sign(d)!==Math.sign(e))bad='a blip at '+v[i][0]+' ms'}}
+  console.log((bad?'FLASH ':'ok    ')+name+(bad?' ('+bad+')':''));return !bad};
+await p.goto('http://localhost:8765/home/');
+await p.evaluate(()=>{localStorage.clear();localStorage.setItem('referent-home-vol','1');localStorage.setItem('referent-home-research',JSON.stringify({asked:1}));
+  localStorage.setItem('referent-home-seen-what','0');localStorage.setItem('referent-home-seen-arrive','0');localStorage.setItem('referent-home',JSON.stringify({tester:true,all:false,m49:1,m69:1}))});
+await p.reload();await p.waitForTimeout(2500);await p.evaluate(()=>{const h=document.getElementById('hint');if(h&&!h.hidden)h.click()});await p.waitForTimeout(800);
+let ok=true;
+// the first arrive: a 10-second sit (tester), its end, and home
+await p.evaluate(()=>referentGo('arrive'));ok=await watch('home → arrive',2500)&&ok;
+const cdp=await c.newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:285}]});await p.waitForTimeout(3600);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ok=await watch('the sit begins',4000)&&ok;await p.waitForTimeout(2000);ok=await watch('the first sit ends',9000)&&ok;
+await p.evaluate(()=>referentHome());ok=await watch('arrive → home',3000)&&ok;
+// every practice in and out, with everything open
+await p.evaluate(()=>{const h=JSON.parse(localStorage.getItem('referent-home'));h.all=true;localStorage.setItem('referent-home',JSON.stringify(h))});await p.reload();await p.waitForTimeout(2500);
+await p.evaluate(()=>{const h=document.getElementById('hint');if(h&&!h.hidden)h.click()});await p.waitForTimeout(800);
+for(const id of ['begin','look','rest','ask','witness','flow','open','dream']){await p.evaluate(id=>referentGo(id),id);ok=await watch('home → '+id,2500)&&ok;await p.evaluate(()=>referentHome());ok=await watch(id+' → home',2500)&&ok}
+console.log(ok&&!errs.length?'no flashes':'FAILED',errs);await b.close();process.exit(ok&&!errs.length?0:1)})();
