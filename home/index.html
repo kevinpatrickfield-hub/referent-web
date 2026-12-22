@@ -132,7 +132,7 @@ body:has(#home.away) #talk,body:has(#talkP.on) #talk,body:has(#test:not([hidden]
 <script src="night.js"></script>
 <script>
 {
-const VERSION='2.83',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='2.91',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -236,7 +236,9 @@ const rule7={
   begin:()=>{const j=read('referent-home-begin');return !!j&&((j.cp||0)>=1||!!j.closed||j.number>1)},
   look:()=>{const j=read('referent-home-look');return !!j&&((j.cp||0)>=1||j.number>1)},
   rest:()=>restFull()>=OPEN_DAYS};
-const kept=id=>{if(H.kept&&H.kept[id])return true;if(!rule7[id]())return false;H.kept=H.kept||{};H.kept[id]=1;try{save()}catch(e){}return true};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const openedOn=id=>{H.openOn=H.openOn||{};H.openOn[id]=today()}; /* the day each thing was first seen open, so two never open on one day (Dec 22) */
+const kept=id=>{if(H.kept&&H.kept[id])return true;if(!rule7[id]())return false;H.kept=H.kept||{};H.kept[id]=1;openedOn(id);try{save()}catch(e){}return true};
 const passed={
   arrive:()=>kept('arrive'),
   begin:()=>kept('begin'),
@@ -244,6 +246,7 @@ const passed={
   ask:()=>{const j=read('referent-home-ask');return !!j&&Object.keys(j.done||{}).length>=7}, // all 7 of wonder's practices (Kevin, Dec 20; was 3) // the first 3 days in a row, after the first session
   rest:()=>kept('rest'),
   witness:()=>{const j=read('referent-home-witness');return !!j&&Object.keys(j.done||{}).length>=1},
+  wonder1:()=>{if(H.kept&&H.kept.witness)return true;const j=read('referent-home-ask');if(!(j&&Object.keys(j.done||{}).length>=1))return false;H.kept=H.kept||{};H.kept.witness=1;try{save()}catch(e){}return true}, /* one complete wonder practice opens witness (Kevin, Dec 22); once open it stays open */
 };
 /* once (2.70): whatever the 7-day rule had open is kept open */
 if(!H.m270){H.m270=1;H.kept=H.kept||{};Object.keys(was7).forEach(id=>{try{if(was7[id]())H.kept[id]=1}catch(e){}});save()}
@@ -262,7 +265,7 @@ const APPS=[ // in the order they open; where each sits is POS above (Kevin, Dec
   {id:'look',sign:'corners',page:'look.html',after:'begin'},
   {id:'rest',sign:'know',page:'rest.html',after:'look'},
   {id:'ask',sign:'dots',page:'practice.html?p=wonder',after:'rest'}, /* wonder and witness: the timer's practices, in the app (Kevin, Dec 20) */ /* wonder and witness are sketches for now (Kevin, Dec 19); ask.html and witness.html are kept */
-  {id:'witness',sign:'rings',page:'practice.html?p=witness',after:'rest'}, /* wonder and witness open together, a pair (Kevin, Dec 20) */
+  {id:'witness',sign:'rings',page:'practice.html?p=witness',after:'wonder1'}, /* witness opens after one complete wonder practice, so nothing opens alongside wonder (Kevin, Dec 22; they opened together, a pair, since Dec 20) */
 ];
 const ORIENT={id:'orient',page:'orient.html'}; // the lessons
 const FLOW={id:'flow',page:'../flow/index.html'};
@@ -282,7 +285,7 @@ window.referentReflectReady=()=>true;
 const lit=a=>H.all||(a.id==='arrive'?begun():!a.after||passed[a.after]());
 /* the 7-day series (Kevin, Dec 20): 7 days each of arrive, become, notice and know, and 7 of wonder's practices; witness never blocks.
    Until all are through, each practice rests after its first 7; then the 21 days open, and flow, carry and the puck */
-window.referentSevenAll=()=>H.all||['arrive','begin','look','rest'].every(id=>passed[id]())&&complete.ask();
+window.referentSevenAll=()=>window.referentFlowOpen(); /* the name is old: it now means flow is open (see OPENS) */
 $('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,R=134,x=180+R*Math.cos(an),y=210+R*Math.sin(an); /* v1.29: the whole figure 15% bigger, to fill the screen, and centred in it; the six signs one size, all the same distance out (Kevin: the depth is in the axes only) (Kevin, Dec 19) */ /* the far signs a little closer in, for depth (Kevin, Dec 19) */
   return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?bare(a.sign):''}<span class="nm"></span></button>`}).join('');
 /* orient: six half-axes from the centre, one per practice. At the centre, in a small gap, a small asterisk of six even
@@ -437,20 +440,28 @@ const intoDream=fn=>{window.referentGo('dream');make(DREAMP).ready.then(()=>{con
    near: days before a talk that its circle shows; joinBefore: minutes before that join would open; minutes: a talk's length;
    talks: when they are, local time, e.g. '2027-01-03T19:00'. Until the live voice is built, talks stays empty,
    so no one sees a join that does nothing; the test menu's preview shows the droplet with a pretend Sunday sit ---- */
-const BLOOM={flows:1,arriveDays:1,near:7,joinBefore:10,minutes:60,talks:[]};
+/* what opens the later things (Kevin, Dec 22: spread out, so nothing opens together). The numbers live here only */
+const OPENS={flowDays:21,dreamFlows:1,streamFlows:3};window.referentOpens=OPENS;
+const BLOOM={flows:OPENS.streamFlows,arriveDays:1,near:7,joinBefore:10,minutes:60,talks:[]};
 window.referentBloomPlan=BLOOM;
 const flowsWhole=()=>((read('referent-flow-1')||{}).whole||0);
 /* carry and bloom open with the first complete flow; what was already open stays open (H.kept) */
-const keptOr=(id,ok)=>{if(H.kept&&H.kept[id])return true;if(!ok)return false;H.kept=H.kept||{};H.kept[id]=1;save();return true};
+const keptOr=(id,ok)=>{if(H.kept&&H.kept[id])return true;if(!ok)return false;H.kept=H.kept||{};H.kept[id]=1;openedOn(id);save();return true};
 if(!H.m282){H.m282=1;try{if(window.referentSevenAll()){H.kept=H.kept||{};H.kept.carry=1;H.kept.dream=1}}catch(e){}save()} /* once: carry and dream already open (they opened with flow) stay open */
-window.referentCarryOpen=()=>!!H.all||keptOr('carry',['arrive','begin','look','rest'].every(id=>passed[id]())&&(()=>{const j=read('referent-home-ask');return !!j&&Object.keys(j.done||{}).length>=1})()); /* carry: 7 full days each of arrive, become, notice and know, and one wonder (unconfirmed: Kevin is choosing) */
+const four7=()=>['arrive','begin','look','rest'].every(id=>passed[id]());
+const four21=()=>['arrive','begin','look','rest'].every(id=>complete[id]());
+/* once (2.91): witness was open with know's 7 days, and carry with one wonder; whatever was open stays open */
+if(!H.m291){H.m291=1;H.kept=H.kept||{};try{if(passed.rest())H.kept.witness=1;const j=read('referent-home-ask');if(four7()&&!!j&&Object.keys(j.done||{}).length>=1)H.kept.carry=1;if(four7()&&complete.ask())H.kept.flow=1}catch(e){}save()} /* flow was open with all 7 of wonder */
+window.referentCarryOpen=()=>!!H.all||keptOr('carry',complete.ask()); /* carry: all 7 of wonder's practices (Dec 22) */
+window.referentFlowOpen=()=>!!H.all||keptOr('flow',four21()); /* flow: 21 full days each of arrive, become, notice and know (Kevin, Dec 22) */
 window.referentBloomOpen=()=>{if(H.all)return true;const j=read('referent-home-arrive');return keptOr('bloom',!!j&&arrTotal(j)>=BLOOM.arriveDays)};
-window.referentStreamOpen=()=>!!H.all||keptOr('stream',flowsWhole()>=BLOOM.flows);
+window.referentStreamOpen=()=>!!H.all||keptOr('stream',flowsWhole()>=OPENS.streamFlows);
 /* incense: the second Sunday, counting from the first day of arrive (a proposal) */
 const sundaysSince=()=>{const j=read('referent-home-arrive');if(!j)return 0;const ks=[...Object.keys(j.sits||{}),...(j.past||[]).flatMap(p=>Object.keys(p.sits||{}))].filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort();if(!ks.length)return 0;
   const d=new Date(ks[0]+'T12:00:00'),now=new Date();now.setHours(12,0,0,0);let n=0;for(;d<=now;d.setDate(d.getDate()+1))if(d.getDay()===0)n++;return n};
 BLOOM.incenseSunday=2; /* Kevin, Dec 22 */
-window.referentIncenseOpen=()=>!!H.all||keptOr('incense',window.referentBloomOpen()&&sundaysSince()>=BLOOM.incenseSunday);
+window.referentIncenseOpen=()=>{if(H.all)return true;if(H.kept&&H.kept.incense)return true;const bl=window.referentBloomOpen();APPS.forEach(lit);window.referentCarryOpen();window.referentFlowOpen();const o=H.openOn||{},t=today();
+  return keptOr('incense',bl&&sundaysSince()>=BLOOM.incenseSunday&&!Object.keys(o).some(k=>k!=='incense'&&o[k]===t))}; /* if anything else opened today (bloom, become...), incense waits a day (Dec 22) */
 function nextTalk(){const now=Date.now(),len=BLOOM.minutes*60e3;
   if(H.talkPv){const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7||7));d.setHours(8,0,0,0);return {at:d.getTime(),pv:1}} /* preview: next Sunday, 8 am (Kevin, Dec 22) */
   const t=BLOOM.talks.map(x=>new Date(x).getTime()).filter(x=>x+len>now).sort((a,b)=>a-b)[0];return t?{at:t}:null}
@@ -476,14 +487,14 @@ const NAMEOF={arrive:'arrive',begin:'become',look:'notice',rest:'know',ask:'wond
 window.referentWhy=id=>{try{const open7=OPEN_DAYS,days=DAYS21(),flows=BLOOM.flows===1?'a flow':BLOOM.flows+' flows';
   if(id==='bloom')return window.referentBloomOpen()?'':BLOOM.arriveDays===1?'Complete a full day of arrive to open.':`Complete ${BLOOM.arriveDays} full days of arrive to open.`;
   if(id==='incense')return window.referentIncenseOpen()?'':'Opens on the second Sunday.';
-  if(id==='carry')return window.referentCarryOpen()?'':`Complete ${open7} days of each practice, and one wonder, to open.`;
+  if(id==='carry')return window.referentCarryOpen()?'':'Complete each of wonder’s 7 practices to open.';
   if(id==='stream')return window.referentStreamOpen()?'':`Complete ${flows} to open.`;
-  if(id==='dream')return window.referentDreamOpen()?'':'Complete a stream to open.'; /* one flow opens stream, one stream opens dream (Kevin, Dec 22) */
-  if(id==='flow')return window.referentSevenAll()?'':'Complete each of wonder’s 7 practices to open.'; /* like the rest, the step just before it (flow also needs the 21 days of the four before, which wonder already needs) */
-  const a=APPS.find(x=>x.id===id);if(!a||lit(a))return '';if(a.id==='arrive')return 'Read begin to open.';
+  if(id==='dream')return window.referentDreamOpen()?'':OPENS.dreamFlows===1?'Complete a flow to open.':`Complete ${OPENS.dreamFlows} flows to open.`; /* one flow opens stream, one stream opens dream (Kevin, Dec 22) */
+  if(id==='flow')return window.referentFlowOpen()?'':`Complete ${OPENS.flowDays} days each of arrive, become, notice and know to open.`; /* like the rest, the step just before it (flow also needs the 21 days of the four before, which wonder already needs) */
+  const a=APPS.find(x=>x.id===id);if(!a||lit(a))return '';if(a.id==='arrive')return 'Read begin to open.';if(a.after==='wonder1')return 'Complete one of wonder’s practices to open.';
   return `Complete ${open7} days of ${NAMEOF[a.after]} to open.`}catch(e){return ''}};
 const streamsWhole=()=>((read('referent-stream-1')||{}).whole||0); /* retreats (stream) aren't built yet: none are complete so far */
-window.referentDreamOpen=()=>!!(H.all||keptOr('dream',streamsWhole()>=1)||H.dm||((read('referent-dream-1')||{}).dreams||[]).some(d=>!d.pretend&&!d.test));
+window.referentDreamOpen=()=>!!(H.all||keptOr('dream',flowsWhole()>=OPENS.dreamFlows)||H.dm||((read('referent-dream-1')||{}).dreams||[]).some(d=>!d.pretend&&!d.test));
 window.referentDreamBook=()=>intoDream('dreamLog'); /* the book of dreams, from dream's page in origin: where a dream is interpreted, later */
 $('tDream').onclick=()=>{$('test').hidden=true;intoDream('dreamTest')}; /* dream's own test settings: pretend dreams, copying dreams in and out */
 /* notice: the photo on screen while speaking, to compare with the black window (Kevin, Dec 22) */
