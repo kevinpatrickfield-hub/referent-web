@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#000">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>referent · open</title>
+<style>
+/* referent · open (Kevin, Dec 21): an exploration, kept apart from the six. The day's 60 minutes are set for you;
+   how you split them is yours. Turn a finger round the ring to set this sit (5 to 120 minutes), hold the centre
+   3 s to begin. The inner circle fills white over the sit while the day's ring steps back to grey; a bell, and the
+   day's ring shows its minutes in white. A day that meets 60 counts toward 40 hours; a day that falls short counts
+   for nothing. The screen is the Light Phone's, 360 x 413. */
+:root{color-scheme:dark;--ink:#faf9f6;--info:#808080;--dim:#4a4845;--track:#262524}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000}
+body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#stage{position:fixed;left:50%;top:50%;width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));overflow:hidden}
+html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden}
+html.emb #stage{left:0;top:0;transform:none}
+#dial{position:absolute;left:30px;top:24px;width:300px;height:300px;touch-action:none}
+#n{position:absolute;left:0;right:0;top:157px;text-align:center;font-size:30px;font-weight:300;font-variant-numeric:tabular-nums;pointer-events:none;transition:opacity .6s}
+#n small{display:block;font-size:12px;color:var(--info);margin-top:-2px}
+body.sit #n{opacity:0}
+#total{position:absolute;left:0;right:0;top:340px;text-align:center;font-size:13px;color:var(--info);transition:opacity .9s}
+body.sit #total,body.sit #name{opacity:0}
+#name{position:absolute;bottom:0;left:2px;padding:12px;z-index:3;color:var(--info);font-size:12px;transition:opacity .9s ease}
+</style>
+</head>
+<body>
+<script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
+<div id="stage">
+  <svg id="dial" viewBox="-150 -150 300 300" aria-label="the day's ring, and this sit">
+    <circle id="dayT" r="128" fill="none" stroke="#262524" stroke-width="7"/>
+    <path id="dayA" fill="none" stroke="#faf9f6" stroke-width="7" stroke-linecap="round"/>
+    <circle id="sitT" r="104" fill="none" stroke="#262524" stroke-width="3"/>
+    <path id="sitA" fill="none" stroke="#808080" stroke-width="3" stroke-linecap="round"/>
+    <circle id="fill" r="0" fill="#faf9f6"/>
+    <path id="hold" fill="none" stroke="#faf9f6" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <div id="n"></div>
+  <div id="total"></div>
+  <div id="name">open</div>
+</div>
+<script>
+{
+const EMB=window.parent!==window,TESTER=EMB&&!!parent.referentTester;
+function fit(){const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))}fit();addEventListener('resize',fit);
+const $=id=>document.getElementById(id);
+const K='referent-workshop-open',GOAL=60,MAXS=120,STEP=5,HOLD_MS=3000,GOAL_DAYS=40;
+const MIN=TESTER?1000:60000; /* in the tester's app a minute lasts a second */
+let J={days:{},sit:25,run:null};try{Object.assign(J,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+/* an arc from the top, clockwise, a fraction f of a circle of radius r */
+function arc(r,f){if(f<=0)return '';if(f>=.9999)return `M0 ${-r}A${r} ${r} 0 1 1 -0.01 ${-r}Z`;const a=f*2*Math.PI;return `M0 ${-r}A${r} ${r} 0 ${f>.5?1:0} 1 ${(r*Math.sin(a)).toFixed(2)} ${(-r*Math.cos(a)).toFixed(2)}`}
+const dayMin=()=>J.days[today()]||0;
+/* only full days count: 60 minutes, toward 40 hours */
+const metDays=()=>Object.values(J.days).filter(m=>m>=GOAL).length;
+function paint(){
+  const sitting=!!J.run;document.body.classList.toggle('sit',sitting);
+  $('dayA').setAttribute('d',arc(128,Math.min(1,dayMin()/GOAL)));$('dayA').setAttribute('stroke',sitting?'#4a4845':'#faf9f6');
+  $('sitA').setAttribute('d',sitting?'':arc(104,J.sit/MAXS));
+  $('n').innerHTML=J.sit+'<small>minutes</small>';
+  const m=metDays();$('total').textContent=m?m+' of '+GOAL_DAYS+' hours':'';
+}
+/* the sit: the inner circle fills white from the centre as the minutes pass */
+let raf=0;
+function sitLoop(){if(!J.run)return;const f=Math.min(1,(Date.now()-J.run.t0)/(J.run.min*MIN));$('fill').setAttribute('r',(104*Math.sqrt(f)).toFixed(2));
+  if(f>=1){end(true);return}raf=requestAnimationFrame(sitLoop)}
+function begin(){audio();J.run={t0:Date.now(),min:J.sit};save();wake(true);paint();cancelAnimationFrame(raf);raf=requestAnimationFrame(sitLoop)}
+function end(done){cancelAnimationFrame(raf);const r=J.run;J.run=null;
+  if(done&&r){const d=today();J.days[d]=(J.days[d]||0)+r.min;bell();setTimeout(bell,1800)}
+  save();wake(false);
+  const f=$('fill');f.style.transition='r 1.4s ease, opacity 1.4s ease';f.style.opacity='0';setTimeout(()=>{f.style.transition='';f.setAttribute('r','0');f.style.opacity=''},1500);
+  paint()}
+/* turning round the ring sets this sit, in steps of 5 minutes; holding the centre begins it, or ends it early (it won't count) */
+const dial=$('dial');let mode=null,t0=0,hraf=0,lastA=null;
+const pt=e=>{const r=dial.getBoundingClientRect(),k=300/r.width;return [(e.clientX-r.left)*k-150,(e.clientY-r.top)*k-150]};
+function holdDraw(p){$('hold').setAttribute('d',arc(J.run?104:92,J.run?1-p:p))}
+dial.addEventListener('pointerdown',e=>{e.preventDefault();try{dial.setPointerCapture(e.pointerId)}catch(_){}const [x,y]=pt(e),d=Math.hypot(x,y);
+  if(!J.run&&d>80){mode='turn';turn(x,y);return}
+  if(d<=100){mode='hold';t0=performance.now();const st=()=>{if(mode!=='hold')return;const p=Math.min(1,(performance.now()-t0)/HOLD_MS);holdDraw(p);
+      if(p>=1){mode=null;$('hold').setAttribute('d','');if(J.run)end(false);else begin();return}hraf=requestAnimationFrame(st)};hraf=requestAnimationFrame(st)}});
+function turn(x,y){let a=Math.atan2(x,-y);if(a<0)a+=2*Math.PI;let m=Math.round(a/(2*Math.PI)*MAXS/STEP)*STEP;if(m<STEP)m=lastA!=null&&lastA>MAXS/2?MAXS:STEP;J.sit=Math.min(MAXS,m);lastA=J.sit;save();paint()}
+dial.addEventListener('pointermove',e=>{if(mode==='turn'){const [x,y]=pt(e);turn(x,y)}});
+const up=()=>{if(mode==='hold'){cancelAnimationFrame(hraf);$('hold').setAttribute('d','')}mode=null};
+['pointerup','pointercancel'].forEach(k=>dial.addEventListener(k,up));
+/* sound and a screen that stays awake, as in the other practices */
+let ac=null;function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function bell(){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
+let wl=null;async function wake(on){try{parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}
+  try{if(on&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen');else if(!on&&wl){wl.release();wl=null}}catch(e){}}
+$('name').onclick=()=>{if(J.run)return;try{EMB&&parent.referentHome&&parent.referentHome()}catch(e){}};
+/* a sit carries on after a reload, or ends as it would have */
+if(J.run){if(Date.now()-J.run.t0>=J.run.min*MIN)end(true);else{wake(true);raf=requestAnimationFrame(sitLoop)}}
+paint();
+window.referentHowNow=()=>({stage:0,text:[]});
+}
+</script>
+</body>
+</html>

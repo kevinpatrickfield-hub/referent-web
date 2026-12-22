@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>flow</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="flow">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+/* flow v0.1: the practices one after another, as one sit. Its own app first, to join the main app later. */
+:root{--ink:#faf9f6;--info:#808080;--dim:#4a4845;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:var(--ink);overflow:hidden;font:17px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+svg{display:block;overflow:visible}
+.view{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .6s ease}
+.view.on{opacity:1;pointer-events:auto;transition:opacity .6s ease .3s}
+
+/* corners: the page's name steps back, the asterisk goes home */
+#name,#out{position:absolute;bottom:var(--sb);height:54px;z-index:5;display:flex;align-items:center;transition:opacity .5s}
+#name{left:0;padding:0 18px;color:var(--info);font-size:13px;cursor:pointer}
+#out{right:0;width:58px;justify-content:center;cursor:pointer}
+#out svg{width:30px;height:30px}
+body.run #name,body.run #out{opacity:0;pointer-events:none}
+html.emb #pk{font-size:calc(18px*var(--fk1,1));line-height:calc(25px*var(--fk1,1));height:calc(25px*var(--fk1,1))}html.emb #pkm{font-size:calc(13px*var(--fk1,1));margin-top:calc(4px*var(--fk1,1));height:calc(18px*var(--fk1,1))}
+html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;bottom:calc(var(--sb) + 6px)}
+
+/* the list of flows */
+#list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 54px) 26px calc(var(--sb) + 90px)}
+#list .it{padding:15px 0 16px;border-bottom:1px solid #1a1a1a;cursor:pointer}
+#list .it:first-child{border-top:1px solid #1a1a1a}
+#list .hd{display:flex;align-items:baseline}
+#list .nm{font-size:20px}
+#list .ln{margin-left:auto;color:var(--info);font-size:14px}
+#list .sq{display:flex;gap:12px;margin-top:12px;flex-wrap:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
+#list .sq svg{width:26px;height:26px;flex:none}
+#compose{margin-top:30px;color:#3a3a3a;font-size:15px;text-align:center}
+
+/* one flow */
+/* flow's page, as wonder's (Kevin, Dec 21): the sign to hold, the chosen flow beneath it; a tap on the name opens the picker,
+   where the flows sit in a row to swipe or tap through, each with its line, its signs and its length */
+#page{overflow:hidden}
+#holdF{position:absolute;inset:0;z-index:1}body.picking #holdF{display:none} /* hold anywhere to begin (Kevin, Dec 21) */
+#go{position:absolute;left:0;right:0;top:calc(var(--st) + 16vh);display:flex;justify-content:center;transition:opacity .4s ease .4s;pointer-events:none}
+body.picking #go{opacity:0;pointer-events:none;transition:opacity .35s ease}
+#pbox{position:absolute;left:22px;right:22px;top:calc(var(--st) + 9vh);height:calc(46vh - var(--st));display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s ease}
+body.picking #pbox{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}
+#pkb{position:absolute;left:0;right:0;top:var(--ny,66vh);height:70px;background:none;border:0;color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:3}
+#pk{font-size:20px;line-height:28px;height:28px;transition:opacity .3s}#pkm{color:var(--info);font-size:14px;margin-top:4px;height:20px}
+body.picking #pk{opacity:0} /* the length and the signs stay where they are while picking; only the name becomes the row (Kevin, Dec 21) */
+#pbox #seq,#pbox #total{display:none}
+#nmrow{position:absolute;left:50%;top:var(--ny,66vh);height:30px;z-index:4}
+#nmrow span{position:absolute;top:-12px;padding:12px 14px 22px;line-height:28px;transform:translateX(-50%);white-space:nowrap;font-size:20px;color:var(--ink);transition:left .35s ease,color .35s ease;cursor:pointer}
+#nmrow span.nb{color:var(--info)}#nmrow span.far{color:#3a3a3a}
+body:not(.picking) #nmrow{opacity:0;pointer-events:none;transition:opacity .3s}body.picking #nmrow{opacity:1;transition:opacity .4s ease .4s}
+#pnow{position:absolute;left:0;right:0;top:calc(var(--ny,66vh) + 66px);display:flex;flex-direction:column;align-items:center}
+body.picking #pnow{opacity:0}
+/* the chosen flow's signs, small, under its name (Kevin, Dec 21: the page looked empty) */
+#rseq{position:absolute;left:24px;right:24px;top:calc(var(--ny,66vh) - 58px);display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;transition:opacity .35s}
+#rseq .b{display:flex;flex-direction:column;align-items:center;gap:3px}#rseq svg{width:24px;height:24px}#rseq i{font-style:normal;font-size:10px;color:var(--info);height:12px}
+#rseq{cursor:pointer;z-index:4}#rseq{flex-wrap:nowrap}#rseq.many{gap:10px 5px}#rseq.many svg{width:17px;height:17px} /* one line always; a long flow's signs smaller, never over the names */ /* the order of the practices above the name (Kevin, Dec 21) */
+#pnow{top:calc(var(--ny,66vh) + 70px)!important}
+#pline{font-size:15px;line-height:1.5;color:var(--info);font-style:italic;text-align:center;max-width:300px;margin-top:10px;min-height:22px}
+#sizes,.sw{display:flex;justify-content:center;gap:20px;font-size:14px;color:var(--info)}
+#wp{gap:12px;flex-wrap:wrap} /* focus: which of witness's seven to go deeper on */
+#sizes{margin-top:18px}
+#sizes span,.sw span{cursor:pointer;padding:4px 0;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
+#sizes span.on,.sw span.on{color:var(--ink);border-color:var(--ink)}
+#seq{cursor:pointer;display:flex;flex-wrap:wrap;justify-content:center;gap:16px 16px;margin-top:38px;max-width:340px}
+#seq .b{display:flex;flex-direction:column;align-items:center;gap:5px}
+#seq .b svg{width:40px;height:40px}
+#seq .b i{font-style:normal;font-size:11px;color:var(--info)}
+#seq .b .k{display:flex;align-items:center;gap:2px;font-size:11px;color:var(--info);margin-top:-2px}#seq .b .k svg{width:11px;height:11px}
+#seq.many{gap:10px 9px}#seq.many .b svg{width:26px;height:26px}
+/* the start, top right on the page and the schedule: "starts now" or "starts 4:20"; a tap opens the picker */
+.when{position:absolute;top:var(--st);right:0;height:54px;padding:0 20px;display:flex;align-items:center;font-size:14px;color:var(--info);cursor:pointer;z-index:4}
+.when b{font-weight:400;color:var(--ink);margin-left:6px}
+#pbegin{margin-top:24px;font-size:16px;color:var(--ink);min-height:22px}
+#total{margin-top:22px;font-size:15px;color:var(--info)}
+#count{margin-top:6px;font-size:22px;letter-spacing:.04em;color:var(--ink);font-variant-numeric:tabular-nums;min-height:0}
+/* the schedule (Kevin, Dec 20): the times down the left, each sign with what it is and for how long */
+#sched{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 40px) 26px calc(var(--sb) + 90px)}
+#shead{display:flex;align-items:baseline;margin-bottom:18px;padding-right:110px}#sname{font-size:20px;cursor:pointer;padding:6px 10px 6px 0}#sname b{font-weight:400;color:var(--info);margin-right:10px}
+/* the picker: three wheels, hours, minutes by 5, am/pm (Kevin, Dec 20: not the iPhone's own) */
+#pick{position:fixed;inset:0;background:#000;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
+#pick.on{opacity:1;pointer-events:auto}
+#pick .q{font-size:15px;color:var(--info);margin-bottom:26px}
+#wheels{position:relative;display:flex;gap:6px;height:180px}
+#wheels::before{content:"";position:absolute;left:-10px;right:-10px;top:60px;height:60px;border-top:1px solid #262626;border-bottom:1px solid #262626;pointer-events:none}
+.wh{width:76px;height:180px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.wh::-webkit-scrollbar{display:none}
+.wh div{height:60px;line-height:60px;text-align:center;font-size:30px;color:#555;scroll-snap-align:center;font-variant-numeric:tabular-nums;transition:color .2s}
+.wh div.on{color:var(--ink)}.wh .pad{scroll-snap-align:none}
+#ap div{font-size:20px}
+#pbtn{display:flex;gap:44px;margin-top:34px;font-size:16px}
+#pbtn span{cursor:pointer;padding:8px 4px;color:var(--info)}#pbtn #pset{color:var(--ink);border-bottom:1px solid var(--ink)}
+.sr{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid #151515}
+.sr .tm{width:56px;flex:none;font-size:14px;color:var(--info);font-variant-numeric:tabular-nums}
+.sr svg{width:26px;height:26px;flex:none}
+.sr .w{font-size:16px}.sr.br .w{color:var(--info)}
+.sr .d{margin-left:auto;font-size:14px;color:var(--info)}
+.sr.end .w{color:var(--info)}
+#sws{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+#go{display:flex;align-items:center;justify-content:center;width:100%;cursor:pointer}
+
+/* the big sign, drawn white by the hold */
+.big{width:min(46vw,190px);height:min(46vw,190px);position:relative}
+#gobig{width:min(52vw,210px);height:min(52vw,210px)}
+.big svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* running */
+#run{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 40px) 22px calc(var(--sb) + 60px)}
+#rbig{cursor:pointer;width:min(78vw,320px);height:min(78vw,320px);transition:opacity .3s}#rsit{width:100%;height:100%}
+#rrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px 14px;margin-top:40px;max-width:350px;min-height:20px}
+#rrow .end{font-size:15px;color:var(--info);line-height:32px;margin-left:4px}
+#rrow .s{display:flex;flex-direction:column;align-items:center;gap:6px}
+#rrow svg{width:32px;height:32px}
+#rrow .s i{width:12px;height:2px;border-radius:1px;background:transparent}
+#rrow .s.now i{background:var(--ink)}
+#rleft{margin-top:26px;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;min-height:28px;letter-spacing:.04em}
+#run .bigwrap{transition:opacity 1.2s ease}
+#run.fade .bigwrap{opacity:0}
+#cover{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.4s ease;z-index:9}
+#cover.on{opacity:1}
+</style></head>
+<body>
+<div id="list" class="view"></div>
+<div id="page" class="view">
+  <div id="holdF"></div>
+  <div id="go"><div class="big" id="gobig"></div></div>
+  <div id="pbox"><div id="pline"></div><div id="seq"></div><div id="total"></div><div id="sizes"></div>
+    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">dwell</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="qq"><span class="on"></span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div></div>
+  <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
+  <div id="nmrow"></div>
+  <div id="rseq"></div>
+  <div id="pnow"><div id="pbegin"></div><div id="count"></div></div>
+</div>
+<div id="sched" class="view">
+  <div id="shead"><span id="sname"></span></div>
+  <div id="srows"></div>
+</div>
+<div id="when" class="when"></div>
+<div id="pick"><div class="q">starts</div><div id="wheels"><div class="wh" id="hh"></div><div class="wh" id="mm"></div><div class="wh" id="ap"></div></div>
+  <div id="pbtn"><span id="pnow">now</span><span id="pset">set</span></div></div>
+<div id="run" class="view">
+  <div class="bigwrap"><div id="rbig"><svg id="rsit" viewBox="-50 -50 100 100"></svg></div></div>
+  <div id="rrow"></div>
+  <div id="rleft"></div>
+</div>
+<div id="name"></div>
+<div id="out" aria-label="home"></div>
+<div id="cover"></div>
+<script src="../home/signs.js"></script>
+<script>
+const VERSION='0.16';
+const $=id=>document.getElementById(id);
+const S=window.referentSign, GREY='#4a4845', INK='#faf9f6';
+/* ?quick: every minute lasts a second, for testing */
+const DEVQ=(()=>{try{return parent!==window&&!!parent.referentTester&&!!(parent.referentAllOn&&parent.referentAllOn())}catch(e){return false}})(); /* unlocked in the app: a flow in seconds */
+const QUICK=/[?&]quick\b/.test(location.search)||DEVQ, MIN=DEVQ?150:QUICK?1000:60000;
+
+/* ---- the flows: [sign, minutes]. become between two sits is the open time: a walk, tea, nothing in particular ---- */
+const AN=[['arrive',3],['notice',3,{k:1}]]; /* one noticing on arriving */
+const RW=(k,b,w)=>[...AN,['know',k],['become',b],['wonder',w]];
+const SH=(b,k)=>[...AN,['become',b],['know',k]];
+const rep=(n,a,join)=>{let r=[];for(let i=0;i<n;i++){r=r.concat(a);if(join&&i<n-1)r=r.concat(join)}return r};
+/* notice: {k:n} noticings in its minutes, 3 unless just one, longer than before (Kevin, Dec 20) */
+/* the 7 (Kevin, Dec 20). A third item {k:n} on a become: n noticings along the way, each prompted by a soft chime,
+   notice's sign shown for 30 seconds, then back to the walk */
+const FLOWS=[
+  {n:'loom',t:'four threads, one cloth.',b:[['arrive',3],['become',21],['notice',12,{k:3}],['know',20],['wonder',30]]}, /* one of each; wonder is ask, the core question */
+  {n:'still · moving',t:'stillness gives rise to movement; movement returns to stillness.',b:rep(3,[['become',7],['know',5]])},
+  {n:'tide',t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',9,{k:3}],['know',10]])},
+  {n:'touch grass',t:'the ground was here the whole time.',b:[['know',5],['become',20,{touch:1}],['know',5]]}, /* in place of wander (Kevin, Dec 22): 20 minutes outside, phone in your pocket, shoes off if you can; one soft bell halfway, and the words say touch grass (Kevin, Dec 22). Same place and three blocks as wander, so a saved or half-done wander carries on as this */
+  {n:'settle',t:'muddy water, left still, becomes clear.',b:rep(3,[['know',25]],[['become',5]])}, /* the Zen shape: sits with walking between; stretches with tea */
+  {n:'dissolve',t:'seven ways to wonder, until the one who wonders is gone.',b:[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',7]]}, /* all 7 of wonder's practices in wonder's own order: gaze, name, pour, drift, ask, dwell, echo, then gaze again; each keeps its length; become between (Kevin, Dec 22) */
+  {n:'focus',t:'one way of witnessing, three times, deeper each time.',wit:true,b:[['witness',20],['become',7],['witness',20],['become',7],['witness',20]]}, /* three witnesses, two becomes between; the only choice is which (Kevin, Dec 21) */
+  {n:'retreat',t:'the day itself becomes the practice.',sizes:[
+    {n:'short',g:[RW(10,7,30),[...AN,['know',10]]]},
+    {n:'half day',g:[RW(20,15,40),SH(21,20),SH(21,20)]},
+    {n:'whole day',g:[RW(10,7,40),SH(7,10),SH(7,10),[['become',60]],RW(10,7,40),SH(7,10),SH(7,10),[...AN,['know',20]]]}]}
+];
+/* a flow's blocks, and where its groups break (for as one) */
+function blocks(f,size,tog){
+  let b,br=[];
+  if(f.sizes){b=[];f.sizes[size].g.forEach(g=>{b=b.concat(g);br.push(b.length)});br.pop()}else b=f.b;
+  /* no arrive in flow: know carries the sitting; arrive stays the practice of remembering through the day (Kevin, Dec 20) */
+  b=b.filter(x=>x[0]!=='arrive');
+  if(tog)b=b.map(x=>x[0]==='wonder'?['witness',x[1]]:x);
+  return {b,br};
+}
+/* what a block is, for the schedule: a practice by its name (wonder by which of its 7), a become between sits by what you do */
+const WN7=['gaze','name','pour','drift','ask','dwell','echo','gaze'];
+const WIT7=['gaze','name','dwell','echo','drift','ask','follow']; /* witness's seven, as its picker names them */
+function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
+  if(f.wit&&x[0]==='witness')return WIT7[pick(FLOWS.indexOf(f)).wp||0];
+  if(x[0]==='wonder'||x[0]==='witness')return f.n==='dissolve'?(f.wn||WN7)[w++]:f.n==='loom'?'ask':x[0];
+  if(x[0]!=='become')return x[0];
+  if(x[2]&&x[2].touch)return 'outside';
+  if(x[2]&&x[2].k)return 'walk';
+  if(f.n==='loom'||f.n==='still · moving')return 'become';
+  if(x[1]>=60)return 'lunch';
+  if(f.n==='retreat')return (k++)%2?'walk':'tea';
+  if(f.n==='dissolve')return (k++)%2?'tea':'walk';
+  return 'walk'})}
+/* the same sign several times in a row shows once, with ×n (Kevin, Dec 20) */
+const runs=b=>b.reduce((a,x)=>{const l=a[a.length-1];if(l&&l[0][0]===x[0]&&!x[2]&&!l[0][2])l[1]++;else a.push([x,1]);return a},[]);
+const total=b=>b.reduce((a,x)=>a+x[1],0);
+const len=m=>m<60?m+'m':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'');
+const clock=t=>{const d=new Date(t);let h=d.getHours()%12||12;return h+':'+String(d.getMinutes()).padStart(2,'0')};
+const sv=(n,c)=>S.svg(n,c);
+
+/* ---- saved state ---- */
+const KEY='referent-workshop-flow-1';
+let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
+/* a dissolve begun before an order change (Dec 22, twice) finishes in the order it began */
+{const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&r.ord===2){f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',7]];f.wn=['gaze','name','dwell','echo','drift','ask','pour','gaze']}}
+{const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&!r.ord){f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',30],['become',5],['wonder',7]];f.wn=['gaze','dwell','echo','drift','ask','pour','name','gaze']}}
+st.pick=st.pick||{};           /* per flow: size, together, timeless */
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const pick=i=>{const p=(st.pick[i]=st.pick[i]||{size:0,tog:0,tl:0});if(p.day==null)p.day=0;return p};
+/* through the day (Kevin, Dec 21): the hold opens a 24-hour day; each hold after runs the next practice of the flow, whenever you come back; back to back runs them in a row */
+const DAY=24*3600e3;
+function dayOn(i){const D=st.day;if(!D)return null;if(Date.now()-D.t0>DAY){st.day=null;save();return null}return i==null||D.f===i?D:null}
+const nextJ=(D,n)=>{for(let j=0;j<n;j++)if(!D.done[j])return j;return -1};
+
+/* ---- views ---- */
+let cur=-1, running=false;
+function show(id){['list','page','sched','run'].forEach(v=>$(v).classList.toggle('on',v===id));
+  $('when').style.display=id==='page'||id==='sched'?'':'none';if(cur>=0)whenTxt();
+  document.body.classList.toggle('run',id==='run');try{EMBED&&parent.referentBusy&&parent.referentBusy(id==='run')}catch(e){} /* the app's corner leaves while a flow runs */
+  $('name').textContent=id==='list'||id==='page'?'flow':id==='sched'?FLOWS[cur].n:'';}
+
+function renderList(){
+  $('list').innerHTML=FLOWS.map((f,i)=>{const {b}=blocks(f,f.sizes?pick(i).size:0,pick(i).tog);
+    return `<div class="it" data-i="${i}"><div class="hd"><span class="nm">${f.n}</span><span class="ln">${len(total(b))}</span></div>
+    <div class="sq">${b.map(x=>sv(x[0],'#8a8784')).join('')}</div></div>`}).join('')+
+    `<div id="compose">compose</div>`;
+  $('list').querySelectorAll('.it').forEach(e=>e.onclick=()=>openFlow(+e.dataset.i));
+}
+function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L=labels(f,b);
+  $('sname').innerHTML='<b>‹</b>'+esc(f.n+(f.sizes?' · '+f.sizes[p.size].n:''));
+  const st=startAt(p)||Date.now();
+  let t=st;$('srows').innerHTML=b.map((x,i)=>{const h=`<div class="sr${x[0]==='become'&&L[i]!=='become'?' br':''}"><span class="tm">${clock(t)}</span>${sv(x[0],INK)}<span class="w">${L[i]}</span><span class="d">${x[1]}m</span></div>`;t+=x[1]*60000;return h}).join('')+
+    `<div class="sr end"><span class="tm">${clock(t)}</span><span class="w">the end</span></div>`;
+  show('sched')}
+$('seq').onclick=openSched;$('rseq').onclick=()=>{if(cur>=0)openSched()}; /* the signs open the schedule (Kevin, Dec 20: the page was crowded) */
+$('sname').onclick=()=>{renderPage();show('page');countdown()}; /* back to the flow's page (Kevin, Dec 20: no way back) */
+/* a set start time: the flow's page counts down to it, and a chime rings when it's time; nothing is sent (Kevin, Dec 20) */
+const startAt=p=>{if(!p.start)return 0;const [h,m]=p.start.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);
+  if(d.getTime()<Date.now()-60e3)d.setDate(d.getDate()+1);return d.getTime()}; /* the next 4:20, today or tomorrow */
+/* the 15 minutes before: the wave fills white, left to right, so the time coming is seen; a countdown beneath,
+   always (Kevin, Dec 20: no timeless mode) */
+const LEAD=15*60e3;
+const mmss=ms=>{const t=Math.ceil(ms/1e3),h=Math.floor(t/3600),m=Math.floor(t/60)%60,ss=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')};
+/* holding the wave with a start time set arms the flow: the countdown runs, the wave fills white over the last
+   15 minutes, and at the time the flow begins by itself, with a chime. Holding again lets it go. Nothing is sent:
+   you have to show up (Kevin, Dec 20) */
+const armed=()=>st.arm&&st.arm.f===cur?st.arm:null;
+function cdFill(){if(cur<0)return 0;const A=armed(),left=A?A.at-Date.now():1;
+  const f=A?Math.max(0,Math.min(1,1-left/LEAD)):0;
+  let h=0;try{h=goHold.p}catch(e){}if(!h)big('gobig','flow',f);return f}
+let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
+  const A=st.arm;
+  if(A&&!running&&A.at-Date.now()<=0){st.arm=null;save();chime();cur=A.f;
+    const p=pick(cur);R={ord:3,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
+  if(cur<0||!$('page').classList.contains('on'))return;
+  cdFill();const a=armed();$('count').textContent=a?mmss(a.at-Date.now()):''};tickC();cdT=setInterval(tickC,250)}
+function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
+/* the chosen flow, and the picker */
+let pi=0,swiped=false;
+const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]?st.cur:-1;
+function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.size:p.size,D?D.tog:p.tog);
+  if(D){const left=Math.max(0,DAY-(Date.now()-D.t0)),h=Math.floor(left/3600e3),m=Math.floor(left/60e3)%60,n=b.filter((x,j)=>D.done[j]).length;
+    $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
+    $('rseq').classList.toggle('many',b.length>10);$('rseq').innerHTML=b.map((x,j)=>`<div class="b">${sv(x[0],D.done[j]?INK:'#5a5855')}<i></i></div>`).join('');return} /* the day's practices one by one, white when done */
+  $('pkm').textContent=len(total(b));$('rseq').classList.toggle('many',runs(b).length>10);$('rseq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],'#8a8784')}<i>${n>1?'×'+n:''}</i></div>`).join('')}
+function room(){const c=chosenF();document.body.classList.remove('picking');
+  if(c>=0){cur=c;renderPage();$('pk').textContent=FLOWS[c].n;under(c)}
+  else{$('pk').textContent='select one';$('pkm').textContent='';$('rseq').innerHTML=''}
+  $('when').style.display=c>=0?'':'none'}
+function pickF(i){pi=(i+FLOWS.length)%FLOWS.length;cur=pi;renderPage();under(pi);
+  $('nmrow').innerHTML=FLOWS.map((f,j)=>`<span data-j="${j}" class="${j===pi?'on':Math.abs(j-pi)===1?'nb':'far'}" style="left:${(j-pi)*130}px">${esc(f.n)}</span>`).join('');
+  $('when').style.display='none'}
+function openPickF(){const c=chosenF();pickF(c>=0?c:0);document.body.classList.add('picking')}
+function chooseF(){st.cur=pi;save();room();countdown()}
+$('pkb').addEventListener('click',e=>{if(running)return;if(!document.body.classList.contains('picking')){openPickF();return}
+  const dx=e.clientX-innerWidth/2;if(Math.abs(dx)>65){pickF(pi+(dx>0?1:-1));return}chooseF()});
+$('nmrow').addEventListener('click',e=>{const s=e.target.closest('span');if(!s||swiped)return;e.stopPropagation();const j=+s.dataset.j;if(j===pi)chooseF();else pickF(j)});
+{let x0=null,y0=0;$('page').addEventListener('pointerdown',e=>{if(!document.body.classList.contains('picking'))return;x0=e.clientX;y0=e.clientY;swiped=false});
+ const end=e=>{if(x0==null)return;const dx=e.clientX-x0;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(e.clientY-y0)){swiped=true;pickF(pi+(dx<0?1:-1));setTimeout(()=>{swiped=false},350)}x0=null};
+ $('page').addEventListener('pointerup',end);$('page').addEventListener('pointercancel',end)}
+function renderPage(){
+  const f=FLOWS[cur],p=pick(cur),{b,br}=blocks(f,p.size,p.tog);
+    $('sizes').style.display=f.sizes?'':'none';
+  if(f.sizes){$('sizes').innerHTML=f.sizes.map((s,j)=>`<span data-v="${j}" class="${j===p.size?'on':''}">${s.n}</span>`).join('');
+    $('sizes').querySelectorAll('span').forEach(e=>e.onclick=()=>{p.size=+e.dataset.v;save();renderPage()})}
+  /* a long flow (as one, whole day) wraps in smaller signs */
+  $('seq').classList.toggle('many',b.length>12);
+  $('seq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k&&x[0]!=='notice'?`<span class="k">${sv('notice','#808080')}×${x[2].k}</span>`:''}${x[0]==='notice'&&x[2]&&x[2].k>1?`<span class="k">×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */
+  $('total').textContent=len(total(b));$('pline').textContent=f.t||'';
+  if(pick(cur).wp==null)pick(cur).wp=0;
+  [['who','tog'],['pace','day'],['wp','wp']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
+    e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
+  /* together matters only where there is wonder to swap for witness */
+  $('wp').style.display=f.wit?'':'none';
+  /* one question through the flow (Kevin, Dec 21): a tap steps from each practice's own root question through the 7, carried through every part that asks */
+  {const asks=f.sizes||f.b.some(x=>x[0]==='wonder'||x[0]==='witness'),e=$('qq').firstChild;$('qq').style.display=asks?'':'none';if(p.q==null)p.q=-1;
+   e.textContent=p.q<0?'each its own question':SEVEN[p.q];e.style.fontStyle=p.q<0?'':'italic';e.onclick=()=>{p.q=p.q>=SEVEN.length-1?-1:p.q+1;save();renderPage()}}
+  $('who').style.visibility=f.sizes||f.b.some(x=>x[0]==='wonder')?'':'hidden';
+  const A=armed();$('pbegin').textContent=A?'begins '+clock(A.at):p.start?'begins '+clock(startAt(p)):'';
+  big('gobig','flow',0); /* the page's own sign to hold, flow's wave, not the first practice's (Kevin, Dec 20) */
+  if(typeof cdFill==='function')cdFill();
+  if(typeof under==='function'&&(chosenF()>=0||document.body.classList.contains('picking')))under(cur);
+}
+
+/* a big sign: the grey sign, with a white copy revealed from the centre by a circle of radius p */
+function big(id,n,p){
+  const el=$(id);
+  /* flow's wave is traced along its line, left to right, as water runs (Kevin, Dec 20: the sweep was awkward) */
+  if(n==='flow'){if(el.dataset.n!==n){el.dataset.n=n;
+      el.innerHTML=`<svg viewBox="-50 -50 100 100">${S.g(n,GREY)}${S.g(n,INK).replace('<path','<path class="tr" pathLength="1" stroke-dasharray="1 1"')}</svg>`}
+    const t=el.querySelector('.tr');t.setAttribute('stroke-dashoffset',String(1-p));t.style.opacity=p>0?1:0;return}
+  if(el.dataset.n!==n){el.dataset.n=n;
+    el.innerHTML=`<svg viewBox="-50 -50 100 100"><defs><clipPath id="${id}c"><path d=""/></clipPath></defs>${S.g(n,GREY)}<g clip-path="url(#${id}c)">${S.g(n,INK)}</g></svg>`}
+  /* swept clockwise from the top, as the hold ring draws in arrive */
+  const a=p*2*Math.PI,R=80,x=(R*Math.sin(a)).toFixed(2),y=(-R*Math.cos(a)).toFixed(2);
+  el.querySelector('clipPath path').setAttribute('d',p<=0?'':p>=1?'M-80 -80H80V80H-80Z':`M0 0L0 ${-R}A${R} ${R} 0 ${p>.5?1:0} 1 ${x} ${y}Z`);
+}
+
+/* ---- the hold: 3 seconds draws the sign white; letting go early unwinds it ---- */
+const HOLD=3000;
+function holdOn(el,id,get,done,ms){
+  let t0=0,raf=0,dir=0,p=0,last=0;
+  const step=t=>{const dt=t-last;last=t;p=Math.max(0,Math.min(1,p+dir*dt/(dir>0?(ms||HOLD):600)));
+    big(id,get(),dir>0?p:p);
+    if(p>=1&&dir>0){dir=0;done();return}
+    if(p<=0&&dir<0){dir=0;return}raf=requestAnimationFrame(step)};
+  const down=e=>{e.preventDefault();if(dir>0||(el.id==='holdF'&&chosenF()<0))return;audio();dir=1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step)};
+  const up=()=>{if(dir>0){dir=-1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step)}};
+  el.style.touchAction='none';el.addEventListener('touchstart',e=>{e.preventDefault();down(e)},{passive:false});['touchend','touchcancel'].forEach(k=>el.addEventListener(k,up)); /* touches drive it directly too, in case the phone sends no pointer events */ /* iPhone: a long touch must not turn into a scroll or a callout, which cancelled the hold (Kevin, Dec 21) */
+  el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId)}catch(_){}down(e)});['pointerup','pointercancel'].forEach(k=>el.addEventListener(k,up));el.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')up()});
+  return {reset:()=>{p=0;dir=0;cancelAnimationFrame(raf)},get p(){return p}};
+}
+
+/* ---- running a flow ---- */
+let R=null,tick=0,lastI=-1,lastP=-1,ringT=0;
+function plan(){const f=FLOWS[R.f],{b:all}=blocks(f,R.size,R.tog);let t=R.t0;const L0=labels(f,all),b=R.only!=null?[all[R.only]]:all,L=R.only!=null?[L0[R.only]]:L0;return b.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,touch:!!(x[2]&&x[2].touch),lab:L[j]};t+=x[1]*MIN;s.z=t;return s})}
+function begin(){
+  const p=pick(cur);
+  if(armed()){st.arm=null;save();renderPage();return}
+  if(p.day){let D=dayOn(cur);const n=blocks(FLOWS[cur],p.size,p.tog).b.length;
+    if(!D){D=st.day={f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
+    const j=nextJ(D,n);if(j<0)return;R={ord:3,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
+  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:3,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q};st.run=R;save();
+  startRun(true);
+}
+function startRun(fresh){
+  running=true;wake(true);lastI=-1;
+  const B=plan();
+  $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(x.n,GREY)}<i></i></div>`).join('')+`<span class="end">${clock(B[B.length-1].z)}</span>`; /* the end time at the end of the row (Kevin, Dec 20) */
+  cancelAnimationFrame(sitRaf);sitRaf=requestAnimationFrame(sitLoop);
+  $('run').classList.remove('fade');
+  show('run');runHold.reset();
+  clearInterval(tick);tick=setInterval(()=>step(),250);step(fresh);
+}
+function step(fresh){
+  const B=plan(),now=Date.now();
+  let i=B.findIndex(x=>now<x.z);
+  if(i<0){finish(now-B[B.length-1].z<5000);return}
+  /* a walk with noticings: a soft chime, and notice's sign for 30 seconds, k times spread through the walk */
+  const s=B[i],pk=-1; /* the walk's noticings are windows on its bar now, not prompts (Kevin, Dec 20) */
+  SEC={n:s.n,a:s.a,z:s.z,i,k:s.n==='notice'?(s.k||1):s.k,lab:s.lab};
+  /* touch grass: one soft bell halfway; for a while the words say touch grass */
+  if(s.touch){const mid=s.a+(s.z-s.a)/2,key=(R.only!=null?R.only:i)+':'+R.t0;if(now>=mid){R.touched=R.touched||{};if(!R.touched[key]){R.touched[key]=1;st.run=R;save();if(now-mid<5000)chime()}
+    if(now<mid+Math.min(30000,(s.z-s.a)/4))SEC.lab='touch grass'}}
+  if(i===lastI&&pk!==lastP){if(pk>=0)chime();lastP=pk}
+  if(i!==lastI){lastP=pk;
+    /* a chime as each new section begins (not when reopened long after it began) */
+    if(lastI>=0||(!fresh&&now-B[i].a<5000&&i>0))chime();
+    lastI=i;
+    $('rrow').querySelectorAll('.s').forEach((e,j)=>{e.classList.toggle('now',j===i);
+      const c=j<=i?INK:GREY;e.querySelectorAll('[stroke]').forEach(s=>s.getAttribute('stroke')!=='none'&&s.setAttribute('stroke',c));
+      e.querySelectorAll('[fill]').forEach(s=>s.getAttribute('fill')!=='none'&&s.setAttribute('fill',c))});
+  }
+}
+function finish(ring){
+  clearInterval(tick);running=false;wake(false);
+  if(R&&R.only!=null){const D=dayOn(R.f);if(D){D.done[R.only]=Date.now()}}
+  st.run=null;save();
+  $('rrow').querySelectorAll('.s').forEach(e=>e.classList.remove('now'));
+  $('run').classList.add('fade');setTimeout(()=>cancelAnimationFrame(sitRaf),1500);
+  if(ring){bell();bell(1.8);
+    /* rings again every 3 seconds, for up to a minute, until the screen is touched (as arrive does) */
+    let k=0;clearInterval(ringT);ringT=setInterval(()=>{if(++k>18||QUICK){clearInterval(ringT);return}bell()},3000)}
+  const back=()=>{clearInterval(ringT);document.removeEventListener('pointerdown',back,true);
+    $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');room();$('cover').classList.remove('on')},1400)};
+  setTimeout(()=>document.addEventListener('pointerdown',back,true),800);
+}
+/* holding the big sign during a flow unwinds it and ends the flow, unrung */
+function stop(){clearInterval(tick);setTimeout(()=>cancelAnimationFrame(sitRaf),1500);running=false;wake(false);st.run=null;save();
+  $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');room();$('cover').classList.remove('on')},1400)}
+
+const goHold=holdOn($('holdF'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(()=>{goHold.reset();if(chosenF()<0||document.body.classList.contains('picking'))return;cur=chosenF();begin()},500)},6000); /* slow, 6 s: beginning a flow is meant (Kevin, Dec 21) */
+/* during a flow the sign is already white: the hold runs it back to grey */
+const runHold=(()=>{let raf=0,dir=0,p=0,last=0;const el=$('rbig');
+  const draw=()=>{el.style.opacity=String(1-.85*p)}; /* holding fades the practice; let go and it comes back */
+  const st_=t=>{const dt=t-last;last=t;p=Math.max(0,Math.min(1,p+dir*dt/(dir>0?HOLD:500)));draw();
+    if(p>=1&&dir>0){dir=0;stop();return}if(p<=0&&dir<0){dir=0;return}raf=requestAnimationFrame(st_)};
+  el.style.touchAction='none';el.addEventListener('touchstart',e=>{if(running)e.preventDefault()},{passive:false});
+  el.addEventListener('pointerdown',e=>{if(!running)return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}dir=1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(st_)});
+  ['pointerup','pointercancel','pointerleave'].forEach(k=>el.addEventListener(k,()=>{if(dir>0){dir=-1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(st_)}}));
+  return {reset:()=>{p=0;dir=0;cancelAnimationFrame(raf);el.style.opacity=''},get p(){return p}}})();
+
+/* ---- the practice itself, as it looks in the app (Kevin, Dec 20): each section draws its own sit, animated; white
+   fills in over the section's minutes, the way the hold drew it ---- */
+let SEC=null,sitRaf=0;
+const W=INK,G=GREY,cl=v=>Math.max(0,Math.min(1,v)),eio=q=>q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;
+const pie=(id,q)=>{const a=q*2*Math.PI,R=80,x=(R*Math.sin(a)).toFixed(2),y=(-R*Math.cos(a)).toFixed(2);
+  return `<clipPath id="${id}"><path d="${q<=0?'':q>=1?'M-80 -80H80V80H-80Z':`M0 0L0 ${-R}A${R} ${R} 0 ${q>.5?1:0} 1 ${x} ${y}Z`}"/></clipPath>`};
+function cornersRun(h,arm,q){if(q<=0)return'';const L=q*8*h,V=[[-h,-h+arm],[-h,-h],[h,-h],[h,h],[-h,h],[-h,-h+arm]],full=[[0,arm],[2*h-arm,2*h]],vis=[[[0,arm]],full,full,full,[[0,arm]]];
+  let d='',s0=0;for(let k=0;k<5;k++){const a=V[k],b=V[k+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),P=t=>(a[0]+(b[0]-a[0])*t/len).toFixed(2)+' '+(a[1]+(b[1]-a[1])*t/len).toFixed(2);
+    for(const [u,v] of vis[k]){const e=Math.min(v,L-s0);if(e>u)d+='M'+P(u)+'L'+P(e)}s0+=len}return d}
+const SIT={
+  /* arrive: the bold ring, and a light breathing in the window */
+  arrive:(q,t)=>{const b=.5-.5*Math.cos(2*Math.PI*t/10000);return `<circle r="${(6+16*b).toFixed(2)}" fill="${W}" opacity="${(.12+.3*b).toFixed(3)}"/><circle r="32" fill="none" stroke="${W}" stroke-width="5.5"/>`},
+  /* become (old): the 3 lines, drawn white one after another */
+  become0:(q,t)=>{const L=[[-36,18,12,18],[-24,0,24,0],[-12,-18,36,-18]];return L.map(([x1,y1,x2,y2],i)=>{const u=cl(q*3-i);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${G}" stroke-width="5" stroke-linecap="round"/>`+(u>0?`<line x1="${x1}" y1="${y1}" x2="${(x1+(x2-x1)*u).toFixed(2)}" y2="${y2}" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`:'')}).join('')},
+  /* notice (old): the corners, white running round them */
+  notice0:(q,t)=>S.g('notice',G)+`<path d="${cornersRun(30,20,q)}" stroke="${W}" stroke-width="5" stroke-linecap="round" fill="none"/>`,
+  /* become: what you're doing, by name, and a bar loading across; a walk's noticings are windows on it (Kevin, Dec 20) */
+  become:(q,t)=>`<g transform="translate(0 -22) scale(.42)">${S.g('become',W)}</g><text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+bar(q,SEC.k),
+  /* notice: open; the bar shows the time to notice, its windows how many, each filled with a tap */
+  notice:(q,t)=>`<g transform="translate(0 -24) scale(.42)">${S.g('notice',W)}</g><text y="7" text-anchor="middle" font-size="7.5" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(prompt())}</text>`+bar(q,SEC.k,24),
+  /* know: as in the app, the ring opens out large; white fills round it over the minutes; faint circles close in to the centre */
+  know:(q,t)=>{const o=eio(cl(t/2600)),r=32+12*o,dot=1-cl(t/5000);let rip='';
+    for(let i=0;i<3;i++){const u=(t-2600-i*6000)/18000,k=((u%1)+1)%1,s=Math.sin(Math.PI*k);if(u>0)rip+=`<circle r="${(r*.92*(1-eio(k))).toFixed(2)}" fill="none" stroke="${W}" stroke-width=".35" opacity="${(.42*s*s).toFixed(3)}"/>`}
+    const dash=`stroke-dasharray="${(2*Math.PI*r/4*.7558).toFixed(2)} ${(2*Math.PI*r/4*.2442).toFixed(2)}" transform="rotate(-79)"`;
+    return `<defs>${pie('kq',q)}</defs>${rip}<circle r="${r.toFixed(2)}" fill="none" stroke="${G}" stroke-width="5" stroke-linecap="round" ${dash}/><g clip-path="url(#kq)"><circle r="${r.toFixed(2)}" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" ${dash}/></g>`+(dot>0?`<circle r="${(12*(1-.7*(1-dot))).toFixed(2)}" fill="${W}" opacity="${dot.toFixed(3)}"/>`:'')},
+  /* wonder: the 3 dots, each breathing in turn; they turn white one by one over the minutes */
+  wonder:(q,t)=>[[0,-20],[-24,20],[24,20]].map(([x,y],i)=>{const b=.5-.5*Math.cos(2*Math.PI*(t/9000-i/3));return `<circle cx="${x}" cy="${y}" r="${(7+2.2*b).toFixed(2)}" fill="${q*3>i+1?W:q*3>i?W:G}" opacity="${q*3>i?(.6+.4*b).toFixed(3):(.75+.25*b).toFixed(3)}"/>`}).join('')+qText(),
+  /* witness: two rings drawn one after the other over the minutes, as its hold draws them */
+  witness:(q,t)=>[-12,12].map((x,i)=>{const u=cl(q*2-i),C=2*Math.PI*24;return `<circle cx="${x}" r="24" fill="none" stroke="${G}" stroke-width="5"/><circle cx="${x}" r="24" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 ${x} 0)" stroke-dasharray="${(C*u).toFixed(2)} ${C.toFixed(2)}" opacity="${u>0?1:0}"/>`}).join('')+qText()
+};
+/* the 7 root questions, as wonder and witness have them (Kevin, Dec 21); gaze, name and pour ask nothing */
+const SEVEN=['what is this?','who am I?','who is in control?','what is life?','what is another?','where am I from?','what do I desire?'];
+const ROOTW={dwell:'what is this?',echo:'who am I?',drift:'what is life?'},ROOTT={dwell:'what is another?',echo:'what do I desire?',drift:'who is in control?',follow:'where am I from?'};
+function qNow(){if(!SEC||!R)return '';const l=SEC.lab||SEC.n;if(['gaze','name','pour'].includes(l))return '';
+  if(R.q!=null&&R.q>=0)return SEVEN[R.q];const t=SEC.n==='witness';return (t?ROOTT:ROOTW)[l]||'what is this?'}
+const qText=()=>{const q=qNow();return q?`<text y="47" text-anchor="middle" font-size="5" font-style="italic" fill="#8a8784" font-family="-apple-system,Helvetica,sans-serif">${esc(q)}</text>`:''};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* a prompt for each noticing, as notice is now heard, not photographed (Kevin, Dec 20): it moves on with each tap */
+const PROMPTS=['what do you hear?','what is moving?','what is closest?','what is the light doing?','what is still?','what is underfoot?','what is this?'];
+const prompt=()=>{const m=(R&&R.marks&&R.marks[SEC.i])||0,n=(SEC.i*3+Math.min(m,SEC.k-1))%PROMPTS.length;return PROMPTS[n]};
+function bar(q,k,y=22){const x0=-40,x1=40,x=x0+(x1-x0)*q,m=(R&&R.marks&&R.marks[SEC.i])||0;let w='';
+  for(let j=0;j<(k||0);j++){const cx=x0+(x1-x0)*(j+.5)/k;w+=`<rect x="${(cx-2.6).toFixed(2)}" y="${y-2.6}" width="5.2" height="5.2" fill="${j<m?W:'#000'}" stroke="${j<m?W:G}" stroke-width="1.1"/>`}
+  return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`+(q>0?`<line x1="${x0}" y1="${y}" x2="${x.toFixed(2)}" y2="${y}" stroke="${W}" stroke-width="2" stroke-linecap="round"/>`:'')+w}
+let lastL='';
+function sitLoop(){if(SEC){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
+    /* what's left of this practice, as a countdown (Kevin, Dec 20) */
+    const L=R?mmss(Math.max(0,SEC.z-now)):'';if(L!==lastL){lastL=L;$('rleft').textContent=L}}
+  sitRaf=requestAnimationFrame(sitLoop)}
+
+/* a tap during notice (or a walk with noticings) fills the next window */
+{let d0=0;$('rbig').addEventListener('pointerdown',()=>{d0=Date.now()});$('rbig').addEventListener('pointerup',()=>{if(!running||!SEC||!SEC.k||Date.now()-d0>400)return;
+  R.marks=R.marks||{};const m=R.marks[SEC.i]||0;if(m<SEC.k){R.marks[SEC.i]=m+1;st.run=R;save();buzzT()}})}
+const buzzT=()=>{try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}};
+
+/* ---- the start, and its picker ---- */
+function whenTxt(){const p=pick(cur),A=armed();$('when').innerHTML='starts<b>'+(A?clock(A.at):p.start?clock(startAt(p)):'now')+'</b>'}
+const fill=(id,vals)=>{$(id).innerHTML='<div class="pad"></div>'+vals.map(v=>`<div>${v}</div>`).join('')+'<div class="pad"></div>'};
+fill('hh',[1,2,3,4,5,6,7,8,9,10,11,12]);fill('mm',Array.from({length:12},(_,i)=>String(i*5).padStart(2,'0')));fill('ap',['am','pm']);
+const whIdx=id=>Math.round($(id).scrollTop/60);
+const whSet=(id,i)=>{$(id).scrollTop=i*60;whMark(id)};
+const whMark=id=>{const i=whIdx(id);[...$(id).children].forEach((e,j)=>e.classList.toggle('on',j===i+1))};
+['hh','mm','ap'].forEach(id=>{$(id).addEventListener('scroll',()=>whMark(id));
+  $(id).addEventListener('click',e=>{const j=[...$(id).children].indexOf(e.target);if(j>0&&j<=$(id).children.length-2)$(id).scrollTo({top:(j-1)*60,behavior:'smooth'})})});
+function openPick(){if(armed())return; /* armed: hold the wave to let it go first */
+  const p=pick(cur);let h,m;if(p.start)[h,m]=p.start.split(':').map(Number);
+  else{const d=new Date(Date.now()+15*60e3);h=d.getHours();m=Math.ceil(d.getMinutes()/5)*5;if(m===60){m=0;h=(h+1)%24}}
+  $('pick').classList.add('on');requestAnimationFrame(()=>{whSet('hh',(h%12||12)-1);whSet('mm',Math.round(m/5)%12);whSet('ap',h>=12?1:0)})}
+$('when').onclick=openPick;
+const after=()=>{$('pick').classList.remove('on');save();if($('sched').classList.contains('on'))openSched();else renderPage();whenTxt()};
+$('pset').onclick=()=>{let h=whIdx('hh')+1;const m=whIdx('mm')*5,pm=whIdx('ap')===1;h=h%12+(pm?12:0);
+  pick(cur).start=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');after()};
+$('pnow').onclick=()=>{delete pick(cur).start;after()};
+
+/* ---- corners ---- */
+$('out').innerHTML=S.svg('origin','#9a9a9a');
+const EMBED=window.parent!==window;
+/* inside the app's frame, iPhone gives the frame no safe areas: take the app's own, so the corners clear the home bar */
+if(EMBED)try{const pd=parent.document,pr=pd.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
+  pd.body.appendChild(pr);const cs=parent.getComputedStyle(pr);document.documentElement.style.setProperty('--st',cs.paddingTop);document.documentElement.style.setProperty('--sb',cs.paddingBottom);pr.remove()}catch(e){}
+$('out').onclick=()=>{if(EMBED&&parent.referentHome){parent.referentHome();return}location.href='../home/'};
+if(EMBED)document.documentElement.classList.add('emb');
+/* in the app: the name, its length and the wave sit exactly where wonder's and witness's name and sign do (review, Dec 21) */
+function placeLike(){try{const F=parent.referentFit&&parent.referentFit();if(!F)return;const cy=(F.H-F.sb-F.fy)/F.k-413,ny=F.fy+F.k*(282+cy*.4),gy=F.fy+F.k*180.5;
+  document.documentElement.style.setProperty('--ny',ny.toFixed(1)+'px');const R=document.documentElement.style;R.setProperty('--fk1',String(F.k));const g=$('go');g.style.top=(gy-g.offsetHeight/2).toFixed(1)+'px'}catch(e){}}
+if(EMBED){placeLike();addEventListener('resize',()=>setTimeout(placeLike,60))} /* in the app: the app's own corner, and the name where every practice has it (review, Dec 21) */ /* inside the app, home is the app's */
+$('name').onclick=()=>{if(running)return;if(EMBED&&($('list').classList.contains('on')||$('page').classList.contains('on'))&&parent.referentLesson){parent.referentLesson('flow');return} /* in the app, flow's name opens its lesson, as a practice's does (Kevin, Dec 21) */if($('sched').classList.contains('on')){renderPage();show('page');return}};
+
+/* ---- sound and wake (bell, chime and keep-awake as in the main app) ---- */
+let ac=null,wl=null;
+function session(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
+function audio(){session('playback');try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function bell(at){if(!ac)return;try{ac.resume();const n=ac.currentTime+(at||0);[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
+function chime(){if(!ac)return;try{ac.resume();const n=ac.currentTime;[[1176,.16,1.6],[2352,.04,2.6]].forEach(([f,a,d])=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+2.4/d);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+2.5)})}catch(e){}}
+const NOSLEEP='data:video/mp4;base64,AAAAHGZ0eXBNNFYgAAACAGlzb21pc28yYXZjMQAAAAhmcmVlAAAGF21kYXTeBAAAbGliZmFhYyAxLjI4AABCAJMgBDIARwAAArEGBf//rdxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNDIgcjIgOTU2YzhkOCAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMTQgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0wIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDE6MHgxMTEgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz02IGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTI1IHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9NDAgcmM9Y3JmIG1idHJlZT0xIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCB2YnZfbWF4cmF0ZT03NjggdmJ2X2J1ZnNpemU9MzAwMCBjcmZfbWF4PTAuMCBuYWxfaHJkPW5vbmUgZmlsbGVyPTAgaXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAAFZliIQL8mKAAKvMnJycnJycnJycnXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXiEASZACGQAjgCEASZACGQAjgAAAAAdBmjgX4GSAIQBJkAIZACOAAAAAB0GaVAX4GSAhAEmQAhkAI4AhAEmQAhkAI4AAAAAGQZpgL8DJIQBJkAIZACOAIQBJkAIZACOAAAAABkGagC/AySEASZACGQAjgAAAAAZBmqAvwMkhAEmQAhkAI4AhAEmQAhkAI4AAAAAGQZrAL8DJIQBJkAIZACOAAAAABkGa4C/AySEASZACGQAjgCEASZACGQAjgAAAAAZBmwAvwMkhAEmQAhkAI4AAAAAGQZsgL8DJIQBJkAIZACOAIQBJkAIZACOAAAAABkGbQC/AySEASZACGQAjgCEASZACGQAjgAAAAAZBm2AvwMkhAEmQAhkAI4AAAAAGQZuAL8DJIQBJkAIZACOAIQBJkAIZACOAAAAABkGboC/AySEASZACGQAjgAAAAAZBm8AvwMkhAEmQAhkAI4AhAEmQAhkAI4AAAAAGQZvgL8DJIQBJkAIZACOAAAAABkGaAC/AySEASZACGQAjgCEASZACGQAjgAAAAAZBmiAvwMkhAEmQAhkAI4AhAEmQAhkAI4AAAAAGQZpAL8DJIQBJkAIZACOAAAAABkGaYC/AySEASZACGQAjgCEASZACGQAjgAAAAAZBmoAvwMkhAEmQAhkAI4AAAAAGQZqgL8DJIQBJkAIZACOAIQBJkAIZACOAAAAABkGawC/AySEASZACGQAjgAAAAAZBmuAvwMkhAEmQAhkAI4AhAEmQAhkAI4AAAAAGQZsAL8DJIQBJkAIZACOAAAAABkGbIC/AySEASZACGQAjgCEASZACGQAjgAAAAAZBm0AvwMkhAEmQAhkAI4AhAEmQAhkAI4AAAAAGQZtgL8DJIQBJkAIZACOAAAAABkGbgCvAySEASZACGQAjgCEASZACGQAjgAAAAAZBm6AnwMkhAEmQAhkAI4AhAEmQAhkAI4AhAEmQAhkAI4AhAEmQAhkAI4AAAAhubW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAABDcAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAzB0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+kAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAALAAAACQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPpAAAAAAABAAAAAAKobWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAB1MAAAdU5VxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAACU21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAhNzdGJsAAAAr3N0c2QAAAAAAAAAAQAAAJ9hdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAALAAkABIAAAASAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGP//AAAALWF2Y0MBQsAN/+EAFWdCwA3ZAsTsBEAAAPpAADqYA8UKkgEABWjLg8sgAAAAHHV1aWRraEDyXyRPxbo5pRvPAyPzAAAAAAAAABhzdHRzAAAAAAAAAAEAAAAeAAAD6QAAABRzdHNzAAAAAAAAAAEAAAABAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAABAAAAAQAAAIxzdHN6AAAAAAAAAAAAAAAeAAADDwAAAAsAAAALAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAAiHN0Y28AAAAAAAAAHgAAAEYAAANnAAADewAAA5gAAAO0AAADxwAAA+MAAAP2AAAEEgAABCUAAARBAAAEXQAABHAAAASMAAAEnwAABLsAAATOAAAE6gAABQYAAAUZAAAFNQAABUgAAAVkAAAFdwAABZMAAAWmAAAFwgAABd4AAAXxAAAGDQAABGh0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAACAAAAAAAABDcAAAAAAAAAAAAAAAEBAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAQkAAADcAABAAAAAAPgbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAC7gAAAykBVxAAAAAAALWhkbHIAAAAAAAAAAHNvdW4AAAAAAAAAAAAAAABTb3VuZEhhbmRsZXIAAAADi21pbmYAAAAQc21oZAAAAAAAAAAAAAAAJGRpbmYAAAAcZHJlZgAAAAAAAAABAAAADHVybCAAAAABAAADT3N0YmwAAABnc3RzZAAAAAAAAAABAAAAV21wNGEAAAAAAAAAAQAAAAAAAAAAAAIAEAAAAAC7gAAAAAAAM2VzZHMAAAAAA4CAgCIAAgAEgICAFEAVBbjYAAu4AAAADcoFgICAAhGQBoCAgAECAAAAIHN0dHMAAAAAAAAAAgAAADIAAAQAAAAAAQAAAkAAAAFUc3RzYwAAAAAAAAAbAAAAAQAAAAEAAAABAAAAAgAAAAIAAAABAAAAAwAAAAEAAAABAAAABAAAAAIAAAABAAAABgAAAAEAAAABAAAABwAAAAIAAAABAAAACAAAAAEAAAABAAAACQAAAAIAAAABAAAACgAAAAEAAAABAAAACwAAAAIAAAABAAAADQAAAAEAAAABAAAADgAAAAIAAAABAAAADwAAAAEAAAABAAAAEAAAAAIAAAABAAAAEQAAAAEAAAABAAAAEgAAAAIAAAABAAAAFAAAAAEAAAABAAAAFQAAAAIAAAABAAAAFgAAAAEAAAABAAAAFwAAAAIAAAABAAAAGAAAAAEAAAABAAAAGQAAAAIAAAABAAAAGgAAAAEAAAABAAAAGwAAAAIAAAABAAAAHQAAAAEAAAABAAAAHgAAAAIAAAABAAAAHwAAAAQAAAABAAAA4HN0c3oAAAAAAAAAAAAAADMAAAAaAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAACMc3RjbwAAAAAAAAAfAAAALAAAA1UAAANyAAADhgAAA6IAAAO+AAAD0QAAA+0AAAQAAAAEHAAABC8AAARLAAAEZwAABHoAAASWAAAEqQAABMUAAATYAAAE9AAABRAAAAUjAAAFPwAABVIAAAVuAAAFgQAABZ0AAAWwAAAFzAAABegAAAX7AAAGFwAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNTUuMzMuMTAw';
+let nsv=null;
+function noSleep(on){try{
+  if(!nsv){nsv=document.createElement('video');nsv.setAttribute('playsinline','');nsv.setAttribute('aria-hidden','true');
+    nsv.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';nsv.src=NOSLEEP;
+    nsv.addEventListener('timeupdate',()=>{if(nsv.currentTime>.5)nsv.currentTime=Math.random()});document.body.appendChild(nsv)}
+  if(on){const q=nsv.play();if(q&&q.catch)q.catch(()=>{})}else nsv.pause()}catch(e){}}
+async function wake(on){noSleep(on);try{
+  if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen')}
+  else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){wake(true);step()}});
+
+/* ---- open: carry on a flow that was running, as a sit survives a reload ---- */
+renderList();
+if(st.run&&FLOWS[st.run.f]){R=st.run;cur=R.f;startRun(false)}
+else if(st.arm&&FLOWS[st.arm.f]){st.cur=st.arm.f;openFlow(st.arm.f)}else{if(chosenF()>=0)cur=chosenF();else cur=0;renderPage();show('page');room();countdown()}
+countdown();
+</script>
+<script src="../home/paper.js"></script>
+<script>referentPaper(document.querySelector('#list'));referentPaper(document.querySelector('#sched'))</script>
+</body></html>

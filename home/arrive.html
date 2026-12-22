@@ -333,7 +333,9 @@ function howText(){const p=$('paneHow');if(!p)return;const t=howLine();p.innerHT
 const paused=()=>false&&(()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}})() /* practices keep going after their first 7 full days (Kevin, Dec 22); the rest while the others opened is off */; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
 function checkpoint(){if(!(window.parent!==window)||!J.start||J.closed)return;const r=referentRebase({start:J.start,today:key(today()),maps:[J.sits,J.notes],complete:d=>(J.sits[d]||[]).length>=SITS});let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}
 window.completeDay=()=>{if(!J.start)return;const d=key(today());J.sits[d]=Array.from({length:SITS},(_,i)=>Date.now()-i*1000);save();render()};
-function checkEnd(){checkpoint();if(!J.start||J.closed)return;const i=dayIdx();if(i>=DAYS||(i===DAYS-1&&countAt(DAYS-1)>=SITS)){J.closed=true;save()}}
+/* in the app nothing ends at 21: days add up to 49 and on, and there's no report asking to begin again (Kevin, Dec 22).
+   A journey closed before this opens again, with everything in it kept. */
+function checkEnd(){checkpoint();if(window.parent!==window){if(J.closed){J.closed=false;save()}return}if(!J.start||J.closed)return;const i=dayIdx();if(i>=DAYS||(i===DAYS-1&&countAt(DAYS-1)>=SITS)){J.closed=true;save()}}
 
 /* ---- the stone ---- */
 const SW=178,k=SW/700,ox=-SW/2,oy=-950*k/2,WX=0,WY=0,WR=128*k*2.5,DOTR=WR*.86,CIRC=2*Math.PI*DOTR;
