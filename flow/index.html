@@ -112,6 +112,7 @@ body.picking #pnow{opacity:0}
 .big svg{position:absolute;inset:0;width:100%;height:100%}
 
 /* running */
+#pf{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:50}
 #run{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 40px) 22px calc(var(--sb) + 60px)}
 #rbig{cursor:pointer;width:min(78vw,320px);height:min(78vw,320px);transition:opacity .3s}#rsit{width:100%;height:100%}
 #rrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px 14px;margin-top:40px;max-width:350px;min-height:20px}
@@ -153,7 +154,7 @@ body.picking #pnow{opacity:0}
 <div id="name"></div>
 <div id="out" aria-label="home"></div>
 <div id="cover"></div>
-<script src="../home/signs.js"></script>
+<script src="../home/signs.js"></script><script src="../home/sittrack.js"></script>
 <script>
 const VERSION='0.16';
 const $=id=>document.getElementById(id);
@@ -176,7 +177,8 @@ const FLOWS=[
   {n:'tide',t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',9,{k:3}],['know',10]])},
   {n:'touch grass',t:'the ground was here the whole time.',b:[['know',5],['become',20,{touch:1}],['know',5]]}, /* in place of wander (Kevin, Dec 22): 20 minutes outside, phone in your pocket, shoes off if you can; one soft bell halfway, and the words say touch grass (Kevin, Dec 22). Same place and three blocks as wander, so a saved or half-done wander carries on as this */
   {n:'settle',t:'muddy water, left still, becomes clear.',b:rep(3,[['know',25]],[['become',5]])}, /* the Zen shape: sits with walking between; stretches with tea */
-  {n:'dissolve',t:'seven ways to wonder, until the one who wonders is gone.',b:[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',7]]}, /* all 7 of wonder's practices in wonder's own order: gaze, name, pour, drift, ask, dwell, echo, then gaze again; each keeps its length; become between (Kevin, Dec 22) */
+  {n:'dissolve',t:'seven ways to wonder, until the one who wonders is gone.',full:1,b:[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',29],['become',5],['wonder',24],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',7]]}, /* all 7 of wonder's practices in wonder's own order: gaze, name, pour, drift, ask, dwell, echo, then gaze again; become between (Kevin, Dec 22).
+   full: each wonder runs the real practice, at its own length (ask's 24 is a guess: it has no timer), and the flow waits for it */
   {n:'focus',t:'one way of witnessing, three times, deeper each time.',wit:true,b:[['witness',20],['become',7],['witness',20],['become',7],['witness',20]]}, /* three witnesses, two becomes between; the only choice is which (Kevin, Dec 21) */
   {n:'retreat',t:'the day itself becomes the practice.',sizes:[
     {n:'short',g:[RW(10,7,30),[...AN,['know',10]]]},
@@ -194,6 +196,7 @@ function blocks(f,size,tog){
 }
 /* what a block is, for the schedule: a practice by its name (wonder by which of its 7), a become between sits by what you do */
 const WN7=['gaze','name','pour','drift','ask','dwell','echo','gaze'];
+const FULL_ID={gaze:'gaze',name:'note',pour:'stream',drift:'drift',ask:'ask1',dwell:'share',echo:'echo'}; /* wonder's practices by the names the flow shows */
 const WIT7=['gaze','name','dwell','echo','drift','ask','follow']; /* witness's seven, as its picker names them */
 function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
   if(f.wit&&x[0]==='witness')return WIT7[pick(FLOWS.indexOf(f)).wp||0];
@@ -217,8 +220,9 @@ const sv=(n,c)=>S.svg(n,c);
 const KEY='referent-flow-1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
 /* a dissolve begun before an order change (Dec 22, twice) finishes in the order it began */
-{const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&r.ord===2){f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',7]];f.wn=['gaze','name','dwell','echo','drift','ask','pour','gaze']}}
-{const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&!r.ord){f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',30],['become',5],['wonder',7]];f.wn=['gaze','dwell','echo','drift','ask','pour','name','gaze']}}
+{const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&r.ord===3){f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',7]];f.full=0}}
+{const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&r.ord===2){f.full=0;f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',7]];f.wn=['gaze','name','dwell','echo','drift','ask','pour','gaze']}}
+{const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&!r.ord){f.full=0;f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',30],['become',5],['wonder',7]];f.wn=['gaze','dwell','echo','drift','ask','pour','name','gaze']}}
 st.pick=st.pick||{};           /* per flow: size, together, timeless */
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 const pick=i=>{const p=(st.pick[i]=st.pick[i]||{size:0,tog:0,tl:0});if(p.day==null)p.day=0;return p};
@@ -266,7 +270,7 @@ function cdFill(){if(cur<0)return 0;const A=armed(),left=A?A.at-Date.now():1;
 let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
   const A=st.arm;
   if(A&&!running&&A.at-Date.now()<=0){st.arm=null;save();chime();cur=A.f;
-    const p=pick(cur);R={ord:3,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
+    const p=pick(cur);R={ord:4,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
   if(cur<0||!$('page').classList.contains('on'))return;
   cdFill();const a=armed();$('count').textContent=a?mmss(a.at-Date.now()):''};tickC();cdT=setInterval(tickC,250)}
 function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
@@ -348,28 +352,39 @@ function holdOn(el,id,get,done,ms){
 
 /* ---- running a flow ---- */
 let R=null,tick=0,lastI=-1,lastP=-1,ringT=0;
-function plan(){const f=FLOWS[R.f],{b:all}=blocks(f,R.size,R.tog);let t=R.t0;const L0=labels(f,all),b=R.only!=null?[all[R.only]]:all,L=R.only!=null?[L0[R.only]]:L0;return b.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,touch:!!(x[2]&&x[2].touch),lab:L[j]};t+=x[1]*MIN;s.z=t;return s})}
+/* in full (dissolve): a wonder block is the real practice, and ends when the practice does; the flow waits for it.
+   R.ends holds when each block really ended; what's ahead is an estimate from there */
+const isFull=()=>!!(R&&FLOWS[R.f].full&&!R.tog&&R.only==null);
+function planFull(){const f=FLOWS[R.f],{b:all}=blocks(f,R.size,R.tog),L=labels(f,all),E=R.ends=R.ends||[],now=Date.now();let t=R.t0;
+  return all.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,touch:!!(x[2]&&x[2].touch),lab:L[j],full:x[0]==='wonder'};
+    if(j<E.length)s.z=E[j];else{const a0=j===E.length&&s.full&&R.pa?R.pa:t;s.z=a0+x[1]*MIN;if(j===E.length&&s.full&&s.z<=now)s.z=now+MIN}
+    t=s.z;return s})}
+function plan(){if(isFull())return planFull();const f=FLOWS[R.f],{b:all}=blocks(f,R.size,R.tog);let t=R.t0;const L0=labels(f,all),b=R.only!=null?[all[R.only]]:all,L=R.only!=null?[L0[R.only]]:L0;return b.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,touch:!!(x[2]&&x[2].touch),lab:L[j]};t+=x[1]*MIN;s.z=t;return s})}
 function begin(){
   const p=pick(cur);
   if(armed()){st.arm=null;save();renderPage();return}
   if(p.day){let D=dayOn(cur);const n=blocks(FLOWS[cur],p.size,p.tog).b.length;
     if(!D){D=st.day={f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
-    const j=nextJ(D,n);if(j<0)return;R={ord:3,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
-  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:3,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q};st.run=R;save();
+    const j=nextJ(D,n);if(j<0)return;R={ord:4,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
+  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:4,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q};st.run=R;save();
   startRun(true);
 }
 function startRun(fresh){
   running=true;wake(true);lastI=-1;
   const B=plan();
-  $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(x.n,GREY)}<i></i></div>`).join('')+`<span class="end">${clock(B[B.length-1].z)}</span>`; /* the end time at the end of the row (Kevin, Dec 20) */
+  $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(x.n,GREY)}<i></i></div>`).join('')+`<span class="end">${isFull()?'about ':''}${clock(B[B.length-1].z)}</span>`; /* the end time at the end of the row (Kevin, Dec 20) */
   cancelAnimationFrame(sitRaf);sitRaf=requestAnimationFrame(sitLoop);
   $('run').classList.remove('fade');
   show('run');runHold.reset();
   clearInterval(tick);tick=setInterval(()=>step(),250);step(fresh);
 }
 function step(fresh){
-  const B=plan(),now=Date.now();
+  let B=plan(),now=Date.now();
   let i=B.findIndex(x=>now<x.z);
+  if(isFull()){i=R.ends.length;let moved=false;while(i<B.length&&!B[i].full&&now>=B[i].z){R.ends.push(B[i].z);i++;moved=true}
+    if(moved){st.run=R;save();B=plan()}
+    if(i>=B.length){prac(-1);finish(false);return}
+    prac(B[i].full?i:-1)}
   if(i<0){finish(now-B[B.length-1].z<5000);return}
   /* a walk with noticings: a soft chime, and notice's sign for 30 seconds, k times spread through the walk */
   const s=B[i],pk=-1; /* the walk's noticings are windows on its bar now, not prompts (Kevin, Dec 20) */
@@ -380,7 +395,7 @@ function step(fresh){
   if(i===lastI&&pk!==lastP){if(pk>=0)chime();lastP=pk}
   if(i!==lastI){lastP=pk;
     /* a chime as each new section begins (not when reopened long after it began) */
-    if(lastI>=0||(!fresh&&now-B[i].a<5000&&i>0))chime();
+    if((lastI>=0||(!fresh&&now-B[i].a<5000&&i>0))&&!(window.referentTrack&&referentTrack.playing()))chime();
     lastI=i;
     $('rrow').querySelectorAll('.s').forEach((e,j)=>{e.classList.toggle('now',j===i);
       const c=j<=i?INK:GREY;e.querySelectorAll('[stroke]').forEach(s=>s.getAttribute('stroke')!=='none'&&s.setAttribute('stroke',c));
@@ -388,7 +403,7 @@ function step(fresh){
   }
 }
 function finish(ring){
-  clearInterval(tick);running=false;wake(false);
+  clearInterval(tick);running=false;wake(false);prac(-1);
   if(R&&R.only!=null){const D=dayOn(R.f);if(D){D.done[R.only]=Date.now()}}
   st.run=null;save();
   $('rrow').querySelectorAll('.s').forEach(e=>e.classList.remove('now'));
@@ -401,7 +416,7 @@ function finish(ring){
   setTimeout(()=>document.addEventListener('pointerdown',back,true),800);
 }
 /* holding the big sign during a flow unwinds it and ends the flow, unrung */
-function stop(){clearInterval(tick);setTimeout(()=>cancelAnimationFrame(sitRaf),1500);running=false;wake(false);st.run=null;save();
+function stop(){prac(-1);try{referentTrack.stop()}catch(e){}clearInterval(tick);setTimeout(()=>cancelAnimationFrame(sitRaf),1500);running=false;wake(false);st.run=null;save();
   $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');room();$('cover').classList.remove('on')},1400)}
 
 const goHold=holdOn($('holdF'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(()=>{goHold.reset();if(chosenF()<0||document.body.classList.contains('picking'))return;cur=chosenF();begin()},500)},6000); /* slow, 6 s: beginning a flow is meant (Kevin, Dec 21) */
@@ -415,6 +430,24 @@ const runHold=(()=>{let raf=0,dir=0,p=0,last=0;const el=$('rbig');
   ['pointerup','pointercancel','pointerleave'].forEach(k=>el.addEventListener(k,()=>{if(dir>0){dir=-1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(st_)}}));
   return {reset:()=>{p=0;dir=0;cancelAnimationFrame(raf);el.style.opacity=''},get p(){return p}}})();
 
+/* ---- in full: the practice's own page over the flow, black, with its own steps, recording and listening back. A place in
+   it (its step) is kept, so going away or the app closing never loses it; recordings are only ever in its memory ---- */
+let PF=null;
+function prac(j){
+  if(j<0){if(PF){PF.remove();PF=null;document.body.classList.remove('pf')}return}
+  if(PF&&+PF.dataset.j===j)return;if(PF)PF.remove();
+  const B=plan(),id=FULL_ID[B[j].lab]||'gaze';
+  PF=document.createElement('iframe');PF.id='pf';PF.dataset.j=j;PF.allow='microphone; camera; autoplay';
+  PF.src='../home/practice.html?p=wonder&flow='+id+'&from='+(R.pj===j?R.pstep||0:0)+(QUICK&&!DEVQ?'&quick':'');document.body.appendChild(PF);document.body.classList.add('pf')}
+const breakMs=()=>{try{const B=plan(),i=R.ends.length,n=B[i+1];return n&&!n.full?n.m*MIN:0}catch(e){return 0}};
+window.referentFlowMsg=m=>{if(!R||!isFull())return;const i=R.ends.length;
+  if(m.touch){audio();try{const ms=breakMs();if(ms)referentTrack.prime(ms);referentTrack.stop()}catch(e){}}  /* the hold in the practice is a touch: the break's track is readied on it, as iPhone requires */
+  if(m.begin){R.pa=R.pa&&R.pj===i?R.pa:Date.now();R.pj=i;st.run=R;save();try{referentTrack.stop()}catch(e){}}
+  if(m.step!=null){R.pj=i;R.pstep=m.step;st.run=R;save()}
+  if(m.done){R.ends.push(Date.now());R.pa=null;R.pj=null;R.pstep=0;st.run=R;save();
+    const B=plan();if(B[i+1]&&!B[i+1].full){try{referentTrack.start()}catch(e){}}  /* the break's bell is in a playing track, so it rings with the screen locked */
+    prac(-1);lastI=-1;step()}};
+document.addEventListener('pointerdown',()=>{try{if(referentTrack.playing()&&R&&isFull()){const B=plan();if(B[R.ends.length]&&B[R.ends.length].full)referentTrack.stop()}}catch(e){}},true);
 /* ---- the practice itself, as it looks in the app (Kevin, Dec 20): each section draws its own sit, animated; white
    fills in over the section's minutes, the way the hold drew it ---- */
 let SEC=null,sitRaf=0;
@@ -460,7 +493,7 @@ function bar(q,k,y=22){const x0=-40,x1=40,x=x0+(x1-x0)*q,m=(R&&R.marks&&R.marks[
   for(let j=0;j<(k||0);j++){const cx=x0+(x1-x0)*(j+.5)/k;w+=`<rect x="${(cx-2.6).toFixed(2)}" y="${y-2.6}" width="5.2" height="5.2" fill="${j<m?W:'#000'}" stroke="${j<m?W:G}" stroke-width="1.1"/>`}
   return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`+(q>0?`<line x1="${x0}" y1="${y}" x2="${x.toFixed(2)}" y2="${y}" stroke="${W}" stroke-width="2" stroke-linecap="round"/>`:'')+w}
 let lastL='';
-function sitLoop(){if(SEC){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
+function sitLoop(){if(SEC&&!PF){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
     /* what's left of this practice, as a countdown (Kevin, Dec 20) */
     const L=R?mmss(Math.max(0,SEC.z-now)):'';if(L!==lastL){lastL=L;$('rleft').textContent=L}}
   sitRaf=requestAnimationFrame(sitLoop)}
