@@ -75,6 +75,9 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 .shr{width:17px;height:21px;vertical-align:-3px;margin:0 2px}
 #out.busy{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease}
 </style>
+<style>html.boot body{opacity:0}html.reveal body{transition:opacity .7s ease}</style>
+<script>/* opening (Kevin, Dec 22: two screens flashed on opening): the page stays black until it knows it's the newest version,
+   then fades in once; an update found on opening loads straight away, never shown first */document.documentElement.classList.add('boot')</script>
 </head>
 <body>
 <main id="stage" aria-label="referent">
@@ -113,7 +116,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="keep.js"></script>
 <script>
 {
-const VERSION='2.66',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='2.67',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -441,9 +444,12 @@ function checkUpdate(force){if(!force&&H.open&&frames[H.open]&&frames[H.open].cl
     /* a newer version: fade to black first, so the reload isn't a flash (Kevin, Dec 20) */
     if(m&&m[1]!==VERSION){const c=document.createElement('div');c.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s ease;z-index:99';
       document.body.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.opacity='1'}));setTimeout(()=>location.replace('./?v='+m[1]),560)}}).catch(()=>{})}
-checkUpdate(true);
-/* just updated: the home fades in from the black it left on */
-if(/[?&]v=/.test(location.search)&&!H.open){const h=$('home');h.style.transition='none';h.style.opacity='0';requestAnimationFrame(()=>requestAnimationFrame(()=>{h.style.transition='opacity .8s ease';h.style.opacity='';setTimeout(()=>{h.style.transition=''},900)}))}
+function reveal(){const d=document.documentElement;if(!d.classList.contains('boot'))return;d.classList.add('reveal');requestAnimationFrame(()=>requestAnimationFrame(()=>{d.classList.remove('boot');setTimeout(()=>d.classList.remove('reveal'),800)}))}
+/* on opening: ask for the newest version first; a newer one loads at once, unseen; otherwise (or after 0.9 s, or offline) fade in */
+{let done=false;const go=()=>{if(!done){done=true;reveal()}};setTimeout(go,900);
+ if(/[?&]v=/.test(location.search))go(); /* just updated: no second check */
+ else fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION='([^']+)'/);
+   if(m&&m[1]!==VERSION){if(!done){done=true;location.replace('./?v='+m[1])}else checkUpdate(true)}else go()}).catch(go)}
 }
 </script>
 </body>
