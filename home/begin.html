@@ -61,6 +61,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .thing svg rect{fill:none;stroke:var(--ink);stroke-width:2}
 #list.busy .thing:not(.run){opacity:.35}
 #veil{position:absolute;inset:-2px;background:#000;opacity:0;pointer-events:none;z-index:6}
+#name,#how{z-index:7!important}
 /* the corners: ? bottom left, the name bottom right */
 #how{position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:3;touch-action:none}
 #how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(138,135,131,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
@@ -396,8 +397,9 @@ function layout(m,instant){
   if(from===null||instant||from==='none'||isList(from)===isList(m)){show(m);return}
   // to the list: black at once, then the list fades up; back to the stone: fade to black, then up again
   const toList=isList(m);
-  veil.style.transition=toList?'none':'opacity .9s ease';veil.style.opacity=1;
-  layoutT.push(setTimeout(()=>{show(m);veil.style.transition='opacity 1.1s ease';veil.style.opacity=0;layoutT=[]},toList?300:1200));
+  /* back to the stone a little quicker (Kevin, Dec 22: the corners took too long to come back after a day); the corners stay above the veil */
+  veil.style.transition=toList?'none':'opacity .5s ease';veil.style.opacity=1;
+  layoutT.push(setTimeout(()=>{show(m);veil.style.transition='opacity .8s ease';veil.style.opacity=0;layoutT=[]},toList?300:650));
 }
 /* ---- the stone's 3 lines: the hold that begins a journey fills them one at a time; the hold that opens the
    writing fills them together; the hold that sets the 5 turns the bars' outlines white ---- */
@@ -457,12 +459,14 @@ function edit(i){
   openWrite();
 }
 /* a few faint examples just below the line, never in it, so they read as examples and not as what to write; different for each of the 3 lines and each day (Kevin, Dec 17) */
-const EXAMPLES=["drink a glass of water", "stretch", "cloud gaze", "star gaze", "walk slowly", "make tea", "wash a dish", "eat a piece of fruit", "water a plant", "listen to one song", "sweep the floor", "sit in the sun", "fold the laundry", "make the bed", "brush your teeth", "peel an orange", "slice bread", "cook rice", "chop an onion", "stir a pot of soup", "grind coffee", "pour a cup of coffee", "set the table", "clear the table", "dry the dishes", "wipe the counter", "wash your face", "wash your hands", "take a shower", "comb your hair", "trim your nails", "put on socks", "tie your shoes", "button a shirt", "iron a shirt", "hang a coat", "walk barefoot", "walk around the block", "climb the stairs", "carry the groceries", "take out the trash", "recycle", "sweep the porch", "rake leaves", "pull weeds", "plant a seed", "repot a plant", "pick a flower", "watch the rain", "listen to the rain", "watch a candle", "light a candle", "watch the sunrise", "watch the sunset", "watch the moon", "watch birds", "feed the birds", "watch the trees move", "watch a river", "watch the sea", "hear the wind", "smell a flower", "smell the coffee", "taste the tea", "eat slowly", "chew one bite", "eat an apple", "eat a handful of nuts", "bake bread", "knead dough", "make a sandwich", "make a salad", "write a letter", "write a postcard", "address an envelope", "sharpen a pencil", "draw a line", "draw a circle", "draw your hand", "draw a leaf", "colour a page", "write one sentence", "copy a poem", "read a poem", "read a page", "read aloud", "turn the pages", "hum a tune", "sing one song", "play a note", "tune a guitar", "whistle", "clap a rhythm", "tap a beat", "dance to one song", "sway", "stretch your arms", "roll your shoulders", "touch your toes", "stand on one foot", "balance", "hold a plank", "do ten squats", "jump rope", "skip", "swing on a swing", "throw a ball", "catch a ball", "pet the cat", "walk the dog", "brush the dog", "feed the fish", "hug someone", "hold a hand", "listen to a friend", "call a friend", "smile at a stranger", "thank someone", "open a door for someone", "give a gift", "fold a paper crane", "fold a paper boat", "tie a knot", "thread a needle", "sew a button", "knit a row", "braid hair", "polish shoes", "clean a window", "dust a shelf", "arrange flowers", "tidy a drawer", "sort the mail", "pay a bill", "file a paper", "empty your pockets", "clean your glasses", "wind a clock", "change a light bulb", "oil a hinge", "fix something small", "wrap a present", "untangle a cord", "look out the window", "open a window", "feel the breeze", "lie in the grass", "touch a tree", "hold a stone", "skip a stone", "walk in the snow", "build a snowman", "splash in a puddle", "feel the sun on your face", "breathe the cold air", "make soup", "squeeze a lemon", "crack an egg", "fry an egg", "toast bread", "butter toast", "pour milk", "warm your hands on a cup", "wash a vegetable", "shell peas", "cut flowers", "fill a vase"];
-function example(i){const n=EXAMPLES.length,h=[...today()].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);return EXAMPLES[(h+i*37)%n]} /* 37 is prime and doesn't divide the list's length, so the 9 shown each day all differ */
+const EXAMPLES=['chop wood','carry water','drink tea','cloud gaze','stargaze','birdwatch','take a walk','doodle','stretch','fold the laundry']; /* Kevin, Dec 22: these ten, only these; nothing digital */
+/* the first day: the first three; after that three of the ten, different each day (ROTATE false: always the first three) */
+const ROTATE=true;
+function examples(){const first=!J.start||today()===J.start;if(!ROTATE||first)return EXAMPLES.slice(0,3);const n=EXAMPLES.length,d=dayNum(today()),o=(d*3)%n;return [0,1,2].map(k=>EXAMPLES[(o+k)%n])}
 function openWrite(){
   const l=todayList(),i=editing;
   $('wTitle').textContent=(i+1)+' of '+THINGS;
-  const inp=$('wIn');inp.value=l[i].t;$('wEx').textContent='for example: chop wood · carry water · drink tea'; /* the same three, always (Kevin, Dec 21); the long list is kept below, unused */$('wEx').classList.toggle('off',!!inp.value.trim());
+  const inp=$('wIn');inp.value=l[i].t;$('wEx').textContent='for example: '+examples().join(' · ');$('wEx').classList.toggle('off',!!inp.value.trim());
   const last=true; /* one bar at a time */
   $('wGo').textContent=last?'DONE':'NEXT';
   inp.enterKeyHint=last?'done':'next';
