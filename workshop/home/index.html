@@ -447,7 +447,7 @@ function talkPage(){const t=nextTalk(),P=$('talkP');let when='No talk is planned
   if(t){const d=new Date(t.at),days=Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
     when=`${DAYN[d.getDay()]} · ${hm(d).replace(/(am|pm)/,' $1').replace(/^(\d+) /,'$1:00 ')} · ${days<=0?'today':days===1?'tomorrow':'in '+days+' days'}`;
     join=`<button class="jn" disabled>join</button><p class="op">opens ${BLOOM.joinBefore} minutes before</p>`}
-  P.innerHTML=`${referentSign.svg('droplet','#faf9f6','c')}<h2>a live talk</h2><p class="wh">${when}</p>${join}<p class="ab">Someone speaks, live.<br>You listen. No one hears you.<br>Nothing is recorded.</p><button class="ast" aria-label="back">${referentSign.svg('origin','#9a9a9a')}</button>`;
+  P.innerHTML=`${referentSign.svg('droplet','#faf9f6','c')}<h2>a live talk</h2><p class="wh">${when}</p>${join}<p class="ab">Someone speaks, live.<br>You join by saying your name,<br>and can type a question.<br>The talk can be heard for 24 hours,<br>then it’s deleted.</p><button class="ast" aria-label="back">${referentSign.svg('origin','#9a9a9a')}</button>`;
   P.querySelector('.ast').onclick=()=>P.classList.remove('on');P.classList.add('on')}
 window.referentTalk=talkPage;window.referentTalkWhen=()=>{const t=nextTalk(),d=t?new Date(t.at):null;return d?DAYN[d.getDay()].slice(0,3).toLowerCase()+' '+hm(d):'sun 9am'}; /* bloom's page: when the Sunday sit is */ /* the droplet on bloom's page opens the same page */
 $('talk').onclick=talkPage;
