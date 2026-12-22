@@ -52,7 +52,8 @@ const DAY={
   notice:(c,d)=>d?`<rect x="-30" y="-30" width="60" height="60" stroke="${c}"${A}/>`:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
   know:(c,d)=>L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)), /* floats, then lands just above the line (Kevin, Dec 22) */
   wonder:(c,d)=>[[0,-20],[-24,20],[24,20]].map(([x,y])=>d?D(c,x,y,10):OW(c,x,y,7.7,4.6)).join(''),
-  droplet:(c,d)=>d?[14,40].map(r=>`<ellipse cx="0" cy="6" rx="${r}" ry="${(r*.3).toFixed(2)}" stroke="${c}" stroke-width="3.2" fill="none"/>`).join(''):G.droplet(c), /* done: two calm ripples, wide and thin (E, Dec 22) */
+  /* droplet after Sunday's sit, for the rest of that day: two flat, wide arcs, the ripples' near edge, going one way (5, Dec 22; Kevin's idea). Monday it's the drop again */
+  droplet:(c,d)=>d?[20,40].map(q=>{const A=68*Math.PI/180,x=(q*Math.sin(A)).toFixed(2),y=(-6+q*.42*Math.cos(A)).toFixed(2);return `<path d="M-${x} ${y}A${q} ${(q*.42).toFixed(2)} 0 0 0 ${x} ${y}" stroke="${c}" stroke-width="4.6" fill="none" stroke-linecap="round"/>`}).join(''):G.droplet(c),
   incense:(c,d)=>d?`<path d="M-15 33C-9 33 -6 24.5 0 24.5C6 24.5 9 33 15 33Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`:G.incense(c), /* done: a little ash; smoke only while it burns */
   /* witness done: the circles move closer and the shared middle fills (B, Dec 22; still being felt out: change WIT_DONE) */
   witness:(c,d)=>{const WIT_OPEN=15,WIT_DONE=9,x=d?WIT_DONE:WIT_OPEN,h=Math.sqrt(24*24-x*x).toFixed(2);return (d?`<path d="M0 -${h}A24 24 0 0 1 0 ${h}A24 24 0 0 1 0 -${h}Z" fill="${c}"/>`:'')+O(c,-x,0,24)+O(c,x,0,24)}};

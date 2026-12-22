@@ -170,9 +170,10 @@ const dreamOpen=()=>{try{return !!parent.referentDreamOpen()}catch(e){return fal
 function drawBloom(){const B=$('bloomP'),why=id=>{try{return parent.referentWhy(id)}catch(e){return ''}},so=()=>{try{return !!parent.referentStreamOpen()}catch(e){return false}},io=()=>{try{return !!parent.referentIncenseOpen()}catch(e){return false}};
   let when='sun 8am';try{when=parent.referentTalkWhen()||when}catch(e){}
   const DESC={incense:'Words that burn for a day, then disappear.',droplet:'A live sit with Kevin · '+when,stream:'A live retreat, in pairs.'}; /* drafts (Dec 22) */
+  const doneT=k=>{try{return !!parent.referentBloomToday(k)}catch(e){return false}}; /* incense burned today shows its ash; droplet after Sunday's sit shows its arcs, for the rest of that day. The incense and droplet code supply referentBloomToday(k) */
   const ITEMS=[['incense','incense',io()],['droplet','droplet',true],['stream','stream',so()]];
   /* wordless: the first touch on a sign shows its name and one line, the next goes in, and after that one touch goes in; a shut one shows what opens it (Dec 22) */
-  B.innerHTML=`<div class="bs">${referentSign.svg('bloom','#faf9f6').replace(/stroke-width="5"/g,'stroke-width="2.2"')}</div><div class="bl">`+ITEMS.map(([k,sg,o])=>`<button data-k="${k}" class="${o?'':'shut'}" aria-label="${k}">${referentSign.svg(sg,'#faf9f6')}</button>`).join('')+`</div><p id="bname"></p>`;
+  B.innerHTML=`<div class="bs">${referentSign.svg('bloom','#faf9f6').replace(/stroke-width="5"/g,'stroke-width="2.2"')}</div><div class="bl">`+ITEMS.map(([k,sg,o])=>`<button data-k="${k}" class="${o?'':'shut'}" aria-label="${k}"><svg viewBox="-50 -50 100 100" aria-hidden="true">${o&&doneT(k)?referentSign.day(k,'#faf9f6',1):referentSign.svg(sg,'#faf9f6').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></button>`).join('')+`</div><p id="bname"></p>`;
   const N=$('bname');let cur='';
   B.querySelectorAll('.bl button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,shut=b.classList.contains('shut');
     if(shut||(!sk('named-'+k)&&cur!==k)){if(cur===k&&shut){N.classList.remove('on');cur='';return}cur=k;N.innerHTML=k+'<small>'+(DESC[k]||'')+(shut?'<br>'+why(k):'')+'</small>';N.classList.add('on');return}
