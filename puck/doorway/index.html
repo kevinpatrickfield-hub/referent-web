@@ -14,7 +14,7 @@ main{min-height:100%;display:flex;flex-direction:column;align-items:center;justi
 .glass{width:87%;aspect-ratio:1;border-radius:50%;background:#000;overflow:hidden;box-shadow:inset 0 0 0 2px #0b0b0b,0 0 0 3px #5f5b55}
 canvas{width:100%;height:100%;display:block;border-radius:50%;cursor:pointer}
 #door,#wake,#cross,#face,#esize,#iris,#sun,#fill{display:flex;gap:10px;align-items:center;font-size:13px;color:#6d6a66}#door button,#wake button,#cross button,#face button,#esize button,#iris button,#sun button,#fill button{font:inherit;color:#6d6a66;background:none;border:0;padding:6px 4px;cursor:pointer}#door button.on,#wake button.on,#cross button.on,#face button.on,#esize button.on,#iris button.on,#sun button.on,#fill button.on{color:var(--ink)}
-#size,#wmode{display:flex;gap:10px;align-items:center;font-size:13px;color:#6d6a66}#size button,#wmode button{font:inherit;color:#6d6a66;background:none;border:0;padding:6px 4px;cursor:pointer}#size button.on,#wmode button.on{color:var(--ink)}
+#tilt,#size,#wmode{display:flex;gap:10px;align-items:center;font-size:13px;color:#6d6a66}#tilt button,#size button,#wmode button{font:inherit;color:#6d6a66;background:none;border:0;padding:6px 4px;cursor:pointer}#tilt button.on,#size button.on,#wmode button.on{color:var(--ink)}
 body.true .puck{width:calc(var(--mm) * 56)}body.true .glass{width:78.6%}
 #cal{display:none;flex-direction:column;align-items:center;gap:14px;max-width:100%}body.cal #cal{display:flex}body.cal .puck{display:none}
 #card{width:calc(var(--mm) * 54);height:calc(var(--mm) * 85.6);max-width:none;box-sizing:border-box;border:2px dashed var(--ink);border-radius:calc(var(--mm) * 3.2);display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;padding:10px;touch-action:none}
@@ -28,6 +28,7 @@ p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
   <div id="cal"><div id="card">hold a bank card upright here, and drag up or down (or use + and −) until this outline matches its edges</div>
     <div id="calb"><button id="calm" aria-label="smaller">−</button><button id="calp" aria-label="larger">+</button><button id="calok">done</button></div></div>
   <div class="puck" id="puck"><div class="glass"><canvas id="c" aria-label="Press and hold the eye to wake"></canvas></div></div>
+  <div id="tilt"><span>tilt:</span><button data-t="0" class="on">off</button><button data-t="1">lean with the phone</button></div>
   <div id="size"><span>size:</span><button data-z="fit" class="on">fit the screen</button><button data-z="true">true size</button><button data-z="cal">match a card again</button></div>
   <div id="wmode"><span>the dream's words:</span><button data-m="order" class="on">as told</button><button data-m="shuffle">shuffled</button><button data-m="pairs">recombined</button></div>
   <div id="door"><span>at night:</span><button data-d="big" class="on">the closed eye</button><button data-d="symbol">the point and words</button><button data-d="eye">the small eye</button></div>
@@ -43,7 +44,7 @@ p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
 </main>
 <script src="../../home/signs.js"></script>
 <script>
-/* dream as the doorway on the puck (mockup v0.18, Dec 22; v0.18: true size, matched once against a bank card held upright; the dream's words as told, shuffled, or recombined into little pairs; v0.17: origin's lines swell out to cover most of the puck, then shrink as they turn and lock home; v0.16: the evening as Kevin drew it: origin back into the point, the point opens into the iris and its pupil with no lid, into the pupil for am I dreaming?, back out as the lid and lashes come into view, and the lid closes; v0.15: after the dream the white rim draws in and becomes the point, and the day begins; v0.14: the iris is there from the start and the lid uncovers it, slower, the lid lifting a little more as you go in; v0.13: the iris never touches the lid, growing from the point as it lifts; inside the pupil a thin white rim stays round the edge; v0.12: the lid oblong and a little flatter, lines a little thinner, no lower lid, each lash halfway between square to the lid and square to the rim; v0.11: Kevin's drawn eye: white lines on black, two lids apart at the corners, a solid white iris with a black pupil, five floating lashes on lines from the centre; the lower lid switchable; v0.10: a 1 s hold opens the day's resting face; the eye with a line through it, or the rising sun; the big eye, white with a black pupil, its lid rolling round it; closed all night; v0.9: the resting face looks like a watch (hour marks subdivided) and tells no time; v0.8: no stone, the point at rest; the day's resting face, a quick or slow wake from it, and the crossing into white; v0.7: words round the whole edge, the dream\'s words one at a time, am I dreaming? at night; v0.6 rests on the symbol with its words round the edge; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
+/* dream as the doorway on the puck (mockup v0.19, Dec 22; v0.19: tilt: origin's loose lines lean a little with the way the phone is held, and settle home exactly; v0.18: true size, matched once against a bank card held upright; the dream's words as told, shuffled, or recombined into little pairs; v0.17: origin's lines swell out to cover most of the puck, then shrink as they turn and lock home; v0.16: the evening as Kevin drew it: origin back into the point, the point opens into the iris and its pupil with no lid, into the pupil for am I dreaming?, back out as the lid and lashes come into view, and the lid closes; v0.15: after the dream the white rim draws in and becomes the point, and the day begins; v0.14: the iris is there from the start and the lid uncovers it, slower, the lid lifting a little more as you go in; v0.13: the iris never touches the lid, growing from the point as it lifts; inside the pupil a thin white rim stays round the edge; v0.12: the lid oblong and a little flatter, lines a little thinner, no lower lid, each lash halfway between square to the lid and square to the rim; v0.11: Kevin's drawn eye: white lines on black, two lids apart at the corners, a solid white iris with a black pupil, five floating lashes on lines from the centre; the lower lid switchable; v0.10: a 1 s hold opens the day's resting face; the eye with a line through it, or the rising sun; the big eye, white with a black pupil, its lid rolling round it; closed all night; v0.9: the resting face looks like a watch (hour marks subdivided) and tells no time; v0.8: no stone, the point at rest; the day's resting face, a quick or slow wake from it, and the crossing into white; v0.7: words round the whole edge, the dream\'s words one at a time, am I dreaming? at night; v0.6 rests on the symbol with its words round the edge; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
    Kevin: dream is how the puck shuts off at night and wakes in the morning; the eye shuts, the eye opens, and from the eye
    the axes form; with dream mode on, the stone is taken out. The eye is dream's (dream/index.html); the axes and their
    timing are the opening sketch's (claude.ai artifact "referent · opening"), drawn at the puck's 466 x 466 screen. */
@@ -101,8 +102,8 @@ function rod(p1,p2,w1,w2,grey,al){
   g.globalAlpha=al;g.fillStyle=col(grey);g.fill();g.globalAlpha=1}
 /* waking: one line, then two, then all three, loosely joined, turning until they lock into home's pose (the opening sketch) */
 function axes(tb,showDot){home();const sw=swell(tb);
-  const k=sm(TL.tilt,TL.spin,tb),wob=Math.sin(Math.PI*k);
-  const R=mul(RF,mul(rot(AXIS,ANGLE*(1-k)),rot([.2,1,.1],.9*wob*Math.sin((tb-TL.tilt)*.45))));
+  const k=sm(TL.tilt,TL.spin,tb),wob=Math.sin(Math.PI*k),lean=TILT.on?sm(7.2,9.5,tb)*(1-sm(TL.lock[0],TL.lock[1]+.6,tb)):0;
+  const R=mul(lean>0?mul(rot([0,1,0],TILT.x*lean),rot([1,0,0],-TILT.y*lean)):[[1,0,0],[0,1,0],[0,0,1]],mul(RF,mul(rot(AXIS,ANGLE*(1-k)),rot([.2,1,.1],.9*wob*Math.sin((tb-TL.tilt)*.45)))));
   const loose=sm(TL.tilt,TL.tilt+2,tb)*(1-sm(TL.lock[0],TL.lock[1],tb));
   const grey=sm(TL.spin,TL.spin+1.4,tb),open=sm(TL.spin+2,TL.spin+5,tb),gap=sm(TL.spin,TL.spin+1.2,tb),dash=grey,settle=dash;
   const segs=[];
@@ -411,6 +412,19 @@ const SEQ=()=>[['night',1.5,()=>({h:0})],['night',FULL,a=>({h:a})],['wake',wakeL
   ['dusk',duskLen()],['intent',4],['close',closeEnd()],['night',2,()=>({h:0})]];
 window.__len=()=>SEQ().reduce((x,s)=>x+s[1],0);
 window.__face=f=>{FACE=f;document.querySelectorAll('#face button').forEach(b=>b.classList.toggle('on',b.dataset.f===f))};
+/* tilt (v0.19): while origin's lines are loose they lean a little with the way the phone is held, like something with weight;
+   as they lock they settle home exactly, however it is held. On the puck: its QMI8658 motion sensor (untried until the board arrives).
+   On iPhone Safari asks once to allow motion; on a computer the pointer over the puck stands in */
+const TILT={on:false,x:0,y:0,tx:0,ty:0,b0:null,motion:false};
+const tiltOn=v=>{TILT.on=v;document.querySelectorAll('#tilt button').forEach(b=>b.classList.toggle('on',(b.dataset.t==='1')===v));
+  if(v&&typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{});TILT.b0=null};
+addEventListener('deviceorientation',e=>{if(e.beta==null)return;TILT.motion=true;if(TILT.b0===null)TILT.b0=e.beta;
+  const M=.45;TILT.tx=Math.max(-M,Math.min(M,(e.gamma||0)/40*M));TILT.ty=Math.max(-M,Math.min(M,(e.beta-TILT.b0)/40*M))});
+addEventListener('pointermove',e=>{if(TILT.motion)return;const b=document.getElementById('puck').getBoundingClientRect();
+  TILT.tx=Math.max(-1,Math.min(1,(e.clientX-b.left-b.width/2)/(b.width/2)))*.45;TILT.ty=Math.max(-1,Math.min(1,(e.clientY-b.top-b.height/2)/(b.height/2)))*.45});
+setInterval(()=>{TILT.x+=(TILT.tx-TILT.x)*.12;TILT.y+=(TILT.ty-TILT.y)*.12},16);
+document.querySelectorAll('#tilt button').forEach(b=>b.onclick=()=>tiltOn(b.dataset.t==='1'));
+window.__tilt=(x,y)=>{TILT.on=true;TILT.x=TILT.tx=x;TILT.y=TILT.ty=y;TILT.motion=true};
 window.__wmode=setW;window.__size=sizeMode;
 document.querySelectorAll('#wmode button').forEach(b=>b.onclick=()=>setW(b.dataset.m));
 window.__cross=c=>{CROSS=c;document.querySelectorAll('#cross button').forEach(b=>b.classList.toggle('on',b.dataset.c===c))};
