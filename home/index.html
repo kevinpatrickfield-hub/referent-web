@@ -232,7 +232,7 @@ const rule21={
 /* 7 full days open the next practice; 21 complete it (Dec 22: a proposal, OPEN_DAYS, easy to change) */
 const OPEN_DAYS=7;window.referentOpenDays=OPEN_DAYS;
 /* what opens the later things (Kevin, Dec 22: spread out, so nothing opens together). The numbers live here only */
-const OPENS={witnessWonders:3,flowDays:21,streamFlows:1,dreamFlows:3};window.referentOpens=OPENS;
+const OPENS={incenseDroplets:2,witnessWonders:3,flowDays:21,streamFlows:1,dreamFlows:3};window.referentOpens=OPENS;
 const rule7={
   arrive:()=>{const j=read('referent-home-arrive');return !!j&&(arrTotal(j)>=OPEN_DAYS||!!j.closed)},
   begin:()=>{const j=read('referent-home-begin');return !!j&&((j.cp||0)>=1||!!j.closed||j.number>1)},
@@ -459,11 +459,10 @@ window.referentCarryOpen=()=>!!H.all||keptOr('carry',complete.ask()); /* carry: 
 window.referentFlowOpen=()=>!!H.all||keptOr('flow',four21()); /* flow: 21 full days each of arrive, become, notice and know (Kevin, Dec 22) */
 window.referentBloomOpen=()=>{if(H.all)return true;const j=read('referent-home-arrive');return keptOr('bloom',!!j&&arrTotal(j)>=BLOOM.arriveDays)};
 window.referentStreamOpen=()=>!!H.all||keptOr('stream',flowsWhole()>=OPENS.streamFlows);
-/* incense: the second Sunday, counting from the first day of arrive (a proposal) */
-const sundaysSince=()=>{const j=read('referent-home-arrive');if(!j)return 0;const ks=[...Object.keys(j.sits||{}),...(j.past||[]).flatMap(p=>Object.keys(p.sits||{}))].filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort();if(!ks.length)return 0;
-  const d=new Date(ks[0]+'T12:00:00'),now=new Date();now.setHours(12,0,0,0);let n=0;for(;d<=now;d.setDate(d.getDate()+1))if(d.getDay()===0)n++;return n};
-BLOOM.incenseSunday=2; /* Kevin, Dec 22 */
-window.referentIncenseOpen=()=>{if(H.all)return true;if(H.kept&&H.kept.incense)return true;return keptOr('incense',window.referentBloomOpen()&&sundaysSince()>=BLOOM.incenseSunday)}; /* like everything, it waits a day if something else opened today (mayOpen) */
+/* incense: after 2 droplets (Kevin, Dec 22; was the second Sunday) */
+/* droplets completed, listening later included (the droplet's join is designed apart: it keeps referent-droplet-1 .done, a count; none yet) */
+const dropletsDone=()=>((read('referent-droplet-1')||{}).done||0);
+window.referentIncenseOpen=()=>{if(H.all)return true;if(H.kept&&H.kept.incense)return true;return keptOr('incense',window.referentBloomOpen()&&dropletsDone()>=OPENS.incenseDroplets)}; /* like everything, it waits a day if something else opened today (mayOpen) */
 function nextTalk(){const now=Date.now(),len=BLOOM.minutes*60e3;
   if(H.talkPv){const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7||7));d.setHours(8,0,0,0);return {at:d.getTime(),pv:1}} /* preview: next Sunday, 8 am (Kevin, Dec 22) */
   const t=BLOOM.talks.map(x=>new Date(x).getTime()).filter(x=>x+len>now).sort((a,b)=>a-b)[0];return t?{at:t}:null}
@@ -488,13 +487,13 @@ $('tDreamOpen').onclick=()=>{H.kept=H.kept||{};H.kept.dream=1;save();$('tDreamOp
 const NAMEOF={arrive:'arrive',begin:'become',look:'notice',rest:'know',ask:'wonder',witness:'witness'};
 window.referentWhy=id=>{try{window.referentOpenInOrder();{const g=id==='arrive'?'':id==='witness'?'witness':(APPS.find(x=>x.id===id)||{}).after||id;if(waits.has(g))return 'Opens tomorrow.'}
   const open7=OPEN_DAYS,days=DAYS21(),flows=BLOOM.flows===1?'a flow':BLOOM.flows+' flows';
-  if(id==='bloom')return window.referentBloomOpen()?'':BLOOM.arriveDays===1?'Complete a full day of arrive to open.':`Complete ${BLOOM.arriveDays} full days of arrive to open.`;
-  if(id==='incense')return window.referentIncenseOpen()?'':'Opens on the second Sunday.';
-  if(id==='carry')return window.referentCarryOpen()?'':'Complete each of wonder’s 7 practices to open.';
+  if(id==='bloom')return window.referentBloomOpen()?'':BLOOM.arriveDays===1?'Complete 1 day of arrive to open.':`Complete ${BLOOM.arriveDays} full days of arrive to open.`;
+  if(id==='incense')return window.referentIncenseOpen()?'':OPENS.incenseDroplets===1?'Complete a droplet to open.':`Complete ${OPENS.incenseDroplets} droplets to open.`;
+  if(id==='carry')return window.referentCarryOpen()?'':'Complete all 7 wonder practices to open.';
   if(id==='stream')return window.referentStreamOpen()?'':`Complete ${flows} to open.`;
   if(id==='dream')return window.referentDreamOpen()?'':OPENS.dreamFlows===1?'Complete a flow to open.':`Complete ${OPENS.dreamFlows} flows to open.`; /* one flow opens stream, one stream opens dream (Kevin, Dec 22) */
   if(id==='flow')return window.referentFlowOpen()?'':`Complete ${OPENS.flowDays} days each of arrive, become, notice and know to open.`; /* like the rest, the step just before it (flow also needs the 21 days of the four before, which wonder already needs) */
-  const a=APPS.find(x=>x.id===id);if(!a||lit(a))return '';if(a.id==='arrive')return 'Read begin to open.';if(a.after==='wonder1')return OPENS.witnessWonders===1?'Complete one of wonder’s practices to open.':`Complete ${OPENS.witnessWonders} of wonder’s practices to open.`;
+  const a=APPS.find(x=>x.id===id);if(!a||lit(a))return '';if(a.id==='arrive')return 'Read begin to open.';if(a.after==='wonder1')return OPENS.witnessWonders===1?'Complete 1 wonder practice to open.':`Complete ${OPENS.witnessWonders} wonder practices to open.`;
   return `Complete ${open7} days of ${NAMEOF[a.after]} to open.`}catch(e){return ''}};
 const streamsWhole=()=>((read('referent-stream-1')||{}).whole||0); /* retreats (stream) aren't built yet: none are complete so far */
 window.referentDreamOpen=()=>!!(H.all||keptOr('dream',flowsWhole()>=OPENS.dreamFlows)||H.dm||((read('referent-dream-1')||{}).dreams||[]).some(d=>!d.pretend&&!d.test));
