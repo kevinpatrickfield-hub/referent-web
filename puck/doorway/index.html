@@ -14,13 +14,22 @@ main{min-height:100%;display:flex;flex-direction:column;align-items:center;justi
 .glass{width:87%;aspect-ratio:1;border-radius:50%;background:#000;overflow:hidden;box-shadow:inset 0 0 0 2px #0b0b0b,0 0 0 3px #5f5b55}
 canvas{width:100%;height:100%;display:block;border-radius:50%;cursor:pointer}
 #door,#wake,#cross,#face,#esize,#iris,#sun,#fill{display:flex;gap:10px;align-items:center;font-size:13px;color:#6d6a66}#door button,#wake button,#cross button,#face button,#esize button,#iris button,#sun button,#fill button{font:inherit;color:#6d6a66;background:none;border:0;padding:6px 4px;cursor:pointer}#door button.on,#wake button.on,#cross button.on,#face button.on,#esize button.on,#iris button.on,#sun button.on,#fill button.on{color:var(--ink)}
+#size,#wmode{display:flex;gap:10px;align-items:center;font-size:13px;color:#6d6a66}#size button,#wmode button{font:inherit;color:#6d6a66;background:none;border:0;padding:6px 4px;cursor:pointer}#size button.on,#wmode button.on{color:var(--ink)}
+body.true .puck{width:calc(var(--mm) * 56)}body.true .glass{width:78.6%}
+#cal{display:none;flex-direction:column;align-items:center;gap:14px;max-width:100%}body.cal #cal{display:flex}body.cal .puck{display:none}
+#card{width:calc(var(--mm) * 54);height:calc(var(--mm) * 85.6);max-width:none;box-sizing:border-box;border:2px dashed var(--ink);border-radius:calc(var(--mm) * 3.2);display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;padding:10px;touch-action:none}
+#calb{display:flex;gap:14px}#calb button{font:inherit;font-size:22px;width:58px;height:58px;border-radius:50%;border:1px solid #3a3734;background:none;color:var(--ink);cursor:pointer}#calb button#calok{font-size:14px;width:auto;border-radius:29px;padding:0 22px}
 #nextMorning{font:inherit;color:var(--soft);background:none;border:1px solid #2f2d2b;border-radius:16px;padding:6px 14px;cursor:pointer}
 p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
 </style>
 </head>
 <body>
 <main>
+  <div id="cal"><div id="card">hold a bank card upright here, and drag up or down (or use + and −) until this outline matches its edges</div>
+    <div id="calb"><button id="calm" aria-label="smaller">−</button><button id="calp" aria-label="larger">+</button><button id="calok">done</button></div></div>
   <div class="puck" id="puck"><div class="glass"><canvas id="c" aria-label="Press and hold the eye to wake"></canvas></div></div>
+  <div id="size"><span>size:</span><button data-z="fit" class="on">fit the screen</button><button data-z="true">true size</button><button data-z="cal">match a card again</button></div>
+  <div id="wmode"><span>the dream's words:</span><button data-m="order" class="on">as told</button><button data-m="shuffle">shuffled</button><button data-m="pairs">recombined</button></div>
   <div id="door"><span>at night:</span><button data-d="big" class="on">the closed eye</button><button data-d="symbol">the point and words</button><button data-d="eye">the small eye</button></div>
   <div id="esize"><span>the eye:</span><button data-s="inside">inside the words</button><button data-s="full" class="on">filling the screen</button></div>
   <div id="iris"><span>pupil:</span><button data-i="0" class="on">alone</button><button data-i="1">with a grey iris</button></div>
@@ -34,7 +43,7 @@ p{margin:0;max-width:460px;text-align:center;font-size:13px;color:#6d6a66}
 </main>
 <script src="../../home/signs.js"></script>
 <script>
-/* dream as the doorway on the puck (mockup v0.17, Dec 22; v0.17: origin's lines swell out to cover most of the puck, then shrink as they turn and lock home; v0.16: the evening as Kevin drew it: origin back into the point, the point opens into the iris and its pupil with no lid, into the pupil for am I dreaming?, back out as the lid and lashes come into view, and the lid closes; v0.15: after the dream the white rim draws in and becomes the point, and the day begins; v0.14: the iris is there from the start and the lid uncovers it, slower, the lid lifting a little more as you go in; v0.13: the iris never touches the lid, growing from the point as it lifts; inside the pupil a thin white rim stays round the edge; v0.12: the lid oblong and a little flatter, lines a little thinner, no lower lid, each lash halfway between square to the lid and square to the rim; v0.11: Kevin's drawn eye: white lines on black, two lids apart at the corners, a solid white iris with a black pupil, five floating lashes on lines from the centre; the lower lid switchable; v0.10: a 1 s hold opens the day's resting face; the eye with a line through it, or the rising sun; the big eye, white with a black pupil, its lid rolling round it; closed all night; v0.9: the resting face looks like a watch (hour marks subdivided) and tells no time; v0.8: no stone, the point at rest; the day's resting face, a quick or slow wake from it, and the crossing into white; v0.7: words round the whole edge, the dream\'s words one at a time, am I dreaming? at night; v0.6 rests on the symbol with its words round the edge; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
+/* dream as the doorway on the puck (mockup v0.18, Dec 22; v0.18: true size, matched once against a bank card held upright; the dream's words as told, shuffled, or recombined into little pairs; v0.17: origin's lines swell out to cover most of the puck, then shrink as they turn and lock home; v0.16: the evening as Kevin drew it: origin back into the point, the point opens into the iris and its pupil with no lid, into the pupil for am I dreaming?, back out as the lid and lashes come into view, and the lid closes; v0.15: after the dream the white rim draws in and becomes the point, and the day begins; v0.14: the iris is there from the start and the lid uncovers it, slower, the lid lifting a little more as you go in; v0.13: the iris never touches the lid, growing from the point as it lifts; inside the pupil a thin white rim stays round the edge; v0.12: the lid oblong and a little flatter, lines a little thinner, no lower lid, each lash halfway between square to the lid and square to the rim; v0.11: Kevin's drawn eye: white lines on black, two lids apart at the corners, a solid white iris with a black pupil, five floating lashes on lines from the centre; the lower lid switchable; v0.10: a 1 s hold opens the day's resting face; the eye with a line through it, or the rising sun; the big eye, white with a black pupil, its lid rolling round it; closed all night; v0.9: the resting face looks like a watch (hour marks subdivided) and tells no time; v0.8: no stone, the point at rest; the day's resting face, a quick or slow wake from it, and the crossing into white; v0.7: words round the whole edge, the dream\'s words one at a time, am I dreaming? at night; v0.6 rests on the symbol with its words round the edge; v0.5 keeps the circle one line weight; v0.4 adds the long press with the edge ring; v0.2 was the axes forming straight from the eye).
    Kevin: dream is how the puck shuts off at night and wakes in the morning; the eye shuts, the eye opens, and from the eye
    the axes form; with dream mode on, the stone is taken out. The eye is dream's (dream/index.html); the axes and their
    timing are the opening sketch's (claude.ai artifact "referent · opening"), drawn at the puck's 466 x 466 screen. */
@@ -42,6 +51,16 @@ const cv=document.getElementById('c'),g=cv.getContext('2d');
 const N=466,C=233;let DPR=1;
 function fit(){DPR=Math.min(3,Math.max(1,(cv.getBoundingClientRect().width*(devicePixelRatio||1))/N));cv.width=cv.height=Math.round(N*DPR)}
 fit();addEventListener('resize',fit);
+/* true size (v0.18): the case 56 mm across, the screen 44 mm; matched once on each device against a bank card held upright (54 x 85.6 mm) */
+const SZ_KEY='puck-doorway-mm';let MM=+localStorage.getItem(SZ_KEY)||(matchMedia('(pointer:coarse)').matches?5.9:3.78);
+const setMM=v=>{MM=Math.max(2,Math.min(12,v));document.body.style.setProperty('--mm',MM+'px')};setMM(MM);
+function sizeMode(z){if(z==='true'&&!localStorage.getItem(SZ_KEY))z='cal';document.body.classList.toggle('cal',z==='cal');document.body.classList.toggle('true',z==='true');
+  document.querySelectorAll('#size button').forEach(b=>b.classList.toggle('on',b.dataset.z===(z==='cal'?'true':z)));requestAnimationFrame(fit)}
+document.querySelectorAll('#size button').forEach(b=>b.onclick=()=>sizeMode(b.dataset.z));
+document.getElementById('calp').onclick=()=>setMM(MM*1.01);document.getElementById('calm').onclick=()=>setMM(MM/1.01);
+document.getElementById('calok').onclick=()=>{localStorage.setItem(SZ_KEY,MM.toFixed(3));sizeMode('true')};
+{const cd=document.getElementById('card');let y0=null,m0=0;cd.addEventListener('pointerdown',e=>{y0=e.clientY;m0=MM;cd.setPointerCapture(e.pointerId)});
+ cd.addEventListener('pointermove',e=>{if(y0!==null)setMM(m0*(1+(e.clientY-y0)/(85.6*m0)))});['pointerup','pointercancel'].forEach(v=>cd.addEventListener(v,()=>{y0=null}))}
 
 /* ---- maths ---- */
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
@@ -176,15 +195,24 @@ function dreamView(a,t){if(a<=0)return;g.setTransform(DPR*1.6,0,0,DPR*1.6,DPR*C,
 /* v0.7: the dream's words on the puck (Kevin: can you pick words on the small round screen?). After telling, the dream's
    own words pass through the centre one at a time, slowly; a tap keeps the one showing, and it joins the kept words beneath.
    A sample dream stands in for the speech-to-text here */
-const DREAM_WORDS=['a','white','horse','stood','in','the','kitchen','my','father','opened','the','door','to','the','sea'];
-const WORD_T=1.5,KEEP_SAMPLE=[2,8,14];            // for the video: taps on "horse", "father", "sea"
+const TOLD=['a','white','horse','stood','in','the','kitchen','my','father','opened','the','door','to','the','sea'];
+/* the dream's words (v0.18): as told; shuffled (the phone labels each word, so the small words drop out); or recombined, little pairs made
+   only from the dream's own words, an adjective or a noun before a noun, or a noun and a verb, never as they were said */
+const SHUFFLED=['door','stood','sea','white','father','kitchen','opened','horse'];
+const PAIRS=['white sea','kitchen horse','the door stood','sea father','white kitchen','the horse opened','door sea'];
+let WMODE='order';
+const WORDS=()=>WMODE==='shuffle'?SHUFFLED:WMODE==='pairs'?PAIRS:TOLD;
+let DREAM_WORDS=TOLD;
+const WT=()=>WMODE==='pairs'?2.2:WMODE==='shuffle'?1.7:1.5;
+let WORD_T=1.5;const KS={order:[2,8,14],shuffle:[0,2,7],pairs:[0,3,5]};let KEEP_SAMPLE=KS.order;   // for the video: three taps
+const setW=m=>{WMODE=m;DREAM_WORDS=WORDS();WORD_T=WT();KEEP_SAMPLE=KS[m];document.querySelectorAll('#wmode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m))};
 const wordsEnd=()=>DREAM_WORDS.length*WORD_T+1.2;
 function wordsView(t,kept,a=1){const i=Math.floor(t/WORD_T),f=t/WORD_T-i;
   if(i<DREAM_WORDS.length&&!kept.includes(i)){const al=sm(0,.25,f)*(1-sm(.75,1,f));words(DREAM_WORDS[i],C-14,28,GREY,al*a)}
   kept.forEach((k,j)=>{const since=t-k*WORD_T-(kept.at?0:0),born=sm(k*WORD_T,k*WORD_T+.6,t);
     if(born<=0)return;const y=mix(C-14,C+56,ez(born)),sz=mix(28,17,ez(born));
-    const row=kept.filter(x=>x*WORD_T<=t),n=row.length,idx=row.indexOf(k),x=C+(idx-(n-1)/2)*72*ez(born);
-    g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=a;g.fillStyle=rgb(INK);g.textAlign='center';g.textBaseline='middle';g.font=`${sz.toFixed(1)}px -apple-system,"Helvetica Neue",Arial,sans-serif`;g.fillText(DREAM_WORDS[k],x,y);g.globalAlpha=1})}
+    const row=kept.filter(x=>x*WORD_T<=t),n=row.length,idx=row.indexOf(k),x=C+(idx-(n-1)/2)*(WMODE==='pairs'?0:72)*ez(born),yy=WMODE==='pairs'?(idx-(n-1)/2)*24*ez(born):0;
+    g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=a;g.fillStyle=rgb(INK);g.textAlign='center';g.textBaseline='middle';g.font=`${sz.toFixed(1)}px -apple-system,"Helvetica Neue",Arial,sans-serif`;g.fillText(DREAM_WORDS[k],x,y+yy);g.globalAlpha=1})}
 function nightView(a,t){words('am I dreaming?',C-8,26,INK,a);words('say it aloud, 3 times',C+30,16,GREY,a*(1-sm(8,10,t)))}
 
 /* ---- at rest (v0.6, Kevin; v0.8 takes the stone out): the opening and closing screen is the point, with
@@ -383,6 +411,8 @@ const SEQ=()=>[['night',1.5,()=>({h:0})],['night',FULL,a=>({h:a})],['wake',wakeL
   ['dusk',duskLen()],['intent',4],['close',closeEnd()],['night',2,()=>({h:0})]];
 window.__len=()=>SEQ().reduce((x,s)=>x+s[1],0);
 window.__face=f=>{FACE=f;document.querySelectorAll('#face button').forEach(b=>b.classList.toggle('on',b.dataset.f===f))};
+window.__wmode=setW;window.__size=sizeMode;
+document.querySelectorAll('#wmode button').forEach(b=>b.onclick=()=>setW(b.dataset.m));
 window.__cross=c=>{CROSS=c;document.querySelectorAll('#cross button').forEach(b=>b.classList.toggle('on',b.dataset.c===c))};
 window.__wake=w=>{WAKE=w;document.querySelectorAll('#wake button').forEach(b=>b.classList.toggle('on',b.dataset.w===w))};
 window.__lower=v=>{LOWER=v;document.querySelectorAll('#lower button').forEach(x=>x.classList.toggle('on',(x.dataset.l==='1')===v))};
