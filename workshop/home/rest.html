@@ -19,6 +19,9 @@ html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
 /* the stone where the others have it: 128 px wide, its centre at y 180 */
 #stone{position:absolute;left:50%;top:90px;width:139px;margin-left:-69.5px;overflow:visible}
 #holdArea{position:absolute;left:0;right:0;top:0;bottom:46px;z-index:2;touch-action:none}
+#dayBar{position:absolute;left:90px;right:90px;top:300px;height:4px;border-radius:2px;background:#34332f;z-index:3;opacity:0;transition:opacity .6s ease;pointer-events:none;overflow:hidden}#dayBar.on{opacity:1}
+#dayBar i{position:absolute;top:0;bottom:0;left:0;width:0}#dayBar .d{background:#faf9f6;z-index:2;transition:width 1.6s ease}#dayBar .s{background:#8a8784}
+#keepP{position:absolute;left:0;right:0;top:300px;z-index:5;display:flex;justify-content:center;gap:28px}#keepP button{background:none;border:0;color:#faf9f6;font:inherit;font-size:15px;padding:10px}#keepP #kUndo{color:#808080}
 #pick{position:absolute;left:0;right:0;top:70px;z-index:3;text-align:center;opacity:0;transition:opacity .4s ease;pointer-events:none}#pick.on{opacity:1}
 #pick b{display:block;font-weight:400;font-size:56px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}#pick span{display:block;font-size:13px;color:var(--grey);margin-top:6px}#pick small{display:block;font-size:12px;color:var(--info);margin-top:14px}
 #mins{position:absolute;left:50%;top:290px;width:120px;margin-left:-60px;height:44px;z-index:3;color:var(--grey);font-size:17px;text-align:center;font-variant-numeric:tabular-nums;transition:opacity .9s ease}
@@ -60,6 +63,8 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
   <div id="holdArea"></div>
   <button id="mins" aria-label="minutes"></button>
   <div id="pick"><small>circle to choose · tap to begin</small></div>
+  <div id="dayBar"><i class="d"></i><i class="s"></i></div>
+  <div id="keepP" hidden><button id="kKeep"></button><button id="kUndo">undo</button></div>
   <button id="name" aria-label="referent · know"><span>know</span></button>
   <div id="week" aria-hidden="true"><b><i></i><i></i></b><b><i></i><i></i></b><b><i></i><i></i></b><b><i></i><i></i></b><b><i></i><i></i></b><b><i></i><i></i></b><b><i></i><i></i></b></div>
   <button id="how" aria-label="How this works"><span>?</span></button>
@@ -125,7 +130,6 @@ function tickGeom(){const n=TN(),per=n/4,t=OPEN,w0=17.5,w1=n<=20?17.5:n<=40?11:7
   return {w,out}}
 const P2=(a)=>[cx+RR*Math.sin(a*Math.PI/180),cy-RR*Math.cos(a*Math.PI/180)];
 function tickCol(i){const d=doneT(),n=TN();if(!CHOOSE&&!R){if(d>=n&&!free())return WH;if(!d)return DIMC}
-  if(R&&i<d+Math.floor((Date.now()-R.t0)/R.dur*R.mins))return WH; /* the sit's minutes turn white one by one, so the ring closes as the day completes (Kevin, Dec 22) */
   return i<d?WH:i<d+(CHOOSE||R?SELN:0)?SELC:NOTC}
 function drawRing(){const {w,out}=tickGeom();let h='',m='';
   out.forEach(([a0,a1],i)=>{const [x0,y0]=P2(a0),[x1,y1]=P2(a1),d=`M${x0.toFixed(1)} ${y0.toFixed(1)}A${RR} ${RR} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
@@ -136,7 +140,8 @@ function openTo(v,ms,done){cancelAnimationFrame(openRaf);const a=OPEN,t0=perform
   const st=()=>{const q=cl((performance.now()-t0)/ms),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;OPEN=a+(v-a)*e;drawRing();if(q<1)openRaf=requestAnimationFrame(st);else done&&done()};st()}
 $('stone').innerHTML=`<defs><mask id="kArcs" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000"><g id="kMaskG" fill="none" stroke="#fff" stroke-linecap="round"></g></mask></defs>
   <g transform="translate(350 480) scale(2.5) translate(-350 -370)"><g id="signAll">
-    <g id="kRing" fill="none" stroke-linecap="round"></g>
+    <g id="kRing" fill="none" stroke-linecap="round" style="transition:opacity .5s"></g>
+    <g id="cG" opacity="0" style="transition:opacity .4s"><circle cx="${cx}" cy="${cy}" r="${RR}" fill="none" stroke="#34332f" stroke-width="8"/><path id="cArc" fill="none" stroke="#faf9f6" stroke-width="14" stroke-linecap="round"/></g>
     <circle id="hRing" mask="url(#kArcs)" cx="${cx}" cy="${cy}" r="${RR}" fill="none" stroke="#faf9f6" stroke-width="20" transform="rotate(-90 ${cx} ${cy})" stroke-dasharray="0 ${PC}"/>
     <circle id="kDot" cx="${cx}" cy="${cy}" r="42" fill="${DIMC}"/>
     <circle id="hDot" cx="${cx}" cy="${cy}" r="42" fill="#faf9f6" opacity="0"/>
@@ -150,8 +155,8 @@ const dotCol=()=>{const d=doneT();return d>=TN()&&!free()?WH:DIMC};
 /* the sit: the centre dot shrinks over the minutes; the ring holds the day */
 const setProg=p=>{p=cl(p);$('hDot').setAttribute('opacity','1');$('hDot').setAttribute('r',(42*(1-p)).toFixed(2))};
 const sitShow=on=>{$('kNum').setAttribute('opacity','0');
-  if(on){$('hRing').setAttribute('stroke-dasharray','0 '+PC);$('kDot').setAttribute('opacity','0');drawRing()}
-  else{$('hDot').setAttribute('opacity','0');$('hDot').setAttribute('r','42');$('kDot').setAttribute('fill',dotCol());$('kDot').setAttribute('opacity','1');drawRing();
+  if(on){$('hRing').setAttribute('stroke-dasharray','0 '+PC);$('kDot').setAttribute('opacity','0');$('kRing').style.opacity=0}
+  else{$('kRing').style.opacity=1;$('hDot').setAttribute('opacity','0');$('hDot').setAttribute('r','42');$('kDot').setAttribute('fill',dotCol());$('kDot').setAttribute('opacity','1');drawRing();
     const v=restOpen();if(v!==OPEN)setTimeout(()=>{if(!R&&!CHOOSE)openTo(restOpen(),900)},1400)}};
 /* sound, and the screen kept on */
 let ac=null,wl=null;
@@ -193,21 +198,32 @@ function render(){checkpoint();const t=today(),n=J.days[t]||0;$('mins').hidden=t
 /* the sit: a bell at the start and at the end */
 let raf=0;
 function begin(n){CHOOSE=false;const mn=n||minsNow();R={t0:Date.now(),mins:mn,dur:short?SHORT_MS:mn*60e3};SELN=mn;bell();wake(true);render();sitShow(true);
-  const step=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);{const m=Math.floor(p*R.mins);if(m!==R.lm){R.lm=m;drawRing()}}if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
-function end(rang){cancelAnimationFrame(raf);const R0=R?R.mins:0;R=null;
+  const step=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
+function end(rang){cancelAnimationFrame(raf);const R0=R?R.mins:0,gone=R?Date.now()-R.t0:0,dur=R?R.dur:1;R=null;
+  /* stopped early (Kevin, Dec 22): in the first moments it just undoes; after that, keep the minutes sat, or undo. Only this sit */
+  if(!rang&&!free()){const n=short?Math.floor(gone/dur*R0):Math.floor(gone/60e3);if(gone>Math.min(10000,dur/10)&&n>=1){wake(false);sitShow(false);render();askKeep(n);return}}
+  const before=doneT();
   if(rang&&!free()){const t=today(),mn=R0;if(!J.start)J.start=t;J.days[t]=(J.days[t]||0)+1;J.m[t]=(J.m[t]||0)+mn;J.ever=true;checkpoint();save()}wake(false);if(rang){bell();setTimeout(bell,2600);setTimeout(bell,5200)}
-  sitShow(false);render()}
+  sitShow(false);render();if(rang&&!free())showDay(before)}
+function showDay(before){barDraw(before,0);$('dayBar').classList.add('on');setTimeout(()=>barDraw(doneT(),0),700);setTimeout(()=>{if(!CHOOSE)$('dayBar').classList.remove('on')},5000)}
+function askKeep(n){const P=$('keepP');$('kKeep').textContent='keep '+n+' minute'+(n>1?'s':'');P.hidden=false;
+  $('kKeep').onclick=()=>{P.hidden=true;const t=today(),before=doneT();if(!J.start)J.start=t;J.days[t]=(J.days[t]||0)+1;J.m[t]=(J.m[t]||0)+n;J.ever=true;checkpoint();save();render();showDay(before)};
+  $('kUndo').onclick=()=>{P.hidden=true;render()}}
 /* choosing: the angle of your thumb round the centre sets where the sit ends, clockwise from the top */
 const defSel=()=>free()?Math.max(MIN,Math.min(60,J.mins||20)):Math.max(MIN,TN()-doneT());
 const maxSel=()=>free()?60:Math.max(MIN,TN()-doneT());
 /* while choosing: the minutes in the middle, and a line on what to do */
-function showNum(){const t=$('kNum');t.textContent=SELN;t.setAttribute('opacity','1');$('pick').classList.add('on')}
-function hideNum(){$('kNum').setAttribute('opacity','0');$('pick').classList.remove('on')}
+function showNum(){const t=$('kNum');t.textContent=SELN;t.setAttribute('opacity','1');$('pick').classList.add('on');$('cArc').setAttribute('d',arcD(SELN/maxSel()));if(!free())barDraw(doneT(),SELN);chooseUI(true)}
+function hideNum(){$('kNum').setAttribute('opacity','0');$('pick').classList.remove('on');chooseUI(false)}
+/* choosing (Kevin, Dec 22): the ring is only what's left today, a full turn all of it, so it can't go past; the middle is this
+   sit; the bar below is the whole day: white done, grey this sit, dim the rest. In the free version a full turn is 60, no bar */
 function choose(e){const r=$('kDot').getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),rd=r.width/2;
   if(Math.hypot(x,y)<rd*1.1)return;let a=Math.atan2(x,-y)*180/Math.PI;if(a<0)a+=360;
-  const n=TN(),d=doneT(),endI=Math.ceil(a/360*n-.01);let v=endI-d;
-  if(SELN>=maxSel()-n/8&&endI<n/4)v=maxSel(); /* past the top stays full */
-  v=Math.max(MIN,Math.min(maxSel(),v));if(v!==SELN){SELN=v;showNum();drawRing()}}
+  const mx=maxSel();let v=Math.round(a/360*mx);if(SELN>=mx-mx/8&&a<90)v=mx; /* past the top stays full */
+  v=Math.max(MIN,Math.min(mx,v));if(v!==SELN){SELN=v;showNum()}}
+function arcD(f){f=Math.max(.001,Math.min(.9999,f));const e=f*360,[x0,y0]=P2(0),[x1,y1]=P2(e);return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${RR} ${RR} 0 ${e>180?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`}
+function barDraw(done,sel){const n=TN();$('dayBar').querySelector('.d').style.width=(100*Math.min(1,done/n))+'%';const s2=$('dayBar').querySelector('.s');s2.style.left=(100*Math.min(1,done/n))+'%';s2.style.width=(100*Math.min(1,sel/n))+'%'}
+function chooseUI(on){$('kRing').style.opacity=on?0:1;$('cG').setAttribute('opacity',on?1:0);$('dayBar').classList.toggle('on',on&&!free());if(on){$('hRing').setAttribute('stroke-dasharray','0 '+PC)}}
 
 /* touch (Kevin, Dec 22): hold 3 s and the ring opens. Then lift: circle the edge as often as you like and the minutes change
    in the middle; nothing starts until a tap, which begins the sit. Left alone for 20 s, it closes again. During a sit,
@@ -216,18 +232,20 @@ function choose(e){const r=$('kDot').getBoundingClientRect(),x=e.clientX-(r.left
   const close=()=>{clearTimeout(idle);if(!CHOOSE)return;CHOOSE=false;hideNum();signFill(0);openTo(restOpen(),600)};
   const poke=()=>{clearTimeout(idle);idle=setTimeout(close,20000)};
   el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId)}catch(_){}
-    if(CHOOSE){cd={x:e.clientX,y:e.clientY,drag:false};poke();return}
+    if(CHOOSE){const c=cd={x:e.clientX,y:e.clientY,drag:false};c.t=setTimeout(()=>{if(cd===c&&!c.drag){c.closed=true;close()}},1500);poke();return} /* holding still while choosing closes it, nothing started */
+    if(!$('keepP').hidden)return;
     if(!R&&paused())return;audio();on=true;pid=e.pointerId;t0=Date.now();base=R?(Date.now()-R.t0)/R.dur:0;if(R)cancelAnimationFrame(raf);
     const step=()=>{if(!on)return;const p=cl((Date.now()-t0)/HOLD_MS);
       if(R)setProg(base*(1-p));else signFill(p);
       if(p>=1){on=false;if(R){end(false);return}
-        CHOOSE=true;cd=null;SELN=defSel();$('hRing').setAttribute('stroke-dasharray','0 '+PC);showNum();openTo(1,650);poke();return}
+        if(!free()&&maxSel()<=MIN){signFill(0);begin(MIN);return} /* 5 or less left: no choosing, the sit is 5 */
+        CHOOSE=true;cd=null;SELN=defSel();showNum();poke();return}
       f=requestAnimationFrame(step)};f=requestAnimationFrame(step)});
   el.addEventListener('pointermove',e=>{if(!CHOOSE||e.buttons===0&&e.pointerType==='mouse')return;if(cd&&Math.hypot(e.clientX-cd.x,e.clientY-cd.y)>12)cd.drag=true;choose(e);poke()});
-  const up=e=>{if(CHOOSE){if(e.type!=='pointerup'){cd=null;return}const c=cd;cd=null;
-      if(c&&!c.drag){clearTimeout(idle);CHOOSE=false;hideNum();if(free()){J.mins=SELN;save()}begin(SELN)}return} /* a tap begins */
+  const up=e=>{if(cd&&cd.t)clearTimeout(cd.t);if(CHOOSE){if(e.type!=='pointerup'){cd=null;return}const c=cd;cd=null;
+      if(c&&!c.drag&&!c.closed){clearTimeout(idle);CHOOSE=false;hideNum();if(free()){J.mins=SELN;save()}begin(SELN)}return} /* a tap begins */
     if(!on)return;on=false;cancelAnimationFrame(f);
-    if(R){const s=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);{const m=Math.floor(p*R.mins);if(m!==R.lm){R.lm=m;drawRing()}}if(p>=1){end(true);return}raf=requestAnimationFrame(s)};s()}
+    if(R){const s=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(s)};s()}
     else signFill(0)};
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up));
   el.addEventListener('contextmenu',e=>e.preventDefault())}
