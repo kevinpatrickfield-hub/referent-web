@@ -135,7 +135,8 @@ st.textContent=`
 #rs .saw{display:grid;place-items:center;width:200px;height:80px;margin-top:6px}#rs .saw svg{width:104px;height:104px;overflow:visible}#rs .saw path{transition:stroke .5s ease}
 #rs .ar{position:absolute;left:0;right:0;top:6px;margin:0;text-align:center}
 #rsc{position:absolute;inset:0;z-index:8;opacity:0;transition:opacity .5s ease}#rsc.on{opacity:1}
-#rsc .fd{position:absolute;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 60px);bottom:calc(var(--sb,0px) + 70px);border-radius:3px;touch-action:none}
+#rsc .fd{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 56px);bottom:calc(var(--sb,0px) + 70px);border-radius:3px;touch-action:none;box-shadow:inset 0 0 0 1px #2a2a2a}#rsc .fd.lit{box-shadow:none}
+#rsc.full .fd{left:0;right:0;top:0;bottom:0;border-radius:0}#rsc.full button{text-shadow:0 0 8px rgba(0,0,0,.55)}
 #rsc .pk{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;border:2.5px solid #faf9f6;box-shadow:0 0 0 1px #000;opacity:0;transition:opacity .3s ease;pointer-events:none}#rsc .pk.on{opacity:1}
 #rsc button{position:absolute;color:var(--ink);font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 18px;transition:opacity .3s ease}#rsc button.hid{opacity:0;pointer-events:none}
 #rsc .bk{left:4px;top:calc(env(safe-area-inset-top,0px) + 8px);width:48px;display:grid;place-items:center;padding:0}#rsc .bk svg{width:12px;height:20px}
@@ -274,25 +275,27 @@ const wDue=kind=>{if(!measOn())return false;
 const hsl=(h,r)=>r<=.62?[h,1,1-.5*r/.62]:[h,1,.5-.4*(r-.62)/.38];
 const hex=([h,s,l])=>{const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l),c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)};
 /* the colour field (Kevin, Dec 22: "I like a field square… most of the screen, so maybe a rectangle"): hue across,
-   white at the top through the full colour to dark at the bottom; drag a finger over it. A chosen colour is never shown
+   white at the top through the full colour to dark at the bottom, hidden: it starts black, and as you press and move
+   the window becomes the colour under your finger; let go and it stays, SELECT keeps it. A switch in research makes
+   it the whole screen. A chosen colour is never shown
    again in the app: you see it only while choosing */
 const fld=document.createElement('div');fld.id='rsc';fld.hidden=true;
 const HUES='linear-gradient(to right,'+[0,60,120,180,240,300,360].map(h=>hex([h,1,.5])).join(',')+')';
-function colour(then,back,kind,extra){let pick=null,pc=null;
+function colour(then,back,kind,extra){let pick=null,pc=null,pt=null;
   const off=()=>{fld.classList.remove('on');setTimeout(()=>{if(!fld.classList.contains('on'))fld.hidden=true},400)};
-  const keep=x=>{R.col=(R.col||[]).concat([Object.assign({at:Date.now(),kind},extra||{},x,pc?{pause:pc()}:{})]);save();off();then()};
+  const keep=x=>{R.col=(R.col||[]).concat([Object.assign({at:Date.now(),kind},extra||{},x,pc?{pause:pc()}:{},pt?{took:pt()}:{})]);save();off();then()};
   show('<div></div>',{});
   if(!fld.parentNode)box.after(fld);
   fld.innerHTML=`<div class="fd"><i class="pk"></i></div><button class="bk" data-c="back" aria-label="back">${BACK}</button>
-    <button class="sk" data-c="l">SKIP</button><button class="dn hid" data-c="r">DONE</button>`;
-  fld.querySelector('.fd').style.background=`linear-gradient(to bottom,#fff 0%,rgba(255,255,255,0) 62%,rgba(0,0,0,0) 62%,rgba(0,0,0,.8) 100%),${HUES}`;
-  fld.hidden=false;void fld.offsetWidth;pc=pause();const pc0=pc;setTimeout(()=>{fld.classList.add('on');if(pc===pc0&&!pick)pc=pause()},box.classList.contains('on')?0:620);
+    <button class="sk" data-c="l">SKIP</button><button class="dn hid" data-c="r">SELECT</button>`;
+  fld.querySelector('.fd').style.background='#000';fld.classList.toggle('full',!!(R.cfg&&R.cfg.cfull)); /* the field is hidden: press and move, and the window becomes the colour under your finger (Kevin, Dec 22) */
+  fld.hidden=false;void fld.offsetWidth;pc=pause();pt=pause();const pc0=pc;setTimeout(()=>{fld.classList.add('on');if(pc===pc0&&!pick){pc=pause();pt=pause()}},box.classList.contains('on')?0:620);
   const A={back:()=>{off();back()},l:()=>keep({skip:true}),r:()=>{if(pick)keep(pick)}};
   fld.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>A[b.dataset.c]());
   const fd=fld.querySelector('.fd'),pk=fld.querySelector('.pk');
   const at=e=>{if(pc)pc();const b=fd.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),y=Math.max(0,Math.min(1,(e.clientY-b.top)/b.height));
     const h=Math.min(359.9,x*360),v=hsl(h,Math.min(y,.999)),c=hex(v);pick={hex:c,h:Math.round(h),s:100,l:Math.round(v[2]*100),x:+x.toFixed(3),y:+y.toFixed(3)};
-    pk.style.left=x*100+'%';pk.style.top=y*100+'%';pk.style.background=c;pk.classList.add('on');fld.querySelector('.dn').classList.remove('hid')};
+    fd.style.background=c;fd.classList.add('lit');fld.querySelector('.dn').classList.remove('hid')};
   fd.onpointerdown=e=>{fd.setPointerCapture(e.pointerId);at(e);fd.onpointermove=at};
   fd.onpointerup=fd.onpointercancel=()=>{fd.onpointermove=null}}
 /* around witness and flow (Kevin, Dec 22): a switch on reflect's page. When on, a colour as witness or flow opens, and
@@ -310,8 +313,8 @@ function around(id,phase,cont){if(!AROUND[id]||TRIAL)return false;
   if(!changed||!aroundOn()||!box.hidden)return false;
   const fin=()=>{close();cont&&cont()};
   colour(()=>VOICE_AROUND.after?journalRec('after',fin,{practice:id,goal:VOICE_AROUND.after}):fin(),()=>close(),'after',{practice:id});return true}
-function scales(then,back,kind){const v={},M=msFor(kind),wk=scWeek(),ps={};
-  const go=i=>{if(i>=M.length){R.w=(R.w||[]).concat([{at:Date.now(),kind:wk?'week':kind,about:wk?'the last week':'right now',v:Object.assign({},v),pause:ps}]);save();then();return}
+function scales(then,back,kind){const v={},M=msFor(kind),wk=scWeek(),ps={},pt=pause();
+  const go=i=>{if(i>=M.length){R.w=(R.w||[]).concat([{at:Date.now(),kind:wk?'week':kind,about:wk?'the last week':'right now',v:Object.assign({},v),pause:ps,took:pt()}]);save();then();return}
     const m=M[i];
     show(bar(wk?'the last week':'right now',true)+dots(M.length,i)+`<div class="rx"><p class="it" style="text-align:center;margin-top:52px">${m.k}</p>
       <div class="sl"><i class="th${v[m.k]!=null?' on':''}" style="left:${(v[m.k]!=null?v[m.k]:.5)*100}%"></i></div>
@@ -330,7 +333,7 @@ const lit=()=>{if(TRIAL)return;try{window.referentRender&&window.referentRender(
 function optIn(cont){
   if(!studyOn()){show(`<div class="rx" style="top:84px;text-align:center"><span style="display:inline-block;width:56px;height:56px">${SAW()}</span>
       <p style="margin-top:14px">reflect is a qualitative research program.</p><p class="g">A few minutes of speaking each morning and evening, a colour each time, and a few quick scales.</p>
-      <p class="g sm">It also keeps how long you pause before each step. Taking part is your choice, and nothing leaves your phone until you press send.</p></div>`+btns('NOT NOW','TAKE PART'),{
+      <p class="g sm">It also keeps how long you pause, and how long each step takes. Taking part is your choice, and nothing leaves your phone until you press send.</p></div>`+btns('NOT NOW','TAKE PART'),{
       l:()=>{R.asked=Date.now();save();lit();cont()},
       r:()=>{R.asked=Date.now();R.jn=true;R.stopped=null;if(!R.joined)R.joined=Date.now();save();lit();cont()}});return}
   const pick={q:!!R.q,s:!!R.s};
@@ -471,8 +474,8 @@ function report(){
     ...(e.pause&&e.pause.begin?['   pause before beginning: '+secs(e.pause.begin)+(e.pause.first_sound?' · to the first sound: '+secs(e.pause.first_sound):'')]:[]),
     '   practice today: '+(e.today&&Object.keys(e.today).length?Object.entries(e.today).map(([a,k])=>nm(a)+' '+k+(k>1?' sits':' sit')).join(', '):'none yet'),'')});L.push('')}
   const cols=(R.col||[]).filter(e=>!e.skip);
-  if(cols.length){n++;L.push('COLOURS','');cols.forEach(e=>L.push(fmt(e.at).replace(/, \d{4}$/,'')+', '+hm(e.at)+' · '+colKind(e)+(e.practice?' '+nm(e.practice):'')+' · '+e.hex+' (hue '+e.h+'°, lightness '+e.l+'%)'+(e.pause?' · pause '+secs(e.pause):'')));L.push('','')}
-  if(R.w&&R.w.length){n++;L.push('QUICK SCALES','');R.w.forEach(e=>{L.push(fmt(e.at).replace(/, \d{4}$/,'')+', '+hm(e.at)+' · '+(e.about||'the last week'));const p=Math.max(...MS.map(m=>m.k.length+m.a.length));
+  if(cols.length){n++;L.push('COLOURS','');cols.forEach(e=>L.push(fmt(e.at).replace(/, \d{4}$/,'')+', '+hm(e.at)+' · '+colKind(e)+(e.practice?' '+nm(e.practice):'')+' · '+e.hex+' (hue '+e.h+'°, lightness '+e.l+'%)'+(e.pause?' · pause '+secs(e.pause):'')+(e.took?' · took '+secs(e.took):'')));L.push('','')}
+  if(R.w&&R.w.length){n++;L.push('QUICK SCALES','');R.w.forEach(e=>{L.push(fmt(e.at).replace(/, \d{4}$/,'')+', '+hm(e.at)+' · '+(e.about||'the last week')+(e.took?' · took '+secs(e.took):''));const p=Math.max(...MS.map(m=>m.k.length+m.a.length));
     MS.forEach(m=>{const f=e.v&&e.v[m.k];if(!(e.v&&m.k in e.v))return;L.push('   '+(m.k+': '+m.a).padEnd(p+3)+' '+bar7(f)+' '+m.b+(f!=null?'  ('+Math.round(f*100)+' of 100)':'')+(e.pause&&e.pause[m.k]?' · pause '+secs(e.pause[m.k]):''))});L.push('')});L.push('')}
   Object.keys(R.c||{}).map(Number).sort((a,b)=>a-b).forEach(c=>{const r=R.c[c];if(!r)return;n++;const qs=QS[c]||(c===7?WEEK1:WEEK);
     L.push(label(c).toUpperCase()+' · '+fmt(r.at||Date.now()),'');
@@ -537,7 +540,7 @@ function reflect(cont){cont=cont||close;paintFrame();
 /* the overview, from reflect's name: what it is, the promise, and the ways out */
 function overview(back){const any=(R.c&&Object.keys(R.c).length)||(R.j&&R.j.length)||(R.col&&R.col.length)||(R.w&&R.w.length),jm=!studyOn(),lk=(a,t)=>`<button class="lk" style="padding-left:0;margin-top:0" data-a="${a}">${t}</button>`;
   show(bar('reflect',true)+`<div class="rx"><p class="g sm" style="margin-top:6px">${jm?'reflect is a qualitative research program: a few minutes of speaking each morning and evening, with the time and the day’s practice noted for you; a colour each time; and a few quick scales.':'reflect is referent’s research: a small study of attention, in your own words. A conversation to begin, then a check-in every week for 8 weeks.'}</p>
-    <p class="g sm">${jm?'It also keeps how long you pause before each step. ':''}Taking part is your choice. You can stop at any time, and delete everything at once. Nothing leaves your phone until you press send.</p>
+    <p class="g sm">${jm?'It also keeps how long you pause, and how long each step takes. ':''}Taking part is your choice. You can stop at any time, and delete everything at once. Nothing leaves your phone until you press send.</p>
     <div style="display:flex;gap:16px;margin-top:6px">${on()?lk('stop','stop'):''}${any&&(jm||!on()||dayNow()>=LAST)?lk('send','send'):''}${any?lk('del','delete everything'):''}</div></div>`,{
     back,stop:()=>stop(back,back),send:()=>send().then(back),del:()=>wipe(()=>overview(back))})}
 /* delete everything at once: every answer and recording on this phone; taking part stays as it was */
@@ -570,7 +573,8 @@ function page(){
       <button class="ln" data-a="study">weekly questions and scales: ${studyOn()?'on':'off (journal only)'}</button>
       <button class="ln" data-a="meas">colour and quick scales: ${measOn()?'on':'off'}</button>
       <button class="ln" data-a="scw">quick scales: ${scWeek()?'once a week, about the last week':'with each entry, about right now'}</button>
-            <button class="ln" data-a="t" data-t="meas">tester: colour and quick scales</button>
+            <button class="ln" data-a="cfull">colour: ${R.cfg&&R.cfg.cfull?'the whole screen':'a window'}</button>
+      <button class="ln" data-a="t" data-t="meas">tester: colour and quick scales</button>
       <button class="ln" data-a="change">change</button>
       <button class="ln" data-a="send">send answers</button>
       <span class="ln h">tester: each page as it appears</span>
@@ -585,7 +589,7 @@ function page(){
       <span class="ln h">tester: the real thing</span>
       <button class="ln" data-a="skip">move to the next check-in</button>
       <button class="ln" data-a="reset">reset research (asks again)</button></div>`,{
-      back:close,scw:()=>{R.cfg=Object.assign({},R.cfg,{scw:scWeek()?'entry':'week'});save();draw()},meas:()=>{R.cfg=Object.assign({},R.cfg,{meas:!measOn()});save();draw()},study:()=>{R.cfg=Object.assign({},R.cfg,{study:!studyOn()});save();draw()},change:()=>optIn(draw),send:()=>send().then(draw),t:b=>trial(b.dataset.t,draw),
+      back:close,cfull:()=>{R.cfg=Object.assign({},R.cfg,{cfull:!(R.cfg&&R.cfg.cfull)});save();draw()},scw:()=>{R.cfg=Object.assign({},R.cfg,{scw:scWeek()?'entry':'week'});save();draw()},meas:()=>{R.cfg=Object.assign({},R.cfg,{meas:!measOn()});save();draw()},study:()=>{R.cfg=Object.assign({},R.cfg,{study:!studyOn()});save();draw()},change:()=>optIn(draw),send:()=>send().then(draw),t:b=>trial(b.dataset.t,draw),
       skip:()=>{if(!R.joined){flash('not taking part');return}const d=dayNow(),n=CHECKS.find(x=>x>d&&(hasS(x)||hasV(x)));if(!n){flash('no check-ins left');return}
         R.joined-=(n-d)*DAY;later=false;save();box.hidden=true;box.classList.remove('on');if(!offer())draw()},
       reset:()=>{R={};later=false;save();clearClips();draw()}})};
@@ -597,7 +601,7 @@ function trial(t,back){
   const end=()=>{micOff();TRIAL=null;R=real;later=realLater;back()};
   const after=()=>{const any=Object.values(R.c||{}).some(r=>r.scales&&r.scales.some(v=>v!=null)||r.words&&Object.keys(r.words).length||r.voice&&Object.keys(r.voice).length);if(any&&t!=='57')thanks(end);else end()};
   if(t==='optin'){R={cfg:real.cfg};optIn(end)}
-  else if(t==='meas'){R={asked:Date.now(),jn:true,joined:Date.now()};measures(()=>thanks(end),end,'morning')}
+  else if(t==='meas'){R={asked:Date.now(),jn:true,joined:Date.now(),cfg:Object.assign({},real.cfg,{study:false})};measures(()=>thanks(end),end,'morning')}
   else if(t==='base')offerPage(1,after);
   else if(t==='thanks'){R.c={57:{at:Date.now(),day:57,scales:[3,3,4,2,3,2,4],done:true}};thanks(end)}
   else if(t==='stop')stop(end,end);
