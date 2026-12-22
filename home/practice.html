@@ -412,11 +412,10 @@ const rd=()=>{try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){retur
 /* the versions (Kevin, Dec 21): all 7 done opens the next. Wonder: the 7, then the 7 with the questions held back until
    now (who is in control? · what is life? · what is another?), then the 7 at double length. Witness: the 7 together, then
    the 7 alone in front of a mirror, your reflection as the other. Each version keeps its own done list (j.done is the
-   first, which the home reads); a version untouched for 7 days ends, and the one before it returns */
+   first, which the home reads) */
 const VMAX=NOW_P==='witness'?1:3; /* Kevin, Dec 21: the mirror is wonder's second version, not witness's; witness has one version for now */let AG=!!rd().again;const DK=v=>v>1?'done'+v:AG?'done1':'done'; /* the first version again, after a lapse, keeps its own list (the home reads j.done) */
 let VER=1;{const j=rd();VER=Math.min(VMAX,j.ver||1);
-  const last=Math.max(j.verAt||0,...Object.values(j[DK(VER)]||{}));
-  if(VER>1&&Date.now()-last>=7*864e5){delete j[DK(VER)];VER--;if(VER===1){AG=true;j.again=1}delete j[DK(VER)];j.ver=VER;j.verAt=Date.now();try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}}}
+  /* time away never undoes anything: the version waits (Kevin, Dec 22; until then one untouched for 7 days ended and the one before returned) */}
 /* the 7 root questions (Kevin, Dec 21): one for each practice that asks, each used once; a tap on the question steps through
    all 7, and the room opens on the root again next time. They replace version 2's held-back questions */
 const SEVEN=['what is this?','who am I?','who is in control?','what is life?','what is another?','where am I from?','what do I desire?'];

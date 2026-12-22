@@ -294,7 +294,7 @@ if(!J.v242){J.v242=1;try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}}
 if(!J.m61){J.stone=false;J.quick=false;J.short=false;J.m61=true;try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}}
 /* short sits (10 s) are for testing only and never kept between visits: every open starts with full 3-minute sits (v0.64) */
 J.short=false;
-if(window.parent!==window&&!!parent.referentTester){J.quick=true;J.short=true}
+if(window.parent!==window){J.quick=!!parent.referentTester;J.short=J.quick} /* in the app, quick follows the tester switch, so "all open, real time" is real (Dec 22) */
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 
 /* ---- days ---- */
@@ -314,7 +314,7 @@ const willIntro=()=>window.parent!==window&&(J.learned===false||(J.learned===und
 const visTarget=()=>!(window.parent!==window)?DAYS:!J.start||J.learned===false?0:Math.min(DAYS,((J.wk||0)+1)*7);
 function revealDays(from,to){const t0=performance.now(),N=to-from,W=3.2,T=1400+N*230;const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};const f=t=>{const p=Math.min(1,(t-t0)/T);for(let i=from;i<to;i++){const o=sm((p*(N+W-1)-(i-from))/W).toFixed(3);$('d'+i).setAttribute('opacity',o);$('g'+i).setAttribute('opacity',o)}if(p<1)requestAnimationFrame(f);else{vis=to;revealing=false;for(let i=0;i<DAYS;i++)$('g'+i).removeAttribute('opacity');render()}};requestAnimationFrame(f)}
 function syncVis(){const t=visTarget();if(vis<0||t<vis){vis=t;return}if(t>vis&&!revealing&&!veiled&&!starting){const from=vis;revealing=true;setTimeout(()=>revealDays(from,t),from===0?2200:5200)}}
-const anySit=()=>!!J.start&&Object.values(J.sits).some(a=>a&&a.length);
+const anySit=()=>!!J.ever||!!J.start&&Object.values(J.sits).some(a=>a&&a.length); /* J.ever: a moment has been done once, kept, as an unfinished day drops out the next day (Dec 22) */
 const howLine=()=>{const S=referentArriveStages,a='Hold the circle, then be still for 3&nbsp;minutes. Do this 7 times a day.';return [a,a+' '+S[0]+' full days open the next stage.',a+' '+S[1]+' full days in all open the last stage.',a+' '+S[2]+' full days in all complete arrive.','All '+S[2]+' days are complete. Keep arriving, 7 times a day.'][howStage()]};
 const howStage=()=>!anySit()&&!(J.prevFull>0)?0:referentArriveStage(J); /* 0 before the first moment; then 1 to 3, the stage by full days all told; 4 when all are through (Kevin, Dec 22) */
 function howText(){const p=$('paneHow');if(!p)return;const t=howLine();p.innerHTML='<p class="plain">'+t+'</p>';if(J.seenHow&&J.howAt!==undefined)document.body.classList.toggle('fresh',J.howAt!==howStage())}
@@ -454,7 +454,7 @@ function finish(at){
   clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;wake(false);releaseHold(1400);
   if(!J.start){J.start=key(today());J.closed=false}
   const kd=key(today()),m=at.getHours()*60+at.getMinutes();
-  (J.sits[kd]=J.sits[kd]||[]).push(m);save();bell();buzz(400);if(!J.quick)ringUntilTouched();
+  (J.sits[kd]=J.sits[kd]||[]).push(m);J.ever=true;save();bell();buzz(400);if(!J.quick)ringUntilTouched();
   // the whole device fades to black, then the question appears
   if(window.parent!==window){hideOne=true;render();const n=countToday(),fresh=n>lastCount;lastCount=n;const fw=J.learned===false&&n===1&&fresh;if(fw)for(let i=0;i<SITS;i++){const s=$('s'+i);s.style.transition='none';s.style.opacity='0';void s.getBoundingClientRect();s.style.transition='opacity 1.6s ease '+(.6+i*.45)+'s';s.style.opacity='1'}setTimeout(()=>{if(fw)for(let i=0;i<SITS;i++){$('s'+i).style.transition='';$('s'+i).style.opacity=''}hideOne=false;render();if(J.closed||!fresh||n>SITS)return;const c=$('s'+(n-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';setTimeout(()=>{c.style.transition='';c.style.transform=''},1500);if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200)},fw?5200:900);return}
   noteFor={k:kd,m};hideOne=true;veiled=true;
