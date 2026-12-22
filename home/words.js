@@ -27,13 +27,15 @@ function referentWord(el,key){const w=REFERENT_WORDS[key];if(!el||!w)return;
    only when that day's whole practice is done. A past day left incomplete simply drops out: the complete days close up
    so the journey reads as complete days only, ending today. o = {start, today ('YYYY-MM-DD'), maps: [objects keyed by
    date], complete: date => bool, per: days per checkpoint (7), drop: (date, value) => ()}. Returns {start, cp, moved} ---- */
-/* arrive's stages (Kevin, Dec 22): always 3 minutes, 7 times a day; the stages are numbers of full days (all 7), counted
+/* arrive's stages (Kevin, Dec 22): always 3 minutes, 3 times a day (7 until Dec 22); the stages are numbers of full days (all 3), counted
    all told across journeys, never reset by a missed day. Change the numbers here: arrive and orient both read them */
 /* no stages (Kevin, Dec 22): 21 full days each of arrive, become, notice and know, and the 21st opens the next. The three
    numbers are kept so the old code reads the same: all 21. referentPlan holds the counts in one place */
 window.referentPlan={days:21,wonderEach:3,witnessEach:1,flowEach:1};
 window.referentArriveStages=[21,21,21];
-window.referentArriveTotal=function(j){if(!j)return 0;const full=m=>Object.keys(m||{}).filter(d=>(m[d]||[]).length>=7).length;
+/* arrive is 3 sits a day (Kevin, Dec 22; it was 7). Days before the change (j.from3) still needed 7, and aren't recounted */
+window.referentArriveNeed=function(j,d){return j&&j.from3&&d<j.from3?7:3};
+window.referentArriveTotal=function(j){if(!j)return 0;const full=m=>Object.keys(m||{}).filter(d=>(m[d]||[]).length>=window.referentArriveNeed(j,d)).length;
   return (j.prevFull||0)+full(j.sits)+(j.past||[]).reduce((a,p)=>a+full(p.sits),0)};
 window.referentArriveStage=function(j){const t=window.referentArriveTotal(j),S=window.referentArriveStages;return t<S[0]?1:t<S[1]?2:t<S[2]?3:4};
 window.referentRebase=function(o){
