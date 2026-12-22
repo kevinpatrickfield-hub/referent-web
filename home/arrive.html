@@ -320,9 +320,12 @@ const shownAt=i=>countAt(i)-(hideOne&&i===dayIdx()?1:0);
 const shownToday=()=>countToday()-(hideOne?1:0);
 let vis=-1,revealing=false;
 const willIntro=()=>window.parent!==window&&(J.learned===false||(J.learned===undefined&&!(J.number>1)));
-const visTarget=()=>!(window.parent!==window)?DAYS:!J.start||J.learned===false?0:Math.min(DAYS,((J.wk||0)+1)*7);
-function revealDays(from,to){const t0=performance.now(),N=to-from,W=3.2,T=1400+N*230;const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};const f=t=>{const p=Math.min(1,(t-t0)/T);for(let i=from;i<to;i++){const o=sm((p*(N+W-1)-(i-from))/W).toFixed(3);$('d'+i).setAttribute('opacity',o);$('g'+i).setAttribute('opacity',o)}if(p<1)requestAnimationFrame(f);else{vis=to;revealing=false;for(let i=0;i<DAYS;i++)$('g'+i).removeAttribute('opacity');render()}};requestAnimationFrame(f)}
-function syncVis(){const t=visTarget();if(vis<0||t<vis){vis=t;return}if(t>vis&&!revealing&&!veiled&&!starting){const from=vis;revealing=true;setTimeout(()=>revealDays(from,t),from===0?2200:5200)}}
+const visTarget=()=>!(window.parent!==window)?RN:!J.start||J.learned===false?0:RN; /* the ring appears once the first full day is done (Kevin, Dec 22) */
+function revealDays(from,to){const t0=performance.now(),N=to-from,W=3.2,T=1400+N*230;const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};const f=t=>{const p=Math.min(1,(t-t0)/T);for(let i=from;i<to;i++){const o=sm((p*(N+W-1)-(i-from))/W).toFixed(3);$('d'+i).setAttribute('opacity',o);$('g'+i).setAttribute('opacity',o)}if(p<1)requestAnimationFrame(f);else{vis=to;revealing=false;for(let i=0;i<RN;i++)$('g'+i).removeAttribute('opacity');render()}};requestAnimationFrame(f)}
+function syncVis(){const n=ringN();if(n!==RN&&!revealing){if(sitting||veiled||starting)return; /* a new stage's ring: the old fades, the new one comes up around the whole circle, never during a sit */
+    if(vis>0){revealing=true;const g=$('fadeA');g.style.transition='opacity 1.2s ease';g.style.opacity='0';setTimeout(()=>{layoutRing(n);vis=0;g.style.opacity='';setTimeout(()=>{g.style.transition='';revealing=false;render()},50)},1300);return}
+    layoutRing(n)}
+  const t=visTarget();if(vis<0||t<vis){vis=t;return}if(t>vis&&!revealing&&!veiled&&!starting){const from=vis;revealing=true;setTimeout(()=>revealDays(from,t),from===0?2200:5200)}}
 const anySit=()=>!!J.ever||!!J.start&&Object.values(J.sits).some(a=>a&&a.length); /* J.ever: a moment has been done once, kept, as an unfinished day drops out the next day (Dec 22) */
 const howLine=()=>{const S=referentArriveStages,a='Hold the circle, then be still for 3&nbsp;minutes. Do this 7 times a day.';return [a,a+' '+S[0]+' full days open the next stage.',a+' '+S[1]+' full days in all open the last stage.',a+' '+S[2]+' full days in all complete arrive.','All '+S[2]+' days are complete. Keep arriving, 7 times a day.'][howStage()]};
 const howStage=()=>!anySit()&&!(J.prevFull>0)?0:referentArriveStage(J); /* 0 before the first moment; then 1 to 3, the stage by full days all told; 4 when all are through (Kevin, Dec 22) */
@@ -335,9 +338,18 @@ function checkEnd(){checkpoint();if(!J.start||J.closed)return;const i=dayIdx();i
 /* ---- the stone ---- */
 const SW=178,k=SW/700,ox=-SW/2,oy=-950*k/2,WX=0,WY=0,WR=128*k*2.5,DOTR=WR*.86,CIRC=2*Math.PI*DOTR;
 const RING=174,GAP=0,DOT=6.2;
-const ang=i=>-Math.PI/2+GAP/2+(i+.5)*(2*Math.PI-GAP)/DAYS;
+/* the ring of days (Kevin, Dec 22): one dot for each full day of the stage, all told, spaced evenly around the whole circle:
+   7, then 21, then 49. A dot fills as a day is full; today's has a white rim. Up to 49 are made; the stage's count are shown */
+const RMAX=49;let RN=7;
+const ringN=()=>{const S=referentArriveStages,st=Math.max(1,referentArriveStage(J));return S[Math.min(3,st)-1]};
+const ringDot=()=>RN>21?4.4:DOT;
+const ang=(i,n)=>-Math.PI/2+(i+.5)*2*Math.PI/(n||RN);
+function layoutRing(n){RN=n;const r=ringDot();for(let i=0;i<RMAX;i++){const on=i<n,x=on?(RING*Math.cos(ang(i))).toFixed(1):0,y=on?(RING*Math.sin(ang(i))).toFixed(1):0;
+  ['d','g','t'].forEach(k=>{const c=$(k+i);c.setAttribute('cx',x);c.setAttribute('cy',y);c.style.display=on?'':'none'});$('g'+i).setAttribute('r',r);$('t'+i).setAttribute('r',r-.8)}}
+/* which ring dot is which: the full days before today, all told, then today's */
+const ringBase=()=>referentArriveTotal(J)-(countToday()>=SITS?1:0);
 let dots='';
-for(let i=0;i<DAYS;i++){const x=(RING*Math.cos(ang(i))).toFixed(1),y=(RING*Math.sin(ang(i))).toFixed(1);
+for(let i=0;i<RMAX;i++){const x=(RING*Math.cos(ang(i,RMAX))).toFixed(1),y=(RING*Math.sin(ang(i,RMAX))).toFixed(1);
   dots+=`<circle id="d${i}" cx="${x}" cy="${y}" r="${DOT}"/><circle id="g${i}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/><circle id="t${i}" cx="${x}" cy="${y}" r="${DOT-.8}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity="0"/>`}
 $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
   <circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="#4a4845" stroke-width="11.0" style="transition:opacity .9s ease,stroke .9s ease"/>
@@ -349,6 +361,7 @@ $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
   <circle id="wGrow" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" style="opacity:0;transform-box:fill-box;transform-origin:center"/>
   <circle id="wHold" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--ink)" stroke-width="11.0" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>
   <circle id="sitLine" cx="0" cy="0" r="${RING}" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="${2*Math.PI*RING}" stroke-dashoffset="${2*Math.PI*RING}" transform="rotate(-90)" style="opacity:0;transition:opacity 1.2s ease"/>`;
+layoutRing(ringN());
 /* the sit's time: a very thin line fills in around the outside over the 3 minutes, so it's clear how long it takes (Kevin, Dec 21) */
 function tick(){if(!sitting)return;const p=Math.min(1,(Date.now()-t0)/dur);if(p>=1)finish(new Date(t0))}
 /* the sit's line runs as one smooth animation over the whole sit (Dec 22): stepping it every quarter second read as shaky on iPhone,
@@ -361,16 +374,15 @@ function breathOut(){const o=$('breathO');if(!o.classList.contains('on')||o.data
   a.onfinish=()=>{o.classList.remove('on','full');delete o.dataset.out;requestAnimationFrame(()=>a.cancel())}}
 
 function paintRing(growToday){
-  const t=J.start&&!J.closed?dayIdx():-1;
-  for(let i=0;i<DAYS;i++){
-    const n=shownAt(i),d=$('d'+i),g=$('g'+i);
-    if(n>=SITS){d.setAttribute('fill','var(--soft)');d.setAttribute('stroke','none');d.setAttribute('r',DOT)}
-    else{d.setAttribute('fill','none');d.setAttribute('stroke','var(--dim)');d.setAttribute('stroke-width','1.6');d.setAttribute('r',DOT-.8)}
-    const full=n>=SITS;
-    if(growToday&&i===t&&full){g.style.transition='none';g.style.transform='scale(0)';void g.getBoundingClientRect();
+  const b=ringBase(),ti=J.start&&!J.closed?b:-1,todayFull=shownAt(dayIdx())>=SITS,R=ringDot();
+  for(let i=0;i<RN;i++){
+    const full=i<b||(i===b&&J.start&&todayFull),d=$('d'+i),g=$('g'+i);
+    if(full){d.setAttribute('fill','var(--soft)');d.setAttribute('stroke','none');d.setAttribute('r',R)}
+    else{d.setAttribute('fill','none');d.setAttribute('stroke','var(--dim)');d.setAttribute('stroke-width','1.6');d.setAttribute('r',R-.8)}
+    if(growToday&&i===ti&&full){g.style.transition='none';g.style.transform='scale(0)';void g.getBoundingClientRect();
       setTimeout(()=>{g.style.transition='transform 2.6s cubic-bezier(.3,.6,.3,1)';g.style.transform='scale(1)'},600)}
     else{g.style.transition='none';g.style.transform=full?'scale(1)':'scale(0)'}
-    $('t'+i).setAttribute('opacity',i===t?'1':'0');
+    $('t'+i).setAttribute('opacity',i===ti&&!full?'1':'0');
   }
 }
 let holdP=0;
@@ -428,7 +440,7 @@ function render(){
     else{d.setAttribute('r','3.7');d.setAttribute('fill','none');d.setAttribute('stroke',i===n&&J.start&&!J.closed?'var(--ink)':'var(--dim)');d.setAttribute('stroke-width','1.4')}} /* the next sit: a white rim, as today on the ring (v0.68) */
   /* arrive's mark (v0.70): a dot where the window ring was; grey, white once the day is complete; it gives way to the breath during a sit, and to the colour in stone mode */
   $('winLine').style.stroke=full?'var(--ink)':'#4a4845';$('winLine').style.opacity=sitting||J.stone?0:1; /* the sign rests grey in the stone, so you know where you are; the hold draws it white (Kevin, Dec 20) */
-  if(!starting){const pre=!J.start?'0':'1';for(let i=0;i<DAYS;i++){const h=window.parent!==window&&i>=vis;$('d'+i).setAttribute('opacity',h?'0':pre);if(h){$('g'+i).setAttribute('opacity','0');$('t'+i).setAttribute('opacity','0')}}const sp=window.parent!==window&&J.learned===false&&!anySit()?'0':pre;for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',sp)}
+  if(!starting){const pre=!J.start?'0':'1';for(let i=0;i<RN;i++){const h=window.parent!==window&&i>=vis;$('d'+i).setAttribute('opacity',h?'0':pre);if(h){$('g'+i).setAttribute('opacity','0');$('t'+i).setAttribute('opacity','0')}}const sp=window.parent!==window&&J.learned===false&&!anySit()?'0':pre;for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',sp)}
   $('quick').hidden=!(J.quick&&J.start&&!sitting&&!J.closed);
   $('qSit').hidden=full;
   $('how').hidden=sitting;
@@ -488,11 +500,11 @@ function quickSit(){if(!J.quick||sitting||countToday()>=SITS)return;audio();cons
 
 /* ---- the seventh sit: a light travels the ring from the gap to today, which turns white ---- */
 function celebrate(){
-  const t=dayIdx(),g=$('g'+t),hd=$('sweepHalo'),dd=$('sweepDot');
+  const t=ringBase(),g=$('g'+t),hd=$('sweepHalo'),dd=$('sweepDot');if(!g||t>=RN)return;
   g.style.transition='none';g.style.transform='scale(0)';
-  const D=Math.min(2600,900+t*90),t0=performance.now()+500;
+  const D=Math.min(2600,900+t*90*21/RN),t0=performance.now()+500;
   const f=now=>{const e=now-t0;if(e<0){requestAnimationFrame(f);return}
-    const p=Math.min(1,e/D),q=1-Math.pow(1-p,2),pos=q*t,a=-Math.PI/2+GAP/2+(pos+.5)*(2*Math.PI-GAP)/DAYS;
+    const p=Math.min(1,e/D),q=1-Math.pow(1-p,2),pos=q*t,a=-Math.PI/2+(pos+.5)*2*Math.PI/RN;
     const x=RING*Math.cos(a),y=RING*Math.sin(a);[hd,dd].forEach(c=>{c.setAttribute('cx',x);c.setAttribute('cy',y)});
     hd.setAttribute('opacity',.25);dd.setAttribute('opacity',1);
     if(p<1){requestAnimationFrame(f);return}
@@ -544,15 +556,15 @@ function beginAnim(){
   const f=t=>{const e=t-t0,er=e-IN-P,fe=er-C-H;
     const fp=Math.max(0,Math.min(1,fe/F));
     for(let i=0;i<SITS;i++){const shown=wave(Math.max(0,Math.min(1,e/IN)),SITS,i),out=fe>0?wave(fp,SITS,i):0;{const so=window.parent!==window&&willIntro()?0:1;sdot($('s'+i),shown*(1-out)*so,shown*so)}}
-    for(let i=0;i<DAYS;i++){const d=$('d'+i),g=$('g'+i);
-      const shown=wave(Math.max(0,Math.min(1,er/C)),DAYS,i),out=fe>0?wave(fp,DAYS,i):0;
-      const solo=!(window.parent!==window)||i<(willIntro()?0:7)?1:0;d.setAttribute('opacity',(shown*solo).toFixed(3));
+    for(let i=0;i<RN;i++){const d=$('d'+i),g=$('g'+i);
+      const shown=wave(Math.max(0,Math.min(1,er/C)),RN,i),out=fe>0?wave(fp,RN,i):0;
+      const solo=!(window.parent!==window)||!willIntro()?1:0;d.setAttribute('opacity',(shown*solo).toFixed(3));
       g.style.transition='none';g.style.transform='scale(1)';g.setAttribute('opacity',(shown*(1-out)*solo).toFixed(3))}
     if(fe<F){requestAnimationFrame(f);return}
-    for(let i=0;i<DAYS;i++)$('g'+i).removeAttribute('opacity');
+    for(let i=0;i<RN;i++)$('g'+i).removeAttribute('opacity');
     for(let i=0;i<SITS;i++)['fill-opacity','stroke-opacity'].forEach(a=>$('s'+i).removeAttribute(a));
     releaseHold(1800);
-    if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:7;save();lastCount=0;starting=false;render()};
+    if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:RN;save();lastCount=0;starting=false;render()};
   requestAnimationFrame(f);
 }
 
@@ -598,7 +610,7 @@ $('how').addEventListener('pointerdown',()=>{qOpened=false;clearTimeout(qTimer);
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('how').addEventListener(ev,()=>clearTimeout(qTimer)));
 $('how').onclick=()=>{if(qOpened){qOpened=false;return}if(window.parent!==window&&parent.referentLesson){parent.referentLesson('arrive');return}if(window.parent!==window){J.howAt=howStage();save();document.body.classList.remove('fresh')}showPage(0);$('howPage').hidden=false};
 $('howBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow)firstSeen()};
-function firstSeen(){J.seenHow=true;save();render();if(window.parent!==window&&!J.start&&!starting&&!sitting){if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:7;save();lastCount=0;render()}}
+function firstSeen(){J.seenHow=true;save();render();if(window.parent!==window&&!J.start&&!starting&&!sitting){if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:RN;save();lastCount=0;render()}}
 /* the ? pages: three tabs, swipe through every page; dots show the pages within a tab */
 const PAGES=[['paneHow',0],['paneTips',0]];let pageAt=0;
 function showPage(i){pageAt=Math.max(0,Math.min(PAGES.length-1,i));const[id,tab]=PAGES[pageAt];
