@@ -676,8 +676,8 @@ function paintHome(){const h=$('home');if(!h)return;let el=$('rhome');
   const c=on()?(studyOn()?todo():jDue()):null; /* white only while there's something to do (Kevin, Dec 20) */
   setTimeout(liftBar,0);
   /* reflect comes first (Kevin, Dec 20): until the opt-in is decided the sign is white and opens it; after, it shows only while taking part */
-  el.classList.toggle('off',!!R.asked&&!on()||!R.asked&&!!window.referentReflectReady&&!window.referentReflectReady()); /* hidden until the first full day of arrive (Dec 22) */
-  el.innerHTML=SAW(c||!R.asked?'#cfcdc8':'#9a9a9a')} /* the sign alone, no check-in dots; lit in a soft white, not pure white (Kevin, Dec 21) */
+  el.classList.toggle('off',false); /* always there, so it can always be gone back to (Kevin, Dec 22) */
+  el.innerHTML=SAW(c||!R.asked?'#cfcdc8':'#6e6c69')} /* resting: a little brighter than a locked sign (Kevin, Dec 22) */ /* the sign alone, no check-in dots; lit in a soft white, not pure white (Kevin, Dec 21) */
 
 /* ---- developer settings → research: where things stand, and a tester that opens every research page
    (Kevin, Dec 20: "I need to be able to go through all those"). The tester runs on a copy: the real

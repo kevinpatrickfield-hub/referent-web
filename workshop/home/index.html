@@ -276,8 +276,8 @@ const POS=[0,3,2,5,4,1],AT=ANG.map((_,p)=>POS.indexOf(p));  /* depth (Kevin, Dec
 /* the opening order (Kevin, Dec 20): reflect first; once you've decided on it, begin (origin's first lesson); then arrive */
 const asked=()=>{if(H.all)return true;const r=read('referent-workshop-research');return !!(r&&r.asked)};
 const arriveDays=()=>{const j=read('referent-workshop-arrive');return j?arrTotal(j):0};
-const begun=()=>true; /* begin is gone (Kevin, Dec 22): arrive is open from the first open, and is the only thing open on day one */
-window.referentReflectReady=()=>!!H.all||asked()||arriveDays()>=1; /* reflect's first question waits for the first full day of arrive */
+const begun=()=>H.all||asked(); /* reflect is the first thing (Kevin, Dec 22): once it's decided, arrive opens, the only practice open on day one */
+window.referentReflectReady=()=>true;
 const lit=a=>H.all||(a.id==='arrive'?begun():!a.after||passed[a.after]());
 /* the 7-day series (Kevin, Dec 20): 7 days each of arrive, become, notice and know, and 7 of wonder's practices; witness never blocks.
    Until all are through, each practice rests after its first 7; then the 21 days open, and flow, carry and the puck */
@@ -330,7 +330,7 @@ const anyNew=()=>APPS.some(a=>{if(a.id==='witness'||!lit(a))return false;const h
 window.referentDone=()=>APPS.map(a=>!!complete[a.id]());
 function render(){
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a))}); /* arrive is white from the very first open: the one thing to hold (Dec 22) */
-  $('centre').classList.toggle('first',first()||anyNew());$('centre').classList.toggle('rest',false);
+  $('centre').classList.toggle('first',asked()&&(first()||anyNew()));$('centre').classList.toggle('rest',!asked());
   const done=window.referentDone();$('centre').querySelectorAll('[data-i]').forEach(l=>{const q=+l.dataset.i;l.classList.toggle('on',done[AT[q]]&&done[AT[(q+3)%6]])});
   $('pips').querySelectorAll('.pip').forEach(p=>{const k=AT[+p.dataset.i],a=APPS[k],ok=done[k]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[k])});
   $('tDev').textContent=dev()?'unlock everything: on':'unlock everything: off';
@@ -377,10 +377,10 @@ function outFor(a){const k=APPS.indexOf(a);if(k<0&&a!==FLOW&&a!==OPENP&&a!==DREA
 $('out').addEventListener('click',()=>window.referentHome());
 window.referentBusy=on=>{if(!on&&H.open==='dream')night.told(); /* dream mode: the telling is over */$('out').classList.toggle('busy',!!on);$('out').style.opacity='';$('out').style.transition=''};
 window.referentFade=p=>{const o=$('out');if(o.classList.contains('busy'))return;o.style.transition=p>0?'none':'';o.style.opacity=p>0?String(1-p):''}; /* a practice's hold: its sign leaves the corner as the hold draws in, and comes back if you let go (Kevin, Dec 19) */ /* a practice running: its sign leaves the corner (Kevin, Dec 19) */
-window.referentHome=()=>{const was=H.open;setTimeout(()=>{window.referentResearch&&referentResearch.around&&referentResearch.around(was,'after')},700); /* reflect: a colour after witness and flow (Dec 22) */$('out').classList.remove('busy');$('out').classList.remove('on');Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>{$('home').classList.remove('away');if(!window.referentResearch)return;if(window.referentReflectReady()&&!asked()&&referentResearch.before(()=>{}))return;referentResearch.offer()},650); /* reflect's first question: on coming home after the first full day of arrive (Dec 22) */setTimeout(()=>{const o=frames.orient;if(o&&!o.classList.contains('on'))try{o.contentWindow.referentTop()}catch(e){}},900); /* origin goes back to its list while hidden (Dec 21) */
+window.referentHome=()=>{const was=H.open;setTimeout(()=>{window.referentResearch&&referentResearch.around&&referentResearch.around(was,'after')},700); /* reflect: a colour after witness and flow (Dec 22) */$('out').classList.remove('busy');$('out').classList.remove('on');Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>{$('home').classList.remove('away');window.referentResearch&&referentResearch.offer()},650);setTimeout(()=>{const o=frames.orient;if(o&&!o.classList.contains('on'))try{o.contentWindow.referentTop()}catch(e){}},900); /* origin goes back to its list while hidden (Dec 21) */
   if(H.walk&&H.open){const a=APPS.find(x=>x.id===H.open);if(a&&!passed[a.id]())pass7(a.id)} /* test: leaving a practice counts as its 7 days (Kevin, Dec 19) */
   document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render()};
-$('centre').addEventListener('click',()=>{open(ORIENT)}); /* origin is open from the start now; reflect waits for the first full day of arrive (Dec 22) */
+$('centre').addEventListener('click',()=>{if(!asked())return;open(ORIENT)}); /* origin waits until reflect has been decided: reflect is the first thing (Kevin, Dec 22) */
 window.referentRender=()=>render(); /* research calls this once reflect is decided */
 $('signs').addEventListener('click',e=>{
   const b=e.target.closest('.sign');if(!b)return;const a=APPS.find(x=>x.id===b.dataset.id);
@@ -442,16 +442,16 @@ const flowsWhole=()=>((read('referent-workshop-flow-1')||{}).whole||0);
 /* carry and bloom open with the first complete flow; what was already open stays open (H.kept) */
 const keptOr=(id,ok)=>{if(H.kept&&H.kept[id])return true;if(!ok)return false;H.kept=H.kept||{};H.kept[id]=1;save();return true};
 if(!H.m282){H.m282=1;try{if(window.referentSevenAll()){H.kept=H.kept||{};H.kept.carry=1;H.kept.dream=1}}catch(e){}save()} /* once: carry and dream already open (they opened with flow) stay open */
-window.referentCarryOpen=()=>!!H.all||keptOr('carry',complete.begin()); /* carry: 21 days of become (a proposal) */
+window.referentCarryOpen=()=>!!H.all||keptOr('carry',['arrive','begin','look','rest'].every(id=>passed[id]())&&(()=>{const j=read('referent-workshop-ask');return !!j&&Object.keys(j.done||{}).length>=1})()); /* carry: 7 full days each of arrive, become, notice and know, and one wonder (unconfirmed: Kevin is choosing) */
 window.referentBloomOpen=()=>{if(H.all)return true;const j=read('referent-workshop-arrive');return keptOr('bloom',!!j&&arrTotal(j)>=BLOOM.arriveDays)};
 window.referentStreamOpen=()=>!!H.all||keptOr('stream',flowsWhole()>=BLOOM.flows);
-/* incense: the second Sunday, counting from the first day of arrive (a proposal) */
+/* incense: the third Sunday, counting from the first day of arrive (a proposal) */
 const sundaysSince=()=>{const j=read('referent-workshop-arrive');if(!j)return 0;const ks=[...Object.keys(j.sits||{}),...(j.past||[]).flatMap(p=>Object.keys(p.sits||{}))].filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort();if(!ks.length)return 0;
   const d=new Date(ks[0]+'T12:00:00'),now=new Date();now.setHours(12,0,0,0);let n=0;for(;d<=now;d.setDate(d.getDate()+1))if(d.getDay()===0)n++;return n};
-BLOOM.incenseSunday=2;
+BLOOM.incenseSunday=3; /* Kevin, Dec 22: maybe 3 Sundays */
 window.referentIncenseOpen=()=>!!H.all||keptOr('incense',window.referentBloomOpen()&&sundaysSince()>=BLOOM.incenseSunday);
 function nextTalk(){const now=Date.now(),len=BLOOM.minutes*60e3;
-  if(H.talkPv){const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7||7));d.setHours(9,0,0,0);return {at:d.getTime(),pv:1}} /* preview: next Sunday, 9 am */
+  if(H.talkPv){const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7||7));d.setHours(8,0,0,0);return {at:d.getTime(),pv:1}} /* preview: next Sunday, 8 am (Kevin, Dec 22) */
   const t=BLOOM.talks.map(x=>new Date(x).getTime()).filter(x=>x+len>now).sort((a,b)=>a-b)[0];return t?{at:t}:null}
 const talkNear=()=>{const t=nextTalk();if(!t)return null;if(t.pv)return t;if(!window.referentBloomOpen())return null;return t.at-Date.now()<=BLOOM.near*864e5?t:null};
 const DAYN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -464,7 +464,7 @@ function talkPage(){const t=nextTalk(),P=$('talkP');let when='No talk is planned
     join=`<button class="jn" disabled>join</button><p class="op">opens ${BLOOM.joinBefore} minutes before</p>`}
   P.innerHTML=`${referentSign.svg('droplet','#faf9f6','c')}<h2>a live talk</h2><p class="wh">${when}</p>${join}<p class="ab">Someone speaks, live.<br>You join by saying your name,<br>and can type a question.<br>The talk can be heard for 24 hours,<br>then it’s deleted.</p><button class="ast" aria-label="back">${referentSign.svg('origin','#9a9a9a')}</button>`;
   P.querySelector('.ast').onclick=()=>P.classList.remove('on');P.classList.add('on')}
-window.referentTalk=talkPage;window.referentTalkWhen=()=>{const t=nextTalk(),d=t?new Date(t.at):null;return d?DAYN[d.getDay()].slice(0,3).toLowerCase()+' '+hm(d):'sun 9am'}; /* bloom's page: when the Sunday sit is */ /* the droplet on bloom's page opens the same page */
+window.referentTalk=talkPage;window.referentTalkWhen=()=>{const t=nextTalk(),d=t?new Date(t.at):null;return d?DAYN[d.getDay()].slice(0,3).toLowerCase()+' '+hm(d):'sun 8am'}; /* bloom's page: when the Sunday sit is */ /* the droplet on bloom's page opens the same page */
 $('talk').onclick=talkPage;
 {const lab=()=>{$('tTalk').textContent='preview the live talk: '+(H.talkPv?'on':'off')};lab();$('tTalk').onclick=()=>{H.talkPv=!H.talkPv;if(!H.talkPv)delete H.talkPv;save();lab();talkCorner()}}
 setInterval(talkCorner,60e3);talkCorner();
@@ -473,8 +473,8 @@ setInterval(talkCorner,60e3);talkCorner();
 const NAMEOF={arrive:'arrive',begin:'become',look:'notice',rest:'know',ask:'wonder',witness:'witness'};
 window.referentWhy=id=>{try{const open7=OPEN_DAYS,days=DAYS21(),flows=BLOOM.flows===1?'a flow':BLOOM.flows+' flows';
   if(id==='bloom')return window.referentBloomOpen()?'':BLOOM.arriveDays===1?'Complete a full day of arrive to open.':`Complete ${BLOOM.arriveDays} full days of arrive to open.`;
-  if(id==='incense')return window.referentIncenseOpen()?'':'Opens on the second Sunday.';
-  if(id==='carry')return window.referentCarryOpen()?'':`Complete ${days} days of become to open.`;
+  if(id==='incense')return window.referentIncenseOpen()?'':'Opens on the third Sunday.';
+  if(id==='carry')return window.referentCarryOpen()?'':`Complete ${open7} days of each practice, and one wonder, to open.`;
   if(id==='stream'||id==='dream'){const ok=id==='stream'?window.referentStreamOpen():window.referentDreamOpen();return ok?'':`Complete ${flows} to open.`}
   if(id==='flow')return window.referentSevenAll()?'':'Complete each of wonder’s 7 practices to open.'; /* like the rest, the step just before it (flow also needs the 21 days of the four before, which wonder already needs) */
   const a=APPS.find(x=>x.id===id);if(!a||lit(a))return '';if(a.id==='arrive')return 'Read begin to open.';
@@ -499,7 +499,7 @@ function playOpening(){if($('opening'))return;const f=document.createElement('if
   f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:8;opacity:1;transition:opacity 1.8s ease';
   f.src='opening.html?v='+VERSION;document.body.appendChild(f)}
 window.referentOpened=()=>{H.opened=1;save();const f=$('opening');if(!f)return;f.style.opacity=0;
-  setTimeout(()=>{f.remove();firstNext=true;opening=false;open(ORIENT)},2600)}; /* home shows through, in the same place; then origin's first lesson */
+  setTimeout(()=>{f.remove();opening=false;if(!asked()){window.referentResearch&&referentResearch.offer();return} /* reflect first: after the opening, home with only reflect's wave lit (Kevin, Dec 22) */firstNext=true;open(ORIENT)},2600)}; /* home shows through, in the same place; then origin's first lesson */
 $('tOpening').onclick=()=>{H.opening=!H.opening;if(H.opening)delete H.opened;save();opLabel()};
 $('tPlayOpening').onclick=()=>{$('test').hidden=true;window.referentHome();setTimeout(playOpening,700)};
 opLabel();
