@@ -50,7 +50,7 @@ let state='off',run=0,idle=0,hurry=null;
 /* ---- the drawing: the puck's own, in its units (a round screen 466 across, so 233 from the centre to the edge) ----
    On the phone that circle is as wide as the screen, centred on origin. The pupil is round, so its rim is too, with black above and below:
    the iris fills that circle and no more, so going in never floods a dark room with white */
-const EDGE=233,RIM=222,E=2.33,HU=170/320,AL=148,WIDE=11,LIFT=6;
+const EDGE=233,RIM=216,E=2.33,IR=19,PU=11.8,HU=170/320,AL=148,WIDE=11,LIFT=6;
 let W=0,H=0,CX=0,CY=0,K=1,S=1,POINT=3.6,last=null;
 function fit(){const b=stage.getBoundingClientRect(),r=centre.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);
   W=b.width;H=b.height;CX=r.left+r.width/2-b.left;CY=r.top+r.height/2-b.top;K=r.width/170; /* K: home's units, so the lines land exactly on home */
@@ -66,9 +66,12 @@ const INK='#faf9f6',ink=l=>`rgb(${[138,135,132].map((v,i)=>Math.round(mix(v,[250
 const disc=(r,c=INK)=>{g.fillStyle=c;g.beginPath();g.arc(0,0,Math.max(0,r),0,7);g.fill()};
 const point=()=>disc(POINT);
 const band=(ro,w)=>{g.strokeStyle=INK;g.lineWidth=w;g.beginPath();g.arc(0,0,ro-w/2,0,7);g.stroke()};
-const rim=()=>band(EDGE,EDGE-RIM);
-const rimIn=k=>{const ro=mix(EDGE,POINT,k),w=mix(EDGE-RIM,POINT,k);if(ro<=w)disc(ro);else band(ro,w)}; /* the rim draws in, thinning, and becomes the point */
-const iris=(z,pf=1,c=INK)=>{disc(Math.min(19*E*z,EDGE),c);if(pf>0)disc(Math.min(8.5*E*z,RIM)*pf,'#000')};
+/* the iris and its pupil grow together, so the eye keeps its proportion as you come closer (Dec 22: the pupil larger, its ratio steady);
+   only as the iris meets the edge of the circle does it ease to a stop, and the pupil fills it to the rim */
+const IN=RIM/(PU*E),out0=z=>IR*E*z,outer=z=>out0(z)/Math.pow(1+Math.pow(out0(z)/EDGE,8),1/8),FULL=outer(IN); /* IN: the size at which the pupil has become the rim */
+const rim=()=>band(FULL,FULL-RIM);
+const rimIn=k=>{const ro=mix(FULL,POINT,k),w=mix(FULL-RIM,POINT,k);if(ro<=w)disc(ro);else band(ro,w)}; /* the rim draws in, thinning, and becomes the point */
+const iris=(z,pf=1,c=INK)=>{disc(outer(z),c);if(pf>0)disc(PU*E*z*pf,'#000')};
 /* the drawn eye: one lid, five lashes, a white iris with a black pupil. The lid turns about the eye's own axis, as a lid rolls over an
    eyeball: closed it hangs below, open it arches above. The iris is always there, full size: the lid uncovers it */
 const LID=[[-72,-2],[-40,-42],[40,-42],[72,-2]],bz=(t,i)=>{const u=1-t;return u*u*u*LID[0][i]+3*u*u*t*LID[1][i]+3*u*t*t*LID[2][i]+t*t*t*LID[3][i]};
@@ -112,10 +115,10 @@ const faint=k=>{if(k==null){around.forEach(([e])=>{e.style.opacity=e.style.trans
   around.forEach(([e,o])=>{e.style.transition='none';e.style.opacity=o*k})};
 
 /* ---- the four movements, in seconds ---- */
-const IN=RIM/(8.5*E),OPEN=3.5,REST=1.2,ZOOM=5,OPENED=OPEN+REST+ZOOM; /* the size at which the pupil has become the rim */
+const OPEN=3.5,REST=1.2,ZOOM=5,OPENED=OPEN+REST+ZOOM;
 const WHOLE=4,STILL=.6,DUSK=12,WORDS=11.4,CLOSED=12;
 const morningAt=t=>{const u=t-OPEN-REST;if(t<OPEN)eye(t/OPEN,t/OPEN);else eye(1,1,Math.exp(Math.log(IN)*Math.pow(sm(0,ZOOM,u),2)),LIFT*sm(-REST,ZOOM*.6,u))};
-const duskAt=t=>{if(t<6.5)gather(t);else if(t<6.6)point();else{const a=Math.log(POINT/(19*E)),e=sm(6.6,11.6,t);iris(Math.exp(a+(Math.log(IN)-a)*e*e),ez((t-6.6)/1.6))}};
+const duskAt=t=>{if(t<6.5)gather(t);else if(t<6.6)point();else{const a=Math.log(POINT/(IR*E)),e=sm(6.6,11.6,t);iris(Math.exp(a+(Math.log(IN)-a)*e*e),ez((t-6.6)/1.6))}};
 const closeAt=t=>{const e=1-sm(1,6.5,t);eye(1-ez((t-7.6)/3.5),1-sm(9.8,12,t),Math.exp(Math.log(IN)*e*e),0,sm(4.6,6.6,t))};
 const wrap=(p,a=1)=>{const n=2*Math.PI*221*S;rc.setAttribute('stroke-dasharray',`${n*cl(p)} ${n}`);rc.setAttribute('opacity',p>0?a:0)};
 /* one animation at a time; a frame that comes late (the app was away) never jumps */
@@ -181,7 +184,7 @@ async function settle(){hurry=null;state='moving';hm.classList.remove('away');do
   await play(1400,p=>{box.style.opacity=1-ez(p)});cover(false);state='off';app.home()}
 /* straight to origin, for a night or a morning with no dream in it: the same way, quickly */
 async function skip(){if(state!=='night'&&state!=='shut')return;const shut=state==='shut';state='moving';corner(false);clearTimeout(idle);words.style.opacity='';words.classList.remove('on');
-  if(shut){set({wake:Date.now()});await play(1600,p=>paint(()=>eye(p,p)));const a=Math.log(POINT/(19*E));await play(1200,p=>paint(()=>eye(1,1,Math.exp(a*ez(p)),0,1-sm(0,.4,p))))}
+  if(shut){set({wake:Date.now()});await play(1600,p=>paint(()=>eye(p,p)));const a=Math.log(POINT/(IR*E));await play(1200,p=>paint(()=>eye(1,1,Math.exp(a*ez(p)),0,1-sm(0,.4,p))))}
   else await play(1500,p=>paint(()=>rimIn(ez(p))));
   await play(1000,p=>paint(()=>gather(0,ez(p))));settle()}
 
