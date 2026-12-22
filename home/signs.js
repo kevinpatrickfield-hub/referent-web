@@ -24,8 +24,8 @@ const G={
   flow:c=>P(c,WAVE),
   reflect:(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);return P(c,`M-42 ${h}L-14 -${h}L-14 ${h}L14 -${h}L14 ${h}L42 -${h}`)}, /* a saw wave, 5 strokes (Kevin, Dec 20); also the one sign for speaking: its height follows the voice, lv 0 (flat) to 1 (the sign) to 1.25 (loud) */
   carry:c=>`<g transform="rotate(14)">${P(c,'M-34 -5.0A34 14 0 1 1 34 -5.0A34 14 0 1 1 -34 -5.0ZM-34 -5.0V5.0A34 14 0 0 0 34 5.0V-5.0')}</g>`,
-  droplet:c=>`<path d="M0 -30 C12 -10 21 2 21 13 A21 21 0 0 1 -21 13 C-21 2 -12 -10 0 -30 Z" stroke="${c}"${A}/>`, /* the Sunday sit (Kevin, Dec 22) */
-  bloom:(c,d)=>[...Array(9).keys()].map(i=>{const a=(i/9*360-90)*Math.PI/180;return D(d||c,(32*Math.cos(a)).toFixed(2),(32*Math.sin(a)).toFixed(2),5)}).join(''), /* nine dots, open in the centre: bloom holds three things now (Kevin, Dec 22) */
+  droplet:c=>`<path transform="translate(0 -36.5) scale(1.85) rotate(90)" d="M0 0L16.25 9.382A10.833 10.833 0 1 0 16.25 -9.382Z" fill="${c}"/>`, /* the Sunday sit: one of bloom's drops, filled, tip up (Kevin, Dec 22: C1) */
+  bloom:c=>`<g transform="scale(0.86)">`+[0,60,120,180,240,300].map(a=>`<path transform="rotate(${a}) translate(13.5 0)" d="M0 0L16.25 9.382A10.833 10.833 0 1 0 16.25 -9.382Z" fill="${c}"/>`).join('')+'</g>', /* six filled drops round an empty centre (Kevin, Dec 22: C1) */
   stream:c=>[-10,10].map(o=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-36+72*t,y=o-11*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}return P(c,d)}).join(''), /* retreats: two of flow's waves, parallel (Kevin, Dec 22) */
   incense:c=>P(c,'M-4.89 -38.17C-5.25 -31.50 -6.67 -24.90 -8.98 -18.63C-11.29 -12.36 -14.47 -5.95 -13.47 0.66C-12.48 7.27 -6.43 11.83 -0.18 14.20C6.07 16.56 13.22 20.29 13.64 26.96C14.06 33.63 6.75 38.83 0.11 38.07'), /* the wisp Kevin drew and chose, smoothed (Dec 22) */
   dream:c=>P(c,'M-36 -6C-22 14 22 14 36 -6')+L(c,-24.48,5.6,-28.68,16.6)+L(c,-8.64,10.4,-10.04,21.4)+L(c,8.64,10.4,10.04,21.4)+L(c,24.48,5.6,28.68,16.6),
