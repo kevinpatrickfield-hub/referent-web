@@ -59,16 +59,21 @@ const hm=document.getElementById('home'),cover=on=>{box.hidden=!on;hm.classList.
 const corner=on=>out.classList.toggle('on',on);
 
 /* a press that grows while held and draws back when let go: draw(p) each frame, done() at the end, undone() if let go */
-function press(draw,done,undone){const me=++run;let up=false,p=0,t=0,last=performance.now();const lift=()=>{up=true};
-  addEventListener('pointerup',lift,{once:true});addEventListener('pointercancel',lift,{once:true});
+function press(draw,done,undone){const me=++run;let up=false,p=0,t=0,last=performance.now();
+  /* only lifting the finger lets go: iPhone can cancel a long press (pointercancel) with the finger still down, and the hold carries on. Leaving the app lets go too */
+  const ev=['pointerup','touchend'],away=()=>{if(document.hidden)lift()},lift=()=>{up=true;ev.forEach(e=>removeEventListener(e,lift));document.removeEventListener('visibilitychange',away)};
+  ev.forEach(e=>addEventListener(e,lift));document.addEventListener('visibilitychange',away);
   const step=n=>{if(me!==run)return;const d=Math.min(50,n-last);last=n;t+=d;
     if(up)p=Math.max(0,p-d/700);else if(t>250)p=Math.min(1,p+d/HOLD); /* the first quarter second is still, so a tap stays a tap */
     draw(p);if(p>=1){done();return}if(up&&p<=0){undone();return}requestAnimationFrame(step)};requestAnimationFrame(step)}
 
 /* ---- night ---- */
-let held=false;
-centre.addEventListener('pointerdown',()=>{held=false;if(state!=='off'||!on()||!late()||app.H().open)return;state='hold';
-  press(p=>{if(p>0)held=true;fold(p)},()=>{state='moving';night()},()=>{state='off';fold(0)})});
+let held=false,quiet=false;
+/* no callout or magnifier while origin is held: the touch is the hold's. That also stops the phone's own click, so a short touch is passed on as a tap */
+const canHold=()=>state==='off'&&on()&&late()&&!app.H().open;
+centre.addEventListener('touchstart',e=>{quiet=canHold()||state==='hold';if(quiet)e.preventDefault()},{passive:false});
+centre.addEventListener('pointerdown',()=>{held=false;if(!canHold())return;state='hold';
+  press(p=>{if(p>0)held=true;fold(p)},()=>{state='moving';night()},()=>{state='off';fold(0);if(quiet&&!held)centre.click();quiet=false;held=false})});
 centre.addEventListener('click',e=>{if(held){held=false;e.stopImmediatePropagation();e.preventDefault()}},true); /* letting go of a hold isn't a tap: the lessons stay shut */
 async function night(){eye(1,S0,0,1);cover(true);corner(false);app.load();
   await play(2400,t=>eye(1,mix(S0,1,ease(t)),ease(t/.5),1));
@@ -98,6 +103,7 @@ async function home(){state='moving';words.classList.remove('on');corner(false);
   cover(false);await play(1500,t=>fold(1-t));fold(0);state='off';app.home()}
 async function skip(){if(state==='night'){home();return}if(state!=='shut')return;state='moving';corner(false);set({wake:Date.now()});await play(900,opens);home()}
 
+box.addEventListener('touchstart',e=>{if(state==='night'&&!out.contains(e.target))e.preventDefault()},{passive:false});
 let from='';box.addEventListener('pointerdown',e=>{from=state;if(out.contains(e.target))return;
   if(state==='night'){words.classList.remove('on');press(shrink,shut,()=>{words.classList.add('on')})}
   else if(state==='shut'&&!tap.contains(e.target))corner(true)});
