@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#151413">
+<title>days on the puck · mockup</title>
+<style>
+@font-face{font-family:Outfit;src:url(../doorway/fonts/Outfit.ttf) format("truetype");font-weight:100 900;font-display:block}
+:root{color-scheme:dark;--ink:#faf9f6;--soft:#8a8682;--mm:3.78px}
+html,body{margin:0;background:#151413;color:var(--soft);font:14px/1.45 Outfit,-apple-system,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:22px 14px 60px}
+h1{font-weight:400;font-size:20px;color:var(--ink);margin:0 0 6px}
+h2{font-weight:400;font-size:16px;color:var(--ink);margin:34px 0 4px}
+p{margin:0 0 8px;max-width:760px}
+.row{display:flex;flex-wrap:wrap;gap:18px 14px;margin-top:12px}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;width:var(--pw)}
+figcaption{font-size:12.5px;text-align:center;max-width:100%}
+.puck{width:var(--pw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a29d95,#86817a 60%,#77726b);display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.glass{width:78.6%;aspect-ratio:1;border-radius:50%;background:#000;overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+body{--pw:168px}body.true{--pw:calc(var(--mm) * 56)}
+#size{display:flex;gap:10px;align-items:center;font-size:13px;margin:10px 0}#size button,#calb button{font:inherit;color:var(--soft);background:none;border:0;padding:6px 4px;cursor:pointer}#size button.on{color:var(--ink)}
+#cal{display:none;flex-direction:column;align-items:center;gap:14px;margin:16px 0}body.cal #cal{display:flex}body.cal .sheet{display:none}
+#card{width:calc(var(--mm) * 54);height:calc(var(--mm) * 85.6);box-sizing:border-box;border:2px dashed var(--ink);border-radius:calc(var(--mm) * 3.2);display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;touch-action:none}
+#calb{display:flex;gap:14px}#calb button{font-size:22px;width:58px;height:58px;border-radius:50%;border:1px solid #3a3734;color:var(--ink)}#calb #calok{font-size:14px;width:auto;border-radius:29px;padding:0 22px}
+.note{border-left:2px solid #3a3734;padding-left:12px;margin-top:10px}
+</style></head>
+<body>
+<main>
+<h1>days on the puck</h1>
+<p>One idea for every practice. Today sits in the middle as the practice's own sign, filling as the day's parts are done; full days go round the edge, one mark each. An unfinished day empties overnight; a full day is never lost. No numbers, no words. Between practices the screen returns to the point.</p>
+<div id="size"><span>size:</span><button data-z="fit" class="on">small</button><button data-z="true">true size</button><button data-z="cal">match a card again</button></div>
+<div id="cal"><div id="card">hold a bank card upright here, and drag up or down (or use + and −) until this outline matches its edges</div>
+  <div id="calb"><button id="calm" aria-label="smaller">−</button><button id="calp" aria-label="larger">+</button><button id="calok">done</button></div></div>
+<div class="sheet" id="sheet"></div>
+</main>
+<script>
+/* ---- true size, shared with the doorway mockup (same remembered setting) ---- */
+const SZ_KEY='puck-doorway-mm';let MM=+localStorage.getItem(SZ_KEY)||(matchMedia('(pointer:coarse)').matches?5.9:3.78);
+const setMM=v=>{MM=Math.max(2,Math.min(12,v));document.body.style.setProperty('--mm',MM+'px')};setMM(MM);
+function sizeMode(z){if(z==='true'&&!localStorage.getItem(SZ_KEY))z='cal';document.body.classList.toggle('cal',z==='cal');document.body.classList.toggle('true',z==='true');
+  document.querySelectorAll('#size button').forEach(b=>b.classList.toggle('on',b.dataset.z===(z==='cal'?'true':z)));requestAnimationFrame(drawAll)}
+document.querySelectorAll('#size button').forEach(b=>b.onclick=()=>sizeMode(b.dataset.z));
+calp.onclick=()=>setMM(MM*1.01);calm.onclick=()=>setMM(MM/1.01);calok.onclick=()=>{localStorage.setItem(SZ_KEY,MM.toFixed(3));sizeMode('true')};
+{let y0=null,m0=0;card.addEventListener('pointerdown',e=>{y0=e.clientY;m0=MM;card.setPointerCapture(e.pointerId)});
+ card.addEventListener('pointermove',e=>{if(y0!==null)setMM(m0*(1+(e.clientY-y0)/(85.6*m0)))});['pointerup','pointercancel'].forEach(v=>card.addEventListener(v,()=>{y0=null}))}
+
+/* ---- drawing, in the puck's own pixels: 466 across, the screen 44 mm ---- */
+const N=466,C=233,INK='#f4f2ee',GREY='#6a6764',DIM='#3a3836',SW=10;   // the signs' 5-unit line at 2 px a unit
+let g;
+const dot=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const ringC=(x,y,r,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(x,y,r,0,7);g.stroke()};
+const line=(x1,y1,x2,y2,c,w=SW,dash)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.setLineDash(dash||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([])};
+/* the edge: one mark for each day of the stretch; full days white, today with a white rim, the rest quiet */
+function edge(n,full,today=true){
+  const R=n<=7?206:n<=21?210:214,r=n<=7?9:n<=21?7:4.6;
+  for(let i=0;i<n;i++){const a=-Math.PI/2+2*Math.PI*(i+.5)/n,x=C+R*Math.cos(a),y=C+R*Math.sin(a);
+    if(i<full)dot(x,y,r,INK);
+    else if(i===full&&today){n<=21?ringC(x,y,r,INK,2.2):(dot(x,y,r,DIM),ringC(x,y,r+.6,INK,1.6))}
+    else n<=21?ringC(x,y,r-.6,GREY,1.6):dot(x,y,r,DIM)}}
+/* today, in the middle: each practice's own sign, its parts lighting as they're done (k of its parts) */
+const TODAY={
+  arrive:{parts:7,draw:k=>{ringC(C,C,64,k>=7?INK:GREY,SW);for(let i=0;i<7;i++){const a=-Math.PI/2+2*Math.PI*i/7,x=C+100*Math.cos(a),y=C+100*Math.sin(a);i<k?dot(x,y,10,INK):ringC(x,y,9,GREY,2.4)}}},
+  become:{parts:3,draw:k=>{const L=[[-36,18,12,18],[-24,0,24,0],[-12,-18,36,-18]];L.forEach(([a,b,c,d],i)=>line(C+a*2.2,C+b*2.2,C+c*2.2,C+d*2.2,i<k?INK:GREY,SW,i<k?null:[1,20]))}},
+  notice:{parts:3,draw:k=>{const s=3;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([x,y])=>{g.strokeStyle=k>=3?INK:GREY;g.lineWidth=SW;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(C+30*x*s,C+10*y*s);g.lineTo(C+30*x*s,C+30*y*s);g.lineTo(C+10*x*s,C+30*y*s);g.stroke()});
+    for(let i=0;i<3;i++){const y=C-40+i*40;g.lineWidth=3;i<k?(g.fillStyle=INK,g.fillRect(C-15,y-15,30,30)):(g.strokeStyle=GREY,g.strokeRect(C-14,y-14,28,28))}}},
+  know:{parts:2,draw:k=>{const r=70;for(let q=0;q<4;q++){const on=q<2?k>=1:k>=2,a0=(-79+q*90)*Math.PI/180+0,a1=a0+2*Math.PI*37.98/(37.98+12.29)/4;
+    g.strokeStyle=on?INK:GREY;g.lineWidth=SW;g.lineCap='round';g.beginPath();g.arc(C,C,r,a0+.18,a1+.18);g.stroke()}dot(C,C,26,k>=2?INK:GREY)}},
+};
+/* notice on the puck: voice only. The hold (the long press ring), speaking (the voice swelling the centre, a thin arc for the clip's time),
+   and the gallery: 21 days round the edge, each a short column of its 3 clips, lighting one by one as each plays and staying lit */
+function nHold(p){ringC(C,C,221,'#222',4);g.strokeStyle=INK;g.lineWidth=5;g.lineCap='round';g.beginPath();g.arc(C,C,221,-Math.PI/2,-Math.PI/2+2*Math.PI*p);g.stroke();TODAY.notice.draw(1)}
+function nSpeak(p,lv){g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.arc(C,C,221,-Math.PI/2,-Math.PI/2+2*Math.PI*p);g.stroke();dot(C,C,10+70*lv,INK)}
+function gallery(playing,lv){for(let d=0;d<21;d++)for(let j=0;j<3;j++){const i=d*3+j,a=-Math.PI/2+2*Math.PI*(d+.5)/21,R=212-j*15,x=C+R*Math.cos(a),y=C+R*Math.sin(a);
+  i<playing?dot(x,y,4.2,INK):i===playing?dot(x,y,7,INK):dot(x,y,4.2,DIM)}
+  if(playing<63)dot(C,C,10+60*lv,INK);else dot(C,C,10,INK)}
+
+const SHEET=[
+ {t:'arrive',d:'7 sits a day; a journey is 21 days.',p:'arrive',cells:[['a new day',0,21,6],['part way: 3 of 7',3,21,6],['the day full',7,21,7,false],['the first 7',4,7,4],['21',5,21,12],['49',2,49,33]]},
+ {t:'become',d:'3 actions a day (7 minutes, then 14); its third version is 1 action of 40.',p:'become',cells:[['a new day',0,21,6],['part way: 1 of 3',1,21,6],['the day full',3,21,7,false],['the first 7',2,7,4],['21',1,21,12],['49',0,49,33]]},
+ {t:'notice',d:'3 windows a day; 21 full days make the gallery of 63.',p:'notice',cells:[['a new day',0,21,6],['part way: 2 of 3',2,21,6],['the day full',3,21,7,false],['the first 7',1,7,4],['21',2,21,12],['49',1,49,33]]},
+ {t:'know',d:'2 sits a day (at least 5 minutes each).',p:'know',cells:[['a new day',0,21,6],['part way: 1 of 2',1,21,6],['the day full',2,21,7,false],['the first 7',1,7,4],['21',0,21,12],['49',1,49,33]]},
+];
+const NOTICE=[['the hold',()=>nHold(.62)],['speaking (7 s)',()=>nSpeak(.45,.55)],['the gallery begins',()=>gallery(0,.4)],['clip 26 of 63',()=>gallery(25,.6)],['clip 61',()=>gallery(60,.3)],['the gallery heard',()=>gallery(63,0)]];
+
+const cells=[];
+function fig(cap,fn){const f=document.createElement('figure');f.innerHTML=`<div class="puck"><div class="glass"><canvas></canvas></div></div><figcaption>${cap}</figcaption>`;cells.push([f.querySelector('canvas'),fn]);return f}
+SHEET.forEach(s=>{const h=document.createElement('h2');h.textContent=s.t;sheet.appendChild(h);const q=document.createElement('p');q.textContent=s.d;sheet.appendChild(q);
+  const row=document.createElement('div');row.className='row';sheet.appendChild(row);
+  s.cells.forEach(([cap,k,n,full,today])=>row.appendChild(fig(cap,()=>{edge(n,full,today!==false);TODAY[s.p].draw(k)})))});
+{const h=document.createElement('h2');h.textContent='notice on the puck: voice only';sheet.appendChild(h);
+ const q=document.createElement('p');q.textContent='Hold to begin, say what you notice, let go. At the end of 21 full days the gallery plays all 63 clips, a mark lighting for each.';sheet.appendChild(q);
+ const row=document.createElement('div');row.className='row';sheet.appendChild(row);NOTICE.forEach(([cap,fn])=>row.appendChild(fig(cap,fn)))}
+function drawAll(){cells.forEach(([cv,fn])=>{const w=cv.getBoundingClientRect().width||150,dpr=Math.min(3,Math.max(1,w*(devicePixelRatio||1)/N));cv.width=cv.height=Math.round(N*dpr);g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#000';g.fillRect(0,0,N,N);fn()})}
+drawAll();addEventListener('resize',drawAll);
+</script>
+</body></html>
