@@ -135,8 +135,11 @@ st.textContent=`
 #rs .saw{display:grid;place-items:center;width:200px;height:80px;margin-top:6px}#rs .saw svg{width:104px;height:104px;overflow:visible}#rs .saw path{transition:stroke .5s ease}
 #rs .ar{position:absolute;left:0;right:0;top:6px;margin:0;text-align:center}
 #rsc{position:absolute;inset:0;z-index:8;opacity:0;transition:opacity .5s ease}#rsc.on{opacity:1}
-#rsc .fd{position:absolute;left:15vw;width:70vw;height:70vw;bottom:calc(var(--sb,0px) + 96px);border-radius:3px;touch-action:none;box-shadow:inset 0 0 0 1px #2a2a2a}#rsc .fd.lit{box-shadow:none}
-#rsc .pk{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;border:2.5px solid #faf9f6;box-shadow:0 0 0 1px #000;opacity:0;transition:opacity .3s ease;pointer-events:none}#rsc .pk.on{opacity:1}
+#rsc{--q:min(58vw,calc((100vh - var(--sb,0px) - 200px)/2))}
+#rsc .fd,#rsc .pad{position:absolute;left:calc(50% - var(--q)/2);width:var(--q);height:var(--q);border-radius:3px}
+#rsc .fd{bottom:calc(var(--sb,0px) + 84px + var(--q) + 14px);box-shadow:inset 0 0 0 1px #2a2a2a}#rsc .fd.lit{box-shadow:none}
+#rsc .pad{bottom:calc(var(--sb,0px) + 84px);background:#161616;touch-action:none}
+#rsc .pk{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:#5a5a5a;opacity:0;transition:opacity .3s ease;pointer-events:none}#rsc .pk.on{opacity:1}
 #rsc button{position:absolute;color:var(--ink);font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 18px;transition:opacity .3s ease}#rsc button.hid{opacity:0;pointer-events:none}
 #rsc .bk{left:4px;top:calc(env(safe-area-inset-top,0px) + 8px);width:48px;display:grid;place-items:center;padding:0}#rsc .bk svg{width:12px;height:20px}
 #rsc .sk{left:4px;bottom:calc(var(--sb,0px) + 14px)}#rsc .dn{right:4px;bottom:calc(var(--sb,0px) + 14px)}
@@ -286,18 +289,18 @@ function colour(then,back,kind,extra){let pick=null,pc=null,pt=null;
   const keep=x=>{R.col=(R.col||[]).concat([Object.assign({at:Date.now(),kind},extra||{},x,pc?{pause:pc()}:{},pt?{took:pt()}:{})]);save();off();then()};
   show('<div></div>',{});
   if(!fld.parentNode)box.after(fld);
-  fld.innerHTML=`<div class="fd"><i class="pk"></i></div><button class="bk" data-c="back" aria-label="back">${BACK}</button>
+  fld.innerHTML=`<div class="fd"></div><div class="pad"><i class="pk"></i></div><button class="bk" data-c="back" aria-label="back">${BACK}</button>
     <button class="sk" data-c="l">SKIP</button><button class="dn hid" data-c="r">SELECT</button>`;
   fld.querySelector('.fd').style.background='#000'; /* the field is hidden: press and move, and the window becomes the colour under your finger (Kevin, Dec 22) */
   fld.hidden=false;void fld.offsetWidth;pc=pause();pt=pause();const pc0=pc;setTimeout(()=>{fld.classList.add('on');if(pc===pc0&&!pick){pc=pause();pt=pause()}},box.classList.contains('on')?0:620);
   const A={back:()=>{off();back()},l:()=>keep({skip:true}),r:()=>{if(pick)keep(pick)}};
   fld.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>A[b.dataset.c]());
-  const fd=fld.querySelector('.fd'),pk=fld.querySelector('.pk');
-  const at=e=>{if(pc)pc();const b=fd.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),y=Math.max(0,Math.min(1,(e.clientY-b.top)/b.height));
+  const fd=fld.querySelector('.fd'),pad=fld.querySelector('.pad'),pk=fld.querySelector('.pk'); /* two squares (Kevin, Dec 22): the colour above, a faint grey square below for the finger, so it never covers the colour */
+  const at=e=>{if(pc)pc();const b=pad.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),y=Math.max(0,Math.min(1,(e.clientY-b.top)/b.height));
     const h=Math.min(359.9,x*360),v=hsl(h,y),c=hex(v);pick={hex:c,h:Math.round(h),s:100,l:Math.round(v[2]*100),x:+x.toFixed(3),y:+y.toFixed(3)};
     fd.style.background=c;fd.classList.add('lit');fld.querySelector('.dn').classList.remove('hid')};
-  fd.onpointerdown=e=>{fd.setPointerCapture(e.pointerId);at(e);fd.onpointermove=at};
-  fd.onpointerup=fd.onpointercancel=()=>{fd.onpointermove=null}}
+  pad.onpointerdown=e=>{pk.classList.remove('on');pad.setPointerCapture(e.pointerId);at(e);pad.onpointermove=at};
+  pad.onpointerup=pad.onpointercancel=()=>{pad.onpointermove=null;if(pick){pk.style.left=pick.x*100+'%';pk.style.top=pick.y*100+'%';pk.classList.add('on')}}}
 /* around witness and flow (Kevin, Dec 22): a switch on reflect's page. When on, a colour as witness or flow opens, and
    another back on the home if the practice's journal changed while it was open. Colour only, never the scales */
 const VOICE_AROUND={before:60000,after:120000}; /* up to 1 minute before and 2 after (Kevin, Dec 22); 0 turns one off */
