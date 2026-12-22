@@ -6,7 +6,7 @@ const L=(c,x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stro
 const P=(c,d)=>`<path d="${d}" stroke="${c}"${A}/>`;
 const O=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}"${A}/>`;
 const D=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
-let uid=0;
+let uid=0;const WD=15; /* witness: half the distance between its circles' centres */
 const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
 const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-36+72*t,y=-16*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}return d})();
 const G={
@@ -20,7 +20,7 @@ const G={
   notice:c=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
   know:c=>L(c,-38,10,38,10)+D(c,0,-6,11), /* K-c, the dot resting on a line (Kevin, Dec 22) */
   wonder:c=>D(c,0,-20,7)+D(c,-24,20,7)+D(c,24,20,7), /* to try (Kevin, Dec 21): 3 dots as a triangle, point up, the triangle of reference before its lines */ wonderRow:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
-  witness:c=>O(c,-12,0,24)+O(c,12,0,24), /* two of arrive's circles, simply overlapping: arriving together; calmer and no wider than the rest (Kevin, Dec 20) */
+  witness:(c,_,d)=>{d=d==null?WD:d;const h=Math.sqrt(24*24-d*d).toFixed(2);return `<path d="M0 -${h}A24 24 0 0 1 0 ${h}A24 24 0 0 1 0 -${h}Z" fill="${c}"/>`+O(c,-d,0,24)+O(c,d,0,24)}, /* two circles, the shared middle filled (Kevin, Dec 22: number 1), set a little further apart than before (12) */
   flow:c=>P(c,WAVE),
   reflect:(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);return P(c,`M-42 ${h}L-14 -${h}L-14 ${h}L14 -${h}L14 ${h}L42 -${h}`)}, /* a saw wave, 5 strokes (Kevin, Dec 20); also the one sign for speaking: its height follows the voice, lv 0 (flat) to 1 (the sign) to 1.25 (loud) */
   carry:c=>`<g transform="rotate(14)">${P(c,'M-34 -5.0A34 14 0 1 1 34 -5.0A34 14 0 1 1 -34 -5.0ZM-34 -5.0V5.0A34 14 0 0 0 34 5.0V-5.0')}</g>`,

@@ -484,7 +484,7 @@ const SIT={
   /* wonder: the 3 dots, each breathing in turn; they turn white one by one over the minutes */
   wonder:(q,t)=>[[0,-20],[-24,20],[24,20]].map(([x,y],i)=>{const b=.5-.5*Math.cos(2*Math.PI*(t/9000-i/3));return `<circle cx="${x}" cy="${y}" r="${(7+2.2*b).toFixed(2)}" fill="${q*3>i+1?W:q*3>i?W:G}" opacity="${q*3>i?(.6+.4*b).toFixed(3):(.75+.25*b).toFixed(3)}"/>`}).join('')+qText(),
   /* witness: two rings drawn one after the other over the minutes, as its hold draws them */
-  witness:(q,t)=>[-12,12].map((x,i)=>{const u=cl(q*2-i),C=2*Math.PI*24;return `<circle cx="${x}" r="24" fill="none" stroke="${G}" stroke-width="5"/><circle cx="${x}" r="24" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 ${x} 0)" stroke-dasharray="${(C*u).toFixed(2)} ${C.toFixed(2)}" opacity="${u>0?1:0}"/>`}).join('')+qText()
+  witness:(q,t)=>(()=>{const h=Math.sqrt(24*24-225).toFixed(2),f=`M0 -${h}A24 24 0 0 1 0 ${h}A24 24 0 0 1 0 -${h}Z`;return `<path d="${f}" fill="${G}"/><path d="${f}" fill="${W}" opacity="${cl(q*4-3).toFixed(3)}"/>`})()+[-15,15].map((x,i)=>{const u=cl(q*2-i),C=2*Math.PI*24;return `<circle cx="${x}" r="24" fill="none" stroke="${G}" stroke-width="5"/><circle cx="${x}" r="24" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 ${x} 0)" stroke-dasharray="${(C*u).toFixed(2)} ${C.toFixed(2)}" opacity="${u>0?1:0}"/>`}).join('')+qText()
 };
 /* the 7 root questions, as wonder and witness have them (Kevin, Dec 21); gaze, name and pour ask nothing */
 const SEVEN=['what is this?','who am I?','who is in control?','what is life?','what is another?','where am I from?','what do I desire?'];
