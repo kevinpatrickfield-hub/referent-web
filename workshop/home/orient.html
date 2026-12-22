@@ -76,9 +76,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #carry .merch{display:flex;flex-direction:column;gap:4px;margin-top:8px}#carry .merch button{display:flex;align-items:center;gap:14px;padding:9px 0;color:var(--info);font-size:16px;text-align:left}#carry .merch button i{width:12px;height:12px;border-radius:50%;border:1.5px solid #4a4845;flex:none}#carry .merch button.on{color:var(--ink)}#carry .merch button.on i{background:var(--ink);border-color:var(--ink)}
 #carry .why{color:var(--info);font-size:12px;min-height:17px}
 #bloomP{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s ease;display:flex;flex-direction:column;align-items:center;padding:24px 30px 46px}#bloomP.on{opacity:1;pointer-events:auto;transition:opacity .45s ease .35s}#wrap:has(#bloomP.on) #list{opacity:0;pointer-events:none;transition:opacity .35s ease}
-#bloomP .bs svg{width:150px;height:150px;overflow:visible} /* much bigger, at a thinner line (Kevin, Dec 22) */#bloomP .bl{display:flex;flex-direction:column;gap:14px;margin-top:44px;width:272px;align-self:center}
-#bloomP .bl button{display:flex;align-items:center;gap:22px;text-align:left;color:var(--ink);font-size:19px;line-height:1.25;padding:4px 0}#bloomP .bl i{width:40px;height:40px;display:flex;align-items:center;justify-content:center}#bloomP .bl i svg{width:40px;height:40px;overflow:visible}
-#bloomP .bl small{display:block;font-size:12px;color:var(--info);margin-top:3px}#bloomP .bl button.shut{color:var(--dim)}#bloomP .bl button.shut i{opacity:.35}#bloomP .bl button.shut small{display:none;color:var(--dim);line-height:1.45;margin-top:5px}#bloomP .bl button.shut.tap small{display:block;max-width:210px}
+#bloomP .bs svg{width:150px;height:150px;overflow:visible} /* much bigger, at a thinner line (Kevin, Dec 22) */#bloomP .bl{display:flex;gap:30px;margin-top:30px;align-self:center} /* bloom's things side by side, no words (Dec 22) */
+#bloomP .bl button{width:52px;height:52px;display:flex;align-items:center;justify-content:center;padding:0;transition:opacity .4s ease}#bloomP .bl button svg{width:46px;height:46px;overflow:visible}#bloomP .bl button.shut{opacity:.35}
+#bloomP #bname{margin-top:16px;text-align:center;color:var(--ink);font-size:17px;min-height:64px;opacity:0;transition:opacity .4s ease}#bloomP #bname.on{opacity:1}#bloomP #bname small{display:block;color:var(--dim);font-size:13px;line-height:1.45;margin-top:4px;max-width:250px}
 #bloomP #bwhy{color:var(--info);font-size:13px;min-height:18px;margin-top:22px;text-align:center;opacity:0;transition:opacity .5s ease}#bloomP #bwhy.on{opacity:1}
 /* dream's page (Dec 22: in origin's list after reflect, and no "?" in dream itself): its how-to, and dream mode's switch */
 #dreamP{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease;padding:40px 30px 46px;display:flex;flex-direction:column}#dreamP.on{opacity:1;pointer-events:auto;transition:opacity .45s ease .35s}#dreamP:not(.on){transition:opacity .35s ease}#wrap:has(#dreamP.on) #list{opacity:0;pointer-events:none;transition:opacity .35s ease} /* through black, as the lessons do */
@@ -169,11 +169,14 @@ const dreamOpen=()=>{try{return !!parent.referentDreamOpen()}catch(e){return fal
 /* bloom's page (Kevin, Dec 22): its sign, and three things, each grey until it opens; a tap on a grey one says what opens it */
 function drawBloom(){const B=$('bloomP'),why=id=>{try{return parent.referentWhy(id)}catch(e){return ''}},so=()=>{try{return !!parent.referentStreamOpen()}catch(e){return false}},io=()=>{try{return !!parent.referentIncenseOpen()}catch(e){return false}};
   let when='sun 8am';try{when=parent.referentTalkWhen()||when}catch(e){}
-  const DESC={incense:'Words that burn for a day, then disappear.',stream:'A live retreat, in pairs.'}; /* drafts (Dec 22) */
-  const row=(k,sg,t,sub,open)=>`<button data-k="${k}" class="${open?'':'shut'}"><i>${referentSign.svg(sg,'#faf9f6')}</i><span>${t}<small>${open?sub:(DESC[k]||'')+'<br>'+why(k)}</small></span></button>`; /* grey: a tap shows, under the name, what it is and what opens it, one at a time (Kevin, Dec 22) */
-  B.innerHTML=`<div class="bs">${referentSign.svg('bloom','#faf9f6').replace(/stroke-width="5"/g,'stroke-width="2.2"')}</div><div class="bl">`+row('incense','incense','incense','a note, read once',io())+row('droplet','droplet','droplet',when+' · live',true)+row('stream','stream','stream','retreats',so())+`</div><p id="bwhy"></p>`;
-  B.querySelectorAll('.bl button').forEach(b=>b.onclick=()=>{if(b.classList.contains('shut')){const was=b.classList.contains('tap');B.querySelectorAll('.bl button.tap').forEach(x=>x.classList.remove('tap'));if(!was)b.classList.add('tap');return}
-    mark(b.dataset.k);if(b.dataset.k==='droplet')try{parent.referentTalk()}catch(e){}})}
+  const DESC={incense:'Words that burn for a day, then disappear.',droplet:'A live sit with Kevin · '+when,stream:'A live retreat, in pairs.'}; /* drafts (Dec 22) */
+  const ITEMS=[['incense','incense',io()],['droplet','droplet',true],['stream','stream',so()]];
+  /* wordless: the first touch on a sign shows its name and one line, the next goes in, and after that one touch goes in; a shut one shows what opens it (Dec 22) */
+  B.innerHTML=`<div class="bs">${referentSign.svg('bloom','#faf9f6').replace(/stroke-width="5"/g,'stroke-width="2.2"')}</div><div class="bl">`+ITEMS.map(([k,sg,o])=>`<button data-k="${k}" class="${o?'':'shut'}" aria-label="${k}">${referentSign.svg(sg,'#faf9f6')}</button>`).join('')+`</div><p id="bname"></p>`;
+  const N=$('bname');let cur='';
+  B.querySelectorAll('.bl button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,shut=b.classList.contains('shut');
+    if(shut||(!sk('named-'+k)&&cur!==k)){if(cur===k&&shut){N.classList.remove('on');cur='';return}cur=k;N.innerHTML=k+'<small>'+(DESC[k]||'')+(shut?'<br>'+why(k):'')+'</small>';N.classList.add('on');return}
+    mark('named-'+k);cur='';N.classList.remove('on');mark(k);if(k==='droplet')try{parent.referentTalk()}catch(e){}})}
 function openBloom(){drawBloom();$('bloomP').classList.add('on');corner()}
 function closeBloom(){$('bloomP').classList.remove('on');render();corner()}
 function openDream(){drawDream();$('dreamP').classList.add('on');corner()}
