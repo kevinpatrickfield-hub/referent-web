@@ -27,6 +27,12 @@ function referentWord(el,key){const w=REFERENT_WORDS[key];if(!el||!w)return;
    only when that day's whole practice is done. A past day left incomplete simply drops out: the complete days close up
    so the journey reads as complete days only, ending today. o = {start, today ('YYYY-MM-DD'), maps: [objects keyed by
    date], complete: date => bool, per: days per checkpoint (7), drop: (date, value) => ()}. Returns {start, cp, moved} ---- */
+/* arrive's stages (Kevin, Dec 22): always 3 minutes, 7 times a day; the stages are numbers of full days (all 7), counted
+   all told across journeys, never reset by a missed day. Change the numbers here: arrive and orient both read them */
+window.referentArriveStages=[7,21,49];
+window.referentArriveTotal=function(j){if(!j)return 0;const full=m=>Object.keys(m||{}).filter(d=>(m[d]||[]).length>=7).length;
+  return (j.prevFull||0)+full(j.sits)+(j.past||[]).reduce((a,p)=>a+full(p.sits),0)};
+window.referentArriveStage=function(j){const t=window.referentArriveTotal(j),S=window.referentArriveStages;return t<S[0]?1:t<S[1]?2:t<S[2]?3:4};
 window.referentRebase=function(o){
   const per=o.per||7;if(!o.start)return {start:o.start,cp:0,moved:false};
   const D=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)},S=n=>new Date(n*864e5).toISOString().slice(0,10);
