@@ -58,6 +58,7 @@ html.emb #name{right:auto;left:1px;bottom:calc(var(--sb,0px) + 3px)}html.emb #na
 #logList .full u{color:var(--ink);text-underline-offset:3px}#logList .full i{color:var(--ink)}
 #logList .full .as{font-size:13px;color:#9a9794;margin:0 0 10px 10px}#logList .full .as span{color:var(--ink);margin-right:4px}
 #logList .none{color:var(--info);text-align:center;padding-top:40%}
+html.emb #how{display:none!important} /* in referent the how-to lives on dream's page in origin (Dec 22) */
 html:not(.emb) #name{display:none!important} /* on its own, dream has no name (v0.5); in the app its name sits bottom left like every practice */
 html.emb #logB{bottom:auto;top:calc(env(safe-area-inset-top) + 6px)} /* in the app the corner bottom right is origin's, so the log's triangle goes top right, across from the ? */
 #ver{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;color:var(--dim);font-size:11px;pointer-events:none}
@@ -229,7 +230,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.16';
+const VERSION='0.17';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-workshop-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
@@ -599,6 +600,8 @@ window.dreamDoorDone=()=>{const d=doorOn;if(!d)return;doorOn=null;d.done();setTi
 window.dreamDoorCancel=()=>{doorOn=null;hideDoor()};
 loadDoor();
 /* for dream mode in referent (Dec 22): the app opens and closes dream's eye from its own home */
+window.dreamTest=()=>openTest(); /* from referent's dev settings */
+window.dreamLog=()=>openLog(); /* from dream's page in origin */
 window.dreamWoke=()=>{J.wake=Date.now();save();if($('home').classList.contains('on'))drawHome()};
 window.dreamSlept=()=>{J.sleep=J.shut=Date.now();J.nights[nightKey()]=true;save();if($('home').classList.contains('on'))drawHome()};
 /* updates (v0.16, Kevin, Dec 22: still v0.13 after the merge): Safari and GitHub Pages can keep an old copy for a while.
