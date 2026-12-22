@@ -78,10 +78,10 @@ const LID=[[-72,-2],[-40,-42],[40,-42],[72,-2]],bz=(t,i)=>{const u=1-t;return u*
 const LASH=(()=>{const N=400,p=[],acc=[0];for(let i=0;i<=N;i++)p.push([bz(i/N,0),bz(i/N,1)]);for(let i=1;i<=N;i++)acc.push(acc[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));
   return [.16,.34,.5,.66,.84].map(f=>{const i=Math.max(1,acc.findIndex(v=>v>=f*acc[N])),a=p[i],b=p[i-1],tm=Math.hypot(a[0]-b[0],a[1]-b[1]);let nx=(a[1]-b[1])/tm,ny=-(a[0]-b[0])/tm;if(ny>0){nx=-nx;ny=-ny}
     const rm=Math.hypot(a[0],a[1]),dx=nx+a[0]/rm,dy=ny+a[1]/rm,dm=Math.hypot(dx,dy),at=r=>[a[0]+dx/dm*r,a[1]+dy/dm*r];return [at(13),at(31)]})})();
-/* open 0..1; light: grey to white; z: how far in; lift: the lid a little higher; la: the lid's and lashes' opacity */
-function eye(open,light,z=1,lift=0,la=1){const k=E*z,c=ink(light),lw=Math.max(4,5.5*Math.min(z,1.4)),cp=Math.cos(Math.PI*(1-ez(open))),T=p=>[p[0]*k,(p[1]*cp-lift)*k];
+/* open 0..1; light: grey to white; z: how far in; the lines thicken with it, so the whole eye comes closer as one thing (Dec 22); lift: the lid a little higher; la: the lid's and lashes' opacity */
+function eye(open,light,z=1,lift=0,la=1){const k=E*z,c=ink(light),lw=5.5*z,cp=Math.cos(Math.PI*(1-ez(open))),T=p=>[p[0]*k,(p[1]*cp-lift)*k];
   const L=[];for(let i=0;i<=64;i++)L.push(T([bz(i/64,0),bz(i/64,1)]));
-  if(cp>-.995){g.save();g.beginPath();L.forEach(q=>g.lineTo(q[0],q[1]+lw/2+3));g.lineTo(80*k,400*k);g.lineTo(-80*k,400*k);g.closePath();if(la>0)g.clip();iris(z,1,c);g.restore()}
+  if(cp>-.995){g.save();g.beginPath();L.forEach(q=>g.lineTo(q[0],q[1]+lw/2+3*z));g.lineTo(80*k,400*k);g.lineTo(-80*k,400*k);g.closePath();if(la>0)g.clip();iris(z,1,c);g.restore()}
   if(la<=0)return;g.globalAlpha=la;g.strokeStyle=c;g.lineWidth=lw;g.beginPath();L.forEach(q=>g.lineTo(q[0],q[1]));g.stroke();
   LASH.forEach(l=>{const a=T(l[0]),b=T(l[1]);if(Math.hypot(b[0]-a[0],b[1]-a[1])<1)return;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()});g.globalAlpha=1}
 
