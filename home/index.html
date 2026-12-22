@@ -329,7 +329,7 @@ const first=()=>!H.all&&seenOf('arrive')==null;
 const anyNew=()=>APPS.some(a=>{if(a.id==='witness'||!lit(a))return false;const h=window.referentHow(a.id),st=h?h.stage:0,v=seenOf(a.id);return v==null||+v!==st})||(lit(APPS[2])&&seenOf('referent')==null); /* the 2 ways of knowing is notice's second page now */
 window.referentDone=()=>APPS.map(a=>!!complete[a.id]());
 function render(){
-  APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a)||a.id==='arrive'&&first())});
+  APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a))}); /* arrive is white from the very first open: the one thing to hold (Dec 22) */
   $('centre').classList.toggle('first',first()||anyNew());$('centre').classList.toggle('rest',false);
   const done=window.referentDone();$('centre').querySelectorAll('[data-i]').forEach(l=>{const q=+l.dataset.i;l.classList.toggle('on',done[AT[q]]&&done[AT[(q+3)%6]])});
   $('pips').querySelectorAll('.pip').forEach(p=>{const k=AT[+p.dataset.i],a=APPS[k],ok=done[k]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[k])});
@@ -385,7 +385,8 @@ window.referentRender=()=>render(); /* research calls this once reflect is decid
 $('signs').addEventListener('click',e=>{
   const b=e.target.closest('.sign');if(!b)return;const a=APPS.find(x=>x.id===b.dataset.id);
   // wordless: a lit sign opens; a dim one, or one not yet made, does nothing
-  if(!lit(a)||!a.page||a.id==='arrive'&&first())return;
+  if(!lit(a)||!a.page)return;
+  if(a.id==='arrive'&&first()){window.referentLesson('arrive');return} /* the first tap on arrive opens its lesson; from there, into arrive */
   open(a);
 });
 
