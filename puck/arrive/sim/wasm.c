@@ -10,6 +10,7 @@ static uint8_t FB[AR_W * AR_H];
 static ar_journal_t J;
 
 __attribute__((export_name("init"))) void sim_init(int has_saved, uint32_t now, int32_t day, int minute) { arrive_init(&A, has_saved ? &J : 0, now, day, minute); }
+__attribute__((export_name("set_from3"))) void sim_from3(int32_t d) { arrive_set_from3(&A, d); }
 __attribute__((export_name("journal"))) void *sim_journal(void) { return &A.j; }
 __attribute__((export_name("saved"))) void *sim_saved(void) { return &J; }
 __attribute__((export_name("journal_size"))) int sim_journal_size(void) { return sizeof(ar_journal_t); }

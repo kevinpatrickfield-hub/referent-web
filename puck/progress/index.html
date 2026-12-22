@@ -59,7 +59,7 @@ function edge(n,full,today=true){if(!n)return;
     else n<=21?ringC(x,y,r-.6,GREY,1.6):dot(x,y,r,DIM)}}
 /* today, in the middle: each practice's own sign, its parts lighting as they're done (k of its parts) */
 const TODAY={
-  arrive:{parts:7,draw:k=>{ringC(C,C,64,k>=7?INK:GREY,SW);for(let i=0;i<7;i++){const a=-Math.PI/2+2*Math.PI*i/7,x=C+100*Math.cos(a),y=C+100*Math.sin(a);i<k?dot(x,y,10,INK):ringC(x,y,9,GREY,2.4)}}},
+  arrive:{parts:3,draw:k=>{ringC(C,C,64,k>=3?INK:GREY,SW);for(let i=0;i<3;i++){const a=-Math.PI/2+2*Math.PI*(i+.5)/3,x=C+100*Math.cos(a),y=C+100*Math.sin(a);i<k?dot(x,y,10,INK):ringC(x,y,9,GREY,2.4)}}},
   become:{parts:3,draw:k=>{const L=[[-36,18,12,18],[-24,0,24,0],[-12,-18,36,-18]];L.forEach(([a,b,c,d],i)=>line(C+a*2.2,C+b*2.2,C+c*2.2,C+d*2.2,i<k?INK:GREY,SW,i<k?null:[1,20]))}},
   notice:{parts:3,draw:k=>{const s=3;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([x,y])=>{g.strokeStyle=k>=3?INK:GREY;g.lineWidth=SW;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(C+30*x*s,C+10*y*s);g.lineTo(C+30*x*s,C+30*y*s);g.lineTo(C+10*x*s,C+30*y*s);g.stroke()});
     for(let i=0;i<3;i++){const y=C-40+i*40;g.lineWidth=3;i<k?(g.fillStyle=INK,g.fillRect(C-15,y-15,30,30)):(g.strokeStyle=GREY,g.strokeRect(C-14,y-14,28,28))}}},
@@ -84,7 +84,7 @@ function gallery(playing,lv){for(let d=0;d<21;d++)for(let j=0;j<3;j++){const i=d
   if(playing<63)dot(C,C,10+60*lv,INK);else dot(C,C,10,INK)}
 
 const SHEET=[
- {t:'arrive',d:'7 sits a day; its stages are 7, 21 and 49 full days in all, so the edge grows 7, then 21, then 49.',p:'arrive',cells:[['a new day',0,21,6],['part way: 3 of 7',3,21,6],['the day full',7,21,7,false],['the first 7',4,7,4],['21',5,21,12],['49',2,49,33]]},
+ {t:'arrive',d:'3 sits a day, and no more (since Dec 22); its stages are 7, 21 and 49 full days in all, so the edge grows 7, then 21, then 49.',p:'arrive',cells:[['a new day',0,21,6],['part way: 1 of 3',1,21,6],['the day full',3,21,7,false],['the first 7',2,7,4],['21',1,21,12],['49',2,49,33]]},
  {t:'become',d:'3 actions a day (7 minutes, then 14); its third version is 1 action of 40.',p:'become',cells:[['a new day',0,21,6],['part way: 1 of 3',1,21,6],['the day full',3,21,7,false],['the first 7',2,7,4],['21',1,21,12],['49',0,49,33]]},
  {t:'notice',d:'3 windows a day; 21 full days make the gallery of 63.',p:'notice',cells:[['a new day',0,21,6],['part way: 2 of 3',2,21,6],['the day full',3,21,7,false],['the first 7',1,7,4],['21',2,21,12],['49',1,49,33]]},
  {t:'know',d:"a day's total of minutes, split however you like, at least 5 a sit: 20 a day for 7 days, then 40 for 21, then 60 for 21, then free. Its sign fills by quarters of the day.",p:'know',cells:[['at rest: 20 of 40 today',2,21,6],['hold, then circle: 15 of the 20 left',null,0,0,false,()=>kChoose(15,40,20)],['the last sit: all 5 left',null,0,0,false,()=>kChoose(5,40,35)],['tap: the sit, only the dot',null,0,0,false,()=>kSit(.05)],['part way through',null,0,0,false,()=>kSit(.65)],['at rest again: the day full',4,21,7,false]]},

@@ -27,7 +27,7 @@ int main(int argc, char **argv)
     arrive_init(&A, NULL, T, DAY, 600);
     step(100); shot("01-start");
     hold(3000); shot("02-begin-hold");
-    step(3000); lift(); step(2000); shot("03-begin-wave-seven");
+    step(3000); lift(); step(2000); shot("03-begin-wave-three");
     step(6000); shot("04-begin-wave-days");
     step(12000); shot("05-journey-day1");
     /* a sit */
@@ -40,14 +40,26 @@ int main(int argc, char **argv)
     step(4200); shot("12-stone-returns");
     step(4000); shot("13-one-sit");
     /* a few days on, mid-day */
-    for (int d = 0; d < 8; d++) { for (int s = 0; s < 7; s++) { arrive_test_quick_sit(&A); step(12000); } arrive_test_next_day(&A); step(50); }
-    for (int s = 0; s < 3; s++) { arrive_test_quick_sit(&A); step(12000); }
-    shot("14-day9-three-sits");
-    for (int s = 0; s < 3; s++) { arrive_test_quick_sit(&A); step(12000); }
-    arrive_test_quick_sit(&A); step(5200 + 4250 + 1200 + 500 + 1000); shot("15-seventh-light");
+    for (int d = 0; d < 8; d++) { for (int s = 0; s < AR_SITS; s++) { arrive_test_quick_sit(&A); step(12000); } arrive_test_next_day(&A); step(50); }
+    arrive_test_quick_sit(&A); step(12000);
+    shot("14-day9-one-sit");
+    arrive_test_quick_sit(&A); step(12000);
+    shot("14b-day9-two-sits");
+    arrive_test_quick_sit(&A); step(5200 + 4250 + 1200 + 500 + 1000); shot("15-third-light");
     step(6000); shot("16-day-complete");
     /* the rest of the journey */
-    while (!A.j.closed) { arrive_test_next_day(&A); step(50); for (int s = 0; s < 7; s++) { arrive_test_quick_sit(&A); step(12000); } step(9000); }
+    while (!A.j.closed) { arrive_test_next_day(&A); step(50); for (int s = 0; s < AR_SITS; s++) { arrive_test_quick_sit(&A); step(12000); } step(9000); }
     step(10000); shot("17-journey-complete");
+    /* a journal saved before the change (Dec 22): days 1-4 had 7, 5, 3 and 7 sits; the change reached the puck on day 5 */
+    {
+        ar_journal_t j; memset(&j, 0, sizeof j);
+        j.magic = AR_MAGIC; j.number = 1; j.start_day = DAY - 4;
+        j.count[0] = 7; j.count[1] = 5; j.count[2] = 3; j.count[3] = 7;
+        arrive_init(&A, &j, T, DAY, 600); arrive_set_from3(&A, DAY);
+        int ok = arrive_need(&A, 0) == 7 && arrive_need(&A, 2) == 7 && arrive_need(&A, 4) == 3;
+        arrive_test_quick_sit(&A); step(12000); arrive_test_quick_sit(&A); step(12000);
+        shot("18-before-the-change");
+        printf("migration check: %s (days 1 and 4 full, 2 and 3 not; today needs %d)\n", ok ? "ok" : "FAILED", arrive_need(&A, 4));
+    }
     return 0;
 }
