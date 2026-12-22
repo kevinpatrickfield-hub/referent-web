@@ -159,7 +159,7 @@ body.bare #lineIn{opacity:.15}
 <section id="words" class="v">
   <div class="bar"><button id="wBack" aria-label="back">‹</button><span></span><button id="wKeep" class="act">BEGIN</button></div>
   <div id="pick"></div>
-  <div id="scHint">choose the images that stay with you: tap a word, or drag across a phrase</div>
+  <div id="scHint">choose images that stand out. tap a word, or drag across a phrase</div>
 </section>
 
 <section id="visit" class="v">
@@ -195,16 +195,14 @@ body.bare #lineIn{opacity:.15}
   <div id="aboutPages">
     <div class="pg"><div class="kanji">夢</div><p style="text-align:center"><b>yume</b><br>a dream</p></div>
     <div class="pg">
-      <p><b>1 · Tell</b> When you wake with a dream, tap the eye. It opens, and stays open through the day. Speak the dream as if it’s happening now. It’s written out on this phone.</p>
-      <p><b>2 · Choose</b> Tap each word that stands out, or drag across a phrase. Tap again to let it go.</p>
-      <p><b>3 · Return</b> Each comes back one at a time, shuffled, 3 times. Write whatever each brings, starting fresh from the word.</p>
+      <p><b>1 · Tell</b> When you wake up, tap the eye. Speak your dream as if it’s happening now.</p>
+      <p><b>2 · Choose</b> Choose images that stand out. Tap a word, or drag across a phrase. Up to 8.</p>
+      <p><b>3 · Return</b> Each image comes back, shuffled: 3 times if you chose 4 or fewer, twice if you chose more. Write the first thing that comes to mind, then another.</p>
       <p><b>4 · Gather</b> The dream returns with your words beneath it.</p>
     </div>
     <div class="pg">
-      <p><b>At night</b> Tap the eye again. It closes. Say your intention aloud, 3 times. Then let the screen go dark.</p>
-      <p><b>Your dreams</b> The triangle keeps every dream you’ve told.</p>
-      <p>Nothing here interprets your dream. Your words are the meaning. Any word can be set aside.</p>
-      <p>This is a practice, not therapy. Your dreams stay on this phone.</p>
+      <p><b>At night</b> Speak your intention to become lucid 3 times, using the question: <i>am I dreaming?</i> Press and hold, and the eye closes until morning.</p>
+      <p>You interpret your own dreams.</p>
     </div>
   </div>
   <div class="dots" id="aDots"><i class="on"></i><i></i><i></i></div>
@@ -230,12 +228,12 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.13';
+const VERSION='0.15';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-workshop-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
-const MAX_N=5,MAX_V=2,MAX_ALL=8,PASSES=3,N_SEC=20,V_SEC=10,BARE_SEC=3;
-const INTENTS=['I will remember my dreams'];
+const MAX_N=5,MAX_V=2,MAX_ALL=8,PASSES=3,FEW=4,N_SEC=20,V_SEC=10,BARE_SEC=3;
+const INTENTS=['am i dreaming?']; /* v0.14 (Kevin, Dec 22): the intention to become lucid */
 let J;try{J=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!J||typeof J!=='object')J={};
 J.dreams=J.dreams||[];J.nights=J.nights||{};
@@ -284,7 +282,10 @@ const lateNow=()=>{if(J.force)return J.force==='night';const h=new Date().getHou
 /* the eye keeps the day (v0.6, Kevin, Dec 20): it opens in the morning, stays open through the day, and closes at night.
    a day starts at 3 am, so an eye left open yesterday is closed again by morning */
 const dayStart=()=>{const d=new Date();if(d.getHours()<3)d.setDate(d.getDate()-1);d.setHours(3,0,0,0);return d.getTime()};
-const awake=()=>(J.wake||0)>=dayStart()&&(J.wake||0)>(J.sleep||0);
+/* v0.15 (Kevin, Dec 22: he wanted to close the eye at night and it was already closed): from 5 pm until 3 am the eye is open
+   until the press and hold closes it that night (J.shut, written only by the hold). In the day it's open once you've told a dream */
+const eveStart=()=>{const d=new Date(),h=d.getHours();if(h>=3&&h<17)return dayStart(); /* only when the test menu forces night */if(h<3)d.setDate(d.getDate()-1);d.setHours(17,0,0,0);return d.getTime()};
+const awake=()=>lateNow()?(J.shut||0)<eveStart():(J.wake||0)>=dayStart()&&(J.wake||0)>(J.sleep||0);
 /* v0.8 (Kevin, Dec 20): no sun and no moon. the eye itself says the time of day, so you tap the eye.
    closed, it opens and you tell the dream; open, it closes and you set the intention.
    closed in the evening (you didn't tell a dream today), a tap goes to the intention */
@@ -292,16 +293,28 @@ function drawHome(){
   $('stone').innerHTML=`<g id="eyeB" class="tsign"><rect x="-120" y="-90" width="240" height="180" fill="transparent"/><g id="eyeG"></g></g>`;
   eyeOpen=awake()?1:0;eyeLight=0;setEye(eyeOpen,0);
   document.body.classList.toggle('fresh',!J.seenHow);
-  $('eyeB').onclick=()=>begin(eyeOpen>.5||lateNow()?'night':'morning');
+  const eb=$('eyeB');eb.onpointerdown=eyeDown;
 }
-/* a tap: in the morning the eye opens (lid, then pupil) and you tell the dream; at night it brightens, closed, and you set the intention */
-let going=false;
-function begin(which){if(going||!J.seenHow)return;going=true;audio();const t0=performance.now(),D=1300,o0=eyeOpen,o1=which==='morning'?1:0;
-  if(which==='morning')J.wake=Date.now();else J.sleep=Date.now();save();
-  /* the morning opens the eye unless it's already open; the night closes it (the pupil goes first, then the lid) */
-  const f=t=>{const p=Math.min(1,(t-t0)/D);eyeLight=p;eyeOpen=o0+(o1-o0)*p;setEye(eyeOpen,eyeLight);
+/* in the morning a tap opens the eye (lid, then pupil) and you tell the dream.
+   v0.14 (Kevin, Dec 22): at night you press and hold: the eye closes as you hold (the pupil goes first, then the lid), and the intention follows.
+   let go early and it opens again. In the evening the closed eye takes the hold too, and brightens */
+const NIGHT_HOLD=3000;let going=false,hold=null;
+function eyeDown(e){if(going||!J.seenHow||hold)return;const night=eyeOpen>.5||lateNow();
+  if(!night){begin();return}
+  audio();const o0=eyeOpen,t0=performance.now();hold={up:false};
+  const up=()=>{if(hold)hold.up=true};addEventListener('pointerup',up,{once:true});addEventListener('pointercancel',up,{once:true});
+  let p=0,last=t0;
+  const f=t=>{const dt=t-last;last=t;if(!hold)return;
+    p=hold.up?Math.max(0,p-dt/600):Math.min(1,p+dt/NIGHT_HOLD);eyeLight=p;eyeOpen=o0*(1-p);setEye(eyeOpen,eyeLight);
+    if(p>=1){hold=null;going=true;J.sleep=J.shut=Date.now();save();setTimeout(()=>{going=false;openNight()},250);return}
+    if(hold.up&&p<=0){hold=null;setEye(o0,0);eyeOpen=o0;return}
+    requestAnimationFrame(f)};
+  requestAnimationFrame(f)}
+function begin(){going=true;audio();const t0=performance.now(),D=1300,o0=eyeOpen;
+  J.wake=Date.now();save();
+  const f=t=>{const p=Math.min(1,(t-t0)/D);eyeLight=p;eyeOpen=o0+(1-o0)*p;setEye(eyeOpen,eyeLight);
     if(p<1){requestAnimationFrame(f);return}
-    setTimeout(()=>{going=false;which==='morning'?openTell():openNight()},250)};
+    setTimeout(()=>{going=false;openTell()},250)};
   requestAnimationFrame(f)}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
@@ -311,7 +324,7 @@ const MODELS={base:'Xenova/whisper-base.en',tiny:'Xenova/whisper-tiny.en'};
 let rec=null,recStream=null,recChunks=[],recT0=0,recRaf=0,recAn=null,recBuf=null,recLv=0;
 const speakSvg=(lv,c)=>window.referentSign?referentSign.speak(lv,c):'';
 function typing(on){document.body.classList.toggle('typing',on)}
-function openTell(){cur={};typing(false);$('tellQ').textContent='tell it as if it’s happening now';$('tellKeep').textContent='DONE';
+function openTell(){cur={};typing(false);$('tellQ').textContent='tell your dream as if it’s happening now';$('tellKeep').textContent='DONE';
   $('tellT').value='';$('recT').textContent='';$('speak').innerHTML=speakSvg(0,'var(--soft)');show('tell');setTimeout(()=>drawHome(),1300);startRec()}
 async function startRec(){
   try{recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
@@ -330,7 +343,7 @@ function stopRec(use){cancelAnimationFrame(recRaf);const r=rec;rec=null;
   return new Promise(res=>{if(!r||r.state==='inactive'){endStream();res(null);return}
     r.onstop=()=>{endStream();res(use&&recChunks.length?new Blob(recChunks,{type:r.mimeType||'audio/mp4'}):null)};try{r.stop()}catch(e){endStream();res(null)}})}
 function endStream(){if(recStream)recStream.getTracks().forEach(t=>t.stop());recStream=null;recAn=null;wake(false)}
-function toTyping(msg){typing(true);$('tellQ').textContent=msg||'tell it as if it’s happening now';$('tellKeep').textContent='KEEP';
+function toTyping(msg){typing(true);$('tellQ').textContent=msg||'tell your dream as if it’s happening now';$('tellKeep').textContent='KEEP';
   if(!$('tellT').value&&J.draft)$('tellT').value=J.draft;setTimeout(()=>{try{$('tellT').focus({preventScroll:true})}catch(e){}},60)}
 $('tellAlt').onclick=async()=>{await stopRec(false);toTyping()};
 $('tellT').addEventListener('input',()=>{J.draft=$('tellT').value;save()}); /* a dream half-told is never lost */
@@ -431,7 +444,7 @@ function paint(){const rs=runs(),act=new Set();rs.forEach(r=>{if(r.v)r.toks.forE
   $('pick').querySelectorAll('span').forEach(sp=>{const i=+sp.dataset.i;sp.classList.toggle('sel',cur.sel.has(i));sp.classList.toggle('act',act.has(i))});
   hint();$('wKeep').style.visibility=rs.length?'visible':'hidden'}
 function hint(extra){const rs=runs(),n=rs.filter(r=>!r.v).length,v=rs.length-n;
-  $('scHint').textContent=extra||(rs.length?`${n} ${n===1?'image':'images'}${v?` · ${v} ${v===1?'action':'actions'}`:''} · tap a word, or drag across a phrase, to add it`:'choose the images that stay with you: tap a word, or drag across a phrase')}
+  $('scHint').textContent=extra||(rs.length?`${n} ${n===1?'image':'images'}${v?` · ${v} ${v===1?'action':'actions'}`:''} · ${MAX_ALL} at most`:'choose images that stand out. tap a word, or drag across a phrase')}
 $('wBack').onclick=()=>{typing(true);$('tellT').value=cur.text;$('tellQ').textContent='change anything that isn’t right';$('tellKeep').textContent='KEEP';delete cur.toks;show('tell')};
 $('wKeep').onclick=()=>{audio();
   const pool=runs().map(r=>({w:r.w,v:r.v,lemma:r.lemma,toks:r.toks,lines:[]}));if(!pool.length)return;
@@ -440,7 +453,9 @@ $('wKeep').onclick=()=>{audio();
   wake(true);show('visit');try{$('lineIn').focus({preventScroll:true})}catch(e){} /* the keyboard opens from this tap and stays */
   setTimeout(()=>visit(0),900)};
 /* three passes; each meets every word once in a fresh order; no word twice in a row, even across a join */
-function passes(n){const out=[];for(let p=0;p<PASSES;p++){let o;let tries=0;do{o=shuffle([...Array(n).keys()]);tries++}while(n>1&&out.length&&o[0]===out[out.length-1]&&tries<50);out.push(...o)}return out}
+/* v0.14 (Kevin, Dec 22): 8 images at most; 4 or fewer come back 3 times each, 5 to 8 come back twice */
+const passCount=n=>n<=FEW?3:2;
+function passes(n){const out=[];for(let p=0;p<passCount(n);p++){let o;let tries=0;do{o=shuffle([...Array(n).keys()]);tries++}while(n>1&&out.length&&o[0]===out[out.length-1]&&tries<50);out.push(...o)}return out}
 
 /* ---- 3 · a visit: the bare word, then the ring draws while you write ---- */
 let vT=0,vRaf=0,vIdx=-1,vPhase='',vStart=0,vDur=0;
@@ -460,7 +475,9 @@ function visit(k){cancelAnimationFrame(vRaf);clearTimeout(vT);
   cur.step=k;vIdx=cur.plan[k];const it=cur.items[vIdx];vDots=[];
   $('vCount').textContent=(k+1)+' of '+cur.plan.length;
   $('lines').innerHTML='';$('lineIn').value='';
-  $('vPrompt').textContent=it.v?`where else in your life is there ${gerund(it.lemma||it.w)}?`:'';
+  /* v0.14 (Kevin, Dec 22): the same question for every image; 'another' from its second visit */
+  const seen=cur.plan.slice(0,k).filter(x=>x===vIdx).length;
+  $('vPrompt').textContent=`what’s ${seen?'another':'the first'} thing that comes to mind when you think about ${it.w}?`;
   vPhase='bare';document.body.classList.add('bare');$('ring').innerHTML=ringSvg(it.w,0,[],true);
   const bareMs=(J.quick?1:BARE_SEC)*1000;
   vT=setTimeout(()=>{vPhase='open';document.body.classList.remove('bare');vStart=performance.now();vDur=(J.quick?4:(it.v?V_SEC:N_SEC))*1000;
@@ -556,7 +573,7 @@ if(EMB){const goHome=()=>{try{parent.referentHome()}catch(e){}};$('out').innerHT
 function playDoor(which){if($('door'))return;const f=document.createElement('iframe');f.id='door';f.src='door.html?play='+which;f.setAttribute('aria-hidden','true');
   f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:50;opacity:1;transition:opacity .9s ease';document.body.appendChild(f)}
 window.dreamDoorDone=()=>{const f=$('door');if(!f||f.dataset.going)return;f.dataset.going=1;f.style.opacity=0;setTimeout(()=>f.remove(),950)};
-if(!EMB){const k=key(new Date())+(lateNow()?' evening':' morning');if(J.door!==k){J.door=k;save();playDoor(lateNow()?'close':'open')}}
+if(!EMB){const k=key(new Date())+(lateNow()?' evening':' morning');if(J.door!==k){J.door=k;save();playDoor(lateNow()&&!awake()?'close':'open')}} /* the morning door opens; at night it closes only once the eye has been closed */
 drawHome();
 </script>
 <script src="../home/paper.js"></script>
