@@ -44,6 +44,8 @@ body.end .day{width:42px;height:42px}
 #again svg{width:40px;height:40px;display:block}
 
 /* the corners: ? bottom left, the name bottom right */
+body:has(#one:not([hidden])) #sBar{display:none}
+#sBar{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 14px;z-index:60;font-size:13px;color:#808080}#sBar button{background:none;border:0;color:#faf9f6;font:inherit;padding:8px}
 #how{position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:4;touch-action:none}
 #how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(138,135,131,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
 body.fresh #how span{color:var(--ink)}
@@ -180,7 +182,11 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 {
 const DAYS=21,DEVELOP=3,NOTE_MAX=200;
 const BEGIN_MS=5000,DAY_MS=3000,SHOT_MS=3000,AGAIN_MS=3000,DELAY=500,TAP_MS=400;
-const K='referent-workshop-look';
+/* a sample gallery, from the test menu (Kevin, Dec 22): ?sample&clip=7|10|20. Its own storage, wiped as it opens and after
+   it plays; nothing in the real roll is read or touched. Take as many windows as you like, then play them through */
+const SAMPLE=/[?&]sample\b/.test(location.search),CLIP=+(new URLSearchParams(location.search).get('clip')||7);
+const K=SAMPLE?'referent-sample-look':'referent-workshop-look';
+if(SAMPLE)try{localStorage.removeItem(K)}catch(e){}
 const $=id=>document.getElementById(id);
 const EMB=window.parent!==window,TESTER=EMB&&!!parent.referentTester;
 const INK=[250,249,246],GREY=[138,135,132],DIM=[74,72,69];
@@ -192,7 +198,7 @@ let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v,{len:DAYS})}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 let dbp=null;
-function db(){return dbp=dbp||new Promise((ok,no)=>{const r=indexedDB.open('referent-workshop-look',1);
+function db(){return dbp=dbp||new Promise((ok,no)=>{const r=indexedDB.open(SAMPLE?'referent-sample-look':'referent-workshop-look',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function put(id,blob){const d=await db();return new Promise((ok,no)=>{const t=d.transaction('photos','readwrite');t.objectStore('photos').put(blob,id);t.oncomplete=ok;t.onerror=no})}
 async function get(id){const d=await db();return new Promise(ok=>{const r=d.transaction('photos').objectStore('photos').get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}
@@ -236,7 +242,7 @@ const ended=()=>!!J.start&&gallery().length>=DAYS;
 /* time away never undoes anything: the practice waits (Kevin, Dec 22; until then a deeper version left untouched for 7 days ended and the one before returned) */
 document.body.classList.toggle('v7',PER===7);document.body.classList.toggle('dark',DARK);
 const toDevelop=()=>{const f=gallery();return f.length?Math.max(0,DEVELOP-(dayNum(today())-dayNum(f[f.length-1]))):DEVELOP};
-function mode(){if(!J.start)return'none';if(ended())return'end';return countOn(today())>=PER?'rest':'look'}
+function mode(){if(SAMPLE)return J.start?'look':'none';if(!J.start)return'none';if(ended())return'end';return countOn(today())>=PER?'rest':'look'}
 
 /* ---- sound and touch: only a shutter click ---- */
 let ac=null;
@@ -411,7 +417,7 @@ function closeNotice(keep){vWait=false;dropMic();
 /* ---- speaking, after the photo: it listens on its own; the speaking sign moves with the voice, a line fills with the time.
    A tap ends it (or skips, before any words); it also ends after VOICE_MAX, or a few seconds of quiet after speaking.
    The recording stays on the phone, beside the photo. No microphone: the words are typed, as before ---- */
-const VOICE_MAX=20000 /* 21 clips of at most 20 s: a showing of 7 minutes at most */,QUIET_END=3500;
+const VOICE_MAX=SAMPLE?CLIP*1000:20000 /* 21 clips of at most 20 s: a showing of 7 minutes at most */,QUIET_END=3500;
 const voiceOK=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder&&window.referentSign);
 let vRec=null,vStream=null,vMeter=null,vRaf=0,vT0=0,vSpoke=false,vQuiet=0,vChunks=[],vDone=null,vEnding=false;
 const mmss=ms=>{const t=Math.max(1,Math.round(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
@@ -488,7 +494,7 @@ async function showPhotos(slow){
 let oneAt=0,playing=false,paused1=false,oAudio=null,oTimer=0,oRaf=0,oSeq=0;
 const HOLD_SILENT=4000,GAP=1200;
 function quiet(){clearTimeout(oTimer);oTimer=0;cancelAnimationFrame(oRaf);if(oAudio){oAudio.onended=null;oAudio.pause();oAudio=null}}
-function nextOne(){if(oneAt<slideKeys().length-1)openOne(oneAt+1,true);else{const last=!SHOW&&mode()==='end'&&J.revealed;closeOne();if(last)letGo()}}
+function nextOne(){if(oneAt<slideKeys().length-1)openOne(oneAt+1,true);else if(SAMPLE){closeOne();sampleWipe(true)}else{const last=!SHOW&&mode()==='end'&&J.revealed;closeOne();if(last)letGo()}}
 /* the slideshow played through to the end: the gallery is let go. Its photos and voices are deleted; a small square under the days remembers it */
 async function letGo(){if(J.let)return;const ks=Object.keys(J.shots);J.let=true;J.galleries=J.galleries||[];J.galleries[VER-1]={keys:[],shots:{},dark:DARK,n:galDays().length};save();
   [...daysEl.children].forEach(d=>{const im=d.querySelector('img');if(im){im.style.transition='opacity 2.4s ease';im.style.opacity=0}});
@@ -578,10 +584,19 @@ window.demoOpening=()=>{if(opening)return;const keep=J.start?JSON.stringify(J):n
    Orient reads them here, and marks the stage it showed (referent-home-seen-look); reading it back turns the ? grey,
    and the first time, once this page is showing, starts quietly as closing the ? used to */
 window.referentHowNow=()=>({stage:howStage(),text:howLines(),tips:['Hold to open a window. Hold again to notice.']});
-function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-workshop-seen-look')}catch(e){}
+function lessonSync(full){if(window.parent===window||SAMPLE)return;let v=null;try{v=localStorage.getItem('referent-workshop-seen-look')}catch(e){}
   if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full){firstSeen()}}else if(full)render()}
 window.referentShown=()=>lessonSync(true);
 lessonSync(false);
+if(SAMPLE){J=Object.assign(blank(),{seenHow:true,start:today()});save();clearPhotos().catch(()=>{});
+  const bar=document.createElement('div');bar.id='sBar';bar.innerHTML='<span>sample · '+CLIP+' s</span><button id="sPlay">play</button><button id="sClose">close</button>';document.body.appendChild(bar);
+  const sy=()=>{const n=frames().length;$('sPlay').hidden=!n;$('sPlay').textContent='play '+n};setInterval(sy,500);sy();
+  $('sPlay').onclick=()=>{const ks=frames();if(!ks.length)return;SHOW={keys:ks,shots:J.shots};openOne(0,true)};
+  $('sClose').onclick=()=>sampleWipe(true)}
+async function sampleWipe(leave){if(!SAMPLE)return;try{await clearPhotos()}catch(e){}try{localStorage.removeItem(K)}catch(e){}J=Object.assign(blank(),{seenHow:true,start:today()});
+  Object.values(urls).forEach(u=>u&&URL.revokeObjectURL(u));urls={};[...daysEl.children].forEach(d=>d.innerHTML='');
+  if(leave&&parent.referentSampleClose)parent.referentSampleClose();else render()}
+window.sampleWipe=sampleWipe;
 render();
 }
 </script>
