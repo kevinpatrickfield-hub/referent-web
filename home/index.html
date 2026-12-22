@@ -430,6 +430,7 @@ $('tClose').onclick=()=>{$('test').hidden=true};
 $('tResearch').onclick=()=>{$('test').hidden=true;referentResearch.page()};
 /* dream mode (Dec 22; night.js): origin folds into the eye at night, and the closed eye is the first thing in the morning */
 const night=referentNight({H:()=>H,save,dev,ready:asked,
+  arms:()=>ANG.map((d,i)=>({d,near:!(i%2),on:!!$('centre').querySelector(`[data-i="${i}"].on`)})), /* origin's six half-lines as they are now, for the night's way out of home */
   load:()=>{const f=make(DREAMP);return f.ready.then(()=>f.contentWindow)},frame:()=>frames.dream&&frames.dream.contentWindow,
   free:()=>!H.open&&$('test').hidden&&$('hint').hidden&&!$('opening')&&!($('rs')&&!$('rs').hidden),
   show:()=>{H.open='dream';save();frames.dream.classList.add('on');bar()},
