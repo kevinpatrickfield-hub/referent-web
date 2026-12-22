@@ -676,7 +676,7 @@ function paintHome(){const h=$('home');if(!h)return;let el=$('rhome');
   const c=on()?(studyOn()?todo():jDue()):null; /* white only while there's something to do (Kevin, Dec 20) */
   setTimeout(liftBar,0);
   /* reflect comes first (Kevin, Dec 20): until the opt-in is decided the sign is white and opens it; after, it shows only while taking part */
-  el.classList.toggle('off',!!R.asked&&!on());
+  el.classList.toggle('off',!!R.asked&&!on()||!R.asked&&!!window.referentReflectReady&&!window.referentReflectReady()); /* hidden until the first full day of arrive (Dec 22) */
   el.innerHTML=SAW(c||!R.asked?'#cfcdc8':'#9a9a9a')} /* the sign alone, no check-in dots; lit in a soft white, not pure white (Kevin, Dec 21) */
 
 /* ---- developer settings → research: where things stand, and a tester that opens every research page
