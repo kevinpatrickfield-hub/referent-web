@@ -39,7 +39,7 @@ body.picking #pick{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s
 body.picking #vShow{touch-action:none} /* the swipe is ours, not the page's */
 #pd{position:absolute;top:92px;left:40px;right:40px;text-align:center;color:var(--info);font-style:italic;font-size:15px;line-height:1.35}
 #pb{position:absolute;top:168px;left:50px;right:50px}#pb svg{margin:0!important;max-width:none!important}
-#pt{position:absolute;top:206px;left:44px;right:44px;line-height:1.4;text-align:center;color:var(--info);font-size:13px}
+#pt{position:absolute;top:206px;left:44px;right:44px;line-height:1.4;white-space:pre-line;text-align:center;color:var(--info);font-size:13px}
 #pdots{position:absolute;bottom:calc(62px - var(--cy,0px)*.4);left:60px;right:60px;text-align:center;line-height:0;z-index:4;transition:opacity .6s}#pdots i{display:inline-block;width:20px;height:3px;border-radius:2px;background:#4a4845;margin:0 5px;vertical-align:middle}#pdots i.dn{background:var(--ink)}#pdots i.on{height:6px;width:28px}#pdots i.on:not(.dn){background:#8a8784} /* the 7 as short marks, so they don't echo wonder's 3 dots (Kevin, Dec 20); the chosen one a little thicker */ /* bigger dots, a fainter, thinner ring (Kevin, Dec 20) */ /* the 7: done white, not yet an empty circle; the chosen one ringed, as today is on arrive's ring (Kevin, Dec 20) */body.busy #pdots{opacity:0}
 #edit{position:absolute;top:8px;right:10px;padding:10px;color:var(--info);font-size:13px}
 #name{position:absolute;bottom:0;left:2px;padding:12px;z-index:5;color:var(--info);font-size:12px}
@@ -61,7 +61,7 @@ body.busy #name{opacity:0!important;pointer-events:none!important;transition:opa
 #ov{position:absolute;inset:8%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #q{font-size:17px;line-height:1.3;color:var(--info);font-style:italic;max-width:100%}
 #q.long{font-size:14px}#q.xlong{font-size:13px}#q.xxlong{font-size:12px}
-#sub{color:var(--info);font-size:13px;margin-top:4px}
+#sub{color:var(--info);font-size:13px;margin-top:4px;white-space:pre-line}
 #viz{width:56px;height:56px;margin:14px 0 10px;overflow:visible}
 #words{font-size:13px;letter-spacing:.03em;color:#555}#words.ab{font-size:30px;font-weight:300}#words.ab span{margin:0 14px}
 #words span{margin:0 6px;transition:color .6s}#words span.on{color:var(--ink)}
@@ -146,7 +146,7 @@ const DEFAULTS=[
   Object.assign(P('echo','echo','what is this?','',3,[S('respond',3),S('listen',3),S('reflect',2),S('listen',2),S('reflect',1),S('listen',1)]),{rp:0}),
   Object.assign(P('drift','drift',"what\u2019s on your mind?",'free associate',3,[S('respond',3),S('listen',3),S('quiet',3)],1),{pre:1,skip:true}),
   P('gaze','gaze','','',1,[S('quiet',7)]),
-  Object.assign(P('ask1','ask','','',24,[S('respond',1)]),{qs:Q24,open:1}),
+  Object.assign(P('ask1','ask','','',24,[S('respond',1)]),{qs:Q24,open:1,sound:1}),
   Object.assign(P('ask2','ask · set 2','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[1]}),
   Object.assign(P('ask3','ask · set 3','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[2]}),
   P('stream','pour','','',3,[S('respond',7),S('quiet',3)]), /* no gap: pour runs on time alone and the microphone never opens, so 'nothing is recorded' holds (Kevin, Dec 22) */
@@ -169,7 +169,7 @@ let list;try{list=JSON.parse(localStorage.getItem(KEY)).list}catch(e){}
 if(!Array.isArray(list)){try{const old=JSON.parse(localStorage.getItem('referent-workshop-timer-3')).list.filter(p=>!p.id);if(old.length)list=clone(DEFAULTS).concat(old)}catch(e){}}
 if(!Array.isArray(list))list=clone(DEFAULTS);
 DEFAULTS.forEach(d=>{if(!list.some(p=>p.id===d.id))list.push(clone(d))});
-list.forEach(p=>{if(p.id==='stream')p.gap=0});
+list.forEach(p=>{if(p.id==='stream')p.gap=0;if(p.id==='ask1')p.sound=1});
 ['ask1','askt'].forEach(id=>{const i=list.findIndex(p=>p.id===id),d=DEFAULTS.find(x=>x.id===id);if(i>=0&&!list[i].open)list[i]=clone(d)}); /* the 24 replace the 36 (Kevin, Dec 21) */  
 /* the new names reach a saved list, unless you renamed it yourself (Kevin, Dec 20): share is dwell, the stream is pour (follow stays follow, together), labeling and note are name */
 {const OLD={share:'share',stream:'the stream',note:'labeling',sharew:'share, written',sharev:'share, with video',sharet:'share, together',notet:'note, together'};
@@ -203,6 +203,7 @@ function bars(p){const st=[...(gazeMin(p)?[S('gaze',gazeMin(p))]:[]),...(+p.pre?
 /* before it begins, each practice says plainly what happens to your voice (Kevin, Dec 22). True to the code: the microphone
    opens only for a step that plays back; recordings live in memory and are dropped as soon as they've played */
 function privacy(p){const k=p.steps.map(x=>x.kind),back=k.includes('listen'),two=k.includes('a')||k.includes('b'),speak=two||k.includes('respond')||k.includes('reflect');
+  if(p.sound)return 'answer out loud. a word, a sound, a shout.\nthe microphone hears, but records nothing.';
   if(back)return p.video?'you\u2019ll see and hear yourself, then it\u2019s deleted':'you\u2019ll hear yourself, then it\u2019s deleted';
   if(two)return 'nothing is recorded';if(speak)return 'nothing is recorded. no one will hear this, not even you';return ''}
 const wide=()=>matchMedia('(min-width:760px)').matches;
@@ -312,6 +313,10 @@ function silentWav(){const n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(
   v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 
 /* ---- the dial: one arc per step, as long as the step, filling white (the puck's timed ring); no numbers ---- */
+/* ask (Kevin, Dec 22): no timer. The ring fills only while you make sound, any sound, about 10 seconds of it in all;
+   louder fills faster, and one real shout fills it at once. Then a tap goes on, whenever you're ready. Only loudness is
+   measured: nothing is recorded */
+const SOUND_MS=10000,SHOUT=.25,SHOUT_MS=150;let heard=0,noMic=false,shoutT=0; /* a shout must last a moment, so a tap on the phone isn't one */
 let floor=1,voiced=0;const R=92,GAP=2.2,VOICE=.012,NOTE_MS=10000;let seq=[],arcs=[],idx=0,t0=0,tEnd=0,running=false,tick=0,busy=false,gapS=0,lastVoice=0,noteT0=0,lvl=0;
 const pt=(a,r)=>{const t=(a-90)*Math.PI/180;return[(r*Math.cos(t)).toFixed(2),(r*Math.sin(t)).toFixed(2)]};
 function arc(a,b,r){r=r||R;if(b-a<.05)return'';if(b-a>=359.9)b=a+359.9;const[x1,y1]=pt(a,r),[x2,y2]=pt(b,r);return`M${x1} ${y1}A${r} ${r} 0 ${b-a>180?1:0} 1 ${x2} ${y2}`}
@@ -330,17 +335,17 @@ $('beginBtn').addEventListener('click',()=>{unlock();begin()});
 const devQuick=()=>{try{return parent!==window&&!!parent.referentTester&&!!(parent.referentAllOn&&parent.referentAllOn())}catch(e){return false}};
 async function begin(){
   gapS=+cur.gap||0;seq=flatten(cur);idx=0;running=true;buildDial();$('run').classList.add('on');
-  if(seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&gapS))){await micOn();micOff()}
+  noMic=false;if(seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound)))){if(!await micOn())noMic=true;else micOff()}
   if(running){startStep();requestAnimationFrame(frame)}}
-const needsMic=s=>s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec||gapS>0));
+const needsMic=s=>s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec||gapS>0||!!cur.sound));
 function showQ(r){const q=cur.qs?cur.qs[Math.min(r,cur.qs.length-1)]:(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').classList.toggle('long',q.length>40);$('q').classList.toggle('xlong',q.length>85);$('q').classList.toggle('xxlong',q.length>130)}
 const RP=['say back what you heard, plainly','say how it made you feel'];
 async function startStep(){const s=seq[idx];if(idx===0)bell();else chime();showQ(s.r);if(s.rf&&cur.rp!=null){$('q').textContent=RP[cur.rp];$('q').classList.remove('long','xlong','xxlong')}if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
-  if(idx===0){const pv=privacy(cur);if(pv){$('sub').textContent=pv;setTimeout(()=>{if($('sub').textContent===pv)$('sub').textContent=''},7000)}}
+  if(idx===0&&!noMic){const pv=privacy(cur);if(pv){$('sub').textContent=pv;setTimeout(()=>{if($('sub').textContent===pv)$('sub').textContent=''},7000)}}
   document.querySelectorAll('#words span').forEach(e=>e.classList.toggle('on',e.dataset.k===(s.w||s.kind)));
-  t0=Date.now();tEnd=t0+(devQuick()?Math.max(1200,10000*(+s.min||0)/Math.max(.01,seq.reduce((a,x)=>a+(+x.min||0),0))):s.min*60000);lastTick=0;lastVoice=t0;clearInterval(tick);tick=setInterval(step,200);
+  t0=Date.now();tEnd=t0+(devQuick()?Math.max(1200,10000*(+s.min||0)/Math.max(.01,seq.reduce((a,x)=>a+(+x.min||0),0))):s.min*60000);lastTick=0;lastVoice=t0;heard=0;shoutT=0;clearInterval(tick);tick=setInterval(step,200);
   if(cur.video)showVid(s);
-  if(needsMic(s)){if(await micOn()&&running&&seq[idx]===s){if(s.kind==='gaze'){startRec(true);showVid(s)}else if(s.kind==='respond'&&s.rec)startRec()}}
+  if(needsMic(s)){if(!await micOn()){if(cur.sound)noMic=true}else if(running&&seq[idx]===s){if(s.kind==='gaze'){startRec(true);showVid(s)}else if(s.kind==='respond'&&s.rec)startRec()}}
   else if(s.kind==='listen')listen()}
 /* video: the gaze is the mirror (live), then plays back, silent and looping, while you respond; listen back shows you responding */
 function showVid(s){vid.loop=false;vid.muted=true;
@@ -351,6 +356,7 @@ function showVid(s){vid.loop=false;vid.muted=true;
 let lastTick=0;
 const talking=()=>cur.talk&&seq[idx].kind==='respond'&&stream;
 function step(){if(!running||busy)return;const now=Date.now();
+  if(cur.sound&&seq[idx].kind==='respond'&&!devQuick()){lastTick=now;if(noMic){fill(idx,1);if(!seq[idx].cued){seq[idx].cued=1;$('sub').textContent='the microphone isn\u2019t available. tap to go on'}return}fill(idx,heard/SOUND_MS);if(heard>=SOUND_MS&&!seq[idx].cued){seq[idx].cued=1;$('sub').textContent='tap to go on'}return}
   if(talking()&&lastTick&&now-lastVoice>1000){t0+=now-lastTick;tEnd+=now-lastTick}lastTick=now;fill(idx,(now-t0)/(tEnd-t0));
   if(noteT0&&now-noteT0>=NOTE_MS)endNote();
   if(!cur.talk&&seq[idx].kind==='respond'&&gapS&&stream&&now-lastVoice>gapS*1000){stopEarly();return}
@@ -364,7 +370,7 @@ async function stopEarly(){running=false;clearInterval(tick);bell();await stopRe
 async function stopAll(){$('pz').setAttribute('d','');running=false;clearInterval(tick);await stopRec();micOff();forget();forgetGaze();wake(false);$('run').classList.remove('on');afterRun()}
 $('endBtn').addEventListener('click',()=>stopAll());
 $('nextBtn').addEventListener('click',()=>{if(running&&!busy)advance()});
-$('dw').addEventListener('click',()=>{if(running&&!busy&&cur&&cur.open&&seq[idx].kind!=='note'&&Date.now()-t0>2500)advance()}); /* ask: a tap goes on to the next question */
+$('dw').addEventListener('click',()=>{if(running&&!busy&&cur&&cur.open&&seq[idx].kind!=='note'&&Date.now()-t0>2500&&(!cur.sound||seq[idx].kind!=='respond'||noMic||heard>=SOUND_MS||devQuick()))advance()}); /* ask: a tap goes on to the next question */
 
 /* name: hold the dial to speak, let go to finish (at most 10 seconds), as everything else here is held (Kevin, Dec 22).
    The silence before and after the words is noted, so playback runs word after word with a short breath between */
@@ -381,6 +387,7 @@ function frame(){if(!running)return;const s=seq[idx],now=Date.now();let h='';
   if(stream){const l=level();floor=l<floor?l:floor+(l-floor)*.003;const dt=Math.min(100,now-(frame.t||now));frame.t=now;
    /* speech, not a tap: voice must last about half a second (a word or two) before it counts */
    voiced=l>Math.max(VOICE,floor*3)?voiced+dt:Math.max(0,voiced-dt*.5);if(voiced>=450)lastVoice=now;  /* voice is well above the room's own noise, which a laptop mic often lifts */
+   if(cur.sound&&s.kind==='respond'&&heard<SOUND_MS){const th=Math.max(VOICE,floor*3);shoutT=l>=SHOUT?shoutT+dt:0;if(shoutT>=SHOUT_MS)heard=SOUND_MS;else if(l>th)heard+=dt*Math.min(4,l/th/1.5)}
    if(noteT0&&l>Math.max(VOICE,floor*3)){const t=now-noteT0;if(noteA==null)noteA=t;noteZ=t}
    lvl=lvl*.7+Math.min(1,l*12)*.3}
   /* cutting the silences: the recording pauses after 1.2 seconds without voice, and resumes when you speak again */
