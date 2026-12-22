@@ -40,7 +40,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 
 <style>
 #home{display:grid;place-items:center}
-#stoneWrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+#stoneWrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px}
 #stone{width:min(94vw,440px,62vh);height:auto;overflow:visible}
 html.in #stone{width:288px;transform:translateY(-26.5px)}
 html.in #how{bottom:0;left:2px;padding:8px 12px}html.in #how span{width:22px;height:26px;font-size:24px}html.in #name{bottom:0;right:2px;padding:12px}html.in #name span{font-size:12px}
@@ -71,14 +71,23 @@ body.fresh #how span{color:var(--ink)}
 #note.shown{opacity:1;transition:opacity 2.4s ease}
 /* the breath fades in as a sit begins (fill-opacity), so it never appears with a jump */
 .breath{transform-box:fill-box;transform-origin:center;animation:br 10s ease-in-out infinite,brin 2.5s ease-out both}
-@keyframes brin{from{fill-opacity:0}to{fill-opacity:1}}
+@keyframes brin{from{fill-opacity:0;opacity:0}to{fill-opacity:1;opacity:1}}
 /* stone mode: the grown light becomes the breath at its fullest, then breathes out */
 .breath.full{animation:br 10s ease-in-out -5s infinite}
 @keyframes br{0%,100%{transform:scale(.3);opacity:.12}50%{transform:scale(1);opacity:.95}}
+/* the breath as an HTML layer over the stone (Dec 22): iPhone animates an SVG shape's scale in whole-pixel steps, which read as
+   jitter; a composited layer drawn at full size and scaled down moves smoothly. At its fullest it stops short of the circle,
+   with a black gap as wide as the circle's line all round (Kevin, Dec 22) */
+#breathO{position:absolute;pointer-events:none;opacity:0;z-index:1}
+#breathO.on{animation:brin 2.5s ease-out both}
+#breathO i{position:absolute;inset:0;border-radius:50%;background:var(--ink);will-change:transform,opacity;transform:scale(.3);opacity:.12;backface-visibility:hidden}
+#breathO.on i{animation:br 10s ease-in-out infinite}
+#breathO.on.full i{animation:br 10s ease-in-out -5s infinite}
 </style>
 <main id="home" class="screen" aria-label="Press and hold to sit">
   <div id="stoneWrap">
     <svg id="stone" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+    <div id="breathO" aria-hidden="true"><i></i></div>
     
   </div>
 </main>
@@ -369,6 +378,12 @@ function setHold(p){holdP=p;if(!sitting)FADE(p); /* the hold fades the corners w
   g.style.transition='none';g.style.opacity=(.95*p).toFixed(3);g.style.transform=sc;
   if(!sitting){w.style.transition='none';w.style.transform=sc}
 }
+/* the breath's layer sits over the window's centre; its fullest radius leaves a gap as wide as the circle's line (11) inside the circle's inner edge */
+const BREATH_R=DOTR-5.5-11;
+function placeBreath(){const o=$('breathO'),w=$('stoneWrap'),s=$('stone').getBoundingClientRect(),b=w.getBoundingClientRect();if(!s.width||!w.offsetWidth)return;
+  const z=b.width/w.offsetWidth,k=s.width/400/z,r=BREATH_R*k,cx=(s.left-b.left)/z+(s.width/z)/2+WX*k,cy=(s.top-b.top)/z+(s.height/z)/2+WY*k;
+  Object.assign(o.style,{left:(cx-r).toFixed(2)+'px',top:(cy-r).toFixed(2)+'px',width:(2*r).toFixed(2)+'px',height:(2*r).toFixed(2)+'px'})}
+addEventListener('resize',()=>{if(sitting)placeBreath()});
 /* stone mode: the window's colour for n sits today */
 const DOT0=.3; // the resting dot's size, as a share of the window (the breath's smallest size too)
 const colourFor=n=>n<=0?null:n>=SITS?'var(--ink)':COLS[n-1];
@@ -398,10 +413,9 @@ function render(){
   paintRing(false);
   setFill(0);paintWindow(n,0);
   $('fadeB').style.display=J.stone?'none':'';
-  $('wBreath').classList.toggle('breath',sitting);
+  placeBreath();$('breathO').classList.toggle('on',sitting);$('breathO').classList.toggle('full',sitting&&J.stone);
   {const l=$('sitLine');l.style.opacity=sitting?1:0;if(!sitting)setTimeout(()=>{if(!sitting){l.style.transition='opacity 1.2s ease';l.setAttribute('stroke-dashoffset',(2*Math.PI*RING).toFixed(2));void l.getBoundingClientRect();l.style.transition=''}},1300)}
-  $('wBreath').classList.toggle('full',sitting&&J.stone);
-  if(sitting)$('wBreath').removeAttribute('opacity');else $('wBreath').setAttribute('opacity','0');
+
   for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','4.6');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
     else{d.setAttribute('r','3.7');d.setAttribute('fill','none');d.setAttribute('stroke',i===n&&J.start&&!J.closed?'var(--ink)':'var(--dim)');d.setAttribute('stroke-width','1.4')}} /* the next sit: a white rim, as today on the ring (v0.68) */
   /* arrive's mark (v0.70): a dot where the window ring was; grey, white once the day is complete; it gives way to the breath during a sit, and to the colour in stone mode */
@@ -431,7 +445,7 @@ function noSleep(on){try{
     nsv.addEventListener('timeupdate',()=>{if(nsv.currentTime>.5)nsv.currentTime=Math.random()});document.body.appendChild(nsv)}
   if(on){const q=nsv.play();if(q&&q.catch)q.catch(()=>{})}else nsv.pause()}catch(e){}}
 function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition='';e.style.opacity=''}});parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}}
-function FADE(p){if(document.body.classList.contains('busy'))return;['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition=p>0?'none':'';e.style.opacity=p>0?String(1-p):''}});try{parent!==window&&parent.referentFade&&parent.referentFade(p)}catch(e){}} /* the hold draws the sign in as the corners fade; let go and they come back (Kevin, Dec 19) */ /* the corners fade while a practice runs (Kevin, Dec 19) */
+let fadeLast=-1;function FADE(p){if(document.body.classList.contains('busy'))return;if(p>0&&p<1&&Math.abs(p-fadeLast)<.04)return;fadeLast=p; /* fewer writes per frame across the two pages while the hold draws (Dec 22: the start felt jittery) */['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition=p>0?'none':'';e.style.opacity=p>0?String(1-p):''}});try{parent!==window&&parent.referentFade&&parent.referentFade(p)}catch(e){}} /* the hold draws the sign in as the corners fade; let go and they come back (Kevin, Dec 19) */ /* the corners fade while a practice runs (Kevin, Dec 19) */
 async function wake(on){BUSY(on);noSleep(on);try{
   if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen');
     wl.addEventListener('release',()=>{if(sitting&&!document.hidden)wake(true)})}
