@@ -135,8 +135,7 @@ st.textContent=`
 #rs .saw{display:grid;place-items:center;width:200px;height:80px;margin-top:6px}#rs .saw svg{width:104px;height:104px;overflow:visible}#rs .saw path{transition:stroke .5s ease}
 #rs .ar{position:absolute;left:0;right:0;top:6px;margin:0;text-align:center}
 #rsc{position:absolute;inset:0;z-index:8;opacity:0;transition:opacity .5s ease}#rsc.on{opacity:1}
-#rsc .fd{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 56px);bottom:calc(var(--sb,0px) + 70px);border-radius:3px;touch-action:none;box-shadow:inset 0 0 0 1px #2a2a2a}#rsc .fd.lit{box-shadow:none}
-#rsc.full .fd{left:0;right:0;top:0;bottom:0;border-radius:0}#rsc.full button{text-shadow:0 0 8px rgba(0,0,0,.55)}
+#rsc .fd{position:absolute;left:15vw;width:70vw;height:70vw;bottom:calc(var(--sb,0px) + 96px);border-radius:3px;touch-action:none;box-shadow:inset 0 0 0 1px #2a2a2a}#rsc .fd.lit{box-shadow:none}
 #rsc .pk{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;border:2.5px solid #faf9f6;box-shadow:0 0 0 1px #000;opacity:0;transition:opacity .3s ease;pointer-events:none}#rsc .pk.on{opacity:1}
 #rsc button{position:absolute;color:var(--ink);font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 18px;transition:opacity .3s ease}#rsc button.hid{opacity:0;pointer-events:none}
 #rsc .bk{left:4px;top:calc(env(safe-area-inset-top,0px) + 8px);width:48px;display:grid;place-items:center;padding:0}#rsc .bk svg{width:12px;height:20px}
@@ -272,12 +271,12 @@ const wDue=kind=>{if(!measOn())return false;
   if(!scWeek())return !(R.w||[]).some(e=>e.kind===kind&&dkey(e.at)===dkey(Date.now()));
   const l=(R.w||[]).filter(e=>e.kind==='week').slice(-1)[0];return !l||dkey(Date.now())!==dkey(l.at)&&Date.now()-l.at>6.5*DAY};
 /* the wheel: hue round the circle; white at the centre, the full colour two thirds out, darkening to the rim */
-const hsl=(h,r)=>r<=.62?[h,1,1-.5*r/.62]:[h,1,.5-.4*(r-.62)/.38];
+const hsl=(h,r)=>[h,1,1-r]; /* the whole top edge white, the full colour halfway down, the bottom edge black (Dec 22) */
 const hex=([h,s,l])=>{const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l),c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*c).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)};
 /* the colour field (Kevin, Dec 22: "I like a field square… most of the screen, so maybe a rectangle"): hue across,
    white at the top through the full colour to dark at the bottom, hidden: it starts black, and as you press and move
-   the window becomes the colour under your finger; let go and it stays, SELECT keeps it. A switch in research makes
-   it the whole screen. A chosen colour is never shown
+   the square becomes the colour under your finger; let go and it stays, SELECT keeps it. A square well inside the
+   screen, low enough for a thumb to reach every edge, so the map is learned by feel; past an edge, the edge's colour holds (Kevin, Dec 22). A chosen colour is never shown
    again in the app: you see it only while choosing */
 const fld=document.createElement('div');fld.id='rsc';fld.hidden=true;
 const HUES='linear-gradient(to right,'+[0,60,120,180,240,300,360].map(h=>hex([h,1,.5])).join(',')+')';
@@ -288,13 +287,13 @@ function colour(then,back,kind,extra){let pick=null,pc=null,pt=null;
   if(!fld.parentNode)box.after(fld);
   fld.innerHTML=`<div class="fd"><i class="pk"></i></div><button class="bk" data-c="back" aria-label="back">${BACK}</button>
     <button class="sk" data-c="l">SKIP</button><button class="dn hid" data-c="r">SELECT</button>`;
-  fld.querySelector('.fd').style.background='#000';fld.classList.toggle('full',!!(R.cfg&&R.cfg.cfull)); /* the field is hidden: press and move, and the window becomes the colour under your finger (Kevin, Dec 22) */
+  fld.querySelector('.fd').style.background='#000'; /* the field is hidden: press and move, and the window becomes the colour under your finger (Kevin, Dec 22) */
   fld.hidden=false;void fld.offsetWidth;pc=pause();pt=pause();const pc0=pc;setTimeout(()=>{fld.classList.add('on');if(pc===pc0&&!pick){pc=pause();pt=pause()}},box.classList.contains('on')?0:620);
   const A={back:()=>{off();back()},l:()=>keep({skip:true}),r:()=>{if(pick)keep(pick)}};
   fld.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>A[b.dataset.c]());
   const fd=fld.querySelector('.fd'),pk=fld.querySelector('.pk');
   const at=e=>{if(pc)pc();const b=fd.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),y=Math.max(0,Math.min(1,(e.clientY-b.top)/b.height));
-    const h=Math.min(359.9,x*360),v=hsl(h,Math.min(y,.999)),c=hex(v);pick={hex:c,h:Math.round(h),s:100,l:Math.round(v[2]*100),x:+x.toFixed(3),y:+y.toFixed(3)};
+    const h=Math.min(359.9,x*360),v=hsl(h,y),c=hex(v);pick={hex:c,h:Math.round(h),s:100,l:Math.round(v[2]*100),x:+x.toFixed(3),y:+y.toFixed(3)};
     fd.style.background=c;fd.classList.add('lit');fld.querySelector('.dn').classList.remove('hid')};
   fd.onpointerdown=e=>{fd.setPointerCapture(e.pointerId);at(e);fd.onpointermove=at};
   fd.onpointerup=fd.onpointercancel=()=>{fd.onpointermove=null}}
@@ -573,8 +572,7 @@ function page(){
       <button class="ln" data-a="study">weekly questions and scales: ${studyOn()?'on':'off (journal only)'}</button>
       <button class="ln" data-a="meas">colour and quick scales: ${measOn()?'on':'off'}</button>
       <button class="ln" data-a="scw">quick scales: ${scWeek()?'once a week, about the last week':'with each entry, about right now'}</button>
-            <button class="ln" data-a="cfull">colour: ${R.cfg&&R.cfg.cfull?'the whole screen':'a window'}</button>
-      <button class="ln" data-a="t" data-t="meas">tester: colour and quick scales</button>
+                  <button class="ln" data-a="t" data-t="meas">tester: colour and quick scales</button>
       <button class="ln" data-a="change">change</button>
       <button class="ln" data-a="send">send answers</button>
       <span class="ln h">tester: each page as it appears</span>
@@ -589,7 +587,7 @@ function page(){
       <span class="ln h">tester: the real thing</span>
       <button class="ln" data-a="skip">move to the next check-in</button>
       <button class="ln" data-a="reset">reset research (asks again)</button></div>`,{
-      back:close,cfull:()=>{R.cfg=Object.assign({},R.cfg,{cfull:!(R.cfg&&R.cfg.cfull)});save();draw()},scw:()=>{R.cfg=Object.assign({},R.cfg,{scw:scWeek()?'entry':'week'});save();draw()},meas:()=>{R.cfg=Object.assign({},R.cfg,{meas:!measOn()});save();draw()},study:()=>{R.cfg=Object.assign({},R.cfg,{study:!studyOn()});save();draw()},change:()=>optIn(draw),send:()=>send().then(draw),t:b=>trial(b.dataset.t,draw),
+      back:close,scw:()=>{R.cfg=Object.assign({},R.cfg,{scw:scWeek()?'entry':'week'});save();draw()},meas:()=>{R.cfg=Object.assign({},R.cfg,{meas:!measOn()});save();draw()},study:()=>{R.cfg=Object.assign({},R.cfg,{study:!studyOn()});save();draw()},change:()=>optIn(draw),send:()=>send().then(draw),t:b=>trial(b.dataset.t,draw),
       skip:()=>{if(!R.joined){flash('not taking part');return}const d=dayNow(),n=CHECKS.find(x=>x>d&&(hasS(x)||hasV(x)));if(!n){flash('no check-ins left');return}
         R.joined-=(n-d)*DAY;later=false;save();box.hidden=true;box.classList.remove('on');if(!offer())draw()},
       reset:()=>{R={};later=false;save();clearClips();draw()}})};
