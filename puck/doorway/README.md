@@ -2,17 +2,17 @@
 
 Dream as the puck's doorway. `index.html` is the mockup, where the design is worked out. The rest of this folder is the same design as firmware for the puck (Waveshare ESP32-S3-Touch-AMOLED-1.75, 466 × 466 round AMOLED).
 
-- **Firmware 0.6** follows mockup v0.16 at its defaults: Kevin's drawn eye, closed all night (white lines on black; in the morning the lid slowly rolls open to uncover the iris, lifting a little more as you go slowly into the black pupil, a thin white rim left round the edge), the long press, the dream told inside the pupil, its words one at a time (tap to keep one), the white rim drawing in to become the point, origin, the day's resting face (the point with "referent" and "am I dreaming?" round a compass watch that tells neither the time nor north; a 1-second hold at the centre blooms origin back), and the evening as a mirror of the morning (origin draws back into the point, the point opens into the iris and its black pupil with no lid, you go into the pupil to say "am I dreaming?" three times, then back out as the lid and lashes come into view, and the lid closes for the night).
+- **Firmware 0.7** follows mockup v0.17 at its defaults: Kevin's drawn eye, closed all night (white lines on black; in the morning the lid slowly rolls open to uncover the iris, lifting a little more as you go slowly into the black pupil, a thin white rim left round the edge), the long press, the dream told inside the pupil, its words one at a time (tap to keep one), the white rim drawing in to become the point, origin (its lines swelling out across most of the puck, then shrinking as they turn to lock home), the day's resting face (the point with "referent" and "am I dreaming?" round a compass watch that tells neither the time nor north; a 1-second hold at the centre blooms origin back), and the evening as a mirror of the morning (origin draws back into the point, the point opens into the iris and its black pupil with no lid, you go into the pupil to say "am I dreaming?" three times, then back out as the lid and lashes come into view, and the lid closes for the night).
 - **See it without the puck:** `sim/` (live at `/puck/doorway/sim/`). It runs the same C code as the puck, compiled to WebAssembly.
 - **Stills:** `frames/sheet.png`, rendered from the same code (`tools/frames.c`).
-- **Flash it:** `release/door-puck-0.6.bin` at address `0x0`, the same way as arrive (see `../arrive/README.md`, "Flashing the puck"). Set the clock the same way too.
+- **Flash it:** `release/door-puck-0.7.bin` at address `0x0`, the same way as arrive (see `../arrive/README.md`, "Flashing the puck"). Set the clock the same way too.
 
 ```
 core/       door.c: the doorway, its drawing (lines, discs, type, the six signs); glyphs.h and signs.h are generated
 firmware/   ESP-IDF 5.4 project; the board driver is arrive's (../arrive/firmware/main/board.c)
 sim/        browser simulator (core compiled to door.wasm)
 tools/      gen-glyphs.py (Inter, SIL Open Font License), gen-signs.js (home/signs.js), frames.c, build-sim.sh
-release/    door-puck-0.6.bin
+release/    door-puck-0.7.bin
 ```
 
 ## Decisions
