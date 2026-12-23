@@ -71,11 +71,13 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 /* test settings: hold the corner name 5 s */
 #wsTag{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);top:calc(env(safe-area-inset-top,0px) + 12px);font-size:15px;letter-spacing:.04em;color:#faf9f6;pointer-events:none;z-index:5}
 #wsTag{transition:opacity .6s ease}body:has(#home.away) #wsTag{opacity:0} /* on home only: inside dream it sat on top of DONE and skip (Dec 23) */
-#test{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1));transform-origin:0 0;background:#000;z-index:8;display:flex;align-items:center;justify-content:center}
-#test div{display:flex;flex-direction:column;align-items:flex-start}
+#test{position:fixed;inset:0;background:#000;z-index:8;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 56px) calc(env(safe-area-inset-right,0px) + 28px) calc(env(safe-area-inset-bottom,0px) + 40px) calc(env(safe-area-inset-left,0px) + 28px);box-sizing:border-box;overscroll-behavior:contain} /* the whole screen, below the clock, and it scrolls (Dec 23) */
+#test .tIn,#test #tMoreBox,#test .tApart{display:flex;flex-direction:column;align-items:flex-start;max-width:420px}#test #tMoreBox[hidden]{display:none}#test #tMoreBox{padding-left:14px;border-left:1px solid #2a2a2a;margin:2px 0 8px}#test .tSamH{margin-top:10px}
+#test .tFTRow{display:flex;flex-wrap:wrap;align-items:center;margin-bottom:10px}#test .tFTRow #tFT{font-size:19px}#test #tMore{color:var(--grey)}
+#test .tApart{margin-top:56px;padding-top:18px;border-top:1px solid #2a2a2a;align-self:stretch}#test .tApart #tReset{color:#8a5a55}#tResetAsk{display:flex;flex-direction:column;align-items:flex-start}
 #test button{padding:10px 0;font-size:16px}
 #test .h{color:var(--grey);font-size:13px;margin-bottom:6px}
-#test{gap:34px}#tVers{display:grid!important;grid-template-columns:auto auto;column-gap:14px;row-gap:2px;align-items:center}#tVers .h{grid-column:1/3}#tVers .nm{font-size:13px;color:var(--grey)}#tVers .ds{display:flex}#tVers .ds button{padding:8px 5px;font-size:0;line-height:0}#tVers .ds i{display:block;width:9px;height:9px;border-radius:50%;border:1.25px solid #8a8784;box-sizing:border-box}#tVers .ds i.on{background:var(--ink);border-color:var(--ink)} /* each practice's 3 versions: the one now is filled; tap a dot to go to it (Kevin, Dec 21) */
+#tVers{margin-top:14px;display:grid!important;grid-template-columns:auto auto;column-gap:14px;row-gap:2px;align-items:center}#tVers .h{grid-column:1/3}#tVers .nm{font-size:13px;color:var(--grey)}#tVers .ds{display:flex}#tVers .ds button{padding:8px 5px;font-size:0;line-height:0}#tVers .ds i{display:block;width:9px;height:9px;border-radius:50%;border:1.25px solid #8a8784;box-sizing:border-box}#tVers .ds i.on{background:var(--ink);border-color:var(--ink)} /* each practice's 3 versions: the one now is filled; tap a dot to go to it (Kevin, Dec 21) */
 #test .tSm{font-size:13px;color:var(--grey);margin-left:10px}#test .tSm[hidden]{display:none}
 #test .ver{color:var(--dim);font-size:11px;margin-top:14px}
 /* tester mode: a row of test buttons under the screen, outside the Light-sized frame */
@@ -102,30 +104,35 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
   </div>
   <button id="out" aria-label="back"></button>
   <section id="ftPage" aria-live="polite"><div class="ic"></div><div class="t"></div><div class="w"></div></section>
-  <section id="test" hidden>
-    <div>
+  <section id="test" hidden> <!-- one page you can scroll: the field test first, the rest folded away, reset apart at the bottom (Kevin, Dec 23: "wild and hard to use") -->
+    <div class="tIn">
       <span class="h">test settings</span>
-      <button id="tDev"></button>
-      <button id="tReal"></button>
-      <button id="tOpening"></button>
-      <button id="tPlayOpening">play the opening</button>
-      <button id="tResearch">research</button>
-      <button id="tDream">dream’s settings</button>
-      <button id="tGather" hidden>gather</button> <!-- the old circle gather, off the menu (Kevin, Dec 22) -->
-      <button id="tPhoto"></button>
-      <button id="tTalk"></button>
-      <button id="tInvite">droplet: I was invited</button>
-      <button id="tDrop">try the drop, with your voice</button>
-      <button id="tPair">witness for two</button>
-      <button id="tDreamOpen">open dream</button>
-      <span class="nm">sample gallery</span><span><button class="tSam" data-c="7">7 s</button> <button class="tSam" data-c="10">10 s</button> <button class="tSam" data-c="20">20 s</button></span>
-      <span><button id="tFT"></button> <button id="tFTNext" class="tSm">next day</button> <button id="tFTAgain" class="tSm">start over</button></span> <!-- field test no. 1, workshop only (Dec 23) -->
-      <button id="tReset">reset everything</button>
-      <span id="tResetAsk" hidden><span class="h">erase all of this copy’s progress?</span><button id="tResetYes">yes, erase it, and keep dreams</button><button id="tResetDreams">yes, erase it, dreams too</button></span>
+      <div class="tFTRow"><span><button id="tFT"></button> <button id="tFTNext" class="tSm">next day</button> <button id="tFTAgain" class="tSm">start over</button></span></div>
+      <button id="tMore" aria-expanded="false">more settings</button>
+      <div id="tMoreBox" hidden>
+        <button id="tDev"></button>
+        <button id="tReal"></button>
+        <button id="tOpening"></button>
+        <button id="tPlayOpening">play the opening</button>
+        <button id="tResearch">research</button>
+        <button id="tDream">dream’s settings</button>
+        <button id="tGather" hidden>gather</button> <!-- the old circle gather, off the menu (Kevin, Dec 22) -->
+        <button id="tPhoto"></button>
+        <button id="tTalk"></button>
+        <button id="tInvite">droplet: I was invited</button>
+        <button id="tDrop">try the drop, with your voice</button>
+        <button id="tPair">witness for two</button>
+        <button id="tDreamOpen">open dream</button>
+        <span class="nm tSamH">sample gallery</span><span><button class="tSam" data-c="7">7 s</button> <button class="tSam" data-c="10">10 s</button> <button class="tSam" data-c="20">20 s</button></span>
+        <div id="tVers"></div>
+      </div>
       <button id="tClose">close</button>
+      <div class="tApart">
+        <button id="tReset">reset everything</button>
+        <span id="tResetAsk" hidden><span class="h">erase all of this copy’s progress?</span><button id="tResetYes">yes, erase it, and keep dreams</button><button id="tResetDreams">yes, erase it, dreams too</button></span>
+      </div>
       <span class="ver" id="ver"></span>
     </div>
-    <div id="tVers"></div>
   </section>
 </main>
 <nav id="tbar" aria-label="tester"></nav>
@@ -363,7 +370,7 @@ const TK=.24,TW=(r,near)=>AW*(1+(near?1:-1)*TK*r/AL);
 /* a small circle on each axis, between orient and the sign (Kevin): it appears, empty, once the practice's first
    7 days are done (which opens the next one), and fills white with the line when the whole journey is complete */
 $('pips').innerHTML=ANG.map((d,i)=>{const a=d*Math.PI/180;return `<i class="pip" data-i="${i}" style="left:${(180+106*Math.cos(a)).toFixed(1)}px;top:${(210+106*Math.sin(a)).toFixed(1)}px"></i>`}).join('');
-window.referentSigns=()=>APPS.map(a=>FT()&&a.id==='witness'?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${referentSign.day('witness','#faf9f6',0)}</svg>`:bare(a.sign)); /* field test: witness is the eye in origin (Dec 23) */
+window.referentSigns=()=>APPS.map(a=>FT()?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${referentSign.day(SN[a.sign],'#faf9f6',0)}</svg>`:bare(a.sign)); /* field test: origin's signs are home's (Dec 23) */ /* field test: witness is the eye in origin (Dec 23) */
 /* a lesson opens once its practice's first 7 days are done, as its small circle appears (Kevin, Dec 16) */
 window.referentAllOn=()=>!!H.all; /* locks off opens flow and carry too, for testing (Kevin, Dec 19) */
 window.referentOpen=()=>APPS.map(a=>H.all||passed[a.id]());
@@ -505,6 +512,7 @@ const resetAll=async dreams=>{
   for(const n of ['referent-home-look','referent-gather-letters'].concat(dreams?['referent-dream']:[]))try{indexedDB.deleteDatabase(n)}catch(e){}
   H={all:false,tester:false};save();referentResearch.reset();$('tResetAsk').hidden=true;$('tReset').hidden=false;$('test').hidden=true;window.referentHome()};
 $('tResetYes').onclick=()=>resetAll(false);$('tResetDreams').onclick=()=>resetAll(true);
+$('tMore').onclick=()=>{const b=$('tMoreBox');b.hidden=!b.hidden;$('tMore').setAttribute('aria-expanded',String(!b.hidden));$('tMore').textContent=b.hidden?'more settings':'fewer settings'};
 $('tClose').onclick=()=>{$('test').hidden=true;$('tResetAsk').hidden=true;$('tReset').hidden=false};
 $('tResearch').onclick=()=>{$('test').hidden=true;referentResearch.page()};
 /* dream mode (Dec 22; night.js): origin folds into the eye at night, and the closed eye is the first thing in the morning */

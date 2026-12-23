@@ -491,10 +491,10 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 /* ---- the sit ---- */
 function beginSit(){
   
-  sitting=true;t0=Date.now();dur=J.short?10e3:MINS*60e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);referentTrack.start();if(FT){bell();if(!J.ever)ftSay('sit for 3 minutes.','no bell? turn up your volume.',9000)} /* a bell to begin (Kevin, Dec 23) */buzz(120);render();lineRun();if(J.stone)setHold(0);
+  sitting=true;t0=Date.now();dur=J.short?10e3:MINS*60e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);referentTrack.start();if(FT){bell();if(!J.ever){if(ftSaid)ftSay('','no bell? turn up your volume.',9000);else ftSay('sit for 3 minutes.','no bell? turn up your volume.',9000)}} /* a bell to begin (Kevin, Dec 23) */buzz(120);render();lineRun();if(J.stone)setHold(0);
   timer=setInterval(tick,250);tick();
 }
-function ftSay(a,b,ms){const l=$('ftLine');if(!l)return;l.innerHTML=a+(b?'<small>'+b+'</small>':'');l.classList.add('on');clearTimeout(ftSay.t);ftSay.t=setTimeout(()=>l.classList.remove('on'),ms||4200)}
+function ftSay(a,b,ms){const l=$('ftLine');if(!l)return;l.innerHTML=a+(b?'<small>'+b+'</small>':'');l.classList.add('on');clearTimeout(ftSay.t);if(ms!==0)ftSay.t=setTimeout(()=>l.classList.remove('on'),ms||4200)}
 function cancelSit(){referentTrack.stop();clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;save();wake(false);setHold(0);render()}
 function finish(at){
   clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;wake(false);releaseHold(1400);
@@ -604,7 +604,7 @@ function holdStart(e){
     holdRaf=requestAnimationFrame(f)};
   holdRaf=requestAnimationFrame(f);
 }
-function holdEnd(){if(!holding)return;holding=false;cancelAnimationFrame(holdRaf);if(FT&&!sitting&&!starting&&!J.ever)ftSay('hold the screen'); /* only once a touch lets go early: no words before that */if(sitting||starting)setHold(1);else windBack();if(!sitting)noSleep(false)}
+function holdEnd(){if(!holding)return;holding=false;cancelAnimationFrame(holdRaf);if(sitting||starting)setHold(1);else windBack();if(!sitting)noSleep(false)}
 /* the bold ring fades once its moment is over */
 function releaseHold(ms){const h=$('wHold'),g=$('wGrow');h.style.transition='opacity '+ms+'ms ease';h.style.opacity='0';
   g.style.transition='opacity '+ms+'ms ease';g.style.opacity=0;
@@ -722,7 +722,13 @@ referentWord($('paneWord'),'ma');
 window.referentHowNow=()=>({stage:howStage(),text:[howLine()],tips:['Interrupted? Hold it again to stop. That one won\'t count.']});
 function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-home-seen-arrive')}catch(e){}
   if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full)firstSeen()}else if(full)render()}
-window.referentShown=()=>lessonSync(true);
+window.referentShown=()=>{lessonSync(true);ftInvite(5000)};
+/* field test: before the first sit, "hold the screen" fades in 5 s after arrive opens (Kevin, Dec 23), and at once after a tap
+   or a hold let go early (the circle itself does nothing, so a tap there lands here too). It stays until a hold begins */
+let ftT=0,ftDown=0,ftSaid=false; /* ftSaid: the length has been told before the hold (Kevin, Dec 23: tell them how long before they start) */
+function ftInvite(ms){clearTimeout(ftT);if(!FT||J.ever||sitting||starting)return;ftT=setTimeout(()=>{if(!J.ever&&!sitting&&!starting&&!holding)ftSay('hold the screen<br>to sit for 3 minutes.','',0);ftSaid=true},ms)}
+addEventListener('pointerdown',e=>{ftDown=Date.now();if(FT&&!J.ever&&!e.target.closest('button')){clearTimeout(ftT);const l=$('ftLine');if(l)l.classList.remove('on')}},true);
+addEventListener('pointerup',e=>{if(FT&&!J.ever&&!sitting&&!starting&&!e.target.closest('button')&&Date.now()-ftDown<HOLD)ftInvite(400)},true);
 lessonSync(false);
 render();
 }
