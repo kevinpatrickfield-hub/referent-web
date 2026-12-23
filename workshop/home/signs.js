@@ -59,7 +59,7 @@ const DAY={
     :L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)),
   wonder:(c,d)=>[[0,-20],[-24,20],[24,20]].map(([x,y])=>d?D(c,x,y,10):OW(c,x,y,7.7,4.6)).join(''),
   incense:(c,d)=>d?`<path d="M-15 33C-9 33 -6 24.5 0 24.5C6 24.5 9 33 15 33Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`:G.incense(c), /* done: a little ash; smoke only while it burns */
-  /* witness, an eye (Kevin, Dec 23): empty, then one solid pupil */
-  witness:(c,d)=>P(c,'M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z')+(d?D(c,0,0,12):'')};
+  /* witness, an eye (Kevin, Dec 23): a large hollow iris touching both lids; done, a solid pupil inside it */
+  witness:(c,d)=>P(c,'M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z')+OW(c,0,0,21.75,4.6)+(d?D(c,0,0,10.5):'')};
 window.referentSign={meter,day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
 })();
