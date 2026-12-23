@@ -109,6 +109,8 @@ st.textContent=`
 #rs .ch{text-align:center;font-size:14px;color:var(--ink);min-height:20px;margin-top:14px}
 #rs textarea{width:100%;height:150px;margin-top:6px;resize:none;background:transparent;border:0;outline:none;color:var(--ink);font:16px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:text;user-select:text;caret-color:var(--ink)}
 #rs .note{position:absolute;left:0;right:0;bottom:0}
+html.keys #rs .nb{bottom:calc(413px - var(--kr,413px) + 4px)}html.keys #rs .rx:has(textarea){bottom:calc(413px - var(--kr,413px) + 52px);display:flex;flex-direction:column}
+html.keys #rs .rx textarea{flex:1;height:auto;min-height:0}html.keys #rs .rx:has(textarea)>*{flex-shrink:0}html.keys #rs .rx:has(textarea)>textarea{flex-shrink:1}html.keys #rs .rx .note,html.keys #rs .rx .wr{display:none} /* the keys are up: the words take the room between the question and the buttons */
 #rs .rx:has(~.dots)>:first-child{margin-top:26px!important}#rs .dots{position:absolute;left:0;right:0;top:44px;display:flex;gap:7px;justify-content:center}
 #rs .dots i{width:6px;height:6px;border-radius:50%;background:var(--dim)}#rs .dots i.on{background:var(--ink)}
 #rs .ctr{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center}
