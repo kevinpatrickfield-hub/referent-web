@@ -6,7 +6,7 @@ const L=(c,x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stro
 const P=(c,d)=>`<path d="${d}" stroke="${c}"${A}/>`;
 const O=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}"${A}/>`;
 const D=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
-const KNOW_REST=true; /* know as a musical rest (Dec 23); false: the dot on a line */
+const KNOW_SHAPE='triangle'; /* know (Dec 23): 'triangle' (Kevin's), 'rest' (the long block on a line) or 'dot' (the dot on a line) */
 let uid=0;const WD=15; /* witness: half the distance between its circles' centres */
 const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
 const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-36+72*t,y=-16*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}return d})();
@@ -19,7 +19,7 @@ const G={
   arrive:c=>O(c,0,0,32),
   become:c=>L(c,-36,18,12,18)+L(c,-24,0,24,0)+L(c,-12,-18,36,-18), /* 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20) */
   notice:c=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
-  know:c=>KNOW_REST?`<g transform="translate(0 -9)">${DAY.know(c,true)}</g>`:L(c,-38,10,38,10)+D(c,0,-10,11), /* know's sign everywhere follows the rest (Dec 23) */ /* the dot lifted a little off the line (Kevin, Dec 22) */ /* K-c, the dot resting on a line (Kevin, Dec 22) */
+  know:c=>KNOW_SHAPE==='triangle'?`<g transform="translate(0 2)">${DAY.know(c,true)}</g>`:KNOW_SHAPE==='rest'?`<g transform="translate(0 -9)">${DAY.know(c,true)}</g>`:L(c,-38,10,38,10)+D(c,0,-10,11), /* know's sign everywhere follows the rest (Dec 23) */ /* the dot lifted a little off the line (Kevin, Dec 22) */ /* K-c, the dot resting on a line (Kevin, Dec 22) */
   wonder:c=>D(c,0,-20,7)+D(c,-24,20,7)+D(c,24,20,7), /* to try (Kevin, Dec 21): 3 dots as a triangle, point up, the triangle of reference before its lines */ wonderRow:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
   witness:(c,_,d)=>{d=d==null?WD:d;const h=Math.sqrt(24*24-d*d).toFixed(2);return `<path d="M0 -${h}A24 24 0 0 1 0 ${h}A24 24 0 0 1 0 -${h}Z" fill="${c}"/>`+O(c,-d,0,24)+O(c,d,0,24)}, /* two circles, the shared middle filled (Kevin, Dec 22: number 1), set a little further apart than before (12) */
   flow:c=>P(c,WAVE),
@@ -53,8 +53,10 @@ const OW=(c,x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke
 const DAY={
   arrive:(c,d)=>O(c,0,0,24)+(d?D(c,0,0,25):''),
   become:(c,d)=>PILL(c,-32,8,20,d)+PILL(c,-20,20,0,d)+PILL(c,-8,32,-20,d),
-  notice:(c,d)=>d?`<rect x="-30" y="-30" width="60" height="60" stroke="${c}" stroke-width="5" stroke-linejoin="round" fill="${c}"/>`: /* done: the corners close and it fills in (Dec 23) */[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
-  know:(c,d)=>KNOW_REST?L(c,-38,16,38,16)+(d?`<rect x="-34" y="-0.5" width="68" height="16.5" rx="1" fill="${c}"/>`:`<rect x="-31.7" y="-10.7" width="63.4" height="9.4" rx="1" stroke="${c}" stroke-width="4.6" fill="none"/>`):L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)), /* a rest, almost the line's length (Kevin, Dec 23): hollow and floating, then solid on the line. KNOW_REST=false brings back the dot */
+  notice:(c,d)=>d?`<rect x="-30" y="-30" width="60" height="60" stroke="${c}" stroke-width="5" stroke-linejoin="round" fill="none"/><rect x="-15" y="-15" width="30" height="30" fill="${c}"/>`: /* done: the corners close into the square, and a smaller solid square appears inside (Kevin, Dec 23) */[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
+  know:(c,d)=>KNOW_SHAPE==='triangle'?(d?`<path d="M0 -31L34 27H-34Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/>`:P(c,'M-34 27L0 -31L34 27')+`<path d="M-34 27H34" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 13.6" fill="none"/>`) /* a triangle (Kevin, Dec 23): the dotted base of the sign, attention, referent triangle before the sit, solid after (the dotted base is a suggestion) */
+    :KNOW_SHAPE==='rest'?L(c,-38,16,38,16)+(d?`<rect x="-34" y="-0.5" width="68" height="16.5" rx="1" fill="${c}"/>`:`<rect x="-31.7" y="-10.7" width="63.4" height="9.4" rx="1" stroke="${c}" stroke-width="4.6" fill="none"/>`)
+    :L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)),
   wonder:(c,d)=>[[0,-20],[-24,20],[24,20]].map(([x,y])=>d?D(c,x,y,10):OW(c,x,y,7.7,4.6)).join(''),
   incense:(c,d)=>d?`<path d="M-15 33C-9 33 -6 24.5 0 24.5C6 24.5 9 33 15 33Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`:G.incense(c), /* done: a little ash; smoke only while it burns */
   /* witness (Dec 23, C, still being felt out): before, two circles slightly linked; done, closer, the shared part filled. Change WIT */
