@@ -134,7 +134,7 @@ function talkScreen(r){screen('talk',`${sign('#faf9f6','c')}<h2></h2><p class="w
 function talkLine(r){if(at!=='talk')return;const h=$('h2');if(!h)return;const up=r.ws&&r.ws.readyState===1;h.textContent=!up?'finding the room again':r.on?WHO+' is speaking':r.ph==='ask'?'questions':'waiting for '+WHO;$('.wh').textContent=up&&r.on?(r.ph==='ask'?'live · questions':'live'):'';
   const q=$('.qq');if(q&&q.textContent!==r.q){q.style.opacity=0;setTimeout(()=>{q.textContent=r.q;q.style.opacity=1},r.q?350:600)}}
 function ending(){if(P)setTimeout(()=>{if(!R&&P){P.close();P=null}},5000);screen('end',`${sign('#faf9f6','c')}<p class="wh">until next Sunday.</p>`,()=>{B.onclick=()=>{B.onclick=null;leave()}})}
-function finish(key,how){if(!S.done[key]){S.done[key]=how;save();top()}}
+function finish(key,how){if(!S.done[key]){S.done[key]=how;if(/^\d/.test(key))S.last=Date.now();save();top()}}
 function stop(){const r=R;R=null;if(!r)return;clearInterval(r.timer);micOff(r);if(r.ws)try{r.ws.close()}catch(e){}wake(false)}
 function leave(){const was=shown();B.onclick=null;if(R&&R.key)rest(R);stop();if(P){P.close();P=null}D.classList.remove('on');swap++;at='';setTimeout(()=>{if(!shown())B.innerHTML=''},600);top();if(was)E.left()}
 
@@ -184,6 +184,7 @@ window.referentDroplet={
   start(env){E=Object.assign(E,env);document.body.append(T,D);T.onclick=page;top();poll();setInterval(()=>{top();auto()},5000);let n=0;setInterval(()=>{if(++n%(S.re?1:20)===0)poll()},15e3)},
   page,top,due,busy:()=>!!R||shown(),
   done:()=>Object.keys(S.done).filter(k=>/^\d/.test(k)).length, /* live or heard later, both count; rehearsals don't */
+  today:()=>!!S.last&&new Date(S.last).toDateString()===new Date().toDateString(), /* one was completed today, live or later: bloom's sign rests for the day */
   when:()=>N.next?DAY[new Date(N.next.at).getDay()].slice(0,3).toLowerCase()+' '+hm(N.next.at):'sundays',
   rehearsal:()=>!!S.re,rehearse(on){S.re=!!on;save();N={next:null,later:null};asked=false;top();return poll()}};
 })();

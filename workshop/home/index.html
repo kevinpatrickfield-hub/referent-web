@@ -449,6 +449,7 @@ window.referentStreamOpen=()=>!!H.all||keptOr('stream',flowsWhole()>=OPENS.strea
 /* droplets completed, listening later included (the droplet's join is designed apart: it keeps referent-droplet-1 .done, a count; none yet) */
 const dropletsDone=()=>referentDroplet.done(); /* live, or heard later the same day */
 window.referentIncenseOpen=()=>{if(H.all)return true;if(H.kept&&H.kept.incense)return true;return keptOr('incense',window.referentBloomOpen()&&dropletsDone()>=OPENS.incenseDroplets)}; /* like everything, it waits a day if something else opened today (mayOpen) */
+window.referentBloomToday=k=>k==='droplet'&&referentDroplet.today(); /* what in bloom is done today (incense adds its own) */
 window.referentTalk=()=>referentDroplet.page();window.referentTalkWhen=()=>referentDroplet.when(); /* bloom's page: its droplet, and when the next one is */
 /* a rehearsal (Dec 22): a short droplet Kevin starts from speak.html; only phones with this switch on can see it, and it doesn't count */
 {const lab=()=>{$('tTalk').textContent='droplet rehearsal: '+(referentDroplet.rehearsal()?'on':'off')};lab();$('tTalk').onclick=()=>{referentDroplet.rehearse(!referentDroplet.rehearsal());lab()}}
@@ -559,7 +560,7 @@ function bar(){
 
 /* opened again with a practice open (a sit running, say): go straight back into it */
 render();
-referentDroplet.start({open:()=>window.referentBloomOpen(),
+referentDroplet.start({open:()=>(window.referentDropletOpen||window.referentBloomOpen)(), /* home's droplet appears when bloom's does */
   free:()=>!H.open&&$('test').hidden&&$('hint').hidden&&!$('opening')&&!($('rs')&&!$('rs').hidden)&&!night.busy(),
   left:()=>{if(!H.open)setTimeout(()=>referentResearch.offer('open'),900)}}); /* a check-in held back for the droplet comes after it */
 if(!H.open&&!night.wake()&&!referentDroplet.due())setTimeout(()=>referentResearch.offer('open'),300); /* dream mode: the closed eye comes before anything */ /* 'open': reflect may come first in the morning and evening (Dec 22) */ /* a check-in that's due, on the home as it opens */
