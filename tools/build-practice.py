@@ -197,5 +197,5 @@ HTML=f'''<!DOCTYPE html>
 </body>
 </html>
 '''
-open(os.path.join(ROOT,'src/home/practice.html')  # new work goes to src/ (see README),'w').write(HTML)
+open(os.path.join(ROOT,'src/home/practice.html'),'w').write(HTML)  # new work goes to src/ (see README)
 print('ok',len(HTML))
