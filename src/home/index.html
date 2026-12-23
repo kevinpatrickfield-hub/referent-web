@@ -140,9 +140,10 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 <script src="voice.js"></script>
 <script src="water.js"></script>
 <script src="droplet.js"></script>
+<script src="incense.js"></script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.20',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.21',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -224,7 +225,7 @@ const FT=()=>!!H.ft;window.referentFT=FT;
 const AKEY=()=>FT()?'referent-home-ft-arrive':'referent-home-arrive'; /* the field test's arrive has its own journey, so the workshop's own is untouched */
 const ftKey=(t=new Date())=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
 const ftNum=k=>{const [y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
-const ftDay=()=>H.ftStart?Math.max(0,ftNum(ftKey())-ftNum(H.ftStart)):0,ftWeek=()=>Math.floor(ftDay()/7);
+window.referentFTDay=()=>ftDay();const ftDay=()=>H.ftStart?Math.max(0,ftNum(ftKey())-ftNum(H.ftStart)):0,ftWeek=()=>Math.floor(ftDay()/7);
 const FT_ORDER=['arrive','begin','look','rest','ask','witness','flow','open'];
 {const r=window.referentResearch;if(r&&r.offer){const o=r.offer;r.offer=(...x)=>FT()?undefined:o.apply(r,x)}} /* no reflect check-ins in the field test */
 
@@ -605,13 +606,15 @@ var FT_FIELD_WORDS=['this is not a wellness app.','it’s designed to shift','th
 var FT_FIELD='M-0.6 33C-1.6 7 0.4 -14 7.4 -34|M-0.6 33C-4.6 9 -13.6 -10 -30.6 -16.5|M-0.6 33C4.4 15 13.4 1 29.9 -6'.split('|'); /* field: three blades from one root (field-sign-refined) */
 var FT_BLADES=[[0,1.5],[.75,1.45],[1.5,1.5]]; /* the sprout, as the opening demo has it: start and length of each blade, in seconds */
 function ftFieldSvg(){return '<svg viewBox="-50 -50 100 100" aria-hidden="true">'+FT_FIELD.map(d=>`<path class="bl" d="${d}" pathLength="1" fill="none" stroke="#faf9f6" stroke-width="5" stroke-linecap="round"/>`).join('')+'</svg>'}
+const ftIncState=()=>{try{return window.referentIncenseFT?referentIncenseFT.state():'none'}catch(e){return 'none'}};
+var FT_ASH='<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M-15 33C-8 33 -6 25 0 25S8 33 15 33Z" fill="#aaa8a1"/></svg>'; /* a little ash where the stick was, until tomorrow (Kevin, Dec 23) */
 function ftCupState(){if(window.referentCup&&referentCup.state)try{return referentCup.state()}catch(e){}return (H.ftHeard||{})[ftWeek()]?'empty':'full'}
 const ftIncOpen=()=>H.all||ftArrFull(),ftCupOpen=()=>H.all||ftDay()>=1; /* incense after the first full day of arrive; the cup from the second day */
 let ftDrawn='';
 function ftRender(){try{document.body.classList.toggle('ft',FT());if(!FT())return;
-  const ic=ftIncOpen(),co=ftCupOpen(),cs=ftCupState(),key=[ic,co,cs].join();
+  const ic=ftIncOpen(),co=ftCupOpen(),cs=ftCupState(),key=[ic,co,cs,ftIncState()].join();
   if(ftDrawn!==key){ftDrawn=key;
-    $('ftInc').innerHTML=referentSign.svg('incense','#faf9f6');
+    $('ftInc').innerHTML=ftIncState()==='ash'?FT_ASH:referentSign.svg('incense','#faf9f6');
     $('ftCup').innerHTML=referentSign.svg(cs==='empty'?'cupEmpty':'cup','#faf9f6');
     if(!$('ftField').firstChild)$('ftField').innerHTML=ftFieldSvg()}
   $('ftInc').classList.toggle('dim',!ic);$('ftCup').classList.toggle('dim',!co);
@@ -624,7 +627,7 @@ function ftSprout(){H.ftSprout=1;save();const r=$('ftRow');
 function ftPage(svg,t,w,html){$('ftPage').querySelector('.ic').innerHTML=svg;$('ftPage').querySelector('.t').textContent=t;$('ftPage').querySelector('.w')[html?'innerHTML':'textContent']=w;
   $('home').classList.add('away');$('ftPage').classList.add('on');$('out').innerHTML=referentSign.svg('origin','#9a9a9a','arr');$('out').classList.add('on')}
 $('ftField').onclick=()=>{if(!FT())return;if(!H.ftField){H.ftField=1;save()}ftPage(ftFieldSvg(),'field',FT_FIELD_WORDS.join('<br>'),true)};
-$('ftInc').onclick=()=>{if(!FT()||!ftIncOpen())return;ftPage(referentSign.svg('incense','#faf9f6'),'incense','[placeholder] the incense page is being built.')};
+$('ftInc').onclick=()=>{if(!FT()||!ftIncOpen()||!window.referentIncenseFT)return;const s=ftIncState();if(s==='ready'||s==='burning')referentIncenseFT.start()}; /* once a day; spent, it does nothing until tomorrow */
 $('ftCup').onclick=()=>{if(!FT()||!ftCupOpen())return;
   if(window.referentCup&&referentCup.open){try{referentCup.open();return}catch(e){}}
   const full=ftCupState()==='full';H.ftHeard=H.ftHeard||{};H.ftHeard[ftWeek()]=1;save();ftDrawn='';
@@ -639,7 +642,7 @@ const ftFresh=()=>{Object.values(frames).forEach(f=>f.remove());for(const k in f
 $('tFT').onclick=()=>{H.ft=!H.ft;if(H.ft&&!H.ftStart)H.ftStart=ftKey();save();ftFresh();ftLabel();ftCupLoad();render()};
 $('tFTNext').onclick=()=>{const t=new Date(ftNum(H.ftStart)*864e5);t.setUTCDate(t.getUTCDate()-1);H.ftStart=t.toISOString().slice(0,10);save();ftFresh();ftLabel();render()}; /* one day on: the start moves a day back */
 $('tFTAgain').onclick=()=>{['ftStart','ftField','ftSprout','ftHeard'].forEach(k=>delete H[k]);H.ftStart=ftKey();save();try{localStorage.removeItem('referent-home-ft-arrive')}catch(e){}ftFresh();ftLabel();render()}; /* the field test only: the workshop's own progress is untouched */
-ftLabel();ftCupLoad();
+ftLabel();ftCupLoad();if(FT()&&!H.open)try{referentIncenseFT.resume()}catch(e){}
 $('tOpening').onclick=()=>{H.opening=!H.opening;if(H.opening)delete H.opened;save();opLabel()};
 $('tPlayOpening').onclick=()=>{$('test').hidden=true;window.referentHome();setTimeout(playOpening,700)};
 opLabel();
@@ -713,7 +716,7 @@ let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hid
 /* each practice loads with the version in its address, so its page is never an old copy from the cache */
 /* on launch it always checks, even when the app reopens straight into a practice (a sit carries on across a reload);
    later it waits until no practice is open, and checks again on the way back home */
-function checkUpdate(force){if(night.busy()||referentDroplet.busy()||(window.referentCup&&referentCup.busy&&referentCup.busy()))return; /* never while a dream is being told */if(!force&&H.open&&frames[H.open]&&frames[H.open].classList.contains('on'))return;{const rs=$('rs');if(rs&&!rs.hidden)return} /* never in the middle of a reflect check-in (Dec 22) */
+function checkUpdate(force){if(night.busy()||referentDroplet.busy()||(window.referentCup&&referentCup.busy&&referentCup.busy())||(window.referentIncenseFT&&referentIncenseFT.busy()))return; /* never while a dream is being told */if(!force&&H.open&&frames[H.open]&&frames[H.open].classList.contains('on'))return;{const rs=$('rs');if(rs&&!rs.hidden)return} /* never in the middle of a reflect check-in (Dec 22) */
   fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION='([^']+)'/);
     /* a newer version: fade to black first, so the reload isn't a flash (Kevin, Dec 20) */
     if(m&&m[1]!==VERSION){const c=document.createElement('div');c.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s ease;z-index:99';
