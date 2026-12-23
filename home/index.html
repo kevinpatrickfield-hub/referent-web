@@ -101,6 +101,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
       <button id="tGather" hidden>gather</button> <!-- the old circle gather, off the menu (Kevin, Dec 22) -->
       <button id="tPhoto"></button>
       <button id="tTalk"></button>
+      <button id="tDrop">try the drop, with your voice</button>
       <button id="tDreamOpen">open dream</button>
       <span class="nm">sample gallery</span><span><button class="tSam" data-c="7">7 s</button> <button class="tSam" data-c="10">10 s</button> <button class="tSam" data-c="20">20 s</button></span>
       <button id="tReset">reset everything</button>
@@ -120,6 +121,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="keep.js"></script>
 <script src="night.js"></script>
 <script src="voice.js"></script>
+<script src="water.js"></script>
 <script src="droplet.js"></script>
 <script>
 {
@@ -487,6 +489,7 @@ window.referentBloomToday=k=>k==='droplet'&&referentDroplet.today(); /* what in 
 window.referentTalk=()=>referentDroplet.page();window.referentTalkWhen=()=>referentDroplet.when(); /* bloom's page: its droplet, and when the next one is */
 /* a rehearsal (Dec 22): a short droplet Kevin starts from speak.html; only phones with this switch on can see it, and it doesn't count */
 {const lab=()=>{$('tTalk').textContent='droplet rehearsal: '+(referentDroplet.rehearsal()?'on':'off')};lab();$('tTalk').onclick=()=>{referentDroplet.rehearse(!referentDroplet.rehearsal());lab()}}
+$('tDrop').onclick=()=>{$('test').hidden=true;referentDroplet.tryDrop()};
 $('tDreamOpen').onclick=()=>{H.kept=H.kept||{};H.kept.dream=1;save();$('tDreamOpen').textContent='dream is open';try{const o=frames.orient;o&&o.contentWindow.render()}catch(e){}}; /* if dream closed on a phone that had it (Dec 22): open it again, and it stays open */
 /* what opens a grey thing (Kevin, Dec 22): a tap on any grey name says, in one line, what opens it. Each line is built
    from the same checks that do the opening, so they can't disagree; '' when it's open */
