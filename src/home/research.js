@@ -263,7 +263,7 @@ function journalRec(kind,back,o){o=o||{};let pBegin=null,pSound=null,heard=null,
   function start(){const M=MIME();
     if(M==null||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micErr='this phone can’t record here. You can write instead.';draw();return}
     micErr='';const live=mic&&mic.getAudioTracks().some(t=>t.readyState==='live');
-    (live?Promise.resolve(mic):navigator.mediaDevices.getUserMedia({audio:true})).then(st=>{mic=st;
+    (live?Promise.resolve(mic):referentSign.mic()).then(st=>{mic=st;
       try{if(!MET&&window.referentSign&&referentSign.meter)MET=referentSign.meter(st)}catch(e){MET=null}
       try{r=new MediaRecorder(st,M?{mimeType:M}:undefined)}catch(e){r=new MediaRecorder(st)}
       parts=[];r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};r.onerror=e=>{micErr=why(e&&e.error);};
@@ -451,7 +451,7 @@ function checkIn(day,cont){
     const discard=()=>{if(r){keepAfter=null;r.onstop=null;clearInterval(tick);clearTimeout(cap);if(r.state!=='inactive')r.stop();r=null;stopRec=null}};
     function start(){
       const M=MIME();if(M==null){writing=true;draw2();flash('recording isn’t available here, so write instead');return}
-      (mic?Promise.resolve(mic):navigator.mediaDevices.getUserMedia({audio:true})).then(st=>{mic=st;if(!MET&&window.referentSign&&referentSign.meter)MET=referentSign.meter(st);
+      (mic?Promise.resolve(mic):referentSign.mic()).then(st=>{mic=st;if(!MET&&window.referentSign&&referentSign.meter)MET=referentSign.meter(st);
         const parts=[];r=new MediaRecorder(st,M?{mimeType:M}:undefined);acc=0;t0=Date.now();
         r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
         r.onstop=()=>{clearInterval(tick);clearTimeout(cap);stopRec=null;const bl=new Blob(parts,{type:r.mimeType||M||'audio/mp4'});

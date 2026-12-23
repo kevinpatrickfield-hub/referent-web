@@ -387,7 +387,7 @@ async function openCam(){
   $('camMsg').textContent='';vfDraw(0);
   const VID={facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},gum=c=>navigator.mediaDevices.getUserMedia(c);
   /* camera and microphone asked for together, one prompt; the microphone is kept for the words after the photo (Kevin, Dec 21) */
-  const got=DARK?Promise.resolve(null):navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?gum({video:VID,audio:voiceOK()}).catch(()=>gum({video:VID,audio:false})).then(s=>s,()=>null):Promise.resolve(null);
+  const got=DARK?Promise.resolve(null):navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?(voiceOK()?referentSign.mic({video:VID,audio:true}):gum({video:VID,audio:false})).catch(()=>gum({video:VID,audio:false})).then(s=>s,()=>null):Promise.resolve(null);
   // locked in: the stone fades and the corners grow out into the window (Kevin, Dec 19)
   around.setAttribute('d','');
   await new Promise(ok=>{const t0=performance.now(),D=1500;const st=()=>{const q=Math.min(1,(performance.now()-t0)/D),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
@@ -460,7 +460,7 @@ async function startVoice(){vWait=false;const st=$('nStage');
   const n=J.voiceN||0;$('nHint').textContent=n<3?'tap when done':'';
   vSpoke=false;vEnding=false;vChunks=[];
   if(micKeep&&micKeep.getAudioTracks().some(t=>t.readyState==='live')){vStream=micKeep;micKeep=null}
-  else try{vStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){vStream=null}
+  else try{vStream=await referentSign.mic()}catch(e){vStream=null}
   if(!vStream||!pending){if(!pending)return;st.hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),100);return} /* no microphone: type instead */
   const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
   try{vRec=new MediaRecorder(vStream,type?{mimeType:type}:undefined)}catch(e){vRec=new MediaRecorder(vStream)}
