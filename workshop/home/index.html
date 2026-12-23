@@ -225,6 +225,7 @@ const AKEY=()=>FT()?'referent-workshop-ft-arrive':'referent-workshop-arrive'; /*
 const ftKey=(t=new Date())=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
 const ftNum=k=>{const [y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
 const ftDay=()=>H.ftStart?Math.max(0,ftNum(ftKey())-ftNum(H.ftStart)):0,ftWeek=()=>Math.floor(ftDay()/7);
+const FT_CENTRE_GREY=false; /* true keeps the centre grey after field too (the 3.20 look) */
 const FT_ORDER=['arrive','begin','look','rest','ask','witness','flow','open'];
 {const r=window.referentResearch;if(r&&r.offer){const o=r.offer;r.offer=(...x)=>FT()?undefined:o.apply(r,x)}} /* no reflect check-ins in the field test */
 
@@ -408,7 +409,7 @@ function dayState(){const t=dk(0);if(!H.dayShown||H.dayShown.d!==t)H.dayShown={d
 $('black').onclick=()=>{$('black').classList.remove('on');H.darkOn=dk(0);save()};
 function render(){try{window.referentOpenInOrder&&window.referentOpenInOrder()}catch(e){}
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a))}); /* arrive is white from the very first open: the one thing to hold (Dec 22) */
-  $('centre').classList.toggle('first',!FT()&&asked()&&(first()||anyNew()));$('centre').classList.toggle('rest',!asked()||FT()); /* field test: the centre stays grey; only field, then arrive, are white */ /* field test: the centre stays grey; only field glows (Dec 23) */
+  $('centre').classList.toggle('first',!FT()&&asked()&&(first()||anyNew()));$('centre').classList.toggle('rest',!asked()||(FT()&&(FT_CENTRE_GREY||!H.ftField))); /* field test: the centre is grey until field has been visited, then white with arrive (Dec 23) */ /* field test: the centre stays grey; only field glows (Dec 23) */
   ftRender();
   const done=window.referentDone();$('centre').querySelectorAll('[data-i]').forEach(l=>{const q=+l.dataset.i;l.classList.toggle('on',done[AT[q]]&&done[AT[(q+3)%6]])});
   $('pips').querySelectorAll('.pip').forEach(p=>{const k=AT[+p.dataset.i],a=APPS[k],ok=done[k]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[k])});
