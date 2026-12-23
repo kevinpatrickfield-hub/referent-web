@@ -48,7 +48,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 .sign .nm{position:absolute;left:50%;top:calc(50% + 50px);transform:translateX(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .sign .nm.on{opacity:1}
 /* wordless: the corner is empty; holding it 5 s opens the test settings */
-#dev{white-space:pre;position:fixed;left:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px 12px calc(env(safe-area-inset-left,0px) + 18px);z-index:6;font:inherit;font-size:15px;letter-spacing:.04em;color:#5a5855;background:none;border:0} /* developer settings: a small "dev" button, top left (Kevin, Dec 21) */#dev{transition:opacity .4s ease}body:has(#home.away) #dev,body:has(#rsf.on) #dev,body:has(#test:not([hidden])) #dev{opacity:0;pointer-events:none} /* on the home only */
+#dev{white-space:pre;position:fixed;left:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px 12px calc(env(safe-area-inset-left,0px) + 18px);z-index:6;font:inherit;font-size:15px;letter-spacing:.04em;color:#5a5855;background:none;border:0} /* developer settings: a small "dev" button, top left (Kevin, Dec 21) */#dev{transition:opacity .4s ease}body:has(#home.away) #dev,body:has(#rsf.on) #dev,body:has(#test:not([hidden])) #dev{opacity:0;pointer-events:none} /* on the home only */body.nodev #dev{display:none} /* the real app has no dev line, so it feels like the journey itself; the workshop keeps it, and so does a phone with unlock or all open still on, so it can be turned off (Kevin, Dec 23) */
 /* a practice: its own frame, the Light Phone's size */
 .frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;color-scheme:dark;opacity:0;transition:opacity .6s ease-in-out;pointer-events:none}
 .frame.on{opacity:1;pointer-events:auto}
@@ -102,6 +102,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
       <button id="tGather" hidden>gather</button> <!-- the old circle gather, off the menu (Kevin, Dec 22) -->
       <button id="tPhoto"></button>
       <button id="tTalk"></button>
+      <button id="tInvite">droplet: I was invited</button>
       <button id="tDrop">try the drop, with your voice</button>
       <button id="tDreamOpen">open dream</button>
       <span class="nm">sample gallery</span><span><button class="tSam" data-c="7">7 s</button> <button class="tSam" data-c="10">10 s</button> <button class="tSam" data-c="20">20 s</button></span>
@@ -126,7 +127,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="droplet.js"></script>
 <script>
 {
-const VERSION='3.12',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.14',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -363,7 +364,7 @@ function render(){try{window.referentOpenInOrder&&window.referentOpenInOrder()}c
   $('pips').querySelectorAll('.pip').forEach(p=>{const k=AT[+p.dataset.i],a=APPS[k],ok=done[k]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[k])});
   $('tDev').textContent=dev()?'unlock everything: on':'unlock everything: off';
   $('tReal').textContent='all open, real time: '+(H.all&&!H.tester?'on':'off');
-  $('ver').textContent='referent v'+VERSION+' · '+COPYNAME;if(COPYNAME==='workshop'&&!$('wsTag')){const t=document.createElement('div');t.id='wsTag';t.textContent='workshop';document.body.appendChild(t)} /* the workshop says so on its home page, so it's never mistaken for the real app (Dec 23) */$('dev').textContent='dev  v'+VERSION+(COPYNAME==='workshop'?'  workshop':''); /* the version beside dev, so Kevin knows which one he has (Dec 22) */$('build').textContent='v'+VERSION;
+  $('ver').textContent='referent v'+VERSION+' · '+COPYNAME;if(COPYNAME==='workshop'&&!$('wsTag')){const t=document.createElement('div');t.id='wsTag';t.textContent='workshop';document.body.appendChild(t)} /* the workshop says so on its home page, so it's never mistaken for the real app (Dec 23) */$('dev').textContent='dev  v'+VERSION+(COPYNAME==='workshop'?'  workshop':''); /* the version beside dev, so Kevin knows which one he has (Dec 22) */$('build').textContent='v'+VERSION;document.body.classList.toggle('nodev',COPYNAME!=='workshop'&&!H.all&&!H.tester);window.referentVersion='v'+VERSION+' · '+COPYNAME;
   window.referentTester=H.tester;
   bar();try{referentDroplet.top()}catch(e){}
   try{dayState()}catch(e){}
@@ -449,7 +450,7 @@ $('tReset').onclick=async()=>{
 $('tClose').onclick=()=>{$('test').hidden=true};
 $('tResearch').onclick=()=>{$('test').hidden=true;referentResearch.page()};
 /* dream mode (Dec 22; night.js): origin folds into the eye at night, and the closed eye is the first thing in the morning */
-const night=referentNight({H:()=>H,save,dev,ready:asked,
+const night=referentNight({H:()=>H,save,dev,ready:asked,open:()=>window.referentDreamOpen(),
   arms:()=>ANG.map((d,i)=>({d,near:!(i%2),on:!!$('centre').querySelector(`[data-i="${i}"].on`)})), /* origin's six half-lines as they are now, for the night's way out of home */
   load:()=>{const f=make(DREAMP);return f.ready.then(()=>f.contentWindow)},frame:()=>frames.dream&&frames.dream.contentWindow,
   free:()=>!H.open&&$('test').hidden&&$('hint').hidden&&!$('opening')&&!($('rs')&&!$('rs').hidden),
@@ -457,7 +458,7 @@ const night=referentNight({H:()=>H,save,dev,ready:asked,
   hide:()=>{if(frames.dream)frames.dream.classList.remove('on');$('out').classList.remove('on');delete H.open;save();render()},
   fallback:()=>{opening=false;open(DREAMP)},
   home:()=>{render();referentResearch.offer('open')}});
-window.referentDreamMode={on:night.on,toggle:night.toggle,words:night.words}; /* its switch is on dream's page, in origin's list */
+window.referentDreamMode={words:night.words}; /* dream's page, in origin's list, says how it works */
 const intoDream=fn=>{window.referentGo('dream');make(DREAMP).ready.then(()=>{const w=frames.dream&&frames.dream.contentWindow;try{w&&w[fn]&&w[fn]()}catch(e){}})};
 /* dream opens last, with flow and carry (Dec 22: too much at once before then). Whoever already uses it keeps it: dream mode was ever switched on here, or a dream is saved. Dream's storage is only read */
 /* ---- bloom (Kevin, Dec 22). arriveDays: full days of arrive that open it (one). The live Sunday, droplet, is droplet.js ---- */
@@ -476,7 +477,7 @@ window.referentBloomOpen=()=>{if(H.all)return true;const j=read('referent-worksh
 window.referentStreamOpen=()=>!!H.all||keptOr('stream',flowsWhole()>=OPENS.streamFlows);
 /* incense: after 2 droplets (Kevin, Dec 22; was the second Sunday) */
 /* droplets completed, listening later included (droplet.js keeps the count) */
-const dropletsDone=()=>referentDroplet.done(); /* live, or heard later the same day */
+const dropletsDone=()=>referentDroplet.done(true),dropletsOwn=()=>referentDroplet.done(); /* own: not the ones joined on an invitation, before droplet opened. */ /* live, or heard later the same day */
 const poemsRead=()=>{try{return +(window.referentIncense&&window.referentIncense.read())||0}catch(e){return 0}}; /* incense's code supplies referentIncense.read(): poems read so far */
 /* bloom opens in this order (Kevin, Dec 23): incense, then droplet, then cup, then stream; clockwise round the diamond from the left.
    incense after 7 days of arrive; droplet after 3 poems read; cup after 1 droplet; stream as before. Anything already open stays open (keptOr).
@@ -484,12 +485,13 @@ const poemsRead=()=>{try{return +(window.referentIncense&&window.referentIncense
 const incenseIn=()=>!!window.referentIncense;
 const arrDays=()=>{const j=read('referent-workshop-arrive');return j?arrTotal(j):0};
 window.referentIncenseOpen=()=>{if(H.all)return true;return keptOr('incense',incenseIn()&&window.referentBloomOpen()&&arrDays()>=OPENS.incenseArrive)};
-window.referentDropletOpen=()=>{if(H.all)return true;return keptOr('droplet',window.referentBloomOpen()&&((incenseIn()?window.referentIncenseOpen()&&poemsRead()>=OPENS.dropletPoems:arrDays()>=OPENS.dropletArrive)||dropletsDone()>0))};
+window.referentDropletOpen=()=>{if(H.all)return true;return keptOr('droplet',window.referentBloomOpen()&&((incenseIn()?window.referentIncenseOpen()&&poemsRead()>=OPENS.dropletPoems:arrDays()>=OPENS.dropletArrive)||dropletsOwn()>0))};
 window.referentCupOpen=()=>{if(H.all)return true;return keptOr('cup',window.referentDropletOpen()&&dropletsDone()>=OPENS.cupDroplets)};
 window.referentBloomToday=k=>k==='droplet'&&referentDroplet.today(); /* what in bloom is done today (incense adds its own) */
 window.referentTalk=()=>referentDroplet.page();window.referentTalkWhen=()=>referentDroplet.when(); /* bloom's page: its droplet, and when the next one is */
 /* a rehearsal (Dec 22): a short droplet Kevin starts from speak.html; only phones with this switch on can see it, and it doesn't count */
 {const lab=()=>{$('tTalk').textContent='droplet rehearsal: '+(referentDroplet.rehearsal()?'on':'off')};lab();$('tTalk').onclick=()=>{referentDroplet.rehearse(!referentDroplet.rehearsal());lab()}}
+$('tInvite').onclick=()=>{$('test').hidden=true;referentDroplet.invited()};
 $('tDrop').onclick=()=>{$('test').hidden=true;referentDroplet.tryDrop()};
 $('tDreamOpen').onclick=()=>{H.kept=H.kept||{};H.kept.dream=1;save();$('tDreamOpen').textContent='dream is open';try{const o=frames.orient;o&&o.contentWindow.render()}catch(e){}}; /* if dream closed on a phone that had it (Dec 22): open it again, and it stays open */
 /* what opens a grey thing (Kevin, Dec 22): a tap on any grey name says, in one line, what opens it. Each line is built
@@ -553,7 +555,7 @@ opLabel();
   const VOL='<p class="sub">Make sure your volume is up.</p>'; /* the shortest form (Kevin, Dec 17) */
   let seenVol=false;try{seenVol=localStorage.getItem('referent-workshop-vol')==='1'}catch(e){}
   const h=$('hint');
-  if(ios&&!standalone){
+  if(ios&&!standalone&&!referentDroplet.guest()){ /* a guest joins right here in Safari: the invitation wouldn't follow them to the home screen */
     h.innerHTML='<div class="hbox"><p>Tap '+SHARE+' Share, then <b>Add to Home Screen</b>, and open referent from there.</p><p class="ok">tap to close</p></div>';
     h.hidden=false;
   }else if(standalone&&!seenVol){
