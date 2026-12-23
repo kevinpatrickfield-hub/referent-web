@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#000">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>referent · orient</title>
+<style>
+/* orient: the lessons, behind the sign in the middle of the home (Kevin, Dec 16). 7 of them, each beside its sign:
+   one for each of the 6 practices, opened once that practice's first 7 days are done, then flow (the wave),
+   opened when all 6 are complete. The corner says referent.
+   The lessons themselves are not written yet: this is the frame for them. */
+:root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845;--soft:#7f7c78}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+[hidden]{display:none!important}
+#wrap{position:absolute;left:0;top:0;width:360px;height:413px}
+#list{position:absolute;left:44px;right:44px;top:34px;display:flex;flex-direction:column}
+#list .mk{display:inline-flex;width:14px;height:14px;flex:none;align-items:center;justify-content:center}#list .mk svg{width:14px;height:14px;overflow:visible}#list .mk.ps svg{width:20px;height:20px}#list button.shut .mk{opacity:.35}.stoneb{width:16px!important;height:21px!important}#list .lt{position:relative}#list .vd{position:absolute;left:1px;top:calc(100% + 3px);display:flex;gap:4px}#list .vd i{width:3px;height:3px;border-radius:50%;background:#2c2b29}#list .vd i.c{background:#7a7874}#list .vd i.f{background:#faf9f6}
+#list button{display:flex;align-items:center;gap:14px;padding:8px 0;text-align:left;font-size:16px;transition:color .6s ease}
+#list button .s{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease}
+#list button .s svg{width:26px;height:26px;overflow:visible}#list button .s svg line{stroke:var(--ink)!important}
+#list button.shut{color:var(--dim)}#list button.shut.nx{color:#6e6c69}#list button.shut.nx .mk{opacity:.6}#list .nd{position:absolute;left:0;top:calc(100% + 5px);display:flex;gap:6px;align-items:center}#list .nd i{width:6px;height:6px;border-radius:50%;background:#4a4845}#list .nd i.w{background:#faf9f6}#list .nd i.n{box-shadow:inset 0 0 0 .5px #faf9f6} /* Kevin, Dec 22: a little bigger; new is the grey dot with a white edge, no second circle; all three one size */ /* the dots under the names (Kevin, Dec 22): grey not open, a white ring round grey is new, white is looked at. A practice with nothing inside shows one ring only while it's new */#list #why{grid-column:1/3;grid-row:6;text-align:center;text-wrap:balance;color:var(--info);font-size:13px;min-height:18px;margin-top:14px;opacity:0;transition:opacity .5s ease;pointer-events:none}#list #why.on{opacity:1} /* grey names can be tapped: one line says what opens it (Kevin, Dec 22) */#list button.shut .s{opacity:.25}
+#list button .new{display:flex;margin-left:-11px}#list button .new svg{width:5.5px;height:5.5px;overflow:visible;transform:translate(1px,-8px)} /* the new mark small and raised, like a footnote (Kevin, Dec 19) */
+.how p{margin:0 0 14px;color:var(--info);font-size:16px;line-height:1.5}
+.how .intro{color:var(--ink);margin-bottom:22px}
+/* a dimension's own page, from its word on the pairs page (mock-up, Dec 18): body opens on Kevin's poem */
+.axes .ax .mid.open{color:var(--ink);font:inherit;font-size:19px;display:inline-flex;align-items:center;gap:3px}.axes .ax[data-k]{cursor:pointer}.axes .ax .new{display:flex;margin-left:-1px}.axes .ax .new svg{width:5.5px;height:5.5px;overflow:visible;transform:translate(1px,-8px)} /* the new mark small and raised, like a footnote (Kevin, Dec 19) */
+.tcard{inset:-10px -12px 0!important;border:1px solid #4a4a4a;border-radius:16px}.tcard .tens{position:absolute;inset:0 22px 30px;display:flex;flex-direction:column;justify-content:flex-start;padding-top:46px} /* body and its pair stay put from page to page (Kevin, Dec 19) */.tcard .tx{position:absolute;top:6px;right:6px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;z-index:1}.tcard .tx svg{width:14px;height:14px}.tcard .tx line{stroke:var(--info);stroke-width:1.2;stroke-linecap:round}.tdots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px}.tdots i{width:5px;height:5px;border-radius:50%;background:var(--dim)}.tdots i.on{background:var(--ink)}.pg.axes{display:flex;flex-direction:column;justify-content:center;padding-bottom:40px} /* no title now: the rows centred (Kevin, Dec 19) */.axes .axt{font-weight:400;font-size:24px;line-height:1.25;color:var(--ink);margin:0 0 40px}.tens h3{font-weight:400;font-size:24px;margin:0 0 4px}.tens .tl{display:flex;align-items:center;color:var(--dim);font-size:14px;margin:0 0 30px}.tens .tl .m{color:var(--ink);font-size:26px}.how .pw{display:flex;align-items:center;gap:12px}.how .tsg{display:inline-flex;width:22px;height:22px;flex:none}.how .tsg svg{width:22px;height:22px;overflow:visible}#back svg.dotb,#out svg.dotb{width:30px;height:30px;opacity:1}#back svg.dotb line{stroke:#9a9a9a!important}#name{transition:opacity .4s ease} /* the title already names the lesson (Kevin, Dec 19) */.pg.how.lp{display:flex;flex-direction:column}.pg.how.lp .door{position:static;margin:auto 20px -26px;height:50px;flex:none}.pg.how.lp.md .door{margin-bottom:-4px} /* above the page dots when there are more pages */.how .tip{margin-top:20px}.lp .tip{margin-left:11px;padding-left:22px;border-left:1px solid #4a4845}.lp>p:not(.ph){color:#b8b5b0!important}.how.lp .pw{font-size:32px;gap:14px}.how.lp .pw .tsg,.how.lp .pw .tsg svg{width:26px;height:26px}.how.lp .pw{flex-direction:column;align-items:flex-start;gap:16px}.how.lp .pw .tsg,.how.lp .pw .tsg svg{width:69px;height:69px} /* the sign as big as on the home, above the name (Kevin, Dec 21) */ /* the practice's name bigger, above the referent definition's 26 (Kevin, Dec 21) */ /* a line down the side marks the tips; what to do nearer white (Kevin, Dec 21) */ /* the tips indented, in line with the practice's name (Kevin, Dec 21) */.how .tip .tt{font-size:13px;color:var(--dim);margin:0 0 4px}.how .tip p{font-size:14px;line-height:1.45;margin-bottom:8px;font-style:italic}.door{position:absolute;left:20px;right:20px;bottom:18px;height:54px;border:1px solid #4a4a4a;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--ink);font:inherit;font-size:17px;background:none}.door svg{width:56px;height:10px;overflow:visible}.door.off{color:#4a4a4a;border-color:#2e2e2e}.pp .new{display:flex;margin-left:2px}.pp .new svg{width:5.5px;height:5.5px;overflow:visible;transform:translate(1px,-8px)} /* the new mark small and raised, like a footnote (Kevin, Dec 19) */.wordc{position:relative;flex:1;margin:-20px -22px 0}.tens .tl span{display:flex;align-items:center;gap:6px;transition:color .6s ease}.tens .tl span.on{color:var(--ink)}.tens .tl .ln{flex:1;height:0;border-top:1px solid var(--dim);margin:2px 10px 0}.tens .tl .sg{display:inline-flex;width:14px;height:14px;flex:none;opacity:.35}.tens .tl .sg svg{width:14px;height:14px;overflow:visible}.tens .tl .on .sg{opacity:1}.tens .poem p{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .poem p.gap{height:16px}.tens .say{color:var(--info);font-size:16px;line-height:1.5;margin:0}.tens .say.gap{margin-top:14px}.tens .q{color:var(--dim);font-size:14px}
+/* each lesson opens on its word, bigger, with its phrase beneath (Kevin, Dec 18) */
+.how .pw{font-weight:400;font-size:24px;line-height:1.2;margin:0 0 6px;color:var(--ink)}.how .ph{color:var(--info);font-size:16px;margin:0 0 26px;font-style:italic}.lp .ph{color:var(--ink);font-weight:300;font-size:19px}.lp p:not(.ph):not(.tt){color:#6e6c69} /* the subheader leads in white light italic; what to do and the tips a shade darker (Kevin, Dec 21: C) */.how .pp{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin:-12px 0 28px}.how .pp i{width:22px;border-top:1px solid var(--dim)}
+#list button .ph{color:var(--dim);font-size:13px;margin-left:2px}
+.axes .intro{margin-bottom:34px}.axes .axw{color:var(--dim);font-size:17px;text-align:center;margin:0 18px 4px 0;transition:color .6s ease}.axes .axw.on{color:var(--ink)}.axes .ax{color:var(--dim);font-size:18px;margin:0 0 22px;transition:color .6s ease;display:grid;grid-template-columns:40px 1fr auto 1fr 40px;align-items:center}.axes .ax .mid{font-size:19px;color:var(--info)}.axes .ax:not(.on) .mid{color:var(--dim)} /* the dimension sits on the line between its poles, so each row reads as one (Kevin, Dec 17) */.axes .ax.on{color:var(--ink)}
+.axes .ax .wd:last-child{text-align:right}.axes .ax .wd{display:flex;align-items:center;gap:7px}.axes .ax .wd:last-child{justify-content:flex-end}.axes .sg{display:inline-flex;width:28px;height:28px;flex:none} /* bigger signs and dimension names (Kevin, Dec 19) */.axes .sg svg{width:28px;height:28px;overflow:visible} /* each dimension is just its two signs joined; the words wait inside the card (Kevin, Dec 19) */.axes .ax:not(.on) .sg{opacity:.3}.axes .ax .ln{display:block;height:5px;border-radius:3px;background:#4a4845;margin:0 8px} /* the rows as thick as the main screen's axes: the asterisk taken apart (Kevin, Dec 19) */ /* two clusters, being open alone · doing focus together, a line joining each pair; no signs (Kevin, Dec 17) */
+.how .tl{font-size:12px;opacity:.75;margin:0 0 10px}
+
+#lesson{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s ease,background-color .9s ease;pointer-events:none}#lesson.grey{background:#d4bd96}#lesson.grey .whole p{color:#3d3a35}#lesson.grey .whole .wq{color:#111}#lesson.grey .whole .wpairs{color:#3d3a35}#lesson.grey .whole .wpairs i{border-color:rgba(0,0,0,.3)}#lesson.grey #ldots i{background:rgba(0,0,0,.2)}#lesson.grey #ldots i.on{background:#222}
+#lesson.on{opacity:1;pointer-events:auto}html.snap *{transition:none!important}#lesson.on{transition:opacity .45s ease .35s,background-color .9s ease}#lesson:not(.on){transition:opacity .35s ease,background-color .9s ease}#list{transition:opacity .45s ease .35s}#wrap:has(#lesson.on) #list{opacity:0;transition:opacity .35s ease} /* through black: the list fades out before a lesson fades in, and back, so words never overlap (Kevin, Dec 19) */
+#lbody{position:absolute;left:30px;right:30px;top:40px;bottom:46px}
+#lbody .pg{position:absolute;inset:0}
+#ldots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px}
+#ldots i{width:5px;height:5px;border-radius:50%;background:var(--dim)}#ldots i.on{background:var(--ink)}
+.why h2{font-weight:400;font-size:20px;margin:0 0 12px}
+.why p{margin:0 0 12px;color:var(--info);font-size:14px;line-height:1.45}.why b{color:var(--ink);font-weight:500}
+.whole{display:flex;flex-direction:column;justify-content:flex-start;padding-top:4px} /* the sign, big (Kevin, Dec 18), stays stays in one place while it grows */.whole p{font-size:17px;margin:0 0 18px}.whole .intro{margin:0 0 18px}.whole .wsym{display:block;width:164px;height:164px;margin:0 auto 12px}.whole .wsym svg{width:164px;height:164px;overflow:visible}.whole .wpairs{display:grid;grid-template-columns:auto 12px auto 22px auto 12px auto;justify-content:start;align-items:center;gap:5px 6px;color:var(--info);font-size:14px;margin-top:0}.whole .wpairs i{border-top:1px solid var(--dim)}.whole .wpairs .wa{justify-self:end}.whole .wnew{animation:wnew 1.6s ease both}.whole .wgrow{opacity:0;stroke-dasharray:0 1;stroke-dashoffset:-.5;animation:wgrow 1.4s ease .3s both}@keyframes wgrow{0%{opacity:0;stroke-dasharray:0 1;stroke-dashoffset:-.5}6%{opacity:1}to{opacity:1;stroke-dasharray:1 0;stroke-dashoffset:0}}
+.whole.back *{animation-direction:reverse!important;animation-delay:0s!important}.whole .wmerge{animation:wmerge 2s ease both!important;animation-direction:normal!important}@keyframes wmerge{0%,70%{opacity:0}85%,100%{opacity:1}} /* going back to the first page, the centre dot shows only once the two have met (Kevin, Dec 18) */.whole .wret{stroke-dasharray:1;animation:wret 1.2s ease both!important;animation-direction:normal!important}@keyframes wret{0%{stroke-dashoffset:0;opacity:1}85%{opacity:1}100%{stroke-dashoffset:1;opacity:0}} /* going back, the line draws back into its two dots, so only the first page is one dot (Kevin, Dec 18) */.whole.still .wfade,.whole.still .wnew{animation:none!important}.whole.still .wfade{opacity:0}
+.whole .wsplit{animation:wsplit 2s cubic-bezier(.5,0,.3,1) both}@keyframes wsplit{0%,15%{transform:translateX(var(--x))}100%{transform:none}} /* the one dot simply parts, no blink (Kevin, Dec 19) */
+.whole .wo .wlines{animation:wgone .9s ease forwards}@keyframes wgone{to{opacity:0}}
+.whole .wo .wast{animation:wshrink .9s ease-in forwards}@keyframes wshrink{to{transform:scale(0)}}
+.whole .wslash{opacity:0;stroke-dasharray:1;stroke-dashoffset:1;animation:wdraw2 1s ease .2s both}@keyframes wdraw2{0%{stroke-dashoffset:1;opacity:0}6%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}.whole .wdim{animation:wdimk 1.4s ease .9s both}@keyframes wdimk{to{opacity:0}}.whole .wundim{animation:wundimk 1.4s ease both}.whole .wslout{stroke-dasharray:1;stroke-dashoffset:0;animation:wslout .6s ease-in both}@keyframes wslout{0%{stroke-dashoffset:0;opacity:1}90%{opacity:1}100%{stroke-dashoffset:-1;opacity:0}}.whole .wquick{animation-duration:.5s!important}.whole .win{stroke-dasharray:1;animation:win 1.1s ease-in both}@keyframes win{to{stroke-dashoffset:1}}.whole .wshr{transform-origin:0 0;animation:wshr 1s ease-in both}@keyframes wshr{to{transform:scale(0)}}@keyframes wundimk{0%,35%{opacity:0}75%,100%{opacity:1}}.whole .wdot{animation:wdotin 1.3s ease both}@keyframes wdotin{0%,45%{opacity:0}75%,100%{opacity:1}}
+.whole.wzoom .wdot{transition:opacity .9s ease;opacity:0!important;animation:none}.whole.wzoom p{transition:opacity .9s ease;opacity:0}
+.whole.still .wo{opacity:0}.whole.still .wo *{animation:none!important}.whole.unzoom .wdot{animation:wnew 1.2s ease both!important}
+.whole .wq{color:var(--ink);text-align:center;font-size:20px}.whole .wstone{transform-origin:0 0;animation:wstonek 1.1s ease-in both}@keyframes wstonek{70%{opacity:1}to{transform:scale(.06);opacity:0}}.defw .wtx{text-align:center}.defw .dw{font-size:26px;margin:0}.defw .def{font-size:16px;margin-top:6px}.whole .wtx{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:34px} /* the words centred in the space under the sign (Kevin, Dec 19) */.whole .wq0{text-align:center}.whole .wdraw{stroke-dasharray:1;stroke-dashoffset:1;animation:wdraw 1.6s ease .3s forwards}@keyframes wdraw{to{stroke-dashoffset:0}}.whole .wfade{animation:wfade 1.2s ease forwards}@keyframes wfade{to{opacity:0}}.whole.wk .wtx{padding-top:60px}.whole .wsub{position:absolute;top:172px;left:0;right:0;margin:0;text-align:center;font-size:24px;color:var(--ink);white-space:nowrap} /* under the sign, small, so it doesn't pull at the eye (Kevin, Dec 19) */.whole .wdim2{animation:wdim2k 1.4s ease 1.3s both}.whole .weye{animation:weyein 1.4s ease .2s both}@keyframes weyein{from{opacity:0}}@keyframes wopen{from{transform:scaleY(0)}}@keyframes wpupk{from{transform:scale(0)}}@keyframes wsqz{60%{opacity:1}to{transform:scaleX(.03);opacity:0}}@keyframes wpupout{to{transform:scale(0);opacity:0}}@keyframes wcutink{from{opacity:0}}.whole .wfe .wdim2,.whole .wfe .wfall{animation-delay:2.2s}@keyframes wretp{from{transform:scale(0);opacity:0}}.whole .wheal{opacity:.4;animation:whealk .5s ease both}@keyframes whealk{to{opacity:0}}.whole .wsmush .wlids{transform-origin:0 0;animation:wsmushk 1.1s cubic-bezier(.5,0,.5,1) .2s both}@keyframes wsmushk{99.9%{transform:scale(.02,1);opacity:1}to{transform:scale(.02,1);opacity:0}}.whole .wcutin{animation:wcutink 1.3s step-end both}@keyframes wcutink{from{opacity:0}}.whole .wcutout{animation:wcutoutk .3s step-end both}@keyframes wcutoutk{to{opacity:0}}.whole .wsmush .wpup{transform-origin:0 0;animation:wsmushk 1.1s cubic-bezier(.5,0,.5,1) .2s both}.whole .wfe .wdim2,.whole .wfe .wfall{animation-delay:1.5s}.whole .wreturn .wlids{transform-origin:0 0;animation:wsmushk 1.1s cubic-bezier(.5,0,.5,1) .3s both reverse}.whole .wreturn .wpup{transform-origin:0 0;animation:wsmushk 1.1s cubic-bezier(.5,0,.5,1) .3s both reverse}.whole .wclose .wlids,.whole .wclose .wpup{transform-origin:0 0;animation:wflat 1.5s cubic-bezier(.45,0,.35,1) .2s both}.whole .wclose path,.whole .wclose circle{stroke-linejoin:round;animation:wthick 1.5s cubic-bezier(.45,0,.35,1) .2s both}@keyframes wthick{to{stroke-width:6.4px}}@keyframes wflat{99.9%{transform:scale(1.78,.02);opacity:1}to{transform:scale(1.78,.02);opacity:0}}.whole .wlinein{animation:wlineink 1.7s step-end both}@keyframes wlineink{from{opacity:0}}@keyframes wclosep{to{transform:scale(0);opacity:0}}@keyframes wdim2k{to{opacity:.4}}.whole .wfall{animation:wfallk 1.6s cubic-bezier(.5,0,.6,1) 1.3s both}.whole .wcut{stroke-dasharray:1;stroke-dashoffset:1;animation:wdraw .8s ease .3s forwards}@keyframes wfallk{to{transform:translateY(120px);opacity:.4}}.whole .wbright{animation:wbrightk 1.2s ease both}@keyframes wbrightk{from{opacity:.4}}.whole .wrise{animation:wrisek 1.2s cubic-bezier(.4,0,.5,1) both}@keyframes wrisek{from{transform:translateY(120px);opacity:.4}}.whole .wabs{animation:wabsk .75s cubic-bezier(.5,0,.6,1) .1s both}@keyframes wabsk{70%{opacity:1}to{transform:translateX(var(--dx));opacity:0}}.whole .wunif{animation:wunifk 1.8s cubic-bezier(.45,0,.2,1) both}@keyframes wunifk{to{opacity:0}}.whole .wtap{animation:wtapk 1.8s cubic-bezier(.45,0,.2,1) both}@keyframes wtapk{from{opacity:0}}.whole .wtin{transform-origin:0 0;animation:wtink 1.1s ease-in both}@keyframes wtink{to{transform:scale(0)}}.whole .wrot{transform:rotate(0);animation:wrot 1.8s cubic-bezier(.45,0,.2,1) .2s forwards}@keyframes wrot{to{transform:rotate(var(--r))}}@keyframes wnew{from{opacity:0}to{opacity:1}}.defpg .dstone{display:block;width:30px;height:40px;margin:0 0 22px}.defpg .dstone svg{width:30px;height:40px;overflow:visible}.defpg{display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}.defpg .dw{font-size:26px}.defpg .def{font-size:16px;margin-top:6px}.dw{margin:0;font-weight:400;font-size:20px}.def{margin:2px 0 0;color:var(--info);font-style:italic;font-size:14px}
+.ladder{display:block;width:150px;height:248px;margin:6px auto 0}
+.tri{display:block;width:200px;margin:0 auto 10px}.tri text{font-family:inherit}
+.lad p{margin:0 0 9px;color:var(--info);font-size:13px;line-height:1.45}.lad .w{color:var(--ink)}
+.cont{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;color:var(--dim);font-size:14px;gap:14px;padding-bottom:20px}
+.cont svg{width:34px;height:34px;overflow:visible}
+
+.flowgo{position:absolute;left:50%;top:300px;width:64px;height:64px;margin-left:-32px;display:grid;place-items:center;cursor:pointer;animation:fgo 4s ease-in-out infinite}.flowgo svg{width:46px;height:46px;overflow:visible}@keyframes fgo{0%,100%{opacity:.55}50%{opacity:1}}
+.cont.open{color:var(--info)}
+#home{position:absolute;left:0;bottom:0;padding:14px 16px;color:var(--info);font-size:20px}
+#back{position:absolute;right:0;bottom:0;width:58px;height:54px;display:flex;align-items:center;justify-content:center}#back svg{width:32px;height:32px;overflow:visible;opacity:.6}#back svg line{stroke:var(--ink)!important}
+/* carry (Kevin, Dec 19): the coin's page. It opens with flow. What the puck is, what each part costs, and a price you choose
+   from cost to $150. Numbers are the Dec 18 estimates from "referent puck: first run of 12", rounded; a mock, nothing is sold */
+#carry{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease;padding:12px 30px 0;display:flex;flex-direction:column}
+#carry.on{opacity:1;pointer-events:auto}
+#carry .cc{width:52px;height:52px;margin:0 auto 2px}#carry .cc svg{width:52px;height:52px;overflow:visible}
+#carry .ln1{text-align:center;color:var(--ink);font-size:15px;margin:0 0 8px}
+#carry table{width:100%;border-collapse:collapse;font-size:12.5px;color:var(--info)}#carry td{padding:1.5px 0}#carry td+td{text-align:right;font-variant-numeric:tabular-nums}
+#carry tr.tot td{color:var(--ink);border-top:1px solid #333;padding-top:6px}
+#carry .pick{margin-top:6px;text-align:center}#carry .pv{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+#carry input{width:100%;margin:2px 0 0;accent-color:#faf9f6}
+#carry .cdots{position:absolute;left:0;right:0;bottom:20px;display:flex;justify-content:center;gap:9px}#carry .cdots i{width:6px;height:6px;border-radius:3px;background:rgba(138,135,132,.4)}#carry .cdots i.on{background:var(--ink)}
+#carry .merch{display:flex;flex-direction:column;gap:4px;margin-top:8px}#carry .merch button{display:flex;align-items:center;gap:14px;padding:9px 0;color:var(--info);font-size:16px;text-align:left}#carry .merch button i{width:12px;height:12px;border-radius:50%;border:1.5px solid #4a4845;flex:none}#carry .merch button.on{color:var(--ink)}#carry .merch button.on i{background:var(--ink);border-color:var(--ink)}
+#carry .why{color:var(--info);font-size:12px;min-height:17px}
+#bloomP{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s ease;display:flex;flex-direction:column;align-items:center;padding:24px 30px 46px}#bloomP.on{opacity:1;pointer-events:auto;transition:opacity .45s ease .35s}#wrap:has(#bloomP.on) #list{opacity:0;pointer-events:none;transition:opacity .35s ease}
+#bloomP .bs svg{width:150px;height:150px;overflow:visible} /* much bigger, at a thinner line (Kevin, Dec 22) */#bloomP .bh{position:absolute;left:30px;top:26px;cursor:pointer;display:flex;align-items:center;gap:12px;color:var(--ink);font-size:19px}#bloomP .bh svg{width:30px;height:30px;overflow:visible} /* bloom's label at the top, like the practices; the big flower is gone (Kevin, Dec 23) */
+#bloomP .bl{position:absolute;left:50%;top:206px;width:0;height:0}#bloomP .bl button{position:absolute;width:84px;margin:-26px 0 0 -42px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0}#bloomP .bl button svg{width:46px;height:46px;margin:3px;overflow:visible}#bloomP .bl button b{font-weight:400;font-size:12px;color:var(--info);line-height:1}#bloomP .bl button[data-k=droplet]{left:0;top:-96px}#bloomP .bl button[data-k=incense]{left:-98px;top:0}#bloomP .bl button[data-k=cup]{left:98px;top:0}#bloomP .bl button[data-k=stream]{left:0;top:96px} /* a diamond (Kevin, Dec 23): droplet above, incense left, cup right, stream below, each with its name underneath */
+#bloomP .bl button{width:52px;height:52px;display:flex;align-items:center;justify-content:center;padding:0;transition:opacity .4s ease}#bloomP .bl button svg{width:46px;height:46px;overflow:visible}#bloomP .bl button.shut{opacity:.35}
+#bloomP #bpage{position:absolute;inset:0;background:#000;padding:44px 34px 46px;opacity:0;pointer-events:none;transition:opacity .4s ease}#bloomP #bpage.on{opacity:1;pointer-events:auto} /* each sign's own quiet page, open or not (Kevin, Dec 22) */
+#bloomP #bpage .s{position:absolute;left:50%;top:44%;width:96px;height:96px;margin:-48px 0 0 -48px;transition:opacity .5s ease}#bloomP #bpage .s svg{width:96px;height:96px;overflow:visible}#bloomP #bpage.shut .s{opacity:.35}#bloomP #bpage .t{opacity:0;transition:opacity .5s ease;pointer-events:none}#bloomP #bpage.how .t{opacity:1}#bloomP #bpage.how .s{opacity:0}
+#bloomP #bpage .w{margin-top:96px;font-size:17px;line-height:1.5;color:var(--ink)}#bloomP #bpage .y{margin-top:22px;font-size:14px;color:var(--dim)}
+#bloomP #bname{margin-top:16px;text-align:center;color:var(--ink);font-size:17px;min-height:64px;opacity:0;transition:opacity .4s ease}#bloomP #bname.on{opacity:1}#bloomP #bname small{display:block;color:var(--dim);font-size:13px;line-height:1.45;margin-top:4px;max-width:250px}
+#bloomP #bwhy{color:var(--info);font-size:13px;min-height:18px;margin-top:22px;text-align:center;opacity:0;transition:opacity .5s ease}#bloomP #bwhy.on{opacity:1}
+/* dream's page (Dec 22: in origin's list after reflect, and no "?" in dream itself): its how-to, and dream mode's switch */
+#dreamP{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease;padding:40px 30px 46px;display:flex;flex-direction:column}#dreamP.on{opacity:1;pointer-events:auto;transition:opacity .45s ease .35s}#dreamP:not(.on){transition:opacity .35s ease}#wrap:has(#dreamP.on) #list{opacity:0;pointer-events:none;transition:opacity .35s ease} /* through black, as the lessons do */
+#dreamP .pw{display:flex;align-items:center;gap:12px;font-size:24px;line-height:1.2;color:var(--ink);margin:0 0 20px}#dreamP .pw svg{width:40px;height:40px;overflow:visible}
+#dreamP p{margin:0 0 13px;color:var(--info);font-size:16px;line-height:1.45}#dreamP p i{color:var(--ink)}
+#dreamP .rw{display:flex;justify-content:space-between;align-items:center;margin-top:6px}#dreamP .bk{display:flex;align-items:center;gap:12px;padding:10px 0;color:var(--ink);font-size:16px}#dreamP .bk svg{width:26px;height:26px;overflow:visible}#dreamP .sw{display:flex;align-items:center;gap:14px;padding:10px 0;color:var(--info);font-size:16px;transition:color .4s ease}#dreamP .sw i{width:12px;height:12px;border-radius:50%;border:1.5px solid #8a8784;flex:none;transition:background .4s ease,border-color .4s ease}#dreamP .sw.on{color:var(--ink)}#dreamP .sw.on i{background:var(--ink);border-color:var(--ink)}
+#out{position:absolute;right:0;bottom:0;width:58px;height:54px;display:flex;align-items:center;justify-content:center}#out svg{width:20px;height:27px;overflow:visible}
+body:has(.whole.wk) #name .t{opacity:0}#name .t{transition:opacity .6s ease} /* the page's own heading names it; the corner steps aside (nothing repeats on a page, Kevin, Dec 21) */
+#name{position:absolute;bottom:0;left:2px;padding:12px;color:var(--info);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:9px;z-index:2}
+#name .s{width:28px;height:28px;display:flex}#name .s svg{width:28px;height:28px;overflow:visible} /* bigger in the lessons (Kevin, Dec 17) */#name .s svg line{stroke:var(--ink)!important}#name .s svg.stone{width:15px;height:20px;margin:-2px auto 0}
+body:has(#lesson.grey) #name{color:#6b655c}body:has(#lesson.grey) #back svg *{stroke:#333!important} /* the corner name readable on the warm ground */
+.how .pw.go{cursor:pointer} 
+#out{transition:opacity .35s ease .35s}body:has(#lesson.on) #out{opacity:0;transition:opacity .3s ease;pointer-events:none} /* the list's corner fades fully out before the lesson's fades in, so two signs never blend (Kevin, Dec 20) */
+#ttl{position:absolute;left:30px;top:40px;font-size:24px;line-height:1.2;color:var(--ink);pointer-events:none;z-index:3;transition:opacity .35s ease}#ttl.off{opacity:0}#ttl.go{pointer-events:auto;cursor:pointer} /* referent, the list's title, opens origin and the 3 dimensions (Kevin, Dec 20: it replaces begin) */
+#list:not(.two){top:70px;left:30px}#list:not(.two) .mk{width:40px;height:40px}#list:not(.two) .mk svg{width:36px;height:36px} /* origin's and the 3 dimensions' signs bigger here (Kevin, Dec 20) */#list:not(.two) button{font-size:24px;padding:12px 0;white-space:nowrap} /* begin's rows, origin and the 3 dimensions, much bigger (Kevin, Dec 20) */
+#name .t{display:block} /* names are titles at the top now, not bottom left (Kevin, Dec 20) */
+html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
+#list.two{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(6,auto);column-gap:18px;left:30px;right:20px;top:60px}#list.two button{padding:8px 0;gap:16px}#list.two button[data-i="0"]{grid-column:1;grid-row:1}#list.two button[data-i="1"]{grid-column:1;grid-row:2}#list.two button[data-i="3"]{grid-column:1;grid-row:3}#list.two button[data-i="5"]{grid-column:1;grid-row:4}#list.two button[data-i="6"]{grid-column:1;grid-row:5}#list.two button[data-i="b"]{grid-column:2;grid-row:1}#list.two button[data-i="2"]{grid-column:2;grid-row:2}#list.two button[data-i="4"]{grid-column:2;grid-row:3}#list.two button[data-i="c"]{grid-column:2;grid-row:4}#list.two button[data-i="d"]{grid-column:2;grid-row:5} /* ten, in the order they open, read across (Dec 22): arrive·bloom, become·notice, know·wonder, witness·carry, flow·dream. Reflect is only at the bottom of home */#list.two .mk{width:34px;height:34px}#list.two .mk svg{width:28px;height:28px}#list.two .mk.ps svg{width:40px;height:40px} /* the signs much bigger here (Kevin, Dec 19, v1.29) */ /* the referent list in two columns, orient to know, then wonder to carry (Kevin, Dec 19) */
+/* keep (Dec 22): save a copy of everything on this phone, or restore one. Quiet, top right of origin's list, for everyone */
+#keep{position:absolute;right:4px;top:0;padding:12px 14px;color:#5a5855;font-size:12px;z-index:3;transition:opacity .35s ease}#keep[hidden]{display:block!important;opacity:0;pointer-events:none}
+body:has(#lesson.on) #keep,body:has(#carry.on) #keep,body:has(#dreamP.on) #keep,body:has(#bloomP.on) #keep{opacity:0;pointer-events:none}
+#keepP{position:absolute;inset:0;background:#000;z-index:8;display:flex;flex-direction:column;justify-content:center;padding:0 34px;opacity:0;pointer-events:none;transition:opacity .4s ease}#keepP.on{opacity:1;pointer-events:auto}
+#keepP p{margin:0 0 22px;color:var(--info);font-size:15px;line-height:1.45}#keepP .row{display:flex;justify-content:space-between;margin-top:14px}#keepP .row button{padding:12px 0;font-size:14px;letter-spacing:.04em}#keepP .row button.g{color:var(--info)}#keepP .msg{min-height:20px;color:var(--ink);font-size:14px;margin:0}
+</style>
+</head>
+<body>
+<script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
+<div id="wrap"><div id="ttl"></div>
+  <div id="list"></div>
+  <!-- the way out of orient, where the practices have their arrows: the stone, since orient is the centre (Kevin, Dec 17) -->
+  <section id="carry" aria-label="carry"></section>
+  <section id="dreamP" aria-label="dream"></section>
+  <section id="bloomP" aria-label="bloom"></section>
+  <button id="out" aria-label="back"></button>
+  <section id="lesson"><div id="lbody"></div><div id="ldots"></div><button id="back" aria-label="back"></button></section>
+  <button id="keep" hidden>save · restore</button>
+  <section id="keepP" aria-label="save or restore"><p id="keepT"></p><p class="msg" id="keepM"></p><div class="row" id="keepR"></div><input type="file" id="keepF" accept=".json,application/json" hidden></section>
+  <button id="name" aria-label="orient"><span class="s"></span><span class="t">orient</span></button>
+</div>
+<script src="signs.js"></script>
+<script src="words.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const EMB=window.parent!==window;
+/* the 7 lessons: referent (the stone), then one for each practice, in order */
+const LESSONS=[['arrive'],['become'],['notice'],['know'],['wonder'],['witness'],['flow']];
+const WAVE=referentSign.svg('flow'); /* one stroke weight (Tyler, Dec 20) */
+/* the coin (Kevin, Dec 19): last on the list, below flow. The puck itself, seen at an angle: a flat cylinder, the one
+   sign drawn as an object. It's where you carry the practice off the phone (and where the puck and merch live). Name to settle */
+/* the coin is arrive's circle become an object (Kevin, Dec 19): the same circle and line, tipped back and given an edge;
+   tilted 14°, the tilt of the Bitcoin mark, a quiet nod */
+const COIN=()=>referentSign.svg('carry');
+window.COIN=COIN;
+/* ---- carry: the coin's page ---- */
+const PARTS=[['screen and chip (a round 1.75" display)',30],['battery',5],['the case, cast by hand in Jesmonite',4],['wireless charging coil',7],['its base, cast to match',10],['box and card',7],['shipping to you',10],['card fees',4]];
+const COST=PARTS.reduce((a,[,v])=>a+v,0),TOP=150;
+const MERCH=['beanie','t-shirt','the signs, a print','sign patches'];
+let cpg=0,cpick=new Set();
+function carryPage(i){cpg=Math.max(0,Math.min(1,i));const c=$('carry');
+  const dots=`<div class="cdots">${[0,1].map(k=>`<i class="${k===cpg?'on':''}"></i>`).join('')}</div>`;
+  if(cpg===0)c.innerHTML=`<div class="cc">${COIN()}</div><p class="ln1">the practice, off the phone.</p>
+    <table>${PARTS.map(([t,v])=>`<tr><td>${t}</td><td>$${v}</td></tr>`).join('')}<tr class="tot"><td>what it costs to make</td><td>$${COST}</td></tr></table>
+    <div class="pick"><div class="pv" id="cv">$${COST}</div><input id="cr" type="range" min="${COST}" max="${TOP}" step="1" value="${c.dataset.v||COST}" aria-label="your price"><div class="why" id="cw"></div></div>`+dots;
+  else c.innerHTML=`<p class="ln1" style="margin-top:18px">with it, if you like</p><div class="merch">${MERCH.map((t,k)=>`<button data-k="${k}" class="${cpick.has(k)?'on':''}"><i></i>${t}</button>`).join('')}</div>
+    <p class="why" style="text-align:center;margin-top:18px">one order, sent together. prices to come</p>`+dots;
+  const r=$('cr');if(r){const f=()=>{const v=+r.value;c.dataset.v=v;$('cv').textContent='$'+v;$('cw').textContent=v===COST?'at cost':'$'+(v-COST)+' beyond cost keeps referent going'};r.oninput=f;f()}
+  c.querySelectorAll('.merch button').forEach(bt=>bt.onclick=()=>{const k=+bt.dataset.k;cpick.has(k)?cpick.delete(k):cpick.add(k);bt.classList.toggle('on')})}
+{let x0=null;const c=$('carry');c.addEventListener('touchstart',e=>{if(e.target.type==='range')return;x0=e.touches[0].clientX},{passive:true});
+ c.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(dx<-50)carryPage(cpg+1);else if(dx>50)carryPage(cpg-1)})}
+function openCarry(){carryPage(0);$('carry').classList.add('on');corner()}
+window.carryPage=carryPage;
+function closeCarry(){$('carry').classList.remove('on');render();corner()}
+window.COIN_PAGE=openCarry;
+/* ---- dream's page: a tap on its name goes in; the switch is dream mode (night.js) ---- */
+function drawDream(){const M=EMB&&parent.referentDreamMode,on=!!(M&&M.on()),D=$('dreamP');
+  D.innerHTML=`<button class="pw">${referentSign.svg('dream')}dream</button>
+    <p>When you wake up, tap the eye. Speak your dream as if it’s happening now. It’s kept in the book, and your day can begin.</p>
+    <p>${on?'At night, press and hold origin. ':'At night, '}${on?'S':'s'}peak your intention 3 times: <i>${M?M.words:''}</i> Press and hold, and the eye closes until morning.</p>
+    <p>You interpret your own dreams.</p>
+    <div class="rw"><button class="bk"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0 -18C-10 -26 -26 -26 -36 -20V24C-26 18 -10 18 0 26C10 18 26 18 36 24V-20C26 -26 10 -26 0 -18ZM0 -18V26" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>the book</button><button class="sw${on?' on':''}" role="switch" aria-checked="${on}"><i></i>dream mode</button></div>`;
+  D.querySelector('.pw').onclick=()=>{try{parent.referentGo('dream')}catch(e){}setTimeout(closeDream,900)};
+  D.querySelector('.bk').onclick=()=>{try{parent.referentDreamBook()}catch(e){}setTimeout(closeDream,900)};
+  D.querySelector('.sw').onclick=()=>{if(M){M.toggle();drawDream()}}}
+const carryOpen=()=>{try{return !!parent.referentCarryOpen()}catch(e){return done()[4]}}; /* carry and bloom open with the first complete flow (Dec 22) */
+const bloomOpen=()=>{try{return !!parent.referentBloomOpen()}catch(e){return false}};
+const dreamOpen=()=>{try{return !!parent.referentDreamOpen()}catch(e){return false}}; /* last to open, with carry */
+/* bloom's page (Kevin, Dec 22): its sign, and three things, each grey until it opens; a tap on a grey one says what opens it */
+function drawBloom(){const B=$('bloomP'),why=id=>{try{return parent.referentWhy(id)}catch(e){return ''}},so=()=>{try{return !!parent.referentStreamOpen()}catch(e){return false}},io=()=>{try{return !!parent.referentIncenseOpen()}catch(e){return false}};
+  let when='sun 8am';try{when=parent.referentTalkWhen()||when}catch(e){}
+  const DESC={droplet:'A live teaching and a sit together, every Sunday.',incense:'A few words a day.<br>It burns while you read.',cup:'A lesson from Kevin, once a week.',stream:'A live retreat, in pairs.'}; /* drafts (Dec 22) */
+  const doneT=k=>{try{return !!parent.referentBloomToday(k)}catch(e){return false}}; /* only incense and the cup change: incense burned today shows its ash, the cup is empty once read. droplet and stream never change (Kevin, Dec 23) */
+  const cupFull=()=>{try{return parent.referentCupFull()!==false}catch(e){return true}}; /* the cup's page isn't built yet: full until it says otherwise */
+  const cO=()=>{try{return !!parent.referentCupOpen()}catch(e){return true}};
+  const dO=()=>{try{return !!parent.referentDropletOpen()}catch(e){return true}};
+  const ITEMS=[['droplet','droplet',dO()],['incense','incense',io()],['cup',cupFull()?'cup':'cupEmpty',cO()],['stream','stream',so()]]; /* the order they open in */
+  /* wordless: one touch goes into the sign's own page, even before it opens; a page that's still shut says what it is and what opens it (Kevin, Dec 22) */
+  B.innerHTML=`<div class="bh">${referentSign.svg('bloom','#faf9f6')}bloom</div><div class="bl">`+ITEMS.map(([k,sg,o])=>`<button data-k="${k}" class="${o?'':'shut'}" aria-label="${k}"><svg viewBox="-50 -50 100 100" aria-hidden="true">${o&&k==='incense'&&doneT(k)?referentSign.day(k,'#faf9f6',1):referentSign.svg(sg,'#faf9f6').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><b>${k}</b></button>`).join('')+`</div><div id="bpage"></div>`;
+  const P=$('bpage');P.onclick=()=>{if(P.classList.contains('how')){P.classList.remove('how');return}P.classList.remove('on');BPK='';corner()};B.querySelector('.bh').onclick=e=>{e.stopPropagation();closeBloom()};
+  B.querySelectorAll('.bl button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,shut=b.classList.contains('shut');
+    if(!shut){mark(k);if(k==='droplet')try{if(parent.referentTalk()!==false)return}catch(e){}if(k==='cup')try{if(parent.referentCup()!==false)return}catch(e){}}
+    /* each sign's page (Kevin, Dec 23): only its sign; its word at the bottom left, and a touch on the word shows what it is (and, while shut, what opens it) */
+    P.className=shut?'shut':'';P.innerHTML=`<div class="s">${b.querySelector('svg').outerHTML}</div><div class="t"><p class="w">${DESC[k]||''}</p>`+(shut?`<p class="y">${why(k)}</p>`:'')+`</div>`;BPK=k;corner();P.classList.add('on')})}
+let BPK=''; /* the bloom sign whose page is open */
+function openBloom(){BPK='';drawBloom();$('bloomP').classList.add('on');corner()}
+function closeBloom(){BPK='';$('bloomP').classList.remove('on');render();corner()}
+function openDream(){drawDream();$('dreamP').classList.add('on');corner()}
+function closeDream(){$('dreamP').classList.remove('on');corner()}
+window.WAVE=WAVE;
+const COIN_NAME='carry';
+/* referent comes first, as lesson 0: the philosophy of the whole (Kevin, Dec 17). Its sign is the asterisk alone */
+const AXES='<svg viewBox="-200 -200 400 400">'+[-90,-30,30,90,150,210].map((d,i)=>{const x=(Math.cos(d*Math.PI/180)*140).toFixed(1),y=(Math.sin(d*Math.PI/180)*140).toFixed(1);
+  return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#faf9f6" stroke-width="30" stroke-linecap="round"/>`}).join('')+'</svg>';
+const TRI3='<svg viewBox="-200 -200 400 400">'+[-90,-30,30,90,150,210].map(d=>{const c=Math.cos(d*Math.PI/180),n=Math.sin(d*Math.PI/180);return '<line x1="0" y1="0" x2="'+(100*c).toFixed(1)+'" y2="'+(100*n).toFixed(1)+'" stroke="#faf9f6" stroke-width="22" stroke-linecap="round"/><circle cx="'+(165*c).toFixed(1)+'" cy="'+(165*n).toFixed(1)+'" r="17" fill="#faf9f6"/>'}).join('')+'</svg>'; /* the 3 dimensions: the 3 axes with the 6 practices as points at their ends (Kevin, Dec 19) */
+const DOTS='<svg viewBox="-200 -200 400 400"><circle r="42" fill="#faf9f6"/></svg>';
+function sign(i){if(i<0)return referentSign.svg(i===-2?'dims':i===-3?'what':'eye');try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}}
+function done(){try{return parent.referentDone()}catch(e){return [false,false,false,false,false,false]}}
+/* a lesson is there as soon as its practice is lit (Kevin, Dec 17) */
+/* the 2 ways of knowing open with become, the 3 dimensions with notice; what is this? from the start (Kevin, Dec 20) */
+function dimOpen(i){if(i===-3)return true;try{const L=parent.referentLit();return i===-1?!!L[1]:i===-2?!!L[2]:true}catch(e){return true}}
+function open(i){if(i===6){try{if(parent.referentAllOn())return true;return parent.referentSevenAll()}catch(e){}return done()[4]} /* flow and carry open with all 7 of wonder's practices; witness is a bonus and never blocks (Kevin, Dec 20) */try{return parent.referentLit()[i]}catch(e){return false}}
+/* each practice's how-to: its current line(s) and its tips. The practice gives them (through home); before it has
+   ever been opened, its first stage, as written here. Keep these in step with each practice's own howText and TIPS */
+/* a line on what each practice is for, above its how-to (Kevin, Dec 17); arrive's only, for now */
+const INTRO={arrive:'arrive helps you pause during your day.',begin:'become helps you give yourself fully to what you\'re doing.',
+  look:'notice helps you see what\'s in front of you.',rest:'know helps you find stillness.',ask:'wonder helps you discover your self.',
+  witness:'witness helps you discover another.'};
+const IDS=['arrive','begin','look','rest','ask','witness'];
+/* where you are in each practice's 3 versions: tiny dots under its name, finished ones filled, the one now ringed, the rest faint. Under the name and much smaller than wonder's sign, so they never read as it (Kevin, Dec 21) */
+const SK=k=>'referent-home-seen-'+k,sk=k=>{try{return localStorage.getItem(SK(k))}catch(e){return null}},mark=(k,v)=>{try{localStorage.setItem(SK(k),String(v==null?1:v))}catch(e){}};
+const ND=a=>a.length?'<span class="nd">'+a.map(x=>'<i class="'+x+'"></i>').join('')+'</span>':'';
+function rowDots(k){try{
+  if(k==='o')return ND([-3,-1,-2].map(i=>!dimOpen(i)?'':isNew(i)?'n':'w')); /* begin: one per lesson */
+  if(k==='b'){if(!bloomOpen())return '';let so=false;try{so=!!parent.referentStreamOpen()}catch(e){}let io=false;try{io=!!parent.referentIncenseOpen()}catch(e){}return ND([['incense',io],['droplet',true],['stream',so]].map(([n,o])=>!o?'':sk(n)==null?'n':'w'))} /* bloom: incense, the sit, retreats */
+  if(k==='c'||k==='d'){const o=k==='c'?carryOpen():dreamOpen(),n=k==='c'?'carry':'dream';return o&&sk(n)==null?ND(['n']):''}
+  const i=+k;if(!open(i))return '';
+  if(IDS[i]==='ask'){let v=1;try{v=Math.min(3,(JSON.parse(localStorage.getItem('referent-home-ask'))||{}).ver||1)}catch(e){}const s=+(sk('wonder-ver')||0);return ND([1,2,3].map(r=>r>v?'':r<=s?'w':'n'))} /* wonder: its 3 rounds, white once looked at; the finished rounds show inside wonder */
+  return isNew(i)?ND(['n']):''}catch(e){return ''}}
+let whyT=0;function whyLine(t){let w=$('why');if(!w){w=document.createElement('p');w.id='why';$('list').appendChild(w)}w.textContent=t||'';w.classList.toggle('on',!!t);clearTimeout(whyT);whyT=setTimeout(()=>w.classList.remove('on'),4500)}
+function VDOTS(i){const id=IDS[i];if(!id||id!=='ask')return ''; /* no versions now but wonder's (Kevin, Dec 22) */let v=1;try{const j=JSON.parse(localStorage.getItem('referent-home-'+id))||{};v=id==='ask'?(j.ver||1):id==='arrive'?referentArriveStage(j):(j.number||1)}catch(e){}v=Math.min(id==='arrive'?4:3,v); /* arrive: its stages by full days, all filled once through (Kevin, Dec 22) */
+  return '<span class="vd">'+[1,2,3].map(k=>'<i class="'+(k<v?'f':k===v?'c':'')+'"></i>').join('')+'</span>'}
+/* the six in a phrase each, in pairs: be / do, open / focus, yourself / another (Kevin, Dec 18) */
+/* each practice's pair: the practice stands where the two meet (Kevin, Dec 19) */
+const PAIR={arrive:['dreaming','waking'],begin:['birth','death'],look:['light','shadow'],rest:['right','wrong'],ask:['inside','outside'],witness:['me','you']};
+const PHRASE={flow:'weave the practices',arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'focus your mind',ask:'find your self',witness:'find another'};
+const FIRST={
+  arrive:{stage:0,text:['Hold the circle, then be still for 3&nbsp;minutes.'],tips:['Interrupted? Hold it again to stop. That moment won\'t count.']},
+  begin:{stage:0,text:['Type an action. Hold it to begin. Then give it your undivided attention for 7&nbsp;minutes.','for example: chop wood · carry water · drink tea · take a walk · cloud gaze · stargaze'],tips:['Interrupted? Hold it again to start it over.']},
+  look:{stage:0,text:['Hold the screen to open a window. Then briefly describe what you notice.','For example: \u201ca palm with wilting leaves on the desk.\u201d'],tips:['Begin with the thing itself. Leave out \'I see\'.']},
+  rest:{stage:0,text:['Rest 12 minutes today, in one sit.','Hold the sign to begin.'],tips:['Press and hold to stop early.']},
+  ask:{stage:0,text:['Tap to choose one of the 7 practices, then hold the dots to begin.'],tips:['Interrupted? Hold the dots while you listen to end it. Nothing is kept.']},
+};
+/* the lesson text, stage by stage (Kevin, Dec 22: plain sentences for someone who has never seen the app: what to do, how
+   often, and how it finishes). The practice only says which stage it's at. Nothing repeats on a page */
+const AR1='Hold the circle, then be still for 3&nbsp;minutes.',BE1='Type an action. Hold it to begin. Then give it your undivided attention for 7&nbsp;minutes.',BEX='for example: chop wood · carry water · drink tea · take a walk · cloud gaze · stargaze', /* Kevin, Dec 22: these six on the first page */
+  LO1='Hold the screen to open a window. Then briefly describe what you notice.',
+  AS1='Tap to choose one of the 7 practices, then hold the dots to begin.';
+const TEXT={
+  arrive:{st:(()=>{const S=referentArriveStages,a=AR1+' Do this 3 times a day.';return [a,[a,'7 full days open become.'],[a,S[2]+' full days complete arrive.'],[a,S[2]+' full days complete arrive.'],['All '+S[2]+' days are complete.','Arrive whenever you like.']]})(),
+    tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold it again to stop. That moment won\'t count.']},
+  begin:{st:[[BE1,BEX],[BE1,'To continue, do 2 actions in a day.'],[BE1,'2 actions a day, for 7 days, open notice.'],[BE1,'2 actions a day, for 21 days, complete become.'],
+    ['All 21 days are complete.','Become whenever you like.']], /* no stages (Kevin, Dec 22) */
+    tips:['Hold an action to start it, and again to start over if you\'re interrupted. Rename it any time it isn\'t running.']},
+  look:{st:[[LO1,'For example: \u201ca palm with wilting leaves on the desk.\u201d'],[LO1,'To continue, open 3 windows today.'],[LO1,'Open 3 windows a day. 7 full days open know.'],
+    [LO1,'Open 3 windows a day. 21 full days complete notice.','Every 7 full days, your windows become a gallery. After 21 days, all 3 open. Tap a square to watch one when you like: it plays once, then it\'s deleted.'],
+    ['All 21 days are complete.','Notice whenever you like.']], /* no stages, no dark window (Kevin, Dec 22) */
+    /* tips (Kevin, Dec 22): the thing itself, no 'I see'; one example, a new one with each step: the palm first (in the text), then the light, then the mug. No line on 'my' (Kevin, Dec 22: not needed) */
+    tips:st=>{const day=st>=5?Math.floor(Date.now()/864e5):st<=1?1:2,dark=st>=5,EX=dark?['a fan humming in the next room.','cool air on the back of the hand.','coffee, bitter, then sweet.']:['a palm with wilting leaves on the desk.','fluorescent light on a laminated desk.','a ceramic mug, a painted cactus, geometric lines.'];
+      return [dark?'Begin with the thing itself. Leave out \'I hear\' and \'I feel\'.':'Begin with the thing itself. Leave out \'I see\'.','For example: \u201c'+EX[day%3]+'\u201d']}},
+  rest:{st:[['Rest 12 minutes today, in one sit.','Hold the sign to begin.'],'Rest 12 minutes a day, in one sit. 7 full days open wonder.',
+    '','',
+    ['All 21 days are complete.','Know whenever you like.'],['All 21 days are complete.','Know whenever you like.'],['All 21 days are complete.','Know whenever you like.']], /* no stages (Kevin, Dec 22) */
+    tips:['Hold the sign to begin.','Press and hold to stop early.','Turn up your volume to hear the bell. You can close your eyes.']},
+  ask:{st:[AS1,[AS1,'Do 3 different ones, on any days.'],[AS1,'Do all 7. Then they open again, in a new way.'],
+    'Now do all 7 again, each in front of a real mirror.',
+    'Now do all 7 again, each twice as long.'],
+    tips:['Tap the question to choose another of the 7.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.','Name, drift, dwell and echo play your words back, then delete them. Pour and ask record nothing.']},
+  witness:{st:['Sit with someone. Tap to choose one of the 7 practices. Then hold the rings to begin together.',['Sit with someone. Tap to choose one of the 7 practices. Then hold the rings to begin together.','Do all 7 together, on any days.']],
+    tips:['Tap the question to choose another of the 7. One of you chooses for both.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.']}, /* Kevin, Dec 20 */
+};
+function how(i){if(LESSONS[i]&&LESSONS[i][0]==='flow')return {stage:1,text:['Tap to choose a flow, then hold the wave to begin.'],tips:FLOWTIPS}; /* flow's lesson like the others (Kevin, Dec 21) */const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
+  const stage=h?h.stage:0,T=TEXT[id];let st=T.st;
+  if(typeof st==='function'){const m=h&&h.text&&String(h.text[0]).match(/‘([^’]+)’/);st=st(m?m[1]:null)}
+  const t=st[Math.min(stage,st.length-1)];return {stage,text:Array.isArray(t)?t:[t],tips:typeof T.tips==='function'?T.tips(stage):T.tips}}
+const FLOWTIPS=['Set a start time at the top right for a countdown.','Interrupted? Do the same to end it.']; /* nothing repeats on a page (Kevin, Dec 21) */
+const seenKey=i=>'referent-home-seen-'+(IDS[i]||LESSONS[i][0]);
+function seen(i){try{const v=localStorage.getItem(seenKey(i));return v==null?null:+v}catch(e){return null}}
+/* an asterisk on a lesson with something new: a how-to not yet read, or changed since */
+function isNew(i){if(i<0){try{return localStorage.getItem((i===-2?'referent-home-seen-dims':i===-3?'referent-home-seen-what':'referent-home-seen-referent'))==null}catch(e){return false}} /* each of orient's lessons keeps its own mark until opened (Kevin, Dec 19) */const h=how(i);return !!h&&seen(i)!==h.stage}
+/* lesson 0's name: orient, like its sign, with referent left to the corner (Kevin, Dec 17; to settle) */
+const L0='the 2 ways of knowing';
+/* the mark for something new: a small drawn asterisk of six even arms, right beside the name, as on the Light Phone (Kevin, Dec 17) */
+const NEW=''; /* no new marks anywhere: things open one at a time by turning white (Kevin, Dec 19) */
+/* orient holds only its 2 lessons: origin (the loop) and the 3 dimensions; each practice's lesson opens from its own "?" (Kevin, Dec 19) */
+/* two lists (Kevin, Dec 19): the referent page (orient, the six, flow; the stone bottom right, back home) and, inside orient, origin and the 3 dimensions (the asterisk bottom right, back to referent) */
+let LV='top';
+const OPENSG='<svg viewBox="-50 -50 100 100"><circle r="40" fill="none" stroke="#faf9f6" stroke-width="5"/><circle r="24" fill="none" stroke="#faf9f6" stroke-width="2.5"/></svg>'; /* open: the day\'s ring and the sit inside it */
+window.referentTop=()=>{const d=document.documentElement;d.classList.add('snap');setTimeout(()=>d.classList.remove('snap'),80); /* at once, while hidden: the last lesson never flashes through on the way back to origin's list (Kevin, Dec 21) */LV='top';try{$('lesson').classList.remove('on');$('dreamP').classList.remove('on');$('bloomP').classList.remove('on')}catch(e){}render();corner()};
+const SGM=i=>{try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}};
+window.render=()=>{$('list').classList.toggle('two',LV==='top');$('keep').hidden=LV!=='top';
+  if(LV==='top'){const on=(isNew(-3)||isNew(-1)||isNew(-2));
+    $('list').innerHTML=LESSONS.map(([t],i)=>{const o=open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><i class="mk ps">${SGM(i)}</i><span class="lt">${t}${rowDots(String(i))}</span>${o&&isNew(i)?NEW:''}</button>`}).join('')+`<button data-i="c" class="${carryOpen()?'':'shut'}"><i class="mk ps">${COIN()}</i><span class="lt">${COIN_NAME}${rowDots('c')}</span></button>`+`<button data-i="b" class="${bloomOpen()?'':'shut'}"><i class="mk ps">${referentSign.svg('bloom','#faf9f6')}</i><span class="lt">bloom${rowDots('b')}</span></button>`+`<button data-i="d" class="${dreamOpen()?'':'shut'}"><i class="mk ps">${referentSign.svg('dream','#faf9f6')}</i><span class="lt">dream${rowDots('d')}</span></button>`;
+    {const nx=['0','b','1','2','3','4','5','c','6','d'].map(k=>$('list').querySelector(`button[data-i="${k}"]`)).find(b=>b&&b.classList.contains('shut'));if(nx)nx.classList.add('nx')}} /* the next to open, a lighter grey (Dec 22) */ /* dream is back on the list, after reflect (Dec 22) */ /* open is how know works now (Kevin, Dec 21) */ /* reflect: research's page, open from the start (Dec 20) */
+  else $('list').innerHTML=[['what is this?',-3],['the 2 ways of knowing',-1],['the 3 dimensions',-2]] /* what is this? first, the definition on its own (Kevin, Dec 20) */.map(([t,i])=>{const o=dimOpen(i);return `<button data-i="${i}" class="${o?'':'shut'}">${MK(i)}${t}${o&&isNew(i)?NEW:''}</button>`}).join('');
+  setOut(ASTB)}; /* doors open outward (Kevin, Dec 20): bottom right is always origin, the way home */
+/* a corner sign changes through black: the old one fades out, then the new one fades in */
+function setOut(h){const o=$('out');if(o.dataset.h===h)return;const first=o.dataset.h==null;o.dataset.h=h;if(first){o.innerHTML=h;return}o.style.transition='opacity .3s ease';o.style.opacity='0';clearTimeout(o._t);o._t=setTimeout(()=>{o.innerHTML=h;o.style.opacity='';setTimeout(()=>{o.style.transition=''},400)},320)} /* orient (the list, unnamed) goes home with the stone; begin goes back to orient with the asterisk */ /* the corner shows where it goes (Kevin, Dec 20): from orient's list it's back to referent, so the stone, not orient's own sign */
+
+/* each lesson: the pages moved here from its practice's "?" (Kevin, Dec 16), everything but how it works:
+   by design, what this is (arrive), the word in Japanese, and a contemplation that opens once the 21 days are complete.
+   know, witness and flow had no word: mu, funi and yūgen for now (to settle with Kevin) */
+const WHAT=`<h3 class="dw">referent:</h3>
+    <p class="def">that which every sign / word points to</p>
+    <svg viewBox="80 0 200 330" class="ladder" aria-label="A sun above, a cube in the middle in white, its shadow below; the sun and the shadow in grey.">
+      <polygon points="160.8,235.9 263.2,266 199.2,314.1 96.8,284" fill="none" stroke="var(--soft)" stroke-width="1.0" stroke-linejoin="round"/>
+      <polygon points="173.4,261.6 208.6,271.9 186.6,288.4 151.4,278.1" fill="var(--soft)" opacity=".4"/>
+      <line x1="173.4" y1="169.9" x2="151.4" y2="186.4" stroke="var(--soft)" stroke-width="1.0" stroke-dasharray="2.5 3"/>
+      <line x1="173.4" y1="169.9" x2="173.4" y2="133.2" stroke="var(--soft)" stroke-width="1.0" stroke-dasharray="2.5 3"/>
+      <line x1="173.4" y1="169.9" x2="208.6" y2="180.2" stroke="var(--soft)" stroke-width="1.0" stroke-dasharray="2.5 3"/>
+      <line x1="151.4" y1="186.4" x2="151.4" y2="149.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="151.4" y1="186.4" x2="186.6" y2="196.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="173.4" y1="133.2" x2="151.4" y2="149.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="173.4" y1="133.2" x2="208.6" y2="143.6" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="151.4" y1="149.8" x2="186.6" y2="160.1" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="208.6" y1="180.2" x2="186.6" y2="196.8" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="208.6" y1="180.2" x2="208.6" y2="143.6" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="186.6" y1="196.8" x2="186.6" y2="160.1" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="208.6" y1="143.6" x2="186.6" y2="160.1" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="180" cy="55" r="30" fill="none" stroke="var(--soft)" stroke-width="1.5"/>
+      <line x1="216" y1="55" x2="225" y2="55" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="211.2" y1="73" x2="219" y2="77.5" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="198" y1="86.2" x2="202.5" y2="94" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="180" y1="91" x2="180" y2="100" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="162" y1="86.2" x2="157.5" y2="94" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="148.8" y1="73" x2="141" y2="77.5" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="144" y1="55" x2="135" y2="55" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="148.8" y1="37" x2="141" y2="32.5" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="162" y1="23.8" x2="157.5" y2="16" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="180" y1="19" x2="180" y2="10" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="198" y1="23.8" x2="202.5" y2="16" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="211.2" y1="37" x2="219" y2="32.5" stroke="var(--soft)" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`;
+const LADDER=`<svg viewBox="-24 -10 308 214" class="tri" aria-label="A triangle: sign and attention joined by a solid line, attention and referent joined by a solid line, sign and referent joined only by a dotted line, crossed by an X">
+      <line x1="130" y1="34" x2="44" y2="158" stroke="var(--ink)" stroke-width="1.8"/>
+      <line x1="130" y1="34" x2="216" y2="158" stroke="var(--ink)" stroke-width="1.8"/>
+      <line x1="52" y1="158" x2="115" y2="158" stroke="var(--soft)" stroke-width="2.2" stroke-dasharray="0.1 7" stroke-linecap="round"/>
+      <line x1="145" y1="158" x2="208" y2="158" stroke="var(--soft)" stroke-width="2.2" stroke-dasharray="0.1 7" stroke-linecap="round"/>
+      <path d="M124 152l12 12M136 152l-12 12" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="44" cy="158" r="6" fill="var(--bg,#000)" stroke="var(--ink)" stroke-width="1.8"/>
+      <circle cx="216" cy="158" r="7.5" fill="var(--ink)"/>
+      <text x="130" y="10" text-anchor="middle" fill="var(--ink)" font-size="25">attention</text>
+      <text x="44" y="196" text-anchor="middle" fill="var(--ink)" font-size="25">sign</text>
+      <text x="216" y="196" text-anchor="middle" fill="var(--ink)" font-size="25">referent</text>
+    </svg>
+    <p>When we forget the difference between images and what they point to, we trade the richness of life for shadows on a wall.</p>
+    <p>By asking <i class="w">what is this?</i>, we remember the difference.</p>
+    <p>Turning from the shadows, we wake to the wonder of being.</p>`;
+const why=(ps)=>'<div class="why"><h2>by design</h2>'+ps.map(p=>'<p>'+p+'</p>').join('')+'</div>';
+/* the pages after the how-to: just the word (Kevin's review, Dec 17). by design, the sun/cube/shadow and the
+   triangle are out of the app for now, kept in WHAT, LADDER and the doc for a later home */
+const PAGES={
+  what:['def'],referent:['w0','w1','we','w2','wr','w3','w4','w5'],dims:['axes'],
+  arrive:[],become:['word:narikiru'],notice:['word:ichigo'],know:['word:mu'],wonder:['word:taigi'] /* 大疑, great doubt (Kevin, Dec 17) */,witness:['word:funi'],flow:['word:yugen'],
+};
+let cur=null,pg=0;
+/* the pages of a lesson: the how-to, the tips, then the about pages. The contemplation appears only once the
+   21 days are complete; nothing hints at pages still to come (Kevin, Dec 17) */
+/* begin is gone (Kevin, Dec 22): its lessons are second pages of the practices. what is this? is arrive's; the 3 dimensions
+   become's (body open), know's (mind) and witness's (heart); the 2 ways of knowing notice's. A swipe on goes into it; back comes out */
+/* what each practice is: its second page, after the how-to (Kevin, Dec 22; his words, still open to edits). All the texts are here */
+const WHATIS={
+ arrive:['Arrive is designed to help you come back, a few times a day.','It is not a break from your life.','It is a way into it.'],
+ begin:['Become is designed to help you do one thing at a time.','It is not a task list.','It is a presence practice.'],
+ look:['Notice is designed to help you see what is already here.','It is not about capturing.','It is about looking.'],
+ rest:['Know is designed to help you recognize stillness.','It is not about concentrating.','It is about allowing everything to be as it is.'],
+ ask:['Wonder is designed to help you realize non-separation.','There is no difference between inside and outside.'],
+ witness:['Witness is designed to help you realize non-separation.','There is no difference between self and other.'],
+ flow:['Flow is designed to occasion peak experiences.','It is not about wellness.','It is about awakening.'],
+ dream:['Dream is designed to help you access your unconscious.','It is not a journal.','It is a doorway.'],
+ carry:['Carry is designed to take this with you, without your phone.','It is not a gadget.','It is a reminder you can hold.']};
+window.referentWhatIs=WHATIS;
+const SUB={0:-3,1:-2,2:-1,3:-2,5:-2};let CURI=null,PARENT=null;
+function pagesOf(){const h=cur.how,ps=[];if(h){const w=WHATIS[cur.id]?['how','is']:['how'];return SUB[CURI]!=null&&PARENT==null&&CURI!=null?w.concat('sub'):w} /* the how-to, then what this is, then the lesson that was the second page (Dec 22) */ /* a practice's lesson is one page: name, subheader, what to do, tips (Kevin, Dec 21: "super simple") */ /* page 1 only the name, its line and what to do; the teaching and the tip a swipe over (Kevin, Dec 20) */
+  return ps.concat(PAGES[cur.name])} /* no contemplation page for now (Kevin's review, Dec 17) */
+const WS='stroke="#faf9f6" stroke-width="1.25" fill="none" stroke-linecap="round"';
+/* one sign, built up over the 4 pages, ending exactly on orient's sign (same geometry as the home screen): 2 points, up and down;
+   the line between them, not touching; the line becomes the 3 axes, meeting; then the centre opens to the still point and the far halves
+   break into dashes, so there is no edge (Kevin, Dec 18) */
+const OANG=[-90,-30,30,90,150,210],OAR=28,OAG=12,ODW=8,OAL=4*OAR+3*OAG;
+const OSEG=(d,a,b,w,k)=>{const c=Math.cos(d*Math.PI/180),sn=Math.sin(d*Math.PI/180);return '<line x1="'+(c*a).toFixed(1)+'" y1="'+(sn*a).toFixed(1)+'" x2="'+(c*b).toFixed(1)+'" y2="'+(sn*b).toFixed(1)+'" stroke="'+(k||'#faf9f6')+'" stroke-width="'+(w||14)+'" stroke-linecap="round"/>'};
+const ODOT=d=>{const r=OAL+30,c=Math.cos(d*Math.PI/180),sn=Math.sin(d*Math.PI/180);return '<circle cx="'+(c*r).toFixed(1)+'" cy="'+(sn*r).toFixed(1)+'" r="7" fill="#faf9f6"/>'};
+const OFULL=d=>OSEG(d,-(OAL-5.5),OAL-5.5);
+/* animated (Kevin, Dec 18): the points sit side by side; the line draws across between them; on page 3 it turns into the 3 axes
+   (one copy swings up to vertical, two to 30°), so it lands on orient's sign; on page 4 the centre breaks open, with a small circle at the middle */
+const OH=(a,b,extra)=>'<line x1="'+a+'" y1="0" x2="'+b+'" y2="0" stroke="#faf9f6" stroke-width="14" stroke-linecap="round"'+(extra||'')+'/>';
+const OL=OAL-5.5,ODX=OAL+30;
+/* the ground (Kevin, Dec 19): these pages sit on a warm mid-tone. The one is a lighter tone; language splits it into black and white; the line
+   between them is the continuum, black through the ground's own tone to white, so at the centre the sign disappears into the page */
+/* the spectrum (Kevin, Dec 19): a light tan ground. The one is dark grey; language splits it into black and white; the line between
+   them is the spectrum, red to violet, no green; opening into depth, each axis keeps one stretch of it: red to orange (body: arrive, become),
+   yellow to blue (mind: notice, know), indigo to violet (heart: wonder, witness), each colour at its practice's end */
+const WBG='#000',WONE='#faf9f6'; /* back to black and white (Kevin, Dec 19: easy on the eyes, and the same on the Light Phone); the sand and colour version is kept aside for merch */
+const WC=Array(6).fill('#faf9f6');
+const WLG=(id,x1,y1,x2,y2,cs)=>'<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'">'+cs.map((c,i)=>'<stop offset="'+(i/(cs.length-1)).toFixed(3)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>';
+const WP=(a,r)=>[Math.cos(a*Math.PI/180)*r,Math.sin(a*Math.PI/180)*r];
+/* opening into depth, each axis one colour, softened primaries (Kevin, Dec 19): burnt orange (body), faded yellow (mind), turquoise (heart) */
+const WPRI=Array(3).fill('#faf9f6');
+const WAXES={'-90':[-90,WPRI[0],WPRI[0]],'-30':[-30,WPRI[1],WPRI[1]],'30':[30,WPRI[2],WPRI[2]]};
+const WDEFS='<defs>'+WLG('wrain',-OL,0,OL,0,WC)
+  +Object.entries(WAXES).map(([k,[a,c1,c2]])=>{const [x,y]=WP(a,OL);return WLG('wa'+k,x,y,-x,-y,[c1,c2])}).join('')
+  +Object.keys(WAXES).map(k=>WLG('wl'+k,OL,0,-OL,0,[WAXES[k][1],WAXES[k][2]])).join('')+'</defs>';
+const WAX={'-90':-90,'90':-90,'-30':-30,'150':-30,'30':30,'210':30};
+const WK=d=>'url(#wa'+WAX[d]+')';
+const WSTONE='<g transform="translate(-44 -60) scale(.126)"><path d="M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z" fill="none" stroke="#9a9a9a" stroke-width="2" vector-effect="non-scaling-stroke"/></g>';
+const WDOT0='<circle r="9" fill="'+WONE+'"/>';
+const WB='<circle cx="'+(-ODX)+'" r="9" fill="#faf9f6"/>',WW='<circle cx="'+ODX+'" r="9" fill="#fff"/>'; /* the dots a touch wider than the lines, since a dot reads smaller than a line of the same width (Kevin, Dec 19) */
+const TAPER=(x1,y1,x2,y2,w1,w2,attr)=>{const L=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/L,ny=(x2-x1)/L,a=w1/2,c=w2/2,P=(x,y)=>x.toFixed(2)+' '+y.toFixed(2);
+ return '<path'+(attr||'')+' d="M'+P(x1+nx*a,y1+ny*a)+'L'+P(x2+nx*c,y2+ny*c)+'A'+c.toFixed(2)+' '+c.toFixed(2)+' 0 0 0 '+P(x2-nx*c,y2-ny*c)+'L'+P(x1-nx*a,y1-ny*a)+'A'+a.toFixed(2)+' '+a.toFixed(2)+' 0 0 0 '+P(x1+nx*a,y1+ny*a)+'Z"/>'};
+const TAPK=.24;window.TAPER=TAPER;window.TAPK=TAPK; /* depth (Kevin, Dec 19): each axis a rod through the centre, 24% wider at its near end and thinner at its far end, as on the main screen */
+const ROD=(sig,attr)=>TAPER(-OL,0,OL,0,14*(1-sig*TAPK),14*(1+sig*TAPK),' fill="#faf9f6"'+(attr||'')); /* sig +1: the +x end is near */
+const OHG=(a,b,extra,g)=>'<line x1="'+a+'" y1="0" x2="'+b+'" y2="0" stroke="url(#'+(g||'wrain')+')" stroke-width="14" stroke-linecap="round"'+(extra||'')+'/>';
+const OFIN=()=>'<g class="wlines">'+OANG.map((d,i)=>i%2?[1,2,3].map(k=>{const a=k*(OAR+OAG);return OSEG(d,a+ODW/2,a+OAR-ODW/2,ODW,WK(d))}).join(''):OSEG(d,OAR+OAG+5.5,OAL-5.5,14,WK(d))).join('')+'</g><g class="wast">'+OANG.map(d=>OSEG(d,0,OAR-5.5,14,WONE)).join('')+'</g>';
+const WSL=x=>'<line x1="-22" y1="38" x2="22" y2="-38" stroke="#808080" stroke-width="14" stroke-linecap="round"'+x+'/>';
+let WBACK=false,WFROMDEF=false,WFROMEYE=false,WFROMWR=false;
+/* the stone becomes a circle, and the circle shrinks into the dot, one shape throughout; backwards the dot grows into the stone (Kevin, Dec 19) */
+const SPTS=[[350,8],[160,40],[6,300],[30,432],[268,900],[432,900],[670,432],[694,300],[540,40],[350,8]];
+function CIRC(r){const cx=350,cy=480;let a=SPTS.map(([x,y])=>Math.atan2(y-cy,x-cx));for(let i=1;i<a.length;i++)while(a[i]>a[i-1])a[i]-=2*Math.PI;
+  const P=t=>[cx+r*Math.cos(t),cy+r*Math.sin(t)],f=v=>v.toFixed(1);let d='M'+P(a[0]).map(f).join(' ');
+  for(let i=1;i<a.length;i++){const t1=a[i-1],t2=a[i],k=4/3*Math.tan((t2-t1)/4)*r,p1=P(t1),p2=P(t2);
+    d+='C'+[p1[0]-k*Math.sin(t1),p1[1]+k*Math.cos(t1),p2[0]+k*Math.sin(t2),p2[1]-k*Math.cos(t2),p2[0],p2[1]].map(f).join(' ')}
+  return d+'Z'}
+const SD='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
+function MORPH(back){const R=330,S=(9/.126/R).toFixed(4),sh=[SD,CIRC(R),CIRC(R)],o=back?[...sh].reverse():sh,kt=back?'0;.4;1':'0;.6;1';
+  /* the shape rounds while the whole shrinks at a steady pace, both at once, so there's no pause at the circle (Kevin, Dec 19) */
+  const A=(n,vals,k,sp)=>'<animate attributeName="'+n+'" values="'+vals+'" keyTimes="'+k+'" dur="2.8s" begin="indefinite" fill="freeze" calcMode="spline" keySplines="'+sp+'"/>',E2='.4 0 .6 1;.4 0 .6 1';
+  const FO=back?'1;0;0':'0;0;1',SO=back?'0;1;1':'1;1;0',fk=back?'0;.12;1':'0;.88;1',C=back?'#faf9f6;#faf9f6;#9a9a9a':'#9a9a9a;#faf9f6;#faf9f6';
+  return '<g><animateTransform attributeName="transform" type="scale" values="'+(back?S+';1':'1;'+S)+'" dur="2.8s" begin="indefinite" fill="freeze" calcMode="spline" keySplines=".35 0 .65 1"/><g transform="translate(-44.1 -60.5) scale(.126)"><path class="wmorph" d="'+o[0]+'" fill="#faf9f6" fill-opacity="'+(back?1:0)+'" stroke="'+(back?'#faf9f6':'#9a9a9a')+'" stroke-width="2" vector-effect="non-scaling-stroke">'
+    +A('d',o.join(';'),kt,E2)+A('fill-opacity',FO,fk,E2)+A('stroke-opacity',SO,fk,E2)+A('stroke',C,kt,E2)+'</path></g></g>'}
+/* stages: 0 one dot · 1 it splits · 2 the two, apart (we grasp one side) · 3 the line · 4 the axes · 5 the centre opens · 6 one dot */
+const WSIGN=n=>WDEFS+(()=>{
+  if(n===0)return WFROMDEF?MORPH(false):'<g class="wnew">'+WDOT0+'</g>';
+  if(n===1)return '<circle class="wsplit" style="--x:'+ODX+'px;--f:#faf9f6" cx="'+(-ODX)+'" r="9" fill="#faf9f6"/><circle class="wsplit" style="--x:'+(-ODX)+'px;--f:#faf9f6" cx="'+ODX+'" r="9" fill="#faf9f6"/>';
+  if(n===-1)return WB+WW+WEYE(WBACK?'':'weye');
+  if(n===2)return (WFROMEYE?WEYE('wsmush'):'')+'<g class="'+(WFROMEYE?'wfe':'')+'"><g class="wdim2">'+WB+'</g>'+(WFROMEYE?WCUT.replace('<line ','<line class="wcutin" '):WCUT)+'<g class="wfall">'+WW+'</g></g>'; /* the eye squashes inward into an upright line, then the one falls (Kevin, Dec 19) */
+  if(n===-2)return WCUT.replace('<line ','<line class="wcutout" ')+WEYE('wreturn')+'<g class="wbright">'+WB+'</g><g class="wrise">'+WW+'</g>'; /* the upright line widens back into the eye as the fallen dot rises */
+  if(n===3&&WFROMWR)return WB+WW+WEYE('wclose')+OHG(-OL,OL,' class="wlinein"'); /* the eye flattens and spreads, thickening, into the line between the dots in one movement (Kevin, Dec 19) */
+  if(n===3)return '<g class="wbright">'+WB+'</g><g class="wrise">'+WW+'</g>'+(WBACK?OHG(-OL,0,' pathLength="1" class="wret"')+'<line x1="'+OL+'" y1="0" x2="0" y2="0" stroke="#faf9f6" stroke-width="14" stroke-linecap="round" pathLength="1" class="wret"/>':OHG(-OL,OL,' pathLength="1" class="wgrow" style="animation-delay:1.3s"')); /* the fallen dot rises level, then the line draws between them */
+  if(n===4)return '<g class="wabs" style="--dx:'+(ODX-OL)+'px">'+WB+'</g><g class="wabs" style="--dx:'+(OL-ODX)+'px">'+WW+'</g>'+[-90,-30,30].map((d,i)=>{const dl='animation-delay:'+(0.85+i*0.15)+'s';return '<g class="wrot" style="--r:'+d+'deg;'+dl+'">'+OHG(-OL,OL,' class="wunif" style="'+dl+'"')+ROD(d===-30?-1:1,' class="wtap" style="'+dl+'"')+'</g>'}).join(''); /* the even line takes on depth as it turns (Kevin, Dec 19) */ /* the dots slide in and melt into the ends of the line before it turns into the axes (Kevin, Dec 19) */ /* the axes, all one thickness; no dashes, no opening: the sign stays simple (Kevin, Dec 19) */
+  return OANG.map(d=>{const [x,y]=WP(d,OL),near=[-90,30,150].includes(d);return TAPER(0,0,x,y,14,14*(1+(near?1:-1)*TAPK),' fill="#faf9f6" class="wtin"')}).join('')+'<circle r="9" fill="'+WONE+'"/>'})(); /* the lines draw back into the centre, one thickness all the way, and the dot is what remains (Kevin, Dec 19) */
+const WEYE=(cls)=>'<g class="'+cls+'"><g class="wlids"><path d="M-80 0C-80 -12 -44 -40 0 -40C44 -40 80 -12 80 0C80 12 44 40 0 40C-44 40 -80 12 -80 0Z" fill="none" stroke="#faf9f6" stroke-width="3" vector-effect="non-scaling-stroke"/></g><circle class="wpup" r="11" fill="none" stroke="#faf9f6" stroke-width="3" vector-effect="non-scaling-stroke"/></g>'; /* the eye, grey, rounded, apart from the two dots; it opens (Kevin, Dec 19: B) */
+const WCUT='<line x1="0" y1="-40" x2="0" y2="40" stroke="#faf9f6" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'; /* no scar now: a small upright line, the eye squashed (Kevin, Dec 19) */
+const WHOLE={
+ we:[-1,'<p>One sees in parts.<br>One sees the whole.</p>'], /* Kevin, Dec 22: the lesson rewritten, each line with its drawing */
+ wr:[-2,'<p>Seeing the whole, separation dissolves.</p>'], /* the eye returns: a pause on the second way (Kevin, Dec 19) */ /* 2 ways of knowing, the eye (Kevin, Dec 19) */
+ w0:[0,''], /* before words: the dot, and no words (Kevin, Dec 19) */
+ w1:[1,'<p>With words, a world appears, made of opposites:</p><div class="wpairs">'+[['dreaming','waking'],['birth','death'],['light','shadow'],['right','wrong'],['inside','outside'],['me','you']].map(([a,b])=>'<span class="wa">'+a+'</span><i></i><span>'+b+'</span>').reduce((h,x,i)=>h+(i%2?'<b></b>':'')+x,'')+'</div>'],
+ w2:[2,'<p>Seeing in parts, separation emerges.</p>'],
+ w3:[3,'<p><span style="color:var(--ink)">referent</span> invites you to realize the unity of opposites.</p>'], /* the line drawn between the two: the second dimension (Kevin, Dec 22) */ /* each way names itself; w3 answers w2's 'separation emerges' (Kevin, Dec 19) */
+ w4:[4,'<p>If you give your attention back to your life, it will deepen, grow and become more vivid.</p>'], /* as the third axis turns (Kevin, Dec 22) */
+ w5:[5,'<p class="wq0">Together, we find the origin.<br><br>This is our <span style="color:var(--ink)">home</span>:<br>a center that is everywhere,<br>whose circumference is nowhere.</p>']};
+/* leaving the centre page forward: its circle grows and fades first, then the next page (Kevin, Dec 18) */
+let wLeaving=false;
+function showPage(i){if(cur&&cur.how&&pagesOf()[i]==='sub'){const k=CURI;showLesson(SUB[k]);PARENT=k;$('ldots').innerHTML='';return}
+  if(PARENT!=null&&!cur.how&&i<0){const k=PARENT;PARENT=null;showLesson(k);const j=pagesOf().indexOf('sub')-1;if(j>0)showPage0(j);return}
+  const c=$('lbody').querySelector('.whole .wsym');
+  if(c&&pagesOf()[pg]==='w5'&&i>pg&&TK==null){showPage0(pagesOf().indexOf('w0'));return} /* origin is a loop: past home, the story begins again at the dot (Kevin, Dec 19) */
+  showPage0(i)}
+function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('lesson').classList.contains('on')&&!wasT?ps[pg]:null;pg=cur.id==='referent'?((i%ps.length)+ps.length)%ps.length:Math.max(0,Math.min(ps.length-1,i));$('back').style.visibility=cur.id==='referent'&&pg>0?'hidden':''; /* origin loops round to its first page, and only there is the dot to leave by (Kevin, Dec 20) */const p=ps[pg],b=$('lbody');if(p==='w5')try{localStorage.setItem('referent-home-seen-whole','1')}catch(e){}
+  if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
+  else if(WHOLE[p]){const n=WHOLE[p][0],back=was===ps[pg+1]&&!['we','wr'].includes(was)&&!['we','wr'].includes(p),fromAxes=n===5&&was==='axes'; /* backwards, each step plays in reverse; back from the 3 dimensions, you come out through the dot (Kevin, Dec 18) */
+    b.innerHTML='<div class="pg how whole'+(p==='we'||p==='wr'||p==='w2'||p==='w3'?' wk':'')+(back?' back':'')+(fromAxes?' still unzoom':'')+'"><span class="wsym"><svg viewBox="-180 -180 360 360">'+(WBACK=back,WFROMDEF=(n===0&&was==='def'),WFROMEYE=(p==='w2'&&was==='we'),WFROMWR=(p==='w3'&&was==='wr'),WSIGN(back?n+1:n))+(back&&n===0?'<circle class="wmerge" r="10.5" fill="'+WONE+'"/>':'')+'</svg></span><div class="wtx">'+WHOLE[p][1]+'</div>'+(p==='we'||p==='wr'||p==='w2'||p==='w3'?'<p class="wsub'+(was==='we'||was==='wr'||was==='w2'||was==='w3'?'':' wnew')+'">the 2 ways of knowing</p>':'')+'</div>'} /* the subheader stays put across the two pages (Kevin, Dec 19) */ /* the whole, over 4 pages, each with its own sign (Kevin, Dec 18: "break it into different pages with symbols") */
+  else if(p==='def')b.innerHTML='<div class="pg how whole defw"><span class="wsym"><svg viewBox="-180 -180 360 360">'+(was==='w0'?MORPH(true):'<g class="wnew">'+WSTONE+'</g>')+'</svg></span><div class="wtx"><h3 class="dw">referent:</h3><p class="def">that which every sign / word points to</p></div></div>'; /* the definition in the same place as the loop: the stone sits where the dot will be, and shrinks into it (Kevin, Dec 19) */
+  else if(p==='axes'){const L=(()=>{try{return parent.referentLit()}catch(e){return [true,false,false,false,false,false]}})();
+    /* the 3 pairs, white once open (Kevin, Dec 17): an axis opens with the first practice on it */
+    const ax=[['being','doing',0,'body'],['open','focus',2,'mind'],['self','another',4,'heart']];
+    {const lit=L.slice();L[0]=!!lit[1];L[2]=!!lit[3];L[4]=!!lit[5]} /* body opens with become, mind with know, heart with witness (Kevin, Dec 22) */ /* a dimension is white only once its pages are written; for now only body (Kevin, Dec 18: "Only body is white at first") */ /* the pairs alone, renamed (Kevin, Dec 17) */
+    /* each word with its practice's sign beside it, shown once that practice is lit (Kevin, Dec 17) */
+    b.innerHTML='<div class="pg how axes">'+ax.map(([a,z,k,w])=>'<p class="ax'+(L[k]?' on':'')+'"'+(L[k]?' data-k="'+k+'"':'')+'><span class="wd">'+SG(k)+'</span><i class="ln"></i>'+(L[k]&&TENS[k]&&!/to be written/.test(TENS[k][0][1])?'<button class="mid open" data-k="'+k+'">'+w+(!tensSeen(k)?NEW:'')+'</button>':'<span class="mid">'+w+'</span>')+'<i class="ln"></i><span class="wd">'+SG(k+1)+'</span></p>').join('')+'</div>'
+    if(!wasT&&was!=='axes')dimsIntro(b.querySelector('.axes'))}
+  else if(p==='how')b.innerHTML='<div class="pg how lp'+(ps.length>1?' md':'')+'">'+(PHRASE[cur.id]?'<h3 class="pw"><i class="tsg">'+cur.sign+'</i>'+cur.name+'</h3><p class="ph">'+PHRASE[cur.id]+'</p>'+'':INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+(cur.how.tips&&cur.how.tips.length&&cur.how.stage>0?'<div class="tip"><p class="tt">tip'+(cur.how.tips.length>1?'s':'')+'</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>':'')+'</div>';
+  else if(p==='is')b.innerHTML='<div class="pg how lp is"><h3 class="pw"><i class="tsg">'+cur.sign+'</i>'+cur.name+'</h3>'+WHATIS[cur.id].map(x=>'<p>'+x+'</p>').join('')+'</div>'; /* what this is: plain, one sentence a line */
+  else if(p==='more')b.innerHTML='<div class="pg how lp md">'+DOOR()+(cur.how.tips&&cur.how.tips.length&&cur.how.stage>0?'<div class="tip"><p class="tt">tip'+(cur.how.tips.length>1?'s':'')+'</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>':'')+'</div>';
+  else if(p==='tips')b.innerHTML='<div class="pg how"><p class="tl">tips</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>';
+  else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
+  else b.innerHTML='<div class="pg">'+p+'</div>';
+  $('ldots').innerHTML=ps.length<2?'':ps.map((_,k)=>'<i class="'+(k===pg?'on':'')+'"></i>').join('');
+  const pw=b.querySelector('.pw');if(pw&&EMB&&(IDS.includes(cur.id)||cur.id==='flow')&&parent.referentCanGo&&parent.referentCanGo(cur.id)){pw.classList.add('go');pw.onclick=ev=>{ev.stopPropagation();goIn(pw,cur.id)}}
+  /* flow, once open: its wave under the word, held or tapped, goes into flow itself (Dec 20: flow joins the app, behind its unlock) */
+  if(false&&cur.name==='flow'&&EMB&&parent.referentCanGo&&parent.referentCanGo('flow')){const g=document.createElement('button');g.className='flowgo';g.setAttribute('aria-label','begin flow');g.innerHTML=WAVE;
+    g.onclick=ev=>{ev.stopPropagation();goIn(g,'flow')};b.appendChild(g)}}
+/* from a practice's lesson, a tap on its sign or name goes straight into the practice (Kevin, Dec 20: no travelling sign);
+   the practice's name, bottom left, comes back here */
+function deeper(id,st){return id==='ask'?st>=3:id==='witness'?st>=2:id==='rest'?st===4||st===5:IDS.includes(id)&&st>=4}
+function goIn(pw,id){try{parent.referentGo(id)}catch(e){}setTimeout(()=>{$('lesson').classList.remove('on');try{LV='top';render();corner()}catch(e){}},900)}
+window.showLesson=(i,now)=>{CURI=i;PARENT=null;if(now){const d=document.documentElement;d.classList.add('snap');requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('snap')))} /* opened from a practice's name: the lesson is there at once, so the list never shows through first (Kevin, Dec 20) */const d=done(),h=i<0?null:how(i);cur={id:i===-2?'dims':i===-3?'what':i<0?'referent':IDS[i]||LESSONS[i][0],name:i===-2?'dims':i===-3?'what':i<0?'referent':LESSONS[i][0],sign:sign(i),done:i<0?false:i<6?d[i]:d.every(Boolean),how:h};
+  if(i<0)try{localStorage.setItem((i===-2?'referent-home-seen-dims':i===-3?'referent-home-seen-what':'referent-home-seen-referent'),'0')}catch(e){}
+  if(h)try{localStorage.setItem(seenKey(i),String(h.stage))}catch(e){}render();
+  /* the loop plays in full the first time; after that, referent opens on the 3 dimensions, the loop a swipe back (Kevin, Dec 19) */
+  const start=0; /* origin always plays from its start now that it's its own lesson */
+  corner(i);showPage(start);$('lesson').classList.toggle('lsn',i>=0);$('lesson').classList.add('on')};
+/* the corner names where you are, with its sign above: referent on the list, the lesson's name in a lesson;
+   no sign at the top (Kevin, Dec 17) */
+function corner(i){const n=i==null?($('carry').classList.contains('on')?COIN_NAME:$('bloomP').classList.contains('on')?(BPK||'bloom'):LV==='orient'?'begin':'origin'):i>=0?'origin':i===-2?'the 3 dimensions':i===-3?'what is this?':i<0?L0:LESSONS[i][0]; /* the 3 dimensions name their own corner, not origin (Kevin, Dec 19) */$('name').querySelector('.s').hidden=true;if(i!=null)$('back').innerHTML=sign(i); /* names bottom right, symbols bottom left: the lesson's sign takes you back to the list, the stone back home (Kevin, Dec 17) */$('back').innerHTML=ASTB; /* rooms and doors (Kevin, Dec 20): origin and the 3 dimensions go back to begin with the arrow; a practice's lesson goes back to orient with the asterisk */ /* origin's and the 3 dimensions' corner is orient's asterisk (back to orient); a practice's lesson shows the stone (back to referent) (Kevin, Dec 19) */$('name').querySelector('.t').textContent=n;$('name').setAttribute('aria-label',n);setTitle('') /* only the list is titled: referent is a doorway, not a heading over origin and the 3 dimensions (Kevin, Dec 20) */;$('ttl').classList.toggle('go',i==null&&LV==='top')}
+/* the page's title, top left: referent on the list, begin on its own page, origin and the 3 dimensions on theirs; a practice's lesson has its own header (Kevin, Dec 20). Through black: the old title fades out before the new one fades in */
+function setTitle(t){const e=$('ttl');if(e.dataset.t===t)return;e.dataset.t=t;e.classList.add('off');clearTimeout(e._t);e._t=setTimeout(()=>{e.textContent=t;e.classList.toggle('off',!t)},350)}
+window.lessonPage=showPage;
+new MutationObserver(()=>$('lbody').querySelectorAll('animate[begin=indefinite],animateTransform[begin=indefinite]').forEach(x=>{if(!x.dataset.go){x.dataset.go=1;try{x.beginElement()}catch(e){}}})).observe($('lbody'),{childList:true,subtree:true}); /* the stone-and-dot morph starts as its page appears */
+{let x0=null;const l=$('lesson');const past=to=>TK==null&&!!cur&&cur.id!=='referent'&&(to<0&&PARENT==null||to>=pagesOf().length);l.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+ l.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(TK!=null){if(dx<-50)tens(TK,TI+1);else if(dx>50)tens(TK,TI-1);return}if(dx<-50&&!past(pg+1))showPage(pg+1);else if(dx>50&&!past(pg-1))showPage(pg-1)});
+ /* a tap on the right half goes on, on the left half goes back */
+ l.addEventListener('click',e=>{if(e.target.closest('button'))return;const r=l.getBoundingClientRect(),to=pg+(e.clientX-r.left>r.width/2?1:-1);if(past(to))return; /* a tap past either end of a lesson does nothing, so a one-page lesson never redraws (Kevin, Dec 21: the definition blinked) */showPage(to)})}
+/* a dimension's own pages, from its word on the pairs page (mock-up, Dec 18). A tap goes on; after the last, back to the pairs */
+/* the door to a practice's cards, at the foot of its lesson: its pair joined by the loop's sign; grey until the practice has been done once and its cards are written (Kevin, Dec 19) */
+const DSIGN=c=>'<svg viewBox="0 -5 56 10"><circle cx="3" cy="0" r="3" fill="'+c+'"/><line x1="12" y1="0" x2="44" y2="0" stroke="'+c+'" stroke-width="3" stroke-linecap="round"/><circle cx="53" cy="0" r="3" fill="'+c+'"/></svg>';
+function DOOR(){const pr=PAIR[cur.id];if(!pr)return '';const on=!!(TENS[cur.id]&&cur.how&&cur.how.stage>0);
+  return '<button class="door'+(on?'':' off')+'"'+(on?' data-k="'+cur.id+'"':' disabled')+'>'+pr[0]+DSIGN(on?'#faf9f6':'#4a4a4a')+pr[1]+'</button>'}
+/* one way back, everywhere: the dot, the origin; each tap steps back toward the centre (Kevin, Dec 19) */
+const DOTB='<svg viewBox="-10 -10 20 20" class="dotb"><circle r="5" fill="#9a9a9a"/></svg>';
+const DIMG=referentSign.g('dims','#9a9a9a'); /* the signs at one stroke weight, from signs.js (Tyler, Dec 20) */
+const MK=i=>'<i class="mk">'+referentSign.svg(i===-2?'dims':i===-3?'what':'eye','#9a9a9a')+'</i>';
+const BEGS=referentSign.svg('begin','#9a9a9a','dotb');
+const EYEG=referentSign.g('eye','#9a9a9a');
+const ARRW='<svg viewBox="-10 -10 20 20" class="dotb arrw"><path d="M7 0H-7M-2 -5L-7 0L-2 5" fill="none" stroke="#9a9a9a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; /* back, where no sign fits (Kevin, Dec 20) */
+const ASTB=referentSign.svg('origin','#9a9a9a','dotb');
+const SG=n=>{try{return '<i class="sg">'+parent.referentSigns()[n]+'</i>'}catch(e){return ''}}; /* each word with its practice's sign (Kevin, Dec 19) */
+const POEM=l=>'<div class="poem">'+l.split('|').map(x=>x?'<p>'+x+'</p>':'<p class="gap"></p>').join('')+'</div>';
+const TENS={
+  /* body stays the title on every page; being and doing sit beneath it with their signs, each white on its own page, both on wu wei; the practice phrases are gone, the signs carry them (Kevin, Dec 19) */
+  0:[[1,POEM('A leaf lifted by the wind|is carried a great distance|without trying.')],
+     [2,POEM('A leaf resting on the ground|is completely still|without resistance.')]], /* the leaf in two: being moves without trying, doing rests without resistance, crossed on purpose (Kevin, Dec 19) */
+  /* arrive's teaching on its own cards, opened from its pair (Kevin, Dec 19); its word moves here from the lesson */
+  arrive:[[3,'<p class="say">Between dreaming and waking,<br>we arrive.</p>'],[3,'<p class="say">A river does not ask<br>which way leads to the sea.<br>Falling, it finds its way.</p><p class="say gap">Letting go of trying,<br>we arrive at the source.</p>'],[3,'<div class="wordc" data-w="ma"></div>']],
+  begin:[[3,'<p class="say">A bird does not need<br>a reason to sing.<br>Opening, it is the song.</p><p class="say gap">Without resistance,<br>our actions complete themselves.</p>']],
+  2:[[0,'<p class="q">to be written</p>']],
+  4:[[0,'<p class="q">to be written</p>']]};
+/* the name between its pair, larger (Kevin, Dec 19: B, "the title still needs to be more prominent") */
+const TDIM={arrive:['arrive','dreaming','waking',''],begin:['become','birth','death',''],0:['body','being','doing',''],2:['mind','open','focus',''],4:['heart','self','another','']};
+/* body's pages, easy to find: the whole lit row opens them, an asterisk marks them until first opened, and dots show the pages (Kevin, Dec 18: "I don't see any way to explore or expand those") */
+function tensSeen(k){try{return localStorage.getItem('referent-home-seen-tens-'+k)!=null}catch(e){return true}}
+/* a dimension's pages sit on a card, with its own close, so it's clear you've stepped into a section and how to get out; the pairs page stays the fork (Kevin, Dec 18) */
+let TK=null,TI=0;
+const TX='<svg viewBox="-6 -6 12 12"><line x1="-4" y1="-4" x2="4" y2="4"/><line x1="4" y1="-4" x2="-4" y2="4"/></svg>';
+function tens(k,i){const t=TENS[k];if(i<0||i>=t.length){showPage(pg);return}TK=k;TI=i;const [lit,body]=t[i],[w,a,z,mid]=TDIM[k];
+  try{localStorage.setItem('referent-home-seen-tens-'+k,'1')}catch(e){}
+  $('lbody').innerHTML='<div class="pg tcard"><button class="tx" aria-label="close">'+TX+'</button><div class="how tens"><p class="tl"><span class="'+(lit&1?'on':'')+'">'+(typeof k==='number'?SG(k):'')+a+'</span><i class="ln"></i><span class="m on">'+w+'</span><i class="ln"></i><span class="'+(lit&2?'on':'')+'">'+z+(typeof k==='number'?SG(k+1):'')+'</span></p>'+body+'</div>'+(t.length>1?'<div class="tdots">'+t.map((_,j)=>'<i class="'+(j===i?'on':'')+'"></i>').join('')+'</div>':'')+'</div>';
+  $('ldots').innerHTML='';
+  const c=$('lbody').firstChild;c.querySelectorAll('.wordc').forEach(el=>{try{referentWord(el,el.dataset.w)}catch(e){}});c.querySelector('.tx').onclick=ev=>{ev.stopPropagation();showPage(pg)};
+  c.onclick=ev=>{ev.stopPropagation();const r=c.getBoundingClientRect();tens(k,i+(ev.clientX-r.left>r.width/2?1:-1))}}
+$('lbody').addEventListener('click',e=>{const m=e.target.closest('.ax[data-k],.door[data-k]');if(!m)return;e.stopPropagation();const k=m.dataset.k;tens(isNaN(k)?k:+k,0)},true);
+$('ttl').addEventListener('click',e=>{return; /* begin's page is gone (Dec 22) */if(!$('ttl').classList.contains('go'))return;e.stopPropagation();LV='orient';render();corner()});
+
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('shut')){const id={c:'carry',b:'bloom',d:'dream'}[b.dataset.i]||(+b.dataset.i===6?'flow':IDS[+b.dataset.i]);let t='';if(b.classList.contains('nx')){try{t=parent.referentWhy(id)}catch(e){}}else t=(WHATIS[id]||[''])[0];whyLine(t);return} /* only the next says how it opens; the others say what they are (Kevin, Dec 22) */if(b.dataset.i==='o'){LV='orient';render();corner();return}if(b.dataset.i==='r'){try{parent.referentResearch&&parent.referentResearch.reflect&&parent.referentResearch.reflect()}catch(e){}return}if(b.dataset.i==='s'){try{EMB&&parent.referentGo('open')}catch(e){}return}if(b.dataset.i==='d'){if(!b.classList.contains('shut'))openDream();return}if(b.dataset.i==='b'){openBloom();return} /* bloom's page */if(b.dataset.i==='c')mark('carry');if(b.dataset.i==='d')mark('dream');if(IDS[+b.dataset.i]==='ask'){try{mark('wonder-ver',Math.min(3,(JSON.parse(localStorage.getItem('referent-home-ask'))||{}).ver||1))}catch(e){}}if(+b.dataset.i===6&&b.dataset.i!==''){try{const h=how(6);localStorage.setItem(seenKey(6),String(h.stage))}catch(e){}} /* dream's page (Dec 22) */ /* open: an exploration, its own page (Kevin, Dec 21) */if(b.dataset.i==='c'){if(!b.classList.contains('shut'))openCarry();return} /* the coin opens with flow */if(b.classList.contains('shut')&&+b.dataset.i<0)return;if(LESSONS[+b.dataset.i]&&LESSONS[+b.dataset.i][0]==='flow'&&EMB)try{if(parent.referentCanGo('flow')){parent.referentGo('flow');return}}catch(e){} /* flow opens like a practice; its lesson is a tap on its name, inside (Kevin, Dec 21) */showLesson(+b.dataset.i)});
+/* the words never take you out; only the symbol does (Kevin, Dec 19) */
+$('out').onclick=()=>{if(EMB)parent.referentHome()};
+$('back').onclick=e=>{e.stopPropagation();if(EMB)parent.referentHome()};
+/* bottom left, the page's own name steps back one level: origin home, begin to the list, a lesson to where it opened from (Kevin, Dec 20) */
+$('name').onclick=e=>{e.stopPropagation();if($('bloomP').classList.contains('on')){if(BPK){const P=$('bpage');P.classList.toggle('how');return}closeBloom();return}if($('carry').classList.contains('on')){closeCarry();return}if($('dreamP').classList.contains('on')){closeDream();return}if($('lesson').classList.contains('on')){if(cur&&cur.id!=='referent'&&cur.id!=='dims'&&cur.id!=='what')LV='top';$('lesson').classList.remove('on');render();corner();return}if(LV==='orient'){LV='top';render();corner();return}if(EMB)parent.referentHome()}; /* the asterisk steps back to referent; the stone goes home (Kevin, Dec 19) */
+window.referentFirst=()=>{LV='top';render();corner();showLesson(0)}; /* after the opening: arrive's lesson, the only thing open on day one (Dec 22) */
+render();corner();addEventListener('focus',render);
+}
+
+/* the 3 dimensions open as the front page's asterisk, three lines of one thickness growing from the centre; they separate,
+   turn level the shortest way and become the 3 rows; then each opens in the middle for body, mind and heart (Kevin, Dec 19) */
+function dimsIntro(pgEl){
+  if(!pgEl||!pgEl.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const rows=[...pgEl.querySelectorAll('.ax')];if(rows.length!==3)return;
+  const P0=pgEl.getBoundingClientRect(),S=(P0.width/pgEl.offsetWidth)||1,P={left:P0.left,top:P0.top,width:pgEl.offsetWidth,height:pgEl.offsetHeight}; /* screen px back to the page's own px (the page is scaled to its frame, v1.28) */
+  const geo=rows.map(r=>{const l=r.querySelectorAll('.ln'),a=l[0].getBoundingClientRect(),z=l[l.length-1].getBoundingClientRect();return {x:((a.left+z.right)/2-P.left)/S,y:((a.top+a.bottom)/2-P.top)/S,h:(z.right-a.left)/2/S,ga:((a.left+z.right)/2-a.right)/S,gz:(z.left-(a.left+z.right)/2)/S,wa:a.width/S,wz:z.width/S}});
+  const HL=68,TH=getComputedStyle(rows[0].querySelector('.ln')).height,col=getComputedStyle(rows[0].querySelector('.ln')).backgroundColor;
+  const cx=P.width/2,cy=geo[1].y,ANG=[-90,-30,30];
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('style','position:absolute;left:0;top:0;width:'+P.width+'px;height:'+P.height+'px;overflow:visible;pointer-events:none');
+  svg.innerHTML=ANG.map(()=>'<g><line x1="'+(-HL)+'" y1="0" x2="'+HL+'" y2="0" stroke="'+col+'" stroke-width="'+parseFloat(TH)+'" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g>').join('');pgEl.appendChild(svg);
+  const E='cubic-bezier(.45,0,.25,1)',T=3200;
+  [...pgEl.querySelectorAll('.ax .wd,.ax .mid')].forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:900,delay:T+150,fill:'both',easing:'ease'}));
+  rows.forEach((r,k)=>{const l=r.querySelectorAll('.ln'),G=geo[k];
+    l[0].animate([{opacity:0,transform:'scaleX('+((G.wa+G.ga)/G.wa)+')'},{opacity:1,transform:'scaleX('+((G.wa+G.ga)/G.wa)+')',offset:.01},{opacity:1,transform:'none'}],{duration:900,delay:T,fill:'both',easing:E}).effect.target.style.transformOrigin='0 50%';
+    l[1].animate([{opacity:0,transform:'scaleX('+((G.wz+G.gz)/G.wz)+')'},{opacity:1,transform:'scaleX('+((G.wz+G.gz)/G.wz)+')',offset:.01},{opacity:1,transform:'none'}],{duration:900,delay:T,fill:'both',easing:E}).effect.target.style.transformOrigin='100% 50%'});
+  [...svg.children].forEach((g,k)=>{let r=ANG[k]-180;if(r<=-180)r+=360;const G=geo[k],at=(x,y,rot,sx,sy)=>'translate('+x+'px,'+y+'px) rotate('+rot+'deg) scale('+sx+','+sy+')';
+    g.animate([{transform:at(cx,cy,r,0,0),offset:0},{transform:at(cx,cy,r,1,1),offset:.32,easing:E},{transform:at(cx,cy,r,1,1),offset:.52,easing:E},{transform:at(G.x,G.y,Math.abs(r)>90?Math.sign(r)*180:0,G.h/HL,1),offset:1}],{duration:T-200,delay:200,fill:'both',easing:'linear'})});
+  setTimeout(()=>svg.remove(),T+20)}
+
+/* keep: the words, and the two steps of a restore */
+{const $=id=>document.getElementById(id),P=$('keepP'),T=$('keepT'),M=$('keepM'),R=$('keepR'),F=$('keepF');
+ const btns=(l,r)=>{R.innerHTML='';[l,r].forEach(([t,f,g])=>{const b=document.createElement('button');b.textContent=t;if(g)b.className='g';b.onclick=e=>{e.stopPropagation();f()};R.appendChild(b)})};
+ const fmt=iso=>{try{return new Date(iso).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}catch(e){return ''}};
+ const home=()=>{T.textContent='Everything you do here stays on this phone. You can export a copy, if you choose.'; /* Kevin, Dec 22 */M.textContent='';
+   btns(['RESTORE',()=>F.click(),1],['EXPORT A COPY',async()=>{M.textContent='saving…';try{const r=await parent.referentKeep.save();M.textContent=r==='cancelled'?'':'saved'}catch(e){M.textContent='couldn’t save'}}])};
+ const close=()=>P.classList.remove('on');
+ $('keep').onclick=e=>{e.stopPropagation();home();P.classList.add('on')};
+ P.addEventListener('click',e=>{if(e.target===P||e.target===T)close()});
+ F.onchange=async()=>{const f=F.files[0];F.value='';if(!f)return;let s=null;try{s=JSON.parse(await f.text())}catch(e){}
+   if(!s||s.app!=='referent'){M.textContent='that isn’t a referent copy';return}
+   T.textContent='This replaces everything on this phone with the copy from '+fmt(s.saved)+'.';M.textContent='';
+   btns(['CANCEL',home,1],['RESTORE',async()=>{M.textContent='restoring…';try{await parent.referentRestore(f)}catch(e){M.textContent='couldn’t restore'}}])};
+}
+</script>
+</body>
+</html>
