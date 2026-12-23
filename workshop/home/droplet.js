@@ -48,7 +48,7 @@ function top(){let text='',corner=false;const s=N.next,l=N.later;
     else if(l&&!S.done[l.key]&&now()<l.until&&!(s&&S.in[s.key]&&s.at-now()<36e5))text='listen';
     else if(s&&ph==='before'&&S.in[s.key])text=away(s.at);
     else if(s&&ph==='before'&&s.at-now()<NEAR){text=DAY[new Date(s.at).getDay()].slice(0,3).toLowerCase()+' '+hm(s.at);corner=true}}
-  T.hidden=!text;T.className=corner?'corner':'';if(T.dataset.t!==text+corner){T.dataset.t=text+corner;T.innerHTML=sign('#8a8784')+`<span>${text}</span>`}}
+  T.hidden=!text;const only=text==='listen';T.className=corner?'corner':only?'only':'';T.setAttribute('aria-label',only?'droplet, listen':'droplet'); /* when the talk can be heard, the drop alone says so (Kevin, Dec 23) */if(T.dataset.t!==text+corner){T.dataset.t=text+corner;T.innerHTML=sign('#8a8784')+(only?'':`<span>${text}</span>`)}}
 
 /* ---- the screens ---- */
 const D=document.createElement('section');D.id='dr';D.setAttribute('aria-label','droplet');
@@ -240,6 +240,7 @@ const due=()=>coming||Object.entries(S.in).some(([k,t])=>{const x=Date.now()-t;r
 const css=document.createElement('style');css.textContent=`
 #drT{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 46px);transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:7px;padding:10px 14px;transition:opacity .6s ease}#drT[hidden]{display:none}
 #drT svg{width:20px;height:20px;overflow:visible}#drT span{font-size:13px;color:var(--grey);white-space:nowrap}
+#drT.only svg{width:26px;height:26px}
 #drT.corner{left:auto;right:calc(env(safe-area-inset-right,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 30px);transform:none;flex-direction:column;gap:2px;padding:6px 0;width:56px}#drT.corner svg{width:26px;height:26px}#drT.corner span{font-size:11px}
 body:has(#home.away) #drT,body:has(#dr.on) #drT,body:has(#test:not([hidden])) #drT,body:has(#rsf.on) #drT,body:has(#black.on) #drT{opacity:0;pointer-events:none}
 #dr{position:fixed;inset:0;z-index:7;background:#000;opacity:0;pointer-events:none;transition:opacity .6s ease;text-align:center;overflow:hidden}#dr.on{opacity:1;pointer-events:auto}
