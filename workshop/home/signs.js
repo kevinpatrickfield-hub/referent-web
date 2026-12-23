@@ -86,5 +86,32 @@ const PROG={
    set for speaking first. The next sit sets 'playback' again for itself */
 function mic(what){const as=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}},ask=()=>navigator.mediaDevices.getUserMedia(what||{audio:true});
   as('play-and-record');return ask().catch(e=>{if(!e||e.name!=='InvalidStateError')throw e;as('auto');return ask()})}
-window.referentSign={meter,mic,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#faf9f6',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
+/* micOr(o): mic(), with a way out of every problem (Kevin, Dec 23: nobody should feel trapped when recording fails). Every page that records
+   uses it. If the microphone doesn't open, a page says what's wrong in plain words, with "try again", "write instead" where writing is possible, and a
+   way back; if the phone has it blocked, the steps to allow it, since a web page can't open the phone's settings itself. Coming back from the settings
+   with it allowed, the page says so. Gives {st} the stream, or {way:'write'|'back'} what was chosen. o: what (for mic), write and back (their words; write
+   left out: no such button) */
+const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),HOMEAPP=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const STEPS=IOS?(HOMEAPP?['Tap try again. If your phone asks, choose Allow.','If it doesn’t ask, close referent fully and open it again.','Still off? On your phone, open Settings, then Apps, Safari, Microphone. Choose Ask or Allow, and come back.']
+    :['Tap try again. If your phone asks, choose Allow.','If it doesn’t ask, tap the button beside the address, then the three dots, Microphone, Allow.'])
+  :/Android/.test(UA)?['Tap try again. If your phone asks, choose Allow.','If it doesn’t ask, open Chrome and tap the three dots, then Settings, Site settings, Microphone. Allow this page, and come back.']
+  :['Tap try again, and choose Allow if you’re asked.','If you aren’t asked, allow the microphone for this page in your browser’s settings, and come back.'];
+function micHelp(e,o,times){return new Promise(ok=>{const n=e&&e.name||'',off=n==='NotAllowedError'||n==='SecurityError',none=n==='NotFoundError'||n==='unsupported',busy=n==='NotReadableError';
+  const t=off?'The microphone is off for referent.':none?'This phone can’t record here.':busy?'Something else is using the microphone.':'The microphone didn’t start.';
+  const steps=off?STEPS:busy?['It may be a call or another app. Close it there, then try again.']:none?[]:times>1?['Close referent fully, open it again, and it should work. Nothing you’ve kept is lost.']:['This can happen after a sound has played. Trying again resets it.'];
+  const d=document.createElement('div');d.className='micHelp';d.setAttribute('role','dialog');d.setAttribute('aria-label',t);
+  d.style.cssText='position:fixed;inset:0;z-index:60;background:#000;color:#a9a6a1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 24px) 34px calc(env(safe-area-inset-bottom,0px) + 24px);font-size:16px;line-height:1.5;opacity:0;transition:opacity .4s ease;box-sizing:border-box';
+  const b=(w,l,c)=>l?`<button data-w="${w}" style="font:inherit;font-size:16px;color:${c};background:none;border:0;padding:13px 20px">${l}</button>`:'';
+  d.innerHTML=`<div style="max-width:330px;width:100%"><p class="mt" style="margin:0 0 20px;color:#faf9f6;font-size:19px;line-height:1.4;text-align:center">${t}</p>${steps.length>1?'<ol style="margin:0;padding:0 0 0 22px;text-align:left">'+steps.map(x=>`<li style="margin:0 0 12px;padding-left:4px">${x}</li>`).join('')+'</ol>':steps.map(x=>`<p style="margin:0;text-align:center">${x}</p>`).join('')}</div>
+    <div style="display:flex;flex-direction:column;align-items:center;margin-top:30px">${none?'':b('again','try again','#faf9f6')}${b('write',o.write,none?'#faf9f6':'#a9a6a1')}${b('back',o.back||'go back','#8a8783')}</div>`;
+  /* touches here are only for this page */['pointerdown','pointerup','click','touchstart','touchend'].forEach(v=>d.addEventListener(v,x=>x.stopPropagation()));
+  const seen=()=>{if(document.hidden||!off)return;try{navigator.permissions.query({name:'microphone'}).then(q=>{if(q.state==='granted'&&d.isConnected){d.querySelector('.mt').textContent='The microphone is on now.';const l=d.querySelector('ol');if(l)l.remove();d.querySelector('[data-w="again"]').textContent='go on'}},()=>{})}catch(x){}};
+  document.addEventListener('visibilitychange',seen);
+  d.querySelectorAll('button').forEach(x=>x.onclick=()=>{document.removeEventListener('visibilitychange',seen);const w=x.dataset.w;if(w==='again'){ok({again:mic(o.what).then(st=>({st}),e=>({e}))});setTimeout(()=>d.remove(),250)}else{ok({way:w});d.style.opacity=0;d.style.pointerEvents='none';setTimeout(()=>d.remove(),400)}}); /* the touch itself asks for the microphone again */
+  document.body.appendChild(d);void d.offsetWidth;d.style.opacity=1})}
+async function micOr(o){o=o||{};let times=0,r;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)r={e:{name:'unsupported'}};else r=await mic(o.what).then(st=>({st}),e=>({e}));
+  while(r.e){const h=await micHelp(r.e,o,++times);if(h.way)return {way:h.way};r=await h.again}
+  return {st:r.st}}
+window.referentSign={meter,mic,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#faf9f6',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
 })();
