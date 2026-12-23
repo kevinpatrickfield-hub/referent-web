@@ -173,7 +173,7 @@ const dreamOpen=()=>{try{return !!parent.referentDreamOpen()}catch(e){return fal
 /* bloom's page (Kevin, Dec 22): its sign, and three things, each grey until it opens; a tap on a grey one says what opens it */
 function drawBloom(){const B=$('bloomP'),why=id=>{try{return parent.referentWhy(id)}catch(e){return ''}},so=()=>{try{return !!parent.referentStreamOpen()}catch(e){return false}},io=()=>{try{return !!parent.referentIncenseOpen()}catch(e){return false}};
   let when='sun 8am';try{when=parent.referentTalkWhen()||when}catch(e){}
-  const DESC={droplet:'A live teaching and a sit together, every Sunday.',incense:'One poem a day.<br>It burns while you read.',cup:'A lesson from Kevin, once a week.',stream:'A live retreat, in pairs.'}; /* drafts (Dec 22) */
+  const DESC={droplet:'A live teaching and a sit together, every Sunday.',incense:'A few words a day.<br>It burns while you read.',cup:'A lesson from Kevin, once a week.',stream:'A live retreat, in pairs.'}; /* drafts (Dec 22) */
   const doneT=k=>{try{return !!parent.referentBloomToday(k)}catch(e){return false}}; /* only incense and the cup change: incense burned today shows its ash, the cup is empty once read. droplet and stream never change (Kevin, Dec 23) */
   const cupFull=()=>{try{return parent.referentCupFull()!==false}catch(e){return true}}; /* the cup's page isn't built yet: full until it says otherwise */
   const cO=()=>{try{return !!parent.referentCupOpen()}catch(e){return true}};
