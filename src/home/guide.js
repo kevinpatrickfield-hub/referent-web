@@ -1,11 +1,11 @@
-/* field guide (Dec 23): what guide.html does. In order: the lessons, this computer's store, the service, the vessel, and the pages. */
+/* field guide (Dec 23): what guide.html does. In order: the lessons, this computer's store, the service, the cup, and the pages. */
 {
 const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8787':'https://referent-droplet.kevinpatrickfield.workers.dev';
 const WORDS='referent-home-speak'; /* the words only Kevin knows, checked by the service; the same as speak.html's */
 const DB='referent-home-talks',CUR='referent-home-talks-open',COPY=DB.split('-')[1]; /* home or workshop: each copy of the app has its own talks */
-const RATE=24000,FULL=600,LONGEST=44*60,PART=240000; /* a full drop is 10 minutes; a part is what's sent at once, 10 seconds */
+const RATE=24000,FULL=600,LONGEST=44*60,PART=240000; /* a full cup is 10 minutes; a part is what's sent at once, 10 seconds */
 const LESSONS=['arrive','become','notice','know','wonder','witness','flow','open']; /* the field test's order */
-const TALK='droplet'; /* the talks' sign: droplet, or cup (Kevin is deciding, Dec 23). The vessel that fills follows it, below */
+const TALK='cup'; /* the talks' sign: a cup (Kevin, Dec 23); the drop is only for live Sundays */
 const TUFT='<svg viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="#faf9f6" stroke-width="5" stroke-linecap="round"><path d="M0 34C1 10 3 -12 10 -34"/><path d="M0 34C-3 10 -14 -6 -32 -14"/><path d="M0 34C4 17 14 6 31 2"/></g></svg>';
 const svg=n=>n==='tuft'?TUFT:referentSign.svg(n==='open'?'bloom':n);
 const $=s=>document.querySelector(s),R=s=>$('#rec '+s),mmss=x=>{x=Math.max(0,Math.floor(x+.001));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
@@ -58,23 +58,13 @@ function sundays(){if(list)return list.sundays.filter(s=>s.at>now()).map(s=>s.ke
 const free=t=>sundays().filter(k=>!T.some(x=>x!==t&&(x.day===k||x.sent===k)));
 const isOut=t=>!!t.sent&&(list?(list.set.find(x=>x.take===t.id)||{at:1/0}).at<=now():Date.parse(t.sent+'T15:00:00Z')<=now());
 
-/* ---- the vessel: its shape, how it fills, and its surface, which the voice moves ---- */
-const SHAPES={droplet:{d:'M0 -29.75L-17.176 0A19.833 19.833 0 1 0 17.176 0Z',w:1.9},cup:{d:'M-25 -26C-25 16 -21 28 0 28S25 16 25 -26Z',w:1.9}};
-const cv=R('canvas'),g=cv.getContext('2d'),SH=SHAPES[TALK],PATH=new Path2D(SH.d),N=81,h=new Float32Array(N),v=new Float32Array(N),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-/* how high it stands for a share of its area, so it fills evenly whatever the shape */
-const LEVEL=(()=>{g.setTransform(1,0,0,1,0,0);const a=[0];let sum=0;for(let i=1;i<=240;i++){const y=31-i*62/240;let w=0;for(let x=-26;x<=26;x+=.5)if(g.isPointInPath(PATH,x,y))w++;a.push(sum+=w)}return f=>{if(f<=0)return 31;if(f>=1)return -32;const i=a.findIndex(x=>x>=f*sum);return 31-i*62/240}})();
-let W=0,H=0,D=1,z=1,shown=0,lv=0,dim=0,tt=0,last=0;
-function size(){W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;z=Math.min(H*.36,330,W*.62)/60}addEventListener('resize',size);size();
-function frame(n){requestAnimationFrame(frame);if(page!=='rec')return;const dt=Math.min(.05,(n-last)/1000||0);last=n;tt+=dt;
-  const l=s==='rec'&&cap?Math.min(1.2,cap.level()*9):s==='play'&&P?P.level():0;lv+=(l-lv)*(1-Math.exp(-dt/(l>lv?.05:.2)));
+/* ---- the cup (cupwater.js): it fills as you speak ---- */
+const C=referentCupWater(R('canvas'));let shown=0,dim=0,last=0;
+function frame(n){requestAnimationFrame(frame);if(page!=='rec')return;const dt=Math.min(.05,(n-last)/1000||0);last=n;
+  const l=s==='rec'&&cap?Math.min(1.2,cap.level()*9):s==='play'&&P?P.level():0;
   const len=cur?cur.samples/RATE:0,share=Math.min(1,len/FULL),kept=cur&&cur.day,want=!cur?0:s==='play'?(kept?1:share)*Math.max(0,1-heard()/Math.max(1,cur.samples)):kept&&s==='rest'?1:share;
   shown+=(want-shown)*(1-Math.exp(-dt/(s==='rest'||!cur?.7:.18)));dim*=Math.exp(-dt/.5);
-  for(let k=0;k<4;k++){const q=dt/4,push=still?0:lv*Math.sin(tt*15+k*.06)*260;for(let i=0;i<N;i++){const x=(i-N/2)/7;v[i]+=q*(900*(h[Math.max(0,i-1)]+h[Math.min(N-1,i+1)]-2*h[i])-1.5*v[i]-7*h[i]+push*Math.exp(-x*x))}for(let i=0;i<N;i++)h[i]+=q*v[i]}
-  g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);const x=W/2,y=H*.4,r=g.createRadialGradient(x,y+z*6,z*8,x,y+z*6,z*70);
-  r.addColorStop(0,`rgba(250,249,246,${.05+.16*lv})`);r.addColorStop(1,'rgba(250,249,246,0)');g.fillStyle=r;g.fillRect(0,0,W,H);
-  g.save();g.translate(x,y);g.scale(z,z);g.globalAlpha=1-.65*dim;g.fillStyle='#000';g.fill(PATH);
-  if(shown>.003){g.save();g.clip(PATH);const e=LEVEL(shown>.997?1:shown),a=Math.min(1,shown*8);g.beginPath();g.moveTo(-30,34);for(let i=0;i<N;i++)g.lineTo(-30+60*i/(N-1),e+(h[i]*.42+.18*Math.sin(tt*1.3+i*.09))*a);g.lineTo(30,34);g.closePath();g.fillStyle='#faf9f6';g.fill();g.restore()}
-  g.lineWidth=SH.w;g.lineJoin='round';g.strokeStyle='#faf9f6';g.stroke(PATH);g.restore();
+  C.draw(shown>.997?1:shown,l,dt,{dim});
   const w=s==='play'?mmss((cur.samples-heard())/RATE):cur&&(cur.samples||s==='rec')?mmss(len):'';if(R('.time').textContent!==w)R('.time').textContent=w}
 
 /* ---- recording: every second is written down here before anything else happens to it ---- */
@@ -95,7 +85,7 @@ function rest(why){if(cap){const c=cap;cap=null;c.stop();if(wl){wl.release().cat
 setInterval(()=>{if(cap&&Date.now()-heardAt>4000)rest('the microphone went quiet. what you said is here.');if(unsaved.length&&!cap)flush()},1000);
 addEventListener('pagehide',()=>{if(cap)flush()});addEventListener('beforeunload',e=>{if(cap||unsaved.length)e.preventDefault()});
 
-/* listening back, as they will hear it: from the full drop down */
+/* listening back, as they will hear it: from the full cup down */
 let fed=0;const heard=()=>P?Math.max(0,fed-P.ahead()*RATE):0;
 async function listen(){const t=cur;if(!t||s!=='rest')return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const p=P=referentVoice.player();fed=0;s='play';note='';show();let k=0;
   const all=t.away?null:await sound(t).catch(()=>[]);
@@ -135,7 +125,7 @@ function show(){if(page==='home')home();if(page==='talks')talks();if(page==='tak
   const o=T.filter(x=>x.lesson===lesson&&x!==t),b=R('.br');b.hidden=!o.length||s!=='rest';b.textContent=o.length===1?'1 other take':o.length+' other takes'}
 R('.br').onclick=e=>{e.stopPropagation();go('takes')};R('.bl').onclick=e=>{e.stopPropagation();if(s!=='rest')rest();remember();go('talks')};
 const press=()=>{if(s==='rec')rest();else if(s==='rest'&&!cur)record()};
-$('#rec').onclick=e=>{if(e.target.closest('button,form'))return;if(Math.hypot(e.clientX-W/2,e.clientY-H*.4)<z*30){dim=1;return}press()}; /* the sign is never the button: touching it only dims it */
+$('#rec').onclick=e=>{if(e.target.closest('button,form'))return;if(C.on(e.clientX,e.clientY)){dim=1;return}press()}; /* the sign is never the button: touching it only dims it */
 addEventListener('keydown',e=>{if(document.querySelector('.micHelp')||/^(BUTTON|INPUT)$/.test(e.target.tagName)&&e.code!=='Escape')return;if(e.code==='Escape'){({rec:()=>R('.bl').click(),talks:()=>go('home'),takes:()=>go('rec')}[page]||(()=>{}))();return}
   if(e.code!=='Space'||page!=='rec')return;e.preventDefault();if(e.repeat)return;if(s==='rest'&&cur&&!cur.day&&!cur.back)record();else press()});
 function remember(){try{const o=JSON.parse(localStorage.getItem(CUR))||{};o[lesson]=cur?cur.id:'';localStorage.setItem(CUR,JSON.stringify(o))}catch(e){}}
