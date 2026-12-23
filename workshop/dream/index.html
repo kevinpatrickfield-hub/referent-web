@@ -82,7 +82,7 @@ body:not(.typing) #tellT{display:none}
 #wrMsg{color:var(--ink);font-size:17px}#wrSub{color:var(--info);font-size:13px;min-height:19px;padding:0 30px}
 /* choosing the images: the dream as text; suggested words lit; tap any word */
 #pick{flex:1;overflow-y:auto;touch-action:none;padding:4px 26px 10px;font-size:19px;line-height:1.75;color:var(--dim);-webkit-overflow-scrolling:touch}
-#pick span{cursor:pointer;transition:color .4s ease}
+#pick span{cursor:pointer;transition:color .12s ease}
 #pick span.sel{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 #pick span.sel.act{font-style:italic}
 #scHint{color:var(--info);font-size:13px;text-align:center;padding:10px 20px 18px}
@@ -251,7 +251,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.23';
+const VERSION='0.24';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-workshop-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
@@ -309,7 +309,9 @@ const dayStart=()=>{const d=new Date();if(d.getHours()<3)d.setDate(d.getDate()-1
 /* v0.15 (Kevin, Dec 22: he wanted to close the eye at night and it was already closed): from 5 pm until 3 am the eye is open
    until the press and hold closes it that night (J.shut, written only by the hold). In the day it's open once you've told a dream */
 const eveStart=()=>{const d=new Date(),h=d.getHours();if(h>=3&&h<17)return dayStart(); /* only when the test menu forces night */if(h<3)d.setDate(d.getDate()-1);d.setHours(17,0,0,0);return d.getTime()};
-const awake=()=>lateNow()?(J.shut||0)<eveStart():(J.wake||0)>=dayStart()&&(J.wake||0)>(J.sleep||0);
+/* v0.24: inside referent the night and the morning are home's own (home/night.js), so here the eye is always closed at rest and a tap always means telling a dream.
+   It used to close under a hold by day, too, and ask for the intention (Kevin, Dec 23: the eye only opened and closed) */
+const awake=()=>EMB?false:lateNow()?(J.shut||0)<eveStart():(J.wake||0)>=dayStart()&&(J.wake||0)>(J.sleep||0);
 /* v0.8 (Kevin, Dec 20): no sun and no moon. the eye itself says the time of day, so you tap the eye.
    closed, it opens and you tell the dream; open, it closes and you set the intention.
    closed in the evening (you didn't tell a dream today), a tap goes to the intention */
@@ -323,7 +325,7 @@ function drawHome(){
    v0.14 (Kevin, Dec 22): at night you press and hold: the eye closes as you hold (the pupil goes first, then the lid), and the intention follows.
    let go early and it opens again. In the evening the closed eye takes the hold too, and brightens */
 const NIGHT_HOLD=3000;let going=false,hold=null;
-function eyeDown(e){if(going||hold||doorOn)return; /* v0.16 (Kevin, Dec 22: the eye wouldn't close in the app): the eye works before the ? is opened; the ? stays bright until it is */const night=eyeOpen>.5||lateNow();
+function eyeDown(e){if(going||hold||doorOn)return; /* v0.16 (Kevin, Dec 22: the eye wouldn't close in the app): the eye works before the ? is opened; the ? stays bright until it is */const night=!EMB&&(eyeOpen>.5||lateNow());
   if(!night){if(!EMB&&playDoor('open',()=>{J.wake=Date.now();save();eyeOpen=1;setEye(1,0);openTell()})){audio();return}begin();return}
   /* v0.16: at night the open eye simply closes under the hold (no figure: it would need the eye to open a second time) */
   audio();const o0=eyeOpen,t0=performance.now();hold={up:false};
@@ -480,26 +482,33 @@ let cur=null,items=[];
 function runs(){const T=cur.toks,g=new Map();
   [...cur.sel.entries()].sort((a,b)=>a[0]-b[0]).forEach(([i,id])=>{if(!g.has(id))g.set(id,[]);g.get(id).push(i)});
   const out=[...g.values()].map(toks=>{const ts=toks.map(i=>T[i]),vb=ts.find(isVerb),v=!!vb&&!ts.some(isNoun);
-    const w=ts.map(t=>t.tags.includes('ProperNoun')?t.text.replace(/[^\p{L}’'\-]/gu,''):clean(t)).filter(Boolean).join(' ');
+    const w=ts.map(t=>t.tags.includes('ProperNoun')?t.text.replace(/[^\p{L}\p{N}’'\-]/gu,''):plain(t)).filter(Boolean).join(' ');
     return {toks,v,w,lemma:v?(vb.root||clean(vb)):w}});
   return out.sort((a,b)=>a.toks[0]-b.toks[0])}
+/* any word with a letter or a number in it can be chosen: 7, 3:15, 1995, café (v0.24; a number couldn't be). A word clean() would change or empty keeps its own text */
+const can=t=>/[\p{L}\p{N}]/u.test(t.text),plain=t=>{const own=t.text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');return /[^\x00-\x7f’]|\p{N}|n[’']t$/u.test(own)?own.toLowerCase():clean(t)||own.toLowerCase()};
 let gid=0;
 function openWords(){if(!cur.toks){const r=readDream(cur.text);cur.toks=r.toks;cur.sel=new Map()} /* nothing lit: you choose every word that stands out (Kevin, Dec 21) */
   const box=$('pick');box.innerHTML='';
   cur.toks.forEach(t=>{if(t.pre)box.appendChild(document.createTextNode(t.pre));const sp=document.createElement('span');sp.textContent=t.text;sp.dataset.i=t.i;box.appendChild(sp);if(t.post)box.appendChild(document.createTextNode(t.post))});
   /* tap a word to add it or let it go; press and drag across words to take them as one phrase (Kevin, Dec 21) */
   const T=cur.toks,spAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest&&e.closest('#pick span')};
+  /* a finger rarely lands exactly on a short word: the nearest one within reach is meant (v0.24) */
+  const near=(x,y)=>{let b=null,m=22;box.querySelectorAll('span').forEach(sp=>{if(can(T[+sp.dataset.i]))for(const r of sp.getClientRects()){const d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(d<m){m=d;b=sp}}});return b};
   let dr=null;
-  const tap=i=>{if(cur.sel.has(i)){const id=cur.sel.get(i);[...cur.sel.keys()].forEach(k=>{if(cur.sel.get(k)===id)cur.sel.delete(k)})}
-    else{if(!clean(T[i]))return;
-      const near=[i-1,i+1].find(k=>cur.sel.has(k)&&T[k].si===T[i].si&&!/[.,;:!?]/.test(T[Math.min(i,k)].post));
-      cur.sel.set(i,near!=null?cur.sel.get(near):++gid);if(runs().length>MAX_ALL){cur.sel.delete(i);hint(`${MAX_ALL} at most`);return}}
+  /* only the word you tap lets go; if that leaves a gap in a phrase, the rest of it becomes two */
+  const tap=i=>{if(cur.sel.has(i)){const id=cur.sel.get(i);cur.sel.delete(i);const after=[...cur.sel.keys()].filter(k=>cur.sel.get(k)===id&&k>i);if(after.length&&[...cur.sel.keys()].some(k=>cur.sel.get(k)===id&&k<i)){const n=++gid;after.forEach(k=>cur.sel.set(k,n))}}
+    else{if(!can(T[i]))return;
+      const by=[i-1,i+1].find(k=>cur.sel.has(k)&&T[k].si===T[i].si&&!/[.,;:!?]/.test(T[Math.min(i,k)].post));
+      cur.sel.set(i,by!=null?cur.sel.get(by):++gid);if(runs().length>MAX_ALL){cur.sel.delete(i);hint(`${MAX_ALL} at most`);return}}
     paint()};
-  const span=(a,b)=>{const r=[];for(let k=Math.min(a,b);k<=Math.max(a,b);k++)if(clean(T[k]))r.push(k);return r};
+  const span=(a,b)=>{const r=[];for(let k=Math.min(a,b);k<=Math.max(a,b);k++)if(can(T[k]))r.push(k);return r};
   const live=()=>{const on=new Set(span(dr.a,dr.b));box.querySelectorAll('span').forEach(sp=>{const i=+sp.dataset.i;sp.classList.toggle('sel',cur.sel.has(i)||on.has(i))})};
-  box.onpointerdown=e=>{const sp=e.target.closest('span');try{box.setPointerCapture(e.pointerId)}catch(_){}
-    dr={a:sp?+sp.dataset.i:null,b:sp?+sp.dataset.i:null,y:e.clientY,st:box.scrollTop,moved:false}};
+  box.onpointerdown=e=>{let sp=e.target.closest('span');if(!sp||!can(T[+sp.dataset.i]))sp=near(e.clientX,e.clientY);try{box.setPointerCapture(e.pointerId)}catch(_){}
+    dr={a:sp?+sp.dataset.i:null,b:sp?+sp.dataset.i:null,x:e.clientX,y:e.clientY,st:box.scrollTop,moved:false,far:false}};
   box.onpointermove=e=>{if(!dr)return;
+    /* a finger that slips a little is still a tap; a mostly upward or downward drag scrolls a long dream; anything else chooses a phrase (v0.24) */
+    if(!dr.far){const dx=Math.abs(e.clientX-dr.x),dy=Math.abs(e.clientY-dr.y);if(Math.hypot(dx,dy)<12)return;dr.far=true;if(dy>dx*1.5&&box.scrollHeight>box.clientHeight+4){dr.a=null}}
     if(dr.a==null){box.scrollTop=dr.st-(e.clientY-dr.y);return} /* a drag that starts between words scrolls */
     const sp=spAt(e.clientX,e.clientY);if(sp&&+sp.dataset.i!==dr.b){dr.b=+sp.dataset.i;dr.moved=true;live()}
     const r=box.getBoundingClientRect();if(e.clientY>r.bottom-30)box.scrollTop+=8;else if(e.clientY<r.top+30)box.scrollTop-=8};
