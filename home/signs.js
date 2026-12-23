@@ -7,7 +7,13 @@ const P=(c,d)=>`<path d="${d}" stroke="${c}"${A}/>`;
 const O=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}"${A}/>`;
 const D=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
 const EYE_SIDES=true,EYE={iris:23,pupil:12.5}; /* witness's eye with its sides filled, a big dark iris that thins the lids (Kevin, Dec 23) */
-const KNOW_SPLIT=true; /* know's triangle starts in two halves with a gap and comes together when done (Kevin, Dec 23); false: the whole outline from the start */
+const CENTER_FROM_START=true; /* notice and know collapse (Kevin, Dec 23, A3): the corners start apart round a small solid centre and slide in to meet as a smaller closed shape. false: the centre appears only at the end (A1) */
+/* a corner piece, two strokes of 20 meeting at a vertex; shift: how far it slides in when done (in the open sign) */
+const CORNER=(c,pts,dx,dy)=>`<path class="cp" style="--tx:${dx.toFixed(2)}px;--ty:${dy.toFixed(2)}px" d="M${pts.map(([x,y])=>x.toFixed(2)+' '+y.toFixed(2)).join('L')}" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const SQC=(c,h,slide)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>CORNER(c,[[x*(h-20),y*h],[x*h,y*h],[x*h,y*(h-20)]],slide?-x*(h-20):0,slide?-y*(h-20):0)).join('');
+const TRA=[-90,30,150].map(q=>q*Math.PI/180),TRV=R=>TRA.map(q=>[R*Math.cos(q),6+R*Math.sin(q)]);
+const TRC=(c,R,slide)=>{const v=TRV(R),R1=20/.8660254;return v.map((p,i)=>{const pt=j=>{const q=v[j],d=Math.hypot(q[0]-p[0],q[1]-p[1]);return [p[0]+(q[0]-p[0])*20/d,p[1]+(q[1]-p[1])*20/d]};return CORNER(c,[pt((i+1)%3),p,pt((i+2)%3)],slide?-(R-R1)*Math.cos(TRA[i]):0,slide?-(R-R1)*Math.sin(TRA[i]):0)}).join('')};
+const SQ_IN=c=>`<rect x="-5" y="-5" width="10" height="10" fill="${c}"/>`,TR_IN=c=>`<path d="M${TRV(8).map(([x,y])=>x.toFixed(2)+' '+y.toFixed(2)).join('L')}Z" fill="${c}"/>`;
 const KNOW_SHAPE='triangle'; /* know (Dec 23): 'triangle' (Kevin's), 'rest' (the long block on a line) or 'dot' (the dot on a line) */
 let uid=0;const WD=15; /* witness: half the distance between its circles' centres */
 const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
@@ -21,7 +27,7 @@ const G={
   arrive:c=>O(c,0,0,32),
   become:c=>L(c,-36,18,12,18)+L(c,-24,0,24,0)+L(c,-12,-18,36,-18), /* 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20) */
   notice:c=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
-  know:c=>KNOW_SHAPE==='triangle'?`<g transform="translate(0 2)">${DAY.know(c,true)}</g>`:KNOW_SHAPE==='rest'?`<g transform="translate(0 -9)">${DAY.know(c,true)}</g>`:L(c,-38,10,38,10)+D(c,0,-10,11), /* know's sign everywhere follows the rest (Dec 23) */ /* the dot lifted a little off the line (Kevin, Dec 22) */ /* K-c, the dot resting on a line (Kevin, Dec 22) */
+  know:c=>KNOW_SHAPE==='triangle'?`<g transform="translate(0 -6)">${DAY.know(c,true)}</g>`:KNOW_SHAPE==='rest'?`<g transform="translate(0 -9)">${DAY.know(c,true)}</g>`:L(c,-38,10,38,10)+D(c,0,-10,11), /* know's sign everywhere follows the rest (Dec 23) */ /* the dot lifted a little off the line (Kevin, Dec 22) */ /* K-c, the dot resting on a line (Kevin, Dec 22) */
   wonder:c=>D(c,0,-20,7)+D(c,-24,20,7)+D(c,24,20,7), /* to try (Kevin, Dec 21): 3 dots as a triangle, point up, the triangle of reference before its lines */ wonderRow:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
   witness:(c,_,d)=>{d=d==null?WD:d;const h=Math.sqrt(24*24-d*d).toFixed(2);return `<path d="M0 -${h}A24 24 0 0 1 0 ${h}A24 24 0 0 1 0 -${h}Z" fill="${c}"/>`+O(c,-d,0,24)+O(c,d,0,24)}, /* two circles, the shared middle filled (Kevin, Dec 22: number 1), set a little further apart than before (12) */
   flow:c=>P(c,WAVE),
@@ -55,8 +61,8 @@ const OW=(c,x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke
 const DAY={
   arrive:(c,d)=>O(c,0,0,27)+(d?D(c,0,0,11.5):''), /* done: a small solid disc inside (Kevin, Dec 23) */
   become:(c,d)=>PILL(c,-32,8,20,d)+PILL(c,-20,20,0,d)+PILL(c,-8,32,-20,d),
-  notice:(c,d)=>d?`<rect x="-30" y="-30" width="60" height="60" stroke="${c}" stroke-width="5" stroke-linejoin="round" fill="none"/><rect x="-12.5" y="-12.5" width="25" height="25" fill="${c}"/>`: /* done: the corners close into the square, and a smaller solid square appears inside (Kevin, Dec 23) */[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
-  know:(c,d)=>KNOW_SHAPE==='triangle'?(d?P(c,'M0 -31L34 27H-34Z')+`<path class="ki" d="M0 -8.5L12.6 13.4H-12.6Z" fill="${c}" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`:KNOW_SPLIT?`<path class="kl" d="M-7 -27L-37 27H-7" stroke="${c}"${A}/><path class="kr" d="M7 -27L37 27H7" stroke="${c}"${A}/>`:P(c,'M0 -31L34 27H-34Z')) /* a triangle (Kevin, Dec 23): its outline, then a small solid triangle inside with a small solid triangle inside, like the others */
+  notice:(c,d)=>d?SQC(c,20)+SQ_IN(c):SQC(c,30,true)+(CENTER_FROM_START?SQ_IN(c):''), /* collapses: the four corners slide in and close (Kevin, Dec 23) */
+  know:(c,d)=>KNOW_SHAPE==='triangle'?(d?TRC(c,20/.8660254)+TR_IN(c):TRC(c,37,true)+(CENTER_FROM_START?TR_IN(c):'')) /* collapses: the three corners slide in and close round a small triangle (Kevin, Dec 23) */
     :KNOW_SHAPE==='rest'?L(c,-38,16,38,16)+(d?`<rect x="-34" y="-0.5" width="68" height="16.5" rx="1" fill="${c}"/>`:`<rect x="-31.7" y="-10.7" width="63.4" height="9.4" rx="1" stroke="${c}" stroke-width="4.6" fill="none"/>`)
     :L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)),
   wonder:(c,d)=>[[0,-20],[-24,20],[24,20]].map(([x,y])=>d?D(c,x,y,10):OW(c,x,y,7.7,4.6)).join(''),
