@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#000">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>referent · witness for two</title>
+<style>
+/* witness for two (Dec 23, workshop only, to try with Tyler). Two phones type the same word and meet. Once both are in,
+   each sees the other's first name; each says one intention, the one who came in first first; a bell, the sit together;
+   a bell, then speaking in turns; a bell at the end. To speak you hold anywhere on the screen but the eye (Kevin: nobody
+   should have to hold a sign), up to 15 seconds, and the other hears you live; letting go passes the turn. Nothing is
+   recorded: the voice goes through the droplet service (referent-light, droplet/src/pair.js) as it's spoken and is gone.
+   "3 minutes" is a short version, to try it alone on two devices. The small grey line at the bottom measures the delay. */
+:root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--dim:#5c5a57;--low:#3a3936}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000}
+body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+[hidden]{display:none!important}
+.back{position:fixed;left:14px;top:calc(env(safe-area-inset-top,0px) + 10px);padding:12px;color:var(--grey);font-size:15px}
+/* setting out */
+#set{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 70px);padding:0 34px;max-width:420px;margin:0 auto;touch-action:manipulation;-webkit-user-select:text;user-select:text}
+#set h1{font-weight:400;font-size:19px;margin:0 0 30px;text-align:center}
+#set label{display:block;color:var(--grey);font-size:13px;margin:0 0 4px}
+#set input{width:100%;font:inherit;font-size:19px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--low);padding:6px 0 8px;margin:0 0 24px;border-radius:0;outline:0;text-transform:lowercase}
+#set input:focus{border-color:var(--grey)}
+#set .len{display:flex;gap:26px;margin:2px 0 34px}
+#set .len button,#set .go{color:var(--dim);font-size:16px;padding:6px 0;transition:color .3s}
+#set .len button.on{color:var(--ink)}
+#set .go{color:var(--ink);display:block;margin:0 0 0 auto;padding:8px 0}
+#set .go:disabled{color:var(--low)}
+#set .note{color:var(--dim);font-size:13px;line-height:1.5;margin:28px 0 0}
+/* together */
+#room{position:fixed;inset:0}
+#eye{position:absolute;left:50%;top:38%;width:120px;height:120px;margin:-60px 0 0 -60px;transition:opacity .8s}
+#eye svg{width:100%;height:100%;overflow:visible}
+#eye .ring{fill:none;stroke-width:1.6;stroke-linecap:round}
+#line{position:absolute;left:24px;right:24px;top:calc(38% + 86px);text-align:center;font-size:19px;transition:color .5s}
+#sub{position:absolute;left:24px;right:24px;top:calc(38% + 116px);text-align:center;font-size:14px;color:var(--grey)}
+#hint{position:absolute;left:24px;right:24px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);text-align:center;font-size:13.5px;color:var(--grey)}
+#close{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translateX(-50%);color:var(--grey);font-size:16px;padding:12px 20px}
+#lag{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);text-align:center;font-size:11px;color:var(--low);line-height:1.5}
+.fade{opacity:0}
+</style>
+</head>
+<body>
+<button class="back" id="back" aria-label="back">&lsaquo;</button>
+<div id="set">
+  <h1>witness for two</h1>
+  <label for="word">a word you share</label>
+  <input id="word" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" enterkeyhint="next">
+  <label for="name">your first name</label>
+  <input id="name" autocomplete="given-name" autocapitalize="none" spellcheck="false" maxlength="24" enterkeyhint="done">
+  <div class="len"><button data-s="0">20 minutes</button><button data-s="1">3 minutes</button></div>
+  <button class="go" id="go">begin</button>
+  <p class="note">you both type the same word, and choose a time you’ll both open this. the first one in chooses how long. nothing is recorded.</p>
+</div>
+<div id="room" hidden>
+  <div id="eye"></div>
+  <div id="line"></div>
+  <div id="sub"></div>
+  <div id="hint"></div>
+  <button id="close" hidden>close</button>
+  <div id="lag"></div>
+</div>
+<script src="signs.js"></script>
+<script src="voice.js"></script>
+<script>
+(function(){
+/* the service (its code is private, in referent-light droplet/) */
+const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8787':'https://referent-droplet.kevinpatrickfield.workers.dev';
+const K='referent-home-pair',TURN=15000,$=id=>document.getElementById(id);
+let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const clean=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'').slice(0,40);
+const rid=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+/* ---- setting out ---- */
+$('word').value=S.word||'';$('name').value=S.name||'';let short=!!S.short;
+const lens=[...document.querySelectorAll('.len button')],showLen=()=>lens.forEach(b=>b.classList.toggle('on',(b.dataset.s==='1')===short));showLen();
+lens.forEach(b=>b.onclick=()=>{short=b.dataset.s==='1';showLen()});
+const ready=()=>{$('go').disabled=clean($('word').value).length<2||!$('name').value.trim()};ready();
+$('word').oninput=$('name').oninput=ready;
+$('word').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('name').focus()}};
+$('name').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('name').blur()}};
+$('back').onclick=()=>{if(R){leave();return}if(history.length>1)history.back();else location.href='./'};
+
+/* ---- the room ---- */
+let R=null,P=null,ws=null,mic=null,off=0,rtt=0,tries=0,wl=null,holding=false,rung={},heard=null,heardBy=null,pinger=null,drawer=null;
+$('go').onclick=async()=>{
+  const word=clean($('word').value),name=$('name').value.trim().replace(/\s+/g,' ').slice(0,24);if(word.length<2||!name)return;
+  if(S.word!==word)S.id=rid();S.word=word;S.name=name;S.short=short;save();
+  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+  P=referentVoice.player(); /* on the touch, as iPhone requires */
+  const m=await referentSign.micOr({back:'go back'});
+  if(!m.st){P.close();P=null;return}
+  $('word').blur();$('name').blur();
+  R={word,name,short,st:null};
+  await openMic(m.st);
+  rung={};heard=heardBy=null;
+  $('set').hidden=true;$('room').hidden=false;wake(true);join();draw();
+  pinger=setInterval(ping,2000);drawer=setInterval(draw,250)};
+/* the microphone runs the whole time, and only what's said while holding leaves the phone */
+async function openMic(st){if(mic)mic.stop();R.track=st.getAudioTracks()[0];
+  mic=await referentVoice.capture(st,piece=>{
+    if(!holding||!R||!R.st||!R.st.floor||R.st.floor.who!=='you'||!ws||ws.readyState!==1||ws.bufferedAmount>96000)return;
+    const d=new Uint8Array(piece.length+5),t=(Date.now()+off)>>>0;d[0]=1;new DataView(d.buffer).setUint32(1,t,true);d.set(piece,5);ws.send(d.buffer)})}
+/* after a call or a locked screen, iPhone may have stopped the microphone: the next touch opens it again */
+async function micBack(){if(!R||!R.track||R.track.readyState!=='ended')return;try{await openMic(await referentSign.mic())}catch(e){}}
+
+function join(){if(!R)return;
+  const w=ws=new WebSocket(SERVER.replace(/^http/,'ws')+'/pair?word='+encodeURIComponent(R.word)+'&id='+S.id+'&name='+encodeURIComponent(R.name)+(R.short?'&short=1':''));
+  w.binaryType='arraybuffer';
+  w.onopen=()=>{tries=0;ping()};
+  w.onmessage=e=>{if(ws===w)hear(e.data)};
+  w.onclose=()=>{if(ws!==w||!R)return;holding=false;if(R.st)R.st.floor=null;R.lost=true;draw();tries++;setTimeout(()=>{if(R&&ws===w)join()},Math.min(6000,500*tries))}}
+function leave(){R=null;holding=false;clearInterval(pinger);clearInterval(drawer);try{ws&&ws.close()}catch(e){}ws=null;if(mic)mic.stop();mic=null;if(P)P.close();P=null;wake(false);
+  $('room').hidden=true;$('set').hidden=false;ready()}
+const tell=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
+const ping=()=>tell({t:'ping',at:Date.now()});
+function hear(d){if(!R)return;
+  if(d instanceof ArrayBuffer){if(!P||d.byteLength<6)return;const v=new DataView(d);if(v.getUint8(0)!==1)return;
+    P.push(new Uint8Array(d,5));
+    /* how late this voice is: the way here (by the service's clock), and what waits to be played before it */
+    const net=(((Date.now()+off)>>>0)-v.getUint32(1,true))>>>0;if(net<20000){const ms=net+P.ahead()*1000;heard=heard==null?ms:heard+(ms-heard)*.2;if(!R.sent||Date.now()-R.sent>1500){R.sent=Date.now();tell({t:'heard',ms:Math.round(heard)})}}
+    return}
+  let m;try{m=JSON.parse(d)}catch(e){return}
+  if(m.t==='pong'){const n=Date.now();rtt=n-m.at;off=m.now-(m.at+n)/2}
+  if(m.t==='heard')heardBy=m.ms;
+  if(m.t==='state'){const was=R.st;R.lost=false;R.st=m;
+    if(m.floor)m.floor.left=m.floor.until-m.now; m.floor&&(m.floor.until=Date.now()+m.floor.left);
+    if(holding&&m.floor&&m.floor.who==='other')holding=false;
+    if(was&&was.floor&&was.floor.who==='you'&&!m.floor)holding=false; /* the 15 seconds ran out */
+    draw()}
+  if(m.t==='no'){R.no=m.why;R.st=null;draw();ws=null}}
+
+/* ---- holding: anywhere but the eye ---- */
+const onEye=e=>{const r=$('eye').getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top+25&&e.clientY<r.bottom-25};
+const canHold=()=>{const s=R&&R.st;if(!s||s.floor||R.lost)return false;if(s.phase!=='intent'&&s.phase!=='speak')return false;return s.turn==='you'||!s.turn||(s.other&&!s.other.here)};
+$('room').addEventListener('pointerdown',e=>{micBack();if(e.target.closest('button')||onEye(e)||!canHold())return;holding=true;tell({t:'hold'});draw()});
+const letGo=()=>{if(!holding)return;holding=false;tell({t:'let'});draw()};
+['pointerup','pointercancel','pointerleave'].forEach(v=>$('room').addEventListener(v,letGo));
+window.addEventListener('blur',letGo);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();return}if(!R)return;wake(true);if(P&&P.ctx.resume)P.ctx.resume();if(!ws||ws.readyState>1)join()});
+$('close').onclick=()=>{leave();if(history.length>1)history.back();else location.href='./'};
+async function wake(on){try{if(on&&navigator.wakeLock){if(!wl||wl.released)wl=await navigator.wakeLock.request('screen')}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
+
+/* ---- the page ---- */
+const W='#faf9f6',G='#5c5a57';
+const t=(el,s)=>{if($(el).textContent!==s)$(el).textContent=s};
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let eyeKey='';
+function eye(c,done,ring,rc){const k=c+done+(ring==null?'':ring.toFixed(3))+rc;if(k===eyeKey)return;eyeKey=k;
+  const r=62,len=2*Math.PI*r,ringSvg=ring==null?'':`<circle class="ring" r="${r}" stroke="#2b2a28"/><circle class="ring" r="${r}" stroke="${rc}" stroke-dasharray="${len}" stroke-dashoffset="${len*(1-ring)}" transform="rotate(-90)"/>`;
+  $('eye').innerHTML=`<svg viewBox="-50 -50 100 100">${ringSvg}${referentSign.day('witness',c,done)}</svg>`}
+function bells(s){if(!P||!s||!s.sitAt)return;const now=Date.now()+off;
+  for(const [k,at] of [['sit',s.sitAt],['speak',s.speakAt],['end',s.endAt]])if(now>=at&&!rung[k]){rung[k]=1;if(now-at<8000)P.bell()}}
+function draw(){if(!R)return;const s=R.st,o=s&&s.other,on=o&&o.name;$('close').hidden=true;
+  $('lag').textContent=lagLine();
+  if(R.no){eye(G,false);t('line',R.no==='full'?'two people are already using this word.':'that didn’t work.');t('sub',R.no==='full'?'go back and choose another.':'go back and try again.');t('hint','');return}
+  if(!s){eye(G,false);t('line','');t('sub',R.lost?'connecting…':'');t('hint','');return}
+  bells(s);const now=Date.now()+off,f=s.floor;
+  const ring=f?Math.max(0,Math.min(1,1-(f.until-Date.now())/TURN)):null;
+  const gone=o&&!o.here?`${on}’s connection dropped. waiting for them.`:'';
+  if(s.phase==='wait'||!o){eye(G,false);t('line','waiting for the other');t('sub','the word: '+R.word);t('hint','');return}
+  if(s.phase==='intent'){
+    if(f&&f.who==='you'){eye(W,false,ring,W);t('line','speaking');t('sub',`${on} hears you as you speak`);t('hint','let go when you’ve finished');return}
+    if(f){eye(G,false,ring,'#8a8784');t('line',`${on} is speaking`);t('sub','');t('hint','');return}
+    if(s.turn==='you'||gone){eye(W,false);t('line',s.said===0?`${on} is here`:'your intention');t('sub',gone||'hold anywhere and say your intention');t('hint','up to 15 seconds');return}
+    eye(W,false);t('line',s.said===0?`${on} is here`:`${on}’s intention`);t('sub',s.said===0?`${on} begins`:'');t('hint','');return}
+  if(s.phase==='sit'){eye(W,false);t('line',now<s.sitAt?'the sit begins':'the sit, together');t('sub',gone);t('hint',R.short?mmss(s.speakAt-now):'');return}
+  if(s.phase==='speak'){
+    if(f&&f.who==='you'){eye(W,false,ring,W);t('line','speaking');t('sub','');t('hint','let go to pass it to '+on);return}
+    if(f){eye(G,false,ring,'#8a8784');t('line',`${on} is speaking`);t('sub','');t('hint','');return}
+    if(s.turn==='you'||!s.turn||gone){eye(W,false);t('line','your turn');t('sub',gone||'hold anywhere to speak');t('hint','');return}
+    eye(W,false);t('line',`${on}’s turn`);t('sub','');t('hint','');return}
+  if(s.phase==='end'){eye(W,true);t('line','');t('sub','');t('hint','');$('close').hidden=false;holding=false}}
+/* for Kevin, while this is being tried: how late each voice arrives, measured, not guessed */
+function lagLine(){const f=x=>(x/1000).toFixed(2)+' s',o=R&&R.st&&R.st.other,n=o?o.name:'the other',p=[];
+  if(heard!=null)p.push(`you hear ${n} ${f(heard)} late`);if(heardBy!=null)p.push(`${n} hears you ${f(heardBy)} late`);
+  if(rtt)p.push(`to the service and back ${rtt} ms`);return p.join(' · ')}
+})();
+</script>
+</body>
+</html>
