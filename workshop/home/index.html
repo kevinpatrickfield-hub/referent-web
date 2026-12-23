@@ -106,6 +106,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
       <button id="tDreamOpen">open dream</button>
       <span class="nm">sample gallery</span><span><button class="tSam" data-c="7">7 s</button> <button class="tSam" data-c="10">10 s</button> <button class="tSam" data-c="20">20 s</button></span>
       <button id="tReset">reset everything</button>
+      <span id="tResetAsk" hidden><span class="h">erase all of this copy’s progress?</span><button id="tResetYes">yes, erase it, and keep dreams</button><button id="tResetDreams">yes, erase it, dreams too</button></span>
       <button id="tClose">close</button>
       <span class="ver" id="ver"></span>
     </div>
@@ -126,7 +127,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="droplet.js"></script>
 <script>
 {
-const VERSION='3.08',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.11',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -441,12 +442,18 @@ function vRender(){$('tVers').innerHTML='<span class="h">versions</span>'+VAPPS.
   $('tVers').querySelectorAll('button').forEach(b=>b.onclick=()=>vSet(b.dataset.id,+b.dataset.v))}
 vRender();$('dev').addEventListener('click',vRender);
 window.referentDev=()=>{$('test').hidden=false;render()}; /* origin's small button */
-$('tReset').onclick=async()=>{
+/* reset everything (Dec 23): asks once first. It erases all of this copy's own data, the same set export saves (keep.js),
+   except dream's entries, which may be real dreams, unless the person chooses to erase those too. Never the other copy's:
+   the workshop build renames every name here */
+$('tReset').onclick=()=>{$('tReset').hidden=true;$('tResetAsk').hidden=false};
+const resetAll=async dreams=>{
   Object.values(frames).forEach(f=>f.remove());for(const k in frames)delete frames[k];
-  try{Object.keys(localStorage).filter(k=>k.startsWith('referent-workshop')).forEach(k=>localStorage.removeItem(k))}catch(e){}
-  try{indexedDB.deleteDatabase('referent-workshop-look')}catch(e){}
-  H={all:false,tester:false};save();referentResearch.reset();$('test').hidden=true;window.referentHome()};
-$('tClose').onclick=()=>{$('test').hidden=true};
+  const mine=['referent-workshop','referent-workshop-flow-1','referent-workshop-timer-','referent-workshop-gather-'].concat(dreams?['referent-workshop-dream-']:[]);
+  try{Object.keys(localStorage).filter(k=>mine.some(p=>k.startsWith(p))&&(dreams||!k.startsWith('referent-workshop-dream-'))).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  for(const n of ['referent-workshop-look','referent-workshop-gather-letters'].concat(dreams?['referent-workshop-dream']:[]))try{indexedDB.deleteDatabase(n)}catch(e){}
+  H={all:false,tester:false};save();referentResearch.reset();$('tResetAsk').hidden=true;$('tReset').hidden=false;$('test').hidden=true;window.referentHome()};
+$('tResetYes').onclick=()=>resetAll(false);$('tResetDreams').onclick=()=>resetAll(true);
+$('tClose').onclick=()=>{$('test').hidden=true;$('tResetAsk').hidden=true;$('tReset').hidden=false};
 $('tResearch').onclick=()=>{$('test').hidden=true;referentResearch.page()};
 /* dream mode (Dec 22; night.js): origin folds into the eye at night, and the closed eye is the first thing in the morning */
 const night=referentNight({H:()=>H,save,dev,ready:asked,
