@@ -42,6 +42,7 @@ h2{font-size:14px;font-weight:400;color:var(--grey);margin:6px 0 14px}
         <button class="row" id="weekly"><span>every Sunday, 8am</span><b></b></button>
         <button class="row" id="round"><span>a round after the sit</span><b></b></button>
         <button class="row" id="skip"><span></span><b></b></button>
+        <button class="row" id="invite"><span></span><b>copy the link</b></button>
         <button class="row" id="rehearse"><span>a short rehearsal, from now</span><b>start</b></button>
         <button class="row" id="end"><span>end for everyone</span><b>end</b></button>
       </div>
@@ -90,6 +91,8 @@ const len=n=>{const l=Math.max(1,Math.round(n/24000));return Math.floor(l/60)+':
 $('round').onclick=()=>send({t:'round',on:!st.round});
 let sure={};const twice=(b,fn)=>{b.onclick=()=>{if(sure[b.id]){delete sure[b.id];fn()}else{sure[b.id]=1;setTimeout(()=>{delete sure[b.id];draw()},3000)}draw()}};
 $('weekly').onclick=()=>send({t:'weekly',on:!st.weekly});$('rehearse').onclick=()=>send({t:'rehearse'});
+/* an invitation: a link into droplet for this copy of the app, or its word, for the app on a home screen */
+let copied=0;$('invite').onclick=()=>{navigator.clipboard.writeText(new URL('./?come='+st.word,location.href).href).then(()=>{copied=1;setTimeout(()=>{copied=0;draw()},2500);draw()},()=>{})};
 $('skip').onclick=()=>{const k=$('skip').dataset;send({t:'skip',key:k.key,on:k.on==='1'})};
 twice($('end'),()=>{if(cap){cap.stop();cap=null}send({t:'end'})});
 
@@ -112,6 +115,7 @@ function draw(){if(!st)return;const s=st.session,t=now(),ph=s?phase(s,t):'',up=w
   $('hands').innerHTML='';(ph==='talk'||ph==='ask'?st.hands||[]:[]).forEach(n=>{const d=document.createElement('div');d.className='q';const p=document.createElement('p');p.textContent='someone would like to ask out loud';const b=document.createElement('button');b.textContent='give them the voice';b.disabled=!!f;b.onclick=()=>send({t:'give',n});d.append(p,b);$('hands').append(d)});
   water().people(st.seats||[],-1);W.voice(f&&f.on?st.floorSeat:g0&&g0.playing?g0.playing.seat:-1);
   const sk=$('skip'),n=st.sunday,g=st.skipped[0];sk.hidden=!n&&!g;if(g){sk.dataset.key=g;sk.dataset.on='0';sk.firstElementChild.textContent=day(g+'T12:00:00')+' is off';sk.lastElementChild.textContent='bring back'}else if(n){sk.dataset.key=n.key;sk.dataset.on='1';sk.firstElementChild.textContent=day(n.at);sk.lastElementChild.textContent='skip';sk.hidden=phase(n,t)!=='before'}
+  $('invite').hidden=!st.word;$('invite').firstElementChild.textContent='invite someone · the word is '+st.word;$('invite').lastElementChild.textContent=copied?'copied':'copy the link';
   $('rehearse').hidden=!!s&&(s.rehearsal||s.at-t<30*6e4);$('end').hidden=!s||ph==='before';$('end').lastElementChild.textContent=sure.end?'press again to end':'end';
   const Q=st.questions;$('qh').textContent=Q.length?'questions, only here. deleted a day after the start.':'questions appear here';
   $('qs').innerHTML='';Q.slice().reverse().forEach(q=>{const d=document.createElement('div');d.className='q'+(st.shown===q.n?' on':'');const p=document.createElement('p');p.textContent=q.text;d.append(p);

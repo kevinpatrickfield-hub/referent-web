@@ -16,6 +16,12 @@ const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localh
 const K='referent-home-droplet',NEAR=7*864e5,WHO='Kevin',DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 let S={in:{},id:{},done:{},later:{},named:{}};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+/* an invitation (Kevin, Dec 23): a link with a word in it, or the word typed in dev, lets someone into droplet, and only droplet,
+   before their own practice has opened it. A link opens in Safari and the app on the home screen keeps its own storage, so each is told once */
+{const q=new URLSearchParams(location.search),w=q.get('come');if(w){S.come=w.slice(0,20);save();q.delete('come');try{history.replaceState(null,'',location.pathname+(q.size?'?'+q:'')+location.hash)}catch(e){}}}
+let coming=!!S.come;
+const welcome=word=>fetch(SERVER+'/invite?word='+encodeURIComponent(word),{cache:'no-store'}).then(r=>r.json()).then(j=>{delete S.come;if(j.ok)S.inv=1;save();top();return j.ok});
+const may=()=>!!S.inv||E.open();
 let E={free:()=>true,open:()=>true,left(){}},N={next:null,later:null},off=0,asked=false,went={};
 const now=()=>Date.now()+off,sign=(c,cl)=>referentSign.svg('droplet',c||'#faf9f6',cl);
 const hm=t=>{const d=new Date(t),h=d.getHours()%12||12,m=d.getMinutes();return h+(m?':'+String(m).padStart(2,'0'):'')+(d.getHours()<12?'am':'pm')};
@@ -37,7 +43,7 @@ const T=document.createElement('button');T.id='drT';T.hidden=true;T.setAttribute
 function away(at){const l=at-now(),d=Math.round((new Date(at).setHours(0,0,0,0)-new Date(now()).setHours(0,0,0,0))/864e5);
   if(d>1)return 'in '+d+' days';if(l>12*36e5&&d===1)return 'tomorrow';const m=Math.ceil(l/6e4);if(m>90)return 'in '+Math.round(m/60)+' hours';return 'in '+Math.max(1,m)+' min'}
 function top(){let text='',corner=false;const s=N.next,l=N.later;
-  if(E.open()||S.re){const ph=s&&phase(s,now());
+  if(may()||S.re){const ph=s&&phase(s,now());
     if(s&&ph!=='before'&&(ph==='doors'||ph==='sit'||inside(s.key)))text='the doors are open';
     else if(l&&!S.done[l.key]&&now()<l.until&&!(s&&S.in[s.key]&&s.at-now()<36e5))text='listen';
     else if(s&&ph==='before'&&S.in[s.key])text=away(s.at);
@@ -73,6 +79,9 @@ function state(){const s=N.next,l=N.later,ph=s&&phase(s,now());
   if(ph==='sit')return {main:'everyone is sitting',btn:'come in',sub:'you’ll join what’s left of the sit.',act:()=>live(s,false)};
   if(inside(s.key))return {main:ph==='share'?'it’s under way':WHO+' is speaking',btn:'come back in',act:()=>live(s,false)};
   return {main:'the door is closed',sub:s.rehearsal?`listen after ${hm(s.at+s.plan.end)}.`:`open from ${hm(s.at+s.plan.end)} until ${hm(s.at+OPEN)}.`}}
+/* the word, typed: for the app on the home screen, which a link can't reach */
+function invited(){screen('info',`<button class="drop" aria-label="droplet">${sign('#faf9f6')}</button><form class="nx wd"><p class="wh">you were invited</p><input maxlength="20" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="the word" aria-label="the word you were given"><p class="ab"></p></form>`,()=>{const f=$('form'),i=$('input');at='invited';
+  f.onsubmit=e=>{e.preventDefault();const w=i.value.trim();if(!w)return;i.blur();welcome(w).then(ok=>{if(at!=='invited')return;if(ok)page();else $('.ab').textContent='that isn’t the word.'},()=>{if(at==='invited')$('.ab').textContent='can’t reach droplet right now.'})}})}
 /* the instructions; the name steps back to the drop */
 function how(){const s=N.next&&!N.next.rehearsal?N.next:null,t=s?s.at:Date.UTC(2026,11,27,15);
   screen('how',`${sign('#faf9f6','c')}<h2>droplet</h2><p class="ab">${!s||s.plan.share!=null?'a 10-minute sit, then a question.<br>everyone answers out loud, in about a minute,<br>and then you hear each other.<br>after that, a 10-minute talk, and questions.':'a 10-minute sit, a 10-minute talk,<br>and 10 minutes of questions.'}</p><p class="ab">live on ${DAY[new Date(t).getDay()]} at ${hm(t)}.<br>if you miss it, it stays open until ${hm(t+OPEN)}.</p>${nameBtn}`,()=>{$('.drN').onclick=page})}
@@ -199,7 +208,7 @@ async function mineOn(r,hold){if(r.mine)return;const ask=!!(r.floor.you&&r.floor
 function done(r){const m=r.mine;if(!m)return;mineOff(r);if(m.ask)tell(r,{t:'done'});else{r.round.sent=r.round.sent||Date.now()-(m.until-6e4)>600;tell(r,{t:'answer',on:false})}turn(r);talkLine(r)}
 function mineOff(r){if(!r.mine)return;const m=r.mine;r.mine=null;m.stop();session('playback');if(P&&P.ctx.resume)P.ctx.resume();r.kept.splice(0).forEach(b=>P&&P.push(b,.3))}
 function ending(){if(P)setTimeout(()=>{if(!R&&P){P.close();P=null}},5000);screen('end',`${sign('#faf9f6','c')}<p class="wh">until next Sunday.</p>`,()=>{B.onclick=()=>{B.onclick=null;leave()}},true)}
-function finish(key,how){if(!S.done[key]){S.done[key]=how;if(/^\d/.test(key))S.last=Date.now();save();top()}}
+function finish(key,how){if(!S.done[key]){S.done[key]=E.open()?how:'guest';if(/^\d/.test(key))S.last=Date.now();save();top()}}
 function stop(){const r=R;R=null;if(!r)return;clearInterval(r.timer);clearInterval(r.count);mineOff(r);micOff(r);if(r.ws)try{r.ws.close()}catch(e){}wake(false)}
 function leave(){const was=shown();B.onclick=null;if(R&&R.key)rest(R);stop();if(P){P.close();P=null}D.classList.remove('on');swap++;at='';setTimeout(()=>{if(!shown())B.innerHTML=''},600);top();if(was)E.left()}
 
@@ -226,7 +235,7 @@ function rest(r){if(r.at>=0&&S.later[r.key]){S.later[r.key].part=r.at;save()}}
 /* open at the doors, having chosen to drop in: straight to one arrive. Never over a practice, and only once */
 function auto(){const s=N.next;if(!s||R||went[s.key]||!S.in[s.key]||(shown()&&!onPage())||!E.free())return;const ph=phase(s,now());if(ph==='doors'){went[s.key]=1;arrive(s)}else if(ph==='sit'){went[s.key]=1;at==='info'?paint():page()}}
 /* near a droplet, before anything has loaded: home holds reflect's question back until after it */
-const due=()=>Object.entries(S.in).some(([k,t])=>{const x=Date.now()-t;return !S.done[k]&&x>-10*6e4&&x<20*6e4});
+const due=()=>coming||Object.entries(S.in).some(([k,t])=>{const x=Date.now()-t;return !S.done[k]&&x>-10*6e4&&x<20*6e4});
 
 const css=document.createElement('style');css.textContent=`
 #drT{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 46px);transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:7px;padding:10px 14px;transition:opacity .6s ease}#drT[hidden]{display:none}
@@ -257,14 +266,16 @@ body:has(#home.away) #drT,body:has(#dr.on) #drT,body:has(#test:not([hidden])) #d
 #dr .breath{width:120px;height:120px}#dr .breath i{position:absolute;inset:0;border-radius:50%;background:var(--ink);animation:drb 10s ease-in-out infinite}@keyframes drb{0%,100%{transform:scale(.3);opacity:.14}50%{transform:scale(1);opacity:.5}}
 #dr .fade{animation:drf 9s ease both}@keyframes drf{0%,65%{opacity:1}100%{opacity:0}}
 #dr .qq{margin-top:22px;font-size:17px;line-height:1.45;color:var(--ink);transition:opacity .4s ease;max-width:300px;overflow-wrap:anywhere}
-#dr form{position:absolute;left:30px;right:30px;bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}#dr form input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:none;border:0;border-bottom:1px solid #33312f;border-radius:0;outline:none;padding:9px 0;-webkit-user-select:text;user-select:text}#dr form input::placeholder{color:#777}
+#dr .wd input{width:180px;font:inherit;font-size:16px;color:var(--ink);background:none;border:0;border-bottom:1px solid #33312f;border-radius:0;outline:none;padding:9px 0;margin-top:10px;text-align:center;-webkit-user-select:text;user-select:text}#dr .wd input::placeholder{color:#777}
+#dr form:not(.nx){position:absolute;left:30px;right:30px;bottom:calc(env(safe-area-inset-bottom,0px) + 118px)}#dr form input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:none;border:0;border-bottom:1px solid #33312f;border-radius:0;outline:none;padding:9px 0;-webkit-user-select:text;user-select:text}#dr form input::placeholder{color:#777}
 #dr .sent{font-size:12px;color:var(--grey);text-align:left;opacity:0;transition:opacity .5s ease;margin-bottom:4px}#dr .sent.up2{opacity:1}
 #dr .ast{position:absolute;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:46px;height:46px;transition:opacity 1s ease}#dr .ast svg{width:30px;height:30px}#dr .b.sit~.ast{opacity:.35}`;
 document.head.appendChild(css);
 window.referentDroplet={
-  start(env){E=Object.assign(E,env);document.body.append(T,D);T.onclick=page;top();poll();setInterval(()=>{top();auto()},5000);let n=0;setInterval(()=>{if(++n%(S.re?1:20)===0)poll()},15e3)},
+  start(env){E=Object.assign(E,env);document.body.append(T,D);T.onclick=page;top();poll();if(coming){page();welcome(S.come).then(ok=>{if(!ok&&!may()&&at==='info')leave()},()=>{}).then(()=>{coming=false})}setInterval(()=>{top();auto()},5000);let n=0;setInterval(()=>{if(++n%(S.re?1:20)===0)poll()},15e3)},
   page,top,due,tryDrop,busy:()=>!!R||shown(),
-  done:()=>Object.keys(S.done).filter(k=>/^\d/.test(k)).length, /* live or heard later, both count; rehearsals don't */
+  /* live or heard later, both count; rehearsals don't. One completed as a guest counts once droplet has opened by itself, so an invitation opens nothing else */
+  done:all=>Object.keys(S.done).filter(k=>/^\d/.test(k)&&(all||S.done[k]!=='guest')).length,invited,guest:()=>coming||!!S.inv,
   today:()=>!!S.last&&new Date(S.last).toDateString()===new Date().toDateString(), /* one was completed today, live or later: bloom's sign rests for the day */
   when:()=>N.next?DAY[new Date(N.next.at).getDay()].slice(0,3).toLowerCase()+' '+hm(N.next.at):'sundays',
   rehearsal:()=>!!S.re,rehearse(on){S.re=!!on;save();N={next:null,later:null};asked=false;top();return poll()}};
