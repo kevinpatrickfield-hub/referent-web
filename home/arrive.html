@@ -360,8 +360,8 @@ $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
   <circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="#4a4845" stroke-width="11.0" style="transition:opacity .9s ease,stroke .9s ease"/><circle id="nsDisc" cx="${WX}" cy="${WY}" r="0" fill="#4a4845" style="transition:opacity .9s ease,fill .9s ease,r 1.6s ease"/>
   <circle id="wFill" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0" style="transform-box:fill-box;transform-origin:center"/>
   <circle id="wBreath" cx="${WX}" cy="${WY}" r="${DOTR-3}" fill="var(--ink)" opacity="0"/>
-  <g id="fadeB" class="fade">${Array.from({length:SITS},(_,i)=>{const r=WR+19,a=(-90+(i+.5)*360/SITS)*Math.PI/180;
-    return `<circle id="s${i}" cx="${(WX+r*Math.cos(a)).toFixed(2)}" cy="${(WY+r*Math.sin(a)).toFixed(2)}" r="4.6"/>`}).join('')}
+  <g id="fadeB" class="fade">${Array.from({length:SITS},(_,i)=>{ /* the day's 3 sits: a row under the circle, inside the ring of days (Kevin, Dec 23; they were spread round it) */
+    return `<circle id="s${i}" cx="${(WX+(i-(SITS-1)/2)*17).toFixed(2)}" cy="${(WY+WR+20).toFixed(2)}" r="4.6"/>`}).join('')}
   </g><circle id="sweepHalo" r="10.8" fill="var(--ink)" opacity="0"/><circle id="sweepDot" r="${DOT}" fill="var(--ink)" opacity="0"/>
   <circle id="wGrow" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" style="opacity:0;transform-box:fill-box;transform-origin:center"/>
   <circle id="wHold" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--ink)" stroke-width="11.0" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>
