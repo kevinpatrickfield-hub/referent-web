@@ -210,9 +210,14 @@ function sits(){const out={};
 /* ---- the journal (Kevin, Dec 21): about 5 minutes of speaking, morning and evening, each stamped with the time and
    that day's practice; and a recording before or after a practice or a retreat. The morning runs 4am to noon, the
    evening from 5pm until 4am ---- */
-const JT={morning:'morning',evening:'evening',before:'before',after:'after'};
-const JP={morning:'what is this?',evening:'what is this?',before:'what is this?',after:'what is this?'}; /* Kevin, Dec 22: in place of 'describe what is.' */
-const slot=()=>{const h=new Date().getHours();return h>=4&&h<12?'morning':h>=17||h<4?'evening':null};
+/* once a day (Kevin, Dec 23: on waking was too soon to say what anything means): one entry a day, offered once the
+   day's arrive is complete, or from 7pm; never in the morning. It is kept as the evening entry, so its colour and scales,
+   the report, and entries made before stay as they were. ONCE=false brings back morning and evening.
+   Q is the question, in one place, as Kevin is still choosing it (Dec 23; it was 'what is this?') */
+const ONCE=true,Q='what are you noticing about yourself?',DAY_SITS=3; /* DAY_SITS: arrive's sits in a complete day */
+const JT={morning:'morning',evening:ONCE?'today':'evening',before:'before',after:'after'};
+const JP={morning:Q,evening:Q,before:Q,after:Q};
+const slot=()=>{const h=new Date().getHours();if(ONCE)return 'evening';return h>=4&&h<12?'morning':h>=17||h<4?'evening':null};
 const dkey=t=>{const d=new Date(t);if(d.getHours()<4)d.setDate(d.getDate()-1);return d.toDateString()};
 const didSlot=k=>(R.j||[]).some(e=>e.kind===k&&dkey(e.at)===dkey(Date.now()));
 const jDue=()=>!studyOn()&&R.jn&&slot()&&!didSlot(slot())?slot():null;
@@ -360,7 +365,7 @@ const lit=()=>{if(TRIAL)return;try{window.referentRender&&window.referentRender(
 /* ---- the opt-in ---- */
 function optIn(cont){
   if(!studyOn()){show(`<div class="rx" style="top:84px;text-align:center"><span style="display:inline-block;width:56px;height:56px">${SAW()}</span>
-      <p style="margin-top:14px">reflect is a qualitative research program.</p><p class="g">A few minutes of speaking, a colour and a few quick scales, each morning and evening.</p>
+      <p style="margin-top:14px">reflect is a qualitative research program.</p><p class="g">A few minutes of speaking, a colour and a few quick scales, ${ONCE?'once a day':'each morning and evening'}.</p>
       <p class="g sm">Taking part is your choice, and nothing leaves your phone until you press send.</p></div>`+btns('NOT NOW','TAKE PART'),{
       l:()=>{R.asked=Date.now();save();lit();cont()},
       r:()=>{R.asked=Date.now();R.jn=true;R.stopped=null;if(!R.joined)R.joined=Date.now();save();lit();cont()}});return}
@@ -485,7 +490,7 @@ function offer(why){
    a missed one just passes. Only on the home, so never in a practice or over something running */
 let openedAt=0;
 function come(why){if(TRIAL||!R.jn||studyOn()||!measOk())return false;const k=jDue();if(!k)return false;
-  const h=new Date().getHours(),seven=(today().arrive||0)>=7;
+  const h=new Date().getHours(),seven=(today().arrive||0)>=(ONCE?DAY_SITS:7);
   if(k==='evening'&&h<19&&h>=4&&!(why==='home'&&seven))return false;
   const key=dkey(Date.now())+'|'+k,n=R.ao&&R.ao.k===key?R.ao.n:0;if(n>=2)return false;
   if(why==='home'&&!(k==='evening'&&seven&&n===0))return false;
@@ -639,13 +644,13 @@ function reflect(cont,auto){cont=cont||close;paintFrame();
       <div class="nb" style="justify-content:center"><button data-a="r">${R.stopped?'TAKE PART AGAIN':'TAKE PART'}</button></div>`,{
       ...fr,r:()=>optIn(back)});return}
   if(!studyOn()){const k=jDue(),sl=slot(),mo=didSlot('morning'),ev=didSlot('evening'),n=(R.j||[]).length;
-    const row=`<div class="wk"><span>today:</span><span style="display:flex;gap:6px;margin-left:4px"><i class="${mo?'f':sl==='morning'?'n':''}"></i><i class="${ev?'f':sl==='evening'?'n':''}"></i></span></div>`;
+    const row=`<div class="wk"><span>today:</span><span style="display:flex;gap:6px;margin-left:4px">${ONCE?'':`<i class="${mo?'f':sl==='morning'?'n':''}"></i>`}<i class="${ev?'f':sl==='evening'?'n':''}"></i></span></div>`;
     const acts={...fr,bef:()=>journalRec('before',back),aft:()=>journalRec('after',back),ar:()=>{R.ar=!R.ar;save();back()}};
     const arT=`<button class="lk ar" data-a="ar">before and after witness and flow: ${R.ar?'on':'off'}</button>`;
-    if(k){show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><p>${k}</p><p class="g">${esc(JP[k])}</p>
+    if(k){show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><p>${JT[k]}</p><p class="g">${esc(JP[k])}</p>
       <button data-a="r" style="margin-top:18px;font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 12px">BEGIN</button>${auto?'<button class="lk" style="margin-top:8px" data-a="later">later</button>':''}</div></div>${row}${arT}`,{...acts,later:cont,r:()=>measures(()=>journalRec(k,back),back,k)});return}
     show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><span style="display:inline-block;width:96px;height:96px">${SAW('#9a9a9a')}</span>
-      <p class="g sm" style="margin-top:12px">${sl==='morning'||(!sl&&!ev)?'next: this evening':'next: tomorrow morning'}${n?' · '+n+(n>1?' entries':' entry'):''}</p></div></div>${row}${arT}`,acts);return}
+      <p class="g sm" style="margin-top:12px">${ONCE?'next: tomorrow':sl==='morning'||(!sl&&!ev)?'next: this evening':'next: tomorrow morning'}${n?' · '+n+(n>1?' entries':' entry'):''}</p></div></div>${row}${arT}`,acts);return}
   const c=todo(),d=dayNow(),next=days().find(x=>!(R.c&&R.c[x]&&R.c[x].done)&&x>d);
   const wk=c>1?(c-1)/7:Math.min(WEEKS,Math.max(1,Math.ceil((d-1)/7)));
   const weeks=`<div class="wk"><span>week ${wk}:</span><span style="display:flex;gap:6px;margin-left:4px">${CHECKS.slice(1).map(x=>`<i class="${R.c&&R.c[x]&&R.c[x].done?'f':x===c?'n':''}"></i>`).join('')}</span></div>`;
@@ -657,7 +662,7 @@ function reflect(cont,auto){cont=cont||close;paintFrame();
     <p class="g sm" style="margin-top:12px">${end?'all 8 weeks are done. Thank you.':'next: '+label(next)+', '+fmt(R.joined+(next-1)*DAY).replace(/, \d{4}$/,'')}</p></div></div>${weeks}`,fr)}
 /* the overview, from reflect's name: what it is, the promise, and the ways out */
 function overview(back){const any=(R.c&&Object.keys(R.c).length)||(R.j&&R.j.length)||(R.col&&R.col.length)||(R.w&&R.w.length),jm=!studyOn(),lk=(a,t)=>`<button class="lk" style="padding-left:0;margin-top:0" data-a="${a}">${t}</button>`;
-  show(bar('reflect',true)+`<div class="rx"><p class="g sm" style="margin-top:6px">${jm?'reflect is a qualitative research program: a few minutes of speaking, a colour and a few quick scales, each morning and evening, with the time and the day’s practice noted for you.':'reflect is referent’s research: a small study of attention, in your own words. A conversation to begin, then a check-in every week for 8 weeks.'}</p>
+  show(bar('reflect',true)+`<div class="rx"><p class="g sm" style="margin-top:6px">${jm?'reflect is a qualitative research program: a few minutes of speaking, a colour and a few quick scales, '+(ONCE?'once a day':'each morning and evening')+', with the time and the day’s practice noted for you.':'reflect is referent’s research: a small study of attention, in your own words. A conversation to begin, then a check-in every week for 8 weeks.'}</p>
     <p class="g sm">Taking part is your choice. You can stop at any time, and delete everything at once. Nothing leaves your phone until you press send.</p>
     <div style="display:flex;gap:16px;margin-top:6px">${on()?lk('stop','stop'):''}${any&&(jm||!on()||dayNow()>=LAST)?lk('send','send'):''}${any?lk('del','delete everything'):''}</div></div>`,{
     back,stop:()=>stop(back,back),send:()=>sendPage(()=>overview(back)),del:()=>wipe(()=>overview(back))})}
@@ -691,7 +696,7 @@ function page(){
       <button class="ln" data-a="study">weekly questions and scales: ${studyOn()?'on':'off (journal only)'}</button>
       <button class="ln" data-a="meas">colour and quick scales: ${measOn()?'on':'off'}</button>
       <button class="ln" data-a="scw">quick scales: ${scWeek()?'once a week, about the last week':'with each entry, about right now'}</button>
-                  <button class="ln" data-a="auto">comes to you, morning and evening: ${measOk()?'on':'off'}</button>
+                  <button class="ln" data-a="auto">comes to you, ${ONCE?'once a day':'morning and evening'}: ${measOk()?'on':'off'}</button>
       <button class="ln" data-a="t" data-t="meas">tester: colour and quick scales</button>
       <button class="ln" data-a="change">change</button>
       <button class="ln" data-a="send">send answers</button>
