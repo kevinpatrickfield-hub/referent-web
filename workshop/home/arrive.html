@@ -31,6 +31,7 @@ html.in #quick{display:none!important}
 html.in .tabs{display:none}
 body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease} /* during a practice the corners go; its sign is the only one on screen (Kevin, Dec 19) */
 html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
+#ftLine{position:absolute;left:0;right:0;bottom:62px;text-align:center;color:#8a8784;font-size:16px;line-height:1.5;opacity:0;transition:opacity 1.4s ease;pointer-events:none;z-index:3}#ftLine.on{opacity:1}#ftLine small{display:block;font-size:13px;color:#5a5855;margin-top:4px} /* field test lines (Dec 23) */
 </style>
 <script src="words.js"></script><script src="sittrack.js"></script>
 </head>
@@ -92,6 +93,7 @@ body.fresh #how span{color:var(--ink)}
   </div>
 </main>
 <button id="how" aria-label="How it works"><span>?</span></button>
+<div id="ftLine" aria-live="polite"></div>
 <button id="name" aria-label="referent · arrive (tap to hide or show)"><span>arrive</span></button>
 <div id="quick" hidden><button id="qSit">complete a sit</button><button id="qNext">next day →</button></div>
 <div id="hint" hidden role="dialog"></div>
@@ -287,7 +289,8 @@ html.in .ver{font-size:10px;padding:2px 0 6px}html.in .dots{margin:4px 0 2px}
 <script>
 {
 window.__t=c=>eval(c); /* for the screenshot tests */
-const VERSION='0.70', K='referent-workshop-arrive', DAYS=21, HOLD=3000, BEGIN_HOLD=6000;
+const FT=(()=>{try{return window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){return false}})(); /* field test no. 1 (Dec 23): one hold, a bell to start, a few lines, a ring of 7, and its own journey */
+const VERSION='0.70', K=FT?'referent-workshop-ft-arrive':'referent-workshop-arrive', DAYS=21, HOLD=3000, BEGIN_HOLD=6000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:false,seenHow:false});
 /* stone mode (iPhone only, in the test menu): previews the physical stone. The window shows the colour of the latest sit
@@ -346,7 +349,7 @@ const RING=174,GAP=0,DOT=6.2;
 /* the ring of days (Kevin, Dec 22): one dot for each full day of the stage, all told, spaced evenly around the whole circle:
    7, then 21, then 49. A dot fills as a day is full; today's has a white rim. Up to 49 are made; the stage's count are shown */
 const RMAX=49;let RN=7;
-const ringN=()=>{const S=referentArriveStages,st=Math.max(1,referentArriveStage(J));return S[Math.min(3,st)-1]};
+const ringN=()=>{if(FT)return 7;const S=referentArriveStages,st=Math.max(1,referentArriveStage(J));return S[Math.min(3,st)-1]};
 const ringDot=()=>RN>21?4.4:DOT;
 const ang=(i,n)=>-Math.PI/2+(i+.5)*2*Math.PI/(n||RN);
 function layoutRing(n){RN=n;const r=ringDot();for(let i=0;i<RMAX;i++){const on=i<n,x=on?(RING*Math.cos(ang(i))).toFixed(1):0,y=on?(RING*Math.sin(ang(i))).toFixed(1):0;
@@ -488,9 +491,10 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 /* ---- the sit ---- */
 function beginSit(){
   
-  sitting=true;t0=Date.now();dur=J.short?10e3:MINS*60e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);referentTrack.start();buzz(120);render();lineRun();if(J.stone)setHold(0);
+  sitting=true;t0=Date.now();dur=J.short?10e3:MINS*60e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);referentTrack.start();if(FT){bell();if(!J.ever)ftSay('sit for 3 minutes.','no bell? turn up your volume.',9000)} /* a bell to begin (Kevin, Dec 23) */buzz(120);render();lineRun();if(J.stone)setHold(0);
   timer=setInterval(tick,250);tick();
 }
+function ftSay(a,b,ms){const l=$('ftLine');if(!l)return;l.innerHTML=a+(b?'<small>'+b+'</small>':'');l.classList.add('on');clearTimeout(ftSay.t);ftSay.t=setTimeout(()=>l.classList.remove('on'),ms||4200)}
 function cancelSit(){referentTrack.stop();clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;save();wake(false);setHold(0);render()}
 function finish(at){
   clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;wake(false);releaseHold(1400);
@@ -498,7 +502,7 @@ function finish(at){
   const kd=key(today()),m=at.getHours()*60+at.getMinutes();
   (J.sits[kd]=J.sits[kd]||[]).push(m);J.ever=true;save();if(!referentTrack.playing())bell();buzz(400); /* the track rings it, if it's playing */if(!J.quick)ringUntilTouched();
   // the whole device fades to black, then the question appears
-  if(window.parent!==window){hideOne=true;render();const n=countToday(),fresh=n>lastCount;lastCount=n;const fw=J.learned===false&&n===1&&fresh;if(fw)for(let i=0;i<SITS;i++){const s=$('s'+i);s.style.transition='none';s.style.opacity='0';void s.getBoundingClientRect();s.style.transition='opacity 1.6s ease '+(.6+i*.45)+'s';s.style.opacity='1'}setTimeout(()=>{if(fw)for(let i=0;i<SITS;i++){$('s'+i).style.transition='';$('s'+i).style.opacity=''}hideOne=false;render();if(J.closed||!fresh||n>SITS)return;const c=$('s'+(n-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';setTimeout(()=>{c.style.transition='';c.style.transform=''},1500);if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200)},fw?5200:900);return}
+  if(window.parent!==window){hideOne=true;render();const n=countToday(),fresh=n>lastCount;lastCount=n;const fw=J.learned===false&&n===1&&fresh;if(FT&&fresh&&n===1&&!J.ftDay3){J.ftDay3=1;save();setTimeout(()=>ftSay('3 make a day.','',5200),fw?6400:2600)} /* field test: once, after the first sit */if(fw)for(let i=0;i<SITS;i++){const s=$('s'+i);s.style.transition='none';s.style.opacity='0';void s.getBoundingClientRect();s.style.transition='opacity 1.6s ease '+(.6+i*.45)+'s';s.style.opacity='1'}setTimeout(()=>{if(fw)for(let i=0;i<SITS;i++){$('s'+i).style.transition='';$('s'+i).style.opacity=''}hideOne=false;render();if(J.closed||!fresh||n>SITS)return;const c=$('s'+(n-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';setTimeout(()=>{c.style.transition='';c.style.transform=''},1500);if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200)},fw?5200:900);return}
   noteFor={k:kd,m};hideOne=true;veiled=true;
   document.body.classList.add('hush');render();
   $('veil').classList.add('on');
@@ -589,17 +593,18 @@ function holdStart(e){
   /* testers and locks off can open arrive before its lesson (there's no ? inside the app), so the hold must work for them too:
      it didn't (Kevin, Dec 20), as arrive was the one practice without the tester exception */
   
-  const D=!J.start?BEGIN_HOLD:HOLD;
+  const D=!J.start&&!FT?BEGIN_HOLD:HOLD; /* the field test: one hold begins the journey and the first sit together */
   const f=t=>{if(!holding)return;const p=Math.min(1,(t-h0)/D);setHold(was?1-p:p);
     if(p>=1){holding=false;
       if(sitting)cancelSit();
+      else if(!J.start&&FT){if(willIntro())J.learned=false;J.start=key(today());J.closed=false;J.wk=0;vis=willIntro()?0:RN;save();lastCount=0;beginSit()}
       else if(!J.start){beginAnim()}
       else beginSit();
       return}
     holdRaf=requestAnimationFrame(f)};
   holdRaf=requestAnimationFrame(f);
 }
-function holdEnd(){if(!holding)return;holding=false;cancelAnimationFrame(holdRaf);if(sitting||starting)setHold(1);else windBack();if(!sitting)noSleep(false)}
+function holdEnd(){if(!holding)return;holding=false;cancelAnimationFrame(holdRaf);if(FT&&!sitting&&!starting&&!J.ever)ftSay('hold the screen'); /* only once a touch lets go early: no words before that */if(sitting||starting)setHold(1);else windBack();if(!sitting)noSleep(false)}
 /* the bold ring fades once its moment is over */
 function releaseHold(ms){const h=$('wHold'),g=$('wGrow');h.style.transition='opacity '+ms+'ms ease';h.style.opacity='0';
   g.style.transition='opacity '+ms+'ms ease';g.style.opacity=0;
