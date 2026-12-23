@@ -104,7 +104,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 /* keep (Dec 22): save a copy of everything on this phone, or restore one. Quiet, top right of origin's list, for everyone */
 #keep{position:absolute;right:4px;top:0;padding:12px 14px;color:#5a5855;font-size:12px;z-index:3;transition:opacity .35s ease}#keep[hidden]{display:block!important;opacity:0;pointer-events:none}
 body:has(#lesson.on) #keep,body:has(#carry.on) #keep,body:has(#dreamP.on) #keep,body:has(#bloomP.on) #keep{opacity:0;pointer-events:none}
-#keepP{position:absolute;inset:0;background:#000;z-index:8;display:flex;flex-direction:column;justify-content:center;padding:0 34px;opacity:0;pointer-events:none;transition:opacity .4s ease}#keepP.on{opacity:1;pointer-events:auto}
+#keepP{position:absolute;inset:0;background:#000;z-index:8;display:flex;flex-direction:column;justify-content:center;padding:0 34px;opacity:0;pointer-events:none;transition:opacity .4s ease}#keepP.on{opacity:1;pointer-events:auto}#keepP p.kv{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);margin:0;text-align:center;font-size:11px;color:#4a4845} /* the version, quiet, now that the real app has no dev line (Dec 23) */
 #keepP p{margin:0 0 22px;color:var(--info);font-size:15px;line-height:1.45}#keepP .row{display:flex;justify-content:space-between;margin-top:14px}#keepP .row button{padding:12px 0;font-size:14px;letter-spacing:.04em}#keepP .row button.g{color:var(--info)}#keepP .msg{min-height:20px;color:var(--ink);font-size:14px;margin:0}
 </style>
 </head>
@@ -119,7 +119,7 @@ body:has(#lesson.on) #keep,body:has(#carry.on) #keep,body:has(#dreamP.on) #keep,
   <button id="out" aria-label="back"></button>
   <section id="lesson"><div id="lbody"></div><div id="ldots"></div><button id="back" aria-label="back"></button></section>
   <button id="keep" hidden>save · restore</button>
-  <section id="keepP" aria-label="save or restore"><p id="keepT"></p><p class="msg" id="keepM"></p><div class="row" id="keepR"></div><input type="file" id="keepF" accept=".json,application/json" hidden></section>
+  <section id="keepP" aria-label="save or restore"><p id="keepT"></p><p class="msg" id="keepM"></p><p class="kv" id="keepV"></p><div class="row" id="keepR"></div><input type="file" id="keepF" accept=".json,application/json" hidden></section>
   <button id="name" aria-label="orient"><span class="s"></span><span class="t">orient</span></button>
 </div>
 <script src="signs.js"></script>
@@ -571,7 +571,7 @@ function dimsIntro(pgEl){
  const home=()=>{T.textContent='Everything you do here stays on this phone. You can export a copy, if you choose.'; /* Kevin, Dec 22 */M.textContent='';
    btns(['RESTORE',()=>F.click(),1],['EXPORT A COPY',async()=>{M.textContent='saving…';try{const r=await parent.referentKeep.save();M.textContent=r==='cancelled'?'':'saved'}catch(e){M.textContent='couldn’t save'}}])};
  const close=()=>P.classList.remove('on');
- $('keep').onclick=e=>{e.stopPropagation();home();P.classList.add('on')};
+ $('keep').onclick=e=>{e.stopPropagation();try{$('keepV').textContent=parent.referentVersion||''}catch(_){}home();P.classList.add('on')};
  P.addEventListener('click',e=>{if(e.target===P||e.target===T)close()});
  F.onchange=async()=>{const f=F.files[0];F.value='';if(!f)return;let s=null;try{s=JSON.parse(await f.text())}catch(e){}
    if(!s||s.app!=='referent'){M.textContent='that isn’t a referent copy';return}
