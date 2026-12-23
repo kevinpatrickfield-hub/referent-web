@@ -650,9 +650,10 @@ $('tClear').onclick=()=>{J.dreams=J.dreams.filter(d=>!d.pretend&&!d.test);save()
 $('tReset').onclick=()=>{localStorage.removeItem(KEY);location.reload()};
 $('tClose').onclick=()=>{$('test').hidden=true};
 
-/* the keyboard: every page sits above it, so the word and its ring stay in view while you write */
+/* the keyboard: every page sits above it, so the word and its ring stay in view while you write. In the app the frame is never told
+   about the keys, so the app measures them and sets --kb here (home/index.html, keys) */
 function kb(){const v=window.visualViewport;if(!v)return;const k=Math.max(0,innerHeight-v.height-v.offsetTop);document.documentElement.style.setProperty('--kb',k+'px')}
-if(window.visualViewport){visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}
+if(!EMB&&window.visualViewport){visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}
 if(EMB)try{const pd=parent.document,pr=pd.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)';pd.body.appendChild(pr);document.documentElement.style.setProperty('--sb',parent.getComputedStyle(pr).paddingBottom);pr.remove()}catch(e){} /* the frame has no safe area of its own: take the app's */
 /* in the app, the eye is the size of the other practices' signs and sits where they sit; the ring of z's comes with it (review, Dec 21) */
 function placeEye(){try{const F=parent.referentFit&&parent.referentFit();if(!F)return;const w=257.8*F.k,gy=F.fy+F.k*180.5,st=$('stone');
