@@ -33,22 +33,19 @@ button:focus-visible{outline:2px solid #faf9f6}
 #paper,#desk{position:relative;flex:none;width:var(--w);height:var(--h)}
 .sheet,#desk textarea{position:absolute;inset:0;padding:calc(var(--w)*.058) var(--in);background:#000;color:#faf9f6;border:1.5px solid transparent;border-radius:4px;text-align:center;font:400 calc(var(--w)*.048)/1.4 -apple-system,BlinkMacSystemFont,"Inter",Helvetica,sans-serif;text-rendering:geometricPrecision;overflow:hidden}
 .outlined :is(.sheet,#desk textarea){border-color:#5c5c59}
-.sheet{display:flex;flex-direction:column}
+.sheet{display:flex;flex-direction:column}.sheet .by{font-size:.78em;color:#8f8d88;margin-top:1em!important}
 #gate p{font-size:calc(var(--u)*18);line-height:1.5;color:#faf9f6;text-align:center;margin:calc(var(--u)*14) 0 0}
 .sheet div+div{margin-top:.6em}.sheet div{white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:balance}
 #desk textarea{width:100%;height:100%;margin:0;resize:none;outline:none;user-select:text;-webkit-user-select:text;touch-action:manipulation;caret-color:#faf9f6}#desk textarea::placeholder{color:#8f8d88;opacity:1}
-.foot{text-align:center;transition:opacity .6s}.foot p{font-size:14px;margin:18px auto 12px}
-#piece.going .foot{opacity:0}
 /* it comes up out of the black, the edge and the words together */
-.fresh #paper{animation:come 1.6s ease-out both}.fresh .foot{animation:come 1.2s 1.4s ease-out both}
+.fresh #paper{animation:come 1.6s ease-out both}
 @keyframes come{from{opacity:0}}
 </style></head><body>
 <main id="app" tabindex="0">
   <header id="head"><svg id="sign" viewBox="0 0 390 180" role="img" aria-label="incense"></svg></header>
-  <section class="page" id="gate"><p>A few words a day.<br>It burns while you read them.</p></section>
+  <section class="page" id="gate"></section>
   <section class="page" id="piece">
     <div id="paper"><div class="sheet main"></div></div>
-    <div class="foot"><p>hold to close</p></div>
   </section>
   <section class="page" id="end"><p id="ep"></p></section>
   <button id="name">incense</button>
@@ -60,7 +57,7 @@ button:focus-visible{outline:2px solid #faf9f6}
 <script src="poems.js"></script>
 <script>
 {
-/* incense (from the demo v0.31, Dec 23): nothing is sent or fetched. The poems come with the app (poems.js), one a day, in order. The stick rests on a thin line, like a table, with the words under it, and it's what you hold. The poem appears where those words were (Kevin, Dec 22). The word is at the bottom left, and touching it opens the instructions, laid out like become's page (Kevin, Dec 22).
+/* incense (from the demos v0.31 and v0.33, Dec 23): nothing is sent or fetched. The poems come with the app (poems.js), one a day, in order. The stick rests off-centre on a thin line, like a table, and it's what you hold. From the demo v0.33: the page is almost wordless, its only words its name and, while it burns, the few words it brings (Kevin, Dec 22). The poem appears where those words were (Kevin, Dec 22). The word is at the bottom left, and touching it opens the instructions, laid out like become's page (Kevin, Dec 22).
    One stick, one piece a day (Kevin). It burns down to a little ash, which stays until the next morning, when there's a new stick.
    A piece fits one small page. Unlit, it waits until this person opens it. Lit, it burns for SECONDS at most (Kevin), by the clock, and sooner if it's closed.
    Closing is a 3-second hold (suggested); letting go early keeps it */
@@ -80,7 +77,7 @@ const todays=()=>IDS.find(k=>get('-day-'+k)===today())||waiting()[0]||'';
    Once it's lit the flame itself stretches and thins into the smoke, one shape all the way, which moves slowly like a snake, and pieces break off it and dissolve: small ones often, near the tip; now and then a large one, from as low as the middle (Kevin, Dec 22).
    Neither ever touches the stick, which burns down under them to a small heap of ash.
    left: how much of the stick remains, 1 to 0. ash: the heap, 0 to 1. flame: its size, 0 to 1. turn: how far the flame has become smoke, 0 to 1. smoke: 1 once it has. lift: the smoke leaving at the end, 0 to 1. t: ms of movement */
-const LINE=112,TALL=60,THICK=3.6,X0=195,NAME=168,WORD=33,AIR=7,TABLE=120,OUTLINE=false,FLAME=9,HEAP=8;
+const LINE=112,TALL=60,THICK=3.6,X0=195,NAME=168,WORD=33,AIR=7,TABLE=120,OFF=-48,OUTLINE=false,FLAME=9,HEAP=8;
 /* The smoke's pieces. tip: how high the unbroken part reaches, 0 to 1. A break takes everything above it: usually a speck, rarely up to half the smoke.
    The piece drifts up a little faster than the smoke, so a gap opens, and the smoke grows back to its height. Bigger pieces take longer to dissolve */
 const puff={tip:1,cut:-1e4,next:900,last:0,bits:[]};
@@ -117,13 +114,14 @@ function sign(t,{left=1,ash=0,flame=0,turn=0,smoke=0,lift=0}={}){const tip=LINE-
   return o}
 const frac=()=>mode==='burning'?from*(1-ash):lit0?Math.max(0,Math.min(1,over()/LIFE)):1;
 const ease=(v,a,b)=>{const c=Math.max(0,Math.min(1,(v-a)/(b-a)));return c*c*(3-2*c)};
+const SPARK=5200;let lit1=!!+get('-ever'); /* until someone has lit one, a spark comes and goes at the tip, to show where to hold: every 5 seconds or so, small and slow */
+const spark=()=>{if(lit1||ab>=0)return 0;if(still)return .4;const v=phase%SPARK/SPARK;return v<.45?0:.42*Math.sin(Math.PI*(v-.45)/.55)**2};
 function draw(){const f=frac(),
-    now=mode==='gate'?{flame:ease(g,250,LIGHT-200)}:mode==='end'?{left:0,ash:kind?1:0}:mode==='smoke'?{left:0,ash:1,smoke:1,lift:ash}
+    now=mode==='gate'?{flame:Math.max(ease(g,250,LIGHT-200),spark())}:mode==='end'?{left:0,ash:kind?1:0}:mode==='smoke'?{left:0,ash:1,smoke:1,lift:ash}
       :{left:f,ash:Math.sqrt(1-f),...(mode==='lighting'?{flame:1,turn:ease(out,0,2300)}:{smoke:1})};
-  const k=mode==='piece'?Math.min(1,c/CLOSE)*TABLE:0,y=LINE+.75; /* the table; while you hold to close, it turns white from the stick outward */
-  $('sign').innerHTML=`<g transform="translate(${X0})"><path d="M${-TABLE} ${y}H${TABLE}" stroke="#5c5c59" stroke-width="1.5"/>${k?`<path d="M${-k} ${y}H${k}" stroke="#faf9f6" stroke-width="2"/>`:''}${sign(phase,now)}</g>`;
-  if(mode==='piece'||mode==='lighting'||mode==='burning')main.style.opacity=mode==='burning'?dim*(1-ease(ash,0,.9)):glow(f);
-  if(mode==='piece')$('piece').querySelector('.foot').style.opacity=glow(f)<.2?0:''} /* the hint leaves before the card does */
+  const k=mode==='piece'?Math.min(1,c/CLOSE):0,y=LINE+.75; /* the table; while you hold to close, it turns white from the stick outward */
+  $('sign').innerHTML=`<g transform="translate(${X0})"><path d="M${-TABLE} ${y}H${TABLE}" stroke="#5c5c59" stroke-width="1.5"/>${k?`<path d="M${OFF-k*(TABLE+OFF)} ${y}H${OFF+k*(TABLE-OFF)}" stroke="#faf9f6" stroke-width="2"/>`:''}<g transform="translate(${OFF})">${sign(phase,now)}</g></g>`; /* OFF: the stick stands off-centre on the table (Kevin, Dec 22) */
+  if(mode==='piece'||mode==='lighting'||mode==='burning')main.style.opacity=mode==='burning'?dim*(1-ease(ash,0,.9)):glow(f);}
 /* the card dims as the stick runs out: full light for most of the burn, then slowly down to black with the last of it (suggested) */
 const glow=f=>ease(f,0,.25);let dim=1;
 const show=id=>{document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));$('name').classList.toggle('on',['gate','end'].includes(id));};
@@ -148,10 +146,10 @@ $('about').onpointerdown=e=>{ax=e.clientX};$('about').onpointerup=e=>about(e.cli
 
 /* lit: the flame turns to smoke by itself, still held or not (Kevin); then the poem comes up below */
 let out=0;
-function light(){mode='lighting';out=0;lit0=Date.now();put('-lit-'+kind,lit0);put('-day-'+kind,today());show('')}
+function light(){put('-ever',1);lit1=true;mode='lighting';out=0;lit0=Date.now();put('-lit-'+kind,lit0);put('-day-'+kind,today());show('')}
 function lighting(dt){if(!still)phase+=dt;out+=dt;if(out>2600)return open();
   draw()}
-const sheets=t=>document.querySelectorAll('.sheet').forEach(s=>{s.textContent='';for(const v of t){const b=document.createElement('div');b.textContent=v;s.append(b)}});
+const sheets=t=>document.querySelectorAll('.sheet').forEach(s=>{s.textContent='';for(const v of t){const b=document.createElement('div');b.textContent=v.by||v;if(v.by)b.className='by';s.append(b)}});
 function open(){const fresh=mode==='lighting';$('piece').classList.remove('going');c=0;
   sheets(PIECES[kind]||[]);mode='piece';held=false;$('piece').classList.toggle('fresh',fresh&&!still);draw();show('piece')}
 
