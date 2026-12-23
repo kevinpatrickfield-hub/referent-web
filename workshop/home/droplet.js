@@ -6,8 +6,8 @@
    and a typed question goes to Kevin alone, unsigned (Kevin may show one to everyone). The service keeps the talk and the questions 24 hours.
    Saved here: which Sundays you chose, which you completed, and a random number made for each Sunday. */
 (function(){
-/* the service's address. Until it's set, no one sees a droplet they can't join */
-const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8787':'';
+/* the service's address (its code is in the private repository referent-light, droplet/) */
+const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8787':'https://referent-droplet.kevinpatrickfield.workers.dev';
 const K='referent-workshop-droplet',NEAR=7*864e5,WHO='Kevin',DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 let S={in:{},id:{},done:{},later:{},named:{}};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
