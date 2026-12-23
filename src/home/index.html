@@ -61,6 +61,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 #out svg{width:34px;height:34px;overflow:visible;opacity:.6}#out svg.arr{width:30px;height:30px;opacity:1}#out svg.own{width:30px;height:30px;opacity:.6}
 /* test settings: hold the corner name 5 s */
 #wsTag{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);top:calc(env(safe-area-inset-top,0px) + 12px);font-size:15px;letter-spacing:.04em;color:#faf9f6;pointer-events:none;z-index:5}
+#wsTag{transition:opacity .6s ease}body:has(#home.away) #wsTag{opacity:0} /* on home only: inside dream it sat on top of DONE and skip (Dec 23) */
 #test{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1));transform-origin:0 0;background:#000;z-index:8;display:flex;align-items:center;justify-content:center}
 #test div{display:flex;flex-direction:column;align-items:flex-start}
 #test button{padding:10px 0;font-size:16px}
@@ -128,7 +129,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="droplet.js"></script>
 <script>
 {
-const VERSION='3.15',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.16',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -152,12 +153,31 @@ function settle(){const a=typingEl();if(!a)return;const v=window.visualViewport,
   const r=a.getBoundingClientRect();let y=r.top+Math.min(r.height,56)+w.scrollY; /* a tall note box: its first lines, where the writing starts */
   if(w!==window)try{const fr=w.frameElement.getBoundingClientRect();y=fr.top+scrollY+y*(fr.height/w.innerHeight)}catch(e){return}
   const room=v?v.height:innerHeight;if(y>room-12)return; /* low on the page: the phone is right to lift it */
-  if(w!==window&&(w.scrollY||w.scrollX))w.scrollTo(0,0);if(scrollY||scrollX)scrollTo(0,0)}
-function settleSoon(){settle();setTimeout(settle,60);setTimeout(settle,300);setTimeout(settle,700)}
+  if(w!==window&&(w.scrollY||w.scrollX))w.scrollTo(0,0);if(scrollY||scrollX||(v&&v.offsetTop))scrollTo(0,0)}
+/* the room above the keys (Kevin, Dec 23: the keyboard must never cover what's on the screen). iPhone lays the keyboard over the
+   page and tells only this window, never the frames inside it. So the app measures it, and gives every page being written in:
+   the class "keys" on its html; --kb, the keyboard's height; and --kr, how far down the page's own 360 x 413 box is still clear.
+   The rule for any page with a place to type: what goes with the writing (the question, the line, its buttons) sits inside that room */
+let KB=0;const KDOCS=new Set();
+function keys(){const a=typingEl(),v=window.visualViewport;if(!v||!FIT)return;
+  let k=Math.round(FIT.H-v.height);if(k<100||v.scale>1.01||innerWidth!==FIT.W)k=0; /* a small change is Safari's own bars, not the keys */
+  if(!a&&k&&!KB)return; /* they only rise for writing; once up, the page waits for them to go down, so a button never moves from under a finger */
+  const on=new Set();if(k)for(let d=a?a.ownerDocument:null;d;){on.add(d);const f=d.defaultView.frameElement;d=f?f.ownerDocument:null}
+  if(k&&!a)KDOCS.forEach(d=>on.add(d));
+  KDOCS.forEach(d=>{if(on.has(d))return;KDOCS.delete(d);try{const e=d.documentElement;e.classList.remove('keys');e.style.removeProperty('--kb');e.style.removeProperty('--kr')}catch(e){}});
+  const room=FIT.H-k;on.forEach(d=>{try{const e=d.documentElement,b=d===document?null:d.body.getBoundingClientRect(),top=b?b.top:FIT.fy,s=b?b.width/360:FIT.k;KDOCS.add(d);
+    e.style.setProperty('--kb',k+'px');e.style.setProperty('--kr',Math.max(0,Math.min(413,(room-top)/s)).toFixed(1)+'px');e.classList.add('keys')}catch(e){}});
+  if(k!==KB&&k&&a){ /* the line being written stays in view inside its own page */
+    if(a.tagName==='TEXTAREA'){if(a.selectionStart===a.value.length)a.scrollTop=a.scrollHeight}
+    else for(let p=a.parentElement;p;p=p.parentElement)if(/auto|scroll/.test(a.ownerDocument.defaultView.getComputedStyle(p).overflowY)){const r=a.getBoundingClientRect(),q=p.getBoundingClientRect();if(r.bottom>q.bottom-12||r.top<q.top)p.scrollTop+=(r.top-q.top-q.height/2)/(q.height/p.offsetHeight||1);break}}
+  KB=k}
+addEventListener('focusout',()=>setTimeout(()=>{if(!typingEl())keys()},300));
+function settleSoon(){keys();settle();setTimeout(keys,50);setTimeout(keys,290);setTimeout(keys,690);setTimeout(settle,60);setTimeout(settle,300);setTimeout(settle,700)}
 if(window.visualViewport){visualViewport.addEventListener('scroll',settle);visualViewport.addEventListener('resize',settleSoon)}
 addEventListener('scroll',settle);
 function noDrag(e){const a=typingEl();if(!a)return;let t=e.target;
-  while(t&&t.nodeType===1){if(t===a&&a.tagName==='TEXTAREA'&&a.scrollHeight>a.clientHeight+1)return; /* a long note still scrolls inside itself */t=t.parentElement}
+  while(t&&t.nodeType===1){if(t===a&&a.tagName==='TEXTAREA'&&a.scrollHeight>a.clientHeight+1)return; /* a long note still scrolls inside itself */if(t!==a&&t.scrollHeight>t.clientHeight+1&&/auto|scroll/.test(t.ownerDocument.defaultView.getComputedStyle(t).overflowY))return; /* a list beside the writing still scrolls (Dec 23) */
+    t=t.parentElement}
   if(e.cancelable)e.preventDefault()}
 document.addEventListener('touchmove',noDrag,{passive:false});document.addEventListener('focusin',settleSoon);
 function fitFrame(f){if(!FIT)return;try{const d=f.contentDocument.documentElement,{k,fx,fy,H,sb}=FIT;
