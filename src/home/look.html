@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#000">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>referent · notice</title>
+<style>
+/* referent · look (look Dec 15, look again Dec 16) inside the combined app, matching the Light tester 0.12 (Dec 15). Before a journey
+   the sign alone; a hold draws its four corners in white, which rise as the 21 days come up beneath it. Each day a
+   hold draws the corners in white and the camera opens; a hold anywhere takes the photo. At the end the
+   corners go, the days grow, count down to developing, and the photos come up one at a time.
+   Edited by hand (no longer generated from look/index.html). */
+:root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000}
+body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+[hidden]{display:none!important}
+.stage{position:fixed;left:50%;top:50%;width:360px;height:413px;transform:translate(-50%,-50%)}
+.page{position:fixed;inset:0;background:#000;z-index:5}
+
+#holdArea{position:absolute;inset:0;z-index:1;touch-action:none}
+#art{position:absolute;inset:0;width:360px;height:413px;pointer-events:none;z-index:2}
+/* the days: a column of 3 squares for each day's 3 windows, filled downward, evenly spaced (Kevin, Dec 20); at the end they grow to the size of the photos they'll hold */
+#tw{position:absolute;left:0;right:0;top:254px;display:flex;justify-content:center;gap:7px;z-index:2;pointer-events:none;transition:opacity .6s}#tw i{width:9px;height:9px;border:1.5px solid var(--grey);box-sizing:border-box;transition:background .9s ease,border-color .9s ease}#tw i.on{background:var(--ink);border-color:var(--ink)}body.v7 #tw{gap:5px}body.v7 #tw i{width:7px;height:7px}body.end #tw{opacity:0}
+#days{position:absolute;left:0;right:0;top:292px;display:grid;grid-auto-flow:row;grid-template-rows:repeat(3,17px);grid-template-columns:repeat(7,17px);gap:9px;justify-content:center;z-index:2;pointer-events:none;
+  transition:top 2.4s cubic-bezier(.4,0,.2,1),gap 2.4s cubic-bezier(.4,0,.2,1),grid-template-columns 2.4s cubic-bezier(.4,0,.2,1)}
+.day{width:17px;height:17px;border:1.5px solid var(--grey);position:relative;overflow:hidden;padding:0;opacity:0;
+  transition:opacity 1s ease,border-color 1s ease,background 1.4s ease,width 2.4s cubic-bezier(.4,0,.2,1),height 2.4s cubic-bezier(.4,0,.2,1)}
+.day.taken{background:var(--dim);border-color:var(--dim)}
+.day.today{border-color:var(--ink)}
+.day .part{position:absolute;left:0;right:0;bottom:0;background:var(--dim);transition:height .9s ease} /* today's windows so far, filling its square from below */
+#gals{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:3}#gals button{width:9px;height:9px;padding:0;background:var(--ink);opacity:.85}#gals button.shut{background:#4a4845;opacity:1}#gals button.dark{background:none;border:1.3px solid var(--ink)}#gals button.seen{background:none;border:1.3px solid #4a4845;opacity:1;pointer-events:none}#gals button.wait{width:12px;height:12px} /* a gallery complete: a small white square for each, under the days; a tap plays it again (Kevin, Dec 21) */
+#keep{position:absolute;inset:0;background:#000;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;opacity:0;transition:opacity .9s ease}#keep.on{opacity:1}#keep p{margin:0;color:var(--info);font-size:15px;font-style:italic}#keep .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:330px}#keep .row button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px;color:var(--info);font-size:11px}#keep .row i{display:block;width:34px;height:34px;border:1.5px solid var(--grey);background:var(--dim)}#keep .row button:active i{border-color:var(--ink)}
+.day img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:0;transition:opacity 1.4s ease}
+.day img.in{opacity:1}
+body.end #days{top:var(--endTop,92px);gap:4px;grid-template-rows:repeat(3,42px);grid-template-columns:repeat(7,42px);pointer-events:auto}
+body.end .day{width:42px;height:42px}
+#dev{position:absolute;left:0;right:0;text-align:center;font-size:13px;color:var(--info);opacity:0;transition:opacity 2s ease 1.6s;z-index:3}
+#dev.on{opacity:1}
+#dev button{padding:12px;color:var(--ink)}
+#again{position:absolute;left:14px;bottom:12px;width:40px;height:40px;z-index:4;touch-action:none}
+#again svg{width:40px;height:40px;display:block}
+
+/* the corners: ? bottom left, the name bottom right */
+body:has(#one:not([hidden])) #sBar{display:none}
+#sBar{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 14px;z-index:60;font-size:13px;color:#808080}#sBar button{background:none;border:0;color:#faf9f6;font:inherit;padding:8px}
+#how{position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:4;touch-action:none}
+#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(138,135,131,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
+body.fresh #how span{color:var(--ink)}
+#name{position:absolute;bottom:0;right:2px;padding:12px;z-index:4;color:var(--info);font-size:12px}
+
+/* the camera: the picture alone in the middle, four corners around it; hold anywhere */
+#cam{opacity:0;transition:opacity .9s ease}
+#cam.on{opacity:1}
+#vf{position:absolute;left:90px;top:104.5px;width:180px;height:180px;overflow:hidden;background:#0c0c0c}
+#vf video{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+#vf canvas{width:100%;height:100%;display:block;filter:grayscale(1) contrast(1.05)} /* the picture drawn square ourselves, a little zoomed, so it fills the window whichever way the phone is held (Kevin, Dec 21) */
+#vfArt{position:absolute;inset:0;width:360px;height:413px;pointer-events:none}
+#camMsg{position:absolute;left:30px;right:30px;top:184px;text-align:center;color:var(--info);font-size:13px}
+#camHold{position:absolute;inset:0;touch-action:none}
+.back{position:absolute;left:0;top:0;width:52px;height:52px;display:grid;place-items:center;z-index:2}
+#black{position:fixed;inset:0;background:#000;z-index:8;opacity:0;pointer-events:none;transition:opacity 1.6s ease}
+#black.on{opacity:1;pointer-events:auto;transition:opacity .25s ease}
+
+/* the note: no title over it (the question is inherent) */
+#notice{z-index:9;display:flex;flex-direction:column;opacity:0;transition:opacity 2.4s ease}
+#notice.on{opacity:1}
+#notice.out{transition:opacity 1s ease}
+#notice .ask{margin:56px 24px 0;color:var(--info);font-size:16px}
+#nIn::placeholder{color:#808080;font-style:italic}
+#nIn{display:block;width:calc(100% - 48px);margin:66px 24px 0;background:none;border:0;color:var(--ink);font:inherit;font-size:18px;padding:8px 0;outline:none;resize:none;caret-color:var(--ink);-webkit-user-select:text;user-select:text;height:5.4em}
+/* the photo, then a few spoken words on the same page (Kevin, Dec 21) */
+#nStage{z-index:1}#nPic{position:absolute;left:90px;top:104.5px;width:180px;height:180px;background:#2a2928;overflow:hidden}#nPic img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity 1.4s ease}#nPic img.gone{opacity:0}
+#nArt{position:absolute;inset:0;width:360px;height:413px;pointer-events:none}
+#nQ{position:absolute;left:0;right:0;top:296px;margin:0;text-align:center;font-size:16px;font-style:italic;color:var(--info);transition:opacity .6s}
+#nLine{position:absolute;left:40px;right:40px;top:330px;height:1px;background:#2e2d2b;transition:opacity .6s}#nLine i{display:block;height:1px;width:0;background:var(--ink)}
+#nSpeak{position:absolute;left:180px;top:352px;width:76px;height:38px;transform:translate(-50%,-50%);overflow:visible;transition:all .8s ease}
+#nLen{position:absolute;left:0;right:0;top:372px;margin:0;text-align:center;font-size:12px;color:var(--info);opacity:0;transition:opacity .6s}
+#nHint{position:absolute;left:0;right:0;top:372px;margin:0;text-align:center;font-size:12px;color:#4a4845;transition:opacity .6s}
+#notice.kept #nSpeak{top:330px;width:32px;height:16px}#notice.kept #nLen{opacity:1;top:346px}#notice.kept #nQ,#notice.kept #nLine,#notice.kept #nHint,#notice.kept #nMode{opacity:0;pointer-events:none}
+/* talk is the way, in white; type is there to tap, in grey (Kevin, Dec 21) */
+#nMode{position:absolute;left:0;right:0;top:386px;display:flex;justify-content:center;gap:26px;font-size:13px;transition:opacity .6s}#nMode span{padding:6px 8px;color:var(--info)}#nMode .on{color:var(--ink)}
+#notice .btns{display:flex;justify-content:space-between;margin:18px 24px 0}
+#notice .btns button{padding:12px 4px;font-size:15px;letter-spacing:.06em}
+
+/* one photo, large, with its day and its words; swipe for the next */
+#one img{position:absolute;left:60px;top:40px;width:240px;height:240px;object-fit:cover;filter:grayscale(1)}
+#one .gap{position:absolute;left:60px;top:40px;width:240px;height:240px;background:#2a2928}
+#oDate{position:absolute;left:20px;right:20px;top:296px;text-align:center;color:var(--info);font-size:12px}
+#oStage{transition:opacity .6s ease}#oStage.out{opacity:0}
+#oVoice{position:absolute;left:50%;top:346px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:12px;color:var(--info);background:none;border:0;pointer-events:none}#oVoice svg{width:32px;height:16px;overflow:visible}
+#oNote{position:absolute;left:30px;right:30px;top:316px;text-align:center;font-size:15px;line-height:1.35}
+
+/* the ? pages, inside the Light-sized screen */
+.framed{inset:auto;left:50%;top:50%;width:360px;height:413px;transform:translate(-50%,-50%);display:flex;flex-direction:column}
+.bar{height:40px;flex:none}
+.howbody{flex:1;overflow:hidden;position:relative;padding:10px 24px 12px;display:flex;flex-direction:column;justify-content:center}
+.plain{color:var(--info);font-size:15px;line-height:1.5;margin:0 0 18px}
+.step{margin:0 0 11px}.step b{display:block;font-weight:500;font-size:15px;margin-bottom:1px}.step span{color:var(--info);font-size:13px}
+.why p{margin:0 0 11px;color:var(--info);font-size:13px}.why b{color:var(--ink);font-weight:500}.why h2{font-weight:400;font-size:20px;margin:0 0 10px}
+#hDots{display:flex;justify-content:center;gap:9px;height:14px;align-items:center;margin-bottom:30px}
+#hDots i{width:6px;height:6px;border-radius:3px;background:rgba(138,135,132,.4)}#hDots i.on{background:var(--ink)}
+#test{z-index:7;display:flex;align-items:center;justify-content:center}
+#test div{display:flex;flex-direction:column;align-items:flex-start}
+#test button{padding:11px 0;font-size:16px}
+body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease} /* during a practice the corners go; its sign is the only one on screen (Kevin, Dec 19) */
+html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
+</style>
+<script src="words.js"></script>
+<script src="signs.js"></script>
+</head>
+<body>
+<script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
+<main id="home" class="stage" aria-label="referent · notice">
+  <div id="holdArea" aria-label="press and hold"></div>
+  <svg id="art" viewBox="0 0 360 413" aria-hidden="true"><g id="sign" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><path id="around" fill="none" stroke="#faf9f6" stroke-width="8.33" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div id="tw" aria-hidden="true"></div>
+  <div id="days"></div>
+  <div id="dev"></div>
+  <div id="gals" aria-label="galleries"></div>
+  <button id="again" hidden aria-label="hold to begin another journey"><svg viewBox="0 0 40 40"><g id="againG" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></g></svg></button>
+  <button id="how" aria-label="How this works"><span>?</span></button>
+  <button id="name" aria-label="notice: tap to go home"><span>notice</span></button>
+</main>
+
+<section id="cam" class="page" hidden>
+  <div class="stage">
+    <div id="vf"><video id="video" playsinline muted autoplay></video><canvas id="vfc" width="360" height="360"></canvas></div>
+    <div id="camMsg"></div>
+    <svg id="vfArt" viewBox="0 0 360 413"><g id="vfC" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></g></svg>
+    <div id="camHold"></div>
+    <button class="back" id="cBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#faf9f6" stroke-width="1.8"/></svg></button>
+  </div>
+</section>
+<div id="black"></div>
+
+<section id="notice" class="page framed" hidden>
+  <div class="stage" id="nStage" hidden>
+    <div id="nPic"></div>
+    <svg id="nArt" viewBox="0 0 360 413"><g id="nC" fill="none" stroke-linecap="round" stroke-linejoin="round"></g></svg>
+    <p id="nQ">say what is here.</p>
+    <div id="nLine"><i></i></div>
+    <svg id="nSpeak" viewBox="-50 -25 100 50" aria-hidden="true"></svg>
+    <p id="nLen"></p>
+    <p id="nHint"></p>
+    <div id="nMode"><span class="on">talk</span><span id="nType">type</span><span id="nSkipV">skip</span></div>
+  </div>
+  <p class="ask" hidden>say what is here.</p>
+  <textarea id="nIn" maxlength="200" rows="3" autocomplete="off" autocapitalize="none" aria-label="a short note"></textarea>
+  <div class="btns"><button id="nSkip">SKIP</button><button id="nKeep">KEEP</button></div>
+</section>
+
+<section id="one" class="page" hidden>
+  <div class="stage" id="oStage">
+    <button class="back" id="oBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#faf9f6" stroke-width="1.8"/></svg></button>
+    <div id="oPic"></div>
+    <div id="oDate"></div>
+    <div id="oNote"></div>
+    <div id="oVoice" hidden></div>
+  </div>
+</section>
+
+<section id="howPage" class="page framed" hidden>
+  <div class="bar"><button class="back" id="hBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#faf9f6" stroke-width="1.8"/></svg></button></div>
+  <div class="howbody" id="howBody"></div>
+  <div id="hDots"></div>
+</section>
+
+<section id="test" class="page framed" hidden>
+  <div>
+    <button id="tNext">next day</button>
+    <button id="tEnd">skip to the end of the journey</button>
+    <button id="tDev">develop now</button>
+    <button id="tReset">reset everything</button>
+    <button id="tClose">close</button>
+  </div>
+</section>
+
+<script>
+{
+window.__t=c=>eval(c); /* for the screenshot tests */
+const DAYS=21,DEVELOP=3,NOTE_MAX=200;
+const BEGIN_MS=5000,DAY_MS=3000,SHOT_MS=3000,AGAIN_MS=3000,DELAY=500,TAP_MS=400;
+/* a sample gallery, from the test menu (Kevin, Dec 22): ?sample&clip=7|10|20. Its own storage, wiped as it opens and after
+   it plays; nothing in the real roll is read or touched. Take as many windows as you like, then play them through */
+const SAMPLE=/[?&]sample\b/.test(location.search),CLIP=+(new URLSearchParams(location.search).get('clip')||7);
+const K=SAMPLE?'referent-sample-look':'referent-home-look';
+if(SAMPLE)try{localStorage.removeItem(K)}catch(e){}
+const $=id=>document.getElementById(id);
+const EMB=window.parent!==window,TESTER=EMB&&!!parent.referentTester;
+const INK=[250,249,246],GREY=[138,135,132],DIM=[74,72,69];
+const mix=(a,b,p)=>'rgb('+a.map((v,k)=>Math.round(v+(b[k]-v)*p)).join(',')+')';
+
+/* ---- what it remembers: a small record here, the photos in IndexedDB; nothing leaves the phone ---- */
+const blank=()=>({start:null,len:DAYS,off:0,shots:{},seenHow:false,number:1,revealed:false});
+let J=blank();
+try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v,{len:DAYS})}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
+let dbp=null;
+function db(){return dbp=dbp||new Promise((ok,no)=>{const r=indexedDB.open(SAMPLE?'referent-sample-look':'referent-home-look',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function put(id,blob){const d=await db();return new Promise((ok,no)=>{const t=d.transaction('photos','readwrite');t.objectStore('photos').put(blob,id);t.oncomplete=ok;t.onerror=no})}
+async function get(id){const d=await db();return new Promise(ok=>{const r=d.transaction('photos').objectStore('photos').get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}
+async function clearPhotos(){const d=await db();return new Promise(ok=>{const t=d.transaction('photos','readwrite');t.objectStore('photos').clear();t.oncomplete=ok;t.onerror=ok})}
+async function delPhoto(id){const d=await db();return new Promise(ok=>{const t=d.transaction('photos','readwrite');t.objectStore('photos').delete(id);t.oncomplete=ok;t.onerror=ok})}
+
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
+const dayNum=s=>{const [y,m,d]=s.slice(0,10).split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const today=()=>{const d=new Date();d.setDate(d.getDate()+J.off);return ymd(d)};
+const dayIndex=()=>J.start?dayNum(today())-dayNum(J.start):0;
+/* a roll of 21 frames (Kevin, Dec 16): one photo a day fills the next frame; a day without one just leaves the roll as it
+   was. Nothing resets and nothing is erased */
+const frames=()=>Object.keys(J.shots).sort();
+/* 3 windows a day (Kevin, Dec 20): a day's first frame keeps the plain date as its key, the next ones date#2, date#3; 7 full days in a row fill the roll of 21 */
+/* the versions (Kevin, Dec 21): each roll completed opens the next: 3 windows a day, then 7 windows a day, then 3 dark
+   windows (the picture stays closed: only what you hear, feel, smell, taste). Every roll is 21 frames */
+const GV=Math.min(3,J.number||1),VER=1,DARK=false; /* no deeper versions (Kevin, Dec 22): 3 windows a day, never dark; GV is the journey, so each gallery keeps its own place */
+const PER=[3,7,3][VER-1],LEN=DAYS,ROWS=3,dayOf=k=>k.slice(0,10),countOn=d=>Object.keys(J.shots).filter(k=>dayOf(k)===d).length;
+const newKey=()=>{const d=today(),n=countOn(d);return n?d+'#'+(n+1):d};
+/* a day before today left short of 3 starts the 7 over: its frames, and all before it, leave the roll (kept aside in J.past) */
+/* any 7 full days, not in a row (Kevin, Dec 20): only a past day with fewer than 3 windows leaves the roll; full days stay */
+function streak(){if(!J.start)return;const ks=frames();if(!ks.length)return;const bad=new Set();for(let d=dayOf(ks[0]);d<today();d=addDays(d,1))if(countOn(d)<PER)bad.add(d);
+  if(!bad.size)return;J.past=J.past||{};let ch=false;ks.filter(k=>bad.has(dayOf(k))).forEach(k=>{J.past[k]=J.shots[k];delete J.shots[k];ch=true});if(ch)save()}
+/* the gallery (Kevin, Dec 21): 3 galleries of 21 full days, one a version. Nothing is chosen: when the gallery develops,
+   every window of those days plays through once as a slideshow, with what you said, and then they're let go (deleted).
+   The grid shows each day by its last window */
+const keyIx=k=>+(k.split('#')[1]||1);
+const dayKeys=d=>Object.keys(J.shots).filter(k=>dayOf(k)===d).sort((a,b)=>keyIx(a)-keyIx(b));
+const galDays=()=>[...new Set(frames().map(dayOf))].filter(d=>countOn(d)>=PER).sort().slice(0,DAYS);
+function gallery(){return galDays().map(d=>{const ks=dayKeys(d);return ks[ks.length-1]})}
+const slideKeys=()=>SHOW?SHOW.keys:J.let?[]:galDays().flatMap(dayKeys); /* the slideshow: every window of the gallery's days */
+let SHOW=null; /* a past gallery (from before Dec 21) being shown again: its keys and shots */
+const slideAt=i=>slideKeys()[i]||null,slideShot=i=>{const k=slideAt(i);return k?(SHOW?SHOW.shots[k]:J.shots[k]):null};
+const dateAt=i=>SHOW?(SHOW.keys[i]||null):(gallery()[i]||null);
+const shotAt=i=>SHOW?SHOW.shots[SHOW.keys[i]]:J.start?J.shots[dateAt(i)]:null;
+const fmtDate=s=>{const [y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const fmtTime=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(' ','').toLowerCase();
+/* none: before a journey. look: today's photo not yet taken. rest: taken. end: the journey is over */
+const ended=()=>false; /* no end now (Kevin, Dec 22): every 7 full days become a gallery, and the windows go on */
+/* time away never undoes anything: the practice waits (Kevin, Dec 22; until then a deeper version left untouched for 7 days ended and the one before returned) */
+document.body.classList.toggle('v7',PER===7);document.body.classList.toggle('dark',DARK);
+const toDevelop=()=>{const f=gallery();return f.length?Math.max(0,DEVELOP-(dayNum(today())-dayNum(f[f.length-1]))):DEVELOP};
+function mode(){if(SAMPLE)return J.start?'look':'none';if(!J.start)return'none';if(ended())return'end';return countOn(today())>=PER?'rest':'look'}
+
+/* ---- sound and touch: only a shutter click ---- */
+let ac=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function click(){if(!ac)return;try{const n=ac.currentTime,len=.05,b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,6);
+  const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.5;s.buffer=b;s.connect(g).connect(ac.destination);s.start(n)}catch(e){}}
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+document.addEventListener('pointerdown',audio,{passive:true});
+
+/* a press: a hold of ms (after a half-second wait, so a tap never flashes white), drawn by draw(0..1) */
+function press(el,{ms,wait=DELAY,can,draw,onHold,onTap,back=400}){
+  let t0=0,raf=0,on=false,fired=false,last=0;
+  el.addEventListener('pointerdown',e=>{if(e.button>0)return;if(can&&!can())return;
+    t0=performance.now();on=true;fired=false;cancelAnimationFrame(raf);const dur=typeof ms==='function'?ms():ms;
+    const st=()=>{if(!on)return;const p=Math.max(0,Math.min(1,(performance.now()-t0-wait)/dur));last=p;draw&&draw(p);
+      if(p>=1){fired=true;on=false;onHold&&onHold()}else raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)});
+  const up=e=>{if(!on)return;on=false;cancelAnimationFrame(raf);const dt=performance.now()-t0;
+    if(!fired){const from=last,s0=performance.now();const bk=()=>{const q=Math.min(1,(performance.now()-s0)/back);draw&&draw(from*(1-q));if(q<1&&!on)requestAnimationFrame(bk)};if(from>0)requestAnimationFrame(bk);
+      if(e.type==='pointerup'&&dt<TAP_MS&&onTap)onTap(e)}};
+  ['pointerup','pointercancel','pointerleave'].forEach(v=>el.addEventListener(v,up));
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+
+/* ---- the drawing ---- */
+/* look's sign: four corner brackets around (cx,cy), half-side h, each arm arm long */
+function cornersPath(cx,cy,h,arm){let d='';for(const [sx,sy] of [[-1,-1],[1,-1],[1,1],[-1,1]])
+  d+='M'+(cx+sx*h)+' '+(cy+sy*(h-arm))+'L'+(cx+sx*h)+' '+(cy+sy*h)+'L'+(cx+sx*(h-arm))+' '+(cy+sy*h);return d}
+function drawCorners(g,cx,cy,h,arm,color,w){g.innerHTML='<path d="'+cornersPath(cx,cy,h,arm)+'" stroke="'+color+'" stroke-width="'+w+'"/>'}
+/* a white line run around a square of side s centred on (cx,cy), p of the way, from the top left */
+function aroundPath(cx,cy,s,p){if(p<=0)return'';const h=s/2,pt=[[cx-h,cy-h],[cx+h,cy-h],[cx+h,cy+h],[cx-h,cy+h],[cx-h,cy-h]];
+  let left=p*4,d='M'+pt[0][0]+' '+pt[0][1];for(let k=0;k<4&&left>0;k++){const f=Math.min(1,left),a=pt[k],b=pt[k+1];d+='L'+(a[0]+(b[0]-a[0])*f)+' '+(a[1]+(b[1]-a[1])*f);left-=1}return d}
+/* the column: the square (64) above the days, centred together on the screen */
+/* the stone's centre at y 180 (as in arrive and become); its window's centre at y 160.5, where the sign sits */
+const SIGN=44,SQ=44,CX=180,SQ_Y=180,MID=206.5;
+const sign=$('sign'),around=$('around'),daysEl=$('days');
+/* notice's sign is the four corners, as on the home (Kevin, Dec 19: back from the square); a hold draws all four in white at once */
+const CH=20*3,CA=14*3,CW=3.33*2.5; /* a little bigger with the new signs, so the closed square holds its own beside the others (Dec 23) */ /* no stone in the practices: the sign alone, much bigger, where the stone was; the stone is the logo now (Kevin, Dec 20) */
+/* the hold runs once round the square at an even pace, clockwise from the upper left, drawing only where the corners
+   are: the gaps between them take their time too, so it never jumps (Kevin, Dec 20) */
+/* the light moves through the gaps between corners at twice its speed along them, so it never seems to jump (Kevin, Dec 22) */
+function gapPace(p,on,off,n){const T=n*(on+off/2);let t=p*T,L=0;for(let k=0;k<n;k++){if(t<=on)return L+t;L+=on;t-=on;if(t<=off/2)return L+t*2;L+=off;t-=off/2}return L}
+function cornersPart(cx,cy,h,arm,p){if(p<=0)return'';const L=gapPace(p,2*arm,2*h-2*arm,4)+0*h;
+  const V=[[cx-h,cy-h+arm],[cx-h,cy-h],[cx+h,cy-h],[cx+h,cy+h],[cx-h,cy+h],[cx-h,cy-h+arm]],full=[[0,arm],[2*h-arm,2*h]];
+  const vis=[[[0,arm]],full,full,full,[[0,arm]]];let d='',s0=0,pen=null;
+  for(let k=0;k<5;k++){const a=V[k],b=V[k+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),P=t=>[a[0]+(b[0]-a[0])*t/len,a[1]+(b[1]-a[1])*t/len];
+    for(const [u,v] of vis[k]){const e=Math.min(v,L-s0);if(e<=u)continue;const p1=P(u),p2=P(e);
+      d+=(pen&&Math.abs(pen[0]-p1[0])<.01&&Math.abs(pen[1]-p1[1])<.01?'':'M'+p1[0]+' '+p1[1])+'L'+p2[0]+' '+p2[1];pen=p2}
+    s0+=len}
+  return d}
+function drawSign(p,rise){ // before a journey the stone is empty (Kevin, Dec 15); a hold draws the corners in white
+  if(p>=1){drawSquare(true,0);return}drawSquare(false,0);around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
+/* the new sign (Dec 23): the corners come in a third with each of the day's photos, and close into a square once they're all taken */
+const NEWSIGN=true,nsQ=()=>{try{return J.start?Math.min(1,countOn(today())/PER):0}catch(e){return 0}};
+function drawSquare(white,p){const q=NEWSIGN?nsQ():0;sign.innerHTML=NEWSIGN?`<g transform="translate(${CX} ${SQ_Y}) scale(${(CH/30).toFixed(3)})" stroke-linecap="round" stroke-linejoin="round">${referentSign.prog('notice',white||q>=1?'#faf9f6':q>0&&p>0?`rgb(${[74,72,69].map((v,i)=>Math.round(v+([250,249,246][i]-v)*p)).join(',')})`:'#4a4845',q)}</g>`:'<path d="'+cornersPath(CX,SQ_Y,CH,CA)+'" stroke="'+(white?'#faf9f6':'#4a4845')+'" stroke-width="'+CW+'"/>';if(q>0)p=0; /* the corners rest grey; the hold sketches them white (Kevin, Dec 20) */
+  around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
+
+J.len=LEN; /* every gallery is 21: one window a day, 3 rows of 7 days */
+for(let i=0;i<LEN;i++){const d=document.createElement('button');d.className='day';d.setAttribute('aria-label','day '+(i+1));d.onclick=()=>{if(mode()!=='end'||!J.revealed)return;const ix=slideKeys().indexOf(gallery()[i]);const f=ix<0?-1:slideKeys().findIndex(k=>dayOf(k)===dayOf(gallery()[i]));if(f>=0)openOne(f,true)};daysEl.appendChild(d)}
+let daysShown=null,shownFirst3=false,opening=false,hold=0,camOpen=false,lastMode=null,reveal=null;
+
+/* galleries (Kevin, Dec 22): every 7 full days, those days' windows (21) become a gallery of their own. It waits, a white
+   square under the days, until you choose to watch it; it plays through once, with what you said, and each window is
+   deleted as it passes, so stopping partway carries on from there and nothing plays twice. The next 7 days collect
+   meanwhile. J.gals: [{keys, shots, pos, at}] waiting, or {seen:1} once watched. J.galBase: full days already made into
+   galleries this journey, so the days and the 21 still count */
+J.gals=J.gals||[];
+/* the ending (Kevin, Dec 22): the 3 galleries of 21 days open together, at the end, and are watched one at a time. A gallery waits, shut, until its 3 are made. Galleries made before this change stay open (J.gal3) */
+if(!J.gal3){J.gal3=Date.now();save()}
+const galOpen=i=>{const G=J.gals[i];if(!G||G.seen)return true;if(G.old||(G.at||0)<J.gal3)return true;return Math.floor(i/3)*3+3<=J.gals.length};
+function rollGals(){if(SAMPLE)return false;let ch=false;for(;;){const ds=galDays();if(ds.length<7)break;const take=ds.slice(0,7),keys=take.flatMap(dayKeys),shots={};
+    keys.forEach(k=>{shots[k]=J.shots[k];delete J.shots[k]});J.gals.push({keys,shots,pos:0,at:Date.now()});J.galBase=(J.galBase||0)+7;ch=true}
+  if(ch)save();return ch}
+/* once (2.73): what was kept before becomes galleries that play once; nothing is deleted here */
+if(!J.m273&&!SAMPLE){J.m273=1;
+  (J.galleries||[]).forEach(G=>{if(!G)return;if(G.keys&&G.keys.length)J.gals.push({keys:G.keys.slice(),shots:G.shots||{},pos:0,at:Date.now(),old:1});else J.gals.push({seen:1})});
+  J.galleries=[];
+  if(J.let){J.gals.push({seen:1});J.galBase=(J.galBase||0)+Math.min(DAYS,galDays().length);J.shots={};J.let=false}
+  J.revealed=false;rollGals();save()}
+/* every 7 frames is a checkpoint; the first opens the next practice on the home. J.cp counts them */
+function checkpoint(){if(!J.start)return;rollGals();if(!ended())streak();if(frames().some(k=>countOn(dayOf(k))>=PER)&&!J.full){J.full=true;save()}const c=(GV-1)*3+Math.floor(((J.galBase||0)+Math.min(DAYS,gallery().length))/7);if(c>(J.cp||0)){J.cp=c;save()}} /* every 7 days of a gallery is a checkpoint, counted across the 3 (the home reads J.cp) */ /* the roll full is 7 days in a row: stage 1 done */
+window.completeDay=()=>{if(!J.start||ended())return;while(countOn(today())<PER)J.shots[newKey()]={id:null,t:Date.now(),note:''};save();render()};
+function render(){checkpoint();
+  document.body.classList.toggle('fresh',!J.start&&!J.seenHow||!!J.seenHow&&J.howAt!==undefined&&J.howAt!==howStage());
+  const m=mode(),G0=gallery(),base=Math.min(DAYS,J.galBase||0),G={length:Math.min(DAYS,base+G0.length)},ti=Math.min(DAYS-1,G.length-(m==='rest'?1:0)),nT=countOn(today());
+  if(opening)return;
+  const first3=(J.number||1)<=1&&!G.length&&!base&&m!=='rest';
+  const wave=(daysShown===false||shownFirst3&&!first3)&&m!=='none'&&frames().length>0;shownFirst3=first3;
+  document.body.classList.toggle('end',m==='end');
+  [...daysEl.children].forEach((d,i)=>{
+    d.classList.toggle('taken',i<G.length&&!(m==='end'&&J.revealed));
+    d.classList.toggle('today',m!=='end'&&m!=='none'&&i===ti);
+    d.style.opacity=m==='none'||(!frames().length&&!base)||first3&&i>0?0:1; /* the first day shows only its own column of 3; the 7 come up once it's done (Kevin, Dec 20) */
+    d.style.transitionDelay=wave?(i*.11)+'s':'';
+  });
+  daysShown=m!=='none'&&(frames().length>0||base>0);
+  /* today's windows, one small square each, filled as they're taken (Kevin, Dec 22: separate windows, not one square filling) */
+  {const tw=$('tw'),on=m==='look'||m==='rest',h=on?Array.from({length:PER},(_,k)=>'<i class="'+(k<nT?'on':'')+'"></i>').join(''):'';if(tw.dataset.h!==h){tw.dataset.h=h;tw.innerHTML=h}}
+  if(m==='none'){sign.style.opacity=1;drawSign(hold,0)}
+  else if(m==='end'){sign.style.transition='opacity .9s ease';sign.style.opacity=0;around.setAttribute('d','')}
+  else{sign.style.transition='';sign.style.opacity=1;drawSquare(m==='rest',hold)}
+  // the end: the days grow (centred, with the line beneath), and count down to developing
+  const dv=$('dev');
+  if(m==='end'){
+    document.documentElement.style.setProperty('--endTop',Math.round(MID-(ROWS*46+44)/2)+'px');
+    dv.style.top=(MID-(ROWS*46+44)/2+ROWS*46+4)+'px';
+    const n=toDevelop();
+    if(J.revealed)dv.innerHTML='';
+    else if(n>0)dv.textContent=n>1?'develop in '+n+' days':'develop in 1 day';
+    else if(!dv.querySelector('button')){dv.innerHTML='<button>develop</button>';dv.querySelector('button').onclick=develop}
+    dv.classList.add('on');
+    if(J.revealed)showPhotos(false);
+  }else{dv.classList.remove('on');dv.innerHTML=''}
+  $('again').hidden=!(m==='end'&&J.revealed)||paused();
+  $('how').hidden=m==='end'&&J.revealed;
+  if(m==='end'&&J.revealed)drawCorners($('againG'),20,20,10,7,mix(DIM,INK,againP),2);
+  $('holdArea').hidden=!(m==='none'||m==='look');
+  lastMode=m;galsDraw(m);
+}
+
+/* ---- before a journey: hold anywhere, and a white line runs around the sign's square, and the days come
+   up beneath it in a wave ---- */
+const canBegin=()=>mode()==='none'&&!opening; /* nothing waits on the how-to having been read: you find a practice by doing it (Kevin, Dec 22) */
+const paused=()=>false&&(()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}})() /* practices keep going after their first 7 full days (Kevin, Dec 22); the rest while the others opened is off */;window.referentPaused=paused; /* the 21 noticings done, notice rests until all the 7-day series are through; then the next roll opens (Kevin, Dec 20) */
+const canLook=()=>mode()==='look'&&!camOpen;
+press($('holdArea'),{wait:0,ms:()=>mode()==='none'?BEGIN_MS:DAY_MS,can:()=>canBegin()||canLook(),
+  draw:p=>{hold=p;FADE(p);if(mode()==='none')drawSign(p,0);else drawSquare(false,p)},
+  onHold:()=>{hold=0;if(mode()==='none'){FADE(0);beginJourney()}else openCam()}});
+function beginJourney(demo){ /* one hold: the journey begins and the camera opens, no second hold and no wave of days (Kevin, Dec 21) */
+  buzz(200);J.start=today();J.shots={};J.revealed=false;save();opening=false;render();if(!demo)openCam();
+}
+
+/* ---- the camera: the picture alone; hold anywhere, and the corners draw in onto it, turning white ---- */
+let stream=null;const video=$('video');
+function vfDraw(p){drawCorners($('vfC'),180,194.5,90+26*(1-p)-1,24,mix(GREY,INK,p),2.5)}
+vfDraw(0);
+function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition='';e.style.opacity=''}});parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}}
+function FADE(p){if(document.body.classList.contains('busy'))return;['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition=p>0?'none':'';e.style.opacity=p>0?String(1-p):''}});try{parent!==window&&parent.referentFade&&parent.referentFade(p)}catch(e){}} /* the hold draws the sign in as the corners fade; let go and they come back (Kevin, Dec 19) */ /* the corners fade while a practice runs (Kevin, Dec 19) */
+async function openCam(){
+  camOpen=true;BUSY(true);$('cBack').hidden=true; /* once a window opens, the only way out is to notice (Kevin, Dec 19) */
+  $('camMsg').textContent='';vfDraw(0);
+  const VID={facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},gum=c=>navigator.mediaDevices.getUserMedia(c);
+  /* camera and microphone asked for together, one prompt; the microphone is kept for the words after the photo (Kevin, Dec 21) */
+  const got=DARK?Promise.resolve(null):navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?gum({video:VID,audio:voiceOK()}).catch(()=>gum({video:VID,audio:false})).then(s=>s,()=>null):Promise.resolve(null);
+  // locked in: the stone fades and the corners grow out into the window (Kevin, Dec 19)
+  around.setAttribute('d','');
+  await new Promise(ok=>{const t0=performance.now(),D=1500;const st=()=>{const q=Math.min(1,(performance.now()-t0)/D),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
+    const h=CH+(115-CH)*e,arm=CA+(24-CA)*e,cy=SQ_Y+(194.5-SQ_Y)*e,w=CW+(2.5-CW)*e;
+    sign.innerHTML='<path d="'+cornersPath(CX,cy,h,arm)+'" stroke="'+mix(INK,GREY,e)+'" stroke-width="'+w+'"/>';
+    if(q<1)requestAnimationFrame(st);else ok()};requestAnimationFrame(st)});
+  stream=await got;
+  if(DARK){camOpen=false;pending=newKey();J.shots[pending]={id:null,t:Date.now(),note:'',dark:1};J.ever=true;save();buzz(60);$('black').classList.add('on');setTimeout(()=>{sign.innerHTML='';openNotice()},1400);return} /* a dark window: no picture, straight to the words */
+  if(!stream){closeCam();camOpen=false;pending=newKey();J.shots[pending]={id:null,t:Date.now(),note:''};J.ever=true;save();openNotice();return} /* no camera: straight to the words */
+  video.srcObject=stream;try{await video.play()}catch(e){}
+  cancelAnimationFrame(vfRaf);const vc=$('vfc').getContext('2d');const paint=()=>{if(!stream)return;const c=crop();if(c)vc.drawImage(video,c[0],c[1],c[2],c[2],0,0,360,360);vfRaf=requestAnimationFrame(paint)};vfRaf=requestAnimationFrame(paint);
+  $('cam').hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('cam').classList.add('on');setTimeout(()=>{sign.innerHTML=''},900)}));
+}
+/* the centre square of the picture, zoomed in a little (90% of the short side) */
+const ZOOM=.9;let vfRaf=0;
+function crop(){const vw=video.videoWidth,vh=video.videoHeight;if(!vw||!vh)return null;const side=Math.min(vw,vh)*ZOOM;return [(vw-side)/2,(vh-side)/2,side]}
+let micKeep=null;const dropMic=()=>{if(micKeep){micKeep.getTracks().forEach(t=>t.stop());micKeep=null}};
+function closeCam(){cancelAnimationFrame(vfRaf);if(stream){const a=stream.getAudioTracks().filter(t=>t.readyState==='live');stream.getVideoTracks().forEach(t=>t.stop());micKeep=a.length?new MediaStream(a):null;stream=null}video.srcObject=null;$('cam').hidden=true;$('cam').classList.remove('on');camOpen=false}
+$('cBack').onclick=()=>{closeCam();dropMic();BUSY(false);render()};
+let pending=null;
+press($('camHold'),{ms:SHOT_MS,wait:0,back:300,can:()=>camOpen&&!pending,draw:vfDraw,onHold:take});
+async function take(){
+  if(pending)return;pending=newKey();
+  click();buzz(60);$('black').classList.add('on');
+  let blob=null;const vw=video.videoWidth,vh=video.videoHeight;
+  const c=crop();
+  if(stream&&c){const side=c[2],out=Math.round(Math.min(side,1440)),cv=document.createElement('canvas');cv.width=cv.height=out;
+    cv.getContext('2d').drawImage(video,c[0],c[1],side,side,0,0,out,out);
+    blob=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.9))}
+  closeCam();
+  const id=today()+'-'+Date.now();
+  if(blob)try{await put(id,blob)}catch(e){}
+  J.shots[pending]={id:blob?id:null,t:Date.now(),note:''};J.ever=true;save();
+  // the screen stays black, then the note fades in
+  setTimeout(openNotice,2200);
+}
+
+/* ---- the note: KEEP keeps the words; SKIP leaves none ---- */
+function openNotice(){$('nIn').value='';$('nIn').placeholder='write what is here.'; /* with no microphone the typing page showed nothing at all */$('notice').classList.remove('out','kept','voice');$('notice').hidden=false;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$('notice').classList.add('on')));
+  if(voiceOK())openVoice();else{$('nStage').hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),400)}}
+function closeNotice(keep){vWait=false;dropMic();
+  const d=pending;pending=null;stopVoice(true);
+  if(d&&J.shots[d]&&keep&&!$('nIn').hidden)J.shots[d].note=$('nIn').value.trim().replace(/\s+/g,' ').slice(0,NOTE_MAX);
+  save();$('nIn').blur();$('notice').classList.add('out');$('notice').classList.remove('on');
+  setTimeout(()=>{$('notice').hidden=true;$('nStage').hidden=true;render();$('black').classList.remove('on');BUSY(false);},1100);
+}
+/* ---- speaking, after the photo: it listens on its own; the speaking sign moves with the voice, a line fills with the time.
+   A tap ends it (or skips, before any words); it also ends after VOICE_MAX, or a few seconds of quiet after speaking.
+   The recording stays on the phone, beside the photo. No microphone: the words are typed, as before ---- */
+const VOICE_MAX=SAMPLE?CLIP*1000:20000 /* 21 clips of at most 20 s: a showing of 7 minutes at most */,QUIET_END=3500;
+const voiceOK=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder&&window.referentSign);
+let vRec=null,vStream=null,vMeter=null,vRaf=0,vT0=0,vSpoke=false,vQuiet=0,vChunks=[],vDone=null,vEnding=false;
+const mmss=ms=>{const t=Math.max(1,Math.round(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+/* after the photo (Kevin, Dec 22): the window goes black and the words ask 'say what is here.'; you look up at the thing
+   itself, and nothing records until a tap. The photo isn't seen again until the gallery. A test switch keeps it on
+   screen while speaking (referent-dev-photo), to compare. TAP_TO_SPEAK off would record straight away, as before */
+const TAP_TO_SPEAK=true,photoStays=()=>{try{return localStorage.getItem('referent-dev-photo')==='1'}catch(e){return false}};
+let vWait=false;
+async function openVoice(){
+  const sh=J.shots[pending],st=$('nStage');st.hidden=false;$('nIn').hidden=true;
+  const pic=$('nPic');pic.innerHTML='';const u=sh&&sh.id&&photoStays()?await url(sh.id):null;if(u){const im=new Image();im.src=u;im.alt='';pic.appendChild(im)}
+  pic.style.background=u?'':'#000';
+  if(TAP_TO_SPEAK){drawCorners($('nC'),180,194.5,89,24,'#4a4845',2.5);$('nLine').firstChild.style.width='0';$('nLen').textContent='';$('nSpeak').innerHTML=referentSign.speak(.08,'#4a4845');
+    $('nHint').textContent='tap to begin';vWait=true;return}
+  startVoice()}
+async function startVoice(){vWait=false;const st=$('nStage');
+  drawCorners($('nC'),180,194.5,89,24,'#faf9f6',2.5);$('nLine').firstChild.style.width='0';$('nLen').textContent='';
+  $('nSpeak').innerHTML=referentSign.speak(.08,'#4a4845');
+  const n=J.voiceN||0;$('nHint').textContent=n<3?'tap when done':'';
+  vSpoke=false;vEnding=false;vChunks=[];
+  if(micKeep&&micKeep.getAudioTracks().some(t=>t.readyState==='live')){vStream=micKeep;micKeep=null}
+  else try{vStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){vStream=null}
+  if(!vStream||!pending){if(!pending)return;st.hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),100);return} /* no microphone: type instead */
+  const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  try{vRec=new MediaRecorder(vStream,type?{mimeType:type}:undefined)}catch(e){vRec=new MediaRecorder(vStream)}
+  vRec.ondataavailable=e=>{if(e.data&&e.data.size)vChunks.push(e.data)};
+  vRec.onstop=()=>{const f=vDone;vDone=null;f&&f()};
+  vRec.start(500);vMeter=referentSign.meter(vStream);vT0=performance.now();vQuiet=vT0;
+  const tick=t=>{if(!vRec)return;const lv=vMeter.level(),el=t-vT0;
+    if(lv>.35){if(!vSpoke){vSpoke=true;$('nHint').textContent=(J.voiceN||0)<3?'tap when done':''}vQuiet=t}
+    $('nSpeak').innerHTML=referentSign.speak(Math.max(.08,lv),vSpoke?'#faf9f6':'#4a4845');
+    $('nLine').firstChild.style.width=(100*Math.min(1,el/VOICE_MAX)).toFixed(2)+'%';
+    if(el>=VOICE_MAX||(vSpoke&&t-vQuiet>QUIET_END)){endVoice();return}
+    vRaf=requestAnimationFrame(tick)};
+  vRaf=requestAnimationFrame(tick)}
+function stopVoice(drop){cancelAnimationFrame(vRaf);if(vMeter){vMeter.close();vMeter=null}
+  if(vRec&&vRec.state!=='inactive'){if(drop)vDone=null;try{vRec.stop()}catch(e){}}vRec=null;
+  if(vStream){vStream.getTracks().forEach(t=>t.stop());vStream=null}}
+/* a tap, the time, or quiet: keep what was said (or skip, if nothing was) */
+function endVoice(){if(vEnding||!vRec)return;vEnding=true;const said=vSpoke,ms=performance.now()-vT0,d=pending;
+  if(!said){stopVoice(true);closeNotice(false);return}
+  vDone=async()=>{const blob=new Blob(vChunks,{type:(vChunks[0]&&vChunks[0].type)||'audio/mp4'});const sh=d&&J.shots[d];
+    if(sh&&blob.size){const id=(sh.id||(today()+'-'+Date.now()))+'-v';try{await put(id,blob);sh.voice={id,ms:Math.round(ms)}}catch(e){}}
+    J.voiceN=(J.voiceN||0)+1;save();
+    $('nLen').textContent=mmss(ms);$('nSpeak').innerHTML=referentSign.speak(.5,'#808080');drawCorners($('nC'),180,194.5,89,24,'#4a4845',2.5);$('notice').classList.add('kept');
+    setTimeout(()=>{if(pending===d)closeNotice(false)},1800)};
+  cancelAnimationFrame(vRaf);if(vMeter){vMeter.close();vMeter=null}
+  try{vRec.stop()}catch(e){const f=vDone;vDone=null;f&&f()}vRec=null;if(vStream){vStream.getTracks().forEach(t=>t.stop());vStream=null}}
+$('nSkipV').addEventListener('click',e=>{e.stopPropagation();if(vEnding)return;vWait=false;stopVoice(true);closeNotice(false)});
+$('nType').addEventListener('click',e=>{e.stopPropagation();if(vEnding)return;vWait=false;stopVoice(true);$('nStage').hidden=true;const t=$('nIn');t.placeholder='write what is here.';t.hidden=false;t.focus()});
+document.addEventListener('click',e=>{if($('notice').hidden||$('nStage').hidden||$('notice').classList.contains('kept')||e.target.closest('#nMode'))return;if(vWait){startVoice();return}if(vRec)endVoice();else if(pending&&!vStream)closeNotice(false)});
+$('nKeep').hidden=true;$('nSkip').hidden=true; /* just the words and enter (Kevin, Dec 19) */$('nKeep').onclick=()=>closeNotice(true);
+$('nSkip').onclick=()=>closeNotice(false);
+$('nIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();closeNotice(true)}});
+
+/* the galleries done, under the days: a small square each (outlined for the dark one); let go, so nothing plays */
+function galsDraw(m){const g=(J.gals||[]).map((x,i)=>x?i:-1).filter(i=>i>=0),el=$('gals');
+  el.style.top=(292+3*17+2*9+12)+'px';el.style.opacity=m==='end'||m==='none'&&!g.length?0:1;el.style.pointerEvents=m==='end'?'none':'';
+  const h=g.map(i=>{const G=J.gals[i];return `<button data-g="${i}" class="${G.seen?'seen':galOpen(i)?'wait':'shut'}" aria-label="${G.seen?'gallery '+(i+1)+', watched':galOpen(i)?'gallery '+(i+1)+', waiting':'gallery '+(i+1)+', opens with the 21 days'}"></button>`}).join('');if(el.innerHTML!==h)el.innerHTML=h}
+$('gals').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const G=J.gals[+b.dataset.g];if(!G||G.seen||!G.keys||G.pos>=G.keys.length||!galOpen(+b.dataset.g))return;SHOW=G;SHOW.wait=1;openOne(G.pos||0,true)});
+/* a window of a gallery has played: it's deleted, and the gallery carries on from the next */
+async function passOne(i){const G=SHOW;if(!G||!G.wait)return;const k=G.keys[i],x=k&&G.shots[k];if(i+1>(G.pos||0))G.pos=i+1;
+  if(x){for(const id of [x.id,x.voice&&x.voice.id])if(id){try{await delPhoto(id)}catch(e){}if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}}delete G.shots[k]}
+  if(G.pos>=G.keys.length){const at=J.gals.indexOf(G);if(at>=0)J.gals[at]={seen:1}}save()}
+
+/* ---- the end: "develop", and everything comes up at once, then the showing plays ---- */
+let urls={};
+async function url(id){if(!id)return null;if(urls[id])return urls[id];const b=await get(id);return urls[id]=b?URL.createObjectURL(b):null}
+function develop(){J.revealed=true;save();reveal=false;$('dev').innerHTML='';render();setTimeout(()=>openOne(0,true),1400)}
+async function showPhotos(slow){
+  reveal=false;const ds=[...daysEl.children];
+  for(let i=0;i<J.len;i++){const s=shotAt(i);const d=ds[i];if(d.querySelector('img'))continue;
+    const im=new Image();im.alt='';d.appendChild(im);const u=s?await url(s.id):null;
+    if(u)im.src=u;else{im.remove();continue}
+    setTimeout(()=>im.classList.add('in'),slow?400+i*700:50)}
+}
+/* the showing: every photo with its words, one after another; a tap pauses, a swipe moves on (Kevin, Dec 21) */
+let oneAt=0,playing=false,paused1=false,oAudio=null,oTimer=0,oRaf=0,oSeq=0;
+const HOLD_SILENT=4000,GAP=1200;
+function quiet(){clearTimeout(oTimer);oTimer=0;cancelAnimationFrame(oRaf);if(oAudio){oAudio.onended=null;oAudio.pause();oAudio=null}}
+function nextOne(){if(SHOW&&SHOW.wait){const G=SHOW,i=oneAt;passOne(i).then(()=>{if(i<G.keys.length-1&&SHOW===G)openOne(i+1,true);else{closeOne();render()}});return}
+  if(oneAt<slideKeys().length-1)openOne(oneAt+1,true);else if(SAMPLE){closeOne();sampleWipe(true)}else{const last=!SHOW&&mode()==='end'&&J.revealed;closeOne();if(last)letGo()}}
+/* the slideshow played through to the end: the gallery is let go. Its photos and voices are deleted; a small square under the days remembers it */
+async function letGo(){if(J.let)return;const ks=Object.keys(J.shots);J.let=true;J.galleries=J.galleries||[];J.galleries[GV-1]={keys:[],shots:{},dark:DARK,n:galDays().length};save();
+  [...daysEl.children].forEach(d=>{const im=d.querySelector('img');if(im){im.style.transition='opacity 2.4s ease';im.style.opacity=0}});
+  for(const k of ks){const x=J.shots[k];for(const id of [x&&x.id,x&&x.voice&&x.voice.id])if(id)try{await delPhoto(id)}catch(e){}}
+  Object.values(urls).forEach(u=>u&&URL.revokeObjectURL(u));urls={};setTimeout(()=>{[...daysEl.children].forEach(d=>d.innerHTML='');render()},2600)}
+function closeOne(){quiet();playing=false;oSeq++;$('one').hidden=true;$('oStage').classList.remove('out');if(SHOW&&SHOW.wait){delete SHOW.wait;save();render()}SHOW=null}
+async function openOne(i,play){quiet();const seq=++oSeq;playing=!!play;paused1=false;const st=$('oStage');
+  if(!$('one').hidden){st.classList.add('out');await new Promise(r=>setTimeout(r,600));if(seq!==oSeq)return}
+  oneAt=i;const s=slideShot(i),p=$('oPic');p.innerHTML='';
+  const u=s?await url(s.id):null;if(seq!==oSeq)return;
+  if(u){const im=new Image();im.src=u;im.alt='';p.appendChild(im)}else{const g=document.createElement('div');g.className='gap';p.appendChild(g)}
+  $('oDate').textContent=(slideAt(i)?fmtDate(slideAt(i)):'')+(s?' · '+fmtTime(s.t):'');
+  $('oNote').textContent=s?s.note:'';
+  const v=$('oVoice'),has=!!(s&&s.voice&&window.referentSign);
+  if(has){v.hidden=false;v.innerHTML='<svg viewBox="-50 -25 100 50">'+referentSign.speak(.5,'#808080')+'</svg><span>'+mmss(s.voice.ms)+'</span>'}else v.hidden=true;
+  $('one').hidden=false;requestAnimationFrame(()=>st.classList.remove('out'));
+  if(playing)setTimeout(()=>{if(seq===oSeq)playOne(seq)},700)}
+async function playOne(seq){const s=slideShot(oneAt);
+  if(s&&s.voice){const u=await url(s.voice.id);if(seq!==oSeq)return;
+    if(u){oAudio=new Audio(u);const sv=$('oVoice').querySelector('svg');
+      const step=()=>{if(!oAudio||oAudio.paused)return;const t=performance.now()/1000;sv.innerHTML=referentSign.speak(.45+.4*Math.abs(Math.sin(t*5.3)*Math.sin(t*2.1)),'#faf9f6');oRaf=requestAnimationFrame(step)};
+      oAudio.onplay=()=>{cancelAnimationFrame(oRaf);oRaf=requestAnimationFrame(step)};
+      oAudio.onended=()=>{oAudio=null;cancelAnimationFrame(oRaf);sv.innerHTML=referentSign.speak(.5,'#808080');if(playing&&seq===oSeq)oTimer=setTimeout(nextOne,GAP)};
+      oAudio.play().catch(()=>{oAudio=null;if(playing&&seq===oSeq)oTimer=setTimeout(nextOne,HOLD_SILENT)});return}}
+  oTimer=setTimeout(nextOne,HOLD_SILENT)}
+$('one').addEventListener('click',e=>{if(e.target.closest('#oBack'))return;
+  if(!playing){playing=true;playOne(oSeq);return}
+  if(paused1){paused1=false;if(oAudio)oAudio.play();else oTimer=setTimeout(nextOne,HOLD_SILENT)}
+  else{paused1=true;clearTimeout(oTimer);if(oAudio){oAudio.pause();cancelAnimationFrame(oRaf);$('oVoice').querySelector('svg').innerHTML=referentSign.speak(.5,'#808080')}}});
+$('oBack').onclick=e=>{e.stopPropagation();closeOne()};
+{let x0=null;const o=$('one');o.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+ o.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;
+  if(SHOW&&SHOW.wait){if(dx<-50){quiet();nextOne()}return} /* a gallery only goes forward: each window plays once */
+  if(dx<-50&&oneAt<slideKeys().length-1)openOne(oneAt+1,true);else if(dx>50&&oneAt>0)openOne(oneAt-1,true)})}
+/* begin another journey: look's sign, small, bottom left; hold it until its corners turn white */
+let againP=0;
+press($('again'),{ms:AGAIN_MS,wait:0,back:300,draw:p=>{againP=p;drawCorners($('againG'),20,20,10,7,mix(DIM,INK,p),2)},
+  onHold:async()=>{againP=0;const G=gallery(),keep={};G.forEach(k=>{keep[k]=J.shots[k]});J.galleries=J.galleries||[];if(!J.let)J.galleries[GV-1]={keys:G,shots:keep,dark:DARK};
+    const ids=new Set();G.forEach(k=>{const x=J.shots[k];if(x){x.id&&ids.add(x.id);x.voice&&ids.add(x.voice.id)}});for(const x of Object.values(J.shots)){for(const id of [x&&x.id,x&&x.voice&&x.voice.id])if(id&&!ids.has(id))try{await delPhoto(id)}catch(e){}}
+    Object.values(urls).forEach(u=>u&&URL.revokeObjectURL(u));urls={};J.keep={};J.let=false;
+    [...daysEl.children].forEach(d=>d.innerHTML='');J.start=null;J.shots={};J.revealed=false;J.number++;J.off=0;save();location.reload()}}); /* the next version: its own windows */
+
+/* ---- the name goes home; the ? opens the pages ---- */
+/* the words never take you out; only the symbol does (Kevin, Dec 19) */
+const HOW=[['1 · Look','Each day, press and hold the screen, and the camera opens. Hold again: as the corners close in, the photo is taken.'],
+  ['2 · Notice','Then say what is here, in a few words, or skip.'],
+  ['3 · Let it go','You won\'t see the photos. Every 7 full days make a gallery, and after 21 days all 3 open.'],
+  ['4 · Watch','Play a gallery when you like. It plays through once, with what you said, and each window is deleted as it passes.']];
+const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, one meeting.</p><p><b>unseen</b> — so you look at the world, not the picture.</p><p><b>3 days</b> — long enough to forget, and see again.</p></div>';
+/* two pages, swiped, nothing scrolls: steps 1-2, steps 3-4. By design and 一期一会 (ichi-go ichi-e) moved to notice's lesson under orient (Dec 16) */
+/* one page, only the next step, changing as you go; the ? turns white when its words have changed since it was last opened (J.howAt; Kevin, Dec 17) */
+let hp=0;const NP=2; /* the step, then tips, swiped to (Kevin, Dec 17) */
+const TIPS='<p class="plain" style="font-size:12px;opacity:.75;margin:0 0 10px">tips</p><p class="plain">Hold to open a window. Hold again to notice.</p>';
+const howLines=()=>{const st=howStage();return st===4?['Now 7 windows a day, on 21 days, for your second gallery.']:st===5?['Now 3 dark windows a day. The picture stays closed: say what is here, in sound, touch, smell or taste.']:st===0?['Open a window, and notice.']:['Notice 3 moments a day. After 21 full days, your gallery develops and plays once.']};
+const howStage=()=>(J.number||1)>1?4:!frames().length&&!J.full&&!J.ever?0:!J.full?1:(J.cp||0)>=1||J.number>1?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
+function showHow(i){hp=Math.max(0,Math.min(NP-1,i||0));const t=howLines();
+  $('howBody').innerHTML=hp?TIPS:t.map(x=>'<p class="plain">'+x+'</p>').join('');$('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
+$('how').onclick=()=>{if(window.parent!==window&&parent.referentLesson){parent.referentLesson('look');return}J.howAt=howStage();save();document.body.classList.remove('fresh');showHow(0);$('howPage').hidden=false};
+/* no hold to begin the first roll: closing the ? pages the first time begins it, as in arrive and become (Dec 16) */
+$('hBack').onclick=()=>{$('howPage').hidden=true;const first=!J.seenHow;if(first)firstSeen();else render()};
+function firstSeen(){J.seenHow=true;save();render();if(mode()==='none'&&!opening){J.start=today();J.shots={};J.revealed=false;save();render()}}
+{let x0=null;const hb=$('howPage');hb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+ hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showHow(hp+1);else if(dx>60)showHow(hp-1);x0=null})}
+
+/* ---- test settings (the tester's buttons under the screen use these) ---- */
+const closeTest=()=>{$('test').hidden=true};
+$('tNext').onclick=()=>{J.off++;save();render()};
+/* fill the roll with empty frames on past days */
+const fillRoll=()=>{if(!J.start)return;let k=1;while(gallery().length<DAYS&&k<200){const d=addDays(today(),-k++);for(let n=1;n<=PER;n++){const kk=n>1?d+'#'+n:d;if(!J.shots[kk])J.shots[kk]={id:null,t:Date.now(),note:''}}}save()};
+$('tEnd').onclick=()=>{fillRoll();closeTest();render()};
+$('tDev').onclick=()=>{fillRoll();J.off+=DEVELOP;save();closeTest();render()};
+$('tReset').onclick=async()=>{await clearPhotos();urls={};[...daysEl.children].forEach(d=>d.innerHTML='');J=blank();save();closeTest();$('howPage').hidden=true;$('one').hidden=true;closeCam();render()};
+$('tClose').onclick=closeTest;
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream)closeCam();dropMic()}else render()});
+setInterval(()=>{if(!hold)render()},60000);
+
+/* the tester's 'play the sign' and 'play the opening' */
+const runP=(ms,f,done)=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
+window.demoSign=()=>{if(opening)return;const m=mode();
+  if(m==='none')runP(BEGIN_MS,p=>drawSign(p,0),()=>setTimeout(()=>runP(500,p=>drawSign(1-p,0)),900));
+  else if(m!=='end')runP(DAY_MS,p=>drawSquare(m==='rest',p),()=>setTimeout(()=>{around.setAttribute('d','');render()},900))};
+window.demoOpening=()=>{if(opening)return;const keep=J.start?JSON.stringify(J):null;
+  J=Object.assign(blank(),{seenHow:true});render();
+  runP(BEGIN_MS,p=>drawSign(p,0),()=>{beginJourney(1);
+    if(keep)setTimeout(()=>{J=Object.assign(blank(),JSON.parse(keep));save();render()},6000)})};
+/* the doorway (Kevin, Dec 17): the ? opens this practice's lesson in orient, which holds the how-to and tips.
+   Orient reads them here, and marks the stage it showed (referent-home-seen-look); reading it back turns the ? grey,
+   and the first time, once this page is showing, starts quietly as closing the ? used to */
+window.referentHowNow=()=>({stage:howStage(),text:howLines(),tips:['Hold to open a window. Hold again to notice.']});
+function lessonSync(full){if(window.parent===window||SAMPLE)return;let v=null;try{v=localStorage.getItem('referent-home-seen-look')}catch(e){}
+  if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full){firstSeen()}}else if(full)render()}
+window.referentShown=()=>lessonSync(true);
+lessonSync(false);
+if(SAMPLE){J=Object.assign(blank(),{seenHow:true,start:today()});save();clearPhotos().catch(()=>{});
+  const bar=document.createElement('div');bar.id='sBar';bar.innerHTML='<span>sample · '+CLIP+' s</span><button id="sPlay">play</button><button id="sClose">close</button>';document.body.appendChild(bar);
+  const sy=()=>{const n=frames().length;$('sPlay').hidden=!n;$('sPlay').textContent='play '+n};setInterval(sy,500);sy();
+  $('sPlay').onclick=()=>{const ks=frames();if(!ks.length)return;SHOW={keys:ks,shots:J.shots};openOne(0,true)};
+  $('sClose').onclick=()=>sampleWipe(true)}
+async function sampleWipe(leave){if(!SAMPLE)return;try{await clearPhotos()}catch(e){}try{localStorage.removeItem(K)}catch(e){}J=Object.assign(blank(),{seenHow:true,start:today()});
+  Object.values(urls).forEach(u=>u&&URL.revokeObjectURL(u));urls={};[...daysEl.children].forEach(d=>d.innerHTML='');
+  if(leave&&parent.referentSampleClose)parent.referentSampleClose();else render()}
+window.sampleWipe=sampleWipe;
+render();
+}
+</script>
+</body>
+</html>

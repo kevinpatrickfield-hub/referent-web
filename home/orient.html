@@ -183,7 +183,7 @@ function drawBloom(){const B=$('bloomP'),why=id=>{try{return parent.referentWhy(
   B.innerHTML=`<div class="bh">${referentSign.svg('bloom','#faf9f6')}bloom</div><div class="bl">`+ITEMS.map(([k,sg,o])=>`<button data-k="${k}" class="${o?'':'shut'}" aria-label="${k}"><svg viewBox="-50 -50 100 100" aria-hidden="true">${o&&k==='incense'&&doneT(k)?referentSign.day(k,'#faf9f6',1):referentSign.svg(sg,'#faf9f6').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><b>${k}</b></button>`).join('')+`</div><div id="bpage"></div>`;
   const P=$('bpage');P.onclick=()=>{if(P.classList.contains('how')){P.classList.remove('how');return}P.classList.remove('on');BPK='';corner()};B.querySelector('.bh').onclick=e=>{e.stopPropagation();closeBloom()};
   B.querySelectorAll('.bl button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,shut=b.classList.contains('shut');
-    if(!shut){mark(k);if(k==='droplet')try{if(parent.referentTalk()!==false)return}catch(e){}if(k==='cup')try{if(parent.referentCup()!==false)return}catch(e){}if(k==='incense')try{parent.referentGo('incense');return}catch(e){}}
+    if(!shut){mark(k);if(k==='droplet')try{if(parent.referentTalk()!==false)return}catch(e){}if(k==='cup')try{if(parent.referentCup()!==false)return}catch(e){}}
     /* each sign's page (Kevin, Dec 23): only its sign; its word at the bottom left, and a touch on the word shows what it is (and, while shut, what opens it) */
     P.className=shut?'shut':'';P.innerHTML=`<div class="s">${b.querySelector('svg').outerHTML}</div><div class="t"><p class="w">${DESC[k]||''}</p>`+(shut?`<p class="y">${why(k)}</p>`:'')+`</div>`;BPK=k;corner();P.classList.add('on')})}
 let BPK=''; /* the bloom sign whose page is open */

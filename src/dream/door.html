@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>dream · door</title>
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block}
+#v{position:fixed;left:16px;white-space:nowrap;top:calc(env(safe-area-inset-top) + 12px);display:flex;gap:14px;z-index:2;font:13px -apple-system,"Helvetica Neue",Arial,sans-serif}
+#v button{background:none;border:0;padding:6px 2px;color:#4a4845;font:inherit;cursor:pointer}
+#v button.on{color:#8a8784}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+
+<script src="../home/signs.js"></script>
+<script>
+/* dream · door (v0.13, Kevin, Dec 22): the opening exploration's eye doorway (v0.23, as it is), played in dream as if it were loading:
+   ?play=open in the morning (the eye opens and the figure grows), ?play=close in the evening (the figure draws in and the eye closes).
+   A tap anywhere goes straight on. When it ends it tells dream, which fades it away.
+   from referent · opening (exploration, Dec 21). v0.5: the plain stone, empty; hold and a soft light grows in it, breathes once and shrinks into a dot no wider than a line; the outline fades slowly;
+   one line, then two, then three, loosely joined, turning until they lock into home's three axes, and settles as home: six half-axes round the still point.
+   nothing fast (Kevin) */
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const INK='#faf9f6',DIM='#4a4845',GREY='#8a8784';
+let VAR='a';
+let W=0,H=0,K=1,OX=0,OY=0,DPR=1;
+function fit(){DPR=Math.min(3,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
+  K=Math.min(W/360,(H-120)/413);OX=(W-360*K)/2;OY=Math.max(0,(H-413*K)/2-H*.03)}
+fit();addEventListener('resize',fit);
+
+/* ---- maths ---- */
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const sm=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
+const eo=t=>1-Math.pow(1-cl(t),3);
+const mul=(A,B)=>A.map((r,i)=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+const rot=(u,a)=>{const n=Math.hypot(...u),[x,y,z]=u.map(v=>v/n),c=Math.cos(a),s=Math.sin(a),C=1-c;
+  return [[c+x*x*C,x*y*C-z*s,x*z*C+y*s],[y*x*C+z*s,c+y*y*C,y*z*C-x*s],[z*x*C-y*s,z*y*C+x*s,c+z*z*C]]};
+const ap=(M,v)=>[0,1,2].map(i=>M[i][0]*v[0]+M[i][1]*v[1]+M[i][2]*v[2]);
+/* home's pose: camera x right, y down, z toward you. The near ends (solid) point down-right, down-left and up */
+const s23=Math.sqrt(2/3),i3=1/Math.sqrt(3);
+const RF=[[Math.SQRT1_2,-Math.SQRT1_2,0],[1/Math.sqrt(6),1/Math.sqrt(6),-s23],[i3,i3,i3]];
+const KF=1/s23; // 3D length per unit of home's drawn length
+
+/* home's axes, in its own units (svg viewBox 320 in 170 px) */
+const U=170/320,AR=28,AG=12,AW=11,DW=8,AL=4*AR+3*AG,TK=.24;
+/* the six signs, on the ends of the axes as on home (POS): +x notice, -x know, +y wonder, -y witness, +z arrive, -z become */
+const SIGNS=[[[0,0,1],'arrive',0],[[0,0,-1],'become',1],[[1,0,0],'notice',2],[[-1,0,0],'know',3],[[0,1,0],'wonder',4],[[0,-1,0],'witness',5]];
+const IMG={};SIGNS.forEach(([,n])=>{const s=referentSign.svg(n,INK).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"');
+  const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);IMG[n]=im});
+
+/* the stone: the soft pin, waiting, with nothing in it (Kevin: no circle) */
+const STONE=new Path2D('M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z');
+const SS=.27,DR=7;let CX=180,CY=210; // stone scale; centre = home's centre = where the light grows; the light's radius when held
+
+/* ---- the timeline, in seconds after the hold completes (v0.5, Kevin: one dimension turning into two turning into three) ----
+   the dot is the line seen end-on, never wider than it. One line grows out of it (1D); a second grows across it (2D);
+   the figure begins to tilt and a third grows into depth (3D); all three the same length. Loosely joined, they turn
+   a while, then find their places and lock into home's axes. Nothing fast */
+const TL={fade:[0,3],breath:[0,2],shrink:[2,7],grow:[[7.2,10.2],[10.2,13.2],[14.4,17.4]],tilt:14,lock:[18,23],spin:23,end:28.6}; /* v0.20: a point, one line, two lines, all perfectly still; only then does it move (time, the fourth) and the third line comes in (Kevin). Ends grey together, then what's open fades white */
+const DOT=AW*U/2; // the dot: as wide as a line, no wider (Kevin)
+const nrm=v=>{const n=Math.hypot(...v);return v.map(x=>x/n)};
+/* the turn from facing you flat (the first line across, the second up and down, the third toward you) into home's pose */
+const RT=RF[0].map((_,c)=>RF.map(r=>r[c])); // RF transposed
+const ANGLE=Math.acos(cl((RT[0][0]+RT[1][1]+RT[2][2]-1)/2,-1,1)),AXIS=[RT[2][1]-RT[1][2],RT[0][2]-RT[2][0],RT[1][0]-RT[0][1]];
+const LOOSE=[[0,.35,-.25],[.3,0,.3],[-.3,.25,0]]; // how each line strays from square while they're only loosely joined
+
+const ez=x=>.5-.5*Math.cos(Math.PI*cl(x));
+function frame(st){if(st.mode==='close')return closing(st.tc,st.hp); // st: {mode:'rest'|'run', p: hold 0..1, tb: seconds since the hold completed}
+  g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
+  g.setTransform(DPR*K,0,0,DPR*K,DPR*OX,DPR*OY);
+  const tb=st.mode==='run'?st.tb:-1;
+  if(DOOR==='eye')puck();
+  {const a=tb<0?1:1-sm(TL.fade[0],TL.fade[1],tb);if(a>0){if(DOOR==='eye')eye(a,tb<0?ez(cl(st.p*1.4)):1,0,tb<0?ez(st.p):1);else{g.save();g.globalAlpha=a;g.translate(CX,CY);g.scale(SS,SS);g.translate(-350,-370);
+    g.strokeStyle=INK;g.lineWidth=2/SS;g.lineJoin='round';g.stroke(STONE);g.restore();
+    ring(a,tb<0?st.p:1)}}}
+  /* the light: a soft glow that grows with the hold, breathes once, then fades and shrinks into the dot */
+  let gr,ga,core;
+  const IN=HOLD+TL.breath[1];
+  if(tb<0){gr=26*SE/1.7*ez(st.p*HOLD/IN);ga=1;core=0} /* v0.9: solid, with only a soft edge (Kevin) */
+  else{const b=ez((HOLD+tb)/IN),k=ez((tb-TL.shrink[0])/(TL.shrink[1]-TL.shrink[0]));
+    gr=26*SE/1.7*b*(1-k)+DOT*k; /* the out-breath ends exactly at the line's width (Kevin) */ga=1;core=sm(TL.shrink[1]-.3,TL.shrink[1],tb);if(core>=1)gr=0}
+  if(gr>0&&ga>0){const e=Math.min(2.4,gr*.08),R=gr+e/2,q=g.createRadialGradient(CX,CY,0,CX,CY,R); /* solid, with a soft edge centred on the radius, so it is never thinner than its size */
+    q.addColorStop(0,`rgba(250,249,246,${ga})`);q.addColorStop((gr-e/2)/R,`rgba(250,249,246,${ga})`);q.addColorStop(1,'rgba(250,249,246,0)');g.fillStyle=q;g.beginPath();g.arc(CX,CY,R,0,7);g.fill()}
+  if(tb<0)return;
+  axes(tb,core);
+}
+
+/* the words on a circle over the stone, once, as they might run round the edge of the puck (Kevin) */
+const RR=150,RY=CY+(480-370)*SS;
+let LAY='none'; /* v0.23: Kevin chose no words */
+let DOOR='eye'; /* v0.23: the doorway: the stone, or dream's eye on the puck (Kevin) */ /* v0.17: three ways to set the words, to compare (Kevin) */
+function ring(a,hp){if(LAY==='none')return; /* v0.22: 'no words', the stone alone, is a fifth option (Kevin) */g.save();g.globalAlpha=a;g.fillStyle=GREY;g.font='13px -apple-system,"Helvetica Neue",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  /* v0.17: 'referent' over the top, 'am i dreaming?' all together along the bottom, upright, as on a coin (Kevin). Letters spread, words a little further apart */
+  const G1=7,G2=26,cw=c=>g.measureText(c).width;
+  const arc=(txt,centre,low)=>{const cs=[...txt],step=k=>(cs[k]===' '?G2:cw(cs[k]))+(k<cs.length-1&&cs[k]!==' '&&cs[k+1]!==' '?G1:0);
+    const span=cs.reduce((x,_,k)=>x+step(k),0)/RR;let t=low?centre+span/2:centre-span/2;
+    cs.forEach((c,k)=>{const w=(c===' '?G2:cw(c))/RR,mid=low?t-w/2:t+w/2;if(c!==' '){g.save();g.translate(CX+RR*Math.cos(mid),RY+RR*Math.sin(mid));g.rotate(low?mid-Math.PI/2:mid+Math.PI/2);g.fillText(c,0,0);g.restore()}
+      t+=(low?-1:1)*step(k)/RR})};
+  if(LAY==='centre'){g.globalAlpha=a*(1-sm(0,.2,hp||0));if('letterSpacing' in g)g.letterSpacing='2px';g.fillText('am i dreaming?',CX,CY);g.restore();return} // v0.18: alone in the empty stone, where the light will grow; it fades as the hold begins (Kevin)
+  if(LAY==='split'){arc('referent',-Math.PI/2,false);arc('am i dreaming?',Math.PI/2,true)}
+  else if(LAY==='side')arc('referent · am i dreaming?',0,false); // running down the right-hand side
+  else{const P='referent · am i dreaming? · ',ws=[...P].map(cw),tot=ws.reduce((x,y)=>x+y,0)*3,sp=(2*Math.PI*RR-tot)/(P.length*3); // repeating, evenly round the whole circle
+    let t=-Math.PI/2-(ws.slice(0,8).reduce((x,y)=>x+y,0)+7*sp)/2/RR;[...(P+P+P)].forEach((c,k)=>{const w=ws[k%P.length],mid=t+w/2/RR;
+      g.save();g.translate(CX+RR*Math.cos(mid),RY+RR*Math.sin(mid));g.rotate(mid+Math.PI/2);g.fillText(c,0,0);g.restore();t+=(w+sp)/RR})}
+  g.restore()}
+function axes(tb,core){
+  /* the whole: flat to you at first, then it tilts and turns, and comes round into home's pose */
+  const k=sm(TL.tilt,TL.spin,tb),wob=Math.sin(Math.PI*sm(TL.tilt,TL.spin,tb));
+  const R=mul(RF,mul(rot(AXIS,ANGLE*(1-k)),rot([.2,1,.1],.9*wob*Math.sin((tb-TL.tilt)*.45))));
+  const loose=sm(TL.tilt,TL.tilt+2,tb)*(1-sm(TL.lock[0],TL.lock[1],tb)); // loosely joined, then locked
+  const grey=sm(TL.spin,TL.spin+1.4,tb),open=sm(TL.spin+2,TL.spin+5,tb),gap=sm(TL.spin,TL.spin+1.2,tb),dash=sm(TL.spin,TL.spin+1.4,tb),settle=dash; /* solid the whole way through; the far halves turn to dashes only at the very end, as on home (Kevin) */ /* white until it has locked, then grey, the gap and the dashes together */
+  const P=(v,r)=>[CX+v[0]*r*KF*U,CY+v[1]*r*KF*U,v[2]*r*KF];
+  const segs=[];
+  [[1,0,0],[0,1,0],[0,0,1]].forEach((e,ai)=>{const gw=sm(TL.grow[ai][0],TL.grow[ai][1],tb);if(gw<=0)return;
+    const drift=LOOSE[ai].map((x,j)=>x*loose*Math.sin(tb*(.3+.07*ai)+j*2.1+ai));
+    const dir=nrm(ap(R,e.map((x,j)=>x+drift[j])));
+    [1,-1].forEach(sg=>{const v=dir.map(x=>x*sg),len=AL*s23*gw/ (1-(1-s23)*sm(TL.tilt,TL.spin,tb)) ; // flat on the screen, no longer than home's lines
+      const near=1-dash*(1-sm(-.14,.14,v[2])),shade=1; /* all white until it locks (Kevin) */
+      const arm=Math.min(len,AR-5.5);segs.push({v,a:0,b:arm,al:1,c:grey*(1-open),z:0}); // origin, the one thing open on a first visit: grey with the rest, then slowly white
+      if(len>arm){const st=arm+(AR+AG+5.5-arm)*gap;
+        if(near>0)segs.push({v,a:st,b:len,al:near*(dash+(1-dash)*shade),c:grey,z:v[2]});
+        if(near<1)[1,2,3].forEach(k=>{const a=k*(AR+AG)+DW/2,b=k*(AR+AG)+AR-DW/2;segs.push({v,a:Math.max(a,st),b,al:1-near,c:grey,z:v[2]-.001})})}})});
+  segs.sort((p,q)=>p.z-q.z);
+  segs.forEach(s=>{if(s.b<=s.a)return;const p1=P(s.v,s.a),p2=P(s.v,s.b);
+    const w=r=>AW*U*(1+TK*s.v[2]*r/(AL*i3)*settle);
+    rod(p1,p2,w(s.a),w(s.b),s.c,s.al)});
+  /* until the first line starts, the dot */
+  const cr=DOT; /* exactly the line's width (Kevin) */ /* the dot eases down to a line's width as the first line grows out of it */
+  if(tb<TL.grow[0][1]+.1&&core>0){g.globalAlpha=core;g.fillStyle=INK;g.beginPath();g.arc(CX,CY,cr,0,7);g.fill();g.globalAlpha=1}
+  /* the signs come to rest at the ends */
+  SIGNS.forEach(([e,n,i])=>{const a=sm(TL.spin,TL.spin+1.4,tb)*.3; // all six come in grey together, with the linesif(a<=0)return;
+    const v=ap(R,e),q=P(v,AL*134/(AL*U*KF*s23));g.globalAlpha=a;g.drawImage(IMG[n],q[0]-34.5,q[1]-34.5,69,69);g.globalAlpha=1});
+}
+/* ---- dream's eye as the doorway (v0.23) ----
+   drawn from dream's sign (closed: the lid hangs, lashes down) and the eye (open: the lid lifts, lashes up, the pupil beneath).
+   o: 0 closed, 1 open. The pupil sits exactly where the light grows, so the pupil is the light */
+/* v0.16 (Kevin, Dec 22: the animation was confusing): the eye here is dream's own eye, drawn exactly over it (dream tells us where and how big),
+   so nothing jumps between the two. Its pupil, open, is the light */
+const LERP=(a,b,o)=>a+(b-a)*o,ES=t=>t*t*(3-2*t);
+let SE=1.7;
+const CLD={lid:[-36,-6,-22,14,22,14,36,-6],lash:[[-24.48,5.6,-28.68,16.6],[-8.64,10.4,-10.04,21.4],[8.64,10.4,10.04,21.4],[24.48,5.6,28.68,16.6]]};
+const OPD={lid:[-36,10,-22,-12,22,-12,36,10],lash:[[-24.48,-2.56,-28.68,-13.56],[-8.64,-7.84,-10.04,-18.84],[8.64,-7.84,10.04,-18.84],[24.48,-2.56,28.68,-13.56]]};
+function eye(a,o,pupil,light){const t=ES(cl(o/.55)),ty=LERP(-4,-11,ES(cl(o)));const l=light==null?1:light;
+  const c=`rgb(${[138,135,132].map((v,i)=>Math.round(LERP(v,[250,249,246][i],l))).join(',')})`;
+  g.save();g.globalAlpha=a;g.translate(CX,CY);g.scale(SE,SE);g.translate(0,ty);g.strokeStyle=c;g.fillStyle=c;g.lineWidth=5;g.lineCap='round';g.lineJoin='round';
+  const L=CLD.lid.map((v,i)=>LERP(v,OPD.lid[i],t));g.beginPath();g.moveTo(L[0],L[1]);g.bezierCurveTo(L[2],L[3],L[4],L[5],L[6],L[7]);g.stroke();
+  CLD.lash.forEach((q,j)=>{const r=q.map((v,i)=>LERP(v,OPD.lash[j][i],t));g.beginPath();g.moveTo(r[0],r[1]);g.lineTo(r[2],r[3]);g.stroke()});
+  if(pupil>0){g.globalAlpha=1;g.beginPath();g.arc(0,11,pupil/SE,0,7);g.fill()}
+  g.restore()}
+/* where dream's eye is: its origin (the open pupil) on screen, and its size */
+function fromDream(){try{const F=parent.dreamEyeFit&&parent.dreamEyeFit();if(!F)return;CX=(F.x-OX)/K;CY=(F.y-OY)/K;SE=F.u/K}catch(e){}}
+fromDream();addEventListener('resize',()=>setTimeout(fromDream,60));
+function puck(){return;g.save();g.strokeStyle='#1c1b1a';g.lineWidth=1;g.beginPath();g.arc(CX,CY,176,0,7);g.stroke();g.restore()} // the puck's round screen, faintly, for reference
+
+/* ---- the closing: hold home's centre; everything turns white and solid, turns round and draws into a dot; then the doorway closes ---- */
+const CL={turn:[0,6.5],shrink:[1,6.5],open:[6.8,8.6],shut:[9,11.4],end:12.2};
+function closing(tc,hp){ // hp: the hold, 0..1 (whitens the figure); tc: seconds after the hold completes (-1 while holding)
+  g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);g.setTransform(DPR*K,0,0,DPR*K,DPR*OX,DPR*OY);
+  if(DOOR==='eye')puck();
+  const w=tc<0?ez(hp):1,th=tc<0?0:Math.pow(sm(CL.turn[0],CL.turn[1],tc),1.6)*1.3*Math.PI*2,f=tc<0?1:1-ez((tc-CL.shrink[0])/(CL.shrink[1]-CL.shrink[0]));
+  const R=mul(RF,rot([.35,1,.25],th)),P=(v,r)=>[CX+v[0]*r*KF*U,CY+v[1]*r*KF*U,v[2]];
+  /* the signs go as the hold whitens the figure */
+  SIGNS.forEach(([e,n])=>{const a=.3*(1-w);if(a<=0)return;const v=ap(RF,e),q=P(v,AL*134/(AL*U*KF*s23));g.globalAlpha=a;g.drawImage(IMG[n],q[0]-34.5,q[1]-34.5,69,69);g.globalAlpha=1});
+  if(f>0.002){const segs=[];[[1,0,0],[0,1,0],[0,0,1]].forEach(e=>[1,-1].forEach(sg=>{const v=ap(R,e.map(x=>x*sg)),len=AL*f,far=1-sm(-.14,.14,v[2]),dash=far*(1-w);
+      const arm=Math.min(len,(AR-5.5));segs.push({v,a:0,b:arm,c:0,al:1,z:0});const st=arm+(AR+AG+5.5-arm)*(1-w)*f;
+      if(len>arm){if(dash<1)segs.push({v,a:st,b:len,c:1-w,al:1-dash,z:v[2]});
+        if(dash>0)[1,2,3].forEach(k=>segs.push({v,a:Math.max(k*(AR+AG)+DW/2,st),b:k*(AR+AG)+AR-DW/2,c:1-w,al:dash,z:v[2]-.001}))}}));
+    segs.sort((p,q)=>p.z-q.z).forEach(s=>{if(s.b>s.a)rod(P(s.v,s.a),P(s.v,s.b),AW*U,AW*U,s.c,s.al)})}
+  if(tc<0)return;
+  /* the dot that remains; then the doorway comes back round it and closes */
+  const op=sm(CL.open[0],CL.open[1],tc),sh=ez((tc-CL.shut[0])/(CL.shut[1]-CL.shut[0]));
+  if(DOOR==='eye'){const pr=LERP(DOT,8*SE,op);if(op>0)eye(op,1-sh,pr*(1-sm(.55,.85,sh)));else{g.fillStyle=INK;g.beginPath();g.arc(CX,CY,DOT,0,7);g.fill()}}
+  else{g.save();g.globalAlpha=op;g.translate(CX,CY);g.scale(SS,SS);g.translate(-350,-370);g.strokeStyle=INK;g.lineWidth=2/SS;g.stroke(STONE);g.restore();
+    g.globalAlpha=1-sm(CL.shut[0],CL.shut[1],tc);g.fillStyle=INK;g.beginPath();g.arc(CX,CY,DOT,0,7);g.fill();g.globalAlpha=1}
+}
+function rod(p1,p2,w1,w2,grey,al){
+  const L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);if(L<.01){g.globalAlpha=al;g.fillStyle=col(grey);g.beginPath();g.arc(p1[0],p1[1],Math.max(w1,w2)/2,0,7);g.fill();g.globalAlpha=1;return}
+  const nx=-(p2[1]-p1[1])/L,ny=(p2[0]-p1[0])/L,an=Math.atan2(ny,nx),a=w1/2,c=w2/2;
+  g.beginPath();g.moveTo(p1[0]+nx*a,p1[1]+ny*a);g.lineTo(p2[0]+nx*c,p2[1]+ny*c);g.arc(p2[0],p2[1],c,an,an+Math.PI,true);
+  g.lineTo(p1[0]-nx*a,p1[1]-ny*a);g.arc(p1[0],p1[1],a,an+Math.PI,an,true);g.closePath();
+  g.globalAlpha=al;g.fillStyle=col(grey);g.fill();g.globalAlpha=1}
+function col(k){const m=(a,b)=>Math.round(a+(b-a)*k);return `rgb(${m(250,74)},${m(249,72)},${m(246,69)})`}
+
+/* ---- the bell, at the burst ---- */
+let AC=null;
+function bell(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createGain();o.gain.value=.22;o.connect(AC.destination);
+  [[220,1,6],[440*1.19,.5,4],[220*2.76,.32,3],[220*5.4,.12,1.6]].forEach(([f,a,d])=>{const s=AC.createOscillator(),e=AC.createGain();s.frequency.value=f;s.connect(e);e.connect(o);
+    e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(a,t+.01);e.gain.exponentialRampToValueAtTime(.0001,t+d);s.start(t);s.stop(t+d+.1)})}catch(e){}}
+
+/* ---- the hold ---- */
+const HOLD=3;
+let mode='rest',p=0,down=false,t0=0,last=performance.now();
+/* v0.16: dream loads this page hidden and starts it at the touch, so its first frame is the eye already on the screen.
+   open (the morning tap): the eye opens and its pupil is the light (3 s); then dream asks you to tell it, with no figure in between.
+   close (the night hold): the figure whitens while you hold (let go and it fades back); then it draws in, the eye returns and closes */
+let PLAY='open',started=false,finished=false,T0=0,held=false;
+function finish(){if(finished)return;finished=true;try{parent.dreamDoorDone&&parent.dreamDoorDone()}catch(e){}}
+window.doorStart=w=>{fromDream();PLAY=w;started=true;finished=false;held=false;T0=performance.now();p=0;hc=0;mode=w==='close'?'done':'rest'};
+addEventListener('pointerdown',e=>{e.preventDefault();if(started&&!(PLAY==='close'&&mode==='done'))finish()}); /* a tap goes straight on */
+let auto=null; // for recording: window.__at(seconds) draws one frame of the whole sequence, hold included
+window.__at=s=>{auto=s;draw(performance.now())};
+let hc=0; // the closing hold
+function draw(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(auto!=null){const s=auto,e1=1+HOLD+TL.end,e2=e1+1.5;if(s<1)frame({mode:'rest',p:0,now:s*1000});else if(s<1+HOLD)frame({mode:'rest',p:(s-1)/HOLD,now:s*1000});else if(s<e1)frame({mode:'run',tb:s-1-HOLD,now:s*1000});
+    else if(s<e2)frame({mode:'run',tb:TL.end,now:s*1000});else if(s<e2+HOLD)frame({mode:'close',tc:-1,hp:(s-e2)/HOLD});else frame({mode:'close',tc:s-e2-HOLD,hp:1});return}
+  if(!started){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);return}
+  if(PLAY==='open')down=true;else{try{down=!!(parent.dreamHolding&&parent.dreamHolding())}catch(e){down=false}}
+  if(mode==='rest'){p=down?p+dt/HOLD:Math.max(0,p-dt/1.2);if(p>=1){p=1;mode='run';t0=now;bell();if(PLAY==='open')finish() /* dream's morning: the eye open, the light in it; then straight to telling */}frame({mode:'rest',p,now})}
+  else if(mode==='run'){const tb=(now-t0)/1000;frame({mode:'run',tb,now});if(tb>TL.end){mode='end';finish()}}
+  else if(mode==='end')frame({mode:'run',tb:TL.end,now});
+  else if(mode==='done'){hc=down?hc+dt/HOLD:Math.max(0,hc-dt/.6);if(down)held=true;if(hc>=1){hc=0;mode='close';t0=now}
+    if(hc>0)frame({mode:'close',tc:-1,hp:hc});else frame({mode:'run',tb:TL.end,now});
+    if(held&&!down&&hc<=0){held=false;started=false;try{parent.dreamDoorCancel&&parent.dreamDoorCancel()}catch(e){}}}
+  else if(mode==='close'){const tc=(now-t0)/1000;frame({mode:'close',tc,hp:1});if(tc>CL.end){mode='over';finish()}}
+  else if(mode==='over')frame({mode:'close',tc:CL.end,hp:1});
+}
+function loop(now){if(auto==null)draw(now);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
