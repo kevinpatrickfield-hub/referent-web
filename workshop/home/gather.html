@@ -210,7 +210,7 @@ function letters(phase,id,who,done){L={phase,id,who,done,rec:null,chunks:[],t0:0
   get(`${id}:${phase}:${S.me}`).then(v=>{if(v)listen()}); /* already sent: straight to listening */
   openSheet('letters')}
 hold($('lC'),900,async()=>{if(!L||L.rec||L.listening)return;
-  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){$('lHint').textContent='the microphone is off';return}
+  const st=(await referentSign.micOr({back:'go back'})).st;if(!st||!L)return;
   const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
   const r=new MediaRecorder(st,mt?{mimeType:mt}:{});L.rec=r;L.chunks=[];r.ondataavailable=e=>e.data&&e.data.size&&L.chunks.push(e.data);
   r.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(L.chunks,{type:r.mimeType||mt||'audio/webm'});put(`${L.id}:${L.phase}:${S.me}`,b).then(()=>{L.rec=null;$('lG').style.transition='opacity .8s';$('lG').style.opacity=1;listen()})};

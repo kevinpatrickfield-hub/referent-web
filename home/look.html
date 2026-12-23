@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .day.taken{background:var(--dim);border-color:var(--dim)}
 .day.today{border-color:var(--ink)}
 .day .part{position:absolute;left:0;right:0;bottom:0;background:var(--dim);transition:height .9s ease} /* today's windows so far, filling its square from below */
-#gals{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:3}#gals button{width:9px;height:9px;padding:0;background:var(--ink);opacity:.85}#gals button.dark{background:none;border:1.3px solid var(--ink)}#gals button.seen{background:none;border:1.3px solid #4a4845;opacity:1;pointer-events:none}#gals button.wait{width:12px;height:12px} /* a gallery complete: a small white square for each, under the days; a tap plays it again (Kevin, Dec 21) */
+#gals{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:3}#gals button{width:9px;height:9px;padding:0;background:var(--ink);opacity:.85}#gals button.shut{background:#4a4845;opacity:1}#gals button.dark{background:none;border:1.3px solid var(--ink)}#gals button.seen{background:none;border:1.3px solid #4a4845;opacity:1;pointer-events:none}#gals button.wait{width:12px;height:12px} /* a gallery complete: a small white square for each, under the days; a tap plays it again (Kevin, Dec 21) */
 #keep{position:absolute;inset:0;background:#000;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;opacity:0;transition:opacity .9s ease}#keep.on{opacity:1}#keep p{margin:0;color:var(--info);font-size:15px;font-style:italic}#keep .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:330px}#keep .row button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px;color:var(--info);font-size:11px}#keep .row i{display:block;width:34px;height:34px;border:1.5px solid var(--grey);background:var(--dim)}#keep .row button:active i{border-color:var(--ink)}
 .day img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:0;transition:opacity 1.4s ease}
 .day img.in{opacity:1}
@@ -180,6 +180,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 
 <script>
 {
+window.__t=c=>eval(c); /* for the screenshot tests */
 const DAYS=21,DEVELOP=3,NOTE_MAX=200;
 const BEGIN_MS=5000,DAY_MS=3000,SHOT_MS=3000,AGAIN_MS=3000,DELAY=500,TAP_MS=400;
 /* a sample gallery, from the test menu (Kevin, Dec 22): ?sample&clip=7|10|20. Its own storage, wiped as it opens and after
@@ -280,7 +281,7 @@ function aroundPath(cx,cy,s,p){if(p<=0)return'';const h=s/2,pt=[[cx-h,cy-h],[cx+
 const SIGN=44,SQ=44,CX=180,SQ_Y=180,MID=206.5;
 const sign=$('sign'),around=$('around'),daysEl=$('days');
 /* notice's sign is the four corners, as on the home (Kevin, Dec 19: back from the square); a hold draws all four in white at once */
-const CH=20*2.5,CA=14*2.5,CW=3.33*2.5; /* no stone in the practices: the sign alone, much bigger, where the stone was; the stone is the logo now (Kevin, Dec 20) */
+const CH=20*3,CA=14*3,CW=3.33*2.5; /* a little bigger with the new signs, so the closed square holds its own beside the others (Dec 23) */ /* no stone in the practices: the sign alone, much bigger, where the stone was; the stone is the logo now (Kevin, Dec 20) */
 /* the hold runs once round the square at an even pace, clockwise from the upper left, drawing only where the corners
    are: the gaps between them take their time too, so it never jumps (Kevin, Dec 20) */
 /* the light moves through the gaps between corners at twice its speed along them, so it never seems to jump (Kevin, Dec 22) */
@@ -295,7 +296,9 @@ function cornersPart(cx,cy,h,arm,p){if(p<=0)return'';const L=gapPace(p,2*arm,2*h
   return d}
 function drawSign(p,rise){ // before a journey the stone is empty (Kevin, Dec 15); a hold draws the corners in white
   if(p>=1){drawSquare(true,0);return}drawSquare(false,0);around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
-function drawSquare(white,p){sign.innerHTML='<path d="'+cornersPath(CX,SQ_Y,CH,CA)+'" stroke="'+(white?'#faf9f6':'#4a4845')+'" stroke-width="'+CW+'"/>'; /* the corners rest grey; the hold sketches them white (Kevin, Dec 20) */
+/* the new sign (Dec 23): the corners come in a third with each of the day's photos, and close into a square once they're all taken */
+const NEWSIGN=true,nsQ=()=>{try{return J.start?Math.min(1,countOn(today())/PER):0}catch(e){return 0}};
+function drawSquare(white,p){const q=NEWSIGN?nsQ():0;sign.innerHTML=NEWSIGN?`<g transform="translate(${CX} ${SQ_Y}) scale(${(CH/30).toFixed(3)})" stroke-linecap="round" stroke-linejoin="round">${referentSign.prog('notice',white||q>=1?'#faf9f6':q>0&&p>0?`rgb(${[74,72,69].map((v,i)=>Math.round(v+([250,249,246][i]-v)*p)).join(',')})`:'#4a4845',q)}</g>`:'<path d="'+cornersPath(CX,SQ_Y,CH,CA)+'" stroke="'+(white?'#faf9f6':'#4a4845')+'" stroke-width="'+CW+'"/>';if(q>0)p=0; /* the corners rest grey; the hold sketches them white (Kevin, Dec 20) */
   around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
 
 J.len=LEN; /* every gallery is 21: one window a day, 3 rows of 7 days */
@@ -308,6 +311,9 @@ let daysShown=null,shownFirst3=false,opening=false,hold=0,camOpen=false,lastMode
    meanwhile. J.gals: [{keys, shots, pos, at}] waiting, or {seen:1} once watched. J.galBase: full days already made into
    galleries this journey, so the days and the 21 still count */
 J.gals=J.gals||[];
+/* the ending (Kevin, Dec 22): the 3 galleries of 21 days open together, at the end, and are watched one at a time. A gallery waits, shut, until its 3 are made. Galleries made before this change stay open (J.gal3) */
+if(!J.gal3){J.gal3=Date.now();save()}
+const galOpen=i=>{const G=J.gals[i];if(!G||G.seen)return true;if(G.old||(G.at||0)<J.gal3)return true;return Math.floor(i/3)*3+3<=J.gals.length};
 function rollGals(){if(SAMPLE)return false;let ch=false;for(;;){const ds=galDays();if(ds.length<7)break;const take=ds.slice(0,7),keys=take.flatMap(dayKeys),shots={};
     keys.forEach(k=>{shots[k]=J.shots[k];delete J.shots[k]});J.gals.push({keys,shots,pos:0,at:Date.now()});J.galBase=(J.galBase||0)+7;ch=true}
   if(ch)save();return ch}
@@ -381,7 +387,7 @@ async function openCam(){
   $('camMsg').textContent='';vfDraw(0);
   const VID={facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},gum=c=>navigator.mediaDevices.getUserMedia(c);
   /* camera and microphone asked for together, one prompt; the microphone is kept for the words after the photo (Kevin, Dec 21) */
-  const got=DARK?Promise.resolve(null):navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?gum({video:VID,audio:voiceOK()}).catch(()=>gum({video:VID,audio:false})).then(s=>s,()=>null):Promise.resolve(null);
+  const got=DARK?Promise.resolve(null):navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?(voiceOK()?referentSign.mic({video:VID,audio:true}):gum({video:VID,audio:false})).catch(()=>gum({video:VID,audio:false})).then(s=>s,()=>null):Promise.resolve(null);
   // locked in: the stone fades and the corners grow out into the window (Kevin, Dec 19)
   around.setAttribute('d','');
   await new Promise(ok=>{const t0=performance.now(),D=1500;const st=()=>{const q=Math.min(1,(performance.now()-t0)/D),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
@@ -454,7 +460,7 @@ async function startVoice(){vWait=false;const st=$('nStage');
   const n=J.voiceN||0;$('nHint').textContent=n<3?'tap when done':'';
   vSpoke=false;vEnding=false;vChunks=[];
   if(micKeep&&micKeep.getAudioTracks().some(t=>t.readyState==='live')){vStream=micKeep;micKeep=null}
-  else try{vStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){vStream=null}
+  else try{vStream=await referentSign.mic()}catch(e){vStream=null}
   if(!vStream||!pending){if(!pending)return;st.hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),100);return} /* no microphone: type instead */
   const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
   try{vRec=new MediaRecorder(vStream,type?{mimeType:type}:undefined)}catch(e){vRec=new MediaRecorder(vStream)}
@@ -491,8 +497,8 @@ $('nIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();c
 /* the galleries done, under the days: a small square each (outlined for the dark one); let go, so nothing plays */
 function galsDraw(m){const g=(J.gals||[]).map((x,i)=>x?i:-1).filter(i=>i>=0),el=$('gals');
   el.style.top=(292+3*17+2*9+12)+'px';el.style.opacity=m==='end'||m==='none'&&!g.length?0:1;el.style.pointerEvents=m==='end'?'none':'';
-  const h=g.map(i=>{const G=J.gals[i];return `<button data-g="${i}" class="${G.seen?'seen':'wait'}" aria-label="${G.seen?'gallery '+(i+1)+', watched':'gallery '+(i+1)+', waiting'}"></button>`}).join('');if(el.innerHTML!==h)el.innerHTML=h}
-$('gals').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const G=J.gals[+b.dataset.g];if(!G||G.seen||!G.keys||G.pos>=G.keys.length)return;SHOW=G;SHOW.wait=1;openOne(G.pos||0,true)});
+  const h=g.map(i=>{const G=J.gals[i];return `<button data-g="${i}" class="${G.seen?'seen':galOpen(i)?'wait':'shut'}" aria-label="${G.seen?'gallery '+(i+1)+', watched':galOpen(i)?'gallery '+(i+1)+', waiting':'gallery '+(i+1)+', opens with the 21 days'}"></button>`}).join('');if(el.innerHTML!==h)el.innerHTML=h}
+$('gals').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const G=J.gals[+b.dataset.g];if(!G||G.seen||!G.keys||G.pos>=G.keys.length||!galOpen(+b.dataset.g))return;SHOW=G;SHOW.wait=1;openOne(G.pos||0,true)});
 /* a window of a gallery has played: it's deleted, and the gallery carries on from the next */
 async function passOne(i){const G=SHOW;if(!G||!G.wait)return;const k=G.keys[i],x=k&&G.shots[k];if(i+1>(G.pos||0))G.pos=i+1;
   if(x){for(const id of [x.id,x.voice&&x.voice.id])if(id){try{await delPhoto(id)}catch(e){}if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}}delete G.shots[k]}
@@ -561,7 +567,7 @@ press($('again'),{ms:AGAIN_MS,wait:0,back:300,draw:p=>{againP=p;drawCorners($('a
 /* the words never take you out; only the symbol does (Kevin, Dec 19) */
 const HOW=[['1 · Look','Each day, press and hold the screen, and the camera opens. Hold again: as the corners close in, the photo is taken.'],
   ['2 · Notice','Then say what is here, in a few words, or skip.'],
-  ['3 · Let it go','You won\'t see the photos. Every 7 full days make a gallery.'],
+  ['3 · Let it go','You won\'t see the photos. Every 7 full days make a gallery, and after 21 days all 3 open.'],
   ['4 · Watch','Play a gallery when you like. It plays through once, with what you said, and each window is deleted as it passes.']];
 const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, one meeting.</p><p><b>unseen</b> — so you look at the world, not the picture.</p><p><b>3 days</b> — long enough to forget, and see again.</p></div>';
 /* two pages, swiped, nothing scrolls: steps 1-2, steps 3-4. By design and 一期一会 (ichi-go ichi-e) moved to notice's lesson under orient (Dec 16) */

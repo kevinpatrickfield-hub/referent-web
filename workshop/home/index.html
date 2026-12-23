@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="referent">
+<meta name="apple-mobile-web-app-title" content="workshop">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>referent</title>
+<title>referent workshop</title>
 <style>
 /* referent: the combined app. The home is the six signs standing alone, in a column; each sign opens its
    practice. Everything happens inside the Light Phone's screen (360 x 413), scaled up and centred on the
@@ -42,11 +42,13 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 
 .sign.empty{pointer-events:none}
 .sign svg{position:absolute;left:50%;top:50%;width:69px;height:69px;margin:-34.5px 0 0 -34.5px;overflow:visible;transition:opacity .6s ease}
-.sign.dim svg{opacity:.22}
+.sign.dim svg{opacity:.22}.sign svg.dy.d{opacity:0;transition:opacity 2.4s ease .5s}.sign.today svg.dy.d{opacity:1}.sign.today svg.dy.o{opacity:0;transition:opacity 2.4s ease .5s}.sign.snap svg.dy{transition:none!important}.sign.snap svg.dy *{transition:none!important}
+/* notice and know collapse (Dec 23): the corners slide in and meet, then the closed shape takes over */.sign svg.dy .cp{transition:transform 1.6s ease .5s}.sign.today svg.dy.o .cp{transform:translate(var(--tx),var(--ty))}.sign.today svg.dy.o.dy-know,.sign.today svg.dy.o.dy-notice{transition:opacity .5s ease 2.1s}.sign svg.dy.d.dy-know,.sign svg.dy.d.dy-notice{transition:opacity .5s ease 1.9s} /* done today: the sign completes itself, slowly (Dec 22) */
+#black{position:fixed;inset:0;background:#000;z-index:60;opacity:0;pointer-events:none;transition:opacity 3s ease}#black.on{opacity:1;pointer-events:auto} /* everything done today: home goes dark; a touch brings it back */
 .sign .nm{position:absolute;left:50%;top:calc(50% + 50px);transform:translateX(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .sign .nm.on{opacity:1}
 /* wordless: the corner is empty; holding it 5 s opens the test settings */
-#dev{white-space:pre;position:fixed;left:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px 12px calc(env(safe-area-inset-left,0px) + 18px);z-index:6;font:inherit;font-size:15px;letter-spacing:.04em;color:#5a5855;background:none;border:0} /* developer settings: a small "dev" button, top left (Kevin, Dec 21) */#dev{transition:opacity .4s ease}body:has(#home.away) #dev,body:has(#rsf.on) #dev,body:has(#test:not([hidden])) #dev{opacity:0;pointer-events:none} /* on the home only */
+#dev{white-space:pre;position:fixed;left:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px 12px calc(env(safe-area-inset-left,0px) + 18px);z-index:6;font:inherit;font-size:15px;letter-spacing:.04em;color:#5a5855;background:none;border:0} /* developer settings: a small "dev" button, top left (Kevin, Dec 21) */#dev{transition:opacity .4s ease}body:has(#home.away) #dev,body:has(#rsf.on) #dev,body:has(#test:not([hidden])) #dev{opacity:0;pointer-events:none} /* on the home only */body.nodev #dev{display:none} /* the real app has no dev line, so it feels like the journey itself; the workshop keeps it, and so does a phone with unlock or all open still on, so it can be turned off (Kevin, Dec 23) */
 /* a practice: its own frame, the Light Phone's size */
 .frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;color-scheme:dark;opacity:0;transition:opacity .6s ease-in-out;pointer-events:none}
 .frame.on{opacity:1;pointer-events:auto}
@@ -58,6 +60,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 #hname{position:absolute;left:14px;bottom:14px;color:var(--info);font-size:12px;pointer-events:none}
 #out svg{width:34px;height:34px;overflow:visible;opacity:.6}#out svg.arr{width:30px;height:30px;opacity:1}#out svg.own{width:30px;height:30px;opacity:.6}
 /* test settings: hold the corner name 5 s */
+#wsTag{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);top:calc(env(safe-area-inset-top,0px) + 12px);font-size:15px;letter-spacing:.04em;color:#faf9f6;pointer-events:none;z-index:5}
 #test{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1));transform-origin:0 0;background:#000;z-index:8;display:flex;align-items:center;justify-content:center}
 #test div{display:flex;flex-direction:column;align-items:flex-start}
 #test button{padding:10px 0;font-size:16px}
@@ -73,17 +76,6 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 .hbox{max-width:300px}.hbox p{margin:0 0 22px;font-size:19px;line-height:1.5}.hbox b{font-weight:500}
 .hbox .sub{color:var(--grey);font-size:16px}.hbox .ok{color:var(--dim);font-size:13px;margin:10px 0 0}
 .shr{width:17px;height:21px;vertical-align:-3px;margin:0 2px}
-/* bloom: the talk's circle alone in the top-right corner of home, with its time under it, only when a talk is near (Kevin, Dec 22) */
-#talk{position:fixed;right:calc(env(safe-area-inset-right,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 30px);width:56px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;transition:opacity .6s ease}
-#talk[hidden]{display:none}#talk svg{width:26px;height:26px;overflow:visible}#talk span{font-size:11px;color:var(--grey);white-space:nowrap}
-body:has(#home.away) #talk,body:has(#talkP.on) #talk,body:has(#test:not([hidden])) #talk{opacity:0;pointer-events:none}
-
-#talkP{position:fixed;inset:0;z-index:7;background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 180px) 44px 0;text-align:center}
-#talkP.on{opacity:1;pointer-events:auto}
-#talkP .c{width:44px;height:44px;margin-bottom:22px}#talkP h2{font-weight:400;font-size:17px;color:var(--ink);margin:0 0 8px}
-#talkP .wh{font-size:13px;color:var(--grey);margin:0}#talkP .jn{width:100%;max-width:302px;border:1.5px solid var(--ink);border-radius:24px;padding:13px 0;font-size:16px;color:var(--ink);margin-top:18px;opacity:.35}
-#talkP .op{font-size:12px;color:var(--grey);margin:10px 0 0}#talkP .ab{font-size:13px;color:var(--grey);line-height:1.6;margin:34px 0 0}
-#talkP .ast{position:fixed;right:calc(env(safe-area-inset-right,0px) + 22px);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);width:34px;height:34px}#talkP .ast svg{width:30px;height:30px}
 #out.busy{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease}
 </style>
 <style>html.boot body{opacity:0}html.reveal body{transition:opacity .7s ease}</style>
@@ -95,11 +87,9 @@ body:has(#home.away) #talk,body:has(#talkP.on) #talk,body:has(#test:not([hidden]
   <div id="home"><span id="hname" hidden>referent</span><!-- the name moved to the list's title (Kevin, Dec 20) -->
     <button id="centre" aria-label="origin"></button>
     <div id="pips" hidden></div><!-- the small circles, gone: the axes show progress now (Kevin, Dec 17) -->
-    <div id="signs"></div>
+    <div id="signs"></div><div id="black"></div>
   </div>
   <button id="out" aria-label="back"></button>
-  <button id="talk" aria-label="a live talk" hidden></button>
-  <section id="talkP" aria-label="a live talk"></section>
   <section id="test" hidden>
     <div>
       <span class="h">test settings</span>
@@ -112,6 +102,8 @@ body:has(#home.away) #talk,body:has(#talkP.on) #talk,body:has(#test:not([hidden]
       <button id="tGather" hidden>gather</button> <!-- the old circle gather, off the menu (Kevin, Dec 22) -->
       <button id="tPhoto"></button>
       <button id="tTalk"></button>
+      <button id="tInvite">droplet: I was invited</button>
+      <button id="tDrop">try the drop, with your voice</button>
       <button id="tDreamOpen">open dream</button>
       <span class="nm">sample gallery</span><span><button class="tSam" data-c="7">7 s</button> <button class="tSam" data-c="10">10 s</button> <button class="tSam" data-c="20">20 s</button></span>
       <button id="tReset">reset everything</button>
@@ -130,9 +122,12 @@ body:has(#home.away) #talk,body:has(#talkP.on) #talk,body:has(#test:not([hidden]
 <script src="research.js"></script>
 <script src="keep.js"></script>
 <script src="night.js"></script>
+<script src="voice.js"></script>
+<script src="water.js"></script>
+<script src="droplet.js"></script>
 <script>
 {
-const VERSION='2.90',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.13',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -216,27 +211,38 @@ const bare=g=>referentSign.svg(SN[g]); /* every sign at one stroke weight, from 
 const cpOf=id=>{const j=read('referent-workshop-'+id);return j?(j.cp||0):0};
 /* no stages (Kevin, Dec 22): 21 full days of a practice open the next. Anything open before stays open: what each rule
    said under 7 days is kept once, in H.kept, and from then on whatever has opened is kept there too, so nothing closes */
-const restFull=()=>{const j=read('referent-workshop-rest');return j?Object.values(j.m||{}).filter(v=>v>=20).length:0};
+const restFull=()=>{const j=read('referent-workshop-rest');return j?Object.keys(j.m||{}).filter(d=>j.m[d]>=(j.from12&&d<j.from12?20:12)).length:0}; /* know: 12 minutes a day, 20 before the change (as in rest.html) */
 const was7={
   arrive:()=>{const j=read('referent-workshop-arrive');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)},
   begin:()=>{const j=read('referent-workshop-begin');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)},
   look:()=>{const j=read('referent-workshop-look');return !!j&&((j.cp||0)>=1||j.number>1)},
   rest:()=>cpOf('rest')>=1};
 const DAYS21=()=>21; /* the same 21 as referentPlan in words.js */
-const arrTotal=j=>{const full=m=>Object.keys(m||{}).filter(d=>(m[d]||[]).length>=7).length;return (j.prevFull||0)+full(j.sits)+(j.past||[]).reduce((a,p)=>a+full(p.sits),0)}; /* as referentArriveTotal in words.js */
+const arrNeed=(j,d)=>j&&j.from3&&d<j.from3?7:3; /* as referentArriveNeed in words.js: 3 a day, 7 before the change */
+{try{const j=read('referent-workshop-arrive');if(j&&!j.from3){const t=new Date();j.from3=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');localStorage.setItem('referent-workshop-arrive',JSON.stringify(j))}}catch(e){}} /* once: the day arrive became 3 a day */
+const arrTotal=j=>{const full=m=>Object.keys(m||{}).filter(d=>(m[d]||[]).length>=arrNeed(j,d)).length;return (j.prevFull||0)+full(j.sits)+(j.past||[]).reduce((a,p)=>a+full(p.sits),0)}; /* as referentArriveTotal in words.js */
+/* become: any complete days, not in a row (Kevin, Dec 22: a missed day never starts it over) */
+const becomeDays=()=>{const j=read('referent-workshop-begin');if(!j)return 0;return Object.keys(j.lists||{}).filter(d=>{const l=j.lists[d];return Array.isArray(l)&&l.filter(x=>x&&x.d).length>=(j.from2&&d<j.from2?3:2)}).length}; /* 2 a day, 3 before the change (as in begin.html) */
 const rule21={
   arrive:()=>{const j=read('referent-workshop-arrive');return !!j&&(arrTotal(j)>=DAYS21()||!!j.closed)},
-  begin:()=>{const j=read('referent-workshop-begin');return !!j&&((j.cp||0)>=3||!!j.closed||j.number>1)},
+  begin:()=>{const j=read('referent-workshop-begin');return !!j&&((j.cp||0)>=3||becomeDays()>=DAYS21()||!!j.closed||j.number>1)},
   look:()=>{const j=read('referent-workshop-look');return !!j&&((j.cp||0)>=3||j.number>1)},
   rest:()=>restFull()>=DAYS21()};
 /* 7 full days open the next practice; 21 complete it (Dec 22: a proposal, OPEN_DAYS, easy to change) */
 const OPEN_DAYS=7;window.referentOpenDays=OPEN_DAYS;
+/* what opens the later things (Kevin, Dec 22: spread out, so nothing opens together). The numbers live here only */
+const OPENS={incenseArrive:7,dropletPoems:3,cupDroplets:1,dropletArrive:7,witnessWonders:3,flowDays:21,streamFlows:1,dreamFlows:3};window.referentOpens=OPENS;
 const rule7={
   arrive:()=>{const j=read('referent-workshop-arrive');return !!j&&(arrTotal(j)>=OPEN_DAYS||!!j.closed)},
-  begin:()=>{const j=read('referent-workshop-begin');return !!j&&((j.cp||0)>=1||!!j.closed||j.number>1)},
+  begin:()=>{const j=read('referent-workshop-begin');return !!j&&((j.cp||0)>=1||becomeDays()>=OPEN_DAYS||!!j.closed||j.number>1)},
   look:()=>{const j=read('referent-workshop-look');return !!j&&((j.cp||0)>=1||j.number>1)},
   rest:()=>restFull()>=OPEN_DAYS};
-const kept=id=>{if(H.kept&&H.kept[id])return true;if(!rule7[id]())return false;H.kept=H.kept||{};H.kept[id]=1;try{save()}catch(e){}return true};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const openedOn=id=>{H.openOn=H.openOn||{};H.openOn[id]=today()}; /* the day each thing was first seen open, so two never open on one day (Dec 22) */
+/* one new thing a day (Kevin, Dec 22): if something else opened today, the next waits until tomorrow. waits: what's ready but waiting */
+const waits=new Set();let noGate=0;
+const mayOpen=id=>{if(noGate)return true;const o=H.openOn||{},t=today();if(Object.keys(o).some(k=>k!==id&&o[k]===t)){waits.add(id);return false}return true};
+const kept=id=>{if(H.kept&&H.kept[id])return true;if(!rule7[id]())return false;if(!mayOpen(id))return false;H.kept=H.kept||{};H.kept[id]=1;openedOn(id);try{save()}catch(e){}return true};
 const passed={
   arrive:()=>kept('arrive'),
   begin:()=>kept('begin'),
@@ -244,6 +250,7 @@ const passed={
   ask:()=>{const j=read('referent-workshop-ask');return !!j&&Object.keys(j.done||{}).length>=7}, // all 7 of wonder's practices (Kevin, Dec 20; was 3) // the first 3 days in a row, after the first session
   rest:()=>kept('rest'),
   witness:()=>{const j=read('referent-workshop-witness');return !!j&&Object.keys(j.done||{}).length>=1},
+  wonder1:()=>{if(H.kept&&H.kept.witness)return true;const j=read('referent-workshop-ask');if(!(j&&Object.keys(j.done||{}).length>=OPENS.witnessWonders))return false;if(!mayOpen('witness'))return false;H.kept=H.kept||{};H.kept.witness=1;openedOn('witness');try{save()}catch(e){}return true}, /* 3 of wonder's practices open witness (Dec 22); once open it stays open */
 };
 /* once (2.70): whatever the 7-day rule had open is kept open */
 if(!H.m270){H.m270=1;H.kept=H.kept||{};Object.keys(was7).forEach(id=>{try{if(was7[id]())H.kept[id]=1}catch(e){}});save()}
@@ -262,7 +269,7 @@ const APPS=[ // in the order they open; where each sits is POS above (Kevin, Dec
   {id:'look',sign:'corners',page:'look.html',after:'begin'},
   {id:'rest',sign:'know',page:'rest.html',after:'look'},
   {id:'ask',sign:'dots',page:'practice.html?p=wonder',after:'rest'}, /* wonder and witness: the timer's practices, in the app (Kevin, Dec 20) */ /* wonder and witness are sketches for now (Kevin, Dec 19); ask.html and witness.html are kept */
-  {id:'witness',sign:'rings',page:'practice.html?p=witness',after:'rest'}, /* wonder and witness open together, a pair (Kevin, Dec 20) */
+  {id:'witness',sign:'rings',page:'practice.html?p=witness',after:'wonder1'}, /* witness opens after one complete wonder practice, so nothing opens alongside wonder (Kevin, Dec 22; they opened together, a pair, since Dec 20) */
 ];
 const ORIENT={id:'orient',page:'orient.html'}; // the lessons
 const FLOW={id:'flow',page:'../flow/index.html'};
@@ -282,9 +289,10 @@ window.referentReflectReady=()=>true;
 const lit=a=>H.all||(a.id==='arrive'?begun():!a.after||passed[a.after]());
 /* the 7-day series (Kevin, Dec 20): 7 days each of arrive, become, notice and know, and 7 of wonder's practices; witness never blocks.
    Until all are through, each practice rests after its first 7; then the 21 days open, and flow, carry and the puck */
-window.referentSevenAll=()=>H.all||['arrive','begin','look','rest'].every(id=>passed[id]())&&complete.ask();
+window.referentSevenAll=()=>window.referentFlowOpen(); /* the name is old: it now means flow is open (see OPENS) */
 $('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,R=134,x=180+R*Math.cos(an),y=210+R*Math.sin(an); /* v1.29: the whole figure 15% bigger, to fill the screen, and centred in it; the six signs one size, all the same distance out (Kevin: the depth is in the axes only) (Kevin, Dec 19) */ /* the far signs a little closer in, for depth (Kevin, Dec 19) */
-  return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?bare(a.sign):''}<span class="nm"></span></button>`}).join('');
+  const n=SN[a.sign],dy=k=>`<svg viewBox="-50 -50 100 100" class="dy ${k?'d':'o'} dy-${n}" aria-hidden="true">${referentSign.day(n,'#faf9f6',k)}</svg>`; /* the day's sign: open, and done over it (Dec 22) */
+  return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?dy(0)+dy(1):''}<span class="nm"></span></button>`}).join('');
 /* orient: six half-axes from the centre, one per practice. At the centre, in a small gap, a small asterisk of six even
    arms, always white: the still point (Kevin, Dec 17). New things are marked in orient's list. An axis turns white when both its practices are complete */
 const AR=28,AG=12,AW=11,DW=8,AL=4*AR+3*AG; /* the far dashes a little thinner than the front lines, for depth (Kevin, Dec 17) */ /* the asterisk as thick as the axes; every half starts after the same gap (Kevin, Dec 17) */ /* each far half: 3 dashes as long as the asterisk's arms (Kevin, Dec 17) */ /* the asterisk a little smaller and thinner than the axes (Kevin, Dec 17) */ /* the near halves run on from the asterisk's arms, touching it (Kevin, Dec 17) */ /* the far halves are dashes, each as long as the centre's arms, so every arm starts from the still point (Kevin, Dec 17) */
@@ -329,16 +337,37 @@ const first=()=>!H.all&&seenOf('arrive')==null;
    how-to has changed since its lesson was last read, and the asterisk in orient shows which */
 const anyNew=()=>APPS.some(a=>{if(a.id==='witness'||!lit(a))return false;const h=window.referentHow(a.id),st=h?h.stage:0,v=seenOf(a.id);return v==null||+v!==st})||(lit(APPS[2])&&seenOf('referent')==null); /* the 2 ways of knowing is notice's second page now */
 window.referentDone=()=>APPS.map(a=>!!complete[a.id]());
-function render(){
+/* done today (Dec 22): each practice's own day, in its own storage (with its test offset) */
+const dk=off=>{const t=new Date();t.setDate(t.getDate()+(off||0));return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const DONE_TODAY={
+  arrive:()=>{const j=read('referent-workshop-arrive');if(!j)return false;const k=dk(j.off);return (j.sits&&j.sits[k]||[]).length>=arrNeed(j,k)},
+  begin:()=>{const j=read('referent-workshop-begin');if(!j)return false;const k=dk(j.off),l=j.lists&&j.lists[k];return Array.isArray(l)&&l.filter(x=>x&&x.d).length>=(j.from2&&k<j.from2?3:2)},
+  look:()=>{const j=read('referent-workshop-look');if(!j)return false;const k=dk(j.off),ks=[...Object.keys(j.shots||{}),...(j.gals||[]).flatMap(g=>g&&g.keys||[])];return ks.filter(x=>x.slice(0,10)===k).length>=3},
+  rest:()=>{const j=read('referent-workshop-rest');if(!j)return false;const k=dk(j.off);return ((j.m||{})[k]||0)>=(j.from12&&k<j.from12?20:12)},
+  ask:()=>{const j=read('referent-workshop-ask');if(!j)return false;const k=dk(j.off);return Object.keys(j).filter(x=>/^done/.test(x)).some(x=>Object.values(j[x]||{}).some(v=>typeof v==='number'&&dk(0)===k&&new Date(v).toDateString()===new Date().toDateString()))},
+  witness:()=>{const j=read('referent-workshop-witness');if(!j)return false;return Object.keys(j).filter(x=>/^done/.test(x)).some(x=>Object.values(j[x]||{}).some(v=>typeof v==='number'&&new Date(v).toDateString()===new Date().toDateString()))}};
+window.referentDoneToday=()=>APPS.map(a=>{try{return lit(a)&&DONE_TODAY[a.id]()}catch(e){return false}});
+const DAILY=['arrive','begin','look','rest']; /* wonder and witness aren't daily: they never hold the dark back */
+function dayState(){const t=dk(0);if(!H.dayShown||H.dayShown.d!==t)H.dayShown={d:t,ids:[]};const dn=window.referentDoneToday();let ch=false;
+  APPS.forEach((a,i)=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);if(!b)return;const was=H.dayShown.ids.includes(a.id);
+    if(dn[i]&&was){b.classList.add('snap','today');requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.remove('snap')))}
+    else if(dn[i]){setTimeout(()=>b.classList.add('today'),400);H.dayShown.ids.push(a.id);ch=true}
+    else b.classList.remove('today')});
+  if(ch)save();
+  const all=APPS.every((a,i)=>!DAILY.includes(a.id)||!lit(a)||dn[i])&&dn[0];let nw=false;try{nw=anyNew()}catch(e){}
+  if(all&&!nw&&H.darkOn!==t&&!$('black').classList.contains('on'))setTimeout(()=>{if(!H.open&&!document.querySelector('#rs.on'))$('black').classList.add('on')},ch?4200:1500)} /* not while reflect's question is up */
+$('black').onclick=()=>{$('black').classList.remove('on');H.darkOn=dk(0);save()};
+function render(){try{window.referentOpenInOrder&&window.referentOpenInOrder()}catch(e){}
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a))}); /* arrive is white from the very first open: the one thing to hold (Dec 22) */
   $('centre').classList.toggle('first',asked()&&(first()||anyNew()));$('centre').classList.toggle('rest',!asked());
   const done=window.referentDone();$('centre').querySelectorAll('[data-i]').forEach(l=>{const q=+l.dataset.i;l.classList.toggle('on',done[AT[q]]&&done[AT[(q+3)%6]])});
   $('pips').querySelectorAll('.pip').forEach(p=>{const k=AT[+p.dataset.i],a=APPS[k],ok=done[k]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[k])});
   $('tDev').textContent=dev()?'unlock everything: on':'unlock everything: off';
   $('tReal').textContent='all open, real time: '+(H.all&&!H.tester?'on':'off');
-  $('ver').textContent='referent v'+VERSION+' · '+COPYNAME;$('dev').textContent='dev  v'+VERSION+(COPYNAME==='workshop'?'  workshop':''); /* the version beside dev, so Kevin knows which one he has (Dec 22) */$('build').textContent='v'+VERSION;
+  $('ver').textContent='referent v'+VERSION+' · '+COPYNAME;if(COPYNAME==='workshop'&&!$('wsTag')){const t=document.createElement('div');t.id='wsTag';t.textContent='workshop';document.body.appendChild(t)} /* the workshop says so on its home page, so it's never mistaken for the real app (Dec 23) */$('dev').textContent='dev  v'+VERSION+(COPYNAME==='workshop'?'  workshop':''); /* the version beside dev, so Kevin knows which one he has (Dec 22) */$('build').textContent='v'+VERSION;document.body.classList.toggle('nodev',COPYNAME!=='workshop'&&!H.all&&!H.tester);window.referentVersion='v'+VERSION+' · '+COPYNAME;
   window.referentTester=H.tester;
-  bar();try{talkCorner()}catch(e){}
+  bar();try{referentDroplet.top()}catch(e){}
+  try{dayState()}catch(e){}
 }
 
 /* ---- a tap on a sign: its name fades in beside it, then the practice opens. A dim one says what opens it;
@@ -421,7 +450,7 @@ $('tReset').onclick=async()=>{
 $('tClose').onclick=()=>{$('test').hidden=true};
 $('tResearch').onclick=()=>{$('test').hidden=true;referentResearch.page()};
 /* dream mode (Dec 22; night.js): origin folds into the eye at night, and the closed eye is the first thing in the morning */
-const night=referentNight({H:()=>H,save,dev,ready:asked,
+const night=referentNight({H:()=>H,save,dev,ready:asked,open:()=>window.referentDreamOpen(),
   arms:()=>ANG.map((d,i)=>({d,near:!(i%2),on:!!$('centre').querySelector(`[data-i="${i}"].on`)})), /* origin's six half-lines as they are now, for the night's way out of home */
   load:()=>{const f=make(DREAMP);return f.ready.then(()=>f.contentWindow)},frame:()=>frames.dream&&frames.dream.contentWindow,
   free:()=>!H.open&&$('test').hidden&&$('hint').hidden&&!$('opening')&&!($('rs')&&!$('rs').hidden),
@@ -429,62 +458,70 @@ const night=referentNight({H:()=>H,save,dev,ready:asked,
   hide:()=>{if(frames.dream)frames.dream.classList.remove('on');$('out').classList.remove('on');delete H.open;save();render()},
   fallback:()=>{opening=false;open(DREAMP)},
   home:()=>{render();referentResearch.offer('open')}});
-window.referentDreamMode={on:night.on,toggle:night.toggle,words:night.words}; /* its switch is on dream's page, in origin's list */
+window.referentDreamMode={words:night.words}; /* dream's page, in origin's list, says how it works */
 const intoDream=fn=>{window.referentGo('dream');make(DREAMP).ready.then(()=>{const w=frames.dream&&frames.dream.contentWindow;try{w&&w[fn]&&w[fn]()}catch(e){}})};
 /* dream opens last, with flow and carry (Dec 22: too much at once before then). Whoever already uses it keeps it: dream mode was ever switched on here, or a dream is saved. Dream's storage is only read */
-/* ---- bloom, the live talks (Kevin, Dec 22). Each number is a first guess, easy to change:
-   arriveDays: full days of arrive that open bloom (one, Kevin, Dec 22); the droplet shows on home only once bloom is open;
-   flows: complete flows that open bloom's retreats (stream), and carry (one: a proposal, not yet confirmed by Kevin);
-   near: days before a talk that its circle shows; joinBefore: minutes before that join would open; minutes: a talk's length;
-   talks: when they are, local time, e.g. '2027-01-03T19:00'. Until the live voice is built, talks stays empty,
-   so no one sees a join that does nothing; the test menu's preview shows the droplet with a pretend Sunday sit ---- */
-const BLOOM={flows:1,arriveDays:1,near:7,joinBefore:10,minutes:60,talks:[]};
-window.referentBloomPlan=BLOOM;
+/* ---- bloom (Kevin, Dec 22). arriveDays: full days of arrive that open it (one). The live Sunday, droplet, is droplet.js ---- */
+const BLOOM={arriveDays:1};
 const flowsWhole=()=>((read('referent-workshop-flow-1')||{}).whole||0);
 /* carry and bloom open with the first complete flow; what was already open stays open (H.kept) */
-const keptOr=(id,ok)=>{if(H.kept&&H.kept[id])return true;if(!ok)return false;H.kept=H.kept||{};H.kept[id]=1;save();return true};
+const keptOr=(id,ok)=>{if(H.kept&&H.kept[id])return true;if(!ok||!mayOpen(id))return false;H.kept=H.kept||{};H.kept[id]=1;openedOn(id);save();return true};
 if(!H.m282){H.m282=1;try{if(window.referentSevenAll()){H.kept=H.kept||{};H.kept.carry=1;H.kept.dream=1}}catch(e){}save()} /* once: carry and dream already open (they opened with flow) stay open */
-window.referentCarryOpen=()=>!!H.all||keptOr('carry',['arrive','begin','look','rest'].every(id=>passed[id]())&&(()=>{const j=read('referent-workshop-ask');return !!j&&Object.keys(j.done||{}).length>=1})()); /* carry: 7 full days each of arrive, become, notice and know, and one wonder (unconfirmed: Kevin is choosing) */
+const four7=()=>['arrive','begin','look','rest'].every(id=>passed[id]());
+const four21=()=>['arrive','begin','look','rest'].every(id=>complete[id]());
+/* once (2.91): witness was open with know's 7 days, and carry with one wonder; whatever was open stays open */
+if(!H.m291){H.m291=1;H.kept=H.kept||{};try{if(passed.rest())H.kept.witness=1;const j=read('referent-workshop-ask');if(four7()&&!!j&&Object.keys(j.done||{}).length>=1)H.kept.carry=1;if(four7()&&complete.ask())H.kept.flow=1}catch(e){}save()} /* flow was open with all 7 of wonder */
+window.referentCarryOpen=()=>!!H.all||keptOr('carry',complete.ask()); /* carry: all 7 of wonder's practices (Dec 22) */
+window.referentFlowOpen=()=>!!H.all||keptOr('flow',four21()); /* flow: 21 full days each of arrive, become, notice and know (Kevin, Dec 22) */
 window.referentBloomOpen=()=>{if(H.all)return true;const j=read('referent-workshop-arrive');return keptOr('bloom',!!j&&arrTotal(j)>=BLOOM.arriveDays)};
-window.referentStreamOpen=()=>!!H.all||keptOr('stream',flowsWhole()>=BLOOM.flows);
-/* incense: the second Sunday, counting from the first day of arrive (a proposal) */
-const sundaysSince=()=>{const j=read('referent-workshop-arrive');if(!j)return 0;const ks=[...Object.keys(j.sits||{}),...(j.past||[]).flatMap(p=>Object.keys(p.sits||{}))].filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort();if(!ks.length)return 0;
-  const d=new Date(ks[0]+'T12:00:00'),now=new Date();now.setHours(12,0,0,0);let n=0;for(;d<=now;d.setDate(d.getDate()+1))if(d.getDay()===0)n++;return n};
-BLOOM.incenseSunday=2; /* Kevin, Dec 22 */
-window.referentIncenseOpen=()=>!!H.all||keptOr('incense',window.referentBloomOpen()&&sundaysSince()>=BLOOM.incenseSunday);
-function nextTalk(){const now=Date.now(),len=BLOOM.minutes*60e3;
-  if(H.talkPv){const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7||7));d.setHours(8,0,0,0);return {at:d.getTime(),pv:1}} /* preview: next Sunday, 8 am (Kevin, Dec 22) */
-  const t=BLOOM.talks.map(x=>new Date(x).getTime()).filter(x=>x+len>now).sort((a,b)=>a-b)[0];return t?{at:t}:null}
-const talkNear=()=>{const t=nextTalk();if(!t)return null;if(t.pv)return t;if(!window.referentBloomOpen())return null;return t.at-Date.now()<=BLOOM.near*864e5?t:null};
-const DAYN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const hm=d=>{let h=d.getHours()%12||12,m=d.getMinutes();return h+(m?':'+String(m).padStart(2,'0'):'')+(d.getHours()<12?'am':'pm')};
-function talkCorner(){const t=talkNear(),b=$('talk');if(!t){b.hidden=true;return}const d=new Date(t.at);
-  b.hidden=false;b.innerHTML=`${referentSign.svg('droplet','#8a8784')}<span>${DAYN[d.getDay()].slice(0,3).toLowerCase()} ${hm(d)}</span>`} /* the droplet, grey, with its time (Kevin, Dec 22) */
-function talkPage(){const t=nextTalk(),P=$('talkP');let when='No talk is planned yet.',join='';
-  if(t){const d=new Date(t.at),days=Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
-    when=`${DAYN[d.getDay()]} · ${hm(d).replace(/(am|pm)/,' $1').replace(/^(\d+) /,'$1:00 ')} · ${days<=0?'today':days===1?'tomorrow':'in '+days+' days'}`;
-    join=`<button class="jn" disabled>join</button><p class="op">opens ${BLOOM.joinBefore} minutes before</p>`}
-  P.innerHTML=`${referentSign.svg('droplet','#faf9f6','c')}<h2>a live talk</h2><p class="wh">${when}</p>${join}<p class="ab">Someone speaks, live.<br>You join by saying your name,<br>and can type a question.<br>The talk can be heard for 24 hours,<br>then it’s deleted.</p><button class="ast" aria-label="back">${referentSign.svg('origin','#9a9a9a')}</button>`;
-  P.querySelector('.ast').onclick=()=>P.classList.remove('on');P.classList.add('on')}
-window.referentTalk=talkPage;window.referentTalkWhen=()=>{const t=nextTalk(),d=t?new Date(t.at):null;return d?DAYN[d.getDay()].slice(0,3).toLowerCase()+' '+hm(d):'sun 8am'}; /* bloom's page: when the Sunday sit is */ /* the droplet on bloom's page opens the same page */
-$('talk').onclick=talkPage;
-{const lab=()=>{$('tTalk').textContent='preview the live talk: '+(H.talkPv?'on':'off')};lab();$('tTalk').onclick=()=>{H.talkPv=!H.talkPv;if(!H.talkPv)delete H.talkPv;save();lab();talkCorner()}}
-setInterval(talkCorner,60e3);talkCorner();
+window.referentStreamOpen=()=>!!H.all||keptOr('stream',flowsWhole()>=OPENS.streamFlows);
+/* incense: after 2 droplets (Kevin, Dec 22; was the second Sunday) */
+/* droplets completed, listening later included (droplet.js keeps the count) */
+const dropletsDone=()=>referentDroplet.done(true),dropletsOwn=()=>referentDroplet.done(); /* own: not the ones joined on an invitation, before droplet opened. */ /* live, or heard later the same day */
+const poemsRead=()=>{try{return +(window.referentIncense&&window.referentIncense.read())||0}catch(e){return 0}}; /* incense's code supplies referentIncense.read(): poems read so far */
+/* bloom opens in this order (Kevin, Dec 23): incense, then droplet, then cup, then stream; clockwise round the diamond from the left.
+   incense after 7 days of arrive; droplet after 3 poems read; cup after 1 droplet; stream as before. Anything already open stays open (keptOr).
+   Until incense's code is in the app (it supplies window.referentIncense), incense stays shut and droplet opens after 7 days of arrive, as before */
+const incenseIn=()=>!!window.referentIncense;
+const arrDays=()=>{const j=read('referent-workshop-arrive');return j?arrTotal(j):0};
+window.referentIncenseOpen=()=>{if(H.all)return true;return keptOr('incense',incenseIn()&&window.referentBloomOpen()&&arrDays()>=OPENS.incenseArrive)};
+window.referentDropletOpen=()=>{if(H.all)return true;return keptOr('droplet',window.referentBloomOpen()&&((incenseIn()?window.referentIncenseOpen()&&poemsRead()>=OPENS.dropletPoems:arrDays()>=OPENS.dropletArrive)||dropletsOwn()>0))};
+window.referentCupOpen=()=>{if(H.all)return true;return keptOr('cup',window.referentDropletOpen()&&dropletsDone()>=OPENS.cupDroplets)};
+window.referentBloomToday=k=>k==='droplet'&&referentDroplet.today(); /* what in bloom is done today (incense adds its own) */
+window.referentTalk=()=>referentDroplet.page();window.referentTalkWhen=()=>referentDroplet.when(); /* bloom's page: its droplet, and when the next one is */
+/* a rehearsal (Dec 22): a short droplet Kevin starts from speak.html; only phones with this switch on can see it, and it doesn't count */
+{const lab=()=>{$('tTalk').textContent='droplet rehearsal: '+(referentDroplet.rehearsal()?'on':'off')};lab();$('tTalk').onclick=()=>{referentDroplet.rehearse(!referentDroplet.rehearsal());lab()}}
+$('tInvite').onclick=()=>{$('test').hidden=true;referentDroplet.invited()};
+$('tDrop').onclick=()=>{$('test').hidden=true;referentDroplet.tryDrop()};
 $('tDreamOpen').onclick=()=>{H.kept=H.kept||{};H.kept.dream=1;save();$('tDreamOpen').textContent='dream is open';try{const o=frames.orient;o&&o.contentWindow.render()}catch(e){}}; /* if dream closed on a phone that had it (Dec 22): open it again, and it stays open */
 /* what opens a grey thing (Kevin, Dec 22): a tap on any grey name says, in one line, what opens it. Each line is built
    from the same checks that do the opening, so they can't disagree; '' when it's open */
 const NAMEOF={arrive:'arrive',begin:'become',look:'notice',rest:'know',ask:'wonder',witness:'witness'};
-window.referentWhy=id=>{try{const open7=OPEN_DAYS,days=DAYS21(),flows=BLOOM.flows===1?'a flow':BLOOM.flows+' flows';
-  if(id==='bloom')return window.referentBloomOpen()?'':BLOOM.arriveDays===1?'Complete a full day of arrive to open.':`Complete ${BLOOM.arriveDays} full days of arrive to open.`;
-  if(id==='incense')return window.referentIncenseOpen()?'':'Opens on the second Sunday.';
-  if(id==='carry')return window.referentCarryOpen()?'':`Complete ${open7} days of each practice, and one wonder, to open.`;
-  if(id==='stream')return window.referentStreamOpen()?'':`Complete ${flows} to open.`;
-  if(id==='dream')return window.referentDreamOpen()?'':'Complete a stream to open.'; /* one flow opens stream, one stream opens dream (Kevin, Dec 22) */
-  if(id==='flow')return window.referentSevenAll()?'':'Complete each of wonder’s 7 practices to open.'; /* like the rest, the step just before it (flow also needs the 21 days of the four before, which wonder already needs) */
+window.referentWhy=id=>{try{window.referentOpenInOrder();{const g=id==='arrive'?'':id==='witness'?'witness':(APPS.find(x=>x.id===id)||{}).after||id;if(waits.has(g))return 'Opens tomorrow.'}
+  /* the practice as the verb, counting down (Kevin, Dec 22: "Arrive for 6 more days to open.") */
+  const left=(V,n,total,one,many,first)=>{const r=Math.max(1,total-n);return n<=0?(first||`${V} for ${total} ${total===1?one:many} to open.`):`${V} ${V==='Complete'?'':'for '}${r} more ${r===1?one:many} to open.`.replace('  ',' ')};
+  const times=(V,n,total,first,one,many)=>{const r=Math.max(1,total-n);return n<=0?first:`${V} ${r} more ${r===1?one:many} to open.`};
+  const arrD=()=>{const j=read('referent-workshop-arrive');return j?arrTotal(j):0},wonN=()=>{const j=read('referent-workshop-ask');return j?Object.keys(j.done||{}).length:0};
+  if(id==='bloom')return window.referentBloomOpen()?'':left('Arrive',arrD(),BLOOM.arriveDays,'day','days');
+  if(id==='droplet')return window.referentDropletOpen()?'':incenseIn()?left('Incense',poemsRead(),OPENS.dropletPoems,'day','days') /* "a few words", not poems (Kevin, Dec 23); one a day, so a count of days */:left('Arrive',arrD(),OPENS.dropletArrive,'day','days');
+  if(id==='incense')return window.referentIncenseOpen()?'':incenseIn()?left('Arrive',arrD(),OPENS.incenseArrive,'day','days'):'Coming soon.';
+  if(id==='cup')return window.referentCupOpen()?'':times('Complete',dropletsDone(),OPENS.cupDroplets,OPENS.cupDroplets===1?'Complete a droplet to open.':`Complete ${OPENS.cupDroplets} droplets to open.`,'droplet','droplets');
+  if(id==='carry')return window.referentCarryOpen()?'':times('Wonder',wonN(),7,'Wonder all 7 ways to open.','way','ways');
+  if(id==='stream')return window.referentStreamOpen()?'':times('Flow',flowsWhole(),OPENS.streamFlows,OPENS.streamFlows===1?'Flow once to open.':`Flow ${OPENS.streamFlows} times to open.`,'time','times');
+  if(id==='dream')return window.referentDreamOpen()?'':times('Flow',flowsWhole(),OPENS.dreamFlows,OPENS.dreamFlows===1?'Flow once to open.':`Flow ${OPENS.dreamFlows} times to open.`,'time','times');
+  if(id==='flow')return window.referentFlowOpen()?'':`Arrive, become, notice and know for ${OPENS.flowDays} days each to open.`; /* four counts at once: no countdown */
   const a=APPS.find(x=>x.id===id);if(!a||lit(a))return '';if(a.id==='arrive')return 'Read begin to open.';
-  return `Complete ${open7} days of ${NAMEOF[a.after]} to open.`}catch(e){return ''}};
+  if(a.after==='wonder1')return times('Wonder',wonN(),OPENS.witnessWonders,OPENS.witnessWonders===1?'Wonder once to open.':`Wonder ${OPENS.witnessWonders} times to open.`,'time','times');
+  if(a.after==='arrive')return left('Arrive',arrD(),OPEN_DAYS,'day','days');
+  if(a.after==='rest')return left('Know',restFull(),OPEN_DAYS,'day','days');
+  if(a.after==='begin')return left('Become',becomeDays(),OPEN_DAYS,'day','days');
+  return `${NAMEOF[a.after][0].toUpperCase()+NAMEOF[a.after].slice(1)} for ${OPEN_DAYS} days to open.`}catch(e){return ''}};
 const streamsWhole=()=>((read('referent-stream-1')||{}).whole||0); /* retreats (stream) aren't built yet: none are complete so far */
-window.referentDreamOpen=()=>!!(H.all||keptOr('dream',streamsWhole()>=1)||H.dm||((read('referent-workshop-dream-1')||{}).dreams||[]).some(d=>!d.pretend&&!d.test));
+window.referentDreamOpen=()=>!!(H.all||keptOr('dream',flowsWhole()>=OPENS.dreamFlows)||H.dm||((read('referent-workshop-dream-1')||{}).dreams||[]).some(d=>!d.pretend&&!d.test));
+/* each check in the order of the list, so on a day when two are ready the earlier one opens */
+window.referentOpenInOrder=()=>{waits.clear();if(H.all)return;[()=>window.referentBloomOpen(),()=>window.referentIncenseOpen(),()=>window.referentDropletOpen(),...APPS.map(a=>()=>lit(a)),()=>window.referentCupOpen(),()=>window.referentCarryOpen(),()=>window.referentFlowOpen(),()=>window.referentStreamOpen(),()=>window.referentDreamOpen()].forEach(f=>{try{f()}catch(e){}})};
+/* once (2.91): whatever is ready on the day of this update opens at once, and counts as opened before today, so it doesn't hold anything back */
+if(!H.m291b){noGate=1;try{window.referentOpenInOrder()}catch(e){}noGate=0;H.openOn=H.openOn||{};Object.keys(H.openOn).forEach(k=>H.openOn[k]='before');H.m291b=1;save()}
 window.referentDreamBook=()=>intoDream('dreamLog'); /* the book of dreams, from dream's page in origin: where a dream is interpreted, later */
 $('tDream').onclick=()=>{$('test').hidden=true;intoDream('dreamTest')}; /* dream's own test settings: pretend dreams, copying dreams in and out */
 /* notice: the photo on screen while speaking, to compare with the black window (Kevin, Dec 22) */
@@ -518,7 +555,7 @@ opLabel();
   const VOL='<p class="sub">Make sure your volume is up.</p>'; /* the shortest form (Kevin, Dec 17) */
   let seenVol=false;try{seenVol=localStorage.getItem('referent-workshop-vol')==='1'}catch(e){}
   const h=$('hint');
-  if(ios&&!standalone){
+  if(ios&&!standalone&&!referentDroplet.guest()){ /* a guest joins right here in Safari: the invitation wouldn't follow them to the home screen */
     h.innerHTML='<div class="hbox"><p>Tap '+SHARE+' Share, then <b>Add to Home Screen</b>, and open referent from there.</p><p class="ok">tap to close</p></div>';
     h.hidden=false;
   }else if(standalone&&!seenVol){
@@ -565,7 +602,10 @@ function bar(){
 
 /* opened again with a practice open (a sit running, say): go straight back into it */
 render();
-if(!H.open&&!night.wake())setTimeout(()=>referentResearch.offer('open'),300); /* dream mode: the closed eye comes before anything */ /* 'open': reflect may come first in the morning and evening (Dec 22) */ /* a check-in that's due, on the home as it opens */
+referentDroplet.start({open:()=>(window.referentDropletOpen||window.referentBloomOpen)(), /* home's droplet appears when bloom's does */
+  free:()=>!H.open&&$('test').hidden&&$('hint').hidden&&!$('opening')&&!($('rs')&&!$('rs').hidden)&&!night.busy(),
+  left:()=>{if(!H.open)setTimeout(()=>referentResearch.offer('open'),900)}}); /* a check-in held back for the droplet comes after it */
+if(!H.open&&!night.wake()&&!referentDroplet.due())setTimeout(()=>referentResearch.offer('open'),300); /* dream mode: the closed eye comes before anything */ /* 'open': reflect may come first in the morning and evening (Dec 22) */ /* a check-in that's due, on the home as it opens */
 if(H.open){const a=H.open==='orient'?ORIENT:H.open==='flow'?FLOW:H.open==='open'?OPENP:H.open==='dream'?DREAMP:H.open==='gather'?GATHERP:APPS.find(x=>x.id===H.open);if(a&&a.page&&(a===ORIENT||a===OPENP||a===DREAMP||a===GATHERP||(a===FLOW?window.referentCanGo('flow'):lit(a)))){opening=false;open(a)}} /* a running flow carries on after a reload, as a sit does */
 /* updates wait for a fresh open (Kevin, Dec 22: a reload on the way home flashed in front of him): on launch, or on coming back after the app has been away a long while */
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}render();if(hiddenAt&&Date.now()-hiddenAt>30*60e3)checkUpdate();hiddenAt=0});
@@ -574,7 +614,7 @@ let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hid
 /* each practice loads with the version in its address, so its page is never an old copy from the cache */
 /* on launch it always checks, even when the app reopens straight into a practice (a sit carries on across a reload);
    later it waits until no practice is open, and checks again on the way back home */
-function checkUpdate(force){if(night.busy())return; /* never while a dream is being told */if(!force&&H.open&&frames[H.open]&&frames[H.open].classList.contains('on'))return;{const rs=$('rs');if(rs&&!rs.hidden)return} /* never in the middle of a reflect check-in (Dec 22) */
+function checkUpdate(force){if(night.busy()||referentDroplet.busy())return; /* never while a dream is being told */if(!force&&H.open&&frames[H.open]&&frames[H.open].classList.contains('on'))return;{const rs=$('rs');if(rs&&!rs.hidden)return} /* never in the middle of a reflect check-in (Dec 22) */
   fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION='([^']+)'/);
     /* a newer version: fade to black first, so the reload isn't a flash (Kevin, Dec 20) */
     if(m&&m[1]!==VERSION){const c=document.createElement('div');c.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s ease;z-index:99';

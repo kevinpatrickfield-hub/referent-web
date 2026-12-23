@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#000">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>referent · know</title>
+<style>
+/* referent · know (was rest): a timer for stillness (Kevin, Dec 15-16). Its sign is 4 arcs round a dot. Hold it 3 s:
+   it draws white, then breaks open into a tick a minute of the day's total, the rest of today set; circle to change it,
+   lift to begin (Kevin, Dec 21). The dot shrinks over the sit; a bell ends it. Holding during a sit ends it early.
+   The screen is the Light Phone's, 360 x 413. */
+:root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000}
+body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#stage{position:fixed;left:50%;top:50%;width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));overflow:hidden}
+html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
+/* the stone where the others have it: 128 px wide, its centre at y 180 */
+#stone{position:absolute;left:50%;top:90px;width:139px;margin-left:-69.5px;overflow:visible}
+#holdArea{position:absolute;left:0;right:0;top:0;bottom:46px;z-index:2;touch-action:none}
+#dayBar{position:absolute;left:90px;right:90px;top:300px;height:4px;border-radius:2px;background:#34332f;z-index:3;opacity:0;transition:opacity .6s ease;pointer-events:none;overflow:hidden}#dayBar.on{opacity:1}
+#dayBar i{position:absolute;top:0;bottom:0;left:0;width:0}#dayBar .d{background:#faf9f6;z-index:2;transition:width 1.6s ease}#dayBar .s{background:#8a8784}
+#keepP{position:absolute;left:0;right:0;top:300px;z-index:5;display:flex;justify-content:center;gap:28px}#keepP button{background:none;border:0;color:#faf9f6;font:inherit;font-size:15px;padding:10px}#keepP #kUndo{color:#808080}
+#nobell{position:absolute;left:0;right:0;top:70px;z-index:3;text-align:center;opacity:0;transition:opacity 1.2s ease;pointer-events:none;color:var(--dim,#4a4845)}#nobell.on{opacity:1;transition:opacity .4s ease}
+#pick{position:absolute;left:0;right:0;top:70px;z-index:3;text-align:center;opacity:0;transition:opacity .4s ease;pointer-events:none}#pick.on{opacity:1}
+#pick b{display:block;font-weight:400;font-size:56px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}#pick span{display:block;font-size:13px;color:var(--grey);margin-top:6px}#pick small{display:block;font-size:12px;color:var(--info);margin-top:14px}
+#mins{position:absolute;left:50%;top:290px;width:120px;margin-left:-60px;height:44px;z-index:3;color:var(--grey);font-size:17px;text-align:center;font-variant-numeric:tabular-nums;transition:opacity .9s ease}
+body.sit #mins,body.sit #name{opacity:0;pointer-events:none}
+#mins .left{position:absolute;left:-40px;right:-40px;bottom:100%;margin-bottom:2px;font-size:12px;color:var(--info)}#mins .sits{display:flex;justify-content:center;gap:7px;margin-top:6px}#mins .sits i{width:5px;height:5px;border-radius:50%;background:var(--dim)}#mins .sits i.on{background:var(--ink)}
+#name{position:absolute;bottom:0;right:2px;padding:12px;z-index:3;color:var(--info);font-size:12px;transition:opacity .9s ease}
+#short{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--dim);font-size:10px;pointer-events:none}
+[hidden]{display:none!important}
+/* the ? and its one page, as in the other practices (Kevin, Dec 17) */
+.page{position:fixed;inset:0;background:#000;z-index:5}
+.framed{inset:auto;left:50%;top:50%;width:360px;height:413px;transform:translate(-50%,-50%);display:flex;flex-direction:column}
+.bar{height:40px;flex:none}
+.back{position:absolute;left:0;top:0;width:52px;height:52px;display:grid;place-items:center;z-index:2}
+.howbody{flex:1;overflow:hidden;position:relative;padding:10px 24px 12px;display:flex;flex-direction:column;justify-content:center}
+#hDots{display:flex;justify-content:center;gap:9px;height:14px;align-items:center;margin-bottom:30px}#hDots i{width:6px;height:6px;border-radius:3px;background:rgba(138,135,132,.4)}#hDots i.on{background:var(--ink)}
+.plain{color:var(--info);font-size:15px;line-height:1.5;margin:0 0 18px}.plain.undo{font-size:12px;opacity:.75;margin:0}
+#how{position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:4;touch-action:none}
+#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(138,135,131,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
+body.fresh #how span{color:var(--ink)}
+body.sit #how,body.sit #week{opacity:0;pointer-events:none}
+/* this week's 7 days, under the minutes: white when both sits are done, today with a white rim; they come after the first sit */
+#week{position:absolute;left:50%;top:345px;width:160px;margin-left:-80px;display:flex;justify-content:center;gap:10px;z-index:3;transition:opacity 1.6s ease}
+#week i{width:9px;height:9px;border-radius:50%;border:1.4px solid var(--dim);box-sizing:border-box;opacity:0;transition:opacity 1.2s ease,background .9s ease,border-color .9s ease}
+#week b{display:flex;flex-direction:column;gap:7px}#week b.one i+i{visibility:hidden}#week b.off i{opacity:0!important} /* a day is a column of 2 circles, one for each sit (Kevin, Dec 20) */
+#week.on i{opacity:1}#week i.done{background:var(--ink);border-color:var(--ink)}#week i.today{border-color:var(--ink)}
+.rip{transform-box:fill-box;transform-origin:center;transform:scale(.43);opacity:0}
+.rip.go{animation:rip 10s ease-out infinite}.rip.r2.go{animation-delay:5s}
+@keyframes rip{0%{transform:scale(.43);opacity:.5}100%{transform:scale(1);opacity:0}}
+body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease} /* during a practice the corners go; its sign is the only one on screen (Kevin, Dec 19) */
+html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
+</style>
+</head>
+<body>
+<script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
+<script src="words.js"></script><script src="signs.js"></script>
+<script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
+<main id="stage" aria-label="referent · know">
+  <svg id="stone" viewBox="-30 -20 760 990" aria-hidden="true"></svg>
+  <div id="holdArea"></div>
+  <button id="mins" aria-label="minutes"></button>
+  <div id="pick"><small>circle to choose · tap to begin</small></div>
+  <div id="nobell"><small>no bell? turn your volume up</small></div>
+  <div id="dayBar"><i class="d"></i><i class="s"></i></div>
+  <div id="keepP" hidden><button id="kKeep"></button><button id="kUndo">undo</button></div>
+  <button id="name" aria-label="referent · know"><span>know</span></button>
+  <div id="week" aria-hidden="true"><b><i></i><i></i></b><b><i></i><i></i></b><b><i></i><i></i></b><b><i></i><i></i></b><b><i></i><i></i></b><b><i></i><i></i></b><b><i></i><i></i></b></div>
+  <button id="how" aria-label="How this works"><span>?</span></button>
+  <div id="short" hidden>short sits</div>
+</main>
+<section id="howPage" class="page framed" hidden>
+  <div class="bar"><button class="back" id="hBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#faf9f6" stroke-width="1.8"/></svg></button></div>
+  <div class="howbody" id="howBody"></div>
+  <div id="hDots"></div>
+</section>
+<script>
+{
+const EMB=window.parent!==window,TESTER=EMB&&!!parent.referentTester;
+function fit(){const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))}
+fit();addEventListener('resize',fit);
+const $=id=>document.getElementById(id);
+const K='referent-home-rest',MINS=[5,10,15,20,30,45,60],HOLD_MS=3000,SHORT_MS=10e3;
+/* the journey (Kevin, Dec 16): 3 checkpoints of 7 days in a row, two sits a day: 10, then 20, then 30 minutes.
+   A missed day starts the current 7 again, keeping the checkpoints passed. After the 3rd, the minutes are yours.
+   (A longer, 7-step version may follow as a next phase.) */
+/* the versions (Kevin, Dec 21), each 21 days (3 checkpoints of 7), each completed opening the next: 2 sits of 10 minutes a
+   day, then 2 of 20, then a set 60 minutes a day in sits of any length (the total is chosen for you; how you split it is
+   yours). J.number is the version, J.wk this version's checkpoints, J.cp all checkpoints passed (the home reads it).
+   After the 3rd version the minutes are yours. */
+/* reworked (Kevin, Dec 21, "open from day 1"): every version is minutes a day in sits as long as you choose, any minute
+   from 1 up to what's left today. Version 1: 20 a day for 7 days. Version 2: 40 a day for 21. Version 3: 60 a day for 21. Then free. */
+/* one unbroken sit of 12 minutes a day (Kevin, Dec 22; it was 20, in sits you chose). Days before the change (J.from12) still needed 20 */
+const KNOW_MIN=12;
+const PER=7,TOTALS=[KNOW_MIN,KNOW_MIN,KNOW_MIN],CPS=[3,Infinity,Infinity],CPBASE=[0,3,3]; /* no deeper versions (Kevin, Dec 22): 20 minutes a day; 21 full days complete know (number 2), and it goes on at 20 */
+let J={mins:20,start:null,days:{},m:{},cp:0,wk:0,number:1,off:0};try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(J,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>{const d=new Date();d.setDate(d.getDate()+(J.off||0));return ymd(d)};
+const dayN=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const paused=()=>false&&(()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)===2&&!J.start&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}})() /* practices keep going after their first 7 full days (Kevin, Dec 22); the rest while the others opened is off */; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
+if(!J.m)J.m={};
+if(!J.from12&&Object.keys(J.m).length){J.from12=today();save()}
+const VER=()=>J.number||1,free=()=>VER()>=4,split=()=>!free();const TOTAL=()=>TOTALS[Math.min(3,VER())-1];
+const levelOn=d=>J.start?Math.min(CPS[Math.min(3,VER())-1]-1,Math.max(0,Math.floor((dayN(d)-dayN(J.start))/PER))):0; /* which 7 of this version's 21 */
+const need=d=>1;
+const needMin=d=>J.from12&&d<J.from12?20:TOTAL();
+const doneOn=d=>(J.m[d]||0)>=needMin(d);
+/* time away never undoes anything: the practice waits (Kevin, Dec 22; until then a deeper version left untouched for 7 days ended and the one before returned) */
+function checkpoint(){if(!J.full&&Object.keys(J.m||{}).some(doneOn)){J.full=true;save()}if(!J.start||free())return;
+  const r=referentRebase({start:J.start,today:today(),maps:[J.days,J.m],per:PER,complete:doneOn});
+  if(r.moved)J.start=r.start;J.wk=r.cp;J.cp=Math.max(J.cp||0,CPBASE[VER()-1]+r.cp);
+  if(r.cp>=CPS[VER()-1]&&!R){J.number=VER()+1;J.start=null;J.wk=0}save()} /* 21 days: the next version opens with the next sit */
+const left=()=>free()?120:Math.max(0,TOTAL()-(J.m[today()]||0));
+const MIN=5; /* a sit is at least 5 minutes (Kevin, Dec 21: 1 feels goofy); if less than 5 is left today, the sit is 5 and the day goes a little over */
+const minsNow=()=>{const l=left();if(!free()&&l>0&&l<MIN)return l;return Math.max(MIN,free()?J.mins||20:Math.min(J.mins||20,l||TOTAL()))};
+let short=TESTER,R=null;
+
+/* the whole rest is a block hanging from a line, dark grey; a hold lights it white from the left */
+const cx=350,cy=370,HR=200,HC=2*Math.PI*HR,PC=2*Math.PI*112;
+// know's sign (Kevin, Dec 16): arrive's circle with a filled centre
+/* know's ring (Kevin, Dec 21): the sign's 4 arcs break open into one tick a minute of the day's total (20, then 40, then
+   60; 60 once the minutes are yours). The day's minutes done are white. Hold the sign as everywhere; the arcs break open
+   with the rest of today set; keep your thumb down and circle to change it (at least 5); lift to begin. During the sit
+   the centre dot shrinks; the ring keeps the day. A day partly done stays open, its ticks showing; a full day closes
+   into 4 white arcs. */
+const WH='#faf9f6',DIMC='#4a4845',NOTC='#34332f',SELC='#8a8784',RR=112;
+const TN=()=>free()?60:TOTAL(),doneT=()=>free()?0:Math.min(TN(),J.m[today()]||0);
+let OPEN=0,SELN=0,CHOOSE=false,openRaf=0;
+function tickGeom(){const n=TN(),per=n/4,t=OPEN,w0=17.5,w1=n<=20?17.5:n<=40?11:7,w=w0+(w1-w0)*t,cap=(w/2)/RR*180/Math.PI,
+    gv=n<=20?4.5:n<=40?3:2.2,gg=13+(gv-13)*t,gi=gv*t,span=(360-4*gg)/4,tick=(span-(per-1)*gi)/per,out=[];
+  for(let k=0;k<4;k++){let a=45+90*k-span/2;for(let j=0;j<per;j++){const c=Math.min(cap,tick/2-.005),c0=j?c*t:c,c1=j<per-1?c*t:c;out.push([a+c0,a+tick-c1]);a+=tick+gi}}
+  return {w,out}}
+const P2=(a)=>[cx+RR*Math.sin(a*Math.PI/180),cy-RR*Math.cos(a*Math.PI/180)];
+function tickCol(i){const d=doneT(),n=TN();if(!CHOOSE&&!R){if(d>=n&&!free())return WH;if(!d)return DIMC}
+  return i<d?WH:i<d+(CHOOSE||R?SELN:0)?SELC:NOTC}
+function drawRing(){const {w,out}=tickGeom();let h='',m='';
+  out.forEach(([a0,a1],i)=>{const [x0,y0]=P2(a0),[x1,y1]=P2(a1),d=`M${x0.toFixed(1)} ${y0.toFixed(1)}A${RR} ${RR} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+    h+=`<path d="${d}" stroke="${tickCol(i)}"/>`;m+=`<path d="${d}"/>`});
+  $('kRing').setAttribute('stroke-width',w.toFixed(2));$('kRing').innerHTML=h;$('kMaskG').setAttribute('stroke-width',w.toFixed(2));$('kMaskG').innerHTML=m}
+const restOpen=()=>{const d=doneT();return d>0&&d<TN()&&!free()?1:0};
+function openTo(v,ms,done){cancelAnimationFrame(openRaf);const a=OPEN,t0=performance.now();
+  const st=()=>{const q=cl((performance.now()-t0)/ms),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;OPEN=a+(v-a)*e;drawRing();if(q<1)openRaf=requestAnimationFrame(st);else done&&done()};st()}
+$('stone').innerHTML=`<defs><mask id="kArcs" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000"><g id="kMaskG" fill="none" stroke="#fff" stroke-linecap="round"></g></mask></defs>
+  <g transform="translate(350 480) scale(2.5) translate(-350 -370)"><g id="signAll">
+    <g id="kRing" fill="none" stroke-linecap="round" style="transition:opacity .5s"></g>
+    <g id="cG" opacity="0" style="transition:opacity .4s"><circle cx="${cx}" cy="${cy}" r="${RR}" fill="none" stroke="#34332f" stroke-width="8"/><path id="cArc" fill="none" stroke="#faf9f6" stroke-width="14" stroke-linecap="round"/></g>
+    <circle id="hRing" mask="url(#kArcs)" cx="${cx}" cy="${cy}" r="${RR}" fill="none" stroke="#faf9f6" stroke-width="20" transform="rotate(-90 ${cx} ${cy})" stroke-dasharray="0 ${PC}"/>
+    <circle id="kDot" cx="${cx}" cy="${cy}" r="42" fill="${DIMC}"/>
+    <circle id="hDot" cx="${cx}" cy="${cy}" r="42" fill="#faf9f6" opacity="0"/>
+    <text id="kNum" x="${cx}" y="${cy+13}" font-size="36" font-family="-apple-system,Helvetica,sans-serif" text-anchor="middle" fill="#000" opacity="0"></text></g></g>
+`;
+OPEN=restOpen();drawRing();
+/* know's new sign (Dec 23): three corners of a triangle, grey; the hold lights them; through the 12 minutes they come in
+   slowly and close into the triangle, which stays white once the day is done. The old ring and dot are hidden */
+const NEWSIGN=true;
+if(NEWSIGN){['kRing','cG','hRing','kDot','hDot','kNum'].forEach(id=>{$(id).style.display='none'});$('signAll').insertAdjacentHTML('beforeend',`<g id="nSign" transform="translate(${cx} ${cy}) scale(5.3)"></g>`)}
+const NS=(p,lit)=>{if(!NEWSIGN)return;const g=$('nSign');g.innerHTML=referentSign.prog('know','#faf9f6',p);g.setAttribute('opacity',(.27+.73*cl(lit)).toFixed(3))};
+const nsRest=()=>{const d=doneT()>=TN()&&!free();NS(d?1:0,d?1:0)};
+const cl=v=>Math.max(0,Math.min(1,v));
+/* the hold draws the sign white: the ring round from the top, the centre filling (Kevin, Dec 19). Let go and it goes back */
+/* the light runs through the gaps between arcs at twice its speed along them, so it never seems to jump (Kevin, Dec 22) */
+function gapAng(p){const iv=tickGeom().out.map(([a,b])=>[Math.max(0,a),Math.min(360,b)]).sort((x,y)=>x[0]-y[0]),seg=[];let at=0;
+  for(const [a,b] of iv){if(a>at)seg.push([a-at,0]);if(b>a)seg.push([b-Math.max(a,at),1]);at=Math.max(at,b)}if(at<360)seg.push([360-at,0]);
+  const T=seg.reduce((t,[l,v])=>t+(v?l:l/2),0);let t=p*T,A=0;for(const [l,v] of seg){const c=v?l:l/2;if(t<=c)return A+(v?t:t*2);t-=c;A+=l}return 360}
+const signFill=p=>{p=cl(p);NS(doneT()>=TN()&&!free()?1:0,Math.max(p,doneT()>=TN()&&!free()?1:0));$('hRing').setAttribute('stroke-dasharray',(PC*gapAng(p)/360).toFixed(1)+' '+PC);$('hDot').setAttribute('opacity',String(p));FADE(p)};
+const dotCol=()=>{const d=doneT();return d>=TN()&&!free()?WH:DIMC};
+/* the sit: the centre dot shrinks over the minutes; the ring holds the day */
+/* the sit, seen at a glance (Kevin, Dec 22: he couldn't tell it was running, with the sound off): a thin ring fills
+   white as the minutes pass, and the dot breathes, slowly, about 6 breaths a minute */
+const BREATH=10000;
+const setProg=p=>{p=cl(p);NS(p,1);const t=R?(Date.now()-R.t0)%BREATH/BREATH:0,b=.5-.5*Math.cos(2*Math.PI*t);
+  $('hDot').setAttribute('opacity',(.55+.45*b).toFixed(3));$('hDot').setAttribute('r',(30+12*b).toFixed(2));
+  $('cArc').setAttribute('stroke-width','8');$('cArc').setAttribute('d',p>.001?arcD(Math.min(.9999,p)):'')};
+window.__sign={fill:p=>signFill(p),prog:p=>setProg(p)}; /* for the screenshot tests */
+/* a flash of the whole ring: the start and the end are seen even when no bell can be heard */
+function flash(){const c=$('cG');const f=document.createElementNS('http://www.w3.org/2000/svg','circle');f.setAttribute('cx',cx);f.setAttribute('cy',cy);f.setAttribute('r',RR);
+  f.setAttribute('fill','none');f.setAttribute('stroke','#faf9f6');f.setAttribute('stroke-width','10');f.style.transition='opacity 1.6s ease';c.parentNode.insertBefore(f,c.nextSibling);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.opacity='0'}));setTimeout(()=>f.remove(),1800)}
+const sitShow=on=>{$('kNum').setAttribute('opacity','0');
+  if(on){$('hRing').setAttribute('stroke-dasharray','0 '+PC);$('kDot').setAttribute('opacity','0');$('kRing').style.opacity=0;$('cArc').setAttribute('d','');$('cG').setAttribute('opacity','1');flash()}
+  else{$('cG').setAttribute('opacity','0');$('cArc').setAttribute('stroke-width','14');$('kRing').style.opacity=1;$('hDot').setAttribute('opacity','0');$('hDot').setAttribute('r','42');$('kDot').setAttribute('fill',dotCol());$('kDot').setAttribute('opacity','1');drawRing();
+    nsRest();const v=restOpen();if(v!==OPEN)setTimeout(()=>{if(!R&&!CHOOSE)openTo(restOpen(),900)},1400)}};
+/* sound, and the screen kept on */
+let ac=null,wl=null;
+function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+function bell(){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
+function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition='';e.style.opacity=''}});parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}}
+function FADE(p){if(document.body.classList.contains('busy'))return;['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition=p>0?'none':'';e.style.opacity=p>0?String(1-p):''}});try{parent!==window&&parent.referentFade&&parent.referentFade(p)}catch(e){}} /* the hold draws the sign in as the corners fade; let go and they come back (Kevin, Dec 19) */ /* the corners fade while a practice runs (Kevin, Dec 19) */
+async function wake(on){BUSY(on);try{
+  if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen')}
+  else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
+
+/* the ? says only the next step, and changes as you go (instructions doc, Dec 17); white until first read, and again whenever its words change */
+const fullN=()=>Object.keys(J.m||{}).filter(doneOn).length; /* full days, all told */
+const howStage=()=>{checkpoint();return free()?6:VER()>1&&fullN()>=21?4:!Object.keys(J.days||{}).length&&!J.ever?0:1} /* J.ever: a rest has been done once, kept, as an unfinished day drops out the next day (Dec 22) */; /* first sit, version 1, 2, 3, then free */ /* once, a full day (2 rests), 7 days in a row, then adding up (Kevin, Dec 20) */
+function howText(){const st=howStage();
+  const t=st===0?'Be still for 12 minutes a day, in one sit.':st===6?'The minutes are yours.':st===4?'All 21 days are complete.':st===5?'Now 60 minutes a day, on 21 days.':'12 minutes a day, on 21 days.';
+  return '<p class="plain">'+t+'</p>'}
+/* a second page of tips, swiped to (Kevin, Dec 17) */
+const TIPS='<p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Hold the sign to begin.</p><p class="plain">Interrupted? Hold again during a sit to end it.</p>';
+let hp=0;function showHow(i){hp=Math.max(0,Math.min(1,i));$('howBody').innerHTML=hp?TIPS:howText();$('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
+{let x0=null;const hb=$('howPage');hb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+ hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showHow(hp+1);else if(dx>60)showHow(hp-1);x0=null})}
+$('how').onclick=()=>{if(R)return;if(window.parent!==window&&parent.referentLesson){parent.referentLesson('rest');return}J.howAt=howStage();save();showHow(0);$('howPage').hidden=false;render()};
+$('hBack').onclick=()=>{$('howPage').hidden=true;if(!J.seenHow){J.seenHow=true;save()}render()};
+function week(){const w=$('week'),ds=[...w.children];const show=!!J.start&&!free();w.classList.toggle('on',show);if(!show)return;
+  const t=today(),lv=levelOn(t),first=dayN(J.start)+lv*PER,ti=dayN(t)-first;
+  const firstDay=!J.cp&&Object.keys(J.days).length<=1&&(J.days[t]||0)<need(t)&&dayN(t)===dayN(J.start); /* the first day shows only its own column; the 7 come up once it's done (Kevin, Dec 20) */
+  ds.forEach((d,i)=>{const dd=new Date((first+i)*864e5),k=dd.getUTCFullYear()+'-'+String(dd.getUTCMonth()+1).padStart(2,'0')+'-'+String(dd.getUTCDate()).padStart(2,'0');
+    const n=split()?(doneOn(k)?1:0):J.days[k]||0,nd=need(k);d.className=(nd<2?'one':'')+(firstDay&&i!==ti?' off':'');
+    [...d.children].forEach((c,j)=>{c.className=(j<n?'done':'')+(i===ti&&j===n&&j<nd?' today':'');c.style.transitionDelay=w.dataset.was?'':(i*.25)+'s'})}); /* the next sit's circle has the white rim */
+  w.dataset.was='1'}
+function render(){checkpoint();const t=today(),n=J.days[t]||0;$('mins').hidden=true;if(!R&&!CHOOSE){cancelAnimationFrame(openRaf);OPEN=restOpen();$('kDot').setAttribute('fill',dotCol());drawRing();nsRest()}
+  document.body.classList.toggle('fresh',!J.seenHow||J.howAt!==undefined&&J.howAt!==howStage());week();
+  // the minutes of the next sit; on a 2-sit day, a small dot for each of today's sits (white when done)
+  $('mins').innerHTML=minsNow()+(split()&&J.m[t]&&minsNow()!==left()&&left()>=MIN?'<span class="left">'+left()+' left today</span>':'')+(free()||need(t)<2||J.start?'':'<span class="sits">'+Array.from({length:need(t)},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</span>'); /* today's sits show in the week's columns now; the pair under the minutes only before they appear */document.body.classList.toggle('sit',!!R);$('short').hidden=!short||EMB}
+/* the minutes are chosen on the ring now (Kevin, Dec 21); the number under it is gone, so nothing repeats */
+/* the sit: a bell at the start and at the end */
+let raf=0;
+/* a web app can't read the volume or the silent switch (Dec 22), so the opening bell does the asking: a faint line as it rings, gone in a few seconds */
+function noBell(){const e=$('nobell');e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3500)}
+function begin(n){CHOOSE=false;const mn=n||minsNow();R={t0:Date.now(),mins:mn,dur:short?SHORT_MS:mn*60e3};SELN=mn;bell();noBell();wake(true);render();sitShow(true);
+  const step=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
+function end(rang){cancelAnimationFrame(raf);const R0=R?R.mins:0,gone=R?Date.now()-R.t0:0,dur=R?R.dur:1;R=null;
+  /* stopped early (Kevin, Dec 22): in the first moments it just undoes; after that, keep the minutes sat, or undo. Only this sit */
+  /* one unbroken sit (Kevin, Dec 22): stopped early, nothing is kept, and a fresh 12 minutes can begin whenever you like */
+  const before=doneT();
+  if(rang&&!free()){const t=today(),mn=R0;if(!J.start)J.start=t;J.days[t]=(J.days[t]||0)+1;J.m[t]=(J.m[t]||0)+mn;J.ever=true;checkpoint();save()}wake(false);if(rang){bell();setTimeout(bell,2600);setTimeout(bell,5200);flash()}
+  sitShow(false);render();if(rang&&!free())showDay(before)}
+function showDay(before){barDraw(before,0);$('dayBar').classList.add('on');setTimeout(()=>barDraw(doneT(),0),700);setTimeout(()=>{if(!CHOOSE)$('dayBar').classList.remove('on')},5000)}
+function askKeep(n){const P=$('keepP');$('kKeep').textContent='keep '+n+' minute'+(n>1?'s':'');P.hidden=false;
+  $('kKeep').onclick=()=>{P.hidden=true;const t=today(),before=doneT();if(!J.start)J.start=t;J.days[t]=(J.days[t]||0)+1;J.m[t]=(J.m[t]||0)+n;J.ever=true;checkpoint();save();render();showDay(before)};
+  $('kUndo').onclick=()=>{P.hidden=true;render()}}
+/* choosing: the angle of your thumb round the centre sets where the sit ends, clockwise from the top */
+const defSel=()=>free()?Math.max(MIN,Math.min(60,J.mins||20)):Math.max(MIN,TN()-doneT());
+const maxSel=()=>{if(free())return 60;const rem=TN()-doneT();return rem>0&&rem<MIN?rem:Math.max(MIN,rem)}; /* the last few minutes of the day can be a short sit of their own (Kevin, Dec 22: 3 left of 20, sit 3) */
+/* while choosing: the minutes in the middle, and a line on what to do */
+function showNum(){const t=$('kNum');t.textContent=SELN;t.setAttribute('opacity','1');$('pick').classList.add('on');$('cArc').setAttribute('d',arcD(SELN/maxSel()));if(!free())barDraw(doneT(),SELN);chooseUI(true)}
+function hideNum(){$('kNum').setAttribute('opacity','0');$('pick').classList.remove('on');chooseUI(false)}
+/* choosing (Kevin, Dec 22): the ring is only what's left today, a full turn all of it, so it can't go past; the middle is this
+   sit; the bar below is the whole day: white done, grey this sit, dim the rest. In the free version a full turn is 60, no bar */
+function choose(e){const r=$('kDot').getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),rd=r.width/2;
+  if(Math.hypot(x,y)<rd*1.1)return;let a=Math.atan2(x,-y)*180/Math.PI;if(a<0)a+=360;
+  const mx=maxSel();let v=Math.round(a/360*mx);if(SELN>=mx-mx/8&&a<90)v=mx; /* past the top stays full */
+  v=Math.max(MIN,Math.min(mx,v));if(v!==SELN){SELN=v;showNum()}}
+function arcD(f){f=Math.max(.001,Math.min(.9999,f));const e=f*360,[x0,y0]=P2(0),[x1,y1]=P2(e);return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${RR} ${RR} 0 ${e>180?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`}
+function barDraw(done,sel){const n=TN();$('dayBar').querySelector('.d').style.width=(100*Math.min(1,done/n))+'%';const s2=$('dayBar').querySelector('.s');s2.style.left=(100*Math.min(1,done/n))+'%';s2.style.width=(100*Math.min(1,sel/n))+'%'}
+function chooseUI(on){$('kRing').style.opacity=on?0:1;$('cG').setAttribute('opacity',on?1:0);$('dayBar').classList.toggle('on',on&&!free());if(on){$('hRing').setAttribute('stroke-dasharray','0 '+PC)}}
+
+/* touch (Kevin, Dec 22): hold 3 s and the ring opens. Then lift: circle the edge as often as you like and the minutes change
+   in the middle; nothing starts until a tap, which begins the sit. Left alone for 20 s, it closes again. During a sit,
+   holding 3 s ends it */
+{const el=$('holdArea');let t0=0,on=false,f=0,base=0,pid=null,cd=null,idle=0;
+  const close=()=>{clearTimeout(idle);if(!CHOOSE)return;CHOOSE=false;hideNum();signFill(0);openTo(restOpen(),600)};
+  const poke=()=>{clearTimeout(idle);idle=setTimeout(close,20000)};
+  el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId)}catch(_){}
+    if(CHOOSE){const c=cd={x:e.clientX,y:e.clientY,drag:false};c.t=setTimeout(()=>{if(cd===c&&!c.drag){c.closed=true;close()}},1500);poke();return} /* holding still while choosing closes it, nothing started */
+    if(!$('keepP').hidden)return;
+    if(!R&&paused())return;if(!R&&!free()&&left()<=0)return; /* the day's sit is done: it rests until tomorrow */audio();on=true;pid=e.pointerId;t0=Date.now();base=R?(Date.now()-R.t0)/R.dur:0;if(R)cancelAnimationFrame(raf);
+    const step=()=>{if(!on)return;const p=cl((Date.now()-t0)/HOLD_MS);
+      if(R)setProg(base*(1-p));else signFill(p);
+      if(p>=1){on=false;if(R){end(false);return}
+        if(!free()){signFill(0);begin(KNOW_MIN);return} /* no choosing: the hold begins the day's sit (Kevin, Dec 22: one 12-minute sit) */
+        CHOOSE=true;cd=null;SELN=defSel();showNum();poke();return}
+      f=requestAnimationFrame(step)};f=requestAnimationFrame(step)});
+  el.addEventListener('pointermove',e=>{if(!CHOOSE||e.buttons===0&&e.pointerType==='mouse')return;if(cd&&Math.hypot(e.clientX-cd.x,e.clientY-cd.y)>12)cd.drag=true;choose(e);poke()});
+  const up=e=>{if(cd&&cd.t)clearTimeout(cd.t);if(CHOOSE){if(e.type!=='pointerup'){cd=null;return}const c=cd;cd=null;
+      if(c&&!c.drag&&!c.closed){clearTimeout(idle);CHOOSE=false;hideNum();if(free()){J.mins=SELN;save()}begin(SELN)}return} /* a tap begins */
+    if(!on)return;on=false;cancelAnimationFrame(f);
+    if(R){const s=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(s)};s()}
+    else signFill(0)};
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up));
+  el.addEventListener('contextmenu',e=>e.preventDefault())}
+/* the words never take you out; only the symbol does (Kevin, Dec 19) */
+/* the tester's buttons */
+window.demoSign=()=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/3000);signFill(p);if(p<1)requestAnimationFrame(st);else setTimeout(()=>signFill(0),1400)};requestAnimationFrame(st)};
+window.restShort=()=>{short=!short;render()};
+window.completeDay=()=>{if(free())return;const t=today();if(!J.start)J.start=t;J.days[t]=Math.max(J.days[t]||0,2);J.m[t]=Math.max(J.m[t]||0,TOTAL());checkpoint();save();render()};
+window.nextDay=()=>{J.off=(J.off||0)+1;save();render()};
+window.resetRest=()=>{J={mins:20,start:null,days:{},m:{},cp:0,wk:0,number:1,off:0,seenHow:!!J.seenHow};$('week').dataset.was='';save();render()};
+/* the doorway (Kevin, Dec 17): the ? opens this practice's lesson in orient, which holds the how-to and tips.
+   Orient reads them here, and marks the stage it showed (referent-home-seen-rest); reading it back turns the ? grey,
+   and the first time, once this page is showing, starts quietly as closing the ? used to */
+window.referentHowNow=()=>({stage:howStage(),text:[howText().replace(/<[^>]+>/g,'')],tips:['Hold the sign to begin.','Interrupted? Hold again during a sit to end it.']});
+function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-home-seen-rest')}catch(e){}
+  if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full){J.seenHow=true;save();render();}}else if(full)render()}
+window.referentShown=()=>lessonSync(true);
+lessonSync(false);
+render();
+}
+</script>
+</body>
+</html>
