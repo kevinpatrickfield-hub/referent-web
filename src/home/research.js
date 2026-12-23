@@ -211,13 +211,13 @@ function sits(){const out={};
    that day's practice; and a recording before or after a practice or a retreat. The morning runs 4am to noon, the
    evening from 5pm until 4am ---- */
 /* once a day (Kevin, Dec 23: on waking was too soon to say what anything means): one entry a day, offered once the
-   day's arrive is complete, or from 7pm; never in the morning. It is kept as the evening entry, so its colour and scales,
+   day's arrive is complete, or from 7pm; never in the morning. Since Dec 23 (later): only from 7pm, asking "how is the practice going?". It is kept as the evening entry, so its colour and scales,
    the report, and entries made before stay as they were. ONCE=false brings back morning and evening.
    Q is the question, in one place, as Kevin is still choosing it (Dec 23; it was 'what is this?') */
-const ONCE=true,Q='what are you noticing about yourself?',DAY_SITS=3; /* DAY_SITS: arrive's sits in a complete day */
+const ONCE=true,Q='how is the practice going?',DAY_SITS=3,FROM=19,JGOAL=180000,JGRACE=15000; /* JGOAL, JGRACE: the day's recording, up to 3 minutes and 15 seconds to finish */ /* DAY_SITS: arrive's sits in a complete day. FROM: the hour it opens (Kevin, Dec 23: once, at the end of the day; it was also offered as soon as the day's sits were done) */
 const JT={morning:'morning',evening:ONCE?'today':'evening',before:'before',after:'after'};
 const JP={morning:Q,evening:Q,before:Q,after:Q};
-const slot=()=>{const h=new Date().getHours();if(ONCE)return 'evening';return h>=4&&h<12?'morning':h>=17||h<4?'evening':null};
+const slot=()=>{const h=new Date().getHours();if(ONCE)return h>=FROM||h<4?'evening':null; /* from 7pm until 4am; unanswered, it simply passes, nothing marked as missed */return h>=4&&h<12?'morning':h>=17||h<4?'evening':null};
 const dkey=t=>{const d=new Date(t);if(d.getHours()<4)d.setDate(d.getDate()-1);return d.toDateString()};
 const didSlot=k=>(R.j||[]).some(e=>e.kind===k&&dkey(e.at)===dkey(Date.now()));
 const jDue=()=>!studyOn()&&R.jn&&slot()&&!didSlot(slot())?slot():null;
@@ -241,12 +241,12 @@ function pause(){const t0=performance.now();let hid=false,out=null;const f=()=>{
   return ()=>{if(!out){document.removeEventListener('visibilitychange',f);out={s:+((performance.now()-t0)/1000).toFixed(2)};if(hid)out.interrupted=true}return out}}
 const secs=p=>p?p.s+'s'+(p.interrupted?' (interrupted)':''):'–';
 function journalRec(kind,back,o){o=o||{};let pBegin=null,pSound=null,heard=null,draft='',micErr='';
-  const at=Date.now(),key='j-'+at,goal=o.goal||300000;let r=null,acc=0,t0=0,tick=0,cap=0,lv=.6,writing=false,parts=[],kept=false;
+  const at=Date.now(),key='j-'+at,goal=o.goal||JGOAL;let r=null,acc=0,t0=0,tick=0,cap=0,lv=.6,writing=false,parts=[],kept=false;
   const keepE=x=>{if(kept)return;kept=true;R.j=(R.j||[]).concat([Object.assign({at,kind,prompt:JP[kind],today:today()},o.practice?{practice:o.practice}:{},x,{pause:Object.assign({},pBegin&&{begin:pBegin()},heard&&{first_sound:heard})})]);save()};
   const el=()=>acc+(r&&r.state==='recording'?Date.now()-t0:0);
   const paint=()=>{if(!box.querySelector('.saw'))return;const ms=el(),f=Math.min(1,ms/goal);
     const fl=box.querySelector('.fl i');if(fl)fl.style.transform='scaleX('+f+')';
-    const tm=box.querySelector('.tm');if(tm)tm.innerHTML=r?'<i class="rd"></i>'+mmss(ms):'tap to start';
+    const tm=box.querySelector('.tm');if(tm)tm.innerHTML=r?'<i class="rd"></i>'+mmss(ms)+(!o.goal&&ms>=goal?' · a few seconds to finish':''):'tap to start';
     const d=box.querySelector('[data-a="r"]');if(d)d.classList.toggle('hid',!r);const w=box.querySelector('.sw2');if(w)w.classList.toggle('hid',!!r)};
   const wave=()=>{const sv=box.querySelector('.saw path');if(!sv)return;const sp=r&&r.state==='recording',target=sp?(MET?Math.min(1,MET.level()*.6):.6):.6;
     if(sp&&pSound&&!heard&&MET&&MET.level()>.25)heard=pSound();
@@ -268,7 +268,7 @@ function journalRec(kind,back,o){o=o||{};let pBegin=null,pSound=null,heard=null,
       try{r=new MediaRecorder(st,M?{mimeType:M}:undefined)}catch(e){r=new MediaRecorder(st)}
       parts=[];r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};r.onerror=e=>{micErr=why(e&&e.error);};
       r.start(1000);acc=0;t0=Date.now();pSound=pause();
-      draw();tick=setInterval(paint,200);cap=setTimeout(()=>finish(()=>flash('kept').then(back)),o.goal?o.goal+10000:1200000)}) /* 20 minutes at most; around a practice, its length and 10 seconds more once the line is full */
+      draw();tick=setInterval(paint,200);cap=setTimeout(()=>finish(()=>flash('kept').then(back)),o.goal?o.goal+10000:JGOAL+JGRACE)}) /* the day's entry: up to 3 minutes, then 15 seconds to finish, and it keeps itself (Kevin, Dec 23; it was a 5-minute line and 20 minutes at most); around a practice, its length and 10 seconds more once the line is full. Writing has no limit */
     .catch(e=>{r=null;micOff();micErr=why(e);draw()})}
   function draw(){const ta0=box.querySelector('textarea');if(ta0)draft=ta0.value;
     show(bar(JT[kind],true)+`<div class="rx"><p style="margin-top:4px">${esc(JP[kind])}</p>
@@ -490,7 +490,7 @@ function offer(why){
    a missed one just passes. Only on the home, so never in a practice or over something running */
 let openedAt=0;
 function come(why){if(TRIAL||!R.jn||studyOn()||!measOk())return false;const k=jDue();if(!k)return false;
-  const h=new Date().getHours(),seven=(today().arrive||0)>=(ONCE?DAY_SITS:7);
+  const h=new Date().getHours(),seven=!ONCE&&(today().arrive||0)>=7; /* once a day: only by the hour, not by the sits */
   if(k==='evening'&&h<19&&h>=4&&!(why==='home'&&seven))return false;
   const key=dkey(Date.now())+'|'+k,n=R.ao&&R.ao.k===key?R.ao.n:0;if(n>=2)return false;
   if(why==='home'&&!(k==='evening'&&seven&&n===0))return false;
@@ -650,7 +650,7 @@ function reflect(cont,auto){cont=cont||close;paintFrame();
     if(k){show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><p>${JT[k]}</p><p class="g">${esc(JP[k])}</p>
       <button data-a="r" style="margin-top:18px;font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 12px">BEGIN</button>${auto?'<button class="lk" style="margin-top:8px" data-a="later">later</button>':''}</div></div>${row}${arT}`,{...acts,later:cont,r:()=>measures(()=>journalRec(k,back),back,k)});return}
     show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><span style="display:inline-block;width:96px;height:96px">${SAW('#9a9a9a')}</span>
-      <p class="g sm" style="margin-top:12px">${ONCE?'next: tomorrow':sl==='morning'||(!sl&&!ev)?'next: this evening':'next: tomorrow morning'}${n?' · '+n+(n>1?' entries':' entry'):''}</p></div></div>${row}${arT}`,acts);return}
+      <p class="g sm" style="margin-top:12px">${ONCE?(sl||ev?'next: tomorrow evening':'next: this evening'):sl==='morning'||(!sl&&!ev)?'next: this evening':'next: tomorrow morning'}${n?' · '+n+(n>1?' entries':' entry'):''}</p></div></div>${row}${arT}`,acts);return}
   const c=todo(),d=dayNow(),next=days().find(x=>!(R.c&&R.c[x]&&R.c[x].done)&&x>d);
   const wk=c>1?(c-1)/7:Math.min(WEEKS,Math.max(1,Math.ceil((d-1)/7)));
   const weeks=`<div class="wk"><span>week ${wk}:</span><span style="display:flex;gap:6px;margin-left:4px">${CHECKS.slice(1).map(x=>`<i class="${R.c&&R.c[x]&&R.c[x].done?'f':x===c?'n':''}"></i>`).join('')}</span></div>`;
