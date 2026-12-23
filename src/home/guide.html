@@ -15,7 +15,7 @@
 <style>
 /* field guide (Kevin, Dec 23): Kevin's own page, on the Mac. Its home has one sign for each thing there is to do: talks, field, stream
    (the last two in grey until they exist). Talks are the 8 lessons; each opens the page that records it.
-   Recording: the drop fills while you speak and its surface moves with your voice; then listen, go on, start over, or keep it for a Sunday.
+   Recording: the cup fills while you speak and the water moves with your voice; then listen, go on, start over, or keep it for a Sunday.
    Everything is written to this computer as it is said, once a second, so a reload, a dropped connection or another take loses nothing.
    A take is only ever deleted by choosing to. Once kept, it's sent to the service, which lets it out at 8 that Sunday (guide.js).
    Speaking live is still speak.html, from "live" in the corner. No round buttons: plain words, grey to white. Touching a sign while recording does nothing. */
@@ -37,7 +37,7 @@ section{position:fixed;inset:0;opacity:0;pointer-events:none;visibility:hidden;t
 #takes .row{padding:16px 0}#takes .row span button{padding:8px 0 8px 22px;font-size:15px}
 /* recording */
 #rec canvas{position:absolute;inset:0;width:100%;height:100%}#rec>p,#rec .acts{position:absolute;left:0;right:0;text-align:center;transition:opacity .5s ease}
-#rec{--u:calc(40% + min(23vh,31vw + 34px,205px))}#rec>p{pointer-events:none;color:var(--grey)}
+#rec{--u:calc(40% + min(20vh,33vw + 24px,190px))}#rec>p{pointer-events:none;color:var(--grey)}
 #rec .top{top:calc(env(safe-area-inset-top,0px) + 32px)}#rec .time{top:var(--u);font-size:24px;font-weight:300;color:var(--ink);font-variant-numeric:tabular-nums;line-height:30px}#rec .say{top:calc(var(--u) + 38px);padding:0 24px}
 #rec .acts{top:calc(var(--u) + 76px);display:flex;flex-wrap:wrap;justify-content:center;padding:0 12px}#rec .acts button{padding:14px 18px}
 #rec form{width:260px}#rec input{width:100%;text-align:center;padding:9px 0;border-bottom:1px solid var(--dim);outline:none;user-select:text;-webkit-user-select:text}#rec input::placeholder{color:var(--dim)}
@@ -50,6 +50,7 @@ section{position:fixed;inset:0;opacity:0;pointer-events:none;visibility:hidden;t
 <section id="takes"></section>
 <script src="signs.js"></script>
 <script src="voice.js"></script>
+<script src="cupwater.js"></script>
 <script src="guide.js"></script>
 </body>
 </html>

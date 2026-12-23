@@ -1,0 +1,20 @@
+/* the cup, drawn large, with water in it (Kevin, Dec 23: the weekly talk is a cup; the drop is only for live Sundays). The same cup as its
+   sign in signs.js. You look down into it a little, so as it empties the back edge of the water comes toward you, under the front rim.
+   The field guide fills it while a talk is recorded; the cup's page empties it while the talk is heard. A voice moves the water.
+   const c=referentCupWater(canvas); each frame: c.draw(share, voice, dt, {dim}); share 0 to 1, voice 0 to about 1.2. c.on(x,y): is that point on the cup */
+window.referentCupWater=function(cv){
+  const g=cv.getContext('2d'),RX=27.1,RY=9.6,RIM=-18.8,FULL=-11.58,DRY=RIM+2*RY,N=61,h=new Float32Array(N),v=new Float32Array(N),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const CUP=new Path2D('M-32 -18.8A32 14.5 0 1 1 32 -18.8A32 14.5 0 1 1 -32 -18.8ZM-32 -18.8C-32 23.5 -26 33.2 0 33.2S32 23.5 32 -18.8');
+  let W=0,H=0,D=1,z=1,y0=0,t=0,lv=0,since=0,rings=[];
+  const size=()=>{W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;z=Math.min(H*.3,280,W*.46)/66;y0=H*.4};addEventListener('resize',size);size();
+  return {size,on:(x,y)=>Math.abs(x-W/2)<z*38&&Math.abs(y-y0)<z*40,
+    draw(share,voice,dt,o){t+=dt;lv+=(voice-lv)*(1-Math.exp(-dt/(voice>lv?.05:.22)));
+      for(let k=0;k<4;k++){const q=dt/4,push=still?0:lv*Math.sin(t*14+k*.06)*150;for(let i=0;i<N;i++){const x=(i-N/2)/6;v[i]+=q*(700*(h[Math.max(0,i-1)]+h[Math.min(N-1,i+1)]-2*h[i])-2*v[i]-9*h[i]+push*Math.exp(-x*x))}for(let i=0;i<N;i++)h[i]+=q*v[i]}
+      since+=dt;if(!still&&lv>.12&&since>.3){since=0;rings.push({r:.05,a:Math.min(1,lv)})}rings.forEach(r=>r.r+=dt*.42);rings=rings.filter(r=>r.r<1.1);
+      g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);const gl=g.createRadialGradient(W/2,y0-z*10,z*8,W/2,y0-z*10,z*76);gl.addColorStop(0,`rgba(250,249,246,${.05+.13*lv})`);gl.addColorStop(1,'rgba(250,249,246,0)');g.fillStyle=gl;g.fillRect(0,0,W,H);
+      g.save();g.translate(W/2,y0);g.scale(z,z);g.globalAlpha=1-.65*((o&&o.dim)||0);g.fillStyle='#000';g.fill(CUP);g.beginPath();g.ellipse(0,RIM,32,14.5,0,0,7);g.fill();
+      if(share>.002){const c=DRY+(FULL-DRY)*Math.min(1,share),a=Math.min(1,share*6);g.save();g.beginPath();g.ellipse(0,RIM,RX,RY,0,0,7);g.clip();
+        g.beginPath();g.moveTo(-RX,c);for(let i=0;i<N;i++){const x=-RX+2*RX*i/(N-1);g.lineTo(x,c-RY*Math.sqrt(Math.max(0,1-(x/RX)**2))+(h[i]*.34+.12*Math.sin(t*1.3+i*.12))*a)}g.lineTo(RX,20);g.lineTo(-RX,20);g.closePath();g.fillStyle='#faf9f6';g.fill();g.clip();
+        g.lineWidth=.55;for(const r of rings){g.strokeStyle=`rgba(0,0,0,${(.55*r.a*(1-r.r/1.1)).toFixed(3)})`;g.beginPath();g.ellipse(0,(c-RY+RIM+RY)/2,RX*r.r,RY*r.r,0,0,7);g.stroke()}
+        g.restore()}
+      g.lineWidth=3.2;g.lineJoin=g.lineCap='round';g.strokeStyle='#faf9f6';g.stroke(CUP);g.restore()}}};
