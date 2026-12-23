@@ -231,7 +231,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.21';
+const VERSION='0.22';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
@@ -253,7 +253,8 @@ function show(id){document.querySelectorAll('.v').forEach(e=>e.classList.toggle(
 
 /* ---- sound: arrive's bell; a quieter one between visits ---- */
 let ac=null;
-function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+/* never 'playback' while the microphone is open: on iPhone that shuts it */
+function audio(){try{if(navigator.audioSession&&!recStream)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
 function bell(v=1){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5*v,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
@@ -333,7 +334,7 @@ function typing(on){document.body.classList.toggle('typing',on)}
 function openTell(){cur={};typing(false);$('tellQ').textContent='tell your dream as if it’s happening now';$('tellKeep').textContent='DONE';
   $('tellT').value='';$('recT').textContent='';$('speak').innerHTML=speakSvg(0,'var(--soft)');show('tell');setTimeout(()=>drawHome(),1300);startRec()}
 async function startRec(){
-  try{recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  try{recStream=await referentSign.mic({audio:{echoCancellation:true,noiseSuppression:true}})}
   catch(e){toTyping('the microphone isn’t available here; you can type it instead');return}
   const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
   try{rec=new MediaRecorder(recStream,mt?{mimeType:mt}:undefined)}catch(e){toTyping('recording isn’t available here; you can type it instead');return}

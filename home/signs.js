@@ -80,5 +80,11 @@ const PROG={
   know:(c,p)=>TRC(c,37-(37-20/.8660254)*Math.min(1,p),false),
   wonder:(c,p)=>{const q=Math.min(1,p)*3;return [-31,0,31].map((x,i)=>{const f=Math.max(0,Math.min(1,q-i));return f>=1?D(c,x,0,10):OW(c,x,0,7.7,4.6)+(f>0?D(c,x,0,10*f):'')}).join('')},
   witness:(c,p)=>`<path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" fill="#000"/>`+(p>0?D(c,0,0,EYE.pupil*Math.min(1,p)):'')};
-window.referentSign={meter,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#faf9f6',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
+/* mic(what): opens the microphone (Dec 23); a page that records asks through here rather than calling getUserMedia itself.
+   A sit sets the phone's audio to 'playback', so its bell rings in silent mode. On iPhone that setting belongs to the whole
+   app, not to one page, and while it holds, the microphone is refused (InvalidStateError) until the app is closed. So it is
+   set for speaking first. The next sit sets 'playback' again for itself */
+function mic(what){const as=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}},ask=()=>navigator.mediaDevices.getUserMedia(what||{audio:true});
+  as('play-and-record');return ask().catch(e=>{if(!e||e.name!=='InvalidStateError')throw e;as('auto');return ask()})}
+window.referentSign={meter,mic,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#faf9f6',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
 })();
