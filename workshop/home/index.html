@@ -127,7 +127,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="droplet.js"></script>
 <script>
 {
-const VERSION='3.06',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.07',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -449,7 +449,7 @@ $('tReset').onclick=()=>{$('tReset').hidden=true;$('tResetAsk').hidden=false};
 const resetAll=async dreams=>{
   Object.values(frames).forEach(f=>f.remove());for(const k in frames)delete frames[k];
   const mine=['referent-workshop','referent-workshop-flow-1','referent-workshop-timer-','referent-workshop-gather-'].concat(dreams?['referent-workshop-dream-']:[]);
-  try{Object.keys(localStorage).filter(k=>mine.some(p=>k.startsWith(p))).forEach(k=>localStorage.removeItem(k))}catch(e){}
+  try{Object.keys(localStorage).filter(k=>mine.some(p=>k.startsWith(p))&&(dreams||!k.startsWith('referent-workshop-dream-'))).forEach(k=>localStorage.removeItem(k))}catch(e){}
   for(const n of ['referent-workshop-look','referent-workshop-gather-letters'].concat(dreams?['referent-workshop-dream']:[]))try{indexedDB.deleteDatabase(n)}catch(e){}
   H={all:false,tester:false};save();referentResearch.reset();$('tResetAsk').hidden=true;$('tReset').hidden=false;$('test').hidden=true;window.referentHome()};
 $('tResetYes').onclick=()=>resetAll(false);$('tResetDreams').onclick=()=>resetAll(true);
