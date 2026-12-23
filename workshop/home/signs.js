@@ -51,15 +51,15 @@ const SPEAK=(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);let d=`M-45 ${h}`;f
 const PILL=(c,x,X,y,f)=>{const h=6;return `<rect x="${x-h}" y="${y-h}" width="${X-x+2*h}" height="${2*h}" rx="${h}" `+(f?`fill="${c}" stroke="${c}" stroke-width="4"/>`:`stroke="${c}" stroke-width="4" fill="none"/>`)};
 const OW=(c,x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
 const DAY={
-  arrive:(c,d)=>O(c,0,0,24)+(d?D(c,0,0,25):''),
+  arrive:(c,d)=>O(c,0,0,27)+(d?D(c,0,0,11.5):''), /* done: a small solid disc inside (Kevin, Dec 23) */
   become:(c,d)=>PILL(c,-32,8,20,d)+PILL(c,-20,20,0,d)+PILL(c,-8,32,-20,d),
-  notice:(c,d)=>d?`<rect x="-30" y="-30" width="60" height="60" stroke="${c}" stroke-width="5" stroke-linejoin="round" fill="none"/><rect x="-15" y="-15" width="30" height="30" fill="${c}"/>`: /* done: the corners close into the square, and a smaller solid square appears inside (Kevin, Dec 23) */[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
-  know:(c,d)=>KNOW_SHAPE==='triangle'?(d?`<path d="M0 -31L34 27H-34Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/>`:P(c,'M-34 27L0 -31L34 27')+`<path d="M-34 27H34" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 13.6" fill="none"/>`) /* a triangle (Kevin, Dec 23): the dotted base of the sign, attention, referent triangle before the sit, solid after (the dotted base is a suggestion) */
+  notice:(c,d)=>d?`<rect x="-30" y="-30" width="60" height="60" stroke="${c}" stroke-width="5" stroke-linejoin="round" fill="none"/><rect x="-12.5" y="-12.5" width="25" height="25" fill="${c}"/>`: /* done: the corners close into the square, and a smaller solid square appears inside (Kevin, Dec 23) */[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
+  know:(c,d)=>KNOW_SHAPE==='triangle'?(d?P(c,'M0 -31L34 27H-34Z')+`<path d="M0 -8.5L12.6 13.4H-12.6Z" fill="${c}" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`:P(c,'M0 -31L34 27H-34Z')) /* a triangle (Kevin, Dec 23): its outline, then a small solid triangle inside with a small solid triangle inside, like the others */
     :KNOW_SHAPE==='rest'?L(c,-38,16,38,16)+(d?`<rect x="-34" y="-0.5" width="68" height="16.5" rx="1" fill="${c}"/>`:`<rect x="-31.7" y="-10.7" width="63.4" height="9.4" rx="1" stroke="${c}" stroke-width="4.6" fill="none"/>`)
     :L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)),
   wonder:(c,d)=>[[0,-20],[-24,20],[24,20]].map(([x,y])=>d?D(c,x,y,10):OW(c,x,y,7.7,4.6)).join(''),
   incense:(c,d)=>d?`<path d="M-15 33C-9 33 -6 24.5 0 24.5C6 24.5 9 33 15 33Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`:G.incense(c), /* done: a little ash; smoke only while it burns */
-  /* witness (Dec 23, C, still being felt out): before, two circles slightly linked; done, closer, the shared part filled. Change WIT */
-  witness:(c,d)=>{const WIT={r:22,open:16,done:9},r=WIT.r,x=d?WIT.done:WIT.open,h=Math.sqrt(r*r-x*x).toFixed(2);return (d?`<path d="M0 -${h}A${r} ${r} 0 0 1 0 ${h}A${r} ${r} 0 0 1 0 -${h}Z" fill="${c}"/>`:'')+O(c,-x,0,r)+O(c,x,0,r)}};
+  /* witness, an eye (Kevin, Dec 23): empty, then one solid pupil */
+  witness:(c,d)=>P(c,'M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z')+(d?D(c,0,0,12):'')};
 window.referentSign={meter,day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
 })();
