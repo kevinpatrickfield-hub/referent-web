@@ -6,8 +6,9 @@
 <meta name="robots" content="noindex">
 <title>droplet · speak</title>
 <style>
-/* the teacher's page for a droplet (Dec 22): one microphone, one clock, the round, and the questions, typed or out loud. The water moves with whoever has
-   the voice, and a small ring on it is someone saying they hear you. It opens with the words only
+/* the teacher's page for a droplet (Dec 22): one microphone, one clock, the round, and the questions, typed or out loud. In the round everyone's answer comes
+   here first: listen, then share it, and it plays to everyone in its turn. The circle is the people; one lights up while they
+   hold their button. It opens with the words only
    Kevin knows, which are checked by the service, never here. */
 :root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--dim:#4a4845;--line:#2a2927}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#000}[hidden]{display:none!important}
@@ -23,7 +24,7 @@ ol{list-style:none;margin:28px 0 0;padding:0}ol li{display:flex;gap:18px;color:v
 #lev{height:2px;background:var(--line);margin:16px 26px 0}#lev i{display:block;height:100%;width:0;background:var(--ink)}
 #note{margin-top:12px;text-align:center;min-height:42px}
 .row{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);font-size:14px;color:var(--grey);text-align:left;width:100%}.row b{font-weight:400;color:var(--ink)}#set{margin-top:30px}
-#pool{display:block;width:100%;height:210px;margin:-30px 0 14px}#who{text-align:center;min-height:24px;margin-bottom:8px}#go{display:flex;gap:28px;justify-content:center;min-height:44px;margin-bottom:26px}#go button{padding:8px 0;color:var(--grey)}#go button.w{color:var(--ink)}
+#pool{display:block;width:100%;height:330px;margin:-40px 0 6px}#who{text-align:center;min-height:24px;margin-bottom:8px}#go{display:flex;gap:28px;justify-content:center;min-height:44px;margin-bottom:26px}#go button{padding:8px 0;color:var(--grey)}#go button.w{color:var(--ink)}#ask{width:100%;text-align:center;font-size:18px;border-bottom:1px solid var(--dim);padding:9px 0;outline:none;margin-bottom:14px}#ans{margin-bottom:26px}#ans .q p{font-size:16px;font-variant-numeric:tabular-nums}#ans .q span{display:flex;gap:22px}#ans .q.off p{color:var(--dim)}#ans .q.now p{color:var(--ink)}#ans .q button.w{color:var(--ink)}
 h2{font-size:14px;font-weight:400;color:var(--grey);margin:6px 0 14px}
 .q{border-top:1px solid var(--line);padding:16px 0;display:flex;gap:20px;justify-content:space-between;align-items:baseline;overflow-wrap:anywhere}.q p{font-size:18px;line-height:1.45}.q button{color:var(--grey);font-size:14px;white-space:nowrap}.q.on button{color:var(--ink)}
 </style>
@@ -45,7 +46,7 @@ h2{font-size:14px;font-weight:400;color:var(--grey);margin:6px 0 14px}
         <button class="row" id="end"><span>end for everyone</span><b>end</b></button>
       </div>
     </section>
-    <section><canvas id="pool"></canvas><p id="who"></p><div id="go"></div><div id="hands"></div><h2 id="qh"></h2><div id="qs"></div></section>
+    <section><canvas id="pool"></canvas><p id="who"></p><input id="ask" maxlength="140" autocomplete="off" aria-label="the question for the round" value="what came up in the sit?" hidden><div id="go"></div><div id="ans"></div><div id="hands"></div><h2 id="qh"></h2><div id="qs"></div></section>
   </div>
 </main>
 <script src="signs.js"></script>
@@ -63,8 +64,8 @@ const hm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-dig
 const opens=p=>p.share==null?p.talk:p.share,phase=(s,t)=>{const x=t-s.at,p=s.plan;return x<0?'before':x<p.sit?'doors':x<opens(p)?'sit':x<p.talk?'share':x<p.ask?'talk':'ask'};
 function connect(){if(!SERVER){say('the voice service isn’t set up yet');return}const w=ws=new WebSocket(SERVER.replace(/^http/,'ws')+'/host');w.binaryType='arraybuffer';let refused=false;
   w.onopen=()=>w.send(JSON.stringify({key:pass}));
-  w.onmessage=e=>{if(ws!==w)return;if(e.data instanceof ArrayBuffer){const b=new Uint8Array(e.data,1);if(new Uint8Array(e.data,0,1)[0]===3){if(P)P.push(b)}else name(b);return}const m=JSON.parse(e.data);
-    if(m.t==='touch'){water().touch(m.x,m.y);return}
+  w.onmessage=e=>{if(ws!==w)return;if(e.data instanceof ArrayBuffer){const b=new Uint8Array(e.data,1),k=new Uint8Array(e.data,0,1)[0];if(k===4){if(P&&hearing)P.push(b,.1)}else if(k===3){if(P&&!hearing)P.push(b,.3)}else name(b);return}const m=JSON.parse(e.data);
+    if(m.t==='lit'){water().light(m.seat,m.on);return}
     if(m.t==='no'){refused=true;pass='';try{localStorage.removeItem(K)}catch(x){}say('those aren’t the words');return}
     if(m.t==='state'){if(!ok){ok=true;try{localStorage.setItem(K,pass)}catch(x){}$('key').hidden=true;$('desk').hidden=false}
       const back=tries;tries=0;off=m.now-Date.now();st=m;if(back&&cap&&!m.live)send({t:'live',on:true});draw()}};
@@ -78,12 +79,16 @@ async function mic(on){
   if(!on){if(cap){cap.stop();cap=null}send({t:'live',on:false});if(wl)wl.release().catch(()=>{}),wl=null;draw();return}
   try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     s.getAudioTracks()[0].addEventListener('ended',()=>mic(false)); /* the microphone was unplugged */
-    cap=await referentVoice.capture(s,b=>{const m=new Uint8Array(b.length+1);m[0]=1;m.set(b,1);if(!ws||ws.bufferedAmount<120000)send(m.buffer)});
+    cap=await referentVoice.capture(s,b=>{if(hearing)return;const m=new Uint8Array(b.length+1);m[0]=1;m.set(b,1);if(!ws||ws.bufferedAmount<120000)send(m.buffer)});
     send({t:'live',on:true});try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
   catch(e){cap=null;$('note').textContent='the microphone is off for this page. allow it in the browser, then try again.';return}draw()}
 $('live').onclick=()=>mic(!cap);
-/* the water: your own voice moves it, or whoever has the voice */
-let W=null;function water(){if(!W){W=referentWater($('pool'),()=>st&&st.floor&&st.floor.on?(P?P.level():0):cap&&st&&st.session&&['share','talk','ask'].includes(phase(st.session,now()))?Math.min(1.2,cap.level()*9):0,{fall:false});W.start()}return W}
+/* the water: your own voice moves it, or whoever is being heard */
+let W=null;const others=()=>hearing||st&&(st.floor&&st.floor.on||st.going&&st.going.playing);
+function water(){if(!W){W=referentWater($('pool'),()=>others()?(P?P.level():0):cap&&st&&st.session&&['share','talk','ask'].includes(phase(st.session,now()))?Math.min(1.2,cap.level()*9):0,{fall:false});W.start()}return W}
+/* listening to one answer, here only. Your microphone sends nothing meanwhile, so no one else hears it through you */
+let hearing=0,hearT=0;function hear(a){clearTimeout(hearT);if(P)P.clear();if(hearing===a.n){hearing=0;draw();return}hearing=a.n;send({t:'hear',n:a.n});hearT=setTimeout(()=>{hearing=0;draw()},a.len/24+900);draw()}
+const len=n=>{const l=Math.max(1,Math.round(n/24000));return Math.floor(l/60)+':'+String(l%60).padStart(2,'0')};
 $('round').onclick=()=>send({t:'round',on:!st.round});
 let sure={};const twice=(b,fn)=>{b.onclick=()=>{if(sure[b.id]){delete sure[b.id];fn()}else{sure[b.id]=1;setTimeout(()=>{delete sure[b.id];draw()},3000)}draw()}};
 $('weekly').onclick=()=>send({t:'weekly',on:!st.weekly});$('rehearse').onclick=()=>send({t:'rehearse'});
@@ -92,26 +97,32 @@ twice($('end'),()=>{if(cap){cap.stop();cap=null}send({t:'end'})});
 
 function draw(){if(!st)return;const s=st.session,t=now(),ph=s?phase(s,t):'',up=ws&&ws.readyState===1;
   $('when').textContent=!up?'finding the service again…':!s?'nothing is planned':s.rehearsal?'a rehearsal, for phones with rehearsal on':day(s.at);
-  $('plan').innerHTML=s?[['doors',0,'doors open'],['sit',s.plan.sit,'the sit'],...(s.plan.share==null?[]:[['share',s.plan.share,'the round, a minute each']]),['talk',s.plan.talk,'the talk'],['ask',s.plan.ask,'questions'],['',s.plan.end,'the end']].map(([k,a,l])=>`<li class="${k&&k===ph?'on':''}"><span>${s.plan.share!=null&&a>s.plan.share&&['before','doors','sit','share'].includes(ph)?'':hm(s.at+a)}</span>${l}</li>`).join(''):''; /* what follows the round has no hour until the round is over */
+  $('plan').innerHTML=s?[['doors',0,'doors open'],['sit',s.plan.sit,'the sit'],...(s.plan.share==null?[]:[['share',s.plan.share,'the round']]),['talk',s.plan.talk,'the talk'],['ask',s.plan.ask,'questions'],['',s.plan.end,'the end']].map(([k,a,l])=>`<li class="${k&&k===ph?'on':''}"><span>${s.plan.share!=null&&a>s.plan.share&&['before','doors','sit','share'].includes(ph)?'':hm(s.at+a)}</span>${l}</li>`).join(''):''; /* what follows the round has no hour until the round is over */
   $('count').textContent=!s?'':ph==='before'?`${st.coming} dropping in`:`${st.here} here · ${st.coming} said they’d come`;
   const L=$('live');L.disabled=!s||!up;L.classList.toggle('on',!!cap);L.textContent=cap?'microphone on':'turn on your microphone';
-  $('note').textContent=!s?'':cap?(st.floor&&st.floor.on?'your microphone waits while they speak.':ph==='share'?'everyone hears you. the round isn’t kept.':ph==='talk'||ph==='ask'?'everyone hears you. kept for 24 hours.':`no one hears you until ${hm(s.at+opens(s.plan))}`):st.live?'live from another window':'';
+  $('note').textContent=!s?'':cap?(hearing?'only you hear this. your microphone waits.':others()?'your microphone waits while they’re heard.':ph==='share'?'everyone hears you. the round isn’t kept.':ph==='talk'||ph==='ask'?'everyone hears you. kept for 24 hours.':`no one hears you until ${hm(s.at+opens(s.plan))}`):st.live?'live from another window':'';
   $('weekly').lastElementChild.textContent=st.weekly?'on':'off';
   $('round').lastElementChild.textContent=st.round?'on':'off';$('round').hidden=!!s&&ph!=='before';
-  const f=st.floor,g0=st.going,go=[];if(f)go.push(['next','next',f.on?'move on':'skip this turn']);
-  if(ph==='share'){if(g0&&!g0.begun)go.unshift(['begin','begin','begin the round']);go.push(['talk','talk','go to the talk'])}
-  $('who').textContent=!s||ph==='before'?'':f?(f.on?'someone is sharing':'waiting for someone to begin')+(g0&&g0.left?` · ${g0.left} after them`:''):ph==='share'?(cap?'welcome everyone, then begin the round':'the round begins by itself in a moment'):'';
-  $('go').innerHTML='';go.forEach(([t,k,l],i)=>{const b=document.createElement('button');b.textContent=l;if(!i)b.className='w';b.onclick=()=>send({t:k});$('go').append(b)});
+  const f=st.floor,g0=st.going,A=st.answers||[],go=[],wait=ph==='share'&&g0&&!g0.begun,left=A.filter(a=>a.state==='shared').length;
+  if(f)go.push(['next',f.on?'move on':'skip this turn',()=>send({t:'next'})]);
+  if(wait)go.push(['begin','ask everyone',()=>send({t:'begin',text:$('ask').value})]);if(ph==='share')go.push(['talk',sure.talk?'press again: it ends the round':'go to the talk',()=>{if(sure.talk||wait||!A.length){delete sure.talk;hearing=0;send({t:'talk'})}else{sure.talk=1;setTimeout(()=>{delete sure.talk;draw()},3000);draw()}}]);
+  $('ask').hidden=!wait;
+  $('who').textContent=!s||ph==='before'?'':f?(f.on?'someone is asking':'waiting for them to begin'):wait?'your question for everyone':ph==='share'&&g0?(g0.playing?'everyone is hearing an answer':g0.taking?(g0.taking===1?'someone is answering':g0.taking+' are answering'):`${A.length} of ${st.here} answered`)+(left>(g0.playing?1:0)?` · ${left-(g0.playing?1:0)} waiting to play`:''):'';
+  $('go').innerHTML='';go.forEach(([k,l,fn],i)=>{const b=document.createElement('button');b.textContent=l;b.dataset.k=k;if(!i)b.className='w';b.onclick=fn;$('go').append(b)});
+  $('ans').innerHTML='';if(ph==='share')A.forEach((a,i)=>{const play=g0&&g0.playing&&g0.playing.n===a.n,d=document.createElement('div');d.className='q'+(play?' now':a.state==='played'?' off':'');const p=document.createElement('p');p.textContent=`answer ${i+1} · ${len(a.len)}`;const z=document.createElement('span');
+    const btn=(l,fn,w)=>{const b=document.createElement('button');b.textContent=l;if(w)b.className='w';if(fn)b.onclick=fn;else b.disabled=true;z.append(b)};
+    if(play)btn('everyone is hearing it');else if(a.state==='played')btn('shared');else{btn(hearing===a.n?'stop':'listen',()=>hear(a));a.state==='shared'?btn('waiting its turn · take back',()=>send({t:'unshare',n:a.n})):btn('share with everyone',()=>send({t:'share',n:a.n}),a.state==='heard'&&hearing!==a.n)}
+    d.append(p,z);$('ans').append(d)});
   $('hands').innerHTML='';(ph==='talk'||ph==='ask'?st.hands||[]:[]).forEach(n=>{const d=document.createElement('div');d.className='q';const p=document.createElement('p');p.textContent='someone would like to ask out loud';const b=document.createElement('button');b.textContent='give them the voice';b.disabled=!!f;b.onclick=()=>send({t:'give',n});d.append(p,b);$('hands').append(d)});
-  water();
+  water().people(st.seats||[],-1);W.voice(f&&f.on?st.floorSeat:g0&&g0.playing?g0.playing.seat:-1);
   const sk=$('skip'),n=st.sunday,g=st.skipped[0];sk.hidden=!n&&!g;if(g){sk.dataset.key=g;sk.dataset.on='0';sk.firstElementChild.textContent=day(g+'T12:00:00')+' is off';sk.lastElementChild.textContent='bring back'}else if(n){sk.dataset.key=n.key;sk.dataset.on='1';sk.firstElementChild.textContent=day(n.at);sk.lastElementChild.textContent='skip';sk.hidden=phase(n,t)!=='before'}
   $('rehearse').hidden=!!s&&(s.rehearsal||s.at-t<30*6e4);$('end').hidden=!s||ph==='before';$('end').lastElementChild.textContent=sure.end?'press again to end':'end';
   const Q=st.questions;$('qh').textContent=Q.length?'questions, only here. deleted a day after the start.':'questions appear here';
   $('qs').innerHTML='';Q.slice().reverse().forEach(q=>{const d=document.createElement('div');d.className='q'+(st.shown===q.n?' on':'');const p=document.createElement('p');p.textContent=q.text;d.append(p);
     if(s&&ph!=='before'){const b=document.createElement('button');b.textContent=st.shown===q.n?'take away':'show everyone';b.onclick=()=>send({t:'show',n:st.shown===q.n?0:q.n});d.append(b)}$('qs').append(d)})}
 setInterval(()=>{if(!st)return;const s=st.session,t=now();$('lev').firstElementChild.style.width=(cap?Math.min(100,cap.level()*420):0)+'%';
-  if(!s){$('clock').textContent='';phase0='';return}const ph=phase(s,t),p=s.plan,to=ph==='share'&&st.floor?st.floor.until:s.at+({before:0,doors:p.sit,sit:opens(p),share:p.talk,talk:p.ask,ask:p.end}[ph]),l=Math.round((to-t)/1000),a=Math.abs(l);
-  $('clock').textContent=l>86400?Math.ceil(l/86400)+' days':a>=3600?Math.floor(a/3600)+' h '+Math.floor(a%3600/60)+' min':(l<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0');
+  if(!s){$('clock').textContent='';phase0='';return}const ph=phase(s,t),p=s.plan,to=st.floor?st.floor.until:ph==='share'&&st.going&&st.going.begun?st.going.until:s.at+({before:0,doors:p.sit,sit:opens(p),share:p.talk,talk:p.ask,ask:p.end}[ph]),l=ph==='share'&&!(st.going&&st.going.begun)?0:Math[ph==='share'?'max':'min'](ph==='share'?0:1/0,Math.round((to-t)/1000)),a=Math.abs(l);
+  $('clock').textContent=ph==='share'&&!(st.going&&st.going.begun)?'\u2013':l>86400?Math.ceil(l/86400)+' days':a>=3600?Math.floor(a/3600)+' h '+Math.floor(a%3600/60)+' min':(l<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0');
   if(phase0&&ph!==phase0){if(P&&(ph==='sit'||phase0==='sit'))P.bell();draw()}phase0=ph},100);
 addEventListener('beforeunload',e=>{if(cap)e.preventDefault()});
 if(pass)connect();
