@@ -6,6 +6,7 @@ const L=(c,x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stro
 const P=(c,d)=>`<path d="${d}" stroke="${c}"${A}/>`;
 const O=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}"${A}/>`;
 const D=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const KNOW_REST=true; /* know as a musical rest (Dec 23); false: the dot on a line */
 let uid=0;const WD=15; /* witness: half the distance between its circles' centres */
 const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
 const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-36+72*t,y=-16*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}return d})();
@@ -18,7 +19,7 @@ const G={
   arrive:c=>O(c,0,0,32),
   become:c=>L(c,-36,18,12,18)+L(c,-24,0,24,0)+L(c,-12,-18,36,-18), /* 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20) */
   notice:c=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
-  know:c=>L(c,-38,10,38,10)+D(c,0,-10,11), /* the dot lifted a little off the line (Kevin, Dec 22) */ /* K-c, the dot resting on a line (Kevin, Dec 22) */
+  know:c=>KNOW_REST?`<g transform="translate(0 -9)">${DAY.know(c,true)}</g>`:L(c,-38,10,38,10)+D(c,0,-10,11), /* know's sign everywhere follows the rest (Dec 23) */ /* the dot lifted a little off the line (Kevin, Dec 22) */ /* K-c, the dot resting on a line (Kevin, Dec 22) */
   wonder:c=>D(c,0,-20,7)+D(c,-24,20,7)+D(c,24,20,7), /* to try (Kevin, Dec 21): 3 dots as a triangle, point up, the triangle of reference before its lines */ wonderRow:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
   witness:(c,_,d)=>{d=d==null?WD:d;const h=Math.sqrt(24*24-d*d).toFixed(2);return `<path d="M0 -${h}A24 24 0 0 1 0 ${h}A24 24 0 0 1 0 -${h}Z" fill="${c}"/>`+O(c,-d,0,24)+O(c,d,0,24)}, /* two circles, the shared middle filled (Kevin, Dec 22: number 1), set a little further apart than before (12) */
   flow:c=>P(c,WAVE),
@@ -52,11 +53,11 @@ const OW=(c,x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke
 const DAY={
   arrive:(c,d)=>O(c,0,0,24)+(d?D(c,0,0,25):''),
   become:(c,d)=>PILL(c,-32,8,20,d)+PILL(c,-20,20,0,d)+PILL(c,-8,32,-20,d),
-  notice:(c,d)=>d?`<rect x="-30" y="-30" width="60" height="60" stroke="${c}"${A}/>`:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
-  know:(c,d)=>L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)), /* floats, then lands just above the line (Kevin, Dec 22) */
+  notice:(c,d)=>d?`<rect x="-30" y="-30" width="60" height="60" stroke="${c}" stroke-width="5" stroke-linejoin="round" fill="${c}"/>`: /* done: the corners close and it fills in (Dec 23) */[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
+  know:(c,d)=>KNOW_REST?L(c,-38,16,38,16)+(d?`<rect x="-34" y="-0.5" width="68" height="16.5" rx="1" fill="${c}"/>`:`<rect x="-31.7" y="-10.7" width="63.4" height="9.4" rx="1" stroke="${c}" stroke-width="4.6" fill="none"/>`):L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)), /* a rest, almost the line's length (Kevin, Dec 23): hollow and floating, then solid on the line. KNOW_REST=false brings back the dot */
   wonder:(c,d)=>[[0,-20],[-24,20],[24,20]].map(([x,y])=>d?D(c,x,y,10):OW(c,x,y,7.7,4.6)).join(''),
   incense:(c,d)=>d?`<path d="M-15 33C-9 33 -6 24.5 0 24.5C6 24.5 9 33 15 33Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`:G.incense(c), /* done: a little ash; smoke only while it burns */
-  /* witness done: the circles move closer and the shared middle fills (B, Dec 22; still being felt out: change WIT_DONE) */
-  witness:(c,d)=>{const WIT_OPEN=15,WIT_DONE=9,x=d?WIT_DONE:WIT_OPEN,h=Math.sqrt(24*24-x*x).toFixed(2);return (d?`<path d="M0 -${h}A24 24 0 0 1 0 ${h}A24 24 0 0 1 0 -${h}Z" fill="${c}"/>`:'')+O(c,-x,0,24)+O(c,x,0,24)}};
+  /* witness (Dec 23, C, still being felt out): before, two circles slightly linked; done, closer, the shared part filled. Change WIT */
+  witness:(c,d)=>{const WIT={r:22,open:16,done:9},r=WIT.r,x=d?WIT.done:WIT.open,h=Math.sqrt(r*r-x*x).toFixed(2);return (d?`<path d="M0 -${h}A${r} ${r} 0 0 1 0 ${h}A${r} ${r} 0 0 1 0 -${h}Z" fill="${c}"/>`:'')+O(c,-x,0,r)+O(c,x,0,r)}};
 window.referentSign={meter,day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
 })();
