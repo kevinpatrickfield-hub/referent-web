@@ -49,15 +49,12 @@ const SPEAK=(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);let d=`M-45 ${h}`;f
    once that practice is done for the day. day(n,c,done) */
 const PILL=(c,x,X,y,f)=>{const h=6;return `<rect x="${x-h}" y="${y-h}" width="${X-x+2*h}" height="${2*h}" rx="${h}" `+(f?`fill="${c}" stroke="${c}" stroke-width="4"/>`:`stroke="${c}" stroke-width="4" fill="none"/>`)};
 const OW=(c,x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
-const STILL=(c,y,amp=2.6,half=36)=>{let p='';for(let k=-60;k<=60;k++)p+=(k>-60?'L':'M')+(half*k/60).toFixed(2)+' '+(y+amp*Math.sin(Math.PI*k/60)).toFixed(2);return `<path d="${p}" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>`};
 const DAY={
   arrive:(c,d)=>O(c,0,0,24)+(d?D(c,0,0,25):''),
   become:(c,d)=>PILL(c,-32,8,20,d)+PILL(c,-20,20,0,d)+PILL(c,-8,32,-20,d),
   notice:(c,d)=>d?`<rect x="-30" y="-30" width="60" height="60" stroke="${c}"${A}/>`:[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
   know:(c,d)=>L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)), /* floats, then lands just above the line (Kevin, Dec 22) */
   wonder:(c,d)=>[[0,-20],[-24,20],[24,20]].map(([x,y])=>d?D(c,x,y,10):OW(c,x,y,7.7,4.6)).join(''),
-  /* water come to rest (Dec 22): one line with a slight swell, the same way as stream's waves. droplet after Sunday's sit, for the rest of that day (Kevin: a flat line, slightly wavy). stream after a retreat becomes the ocean: its sign is still being chosen */
-  droplet:(c,d)=>d?STILL(c,14):G.droplet(c),
   incense:(c,d)=>d?`<path d="M-15 33C-9 33 -6 24.5 0 24.5C6 24.5 9 33 15 33Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`:G.incense(c), /* done: a little ash; smoke only while it burns */
   /* witness done: the circles move closer and the shared middle fills (B, Dec 22; still being felt out: change WIT_DONE) */
   witness:(c,d)=>{const WIT_OPEN=15,WIT_DONE=9,x=d?WIT_DONE:WIT_OPEN,h=Math.sqrt(24*24-x*x).toFixed(2);return (d?`<path d="M0 -${h}A24 24 0 0 1 0 ${h}A24 24 0 0 1 0 -${h}Z" fill="${c}"/>`:'')+O(c,-x,0,24)+O(c,x,0,24)}};
