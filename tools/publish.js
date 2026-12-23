@@ -13,7 +13,7 @@ if (!process.argv[2] || OUT === ROOT || ROOT.startsWith(OUT + path.sep)) { conso
 const KEEP = [
   '.nojekyll', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
   'home', 'flow', 'dream', 'workshop', 'colour', 'begin', 'look', 'timer', 'site', 'sounds/test',
-  'puck/doorway/index.html', 'puck/doorway/fonts', 'puck/progress/index.html',
+  'puck/doorway/index.html', 'puck/doorway/fonts', 'puck/progress/index.html', 'puck/day/index.html',
   'puck/arrive/sim/index.html', 'puck/arrive/sim/arrive.wasm', 'puck/doorway/sim/index.html', 'puck/doorway/sim/door.wasm',
 ];
 const TYPES = new Set(['.html', '.js', '.webmanifest', '.svg', '.png', '.wasm', '.m4a', '.flac', '.ttf', '.txt', '.nojekyll']);
