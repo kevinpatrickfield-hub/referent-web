@@ -237,7 +237,7 @@ const rule21={
 /* 7 full days open the next practice; 21 complete it (Dec 22: a proposal, OPEN_DAYS, easy to change) */
 const OPEN_DAYS=7;window.referentOpenDays=OPEN_DAYS;
 /* what opens the later things (Kevin, Dec 22: spread out, so nothing opens together). The numbers live here only */
-const OPENS={dropletArrive:7,incenseDroplets:2,witnessWonders:3,flowDays:21,streamFlows:1,dreamFlows:3};window.referentOpens=OPENS;
+const OPENS={dropletArrive:7,incenseDroplets:2,cupPoems:3,witnessWonders:3,flowDays:21,streamFlows:1,dreamFlows:3};window.referentOpens=OPENS;
 const rule7={
   arrive:()=>{const j=read('referent-home-arrive');return !!j&&(arrTotal(j)>=OPEN_DAYS||!!j.closed)},
   begin:()=>{const j=read('referent-home-begin');return !!j&&((j.cp||0)>=1||becomeDays()>=OPEN_DAYS||!!j.closed||j.number>1)},
@@ -491,6 +491,8 @@ window.referentStreamOpen=()=>!!H.all||keptOr('stream',flowsWhole()>=OPENS.strea
 /* droplets completed, listening later included (the droplet's join is designed apart: it keeps referent-droplet-1 .done, a count; none yet) */
 const dropletsDone=()=>((read('referent-droplet-1')||{}).done||0);
 window.referentDropletOpen=()=>{if(H.all)return true;const j=read('referent-home-arrive');return keptOr('droplet',window.referentBloomOpen()&&((!!j&&arrTotal(j)>=OPENS.dropletArrive)||dropletsDone()>0))}; /* droplet opens after 7 days of arrive (Kevin, Dec 22: "or something like that"); anyone who has already sat one keeps it */
+const poemsRead=()=>{try{return +(window.referentIncense&&window.referentIncense.read())||0}catch(e){return 0}}; /* incense's code supplies referentIncense.read(): poems read so far */
+window.referentCupOpen=()=>{if(H.all)return true;return keptOr('cup',window.referentIncenseOpen()&&poemsRead()>=OPENS.cupPoems)}; /* the cup opens after 3 poems read in incense (Dec 23) */
 window.referentIncenseOpen=()=>{if(H.all)return true;if(H.kept&&H.kept.incense)return true;return keptOr('incense',window.referentBloomOpen()&&dropletsDone()>=OPENS.incenseDroplets)}; /* like everything, it waits a day if something else opened today (mayOpen) */
 function nextTalk(){const now=Date.now(),len=BLOOM.minutes*60e3;
   if(H.talkPv){const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7||7));d.setHours(8,0,0,0);return {at:d.getTime(),pv:1}} /* preview: next Sunday, 8 am (Kevin, Dec 22) */
@@ -522,6 +524,7 @@ window.referentWhy=id=>{try{window.referentOpenInOrder();{const g=id==='arrive'?
   if(id==='bloom')return window.referentBloomOpen()?'':left('Arrive',arrD(),BLOOM.arriveDays,'day','days');
   if(id==='droplet')return window.referentDropletOpen()?'':left('Arrive',arrD(),OPENS.dropletArrive,'day','days');
   if(id==='incense')return window.referentIncenseOpen()?'':times('Complete',dropletsDone(),OPENS.incenseDroplets,OPENS.incenseDroplets===1?'Complete a droplet to open.':`Complete ${OPENS.incenseDroplets} droplets to open.`,'droplet','droplets');
+  if(id==='cup')return window.referentCupOpen()?'':times('Read',poemsRead(),OPENS.cupPoems,`Read ${OPENS.cupPoems} poems in incense to open.`,'poem','poems');
   if(id==='carry')return window.referentCarryOpen()?'':times('Wonder',wonN(),7,'Wonder all 7 ways to open.','way','ways');
   if(id==='stream')return window.referentStreamOpen()?'':times('Flow',flowsWhole(),OPENS.streamFlows,OPENS.streamFlows===1?'Flow once to open.':`Flow ${OPENS.streamFlows} times to open.`,'time','times');
   if(id==='dream')return window.referentDreamOpen()?'':times('Flow',flowsWhole(),OPENS.dreamFlows,OPENS.dreamFlows===1?'Flow once to open.':`Flow ${OPENS.dreamFlows} times to open.`,'time','times');
@@ -535,7 +538,7 @@ window.referentWhy=id=>{try{window.referentOpenInOrder();{const g=id==='arrive'?
 const streamsWhole=()=>((read('referent-stream-1')||{}).whole||0); /* retreats (stream) aren't built yet: none are complete so far */
 window.referentDreamOpen=()=>!!(H.all||keptOr('dream',flowsWhole()>=OPENS.dreamFlows)||H.dm||((read('referent-dream-1')||{}).dreams||[]).some(d=>!d.pretend&&!d.test));
 /* each check in the order of the list, so on a day when two are ready the earlier one opens */
-window.referentOpenInOrder=()=>{waits.clear();if(H.all)return;[()=>window.referentBloomOpen(),()=>window.referentDropletOpen(),...APPS.map(a=>()=>lit(a)),()=>window.referentIncenseOpen(),()=>window.referentCarryOpen(),()=>window.referentFlowOpen(),()=>window.referentStreamOpen(),()=>window.referentDreamOpen()].forEach(f=>{try{f()}catch(e){}})};
+window.referentOpenInOrder=()=>{waits.clear();if(H.all)return;[()=>window.referentBloomOpen(),()=>window.referentDropletOpen(),...APPS.map(a=>()=>lit(a)),()=>window.referentIncenseOpen(),()=>window.referentCupOpen(),()=>window.referentCarryOpen(),()=>window.referentFlowOpen(),()=>window.referentStreamOpen(),()=>window.referentDreamOpen()].forEach(f=>{try{f()}catch(e){}})};
 /* once (2.91): whatever is ready on the day of this update opens at once, and counts as opened before today, so it doesn't hold anything back */
 if(!H.m291b){noGate=1;try{window.referentOpenInOrder()}catch(e){}noGate=0;H.openOn=H.openOn||{};Object.keys(H.openOn).forEach(k=>H.openOn[k]='before');H.m291b=1;save()}
 window.referentDreamBook=()=>intoDream('dreamLog'); /* the book of dreams, from dream's page in origin: where a dream is interpreted, later */

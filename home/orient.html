@@ -175,8 +175,9 @@ function drawBloom(){const B=$('bloomP'),why=id=>{try{return parent.referentWhy(
   const DESC={droplet:'A live teaching and a sit together, every Sunday.',incense:'One poem a day.<br>It burns while you read.',cup:'A lesson from Kevin, once a week.',stream:'A live retreat, in pairs.'}; /* drafts (Dec 22) */
   const doneT=k=>{try{return !!parent.referentBloomToday(k)}catch(e){return false}}; /* incense burned today shows its ash; droplet after Sunday's sit shows still water for the rest of that day; stream's sign after a retreat (the ocean) is still being chosen. The incense and droplet code supply referentBloomToday(k) */
   const cupFull=()=>{try{return parent.referentCupFull()!==false}catch(e){return true}}; /* the cup's page isn't built yet: full until it says otherwise */
+  const cO=()=>{try{return !!parent.referentCupOpen()}catch(e){return true}};
   const dO=()=>{try{return !!parent.referentDropletOpen()}catch(e){return true}};
-  const ITEMS=[['droplet','droplet',dO()],['incense','incense',io()],['cup',cupFull()?'cup':'cupEmpty',true],['stream','stream',so()]]; /* the order they open in (Kevin, Dec 22) */
+  const ITEMS=[['droplet','droplet',dO()],['incense','incense',io()],['cup',cupFull()?'cup':'cupEmpty',cO()],['stream','stream',so()]]; /* the order they open in (Kevin, Dec 22) */
   /* wordless: one touch goes into the sign's own page, even before it opens; a page that's still shut says what it is and what opens it (Kevin, Dec 22) */
   B.innerHTML=`<div class="bs">${referentSign.svg('bloom','#faf9f6').replace(/stroke-width="5"/g,'stroke-width="2.2"')}</div><div class="bl">`+ITEMS.map(([k,sg,o])=>`<button data-k="${k}" class="${o?'':'shut'}" aria-label="${k}"><svg viewBox="-50 -50 100 100" aria-hidden="true">${o&&(k==='incense'||k==='droplet')&&doneT(k)?referentSign.day(k,'#faf9f6',1):referentSign.svg(sg,'#faf9f6').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg></button>`).join('')+`</div><div id="bpage"></div>`;
   const P=$('bpage');P.onclick=()=>P.classList.remove('on');
