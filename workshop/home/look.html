@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .day.taken{background:var(--dim);border-color:var(--dim)}
 .day.today{border-color:var(--ink)}
 .day .part{position:absolute;left:0;right:0;bottom:0;background:var(--dim);transition:height .9s ease} /* today's windows so far, filling its square from below */
-#gals{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:3}#gals button{width:9px;height:9px;padding:0;background:var(--ink);opacity:.85}#gals button.dark{background:none;border:1.3px solid var(--ink)}#gals button.seen{background:none;border:1.3px solid #4a4845;opacity:1;pointer-events:none}#gals button.wait{width:12px;height:12px} /* a gallery complete: a small white square for each, under the days; a tap plays it again (Kevin, Dec 21) */
+#gals{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:3}#gals button{width:9px;height:9px;padding:0;background:var(--ink);opacity:.85}#gals button.shut{background:#4a4845;opacity:1}#gals button.dark{background:none;border:1.3px solid var(--ink)}#gals button.seen{background:none;border:1.3px solid #4a4845;opacity:1;pointer-events:none}#gals button.wait{width:12px;height:12px} /* a gallery complete: a small white square for each, under the days; a tap plays it again (Kevin, Dec 21) */
 #keep{position:absolute;inset:0;background:#000;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;opacity:0;transition:opacity .9s ease}#keep.on{opacity:1}#keep p{margin:0;color:var(--info);font-size:15px;font-style:italic}#keep .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:330px}#keep .row button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px;color:var(--info);font-size:11px}#keep .row i{display:block;width:34px;height:34px;border:1.5px solid var(--grey);background:var(--dim)}#keep .row button:active i{border-color:var(--ink)}
 .day img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:0;transition:opacity 1.4s ease}
 .day img.in{opacity:1}
@@ -308,6 +308,9 @@ let daysShown=null,shownFirst3=false,opening=false,hold=0,camOpen=false,lastMode
    meanwhile. J.gals: [{keys, shots, pos, at}] waiting, or {seen:1} once watched. J.galBase: full days already made into
    galleries this journey, so the days and the 21 still count */
 J.gals=J.gals||[];
+/* the ending (Kevin, Dec 22): the 3 galleries of 21 days open together, at the end, and are watched one at a time. A gallery waits, shut, until its 3 are made. Galleries made before this change stay open (J.gal3) */
+if(!J.gal3){J.gal3=Date.now();save()}
+const galOpen=i=>{const G=J.gals[i];if(!G||G.seen)return true;if(G.old||(G.at||0)<J.gal3)return true;return Math.floor(i/3)*3+3<=J.gals.length};
 function rollGals(){if(SAMPLE)return false;let ch=false;for(;;){const ds=galDays();if(ds.length<7)break;const take=ds.slice(0,7),keys=take.flatMap(dayKeys),shots={};
     keys.forEach(k=>{shots[k]=J.shots[k];delete J.shots[k]});J.gals.push({keys,shots,pos:0,at:Date.now()});J.galBase=(J.galBase||0)+7;ch=true}
   if(ch)save();return ch}
@@ -491,8 +494,8 @@ $('nIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();c
 /* the galleries done, under the days: a small square each (outlined for the dark one); let go, so nothing plays */
 function galsDraw(m){const g=(J.gals||[]).map((x,i)=>x?i:-1).filter(i=>i>=0),el=$('gals');
   el.style.top=(292+3*17+2*9+12)+'px';el.style.opacity=m==='end'||m==='none'&&!g.length?0:1;el.style.pointerEvents=m==='end'?'none':'';
-  const h=g.map(i=>{const G=J.gals[i];return `<button data-g="${i}" class="${G.seen?'seen':'wait'}" aria-label="${G.seen?'gallery '+(i+1)+', watched':'gallery '+(i+1)+', waiting'}"></button>`}).join('');if(el.innerHTML!==h)el.innerHTML=h}
-$('gals').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const G=J.gals[+b.dataset.g];if(!G||G.seen||!G.keys||G.pos>=G.keys.length)return;SHOW=G;SHOW.wait=1;openOne(G.pos||0,true)});
+  const h=g.map(i=>{const G=J.gals[i];return `<button data-g="${i}" class="${G.seen?'seen':galOpen(i)?'wait':'shut'}" aria-label="${G.seen?'gallery '+(i+1)+', watched':galOpen(i)?'gallery '+(i+1)+', waiting':'gallery '+(i+1)+', opens with the 21 days'}"></button>`}).join('');if(el.innerHTML!==h)el.innerHTML=h}
+$('gals').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const G=J.gals[+b.dataset.g];if(!G||G.seen||!G.keys||G.pos>=G.keys.length||!galOpen(+b.dataset.g))return;SHOW=G;SHOW.wait=1;openOne(G.pos||0,true)});
 /* a window of a gallery has played: it's deleted, and the gallery carries on from the next */
 async function passOne(i){const G=SHOW;if(!G||!G.wait)return;const k=G.keys[i],x=k&&G.shots[k];if(i+1>(G.pos||0))G.pos=i+1;
   if(x){for(const id of [x.id,x.voice&&x.voice.id])if(id){try{await delPhoto(id)}catch(e){}if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}}delete G.shots[k]}
@@ -561,7 +564,7 @@ press($('again'),{ms:AGAIN_MS,wait:0,back:300,draw:p=>{againP=p;drawCorners($('a
 /* the words never take you out; only the symbol does (Kevin, Dec 19) */
 const HOW=[['1 · Look','Each day, press and hold the screen, and the camera opens. Hold again: as the corners close in, the photo is taken.'],
   ['2 · Notice','Then say what is here, in a few words, or skip.'],
-  ['3 · Let it go','You won\'t see the photos. Every 7 full days make a gallery.'],
+  ['3 · Let it go','You won\'t see the photos. Every 7 full days make a gallery, and after 21 days all 3 open.'],
   ['4 · Watch','Play a gallery when you like. It plays through once, with what you said, and each window is deleted as it passes.']];
 const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, one meeting.</p><p><b>unseen</b> — so you look at the world, not the picture.</p><p><b>3 days</b> — long enough to forget, and see again.</p></div>';
 /* two pages, swiped, nothing scrolls: steps 1-2, steps 3-4. By design and 一期一会 (ichi-go ichi-e) moved to notice's lesson under orient (Dec 16) */

@@ -17,7 +17,7 @@
 #include "arrive.h"
 
 static const char *TAG = "arrive";
-#define VERSION "puck 0.1 (arrive v0.70)"
+#define VERSION "puck 0.2 (arrive 3 a day, app 2.93)"
 #define SLEEP_AFTER_MS 30000      /* the screen goes dark after 30 s of nothing happening */
 #define FRAME_MS 33
 
@@ -79,6 +79,21 @@ static bool journal_load(ar_journal_t *j)
     return e == ESP_OK && n == sizeof *j && j->magic == AR_MAGIC;
 }
 
+/* the first day that needs 3 sits, kept apart from the journal so saved journals load unchanged.
+   A puck that already had a journal gets today (its earlier days still needed 7); a new puck gets 0 (every day needs 3). */
+static int32_t from3_load(bool had_journal, int32_t today)
+{
+    nvs_handle_t h;
+    int32_t v = 0;
+    if (nvs_open("arrive", NVS_READWRITE, &h) != ESP_OK) return had_journal ? today : 0;
+    if (nvs_get_i32(h, "from3", &v) != ESP_OK) {
+        v = had_journal ? today : 0;
+        nvs_set_i32(h, "from3", v); nvs_commit(h);
+    }
+    nvs_close(h);
+    return v;
+}
+
 /* ---- test commands over USB serial: time, short, next, sit, reset, status ---- */
 static void command(char *s)
 {
@@ -91,9 +106,9 @@ static void command(char *s)
     else if (!strncmp(s, "reset", 5)) { arrive_test_reset(A); printf("journey reset\n"); }
     else {
         int d = A->j.start_day < 0 ? -1 : (int)(day_now() + A->j.day_off - A->j.start_day);
-        printf("%s\njourney %d, %s, day %d, today %d sits, short sits %s\ncommands: time YYYY-MM-DD HH:MM | short | next | sit | reset | status\n",
+        printf("%s\njourney %d, %s, day %d, today %d of %d sits, short sits %s\ncommands: time YYYY-MM-DD HH:MM | short | next | sit | reset | status\n",
                VERSION, A->j.number, A->j.start_day < 0 ? "not begun" : (A->j.closed ? "complete" : "under way"),
-               d + 1, d >= 0 && d < AR_DAYS ? A->j.count[d] : 0, A->short_sits ? "on" : "off");
+               d + 1, d >= 0 && d < AR_DAYS ? A->j.count[d] : 0, arrive_need(A, d < 0 ? 0 : d), A->short_sits ? "on" : "off");
     }
 }
 static void serial_poll(void)
@@ -136,7 +151,9 @@ void app_main(void)
     A = heap_caps_malloc(sizeof *A, MALLOC_CAP_SPIRAM);
     fb = heap_caps_malloc(AR_W * AR_H, MALLOC_CAP_SPIRAM);
     ar_journal_t j;
-    arrive_init(A, journal_load(&j) ? &j : NULL, now_ms(), day_now(), minute_now());
+    bool had = journal_load(&j);
+    arrive_init(A, had ? &j : NULL, now_ms(), day_now(), minute_now());
+    arrive_set_from3(A, from3_load(had, day_now() + A->j.day_off));
     ESP_LOGI(TAG, "%s ready", VERSION);
 
     arrive_render(A, fb);

@@ -45,7 +45,9 @@ const ms=()=>Math.floor(performance.now())>>>0;
 let has=0;
 try{const s=localStorage.getItem(K);if(s){const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));if(b.length===w.journal_size()){mem().set(b,w.saved());has=1}}}catch(e){}
 const save=()=>{try{const b=mem().slice(w.journal(),w.journal()+w.journal_size());localStorage.setItem(K,btoa(String.fromCharCode(...b)))}catch(e){}};
-{const c=clock();w.init(has,ms(),c.day,c.min)}
+{const c=clock();w.init(has,ms(),c.day,c.min);
+ /* 3 sits a day since Dec 22: a journey saved before keeps its days (they needed 7), as on the puck */
+ let f=localStorage.getItem(K+'-from3');if(f===null){f=String(has?c.day:0);try{localStorage.setItem(K+'-from3',f)}catch(e){}}w.set_from3(+f)}
 
 /* the bell: the same three partials as the phone app and the puck */
 let ac=null;
