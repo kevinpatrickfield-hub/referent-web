@@ -180,6 +180,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 
 <script>
 {
+window.__t=c=>eval(c); /* for the screenshot tests */
 const DAYS=21,DEVELOP=3,NOTE_MAX=200;
 const BEGIN_MS=5000,DAY_MS=3000,SHOT_MS=3000,AGAIN_MS=3000,DELAY=500,TAP_MS=400;
 /* a sample gallery, from the test menu (Kevin, Dec 22): ?sample&clip=7|10|20. Its own storage, wiped as it opens and after
@@ -295,7 +296,9 @@ function cornersPart(cx,cy,h,arm,p){if(p<=0)return'';const L=gapPace(p,2*arm,2*h
   return d}
 function drawSign(p,rise){ // before a journey the stone is empty (Kevin, Dec 15); a hold draws the corners in white
   if(p>=1){drawSquare(true,0);return}drawSquare(false,0);around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
-function drawSquare(white,p){sign.innerHTML='<path d="'+cornersPath(CX,SQ_Y,CH,CA)+'" stroke="'+(white?'#faf9f6':'#4a4845')+'" stroke-width="'+CW+'"/>'; /* the corners rest grey; the hold sketches them white (Kevin, Dec 20) */
+/* the new sign (Dec 23): the corners come in a third with each of the day's photos, and close into a square once they're all taken */
+const NEWSIGN=true,nsQ=()=>{try{return J.start?Math.min(1,countOn(today())/PER):0}catch(e){return 0}};
+function drawSquare(white,p){const q=NEWSIGN?nsQ():0;sign.innerHTML=NEWSIGN?`<g transform="translate(${CX} ${SQ_Y}) scale(${(CH/30).toFixed(3)})" stroke-linecap="round" stroke-linejoin="round">${referentSign.prog('notice',white||q>=1?'#faf9f6':q>0&&p>0?`rgb(${[74,72,69].map((v,i)=>Math.round(v+([250,249,246][i]-v)*p)).join(',')})`:'#4a4845',q)}</g>`:'<path d="'+cornersPath(CX,SQ_Y,CH,CA)+'" stroke="'+(white?'#faf9f6':'#4a4845')+'" stroke-width="'+CW+'"/>';if(q>0)p=0; /* the corners rest grey; the hold sketches them white (Kevin, Dec 20) */
   around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
 
 J.len=LEN; /* every gallery is 21: one window a day, 3 rows of 7 days */

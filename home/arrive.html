@@ -286,6 +286,7 @@ html.in .ver{font-size:10px;padding:2px 0 6px}html.in .dots{margin:4px 0 2px}
 
 <script>
 {
+window.__t=c=>eval(c); /* for the screenshot tests */
 const VERSION='0.70', K='referent-home-arrive', DAYS=21, HOLD=3000, BEGIN_HOLD=6000;
 const $=id=>document.getElementById(id);
 const blank=()=>({start:null,sits:{},notes:{},closed:false,number:1,off:0,quick:false,short:false,stone:false,seenHow:false});
@@ -356,7 +357,7 @@ let dots='';
 for(let i=0;i<RMAX;i++){const x=(RING*Math.cos(ang(i,RMAX))).toFixed(1),y=(RING*Math.sin(ang(i,RMAX))).toFixed(1);
   dots+=`<circle id="d${i}" cx="${x}" cy="${y}" r="${DOT}"/><circle id="g${i}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/><circle id="t${i}" cx="${x}" cy="${y}" r="${DOT-.8}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity="0"/>`}
 $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
-  <circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="#4a4845" stroke-width="11.0" style="transition:opacity .9s ease,stroke .9s ease"/>
+  <circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="#4a4845" stroke-width="11.0" style="transition:opacity .9s ease,stroke .9s ease"/><circle id="nsDisc" cx="${WX}" cy="${WY}" r="0" fill="#4a4845" style="transition:opacity .9s ease,fill .9s ease,r 1.6s ease"/>
   <circle id="wFill" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0" style="transform-box:fill-box;transform-origin:center"/>
   <circle id="wBreath" cx="${WX}" cy="${WY}" r="${DOTR-3}" fill="var(--ink)" opacity="0"/>
   <g id="fadeB" class="fade">${Array.from({length:SITS},(_,i)=>{const r=WR+19,a=(-90+(i+.5)*360/SITS)*Math.PI/180;
@@ -443,7 +444,10 @@ function render(){
   for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','4.6');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
     else{d.setAttribute('r','3.7');d.setAttribute('fill','none');d.setAttribute('stroke',i===n&&J.start&&!J.closed?'var(--ink)':'var(--dim)');d.setAttribute('stroke-width','1.4')}} /* the next sit: a white rim, as today on the ring (v0.68) */
   /* arrive's mark (v0.70): a dot where the window ring was; grey, white once the day is complete; it gives way to the breath during a sit, and to the colour in stone mode */
-  $('winLine').style.stroke=full?'var(--ink)':'#4a4845';$('winLine').style.opacity=sitting||J.stone?0:1; /* the sign rests grey in the stone, so you know where you are; the hold draws it white (Kevin, Dec 20) */
+  $('winLine').style.stroke=full?'var(--ink)':'#4a4845';
+  /* the new sign (Dec 23): a disc grows in the ring a little with each of the day's 3 sits, as arrive's sign on the home */
+  {const d=$('nsDisc');d.setAttribute('r',(DOTR*11.5/27*Math.min(1,countToday()/SITS)).toFixed(2));d.style.fill=full?'var(--ink)':'#4a4845';d.style.opacity=sitting||J.stone?0:1}
+$('winLine').style.opacity=sitting||J.stone?0:1; /* the sign rests grey in the stone, so you know where you are; the hold draws it white (Kevin, Dec 20) */
   if(!starting){const pre=!J.start?'0':'1';for(let i=0;i<RN;i++){const h=window.parent!==window&&i>=vis;$('d'+i).setAttribute('opacity',h?'0':pre);if(h){$('g'+i).setAttribute('opacity','0');$('t'+i).setAttribute('opacity','0')}}const sp=window.parent!==window&&J.learned===false&&!anySit()?'0':pre;for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',sp)}
   $('quick').hidden=!(J.quick&&J.start&&!sitting&&!J.closed);
   $('qSit').hidden=full;

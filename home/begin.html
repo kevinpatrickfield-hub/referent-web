@@ -180,6 +180,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 
 <script>
 {
+window.__t=c=>eval(c); /* for the screenshot tests */
 const VERSION='0.36';
 /* the Light-sized screen scales to fill the iPhone's width (or height, if that's tighter) */
 function fitStage(){
@@ -335,7 +336,10 @@ function checkpoint(){if(!J.start||J.closed)return;
   let ch=false;if(r.moved){J.start=r.start;J.set=Object.keys(J.lists).filter(d=>allWritten(J.lists[d]));ch=true}
   if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}if(ch)save()}
 window.completeDay=()=>{if(!J.start)return;const l=editToday();l.forEach((x,i)=>{if(!x.t.trim())x.t='thing '+(i+1);x.d=true});J.ever=true;if(!J.set.includes(today()))J.set.push(today());save();render(true)};
-function render(instant){checkpoint();
+/* the new sign (Dec 23): the bars fill as the day's actions are done: the first fills the bottom bar, the second the other two */
+function nsBars(){const n=J.start?todayList().slice(0,THINGS).filter(x=>x.d).length:0,on=n>=THINGS?3:n>0?1:0;
+  [...document.querySelectorAll('#baseLines line')].forEach((l,k)=>{l.setAttribute('stroke',k<on?'#faf9f6':'#4a4845');l.style.transition='stroke 1.6s ease'})}
+function render(instant){checkpoint();nsBars();
   if(J.learned===false&&J.start&&completeAt(0)){J.learned=true;save()}
   syncVis(instant);
   if(instant)document.body.classList.add('instant');
