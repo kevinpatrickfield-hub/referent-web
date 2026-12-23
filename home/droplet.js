@@ -175,7 +175,7 @@ function talkLine(r){if(at!=='talk')return;const h=$('h2');if(!h)return;const up
   const q=$('.qq');if(q&&q.textContent!==r.q){q.style.opacity=0;setTimeout(()=>{q.textContent=r.q;q.style.opacity=1},r.q?350:600)}}
 /* what you can do now: answer the round's question, ask one of your own out loud, or be done speaking */
 function turn(r){if(at!=='talk')return;const el=$('.turn'),f=r.floor,o=r.round,form=$('form'),wh=$('.wh'),mine=r.mine&&r.mine.on,yours=!!(f.state&&f.you);if(!el)return;
-  form.hidden=!(r.ph==='talk'||r.ph==='ask')||yours||!!mine;clearInterval(r.count);
+  form.hidden=!(r.ph==='talk'||r.ph==='ask')||yours||!!mine;if(form.hidden)form.classList.remove('after');clearInterval(r.count);
   const put=(k,h,fn)=>{if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML=h}el.querySelectorAll('button').forEach(b=>b.onclick=fn)},every=f=>{f();r.count=setInterval(f,250)};
   if(mine){put('done','<button class="jn">done</button>',()=>done(r));every(()=>{wh.textContent=clock(r.mine.until-Date.now());if(Date.now()>=r.mine.until)done(r)});return}
   if(yours){put('ask','<button class="jn">speak</button>',()=>mineOn(r));wh.textContent='everyone will hear you.';return}
