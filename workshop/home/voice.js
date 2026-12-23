@@ -25,20 +25,25 @@ async function capture(stream,onPiece){
   src.connect(hi).connect(lo).connect(lo2).connect(tap);tap.connect(mute).connect(ctx.destination);
   return {level:()=>level,stop(){on=false;try{stream.getTracks().forEach(t=>t.stop());ctx.close()}catch(e){}}}}
 
+/* how loud a voice is now, 0 to about 1.2, against how loud it has lately been, so a quiet speaker moves the water too */
+function loud(ctx,node){const a=ctx.createAnalyser(),d=new Float32Array(1024);a.fftSize=1024;node.connect(a);let ref=.07,t=0;
+  return ()=>{a.getFloatTimeDomainData(d);let s=0;for(let i=0;i<d.length;i++)s+=d[i]*d[i];const r=Math.sqrt(s/d.length),n=performance.now(),dt=Math.min(.1,(n-t)/1000);t=n;
+    if(r>ref)ref+=(r-ref)*Math.min(1,dt*6);else if(r>.012)ref+=(Math.max(.03,r)-ref)*dt*.12;return Math.max(0,Math.min(1.2,(r-Math.max(.006,ref*.1))/ref))}}
+
 /* made on a touch, as iPhone requires; it runs at the voice's own rate, so the pieces join without a seam */
 function player(){
   let ctx;try{ctx=new (AC())({sampleRate:RATE})}catch(e){ctx=new (AC())()}if(ctx.resume)ctx.resume();
-  const gain=ctx.createGain();gain.connect(ctx.destination);let next=0,set=new Set(),peak=0;
+  const gain=ctx.createGain();gain.connect(ctx.destination);const heard=loud(ctx,gain);let next=0,set=new Set();
   return {ctx,
     /* lead: how far behind live to start, and to fall back to after a gap */
-    push(bytes,lead){if(ctx.state!=='running'&&ctx.resume)ctx.resume();const b=ctx.createBuffer(1,bytes.length,RATE),d=b.getChannelData(0);let m=0;for(let i=0;i<d.length;i++){d[i]=DEC[bytes[i]];if(d[i]>m)m=d[i]}peak=m;
+    push(bytes,lead){if(ctx.state!=='running'&&ctx.resume)ctx.resume();const b=ctx.createBuffer(1,bytes.length,RATE),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=DEC[bytes[i]];
       const now=ctx.currentTime;if(next<now+.02)next=now+(lead==null?.35:lead);
       if(lead==null&&next>now+2.5)return; /* far behind (the phone was away): let some go, and stay near live */
       const s=ctx.createBufferSource();s.buffer=b;s.connect(gain);s.start(next);next+=b.duration;set.add(s);s.onended=()=>set.delete(s)},
-    ahead:()=>Math.max(0,next-ctx.currentTime),level:()=>set.size?peak:0,
+    ahead:()=>Math.max(0,next-ctx.currentTime),level:()=>set.size?heard():0, /* the voices only, not the bell */
     clear(){set.forEach(s=>{try{s.stop()}catch(e){}});set.clear();next=0},
     bell(){try{if(ctx.resume)ctx.resume();const n=ctx.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;
       g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);o.connect(g).connect(ctx.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}, /* the same bell as a sit's */
     close(){try{this.clear();ctx.close()}catch(e){}}}}
-window.referentVoice={RATE,PIECE,encode,decode:b=>Float32Array.from(b,x=>DEC[x]),capture,player};
+window.referentVoice={RATE,PIECE,encode,decode:b=>Float32Array.from(b,x=>DEC[x]),capture,player,loud};
 })();

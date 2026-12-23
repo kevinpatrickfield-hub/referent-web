@@ -44,27 +44,34 @@ D.innerHTML=`<div class="b"></div><button class="ast" aria-label="back">${refere
 const B=D.firstChild;D.lastChild.onclick=()=>leave();
 let at='',swap=0,R=null; /* R: the one under way (live, or heard later) */
 const shown=()=>D.classList.contains('on');
-function screen(name,html,then){at=name;const n=++swap,put=()=>{if(n!==swap)return;B.className='b '+name;B.innerHTML=html;then&&then();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(n===swap)B.classList.add('up')}))};
-  if(!shown()){D.classList.add('on');put();return}if(!B.classList.contains('up')){put();return}B.classList.remove('up');setTimeout(put,600)}
+function screen(name,html,then,slow){at=name;B.classList.toggle('slow',!!slow);const n=++swap,put=()=>{if(n!==swap)return;B.className='b '+(slow?'slow ':'')+name;B.innerHTML=html;then&&then();requestAnimationFrame(()=>requestAnimationFrame(()=>{if(n===swap)B.classList.add('up')}))};
+  if(!shown()){D.classList.add('on');put();return}if(!B.classList.contains('up')){put();return}B.classList.remove('up');setTimeout(put,slow?1800:600)}
 const $=s=>B.querySelector(s);
 
-/* the page: what it is, when it is, and the one thing you can do */
-function page(){poll().then(()=>{if(at==='info')draw(true)});draw()}
-function draw(again){const s=N.next,l=N.later,ph=s&&phase(s,now());let when='',btn='',act=null,sub='a sit and a talk.<br>if you miss it, listen any time that day.';
-  if(s&&ph==='before'){const d=new Date(s.at);when=(s.rehearsal?'a rehearsal':DAY[d.getDay()])+' · '+hm(s.at)+' · live'}
-  if(l&&!S.done[l.key]&&now()<l.until&&!(s&&ph!=='before')){const m=S.later[l.key];when='until '+hm(l.until)+(new Date(l.until).getDate()!==new Date(now()).getDate()?' tomorrow':'');btn=m&&m.part>=0?'go on listening':'listen';act=()=>later(l);sub=m&&m.part>=0?'the talk, from where you left it.':`${mins(l.sit)} of sitting first,<br>then the talk, once.`}
-  else if(!s){when=SERVER&&!asked?'':'the next one isn’t set yet'}
-  else if(ph==='before'){const c=!!S.in[s.key];btn=c?'you’re dropping in':'drop in';act=()=>choose(s,!c);if(c)sub=away(s.at)+'.<br>open referent then. nothing will remind you.'}
-  else if(ph==='doors'){when='the doors are open';btn='come in';act=()=>arrive(s)}
-  else if(ph==='sit'){when='everyone is sitting';btn='come in';sub='you’ll join what’s left of the sit.';act=()=>live(s,false)}
-  else if(inside(s.key)){when=WHO+' is speaking';btn='come back in';sub='';act=()=>live(s,false)}
-  else{when='the door is closed';sub=`listen after ${hm(s.at+s.plan.end)}, any time today.`}
-  const html=`${sign('#faf9f6','c')}<h2>droplet</h2><p class="wh">${when}</p>${btn?`<button class="jn${s&&ph==='before'&&S.in[s.key]&&!/listen/.test(btn)?' yes':''}">${btn}</button>`:''}<p class="ab">${sub}</p>`;
-  const put=()=>{const b=$('.jn');if(b)b.onclick=act};
-  if(again&&at==='info'){if(B.dataset.h!==html){B.innerHTML=html;B.dataset.h=html}put();return}
-  B.dataset.h=html;screen('info',html,put)}
+/* the page (Kevin, Dec 23): only the drop. Touch it to drop in, or to come in once the doors are open: a full drop means
+   you're dropping in, and it glows slowly while there's something to join. Its name, bottom left, opens the instructions */
+const onPage=()=>at==='info'||at==='how',nameBtn='<button class="drN">droplet</button>',cap=t=>t.replace(/<br>/g,' ');
+function page(){poll().then(()=>{if(at==='how')how(true);else if(at==='info')paint()});screen('info',`<button class="drop" aria-label="droplet">${sign('#faf9f6')}</button><p class="ab say"></p>${nameBtn}`,()=>{$(".drN").onclick=()=>how();
+  $('.drop').onclick=()=>{const m=state();if(!m.act){say(m.when);return}m.act();if(at==='info'&&m.pick){const n=state();say(n.on?`you’re dropping in · ${n.when}`:'not this time')}};paint();const m=state();if(!m.pick&&m.act)say(m.when)})}
+let sayT=0;function say(t){const e=$('.say');if(!e)return;clearTimeout(sayT);e.textContent=cap(t);e.classList.add('up2');sayT=setTimeout(()=>e.classList.remove('up2'),4000)}
+function paint(){const d=$('.drop'),m=state();if(d){d.classList.toggle('full',!!m.on);d.classList.toggle('now',!!m.act&&!m.pick)}}
+/* what this Sunday is right now: the line, the one thing to do, and what to know about it */
+function state(){const s=N.next,l=N.later,ph=s&&phase(s,now());
+  if(l&&!S.done[l.key]&&now()<l.until&&!(s&&ph!=='before')){const m=S.later[l.key],go=m&&m.part>=0;return {when:'listen until '+hm(l.until)+(new Date(l.until).getDate()!==new Date(now()).getDate()?' tomorrow':''),btn:go?'go on listening':'listen',act:()=>later(l),sub:go?'the talk, from where you left it.':`${mins(l.sit)} of sitting first,<br>then the talk, once.`}}
+  if(!s)return {when:SERVER&&!asked?'':'the next one isn’t set yet',sub:MISS};
+  if(ph==='before'){const c=!!S.in[s.key],d=new Date(s.at);return {when:(s.rehearsal?'a rehearsal':DAY[d.getDay()])+' · '+hm(s.at)+' · live',btn:c?'you’re dropping in':'drop in',on:c,pick:true,act:()=>choose(s,!c),sub:c?away(s.at)+'.<br>open referent then. nothing will remind you.':MISS}}
+  if(ph==='doors')return {when:'the doors are open',btn:'come in',act:()=>arrive(s),sub:MISS};
+  if(ph==='sit')return {when:'everyone is sitting',btn:'come in',sub:'you’ll join what’s left of the sit.',act:()=>live(s,false)};
+  if(inside(s.key))return {when:WHO+' is speaking',btn:'come back in',sub:'',act:()=>live(s,false)};
+  return {when:'the door is closed',sub:`listen after ${hm(s.at+s.plan.end)}, any time today.`}}
+const MISS='a sit and a talk.<br>if you miss it, listen any time that day.';
+/* the instructions, with the same thing to do as a button; the name steps back to the drop */
+function how(again){const m=state(),html=`${sign('#faf9f6','c')}<h2>droplet</h2><p class="wh">${m.when}</p>${m.btn?`<button class="jn${m.on?' yes':''}">${m.btn}</button>`:''}<p class="ab">${m.sub}</p>${nameBtn}`;
+  const put=()=>{const b=$('.jn');if(b)b.onclick=()=>state().act&&state().act();$(".drN").onclick=page};
+  if(again&&at==='how'){if(B.dataset.h!==html){B.innerHTML=html;B.dataset.h=html}put();return}
+  B.dataset.h=html;screen('how',html,put)}
 const mins=ms=>{const m=Math.round(ms/6e4);return m===1?'1 minute':m+' minutes'};
-function choose(s,on){if(on)S.in[s.key]=s.at;else delete S.in[s.key];save();draw(true);top();
+function choose(s,on){if(on)S.in[s.key]=s.at;else delete S.in[s.key];save();at==='how'?how(true):paint();top();
   fetch(SERVER+'/coming',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:s.key,id:myId(s.key),on})}).catch(()=>{})} /* the count is only Kevin's; if it doesn't arrive, nothing here changes */
 
 /* one arrive: the 3-second hold, which also lets the phone make sound */
@@ -97,12 +104,12 @@ function hear(r,d){
   if(m.t==='live'){r.on=m.on;talkLine(r)}
   if(m.t==='show'){r.q=m.text||'';talkLine(r)}
   if(m.t==='q'){const n=$('.sent');if(n){n.textContent=m.ok?`sent to ${WHO}, without your name.`:'that one didn’t go through.';n.classList.add('up2');clearTimeout(r.qt);r.qt=setTimeout(()=>n.classList.remove('up2'),4000)}}
-  if(m.t==='over'){const done=now()>=r.s.at+r.s.plan.talk;if(done)finish(r.s.key,'live');stop();const wait=P?P.ahead()*1000:0;setTimeout(()=>{if(!R&&shown()&&at!=='info'&&at!=='arrive')ending()},wait+400);poll()}
-  if(m.t==='no'){stop();poll().then(()=>draw())}}
+  if(m.t==='over'){const done=now()>=r.s.at+r.s.plan.talk;if(done)finish(r.s.key,'live');stop();const wait=P?P.ahead()*1000:0;setTimeout(()=>{if(!R&&shown()&&!onPage()&&at!=='arrive')ending()},wait+400);poll()}
+  if(m.t==='no'){stop();poll().then(()=>how())}}
 function step(r){if(R!==r)return;const ph=phase(r.s,now());if(ph===r.ph)return;const was=r.ph;r.ph=ph;
   if(ph==='doors'){r.name?nameScreen(r):waitScreen(r)}
   if(ph==='sit'){micOff(r);P.clear();P.bell();sitScreen('the sit, together')} /* the same second for everyone */
-  if(ph==='talk'){if(was)P.bell();talkScreen(r)}
+  if(ph==='talk'){if(was)P.bell();talkScreen(r,was==='sit')} /* the drop falls only for someone who sat */
   if(ph==='ask'){finish(r.s.key,'live');was?talkLine(r):talkScreen(r)}}
 
 /* your name, said once while holding the dot. The others hear it; it's never stored */
@@ -129,11 +136,13 @@ function sayNames(r){if(r.say||r.rec||at!=='wait'||!r.names.length||!P)return;r.
 function sitScreen(line){screen('sit',`<div class="breath"><i></i></div><p class="lo fade">${line}</p>`)}
 
 /* the talk, and a typed question, which goes to Kevin without a name */
-function talkScreen(r){screen('talk',`${sign('#faf9f6','c')}<h2></h2><p class="wh"></p><p class="qq"></p><form><p class="sent"></p><input maxlength="280" enterkeyhint="send" autocomplete="off" placeholder="a question for ${WHO}…" aria-label="a question for ${WHO}"></form>`,()=>{talkLine(r);
-  $('form').onsubmit=e=>{e.preventDefault();const i=$('input'),t=i.value.trim();if(!t||!r.ws||r.ws.readyState!==1)return;r.ws.send(JSON.stringify({t:'q',text:t}));i.value='';i.blur()}})}
+/* the water (water.js): after the sit's light has faded a drop falls, it glows where it lands, and the voice makes the ripples */
+const POOL=fall=>`<canvas class="pool"></canvas><div class="under${fall?' after':''}">`,pool=(level,fall)=>referentWater($(".pool"),level,{fall:!!fall}).start(),voices=()=>P?P.level():0;
+function talkScreen(r,fall){screen('talk',`${POOL(fall)}<h2></h2><p class="wh"></p><p class="qq"></p></div><form${fall?' class="after"':''}><p class="sent"></p><input maxlength="280" enterkeyhint="send" autocomplete="off" placeholder="a question for ${WHO}…" aria-label="a question for ${WHO}"></form>`,()=>{pool(voices,fall);talkLine(r);
+  $('form').onsubmit=e=>{e.preventDefault();const i=$('input'),t=i.value.trim();if(!t||!r.ws||r.ws.readyState!==1)return;r.ws.send(JSON.stringify({t:'q',text:t}));i.value='';i.blur()}},fall)}
 function talkLine(r){if(at!=='talk')return;const h=$('h2');if(!h)return;const up=r.ws&&r.ws.readyState===1;h.textContent=!up?'finding the room again':r.on?WHO+' is speaking':r.ph==='ask'?'questions':'waiting for '+WHO;$('.wh').textContent=up&&r.on?(r.ph==='ask'?'live · questions':'live'):'';
   const q=$('.qq');if(q&&q.textContent!==r.q){q.style.opacity=0;setTimeout(()=>{q.textContent=r.q;q.style.opacity=1},r.q?350:600)}}
-function ending(){if(P)setTimeout(()=>{if(!R&&P){P.close();P=null}},5000);screen('end',`${sign('#faf9f6','c')}<p class="wh">until next Sunday.</p>`,()=>{B.onclick=()=>{B.onclick=null;leave()}})}
+function ending(){if(P)setTimeout(()=>{if(!R&&P){P.close();P=null}},5000);screen('end',`${sign('#faf9f6','c')}<p class="wh">until next Sunday.</p>`,()=>{B.onclick=()=>{B.onclick=null;leave()}},true)}
 function finish(key,how){if(!S.done[key]){S.done[key]=how;if(/^\d/.test(key))S.last=Date.now();save();top()}}
 function stop(){const r=R;R=null;if(!r)return;clearInterval(r.timer);micOff(r);if(r.ws)try{r.ws.close()}catch(e){}wake(false)}
 function leave(){const was=shown();B.onclick=null;if(R&&R.key)rest(R);stop();if(P){P.close();P=null}D.classList.remove('on');swap++;at='';setTimeout(()=>{if(!shown())B.innerHTML=''},600);top();if(was)E.left()}
@@ -141,18 +150,25 @@ function leave(){const was=shown();B.onclick=null;if(R&&R.key)rest(R);stop();if(
 /* ---- later the same day: the same sit, alone, then the talk, once ---- */
 function later(l){const m=S.later[l.key];if(m&&m.part>=0){sound();play(l);return}
   screen('arrive',ARR(mins(l.sit)+', then the talk'),()=>ringHold(()=>{sound();wake(true);const r=R={key:l.key,l},t0=Date.now();P.bell();sitScreen('the same sit');
-    r.timer=setInterval(()=>{if(R!==r||Date.now()-t0<l.sit)return;clearInterval(r.timer);S.later[l.key]={part:0};save();P.bell();setTimeout(()=>{if(R===r)play(l)},2500)},250)}))}
-function play(l){wake(true);const r=R={key:l.key,l,queue:[]};r.part=S.later[l.key].part;
-  screen('talk heard',`${sign('#faf9f6','c')}<h2>${WHO}</h2><p class="wh">spoken at ${hm(l.at+(l.talk||0))}</p>`);
+    r.timer=setInterval(()=>{if(R!==r||Date.now()-t0<l.sit)return;clearInterval(r.timer);S.later[l.key]={part:0};save();P.bell();setTimeout(()=>{if(R===r)play(l,true)},900)},250)}))}
+function play(l,fall){const t0=Date.now();wake(true);const r=R={key:l.key,l,queue:[]};r.part=S.later[l.key].part;
+  screen('talk heard',`${POOL(fall)}<h2>${WHO}</h2><p class="wh">spoken at ${hm(l.at+(l.talk||0))}</p></div>`,()=>pool(voices,fall),fall);
   let getting=false,sent=r.part; /* the place is kept every 10 seconds, so a call or a closed app loses nothing */
   r.timer=setInterval(async()=>{if(R!==r)return;const heard=Math.max(r.part,sent-Math.ceil(P.ahead()/10));if(heard!==r.at){r.at=heard;rest(r)}
     if(sent>=l.parts){if(P.ahead()<.05){finish(l.key,'later');delete S.later[l.key];save();stop();ending()}return}
-    if(getting||P.ahead()>12)return;getting=true;
-    try{const q=await fetch(SERVER+'/talk/'+l.key+'/'+sent,{cache:'no-store'});if(q.status===404){if(R===r){stop();poll().then(()=>draw())}return}const b=new Uint8Array(await q.arrayBuffer());if(R===r){for(let i=0;i<b.length;i+=24000)P.push(b.subarray(i,i+24000),.3);sent++}}catch(e){await new Promise(z=>setTimeout(z,1500))}getting=false},250)}
+    if(getting||P.ahead()>12||(fall&&Date.now()-t0<7500))return; /* the first word waits for the drop to land */getting=true;
+    try{const q=await fetch(SERVER+'/talk/'+l.key+'/'+sent,{cache:'no-store'});if(q.status===404){if(R===r){stop();poll().then(()=>how())}return}const b=new Uint8Array(await q.arrayBuffer());if(R===r){for(let i=0;i<b.length;i+=24000)P.push(b.subarray(i,i+24000),.3);sent++}}catch(e){await new Promise(z=>setTimeout(z,1500))}getting=false},250)}
+
+/* to try the drop alone (dev): a few seconds of the sit, then the drop, and the water answers whatever this phone's microphone hears. Nothing is kept or sent */
+async function tryDrop(){if(R)return;sound();wake(true);const r=R={ph:'try'};let level=()=>0,line='speak, and watch the water.';sitScreen('the last seconds of a sit');
+  try{session('play-and-record');const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}}),end=()=>st.getTracks().forEach(t=>t.stop());
+    if(R!==r){end();if(!R)session('playback');return}r.mic={stop:end};level=referentVoice.loud(P.ctx,P.ctx.createMediaStreamSource(st))}
+  catch(e){if(R!==r)return;session('playback');line='the microphone is off, so the water stays still.'}
+  r.timer=setTimeout(()=>{if(R!==r)return;P.bell();r.timer=setTimeout(()=>{if(R===r)screen('talk',`${POOL(true)}<p class="wh">${line}</p></div>`,()=>pool(level,true),true)},900)},6000)}
 function rest(r){if(r.at>=0&&S.later[r.key]){S.later[r.key].part=r.at;save()}}
 
 /* open at the doors, having chosen to drop in: straight to one arrive. Never over a practice, and only once */
-function auto(){const s=N.next;if(!s||R||went[s.key]||!S.in[s.key]||(shown()&&at!=='info')||!E.free())return;const ph=phase(s,now());if(ph==='doors'){went[s.key]=1;arrive(s)}else if(ph==='sit'){went[s.key]=1;draw(at==='info')}}
+function auto(){const s=N.next;if(!s||R||went[s.key]||!S.in[s.key]||(shown()&&!onPage())||!E.free())return;const ph=phase(s,now());if(ph==='doors'){went[s.key]=1;arrive(s)}else if(ph==='sit'){went[s.key]=1;how(at==='how')}}
 /* near a droplet, before anything has loaded: home holds reflect's question back until after it */
 const due=()=>Object.entries(S.in).some(([k,t])=>{const x=Date.now()-t;return !S.done[k]&&x>-10*6e4&&x<20*6e4});
 
@@ -162,10 +178,14 @@ const css=document.createElement('style');css.textContent=`
 #drT.corner{left:auto;right:calc(env(safe-area-inset-right,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 30px);transform:none;flex-direction:column;gap:2px;padding:6px 0;width:56px}#drT.corner svg{width:26px;height:26px}#drT.corner span{font-size:11px}
 body:has(#home.away) #drT,body:has(#dr.on) #drT,body:has(#test:not([hidden])) #drT,body:has(#rsf.on) #drT,body:has(#black.on) #drT{opacity:0;pointer-events:none}
 #dr{position:fixed;inset:0;z-index:7;background:#000;opacity:0;pointer-events:none;transition:opacity .6s ease;text-align:center;overflow:hidden}#dr.on{opacity:1;pointer-events:auto}
-#dr .b{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;display:flex;flex-direction:column;align-items:center;padding:0 44px}#dr .b.up{opacity:1}
+#dr .b{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;display:flex;flex-direction:column;align-items:center;padding:0 44px}#dr .b.slow{transition-duration:1.8s}#dr .b.up{opacity:1}
 #dr .c{width:44px;height:44px;margin-bottom:22px;overflow:visible;flex:none}#dr h2{font-weight:400;font-size:17px;color:var(--ink);margin:0 0 8px}#dr p{margin:0}
 #dr .wh,#dr .ab,#dr .lo,#dr .up1{font-size:13px;color:var(--grey);line-height:1.6}#dr .wh{min-height:21px}#dr .up1.w{color:var(--ink);font-size:16px}
-#dr .info,#dr .talk,#dr .end{padding-top:calc(env(safe-area-inset-top,0px) + 180px)}#dr .end{padding-top:42vh}
+#dr .pool{position:absolute;left:0;top:0;width:100%;height:60%;pointer-events:none}#dr .under{position:absolute;top:53%;left:44px;right:44px;display:flex;flex-direction:column;align-items:center}#dr .after{animation:dru 2s ease 4s both}@keyframes dru{0%{opacity:0}100%{opacity:1}}
+#dr .how,#dr .end{padding-top:calc(env(safe-area-inset-top,0px) + 180px)}#dr .end{padding-top:42vh}
+#dr .drop{position:absolute;left:50%;top:50%;width:150px;height:170px;transform:translate(-50%,-50%);display:grid;place-items:center}#dr .drop svg{width:110px;height:110px;overflow:visible}#dr .drop path{fill:#faf9f6;fill-opacity:0;transition:fill-opacity .8s ease}#dr .drop.full path{fill-opacity:1}#dr .drop.now svg{animation:drn 5s ease-in-out infinite}@keyframes drn{0%,100%{opacity:.45}50%{opacity:1}}
+#dr .say{position:absolute;top:calc(50% + 92px);left:30px;right:30px;opacity:0;transition:opacity .8s ease}#dr .say.up2{opacity:1}
+#dr .drN{position:absolute;left:1px;bottom:calc(env(safe-area-inset-bottom,0px) + 3px);padding:18px 14px;font-size:12px;color:rgba(138,135,131,.85);letter-spacing:.02em}
 #dr .jn{width:100%;max-width:302px;border:1.5px solid var(--ink);border-radius:24px;padding:12px 0;font-size:16px;color:var(--ink);margin:20px 0 0;transition:border-color .4s,color .4s}#dr .jn.yes{border-color:var(--dim);color:var(--grey)}#dr .ab{margin-top:16px}
 #dr .up1{position:absolute;top:calc(50% - 138px);left:30px;right:30px}#dr .lo{position:absolute;top:calc(50% + 84px);left:30px;right:30px}
 #dr .ring,#dr .dot,#dr .breath{position:absolute;left:50%;top:calc(50% - 20px);transform:translate(-50%,-50%);touch-action:none}
@@ -175,14 +195,14 @@ body:has(#home.away) #drT,body:has(#dr.on) #drT,body:has(#test:not([hidden])) #d
 #dr .soft{position:absolute;top:calc(50% + 172px);color:var(--dim);font-size:13px;padding:10px 16px}
 #dr .breath{width:120px;height:120px}#dr .breath i{position:absolute;inset:0;border-radius:50%;background:var(--ink);animation:drb 10s ease-in-out infinite}@keyframes drb{0%,100%{transform:scale(.3);opacity:.14}50%{transform:scale(1);opacity:.5}}
 #dr .fade{animation:drf 9s ease both}@keyframes drf{0%,65%{opacity:1}100%{opacity:0}}
-#dr .qq{margin-top:44px;font-size:17px;line-height:1.45;color:var(--ink);transition:opacity .4s ease;max-width:300px;overflow-wrap:anywhere}
+#dr .qq{margin-top:22px;font-size:17px;line-height:1.45;color:var(--ink);transition:opacity .4s ease;max-width:300px;overflow-wrap:anywhere}
 #dr form{position:absolute;left:30px;right:30px;bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}#dr form input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:none;border:0;border-bottom:1px solid #33312f;border-radius:0;outline:none;padding:9px 0;-webkit-user-select:text;user-select:text}#dr form input::placeholder{color:#777}
 #dr .sent{font-size:12px;color:var(--grey);text-align:left;opacity:0;transition:opacity .5s ease;margin-bottom:4px}#dr .sent.up2{opacity:1}
 #dr .ast{position:absolute;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:46px;height:46px;transition:opacity 1s ease}#dr .ast svg{width:30px;height:30px}#dr .b.sit~.ast{opacity:.35}`;
 document.head.appendChild(css);
 window.referentDroplet={
   start(env){E=Object.assign(E,env);document.body.append(T,D);T.onclick=page;top();poll();setInterval(()=>{top();auto()},5000);let n=0;setInterval(()=>{if(++n%(S.re?1:20)===0)poll()},15e3)},
-  page,top,due,busy:()=>!!R||shown(),
+  page,top,due,tryDrop,busy:()=>!!R||shown(),
   done:()=>Object.keys(S.done).filter(k=>/^\d/.test(k)).length, /* live or heard later, both count; rehearsals don't */
   today:()=>!!S.last&&new Date(S.last).toDateString()===new Date().toDateString(), /* one was completed today, live or later: bloom's sign rests for the day */
   when:()=>N.next?DAY[new Date(N.next.at).getDay()].slice(0,3).toLowerCase()+' '+hm(N.next.at):'sundays',
