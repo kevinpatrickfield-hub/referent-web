@@ -150,7 +150,7 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 <script src="incense.js"></script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.23',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.24',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -348,9 +348,9 @@ const ftArrFull=()=>{const j=read(AKEY());return !!j&&arrTotal(j)>=1};
 /* the 7-day series (Kevin, Dec 20): 7 days each of arrive, become, notice and know, and 7 of wonder's practices; witness never blocks.
    Until all are through, each practice rests after its first 7; then the 21 days open, and flow, carry and the puck */
 window.referentSevenAll=()=>window.referentFlowOpen(); /* the name is old: it now means flow is open (see OPENS) */
-$('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,R=134,x=180+R*Math.cos(an),y=210+R*Math.sin(an); /* v1.29: the whole figure 15% bigger, to fill the screen, and centred in it; the six signs one size, all the same distance out (Kevin: the depth is in the axes only) (Kevin, Dec 19) */ /* the far signs a little closer in, for depth (Kevin, Dec 19) */
+function drawSigns(){$('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,R=134,x=180+R*Math.cos(an),y=210+R*Math.sin(an); /* v1.29: the whole figure 15% bigger, to fill the screen, and centred in it; the six signs one size, all the same distance out (Kevin: the depth is in the axes only) (Kevin, Dec 19) */ /* the far signs a little closer in, for depth (Kevin, Dec 19) */
   const n=SN[a.sign],dy=k=>`<svg viewBox="-50 -50 100 100" class="dy ${k?'d':'o'} dy-${n}" aria-hidden="true">${referentSign.day(n,'#faf9f6',k)}</svg>`; /* the day's sign: open, and done over it (Dec 22) */
-  return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?dy(0)+dy(1):''}<span class="nm"></span></button>`}).join('');
+  return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?dy(0)+dy(1):''}<span class="nm"></span></button>`}).join('');}drawSigns(); /* drawn again when the field test is switched, as become's sign differs there */
 /* orient: six half-axes from the centre, one per practice. At the centre, in a small gap, a small asterisk of six even
    arms, always white: the still point (Kevin, Dec 17). New things are marked in orient's list. An axis turns white when both its practices are complete */
 const AR=28,AG=12,AW=11,DW=8,AL=4*AR+3*AG; /* the far dashes a little thinner than the front lines, for depth (Kevin, Dec 17) */ /* the asterisk as thick as the axes; every half starts after the same gap (Kevin, Dec 17) */ /* each far half: 3 dashes as long as the asterisk's arms (Kevin, Dec 17) */ /* the asterisk a little smaller and thinner than the axes (Kevin, Dec 17) */ /* the near halves run on from the asterisk's arms, touching it (Kevin, Dec 17) */ /* the far halves are dashes, each as long as the centre's arms, so every arm starts from the still point (Kevin, Dec 17) */
@@ -649,7 +649,7 @@ function ftCupLoad(){if(!FT()||window.referentCup||$('cupjs'))return;const a=doc
 const ftWhy=id=>{const w=FT_ORDER.indexOf(id);if(w<0||ftLit(id))return '';if(id==='arrive')return '';return w===ftWeek()+1?'opens sunday':'week '+(w+1)}; /* grey, under a practice not yet open (design: "opens sunday", then "week 5") */
 function ftLabel(){$('tFT').textContent='field test: '+(FT()?'on, day '+(ftDay()+1):'off');$('tFTNext').hidden=$('tFTAgain').hidden=!FT()}
 const ftFresh=()=>{Object.values(frames).forEach(f=>f.remove());for(const k in frames)delete frames[k];ftDrawn=''}; /* the practices load again, so arrive reads the right journey */
-$('tFT').onclick=()=>{H.ft=!H.ft;if(H.ft&&!H.ftStart)H.ftStart=ftKey();save();ftFresh();ftLabel();ftCupLoad();render()};
+$('tFT').onclick=()=>{H.ft=!H.ft;if(H.ft&&!H.ftStart)H.ftStart=ftKey();save();ftFresh();drawSigns();ftLabel();ftCupLoad();render()};
 $('tFTNext').onclick=()=>{const t=new Date(ftNum(H.ftStart)*864e5);t.setUTCDate(t.getUTCDate()-1);H.ftStart=t.toISOString().slice(0,10);save();ftFresh();ftLabel();render()}; /* one day on: the start moves a day back */
 $('tFTAgain').onclick=()=>{['ftStart','ftField','ftSprout','ftHeard'].forEach(k=>delete H[k]);H.ftStart=ftKey();save();try{localStorage.removeItem('referent-workshop-ft-arrive')}catch(e){}ftFresh();ftLabel();render()}; /* the field test only: the workshop's own progress is untouched */
 ftLabel();ftCupLoad();if(FT()&&!H.open)try{referentIncenseFT.resume()}catch(e){}

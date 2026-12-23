@@ -19,6 +19,10 @@ const KNOW_SHAPE='triangle'; /* know (Dec 23): 'triangle' (Kevin's), 'rest' (the
 let uid=0;const WD=15; /* witness: half the distance between its circles' centres */
 const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
 const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-36+72*t,y=-16*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}return d})();
+/* become in the field test (Kevin, Dec 23): two things of 7 minutes, so two lines, stepped apart, a little longer and heavier than the three */
+const FT2=()=>{try{if(window.referentFT)return !!window.referentFT();return window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){return false}};
+const L6=(c,x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+const PILL7=(c,x,X,y,f)=>{const h=7;return `<rect x="${x-h}" y="${y-h}" width="${X-x+2*h}" height="${2*h}" rx="${h}" `+(f?`fill="${c}" stroke="${c}" stroke-width="4.5"/>`:`stroke="${c}" stroke-width="4.5" fill="none"/>`)};
 const G={
   what:c=>`<g transform="translate(-29.04 -39.66) scale(0.08298)"><path d="${STONE}" fill="none" stroke="${c}" stroke-width="60.26" stroke-linejoin="round"/></g>`,
   origin:c=>[-90,-30,30,90,150,210].map(d=>L(c,0,0,(32*Math.cos(d*Math.PI/180)).toFixed(2),(32*Math.sin(d*Math.PI/180)).toFixed(2))).join(''),
@@ -26,7 +30,7 @@ const G={
   dims:c=>[-18,0,18].map(y=>L(c,-30,y,-9,y)+L(c,9,y,30,y)).join(''),
   begin:c=>D(c,0,0,10),
   arrive:c=>O(c,0,0,32),
-  become:c=>L(c,-36,18,12,18)+L(c,-24,0,24,0)+L(c,-12,-18,36,-18), /* 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20) */
+  become:c=>FT2()?L6(c,-36,13,16,13)+L6(c,-16,-13,36,-13):L(c,-36,18,12,18)+L(c,-24,0,24,0)+L(c,-12,-18,36,-18), /* 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20) */
   notice:c=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
   know:c=>KNOW_SHAPE==='triangle'?`<g transform="translate(0 -6)">${DAY.know(c,true)}</g>`:KNOW_SHAPE==='rest'?`<g transform="translate(0 -9)">${DAY.know(c,true)}</g>`:L(c,-38,10,38,10)+D(c,0,-10,11), /* know's sign everywhere follows the rest (Dec 23) */ /* the dot lifted a little off the line (Kevin, Dec 22) */ /* K-c, the dot resting on a line (Kevin, Dec 22) */
   wonder:c=>WONDER_ROW?D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7):D(c,0,-20,7)+D(c,-24,20,7)+D(c,24,20,7), /* to try (Kevin, Dec 21): 3 dots as a triangle, point up, the triangle of reference before its lines */ wonderRow:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
@@ -61,7 +65,7 @@ const PILL=(c,x,X,y,f)=>{const h=6;return `<rect x="${x-h}" y="${y-h}" width="${
 const OW=(c,x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
 const DAY={
   arrive:(c,d)=>O(c,0,0,27)+(d?D(c,0,0,11.5):''), /* done: a small solid disc inside (Kevin, Dec 23) */
-  become:(c,d)=>PILL(c,-32,8,20,d)+PILL(c,-20,20,0,d)+PILL(c,-8,32,-20,d),
+  become:(c,d)=>FT2()?PILL7(c,-33,11,14,d)+PILL7(c,-11,33,-14,d):PILL(c,-32,8,20,d)+PILL(c,-20,20,0,d)+PILL(c,-8,32,-20,d),
   notice:(c,d)=>d?SQC(c,20)+(CENTER!=='none'?SQ_IN(c):''):SQC(c,30,true)+(CENTER==='start'?SQ_IN(c):''), /* collapses: the four corners slide in and close (Kevin, Dec 23) */
   know:(c,d)=>KNOW_SHAPE==='triangle'?(d?TRC(c,20/.8660254)+(CENTER!=='none'?TR_IN(c):''):TRC(c,37,true)+(CENTER==='start'?TR_IN(c):'')) /* collapses: the three corners slide in and close (Kevin, Dec 23) */
     :KNOW_SHAPE==='rest'?L(c,-38,16,38,16)+(d?`<rect x="-34" y="-0.5" width="68" height="16.5" rx="1" fill="${c}"/>`:`<rect x="-31.7" y="-10.7" width="63.4" height="9.4" rx="1" stroke="${c}" stroke-width="4.6" fill="none"/>`)
@@ -75,7 +79,7 @@ const DAY={
    wonder: a dot fills as each part passes; witness: the pupil grows */
 const PROG={
   arrive:(c,p)=>O(c,0,0,27)+(p>0?D(c,0,0,11.5*Math.min(1,p)):''),
-  become:(c,p)=>{const n=Math.round(p*3);return PILL(c,-32,8,20,n>=1)+PILL(c,-20,20,0,n>=2)+PILL(c,-8,32,-20,n>=3)},
+  become:(c,p)=>{if(FT2()){const n=Math.round(p*2);return PILL7(c,-33,11,14,n>=1)+PILL7(c,-11,33,-14,n>=2)}const n=Math.round(p*3);return PILL(c,-32,8,20,n>=1)+PILL(c,-20,20,0,n>=2)+PILL(c,-8,32,-20,n>=3)},
   notice:(c,p)=>SQC(c,30-10*Math.min(1,p),false),
   know:(c,p)=>TRC(c,37-(37-20/.8660254)*Math.min(1,p),false),
   wonder:(c,p)=>{const q=Math.min(1,p)*3;return [-31,0,31].map((x,i)=>{const f=Math.max(0,Math.min(1,q-i));return f>=1?D(c,x,0,10):OW(c,x,0,7.7,4.6)+(f>0?D(c,x,0,10*f):'')}).join('')},
