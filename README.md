@@ -25,3 +25,11 @@ There are two copies of the app on the site, and they can be on different versio
 4. Only when Kevin says a version is ready, run `python3 tools/promote.py --yes`, which copies `src/` over the field copy. Commit `home/`, `flow/` and `dream/`. Run `node tools/check-flash.js home` first.
 
 **Keep the days already done.** Saved progress lives on each phone, under the field copy's storage names (`referent-home…`, `referent-flow-1`, `referent-dream-…`). A change must never rename those names or drop what is in them. If a rule or a count changes, days already done must still count. For example, arrive keeps the number of sits each past day needed (`arrNeed`), and a practice that has opened stays open (`keptOr`). Before promoting, check that a phone with saved progress keeps it after the update, and that export and restore (`keep.js`) bring everything back.
+
+## Putting it live (from the move to a private repository on)
+
+The working code is private. The live app is a separate public repository that holds only what `tools/publish.js` makes: the pages the app needs, without our notes. Never edit it by hand, and never push this repository's branches to it.
+
+- **After a merge**, `.github/workflows/publish.yml` publishes the new version by itself. If it can't run, `tools/publish.sh` does the same from any thread.
+- **To go back**, run `tools/publish.sh --back` (the version before) or `tools/publish.sh --back <commit in the public repository>`. Then undo the change here too, or the next publish brings it back.
+- **A new page or folder outside** `home/`, `flow/`, `dream/` and `workshop/` stays private until it's added to `KEEP` in `tools/publish.js`.

@@ -1,0 +1,22 @@
+# After every merge, puts the new version on the live app (see tools/publish.sh). Runs only in the private repository.
+# PUBLIC_TOKEN: a fine-grained token that can write only to the public repository's contents.
+name: publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: publish
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository != 'kevinpatrickfield-hub/referent-web'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: tools/publish.sh
+        env:
+          PUBLIC_REPO: https://x-access-token:${{ secrets.PUBLIC_TOKEN }}@github.com/kevinpatrickfield-hub/referent-web
