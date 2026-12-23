@@ -6,7 +6,8 @@
 <meta name="robots" content="noindex">
 <title>droplet · speak</title>
 <style>
-/* the teacher's page for a droplet (Dec 22): one microphone, one clock, the typed questions. It opens with the words only
+/* the teacher's page for a droplet (Dec 22): one microphone, one clock, the round, and the questions, typed or out loud. The water moves with whoever has
+   the voice, and a small ring on it is someone saying they hear you. It opens with the words only
    Kevin knows, which are checked by the service, never here. */
 :root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--dim:#4a4845;--line:#2a2927}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#000}[hidden]{display:none!important}
@@ -22,6 +23,7 @@ ol{list-style:none;margin:28px 0 0;padding:0}ol li{display:flex;gap:18px;color:v
 #lev{height:2px;background:var(--line);margin:16px 26px 0}#lev i{display:block;height:100%;width:0;background:var(--ink)}
 #note{margin-top:12px;text-align:center;min-height:42px}
 .row{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);font-size:14px;color:var(--grey);text-align:left;width:100%}.row b{font-weight:400;color:var(--ink)}#set{margin-top:30px}
+#pool{display:block;width:100%;height:210px;margin:-30px 0 14px}#who{text-align:center;min-height:24px;margin-bottom:8px}#go{display:flex;gap:28px;justify-content:center;min-height:44px;margin-bottom:26px}#go button{padding:8px 0;color:var(--grey)}#go button.w{color:var(--ink)}
 h2{font-size:14px;font-weight:400;color:var(--grey);margin:6px 0 14px}
 .q{border-top:1px solid var(--line);padding:16px 0;display:flex;gap:20px;justify-content:space-between;align-items:baseline;overflow-wrap:anywhere}.q p{font-size:18px;line-height:1.45}.q button{color:var(--grey);font-size:14px;white-space:nowrap}.q.on button{color:var(--ink)}
 </style>
@@ -37,16 +39,18 @@ h2{font-size:14px;font-weight:400;color:var(--grey);margin:6px 0 14px}
       <button class="big" id="live"></button><div id="lev"><i></i></div><p class="g" id="note"></p>
       <div id="set">
         <button class="row" id="weekly"><span>every Sunday, 8am</span><b></b></button>
+        <button class="row" id="round"><span>a round after the sit</span><b></b></button>
         <button class="row" id="skip"><span></span><b></b></button>
-        <button class="row" id="rehearse"><span>an 8-minute rehearsal, from now</span><b>start</b></button>
+        <button class="row" id="rehearse"><span>a short rehearsal, from now</span><b>start</b></button>
         <button class="row" id="end"><span>end for everyone</span><b>end</b></button>
       </div>
     </section>
-    <section><h2 id="qh"></h2><div id="qs"></div></section>
+    <section><canvas id="pool"></canvas><p id="who"></p><div id="go"></div><div id="hands"></div><h2 id="qh"></h2><div id="qs"></div></section>
   </div>
 </main>
 <script src="signs.js"></script>
 <script src="voice.js"></script>
+<script src="water.js"></script>
 <script>
 {
 /* the same address as droplet.js */
@@ -56,10 +60,11 @@ document.querySelector('#key span').innerHTML=referentSign.svg('droplet');$('sg'
 let ws=null,st=null,off=0,cap=null,P=null,pass='',ok=false,tries=0,phase0='',wl=null;try{pass=localStorage.getItem(K)||''}catch(e){}
 const say=t=>{document.querySelector('#key .g').textContent=t},send=m=>{if(ws&&ws.readyState===1)ws.send(m instanceof ArrayBuffer?m:JSON.stringify(m))},now=()=>Date.now()+off;
 const hm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/ ?[AP]M/,''),day=t=>new Date(t).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
-const phase=(s,t)=>{const x=t-s.at,p=s.plan;return x<0?'before':x<p.sit?'doors':x<p.talk?'sit':x<p.ask?'talk':'ask'};
+const opens=p=>p.share==null?p.talk:p.share,phase=(s,t)=>{const x=t-s.at,p=s.plan;return x<0?'before':x<p.sit?'doors':x<opens(p)?'sit':x<p.talk?'share':x<p.ask?'talk':'ask'};
 function connect(){if(!SERVER){say('the voice service isn’t set up yet');return}const w=ws=new WebSocket(SERVER.replace(/^http/,'ws')+'/host');w.binaryType='arraybuffer';let refused=false;
   w.onopen=()=>w.send(JSON.stringify({key:pass}));
-  w.onmessage=e=>{if(ws!==w)return;if(e.data instanceof ArrayBuffer){name(new Uint8Array(e.data,1));return}const m=JSON.parse(e.data);
+  w.onmessage=e=>{if(ws!==w)return;if(e.data instanceof ArrayBuffer){const b=new Uint8Array(e.data,1);if(new Uint8Array(e.data,0,1)[0]===3){if(P)P.push(b)}else name(b);return}const m=JSON.parse(e.data);
+    if(m.t==='touch'){water().touch(m.x,m.y);return}
     if(m.t==='no'){refused=true;pass='';try{localStorage.removeItem(K)}catch(x){}say('those aren’t the words');return}
     if(m.t==='state'){if(!ok){ok=true;try{localStorage.setItem(K,pass)}catch(x){}$('key').hidden=true;$('desk').hidden=false}
       const back=tries;tries=0;off=m.now-Date.now();st=m;if(back&&cap&&!m.live)send({t:'live',on:true});draw()}};
@@ -77,6 +82,9 @@ async function mic(on){
     send({t:'live',on:true});try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
   catch(e){cap=null;$('note').textContent='the microphone is off for this page. allow it in the browser, then try again.';return}draw()}
 $('live').onclick=()=>mic(!cap);
+/* the water: your own voice moves it, or whoever has the voice */
+let W=null;function water(){if(!W){W=referentWater($('pool'),()=>st&&st.floor&&st.floor.on?(P?P.level():0):cap&&st&&st.session&&['share','talk','ask'].includes(phase(st.session,now()))?Math.min(1.2,cap.level()*9):0,{fall:false});W.start()}return W}
+$('round').onclick=()=>send({t:'round',on:!st.round});
 let sure={};const twice=(b,fn)=>{b.onclick=()=>{if(sure[b.id]){delete sure[b.id];fn()}else{sure[b.id]=1;setTimeout(()=>{delete sure[b.id];draw()},3000)}draw()}};
 $('weekly').onclick=()=>send({t:'weekly',on:!st.weekly});$('rehearse').onclick=()=>send({t:'rehearse'});
 $('skip').onclick=()=>{const k=$('skip').dataset;send({t:'skip',key:k.key,on:k.on==='1'})};
@@ -84,20 +92,27 @@ twice($('end'),()=>{if(cap){cap.stop();cap=null}send({t:'end'})});
 
 function draw(){if(!st)return;const s=st.session,t=now(),ph=s?phase(s,t):'',up=ws&&ws.readyState===1;
   $('when').textContent=!up?'finding the service again…':!s?'nothing is planned':s.rehearsal?'a rehearsal, for phones with rehearsal on':day(s.at);
-  $('plan').innerHTML=s?[['doors',0,'doors open'],['sit',s.plan.sit,'the sit'],['talk',s.plan.talk,'the talk'],['ask',s.plan.ask,'questions'],['',s.plan.end,'the end']].map(([k,a,l])=>`<li class="${k&&k===ph?'on':''}"><span>${hm(s.at+a)}</span>${l}</li>`).join(''):'';
+  $('plan').innerHTML=s?[['doors',0,'doors open'],['sit',s.plan.sit,'the sit'],...(s.plan.share==null?[]:[['share',s.plan.share,'the round, a minute each']]),['talk',s.plan.talk,'the talk'],['ask',s.plan.ask,'questions'],['',s.plan.end,'the end']].map(([k,a,l])=>`<li class="${k&&k===ph?'on':''}"><span>${s.plan.share!=null&&a>s.plan.share&&['before','doors','sit','share'].includes(ph)?'':hm(s.at+a)}</span>${l}</li>`).join(''):''; /* what follows the round has no hour until the round is over */
   $('count').textContent=!s?'':ph==='before'?`${st.coming} dropping in`:`${st.here} here · ${st.coming} said they’d come`;
   const L=$('live');L.disabled=!s||!up;L.classList.toggle('on',!!cap);L.textContent=cap?'microphone on':'turn on your microphone';
-  $('note').textContent=!s?'':cap?(ph==='talk'||ph==='ask'?'everyone hears you. kept for 24 hours.':`no one hears you until ${hm(s.at+s.plan.talk)}`):st.live?'live from another window':'';
+  $('note').textContent=!s?'':cap?(st.floor&&st.floor.on?'your microphone waits while they speak.':ph==='share'?'everyone hears you. the round isn’t kept.':ph==='talk'||ph==='ask'?'everyone hears you. kept for 24 hours.':`no one hears you until ${hm(s.at+opens(s.plan))}`):st.live?'live from another window':'';
   $('weekly').lastElementChild.textContent=st.weekly?'on':'off';
+  $('round').lastElementChild.textContent=st.round?'on':'off';$('round').hidden=!!s&&ph!=='before';
+  const f=st.floor,g0=st.going,go=[];if(f)go.push(['next','next',f.on?'move on':'skip this turn']);
+  if(ph==='share'){if(g0&&!g0.begun)go.unshift(['begin','begin','begin the round']);go.push(['talk','talk','go to the talk'])}
+  $('who').textContent=!s||ph==='before'?'':f?(f.on?'someone is sharing':'waiting for someone to begin')+(g0&&g0.left?` · ${g0.left} after them`:''):ph==='share'?(cap?'welcome everyone, then begin the round':'the round begins by itself in a moment'):'';
+  $('go').innerHTML='';go.forEach(([t,k,l],i)=>{const b=document.createElement('button');b.textContent=l;if(!i)b.className='w';b.onclick=()=>send({t:k});$('go').append(b)});
+  $('hands').innerHTML='';(ph==='talk'||ph==='ask'?st.hands||[]:[]).forEach(n=>{const d=document.createElement('div');d.className='q';const p=document.createElement('p');p.textContent='someone would like to ask out loud';const b=document.createElement('button');b.textContent='give them the voice';b.disabled=!!f;b.onclick=()=>send({t:'give',n});d.append(p,b);$('hands').append(d)});
+  water();
   const sk=$('skip'),n=st.sunday,g=st.skipped[0];sk.hidden=!n&&!g;if(g){sk.dataset.key=g;sk.dataset.on='0';sk.firstElementChild.textContent=day(g+'T12:00:00')+' is off';sk.lastElementChild.textContent='bring back'}else if(n){sk.dataset.key=n.key;sk.dataset.on='1';sk.firstElementChild.textContent=day(n.at);sk.lastElementChild.textContent='skip';sk.hidden=phase(n,t)!=='before'}
   $('rehearse').hidden=!!s&&(s.rehearsal||s.at-t<30*6e4);$('end').hidden=!s||ph==='before';$('end').lastElementChild.textContent=sure.end?'press again to end':'end';
   const Q=st.questions;$('qh').textContent=Q.length?'questions, only here. deleted a day after the start.':'questions appear here';
   $('qs').innerHTML='';Q.slice().reverse().forEach(q=>{const d=document.createElement('div');d.className='q'+(st.shown===q.n?' on':'');const p=document.createElement('p');p.textContent=q.text;d.append(p);
     if(s&&ph!=='before'){const b=document.createElement('button');b.textContent=st.shown===q.n?'take away':'show everyone';b.onclick=()=>send({t:'show',n:st.shown===q.n?0:q.n});d.append(b)}$('qs').append(d)})}
 setInterval(()=>{if(!st)return;const s=st.session,t=now();$('lev').firstElementChild.style.width=(cap?Math.min(100,cap.level()*420):0)+'%';
-  if(!s){$('clock').textContent='';phase0='';return}const ph=phase(s,t),p=s.plan,to=s.at+({before:0,doors:p.sit,sit:p.talk,talk:p.ask,ask:p.end}[ph]),l=Math.round((to-t)/1000),a=Math.abs(l);
+  if(!s){$('clock').textContent='';phase0='';return}const ph=phase(s,t),p=s.plan,to=ph==='share'&&st.floor?st.floor.until:s.at+({before:0,doors:p.sit,sit:opens(p),share:p.talk,talk:p.ask,ask:p.end}[ph]),l=Math.round((to-t)/1000),a=Math.abs(l);
   $('clock').textContent=l>86400?Math.ceil(l/86400)+' days':a>=3600?Math.floor(a/3600)+' h '+Math.floor(a%3600/60)+' min':(l<0?'+':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0');
-  if(phase0&&ph!==phase0){if(P&&(ph==='sit'||ph==='talk'))P.bell();draw()}phase0=ph},100);
+  if(phase0&&ph!==phase0){if(P&&(ph==='sit'||phase0==='sit'))P.bell();draw()}phase0=ph},100);
 addEventListener('beforeunload',e=>{if(cap)e.preventDefault()});
 if(pass)connect();
 }

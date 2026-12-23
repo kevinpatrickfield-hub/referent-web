@@ -1,8 +1,10 @@
 /* droplet (Kevin, Dec 22): the live Sunday, 8am, 40 minutes. 8:00 the doors open: one arrive, then your name,
-   said once. 8:10 one sit, on one clock, so everyone ends together. 8:20 the talk, 8:30 questions, 8:40 the end. Someone
+   said once. 8:10 one sit, on one clock, so everyone ends together. 8:20 the round: one person at a time has the voice, up to a
+   minute, and may pass. Then the talk, 10 minutes, and 10 of questions, out loud or typed. Touching the water says "I can hear you". Someone
    who comes during the sit goes straight into what's left of it. The door closes at 8:20; after the end it can be heard
    once more until 8pm, with the same sit first, alone. Both count. No notifications: only a quiet countdown on home.
    What leaves the phone: "drop in" adds one to a count, your name is heard once by whoever is there and never stored,
+   what you say in the round is passed on live and kept nowhere,
    and a typed question goes to Kevin alone, unsigned (Kevin may show one to everyone). The service keeps the talk and the questions 24 hours.
    Saved here: which Sundays you chose, which you completed, and a random number made for each Sunday. */
 (function(){
@@ -15,7 +17,8 @@ let E={free:()=>true,open:()=>true,left(){}},N={next:null,later:null},off=0,aske
 const now=()=>Date.now()+off,sign=(c,cl)=>referentSign.svg('droplet',c||'#faf9f6',cl);
 const hm=t=>{const d=new Date(t),h=d.getHours()%12||12,m=d.getMinutes();return h+(m?':'+String(m).padStart(2,'0'):'')+(d.getHours()<12?'am':'pm')};
 const myId=key=>{if(!S.id[key]){const b=crypto.getRandomValues(new Uint8Array(12));S.id[key]=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');save()}return S.id[key]};
-const phase=(s,t)=>{const x=t-s.at,p=s.plan;return x<0?'before':x<p.sit?'doors':x<p.talk?'sit':x<p.ask?'talk':'ask'};
+const opens=p=>p.share==null?p.talk:p.share; /* when the sit ends: the round begins, if there is one, or the talk */
+const phase=(s,t)=>{const x=t-s.at,p=s.plan;return x<0?'before':x<p.sit?'doors':x<opens(p)?'sit':x<p.talk?'share':x<p.ask?'talk':'ask'};
 const inside=key=>!!(S.went&&S.went[key]); /* was in the room this Sunday, so may come back in */
 const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
 
@@ -62,13 +65,14 @@ function state(){const s=N.next,l=N.later,ph=s&&phase(s,now());
   if(l&&!S.done[l.key]&&now()<l.until&&!(s&&ph!=='before')){const m=S.later[l.key],go=m&&m.part>=0;return {head:'open until '+hm(l.until),main:date(l.at),btn:go?'go on listening':'join',act:()=>later(l),sub:go?'':`${mins(l.sit)} of sitting, then the talk.`}}
   if(!s)return {main:SERVER&&!asked?'':'the next one isn’t set yet'};
   if(ph==='before'){const c=!!S.in[s.key];return {head:s.rehearsal?'a rehearsal':'next sit',main:date(s.at),time:hm(s.at),btn:c?'you’re joining':'join',on:c,pick:true,act:()=>choose(s,!c),sub:c?away(s.at)+'. nothing will remind you.':''}}
+  if((ph==='doors'||ph==='sit')&&S.full===s.key&&!inside(s.key))return {main:'this one is full',sub:s.rehearsal?'':`open from ${hm(s.at+s.plan.end)} until ${hm(s.at+OPEN)}.`};
   if(ph==='doors')return {main:'the doors are open',btn:'come in',act:()=>arrive(s)};
   if(ph==='sit')return {main:'everyone is sitting',btn:'come in',sub:'you’ll join what’s left of the sit.',act:()=>live(s,false)};
-  if(inside(s.key))return {main:WHO+' is speaking',btn:'come back in',act:()=>live(s,false)};
+  if(inside(s.key))return {main:ph==='share'?'it’s under way':WHO+' is speaking',btn:'come back in',act:()=>live(s,false)};
   return {main:'the door is closed',sub:s.rehearsal?`listen after ${hm(s.at+s.plan.end)}.`:`open from ${hm(s.at+s.plan.end)} until ${hm(s.at+OPEN)}.`}}
 /* the instructions; the name steps back to the drop */
 function how(){const s=N.next&&!N.next.rehearsal?N.next:null,t=s?s.at:Date.UTC(2026,11,27,15);
-  screen('how',`${sign('#faf9f6','c')}<h2>droplet</h2><p class="ab">a 10-minute sit, a 10-minute talk,<br>and 10 minutes of questions.</p><p class="ab">live on ${DAY[new Date(t).getDay()]} at ${hm(t)}.<br>if you miss it, it stays open until ${hm(t+OPEN)}.</p>${nameBtn}`,()=>{$('.drN').onclick=page})}
+  screen('how',`${sign('#faf9f6','c')}<h2>droplet</h2><p class="ab">${!s||s.plan.share!=null?'a 10-minute sit, then a round: anyone who<br>wants to can speak for up to a minute.<br>then a 10-minute talk, and questions.':'a 10-minute sit, a 10-minute talk,<br>and 10 minutes of questions.'}</p><p class="ab">live on ${DAY[new Date(t).getDay()]} at ${hm(t)}.<br>if you miss it, it stays open until ${hm(t+OPEN)}.</p>${nameBtn}`,()=>{$('.drN').onclick=page})}
 const mins=ms=>{const m=Math.round(ms/6e4);return m===1?'1 minute':m+' minutes'};
 function choose(s,on){if(on)S.in[s.key]=s.at;else delete S.in[s.key];save();paint();top();
   fetch(SERVER+'/coming',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:s.key,id:myId(s.key),on})}).catch(()=>{})} /* the count is only Kevin's; if it doesn't arrive, nothing here changes */
@@ -90,26 +94,31 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(R
 
 /* ---- live ---- */
 function live(s,name){sound();wake(true);S.in[s.key]=S.in[s.key]||s.at;save();
-  const r=R={s,ph:'',ws:null,here:0,on:false,q:'',names:[],rec:false,tries:0,name:name&&!S.named[s.key]};
+  const r=R={s,ph:'',ws:null,here:0,on:false,q:'',names:[],rec:false,floor:{state:''},hand:false,mine:null,tries:0,name:name&&!S.named[s.key]};
   r.join=()=>{if(R!==r)return;const w=r.ws=new WebSocket(SERVER.replace(/^http/,'ws')+'/room?key='+encodeURIComponent(s.key)+'&id='+myId(s.key));w.binaryType='arraybuffer';
     w.onmessage=e=>{if(R===r&&r.ws===w)hear(r,e.data)};
-    w.onclose=()=>{if(R!==r||r.ws!==w)return;r.on=false;talkLine(r);r.tries++;setTimeout(()=>{if(R===r&&r.ws===w)r.join()},Math.min(8000,600*r.tries))}};
+    w.onclose=()=>{if(R!==r||r.ws!==w)return;r.on=false;r.floor={state:''};r.hand=false;mineOff(r);turn(r);talkLine(r);r.tries++;setTimeout(()=>{if(R===r&&r.ws===w)r.join()},Math.min(8000,600*r.tries))}};
   r.join();step(r);r.timer=setInterval(()=>step(r),250)}
 function hear(r,d){
-  if(d instanceof ArrayBuffer){const k=new Uint8Array(d,0,1)[0],b=new Uint8Array(d,1);if(k===1&&(r.ph==='talk'||r.ph==='ask')){if(!r.on){r.on=true;talkLine(r)}P.push(b)}else if(k===2&&r.ph==='doors'){r.names.push(b);sayNames(r)}return}
+  if(d instanceof ArrayBuffer){const k=new Uint8Array(d,0,1)[0],b=new Uint8Array(d,1);if(k===1&&(r.ph==='share'||r.ph==='talk'||r.ph==='ask')){if(!r.on){r.on=true;talkLine(r)}P.push(b)}else if(k===3&&talking(r.ph))P.push(b);else if(k===2&&r.ph==='doors'){r.names.push(b);sayNames(r)}return}
   let m;try{m=JSON.parse(d)}catch(e){return}
   if(m.t==='in'){r.tries=0;off=m.now-Date.now();r.s=m.session;r.on=m.live;S.went=S.went||{};S.went[r.s.key]=1;save();step(r);talkLine(r)}
+  if(m.t==='plan'){r.s=m.session;step(r)} /* the round is over sooner than it could have been */
+  if(m.t==='floor'){const mineNow=m.you&&m.state;r.floor=Object.assign(m,{until:m.until-m.now+Date.now()});if(!mineNow&&r.mine)mineOff(r);if(mineNow){r.hand=false;if(navigator.vibrate&&m.state==='offer')navigator.vibrate(60)}turn(r);talkLine(r)}
+  if(m.t==='touch'){if(W)W.touch(m.x,m.y)}
   if(m.t==='here'){r.here=m.n;const h=$('.here');if(h)h.textContent=hereLine(r)}
   if(m.t==='live'){r.on=m.on;talkLine(r)}
   if(m.t==='show'){r.q=m.text||'';talkLine(r)}
   if(m.t==='q'){const n=$('.sent');if(n){n.textContent=m.ok?`sent to ${WHO}, without your name.`:'that one didn’t go through.';n.classList.add('up2');clearTimeout(r.qt);r.qt=setTimeout(()=>n.classList.remove('up2'),4000)}}
-  if(m.t==='over'){const done=now()>=r.s.at+r.s.plan.talk;if(done)finish(r.s.key,'live');stop();const wait=P?P.ahead()*1000:0;setTimeout(()=>{if(!R&&shown()&&!onPage()&&at!=='arrive')ending()},wait+400);poll()}
-  if(m.t==='no'){stop();poll().then(()=>page())}}
+  if(m.t==='over'){const done=now()>=r.s.at+opens(r.s.plan);if(done)finish(r.s.key,'live');stop();const wait=P?P.ahead()*1000:0;setTimeout(()=>{if(!R&&shown()&&!onPage()&&at!=='arrive')ending()},wait+400);poll()}
+  if(m.t==='no'){if(m.why==='full'){S.full=r.s.key;save()}stop();poll().then(()=>page())}}
 function step(r){if(R!==r)return;const ph=phase(r.s,now());if(ph===r.ph)return;const was=r.ph;r.ph=ph;
   if(ph==='doors'){r.name?nameScreen(r):waitScreen(r)}
   if(ph==='sit'){micOff(r);P.clear();P.bell();sitScreen('the sit, together')} /* the same second for everyone */
-  if(ph==='talk'){if(was)P.bell();talkScreen(r,was==='sit')} /* the drop falls only for someone who sat */
-  if(ph==='ask'){finish(r.s.key,'live');was?talkLine(r):talkScreen(r)}}
+  if(ph==='share'||(ph==='talk'&&was!=='share')){if(was)P.bell();talkScreen(r,was==='sit')} /* the drop falls only for someone who sat */
+  else if(ph==='talk'){turn(r);talkLine(r)}
+  if(ph==='ask'){finish(r.s.key,'live');if(was){turn(r);talkLine(r)}else talkScreen(r)}}
+const talking=ph=>ph==='share'||ph==='talk'||ph==='ask';
 
 /* your name, said once while holding the dot. The others hear it; it's never stored */
 function nameScreen(r){screen('name',`<p class="up1 w">say your name</p><div class="dot"><i></i></div><p class="lo">hold, and speak.<br>the others hear it once.<br>it isn’t recorded.</p><button class="soft">just come in</button>`,()=>{
@@ -136,14 +145,47 @@ function sitScreen(line){screen('sit',`<div class="breath"><i></i></div><p class
 
 /* the talk, and a typed question, which goes to Kevin without a name */
 /* the water (water.js): after the sit's light has faded a drop falls, it glows where it lands, and the voice makes the ripples */
-const POOL=fall=>`<canvas class="pool"></canvas><div class="under${fall?' after':''}">`,pool=(level,fall)=>referentWater($(".pool"),level,{fall:!!fall}).start(),voices=()=>P?P.level():0;
-function talkScreen(r,fall){screen('talk',`${POOL(fall)}<h2></h2><p class="wh"></p><p class="qq"></p></div><form${fall?' class="after"':''}><p class="sent"></p><input maxlength="280" enterkeyhint="send" autocomplete="off" placeholder="a question for ${WHO}…" aria-label="a question for ${WHO}"></form>`,()=>{pool(voices,fall);talkLine(r);
-  $('form').onsubmit=e=>{e.preventDefault();const i=$('input'),t=i.value.trim();if(!t||!r.ws||r.ws.readyState!==1)return;r.ws.send(JSON.stringify({t:'q',text:t}));i.value='';i.blur()}},fall)}
-function talkLine(r){if(at!=='talk')return;const h=$('h2');if(!h)return;const up=r.ws&&r.ws.readyState===1;h.textContent=!up?'finding the room again':r.on?WHO+' is speaking':r.ph==='ask'?'questions':'waiting for '+WHO;$('.wh').textContent=up&&r.on?(r.ph==='ask'?'live · questions':'live'):'';
+let W=null;
+const POOL=fall=>`<canvas class="pool"></canvas><div class="under${fall?' after':''}">`,pool=(level,fall)=>{W=referentWater($('.pool'),level,{fall:!!fall});W.start()},voices=()=>P?P.level():0;
+function talkScreen(r,fall){screen('talk',`${POOL(fall)}<h2></h2><p class="wh"></p><div class="turn"></div><p class="qq"></p></div><p class="hint">touch the water, and ${WHO} sees you’re here</p><form${fall?' class="after"':''}><p class="sent"></p><input maxlength="280" enterkeyhint="send" autocomplete="off" placeholder="a question for ${WHO}…" aria-label="a question for ${WHO}"></form>`,()=>{pool(()=>r.mine&&r.mine.level?r.mine.level():voices(),fall);turn(r);talkLine(r);
+  $('.pool').addEventListener('pointerdown',e=>{if(!W.landed())return;const b=$('.pool').getBoundingClientRect(),q=W.at(e.clientX-b.left,e.clientY-b.top);W.touch(q.x,q.y);const h=$('.hint');if(h)h.remove();tell(r,{t:'touch',x:+q.x.toFixed(2),y:+q.y.toFixed(2)})});
+  $('form').onsubmit=e=>{e.preventDefault();const i=$('input'),t=i.value.trim();if(!t||!r.ws||r.ws.readyState!==1)return;tell(r,{t:'q',text:t});i.value='';i.blur()}},fall)}
+const tell=(r,m)=>{if(r.ws&&r.ws.readyState===1)r.ws.send(JSON.stringify(m))};
+function talkLine(r){if(at!=='talk')return;const h=$('h2');if(!h)return;const up=r.ws&&r.ws.readyState===1,f=r.floor;let a='',b='';
+  if(!up)a='finding the room again';
+  else if(f.state&&f.you)a=f.state==='on'?'everyone hears you':'your turn';
+  else if(f.state==='on')a='someone is sharing';
+  else if(f.state)a='someone’s turn';
+  else if(r.on){a=WHO+' is speaking';b=r.ph==='ask'?'live · questions':'live'}
+  else if(r.ph==='share'){a='the round';b='one at a time, up to a minute each'}
+  else a=r.ph==='ask'?'questions':'waiting for '+WHO;
+  h.textContent=a;if(!(f.state&&f.you))$('.wh').textContent=b;
   const q=$('.qq');if(q&&q.textContent!==r.q){q.style.opacity=0;setTimeout(()=>{q.textContent=r.q;q.style.opacity=1},r.q?350:600)}}
+/* whose turn it is. When it's yours: speak, or pass. While you speak, your own voice moves your water */
+function turn(r){if(at!=='talk')return;const el=$('.turn'),f=r.floor,form=$('form'),wh=$('.wh');if(!el)return;
+  form.hidden=!(r.ph==='talk'||r.ph==='ask')||!!(f.state&&f.you);clearInterval(r.count);
+  const put=h=>{if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}};
+  if(f.state&&f.you){
+    if(f.state==='offer'){wh.innerHTML=r.ph==='share'?'what came up in the sit?<br>how has your practice been this week?':'ask your question out loud.';
+      put('<button class="jn" data-a="speak">speak</button><button class="soft2" data-a="pass">pass</button>');
+      el.querySelector('[data-a=speak]').onclick=()=>mineOn(r);el.querySelector('[data-a=pass]').onclick=()=>tell(r,{t:'pass'})}
+    else{put('<button class="jn" data-a="done">done</button>');el.querySelector('[data-a=done]').onclick=()=>{mineOff(r);tell(r,{t:'done'})};
+      const c=()=>{const l=Math.max(0,Math.ceil((f.until-Date.now())/1000));wh.textContent=l>=60?'1:00':'0:'+String(l).padStart(2,'0');if(l<=0)mineOff(r)};c();r.count=setInterval(c,250)}
+    return}
+  if((r.ph==='talk'||r.ph==='ask')&&!f.state){put(`<button class="soft2" data-a="hand">${r.hand?'your hand is up':'ask out loud'}</button>`);
+    el.querySelector('[data-a=hand]').onclick=()=>{r.hand=!r.hand;tell(r,{t:'hand',on:r.hand});turn(r)};return}
+  put('')}
+async function mineOn(r){if(r.mine)return;const m=r.mine={level:null,stop(){}},b=$('.turn .jn');if(b)b.disabled=true;
+  let st;try{session('play-and-record');st=await navigator.mediaDevices.getUserMedia({audio:true});
+    const ok=()=>R===r&&r.mine===m&&r.floor.you&&r.floor.state;if(!ok())throw 0;
+    const c=await referentVoice.capture(st,p=>{if(r.floor.you&&r.floor.state==='on'&&r.ws&&r.ws.readyState===1&&r.ws.bufferedAmount<120000){const d=new Uint8Array(p.length+1);d[0]=3;d.set(p,1);r.ws.send(d.buffer)}});
+    if(!ok()){c.stop();throw 0}
+    m.stop=()=>c.stop();m.level=()=>Math.min(1.2,c.level()*9);tell(r,{t:'speak'})}
+  catch(e){if(st)st.getTracks().forEach(t=>t.stop());if(r.mine===m)r.mine=null;session('playback');if(e&&at==='talk'&&r.floor.you){const w=$('.wh');if(w)w.textContent='the microphone is off, so this turn can only pass.';const x=$('.turn .jn');if(x)x.disabled=false}}}
+function mineOff(r){if(!r.mine)return;const m=r.mine;r.mine=null;m.stop();session('playback');if(P&&P.ctx.resume)P.ctx.resume()}
 function ending(){if(P)setTimeout(()=>{if(!R&&P){P.close();P=null}},5000);screen('end',`${sign('#faf9f6','c')}<p class="wh">until next Sunday.</p>`,()=>{B.onclick=()=>{B.onclick=null;leave()}},true)}
 function finish(key,how){if(!S.done[key]){S.done[key]=how;if(/^\d/.test(key))S.last=Date.now();save();top()}}
-function stop(){const r=R;R=null;if(!r)return;clearInterval(r.timer);micOff(r);if(r.ws)try{r.ws.close()}catch(e){}wake(false)}
+function stop(){const r=R;R=null;if(!r)return;clearInterval(r.timer);clearInterval(r.count);mineOff(r);micOff(r);if(r.ws)try{r.ws.close()}catch(e){}wake(false)}
 function leave(){const was=shown();B.onclick=null;if(R&&R.key)rest(R);stop();if(P){P.close();P=null}D.classList.remove('on');swap++;at='';setTimeout(()=>{if(!shown())B.innerHTML=''},600);top();if(was)E.left()}
 
 /* ---- later the same day: the same sit, alone, then the talk, once ---- */
@@ -180,7 +222,9 @@ body:has(#home.away) #drT,body:has(#dr.on) #drT,body:has(#test:not([hidden])) #d
 #dr .b{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;display:flex;flex-direction:column;align-items:center;padding:0 44px}#dr .b.slow{transition-duration:1.8s}#dr .b.up{opacity:1}
 #dr .c{width:44px;height:44px;margin-bottom:22px;overflow:visible;flex:none}#dr h2{font-weight:400;font-size:17px;color:var(--ink);margin:0 0 8px}#dr p{margin:0}
 #dr .wh,#dr .ab,#dr .lo,#dr .up1{font-size:13px;color:var(--grey);line-height:1.6}#dr .wh{min-height:21px}#dr .up1.w{color:var(--ink);font-size:16px}
-#dr .pool{position:absolute;left:0;top:0;width:100%;height:60%;pointer-events:none}#dr .under{position:absolute;top:53%;left:44px;right:44px;display:flex;flex-direction:column;align-items:center}#dr .after{animation:dru 2s ease 4s both}@keyframes dru{0%{opacity:0}100%{opacity:1}}
+#dr .pool{position:absolute;left:0;top:0;width:100%;height:60%;touch-action:manipulation}#dr .turn{display:flex;flex-direction:column;align-items:center;width:100%}#dr .turn .jn:disabled{opacity:.4}#dr .soft2{color:var(--grey);font-size:13px;padding:14px 18px}
+#dr .hint{position:absolute;top:calc(60% + 90px);left:30px;right:30px;font-size:12px;color:var(--dim);pointer-events:none;animation:drh 8s ease 9s both}@keyframes drh{0%,100%{opacity:0}20%,80%{opacity:1}}#dr form[hidden]{display:none}
+#dr .under{position:absolute;top:53%;left:44px;right:44px;display:flex;flex-direction:column;align-items:center}#dr .after{animation:dru 2s ease 4s both}@keyframes dru{0%{opacity:0}100%{opacity:1}}
 #dr .how,#dr .end{padding-top:calc(env(safe-area-inset-top,0px) + 180px)}#dr .end{padding-top:42vh}
 #dr .drop{position:absolute;left:50%;top:34%;width:150px;height:170px;transform:translate(-50%,-50%);display:grid;place-items:center}#dr .drop svg{width:110px;height:110px;overflow:visible}#dr .drop path{fill:#faf9f6;fill-opacity:0;transition:fill-opacity .8s ease}#dr .drop.full path{fill-opacity:1}#dr .drop.now svg{animation:drn 5s ease-in-out infinite}@keyframes drn{0%,100%{opacity:.45}50%{opacity:1}}
 #dr .nx .wh:first-child{margin-bottom:6px}#dr .nx{position:absolute;top:calc(34% + 104px);left:44px;right:44px;display:flex;flex-direction:column;align-items:center}
