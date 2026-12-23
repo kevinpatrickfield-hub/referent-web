@@ -7,7 +7,7 @@ const P=(c,d)=>`<path d="${d}" stroke="${c}"${A}/>`;
 const O=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}"${A}/>`;
 const D=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
 const EYE_SIDES=true,EYE={iris:23,pupil:12.5}; /* witness's eye with its sides filled, a big dark iris that thins the lids (Kevin, Dec 23) */
-const CENTER_FROM_START=true; /* notice and know collapse (Kevin, Dec 23, A3): the corners start apart round a small solid centre and slide in to meet as a smaller closed shape. false: the centre appears only at the end (A1) */
+const CENTER='none'; /* notice and know collapse (Kevin, Dec 23, A): the corners slide in and meet as a smaller closed shape, empty. 'start': a small solid centre throughout (A3); 'end': the centre appears once closed (A1) */
 /* a corner piece, two strokes of 20 meeting at a vertex; shift: how far it slides in when done (in the open sign) */
 const CORNER=(c,pts,dx,dy)=>`<path class="cp" style="--tx:${dx.toFixed(2)}px;--ty:${dy.toFixed(2)}px" d="M${pts.map(([x,y])=>x.toFixed(2)+' '+y.toFixed(2)).join('L')}" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 const SQC=(c,h,slide)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>CORNER(c,[[x*(h-20),y*h],[x*h,y*h],[x*h,y*(h-20)]],slide?-x*(h-20):0,slide?-y*(h-20):0)).join('');
@@ -61,8 +61,8 @@ const OW=(c,x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke
 const DAY={
   arrive:(c,d)=>O(c,0,0,27)+(d?D(c,0,0,11.5):''), /* done: a small solid disc inside (Kevin, Dec 23) */
   become:(c,d)=>PILL(c,-32,8,20,d)+PILL(c,-20,20,0,d)+PILL(c,-8,32,-20,d),
-  notice:(c,d)=>d?SQC(c,20)+SQ_IN(c):SQC(c,30,true)+(CENTER_FROM_START?SQ_IN(c):''), /* collapses: the four corners slide in and close (Kevin, Dec 23) */
-  know:(c,d)=>KNOW_SHAPE==='triangle'?(d?TRC(c,20/.8660254)+TR_IN(c):TRC(c,37,true)+(CENTER_FROM_START?TR_IN(c):'')) /* collapses: the three corners slide in and close round a small triangle (Kevin, Dec 23) */
+  notice:(c,d)=>d?SQC(c,20)+(CENTER!=='none'?SQ_IN(c):''):SQC(c,30,true)+(CENTER==='start'?SQ_IN(c):''), /* collapses: the four corners slide in and close (Kevin, Dec 23) */
+  know:(c,d)=>KNOW_SHAPE==='triangle'?(d?TRC(c,20/.8660254)+(CENTER!=='none'?TR_IN(c):''):TRC(c,37,true)+(CENTER==='start'?TR_IN(c):'')) /* collapses: the three corners slide in and close (Kevin, Dec 23) */
     :KNOW_SHAPE==='rest'?L(c,-38,16,38,16)+(d?`<rect x="-34" y="-0.5" width="68" height="16.5" rx="1" fill="${c}"/>`:`<rect x="-31.7" y="-10.7" width="63.4" height="9.4" rx="1" stroke="${c}" stroke-width="4.6" fill="none"/>`)
     :L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)),
   wonder:(c,d)=>[[0,-20],[-24,20],[24,20]].map(([x,y])=>d?D(c,x,y,10):OW(c,x,y,7.7,4.6)).join(''),
