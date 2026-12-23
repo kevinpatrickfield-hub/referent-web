@@ -204,7 +204,7 @@ function howText(){const st=howStage();
   const t=st===0?'Be still for 12 minutes a day, in one sit.':st===6?'The minutes are yours.':st===4?'All 21 days are complete.':st===5?'Now 60 minutes a day, on 21 days.':'12 minutes a day, on 21 days.';
   return '<p class="plain">'+t+'</p>'}
 /* a second page of tips, swiped to (Kevin, Dec 17) */
-const TIPS='<p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Hold the sign to begin.</p><p class="plain">Interrupted? Hold again during a sit to end it.</p>';
+const TIPS='<p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Hold the screen to begin.</p><p class="plain">Interrupted? Hold again during a sit to end it.</p>';
 let hp=0;function showHow(i){hp=Math.max(0,Math.min(1,i));$('howBody').innerHTML=hp?TIPS:howText();$('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
 {let x0=null;const hb=$('howPage');hb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showHow(hp+1);else if(dx>60)showHow(hp-1);x0=null})}
@@ -288,13 +288,22 @@ window.resetRest=()=>{J={mins:20,start:null,days:{},m:{},cp:0,wk:0,number:1,off:
 /* the doorway (Kevin, Dec 17): the ? opens this practice's lesson in orient, which holds the how-to and tips.
    Orient reads them here, and marks the stage it showed (referent-home-seen-rest); reading it back turns the ? grey,
    and the first time, once this page is showing, starts quietly as closing the ? used to */
-window.referentHowNow=()=>({stage:howStage(),text:[howText().replace(/<[^>]+>/g,'')],tips:['Hold the sign to begin.','Interrupted? Hold again during a sit to end it.']});
+window.referentHowNow=()=>({stage:howStage(),text:[howText().replace(/<[^>]+>/g,'')],tips:['Hold the screen to begin.','Interrupted? Hold again during a sit to end it.']});
 function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-workshop-seen-rest')}catch(e){}
   if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full){J.seenHow=true;save();render();}}else if(full)render()}
 window.referentShown=()=>lessonSync(true);
 lessonSync(false);
 render();
 }
+</script>
+<script>
+/* the sign itself does nothing (Kevin, Dec 23): nobody has to hold a particular thing, so a press works anywhere on the screen but the sign.
+   A touch on the sign only dims it for a moment, so it doesn't look broken. SIGN_STILL=false: the sign works like the rest of the screen */
+{const SIGN_STILL=true,PAD=12,area=()=>document.querySelector('#holdArea'),sign=()=>['#nSign'].map(s=>document.querySelector(s)).filter(Boolean);
+ const on=e=>sign().some(el=>{const r=el.getBoundingClientRect();if(r.width<1&&r.height<1)return false;return e.clientX>r.left-PAD&&e.clientX<r.right+PAD&&e.clientY>r.top-PAD&&e.clientY<r.bottom+PAD});
+ const dim=()=>sign().forEach(el=>{if(!el.animate)return;const o=+getComputedStyle(el).opacity;if(!(o>0))return;el.animate([{opacity:o},{opacity:o*.4},{opacity:o}],{duration:700,easing:'ease-in-out'})});
+ if(SIGN_STILL)['pointerdown','touchstart','mousedown'].forEach(t=>document.addEventListener(t,e=>{const a=area();if(!a||!a.contains(e.target))return;const p=e.touches?e.touches[0]:e;if(!p||!on(p))return;
+   e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();if(t==='pointerdown')dim()},{capture:true,passive:false}))}
 </script>
 </body>
 </html>

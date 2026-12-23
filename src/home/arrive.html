@@ -119,9 +119,9 @@ body.fresh #how span{color:var(--ink)}
   <div class="bar"><button id="howBack" aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><h2></h2><span></span></div>
   <nav class="tabs" role="tablist"><button data-p="paneHow" class="on">how this works</button><button data-p="paneHow2">why this</button><button data-p="paneWhat">what this is</button></nav>
   <div class="panes">
-  <div class="steps pane" id="paneTips" hidden><p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Interrupted? Hold the circle again to stop. That moment won't count.</p></div>
+  <div class="steps pane" id="paneTips" hidden><p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Interrupted? Hold the screen again to stop. That moment won't count.</p></div>
   <div class="steps pane" id="paneHow">
-    <h3>1 · Begin</h3><p>Press and hold the sign to start a <span style="white-space:nowrap">21-day</span> journey.</p>
+    <h3>1 · Begin</h3><p>Press and hold the screen to start a <span style="white-space:nowrap">21-day</span> journey.</p>
     <h3>2 · Pause</h3><p>Each day, press and hold to begin 3 minutes of attention. 3 sits complete the day.</p>
     <div class="key7" id="key7" aria-label="The colours of the 7 sits, in order, the 7th white"></div>
     <h3>3 · Notice</h3><p>After each sit, write down one thing you notice.</p>
@@ -330,7 +330,7 @@ function syncVis(){const n=ringN();if(n!==RN&&!revealing){if(sitting||veiled||st
     layoutRing(n)}
   const t=visTarget();if(vis<0||t<vis){vis=t;return}if(t>vis&&!revealing&&!veiled&&!starting){const from=vis;revealing=true;setTimeout(()=>revealDays(from,t),from===0?2200:5200)}}
 const anySit=()=>!!J.ever||!!J.start&&Object.values(J.sits).some(a=>a&&a.length); /* J.ever: a moment has been done once, kept, as an unfinished day drops out the next day (Dec 22) */
-const howLine=()=>{const S=referentArriveStages,a='Hold the circle, then be still for 3&nbsp;minutes. Do this 3 times a day.';return [a,a+' '+S[0]+' full days open become.',a+' '+S[1]+' full days in all open the last stage.',a+' '+S[2]+' full days in all complete arrive.','All '+S[2]+' days are complete. Arrive whenever you like.'][howStage()]};
+const howLine=()=>{const S=referentArriveStages,a='Hold the screen, then be still for 3&nbsp;minutes. Do this 3 times a day.';return [a,a+' '+S[0]+' full days open become.',a+' '+S[1]+' full days in all open the last stage.',a+' '+S[2]+' full days in all complete arrive.','All '+S[2]+' days are complete. Arrive whenever you like.'][howStage()]};
 const howStage=()=>!anySit()&&!(J.prevFull>0)?0:referentArriveStage(J); /* 0 before the first moment; then 1 to 3, the stage by full days all told; 4 when all are through (Kevin, Dec 22) */
 function howText(){const p=$('paneHow');if(!p)return;const t=howLine();p.innerHTML='<p class="plain">'+t+'</p>';if(J.seenHow&&J.howAt!==undefined)document.body.classList.toggle('fresh',J.howAt!==howStage())}
 const paused=()=>false&&(()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}})() /* practices keep going after their first 7 full days (Kevin, Dec 22); the rest while the others opened is off */; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
@@ -724,5 +724,14 @@ render();
 </script>
 <script src="paper.js"></script>
 <script>referentPaper(document.querySelector('#howPage .panes'));referentPaper(document.querySelector('#review'))</script>
+<script>
+/* the sign itself does nothing (Kevin, Dec 23): nobody has to hold a particular thing, so a press works anywhere on the screen but the sign.
+   A touch on the sign only dims it for a moment, so it doesn't look broken. SIGN_STILL=false: the sign works like the rest of the screen */
+{const SIGN_STILL=true,PAD=12,area=()=>document.querySelector('#home'),sign=()=>['#winLine','#nsDisc'].map(s=>document.querySelector(s)).filter(Boolean);
+ const on=e=>sign().some(el=>{const r=el.getBoundingClientRect();if(r.width<1&&r.height<1)return false;return e.clientX>r.left-PAD&&e.clientX<r.right+PAD&&e.clientY>r.top-PAD&&e.clientY<r.bottom+PAD});
+ const dim=()=>sign().forEach(el=>{if(!el.animate)return;const o=+getComputedStyle(el).opacity;if(!(o>0))return;el.animate([{opacity:o},{opacity:o*.4},{opacity:o}],{duration:700,easing:'ease-in-out'})});
+ if(SIGN_STILL)['pointerdown','touchstart','mousedown'].forEach(t=>document.addEventListener(t,e=>{const a=area();if(!a||!a.contains(e.target))return;const p=e.touches?e.touches[0]:e;if(!p||!on(p))return;
+   e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();if(t==='pointerdown')dim()},{capture:true,passive:false}))}
+</script>
 </body>
 </html>
