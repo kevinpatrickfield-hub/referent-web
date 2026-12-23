@@ -33,12 +33,12 @@ function loud(ctx,node){const a=ctx.createAnalyser(),d=new Float32Array(1024);a.
 /* made on a touch, as iPhone requires; it runs at the voice's own rate, so the pieces join without a seam */
 function player(){
   let ctx;try{ctx=new (AC())({sampleRate:RATE})}catch(e){ctx=new (AC())()}if(ctx.resume)ctx.resume();
-  const gain=ctx.createGain();gain.connect(ctx.destination);const heard=loud(ctx,gain);let next=0,set=new Set();
+  const gain=ctx.createGain();gain.connect(ctx.destination);const heard=loud(ctx,gain);let next=0,set=new Set(),behind=false;
   return {ctx,
     /* lead: how far behind live to start, and to fall back to after a gap */
     push(bytes,lead){if(ctx.state!=='running'&&ctx.resume)ctx.resume();const b=ctx.createBuffer(1,bytes.length,RATE),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=DEC[bytes[i]];
       const now=ctx.currentTime;if(next<now+.02)next=now+(lead==null?.35:lead);
-      if(lead==null&&next>now+2.5)return; /* far behind (the phone was away): let some go, and stay near live */
+      if(lead==null){if(next>now+1.2)behind=true;if(behind&&next>now+.45)return;behind=false} /* behind (the phone was away, or something else was playing): let some go, and be near live again */
       const s=ctx.createBufferSource();s.buffer=b;s.connect(gain);s.start(next);next+=b.duration;set.add(s);s.onended=()=>set.delete(s)},
     ahead:()=>Math.max(0,next-ctx.currentTime),level:()=>set.size?heard():0, /* the voices only, not the bell */
     clear(){set.forEach(s=>{try{s.stop()}catch(e){}});set.clear();next=0},

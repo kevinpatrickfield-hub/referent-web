@@ -157,7 +157,7 @@ OPEN=restOpen();drawRing();
 /* know's new sign (Dec 23): three corners of a triangle, grey; the hold lights them; through the 12 minutes they come in
    slowly and close into the triangle, which stays white once the day is done. The old ring and dot are hidden */
 const NEWSIGN=true;
-if(NEWSIGN){['kRing','cG','hRing','kDot','hDot','kNum'].forEach(id=>{$(id).style.display='none'});$('signAll').insertAdjacentHTML('beforeend',`<g id="nSign" transform="translate(${cx} ${cy}) scale(3.1)"></g>`)}
+if(NEWSIGN){['kRing','cG','hRing','kDot','hDot','kNum'].forEach(id=>{$(id).style.display='none'});$('signAll').insertAdjacentHTML('beforeend',`<g id="nSign" transform="translate(${cx} ${cy}) scale(5.3)"></g>`)}
 const NS=(p,lit)=>{if(!NEWSIGN)return;const g=$('nSign');g.innerHTML=referentSign.prog('know','#faf9f6',p);g.setAttribute('opacity',(.27+.73*cl(lit)).toFixed(3))};
 const nsRest=()=>{const d=doneT()>=TN()&&!free();NS(d?1:0,d?1:0)};
 const cl=v=>Math.max(0,Math.min(1,v));
