@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <title>referent</title>
-<meta name="claude:search" content="A wordless practice of attention: a dot sits inside a ring of twenty-one dots. Press and hold for three seconds to sit for three minutes while the light breathes, seven times a day for twenty-one days, then write one thing you noticed. Like a monochrome habit ring or a minimalist timer.">
+<meta name="claude:search" content="A wordless practice of attention: a dot sits inside a ring of twenty-one dots. Press and hold for three seconds to sit for three minutes while the light breathes, three times a day for twenty-one days, then write one thing you noticed. Like a monochrome habit ring or a minimalist timer.">
 <style>
 /* VOICE  quiet, wordless, monochrome; the same object as the Light Phone tool
    IDEA   a stone in a ring of days, drawn in one thin white line on black
@@ -122,7 +122,7 @@ body.fresh #how span{color:var(--ink)}
   <div class="steps pane" id="paneTips" hidden><p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Interrupted? Hold the circle again to stop. That moment won't count.</p></div>
   <div class="steps pane" id="paneHow">
     <h3>1 · Begin</h3><p>Press and hold the sign to start a <span style="white-space:nowrap">21-day</span> journey.</p>
-    <h3>2 · Pause</h3><p>Each day, press and hold to begin 3 minutes of attention. 7 sits complete the day.</p>
+    <h3>2 · Pause</h3><p>Each day, press and hold to begin 3 minutes of attention. 3 sits complete the day.</p>
     <div class="key7" id="key7" aria-label="The colours of the 7 sits, in order, the 7th white"></div>
     <h3>3 · Notice</h3><p>After each sit, write down one thing you notice.</p>
     <h3>4 · Reflect</h3><p>After 21 days, you'll receive a report of your journey.</p>
@@ -180,7 +180,7 @@ body.fresh #how span{color:var(--ink)}
   <div class="about why pane" id="paneHow2" hidden>
     <h3 class="head">by design</h3>
     <p><span class="w">3 minutes</span> — short enough to begin anywhere, long enough to arrive.</p>
-    <p><span class="w">7 times a day</span> — practice is about returning.</p>
+    <p><span class="w">3 times a day</span> — practice is about returning.</p>
     <p><span class="w">21 days</span> — long enough to shift your perception.</p>
     <p>No notifications. You choose it. <span class="w">Remembering is the practice.</span></p>
   </div>
@@ -296,7 +296,7 @@ let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
 /* arrive is always 7 moments of 3 minutes (Kevin, Dec 22: only know changes in length); a finished journey begins another of the same.
    J.number still counts journeys. A journey begun on the old third version (3 of 12) can't carry over, so it's set aside, whole, in J.past */
-const VER=1,SITS=7,MINS=3;
+const VER=1,SITS=3,MINS=3; /* 3 sits a day, and 3 is the most (Kevin, Dec 22; it was 7) */
 if((J.number||1)>=3&&J.start&&!J.closed&&!J.v242){J.past=(J.past||[]).concat([{start:J.start,sits:J.sits,notes:J.notes,number:J.number}]);J.start=null;J.sits={};J.notes={};J.run=null;delete J.sitT0;delete J.sitDur}
 if(!J.v242){J.v242=1;try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}}
 /* v0.61 put both links in the Light Phone mode (the 7 circles) and cleared the test settings, once; the test menu itself opens by holding the ? for 15 s (v0.63) */
@@ -315,6 +315,8 @@ const dayIdx=()=>J.start?Math.round((today()-startDate())/864e5):0;
 const keyAt=i=>{const d=startDate();d.setDate(d.getDate()+i);return key(d)};
 const countAt=i=>J.start?(J.sits[keyAt(i)]||[]).length:0;
 const countToday=()=>(J.sits[key(today())]||[]).length;
+const need=d=>referentArriveNeed(J,d); /* days before the change still needed 7 */
+if(!J.from3&&Object.keys(J.sits||{}).length){J.from3=key(today());try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}}
 let hideOne=false,veiled=false;
 const shownAt=i=>countAt(i)-(hideOne&&i===dayIdx()?1:0);
 const shownToday=()=>countToday()-(hideOne?1:0);
@@ -327,15 +329,15 @@ function syncVis(){const n=ringN();if(n!==RN&&!revealing){if(sitting||veiled||st
     layoutRing(n)}
   const t=visTarget();if(vis<0||t<vis){vis=t;return}if(t>vis&&!revealing&&!veiled&&!starting){const from=vis;revealing=true;setTimeout(()=>revealDays(from,t),from===0?2200:5200)}}
 const anySit=()=>!!J.ever||!!J.start&&Object.values(J.sits).some(a=>a&&a.length); /* J.ever: a moment has been done once, kept, as an unfinished day drops out the next day (Dec 22) */
-const howLine=()=>{const S=referentArriveStages,a='Hold the circle, then be still for 3&nbsp;minutes. Do this 7 times a day.';return [a,a+' '+S[0]+' full days open become.',a+' '+S[1]+' full days in all open the last stage.',a+' '+S[2]+' full days in all complete arrive.','All '+S[2]+' days are complete. Arrive whenever you like.'][howStage()]};
+const howLine=()=>{const S=referentArriveStages,a='Hold the circle, then be still for 3&nbsp;minutes. Do this 3 times a day.';return [a,a+' '+S[0]+' full days open become.',a+' '+S[1]+' full days in all open the last stage.',a+' '+S[2]+' full days in all complete arrive.','All '+S[2]+' days are complete. Arrive whenever you like.'][howStage()]};
 const howStage=()=>!anySit()&&!(J.prevFull>0)?0:referentArriveStage(J); /* 0 before the first moment; then 1 to 3, the stage by full days all told; 4 when all are through (Kevin, Dec 22) */
 function howText(){const p=$('paneHow');if(!p)return;const t=howLine();p.innerHTML='<p class="plain">'+t+'</p>';if(J.seenHow&&J.howAt!==undefined)document.body.classList.toggle('fresh',J.howAt!==howStage())}
 const paused=()=>false&&(()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}})() /* practices keep going after their first 7 full days (Kevin, Dec 22); the rest while the others opened is off */; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
-function checkpoint(){if(!(window.parent!==window)||!J.start||J.closed)return;const r=referentRebase({start:J.start,today:key(today()),maps:[J.sits,J.notes],complete:d=>(J.sits[d]||[]).length>=SITS});let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}
+function checkpoint(){if(!(window.parent!==window)||!J.start||J.closed)return;const r=referentRebase({start:J.start,today:key(today()),maps:[J.sits,J.notes],complete:d=>(J.sits[d]||[]).length>=need(d)});let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}
 window.completeDay=()=>{if(!J.start)return;const d=key(today());J.sits[d]=Array.from({length:SITS},(_,i)=>Date.now()-i*1000);save();render()};
 /* in the app nothing ends at 21: days add up to 49 and on, and there's no report asking to begin again (Kevin, Dec 22).
    A journey closed before this opens again, with everything in it kept. */
-function checkEnd(){checkpoint();if(window.parent!==window){if(J.closed){J.closed=false;save()}return}if(!J.start||J.closed)return;const i=dayIdx();if(i>=DAYS||(i===DAYS-1&&countAt(DAYS-1)>=SITS)){J.closed=true;save()}}
+function checkEnd(){checkpoint();if(window.parent!==window){if(J.closed){J.closed=false;save()}return}if(!J.start||J.closed)return;const i=dayIdx();if(i>=DAYS||(i===DAYS-1&&countAt(DAYS-1)>=need(keyAt(DAYS-1)))){J.closed=true;save()}}
 
 /* ---- the stone ---- */
 const SW=178,k=SW/700,ox=-SW/2,oy=-950*k/2,WX=0,WY=0,WR=128*k*2.5,DOTR=WR*.86,CIRC=2*Math.PI*DOTR;
@@ -638,7 +640,7 @@ function openReview(){
     const ts=(J.sits[keyAt(i)]||[]).slice().sort((a,b)=>a-b),n=ts.length;tot+=n;if(n)ds++;
     const xs=ts.map(tpos);for(let j=1;j<xs.length;j++)xs[j]=Math.max(xs[j],xs[j-1]+.045);
     if(xs.length&&xs[xs.length-1]>1){xs[xs.length-1]=1;for(let j=xs.length-2;j>=0;j--)xs[j]=Math.min(xs[j],xs[j+1]-.045)}
-    rows+=`<div class="rw"><span class="dn">${i+1}</span><i class="mk ${n>=SITS?'full':n?'soft':''}"></i><div class="tr">${xs.map(x=>`<i class="sd" style="left:${(x*100).toFixed(1)}%"></i>`).join('')}</div><span class="ct">${n?n*MINS+'m':''}</span></div>`;
+    rows+=`<div class="rw"><span class="dn">${i+1}</span><i class="mk ${n>=need(keyAt(i))?'full':n?'soft':''}"></i><div class="tr">${xs.map(x=>`<i class="sd" style="left:${(x*100).toFixed(1)}%"></i>`).join('')}</div><span class="ct">${n?n*MINS+'m':''}</span></div>`;
     const ns=(J.notes[keyAt(i)]||[]).slice().sort((a,b)=>a.m-b.m);
     if(ns.length){const d=new Date(s);d.setDate(d.getDate()+i);cnt+=ns.length;
       nl+=ns.map(x=>`<div class="nt"><span>day ${i+1} · ${esc(fmtD(d))} · ${hm(x.m)}</span><div>${esc(x.t)}</div></div>`).join('')}
@@ -651,7 +653,7 @@ function openReview(){
   $('review').hidden=false;
   const b=$('again');let raf=0;
   b.addEventListener('pointerdown',()=>{const t=performance.now();const f=n=>{const p=Math.min(1,(n-t)/HOLD);b.style.setProperty('--p',p);
-    if(p>=1){J.prevFull=(J.prevFull||0)+Object.keys(J.sits).filter(d=>(J.sits[d]||[]).length>=SITS).length;J.start=null;J.sits={};J.notes={};J.closed=false;J.number++;save();$('review').hidden=true;lastCount=0;render();return}raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)});
+    if(p>=1){J.prevFull=(J.prevFull||0)+Object.keys(J.sits).filter(d=>(J.sits[d]||[]).length>=need(d)).length;J.start=null;J.sits={};J.notes={};J.closed=false;J.number++;save();$('review').hidden=true;lastCount=0;render();return}raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)});
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{cancelAnimationFrame(raf);b.style.setProperty('--p',0)}));
 }
 

@@ -6,6 +6,8 @@ const L=(c,x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stro
 const P=(c,d)=>`<path d="${d}" stroke="${c}"${A}/>`;
 const O=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}"${A}/>`;
 const D=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const EYE_SIDES=true,EYE={iris:23,pupil:12.5}; /* witness's eye with its sides filled, a big dark iris that thins the lids (Kevin, Dec 23) */
+const KNOW_SHAPE='triangle'; /* know (Dec 23): 'triangle' (Kevin's), 'rest' (the long block on a line) or 'dot' (the dot on a line) */
 let uid=0;const WD=15; /* witness: half the distance between its circles' centres */
 const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
 const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-36+72*t,y=-16*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}return d})();
@@ -18,7 +20,7 @@ const G={
   arrive:c=>O(c,0,0,32),
   become:c=>L(c,-36,18,12,18)+L(c,-24,0,24,0)+L(c,-12,-18,36,-18), /* 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20) */
   notice:c=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
-  know:c=>L(c,-38,10,38,10)+D(c,0,-10,11), /* the dot lifted a little off the line (Kevin, Dec 22) */ /* K-c, the dot resting on a line (Kevin, Dec 22) */
+  know:c=>KNOW_SHAPE==='triangle'?`<g transform="translate(0 2)">${DAY.know(c,true)}</g>`:KNOW_SHAPE==='rest'?`<g transform="translate(0 -9)">${DAY.know(c,true)}</g>`:L(c,-38,10,38,10)+D(c,0,-10,11), /* know's sign everywhere follows the rest (Dec 23) */ /* the dot lifted a little off the line (Kevin, Dec 22) */ /* K-c, the dot resting on a line (Kevin, Dec 22) */
   wonder:c=>D(c,0,-20,7)+D(c,-24,20,7)+D(c,24,20,7), /* to try (Kevin, Dec 21): 3 dots as a triangle, point up, the triangle of reference before its lines */ wonderRow:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
   witness:(c,_,d)=>{d=d==null?WD:d;const h=Math.sqrt(24*24-d*d).toFixed(2);return `<path d="M0 -${h}A24 24 0 0 1 0 ${h}A24 24 0 0 1 0 -${h}Z" fill="${c}"/>`+O(c,-d,0,24)+O(c,d,0,24)}, /* two circles, the shared middle filled (Kevin, Dec 22: number 1), set a little further apart than before (12) */
   flow:c=>P(c,WAVE),
@@ -27,7 +29,10 @@ const G={
   droplet:c=>`<path transform="translate(0 -29.75) rotate(90)" d="M0 0L29.750 17.176A19.833 19.833 0 1 0 29.750 -17.176Z" stroke="${c}"${A}/>`, /* the Sunday sit: one of bloom's petals, hollow, tip up (Kevin, Dec 22) */
   bloom:c=>[0,60,120,180,240,300].map(a=>`<path transform="rotate(${a}) translate(12.5 0)" d="M0 0L17.000 9.815A11.333 11.333 0 1 0 17.000 -9.815Z" stroke="${c}"${A}/>`).join(''), /* six hollow petals round an open centre, at the signs' one stroke (Kevin, Dec 22) */
   stream:c=>[-10,10].map(o=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-36+72*t,y=o-11*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}return P(c,d)}).join(''), /* retreats: two of flow's waves, parallel (Kevin, Dec 22) */
-  incense:c=>L(c,0,-33,0,33), /* waiting: a plain upright line (Kevin, Dec 22) */
+  incense:c=>L(c,0,-33,0,33),
+  /* the cup (V, from Kevin's drawing, Dec 22): full while a lesson is waiting, empty once it's read */
+  cup:c=>P(c,'M-32 -18.8A32 14.5 0 1 1 32 -18.8A32 14.5 0 1 1 -32 -18.8ZM-32 -18.8C-32 23.5 -26 33.2 0 33.2S32 23.5 32 -18.8')+`<path d="M-25.1 -15.2A27.1 9.6 0 0 1 25.1 -15.2A27.1 9.6 0 0 1 -25.1 -15.2Z" fill="${c}"/>`,
+  cupEmpty:c=>P(c,'M-32 -18.8A32 14.5 0 1 1 32 -18.8A32 14.5 0 1 1 -32 -18.8ZM-32 -18.8C-32 23.5 -26 33.2 0 33.2S32 23.5 32 -18.8'), /* waiting: a plain upright line (Kevin, Dec 22) */
   incenseLit:c=>P(c,'M-0.00 -32.80L0.39 -31.98L0.80 -31.16L1.23 -30.34L1.66 -29.52L2.10 -28.70L2.54 -27.88L2.98 -27.06L3.42 -26.24L3.85 -25.42L4.27 -24.60L4.68 -23.78L5.08 -22.96L5.44 -22.14L5.79 -21.32L6.11 -20.50L6.40 -19.68L6.65 -18.86L6.86 -18.04L7.04 -17.22L7.17 -16.40L7.27 -15.58L7.31 -14.76L7.31 -13.94L7.25 -13.12L7.15 -12.30L6.99 -11.48L6.79 -10.66L6.54 -9.84L6.22 -9.02L5.87 -8.20L5.46 -7.38L5.01 -6.56L4.52 -5.74L3.98 -4.92L3.39 -4.10L2.77 -3.28L2.12 -2.46L1.44 -1.64L0.73 -0.82L-0.00 -0.00L-0.75 0.82L-1.51 1.64L-2.28 2.46L-3.05 3.28L-3.82 4.10L-4.59 4.92L-5.34 5.74L-6.08 6.56L-6.78 7.38L-7.46 8.20L-8.11 9.02L-8.72 9.84L-9.29 10.66L-9.81 11.48L-10.27 12.30L-10.68 13.12L-11.04 13.94L-11.32 14.76L-11.54 15.58L-11.68 16.40L-11.76 17.22L-11.77 18.04L-11.69 18.86L-11.55 19.68L-11.32 20.50L-11.01 21.32L-10.64 22.14L-10.18 22.96L-9.66 23.78L-9.06 24.60L-8.40 25.42L-7.67 26.24L-6.87 27.06L-6.02 27.88L-5.12 28.70L-4.17 29.52L-3.17 30.34L-2.15 31.16L-1.08 31.98L-0.00 32.80'), /* lit: one line of smoke, rising (Kevin, Dec 22); for when a note is lit, not built yet */
   dream:c=>P(c,'M-36 -6C-22 14 22 14 36 -6')+L(c,-24.48,5.6,-28.68,16.6)+L(c,-8.64,10.4,-10.04,21.4)+L(c,8.64,10.4,10.04,21.4)+L(c,24.48,5.6,28.68,16.6),
 };
@@ -42,5 +47,20 @@ function meter(stream){const AC=window.AudioContext||window.webkitAudioContext;i
 /* speak(level): the one sign for speaking, in notice, flow and reflect (Kevin, Dec 20): reflect's saw drawn longer,
    9 strokes (5 rises), so it's its own thing but plainly kin; h = 12 x level, as saw */
 const SPEAK=(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);let d=`M-45 ${h}`;for(let i=1;i<=5;i++){const x=(-45+18*i).toFixed(0);d+=`L${x} -${h}`+(i<5?`L${x} ${h}`:'')}return P(c,d)};
-window.referentSign={meter,saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
+/* the day's signs on home (Dec 22, Kevin's idea, drawn by the coordinator): each starts open in the morning and completes itself
+   once that practice is done for the day. day(n,c,done) */
+const PILL=(c,x,X,y,f)=>{const h=6;return `<rect x="${x-h}" y="${y-h}" width="${X-x+2*h}" height="${2*h}" rx="${h}" `+(f?`fill="${c}" stroke="${c}" stroke-width="4"/>`:`stroke="${c}" stroke-width="4" fill="none"/>`)};
+const OW=(c,x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
+const DAY={
+  arrive:(c,d)=>O(c,0,0,27)+(d?D(c,0,0,11.5):''), /* done: a small solid disc inside (Kevin, Dec 23) */
+  become:(c,d)=>PILL(c,-32,8,20,d)+PILL(c,-20,20,0,d)+PILL(c,-8,32,-20,d),
+  notice:(c,d)=>d?`<rect x="-30" y="-30" width="60" height="60" stroke="${c}" stroke-width="5" stroke-linejoin="round" fill="none"/><rect x="-12.5" y="-12.5" width="25" height="25" fill="${c}"/>`: /* done: the corners close into the square, and a smaller solid square appears inside (Kevin, Dec 23) */[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
+  know:(c,d)=>KNOW_SHAPE==='triangle'?(d?P(c,'M0 -31L34 27H-34Z')+`<path d="M0 -8.5L12.6 13.4H-12.6Z" fill="${c}" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`:P(c,'M0 -31L34 27H-34Z')) /* a triangle (Kevin, Dec 23): its outline, then a small solid triangle inside with a small solid triangle inside, like the others */
+    :KNOW_SHAPE==='rest'?L(c,-38,16,38,16)+(d?`<rect x="-34" y="-0.5" width="68" height="16.5" rx="1" fill="${c}"/>`:`<rect x="-31.7" y="-10.7" width="63.4" height="9.4" rx="1" stroke="${c}" stroke-width="4.6" fill="none"/>`)
+    :L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)),
+  wonder:(c,d)=>[[0,-20],[-24,20],[24,20]].map(([x,y])=>d?D(c,x,y,10):OW(c,x,y,7.7,4.6)).join(''),
+  incense:(c,d)=>d?`<path d="M-15 33C-9 33 -6 24.5 0 24.5C6 24.5 9 33 15 33Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`:G.incense(c), /* done: a little ash; smoke only while it burns */
+  /* witness, an eye (Kevin, Dec 23, B): the sides always filled, the iris an empty dark circle, and a solid pupil once done. EYE_SIDES=false: the open-sided eye with a hollow iris */
+  witness:(c,d)=>{const E='M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z';return EYE_SIDES?`<path d="${E}" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" fill="#000"/>`+(d?D(c,0,0,EYE.pupil):''):P(c,E)+OW(c,0,0,21.75,4.6)+(d?D(c,0,0,10.5):'')}};
+window.referentSign={meter,day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
 })();

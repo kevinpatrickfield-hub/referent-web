@@ -93,7 +93,9 @@ const K='referent-workshop-rest',MINS=[5,10,15,20,30,45,60],HOLD_MS=3000,SHORT_M
    After the 3rd version the minutes are yours. */
 /* reworked (Kevin, Dec 21, "open from day 1"): every version is minutes a day in sits as long as you choose, any minute
    from 1 up to what's left today. Version 1: 20 a day for 7 days. Version 2: 40 a day for 21. Version 3: 60 a day for 21. Then free. */
-const PER=7,TOTALS=[20,20,20],CPS=[3,Infinity,Infinity],CPBASE=[0,3,3]; /* no deeper versions (Kevin, Dec 22): 20 minutes a day; 21 full days complete know (number 2), and it goes on at 20 */
+/* one unbroken sit of 12 minutes a day (Kevin, Dec 22; it was 20, in sits you chose). Days before the change (J.from12) still needed 20 */
+const KNOW_MIN=12;
+const PER=7,TOTALS=[KNOW_MIN,KNOW_MIN,KNOW_MIN],CPS=[3,Infinity,Infinity],CPBASE=[0,3,3]; /* no deeper versions (Kevin, Dec 22): 20 minutes a day; 21 full days complete know (number 2), and it goes on at 20 */
 let J={mins:20,start:null,days:{},m:{},cp:0,wk:0,number:1,off:0};try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(J,v)}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -101,10 +103,12 @@ const today=()=>{const d=new Date();d.setDate(d.getDate()+(J.off||0));return ymd
 const dayN=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
 const paused=()=>false&&(()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)===2&&!J.start&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}})() /* practices keep going after their first 7 full days (Kevin, Dec 22); the rest while the others opened is off */; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
 if(!J.m)J.m={};
+if(!J.from12&&Object.keys(J.m).length){J.from12=today();save()}
 const VER=()=>J.number||1,free=()=>VER()>=4,split=()=>!free();const TOTAL=()=>TOTALS[Math.min(3,VER())-1];
 const levelOn=d=>J.start?Math.min(CPS[Math.min(3,VER())-1]-1,Math.max(0,Math.floor((dayN(d)-dayN(J.start))/PER))):0; /* which 7 of this version's 21 */
 const need=d=>1;
-const doneOn=d=>(J.m[d]||0)>=TOTAL();
+const needMin=d=>J.from12&&d<J.from12?20:TOTAL();
+const doneOn=d=>(J.m[d]||0)>=needMin(d);
 /* time away never undoes anything: the practice waits (Kevin, Dec 22; until then a deeper version left untouched for 7 days ended and the one before returned) */
 function checkpoint(){if(!J.full&&Object.keys(J.m||{}).some(doneOn)){J.full=true;save()}if(!J.start||free())return;
   const r=referentRebase({start:J.start,today:today(),maps:[J.days,J.m],per:PER,complete:doneOn});
@@ -187,13 +191,13 @@ async function wake(on){BUSY(on);try{
   else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
 
 /* the ? says only the next step, and changes as you go (instructions doc, Dec 17); white until first read, and again whenever its words change */
-const fullN=()=>Object.values(J.m||{}).filter(v=>v>=20).length; /* full days of 20 minutes, all told */
+const fullN=()=>Object.keys(J.m||{}).filter(doneOn).length; /* full days, all told */
 const howStage=()=>{checkpoint();return free()?6:VER()>1&&fullN()>=21?4:!Object.keys(J.days||{}).length&&!J.ever?0:1} /* J.ever: a rest has been done once, kept, as an unfinished day drops out the next day (Dec 22) */; /* first sit, version 1, 2, 3, then free */ /* once, a full day (2 rests), 7 days in a row, then adding up (Kevin, Dec 20) */
 function howText(){const st=howStage();
-  const t=st===0?'Begin with 20 minutes of stillness a day, in sits as long as you choose.':st===6?'The minutes are yours.':st===4?'All 21 days are complete.':st===5?'Now 60 minutes a day, on 21 days.':'20 minutes a day, on 21 days.';
+  const t=st===0?'Be still for 12 minutes a day, in one sit.':st===6?'The minutes are yours.':st===4?'All 21 days are complete.':st===5?'Now 60 minutes a day, on 21 days.':'12 minutes a day, on 21 days.';
   return '<p class="plain">'+t+'</p>'}
 /* a second page of tips, swiped to (Kevin, Dec 17) */
-const TIPS='<p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Hold to open, circle to choose, tap to begin.</p><p class="plain">Interrupted? Hold again during a sit to end it. It won\'t count.</p>';
+const TIPS='<p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Hold the sign to begin.</p><p class="plain">Interrupted? Hold again during a sit to end it.</p>';
 let hp=0;function showHow(i){hp=Math.max(0,Math.min(1,i));$('howBody').innerHTML=hp?TIPS:howText();$('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}
 {let x0=null;const hb=$('howPage');hb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showHow(hp+1);else if(dx>60)showHow(hp-1);x0=null})}
@@ -219,7 +223,7 @@ function begin(n){CHOOSE=false;const mn=n||minsNow();R={t0:Date.now(),mins:mn,du
   const step=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
 function end(rang){cancelAnimationFrame(raf);const R0=R?R.mins:0,gone=R?Date.now()-R.t0:0,dur=R?R.dur:1;R=null;
   /* stopped early (Kevin, Dec 22): in the first moments it just undoes; after that, keep the minutes sat, or undo. Only this sit */
-  if(!rang&&!free()){const n=short?Math.floor(gone/dur*R0):Math.floor(gone/60e3);if(gone>Math.min(10000,dur/10)&&n>=1){wake(false);sitShow(false);render();askKeep(n);return}}
+  /* one unbroken sit (Kevin, Dec 22): stopped early, nothing is kept, and a fresh 12 minutes can begin whenever you like */
   const before=doneT();
   if(rang&&!free()){const t=today(),mn=R0;if(!J.start)J.start=t;J.days[t]=(J.days[t]||0)+1;J.m[t]=(J.m[t]||0)+mn;J.ever=true;checkpoint();save()}wake(false);if(rang){bell();setTimeout(bell,2600);setTimeout(bell,5200);flash()}
   sitShow(false);render();if(rang&&!free())showDay(before)}
@@ -252,11 +256,11 @@ function chooseUI(on){$('kRing').style.opacity=on?0:1;$('cG').setAttribute('opac
   el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId)}catch(_){}
     if(CHOOSE){const c=cd={x:e.clientX,y:e.clientY,drag:false};c.t=setTimeout(()=>{if(cd===c&&!c.drag){c.closed=true;close()}},1500);poke();return} /* holding still while choosing closes it, nothing started */
     if(!$('keepP').hidden)return;
-    if(!R&&paused())return;audio();on=true;pid=e.pointerId;t0=Date.now();base=R?(Date.now()-R.t0)/R.dur:0;if(R)cancelAnimationFrame(raf);
+    if(!R&&paused())return;if(!R&&!free()&&left()<=0)return; /* the day's sit is done: it rests until tomorrow */audio();on=true;pid=e.pointerId;t0=Date.now();base=R?(Date.now()-R.t0)/R.dur:0;if(R)cancelAnimationFrame(raf);
     const step=()=>{if(!on)return;const p=cl((Date.now()-t0)/HOLD_MS);
       if(R)setProg(base*(1-p));else signFill(p);
       if(p>=1){on=false;if(R){end(false);return}
-        if(!free()&&maxSel()<=MIN){signFill(0);begin(maxSel());return} /* 5 or less left: no choosing, the sit is what's left */
+        if(!free()){signFill(0);begin(KNOW_MIN);return} /* no choosing: the hold begins the day's sit (Kevin, Dec 22: one 12-minute sit) */
         CHOOSE=true;cd=null;SELN=defSel();showNum();poke();return}
       f=requestAnimationFrame(step)};f=requestAnimationFrame(step)});
   el.addEventListener('pointermove',e=>{if(!CHOOSE||e.buttons===0&&e.pointerType==='mouse')return;if(cd&&Math.hypot(e.clientX-cd.x,e.clientY-cd.y)>12)cd.drag=true;choose(e);poke()});
@@ -277,7 +281,7 @@ window.resetRest=()=>{J={mins:20,start:null,days:{},m:{},cp:0,wk:0,number:1,off:
 /* the doorway (Kevin, Dec 17): the ? opens this practice's lesson in orient, which holds the how-to and tips.
    Orient reads them here, and marks the stage it showed (referent-home-seen-rest); reading it back turns the ? grey,
    and the first time, once this page is showing, starts quietly as closing the ? used to */
-window.referentHowNow=()=>({stage:howStage(),text:[howText().replace(/<[^>]+>/g,'')],tips:['Hold to open, circle to choose, tap to begin.','Interrupted? Hold again during a sit to end it. It won\'t count.']});
+window.referentHowNow=()=>({stage:howStage(),text:[howText().replace(/<[^>]+>/g,'')],tips:['Hold the sign to begin.','Interrupted? Hold again during a sit to end it.']});
 function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-workshop-seen-rest')}catch(e){}
   if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full){J.seenHow=true;save();render();}}else if(full)render()}
 window.referentShown=()=>lessonSync(true);
