@@ -408,7 +408,7 @@ function dayState(){const t=dk(0);if(!H.dayShown||H.dayShown.d!==t)H.dayShown={d
 $('black').onclick=()=>{$('black').classList.remove('on');H.darkOn=dk(0);save()};
 function render(){try{window.referentOpenInOrder&&window.referentOpenInOrder()}catch(e){}
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a))}); /* arrive is white from the very first open: the one thing to hold (Dec 22) */
-  $('centre').classList.toggle('first',!FT()&&asked()&&(first()||anyNew()));$('centre').classList.toggle('rest',!asked()||(FT()&&!H.ftField)); /* field test: the centre grey until field has been visited */ /* field test: the centre stays grey; only field glows (Dec 23) */
+  $('centre').classList.toggle('first',!FT()&&asked()&&(first()||anyNew()));$('centre').classList.toggle('rest',!asked()||FT()); /* field test: the centre stays grey; only field, then arrive, are white */ /* field test: the centre stays grey; only field glows (Dec 23) */
   ftRender();
   const done=window.referentDone();$('centre').querySelectorAll('[data-i]').forEach(l=>{const q=+l.dataset.i;l.classList.toggle('on',done[AT[q]]&&done[AT[(q+3)%6]])});
   $('pips').querySelectorAll('.pip').forEach(p=>{const k=AT[+p.dataset.i],a=APPS[k],ok=done[k]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[k])});
@@ -601,7 +601,7 @@ window.referentOpened=()=>{H.opened=1;save();const f=$('opening');if(!f)return;f
   setTimeout(()=>{f.remove();opening=false;if(FT()){render();return}if(!asked()){window.referentResearch&&referentResearch.offer();return} /* reflect first: after the opening, home with only reflect's wave lit (Kevin, Dec 22) */firstNext=true;open(ORIENT)},2600)}; /* home shows through, in the same place; then origin's first lesson */
 /* ---- field test no. 1: home's row, its pages, the sprout, and the switch (Dec 23) ---- */
 /* field's opening words (Kevin, Dec 23); one line each, '' for a gap. The second line is still being settled */
-var FT_FIELD_WORDS=['this is not a wellness app.','it’s designed to shift the way you see everything.','','forget what you know about spiritual practice.','discover it for the first time.'];
+var FT_FIELD_WORDS=['this is not a wellness app.','it’s designed to shift','the way you see everything.','','forget what you know','about spiritual practice.','discover it for the first time.']; /* broken by sense, so no word sits alone */
 var FT_FIELD='M-0.6 33C-1.6 7 0.4 -14 7.4 -34|M-0.6 33C-4.6 9 -13.6 -10 -30.6 -16.5|M-0.6 33C4.4 15 13.4 1 29.9 -6'.split('|'); /* field: three blades from one root (field-sign-refined) */
 var FT_BLADES=[[0,1.5],[.75,1.45],[1.5,1.5]]; /* the sprout, as the opening demo has it: start and length of each blade, in seconds */
 function ftFieldSvg(){return '<svg viewBox="-50 -50 100 100" aria-hidden="true">'+FT_FIELD.map(d=>`<path class="bl" d="${d}" pathLength="1" fill="none" stroke="#faf9f6" stroke-width="5" stroke-linecap="round"/>`).join('')+'</svg>'}
