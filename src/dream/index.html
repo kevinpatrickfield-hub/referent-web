@@ -75,7 +75,7 @@ html.emb #logB{bottom:auto;top:calc(env(safe-area-inset-top) + 6px)} /* in the a
 #speak{width:min(64vw,280px);height:auto;overflow:visible}
 #recT{color:var(--info);font-size:14px;font-variant-numeric:tabular-nums;min-height:20px}
 #tellAlt{color:var(--info);font-size:14px;padding:14px;align-self:center;margin-bottom:10px}
-body.typing #rec,body.typing #tellAlt{display:none}
+body.typing #rec{display:none}body.typing.fromBook #tellAlt{display:none}
 body:not(.typing) #tellT{display:none}
 #writing{justify-content:center;align-items:center;gap:14px;text-align:center}
 #wrSign{width:min(50vw,220px);height:auto;overflow:visible}
@@ -158,7 +158,7 @@ body.bare #lineIn{opacity:.15}
   <div id="tellQ">tell it as if it’s happening now</div>
   <div id="rec"><svg id="speak" viewBox="-50 -50 100 100" aria-hidden="true"></svg><div id="recT"></div></div>
   <textarea id="tellT" maxlength="6000" autocapitalize="sentences" spellcheck="false" placeholder="tell it here"></textarea>
-  <button id="tellAlt">type instead</button>
+  <button id="tellAlt">write instead</button>
   <div id="ask"><div id="askT"></div><div><button id="askNo" class="act">STAY</button><button id="askYes" class="act" style="color:var(--info)!important">LEAVE</button></div></div>
 </section>
 
@@ -170,9 +170,7 @@ body.bare #lineIn{opacity:.15}
 
 <section id="idea" class="v">
   <div class="in">
-    <p><b>Jung thought a dream isn’t hiding anything.</b> It speaks in pictures, and it often shows a side of things you’ve been missing.</p>
-    <p>The people and places in it can be parts of you.</p>
-    <p>No book can tell you what they mean. Only you can, starting with what each one brings to mind.</p>
+    <div id="ideaT"></div>
     <button id="ideaGo" class="act">NEXT</button>
   </div>
 </section>
@@ -352,12 +350,13 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 const MODELS={base:'Xenova/whisper-base.en',tiny:'Xenova/whisper-tiny.en'};
 let rec=null,recStream=null,recChunks=[],recT0=0,recRaf=0,recAn=null,recBuf=null,recLv=0;
 const speakSvg=(lv,c)=>window.referentSign?referentSign.speak(lv,c):'';
-function typing(on){document.body.classList.toggle('typing',on)}
-function openTell(){$('ask').classList.remove('on');cur={};typing(false);$('tellQ').textContent='tell your dream as if it’s happening now';$('tellKeep').textContent='DONE';
+function typing(on){document.body.classList.toggle('typing',on);document.body.classList.toggle('fromBook',!!(on&&cur&&cur.rec))}
+function openTell(){$('tellAlt').textContent='write instead';$('ask').classList.remove('on');cur={};typing(false);$('tellQ').textContent='tell your dream as if it’s happening now';$('tellKeep').textContent='DONE';
   $('tellT').value='';$('recT').textContent='';$('speak').innerHTML=speakSvg(0,'var(--soft)');show('tell');setTimeout(()=>drawHome(),1300);startRec()}
 async function startRec(){
-  try{recStream=await referentSign.mic({audio:{echoCancellation:true,noiseSuppression:true}})}
-  catch(e){toTyping('the microphone isn’t available here; you can type it instead');return}
+  const me=cur,m=await referentSign.micOr({what:{audio:{echoCancellation:true,noiseSuppression:true}},write:'write instead',back:'go back'}); /* a problem always has a way out (v0.23) */
+  if(cur!==me){if(m.st)m.st.getTracks().forEach(t=>t.stop());return}
+  if(m.way==='write'){toTyping();return}if(m.way){if(cur&&cur.rec){cur=null;openLog()}else show('home');return}recStream=m.st;
   const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
   try{rec=new MediaRecorder(recStream,mt?{mimeType:mt}:undefined)}catch(e){toTyping('recording isn’t available here; you can type it instead');return}
   recChunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};rec.start(1000);recT0=Date.now();wake(true);
@@ -372,7 +371,7 @@ function stopRec(use){cancelAnimationFrame(recRaf);const r=rec;rec=null;
   return new Promise(res=>{if(!r||r.state==='inactive'){endStream();res(null);return}
     r.onstop=()=>{endStream();res(use&&recChunks.length?new Blob(recChunks,{type:r.mimeType||'audio/mp4'}):null)};try{r.stop()}catch(e){endStream();res(null)}})}
 function endStream(){if(recStream)recStream.getTracks().forEach(t=>t.stop());recStream=null;recAn=null;wake(false)}
-function toTyping(msg){typing(true);$('tellQ').textContent=msg||'tell your dream as if it’s happening now';$('tellKeep').textContent='KEEP';
+function toTyping(msg){typing(true);$('tellAlt').textContent='speak instead';$('tellQ').textContent=msg||'tell your dream as if it’s happening now';$('tellKeep').textContent='KEEP';
   $('tellT').value=draft()||'';setTimeout(()=>{try{$('tellT').focus({preventScroll:true})}catch(e){}},60)}
 /* a dream half-told is never lost. It's kept as you type and waits at the top of the book until you KEEP it; nothing else erases it (v0.23).
    Words changed in a dream from the book are kept with that dream */
@@ -384,7 +383,9 @@ let askGo=null;function ask(t,yes,go){askGo=go;$('askT').textContent=t;$('askYes
 $('askNo').onclick=()=>{askGo=null;$('ask').classList.remove('on')};
 $('askYes').onclick=()=>{const g=askGo;askGo=null;$('ask').classList.remove('on');if(g)g()};
 const spoken=()=>!!rec&&Date.now()-recT0>5000;
-$('tellAlt').onclick=()=>{const go=async()=>{await stopRec(false);toTyping()};if(spoken())ask('Type it instead?\nThis recording won’t be kept.','TYPE',go);else go()};
+$('tellAlt').onclick=()=>{if(document.body.classList.contains('typing')){if(cur&&cur.rec)return;const go=()=>{$('tellT').blur();openTell()}; /* back to speaking; what's written stays, half told, in the book */
+    if($('tellT').value.trim())ask('Speak it instead?\nWhat you’ve written stays in the book.','SPEAK',go);else go();return}
+  const go=async()=>{await stopRec(false);toTyping()};if(spoken())ask('Write it instead?\nThis recording won’t be kept.','WRITE',go);else go()};
 $('tellBack').onclick=()=>{const go=async()=>{await stopRec(false);$('tellT').blur();if(cur&&cur.rec){cur=null;typing(false);openLog();return}show('home')};
   const ty=document.body.classList.contains('typing');
   if(ty&&$('tellT').value.trim())ask('Leave for now?\n'+(cur&&cur.rec?'Your changes stay with this dream.':'What you’ve written stays in the book.'),'LEAVE',go);
@@ -408,7 +409,12 @@ function keepTold(){if(cur.pretend){openWords();return}
   J.dreams.push(r);delete J.draft;save();cur=null;typing(false);drawHome();show('home')}
 const lastNight=()=>!!(J.nights[nightKey()]||J.nights[key(new Date(dayStart()-6*3600e3))]); /* the night before: after 4 am nightKey is already today's */
 /* interpreting a kept dream: choose, return, gather, all saved into the same entry */
-/* the first page of interpreting is Jung's idea; once read, it's in the book, above the dreams */
+/* the first page of interpreting, after Jung; once read, it's in the book, above the dreams. Its words are still being worked on (Kevin, Dec 23): change them here.
+   Checked against Jung: he thought it foolish to believe in ready-made guides to dreams, and that no dream symbol can be separated from the person who dreams it
+   (Approaching the Unconscious). The dreamer is the scene, the player and the author (Collected Works 8, par. 509), though he also took someone close to you as,
+   sometimes, simply themselves, so "can be". And he stayed with the dream's own picture, going round it, rather than following one association to the next */
+const IDEA=['<b>Only you can interpret your dreams.</b> No book can tell you what they mean.','Each person, place and thing can be a part of you.','Stay with one, and see what it brings to mind. Come back to it, and see what else.','As these gather, a bigger picture begins to show.'];
+$('ideaT').innerHTML=IDEA.map(t=>'<p>'+t+'</p>').join('');
 let ideaGo=null;function openIdea(go){ideaGo=go;$('ideaGo').textContent=go?'NEXT':'BACK';show('idea')}
 $('ideaGo').onclick=()=>{const g=ideaGo;ideaGo=null;J.seenIdea=true;save();if(g)g();else openLog()};
 $('logIdea').onclick=()=>openIdea(null);

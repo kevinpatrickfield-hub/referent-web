@@ -167,11 +167,11 @@ async function tell(t0=0){state='moving';corner(false);set({wake:Date.now()});
   const go=play((OPENED-t0)*1000,p=>paint(()=>morningAt(mix(t0,OPENED,p))));
   hurry=()=>{run++;hurry=null;cv.style.opacity=0;setTimeout(arrive,400)};
   await go;arrive()}
-const typing=w=>w.document.body.classList.contains('typing');
+const typing=w=>w.document.body.classList.contains('typing')||!!w.document.querySelector('.micHelp'); /* writing, or the page for a microphone problem: the whole screen, without the rim */
 /* until the recording has begun (or can't, and dream has turned to typing) */
 const heard=w=>new Promise(ok=>{const t0=Date.now(),f=()=>{let y=true;try{y=typing(w)||!!w.document.getElementById('recT').textContent}catch(e){}if(y||Date.now()-t0>20000)ok();else setTimeout(f,60)};f()});
 /* inside the pupil dream's speaking sign and its line sit in the middle of the rim, where the puck has them; typing has the whole screen, without the rim */
-function inside(w){try{const d=w.document;let s=d.getElementById('pupil');if(!s){s=d.createElement('style');s.id='pupil';d.head.appendChild(s);new MutationObserver(()=>{if(state==='telling')cv.style.opacity=typing(w)?0:''}).observe(d.body,{attributes:true,attributeFilter:['class']})}
+function inside(w){try{const d=w.document;let s=d.getElementById('pupil');if(!s){s=d.createElement('style');s.id='pupil';d.head.appendChild(s);new MutationObserver(()=>{if(state==='telling')cv.style.opacity=typing(w)?0:''}).observe(d.body,{attributes:true,attributeFilter:['class'],childList:true})}
   const b='body.pupil:not(.typing) ',at=(y,x='')=>`{position:fixed;left:0;right:0;top:${(CY+y*S).toFixed(1)}px;margin:0 auto;transform:translateY(-50%);${x}}`;
   s.textContent=b+'#speak'+at(-14,`width:${(160*S).toFixed(1)}px`)+b+'#tellQ'+at(54,'padding:0')+b+'#recT'+at(88,'text-align:center')+b+'#tellAlt{margin-top:auto}';d.body.classList.add('pupil')}catch(e){}}
 const leave=()=>{try{app.frame().document.body.classList.remove('pupil')}catch(e){}};
@@ -194,7 +194,7 @@ box.addEventListener('touchstart',e=>{if((state==='night'||state==='shut')&&!out
 let hintH=0;const say=on=>{clearTimeout(hintH);hint.classList.toggle('on',on);if(on)hintH=setTimeout(()=>say(false),4000)};
 box.addEventListener('pointerdown',e=>{if(out.contains(e.target)||not.contains(e.target))return;
   if(hurry)hurry();
-  else if(state==='night')press(p=>{const t=p*HOLD/1000;words.style.transition='none';words.style.opacity=1-sm(0,1,t);paint(()=>closeAt(t))},()=>closing(HOLD/1000),()=>{words.style.transition=words.style.opacity='';paint(rim)});
+  else if(state==='night')press(p=>{if(p>0)notYet(false);const t=p*HOLD/1000;words.style.transition='none';words.style.opacity=1-sm(0,1,t);paint(()=>closeAt(t))},()=>closing(HOLD/1000),()=>{words.style.transition=words.style.opacity='';paint(rim);notYet(true)});
   else if(state==='shut'){corner(true);if(!tap.contains(e.target))return;let far=0;state='opening';
     press(p=>{if(p>far){if(!far)say(false);far=p}paint(()=>morningAt(p*OPEN))},()=>tell(OPEN),()=>{state='shut';paint(()=>eye(0,0));if(far<.2)say(true)},OPEN*1000)}}); /* a short touch says how it opens */
 tap.addEventListener('click',e=>{if(state==='shut'&&!e.detail)tell()}); /* a screen reader or a keyboard can't hold */

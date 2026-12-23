@@ -460,7 +460,7 @@ async function startVoice(){vWait=false;const st=$('nStage');
   const n=J.voiceN||0;$('nHint').textContent=n<3?'tap when done':'';
   vSpoke=false;vEnding=false;vChunks=[];
   if(micKeep&&micKeep.getAudioTracks().some(t=>t.readyState==='live')){vStream=micKeep;micKeep=null}
-  else try{vStream=await referentSign.mic()}catch(e){vStream=null}
+  else{const m=await referentSign.micOr({write:'write instead',back:'leave it without words'});vStream=m.st||null;if(m.way==='back'){closeNotice(false);return}}
   if(!vStream||!pending){if(!pending)return;st.hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),100);return} /* no microphone: type instead */
   const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
   try{vRec=new MediaRecorder(vStream,type?{mimeType:type}:undefined)}catch(e){vRec=new MediaRecorder(vStream)}

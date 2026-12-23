@@ -235,7 +235,7 @@ const hm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-dig
 function pause(){const t0=performance.now();let hid=false,out=null;const f=()=>{if(document.hidden)hid=true};document.addEventListener('visibilitychange',f);
   return ()=>{if(!out){document.removeEventListener('visibilitychange',f);out={s:+((performance.now()-t0)/1000).toFixed(2)};if(hid)out.interrupted=true}return out}}
 const secs=p=>p?p.s+'s'+(p.interrupted?' (interrupted)':''):'–';
-function journalRec(kind,back,o){o=o||{};let pBegin=null,pSound=null,heard=null,draft='',micErr='';
+function journalRec(kind,back,o){o=o||{};let pBegin=null,pSound=null,heard=null,draft='';
   const at=Date.now(),key='j-'+at,goal=o.goal||300000;let r=null,acc=0,t0=0,tick=0,cap=0,lv=.6,writing=false,parts=[],kept=false;
   const keepE=x=>{if(kept)return;kept=true;R.j=(R.j||[]).concat([Object.assign({at,kind,prompt:JP[kind],today:today()},o.practice?{practice:o.practice}:{},x,{pause:Object.assign({},pBegin&&{begin:pBegin()},heard&&{first_sound:heard})})]);save()};
   const el=()=>acc+(r&&r.state==='recording'?Date.now()-t0:0);
@@ -250,26 +250,21 @@ function journalRec(kind,back,o){o=o||{};let pBegin=null,pSound=null,heard=null,
     r.onstop=()=>{const bl=new Blob(parts,{type:r.mimeType||'audio/mp4'}),ms=acc;r=null;micOff();putClip(key,bl).catch(()=>{}).then(()=>{keepE(Object.assign({ms,type:bl.type},draft.trim()?{words:draft.trim()}:{}));then()})};r.stop()};
   const grab=()=>{const ta=box.querySelector('textarea');if(ta)draft=ta.value;const v=draft.trim();if(v)keepE({words:v})};
   /* the microphone (Dec 22: Kevin found himself in writing with no way back): if it can't start, say why on the page and
-     stay here, so a tap tries again; writing is only ever chosen, and speaking is always one tap away, keeping what's typed */
-  const why=e=>{const n=e&&e.name||'';
-    return n==='NotAllowedError'||n==='SecurityError'?'the microphone isn’t allowed. In Settings, find Safari (or referent) → Microphone → Allow, then tap again.'
-      :n==='NotFoundError'?'no microphone was found.':n==='NotReadableError'?'the microphone is in use by something else. Close it there, then tap again.'
-      :'the microphone couldn’t start'+(n?' ('+n+')':'')+'. Tap to try again.'};
+     give a way out of it (signs.js micOr); writing is only ever chosen, and speaking is always one tap away, keeping what's typed */
   function start(){const M=MIME();
-    if(M==null||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micErr='this phone can’t record here. You can write instead.';draw();return}
-    micErr='';const live=mic&&mic.getAudioTracks().some(t=>t.readyState==='live');
-    (live?Promise.resolve(mic):referentSign.mic()).then(st=>{mic=st;
+    const live=mic&&mic.getAudioTracks().some(t=>t.readyState==='live');
+    (live?Promise.resolve({st:mic}):referentSign.micOr({write:'write instead'})).then(m=>{if(m.way){r=null;if(m.way==='write')writing=true;draw();return}const st=mic=m.st;
       try{if(!MET&&window.referentSign&&referentSign.meter)MET=referentSign.meter(st)}catch(e){MET=null}
       try{r=new MediaRecorder(st,M?{mimeType:M}:undefined)}catch(e){r=new MediaRecorder(st)}
-      parts=[];r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};r.onerror=e=>{micErr=why(e&&e.error);};
+      parts=[];r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
       r.start(1000);acc=0;t0=Date.now();pSound=pause();
       draw();tick=setInterval(paint,200);cap=setTimeout(()=>finish(()=>flash('kept').then(back)),o.goal?o.goal+10000:1200000)}) /* 20 minutes at most; around a practice, its length and 10 seconds more once the line is full */
-    .catch(e=>{r=null;micOff();micErr=why(e);draw()})}
+    .catch(()=>{r=null;micOff();writing=true;draw()})}
   function draw(){const ta0=box.querySelector('textarea');if(ta0)draft=ta0.value;
     show(bar(JT[kind],true)+`<div class="rx"><p style="margin-top:4px">${esc(JP[kind])}</p>
       ${writing?`<textarea maxlength="4000" aria-label="${esc(JP[kind])}">${esc(draft)}</textarea>`
       :`<div class="mic"><button class="saw" data-a="rec" aria-label="speak"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SPKD(lv)}" fill="none" stroke="#9a9a9a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <div class="fl"><i></i></div><div class="tm"></div>${micErr?`<p class="sm me">${esc(micErr)}</p>`:''}</div>`}
+        <div class="fl"><i></i></div><div class="tm"></div></div>`}
       <p class="g sm note">${hm(at)}${Object.keys(today()).length?' · today: '+Object.entries(today()).map(([a,n])=>nm(a)+' '+n).join(', '):''}</p></div>
       <div class="nb lt"><button class="sw2${r?' hid':''}" data-a="l">${writing?'speak instead':'write instead'}</button><button data-a="r"${writing?'':' class="hid"'}>${writing?'KEEP':'DONE'}</button></div>`,{
       l:()=>{if(r)return;if(pBegin)pBegin();if(writing){const ta=box.querySelector('textarea');if(ta)draft=ta.value;writing=false}else writing=true;draw()},
@@ -446,7 +441,7 @@ function checkIn(day,cont){
     const discard=()=>{if(r){keepAfter=null;r.onstop=null;clearInterval(tick);clearTimeout(cap);if(r.state!=='inactive')r.stop();r=null;stopRec=null}};
     function start(){
       const M=MIME();if(M==null){writing=true;draw2();flash('recording isn’t available here, so write instead');return}
-      (mic?Promise.resolve(mic):referentSign.mic()).then(st=>{mic=st;if(!MET&&window.referentSign&&referentSign.meter)MET=referentSign.meter(st);
+      (mic?Promise.resolve({st:mic}):referentSign.micOr({write:'write instead'})).then(m=>{if(m.way){if(m.way==='write')writing=true;draw2();return}const st=mic=m.st;if(!MET&&window.referentSign&&referentSign.meter)MET=referentSign.meter(st);
         const parts=[];r=new MediaRecorder(st,M?{mimeType:M}:undefined);acc=0;t0=Date.now();
         r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
         r.onstop=()=>{clearInterval(tick);clearTimeout(cap);stopRec=null;const bl=new Blob(parts,{type:r.mimeType||M||'audio/mp4'});

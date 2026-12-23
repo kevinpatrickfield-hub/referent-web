@@ -305,7 +305,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running)w
 /* ---- the microphone: open only in steps that need it; recordings live in memory until listened to, then deleted ---- */
 const audioEl=$('player'),vid=$('vid');let player=audioEl;let stream=null,an=null,buf=null,mr=null,chunks=[],recs=[],recURL='',listening=false;
 function mime(){if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return'';for(const t of(cur.video?['video/mp4','video/webm']:['audio/mp4','audio/webm;codecs=opus','audio/webm']))if(MediaRecorder.isTypeSupported(t))return t;return''}
-async function micOn(){if(stream)return true;try{session('play-and-record');stream=await navigator.mediaDevices.getUserMedia(cur.video?{audio:true,video:{facingMode:'user',width:{ideal:640},height:{ideal:640}}}:{audio:true});
+/* as a practice begins (first), a problem shows the way out of it (signs.js micOr, Dec 23); never in the middle of one */
+async function micOn(first){if(stream)return true;try{const w=cur.video?{audio:true,video:{facingMode:'user',width:{ideal:640},height:{ideal:640}}}:{audio:true};
+  stream=first?(await referentSign.micOr({what:w,back:'go on without it'})).st:await referentSign.mic(w);if(!stream)throw 0;
   try{const src=ac.createMediaStreamSource(stream),z=ac.createGain();an=ac.createAnalyser();an.fftSize=1024;buf=new Float32Array(an.fftSize);z.gain.value=0;src.connect(an);an.connect(z).connect(ac.destination)}catch(e){an=null}
   return true}catch(e){stream=null;$('sub').textContent='the microphone isn\u2019t available';return false}}
 function micOff(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;an=null;session('playback')}
@@ -354,7 +356,7 @@ $('beginBtn').addEventListener('click',()=>{unlock();begin()});
 const devQuick=()=>{if(FLOW&&QS_.has('quick'))return true;try{const T=top;return T!==window&&!!T.referentTester&&!!(T.referentAllOn&&T.referentAllOn())}catch(e){return false}}; /* top: inside a flow, the app is two frames up */
 async function begin(){
   gapS=+cur.gap||0;seq=flatten(cur);idx=FLOW?Math.min(FROM,seq.length-1):0;toFlow({begin:1});startStep.first=true;startStep.n=0;running=true;buildDial();$('run').classList.add('on');
-  WR=writing(cur);writes=[];$('wt').value='';noMic=false;if(!WR&&seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound)))){if(!await micOn())noMic=true;else micOff()}
+  WR=writing(cur);writes=[];$('wt').value='';noMic=false;if(!WR&&seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound)))){if(!await micOn(true))noMic=true;else micOff()}
   if(running){startStep();requestAnimationFrame(frame)}}
 const needsMic=s=>(WR&&s.kind!=='gaze')?false:s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec||gapS>0||!!cur.sound));
 function showQ(r){const q=cur.qs?cur.qs[Math.min(r,cur.qs.length-1)]:(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').classList.toggle('long',q.length>40);$('q').classList.toggle('xlong',q.length>85);$('q').classList.toggle('xxlong',q.length>130)}
