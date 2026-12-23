@@ -228,17 +228,17 @@ function VDOTS(i){const id=IDS[i];if(!id||id!=='ask')return ''; /* no versions n
 const PAIR={arrive:['dreaming','waking'],begin:['birth','death'],look:['light','shadow'],rest:['right','wrong'],ask:['inside','outside'],witness:['me','you']};
 const PHRASE={flow:'weave the practices',arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'focus your mind',ask:'find your self',witness:'find another'};
 const FIRST={
-  arrive:{stage:0,text:['Hold the circle, then be still for 3&nbsp;minutes.'],tips:['Interrupted? Hold it again to stop. That moment won\'t count.']},
+  arrive:{stage:0,text:['Hold the screen, then be still for 3&nbsp;minutes.'],tips:['Interrupted? Hold it again to stop. That moment won\'t count.']},
   begin:{stage:0,text:['Type an action. Hold it to begin. Then give it your undivided attention for 7&nbsp;minutes.','for example: chop wood · carry water · drink tea · take a walk · cloud gaze · stargaze'],tips:['Interrupted? Hold it again to start it over.']},
   look:{stage:0,text:['Hold the screen to open a window. Then briefly describe what you notice.','For example: \u201ca palm with wilting leaves on the desk.\u201d'],tips:['Begin with the thing itself. Leave out \'I see\'.']},
-  rest:{stage:0,text:['Rest 12 minutes today, in one sit.','Hold the sign to begin.'],tips:['Press and hold to stop early.']},
-  ask:{stage:0,text:['Tap to choose one of the 7 practices, then hold the dots to begin.'],tips:['Interrupted? Hold the dots while you listen to end it. Nothing is kept.']},
+  rest:{stage:0,text:['Rest 12 minutes today, in one sit.','Hold the screen to begin.'],tips:['Press and hold to stop early.']},
+  ask:{stage:0,text:['Tap to choose one of the 7 practices, then hold the screen to begin.'],tips:['Interrupted? Hold the screen while you listen to end it. Nothing is kept.']},
 };
 /* the lesson text, stage by stage (Kevin, Dec 22: plain sentences for someone who has never seen the app: what to do, how
    often, and how it finishes). The practice only says which stage it's at. Nothing repeats on a page */
-const AR1='Hold the circle, then be still for 3&nbsp;minutes.',BE1='Type an action. Hold it to begin. Then give it your undivided attention for 7&nbsp;minutes.',BEX='for example: chop wood · carry water · drink tea · take a walk · cloud gaze · stargaze', /* Kevin, Dec 22: these six on the first page */
+const AR1='Hold the screen, then be still for 3&nbsp;minutes.',BE1='Type an action. Hold it to begin. Then give it your undivided attention for 7&nbsp;minutes.',BEX='for example: chop wood · carry water · drink tea · take a walk · cloud gaze · stargaze', /* Kevin, Dec 22: these six on the first page */
   LO1='Hold the screen to open a window. Then briefly describe what you notice.',
-  AS1='Tap to choose one of the 7 practices, then hold the dots to begin.';
+  AS1='Tap to choose one of the 7 practices, then hold the screen to begin.';
 const TEXT={
   arrive:{st:(()=>{const S=referentArriveStages,a=AR1+' Do this 3 times a day.';return [a,[a,'7 full days open become.'],[a,S[2]+' full days complete arrive.'],[a,S[2]+' full days complete arrive.'],['All '+S[2]+' days are complete.','Arrive whenever you like.']]})(),
     tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold it again to stop. That moment won\'t count.']},
@@ -251,18 +251,18 @@ const TEXT={
     /* tips (Kevin, Dec 22): the thing itself, no 'I see'; one example, a new one with each step: the palm first (in the text), then the light, then the mug. No line on 'my' (Kevin, Dec 22: not needed) */
     tips:st=>{const day=st>=5?Math.floor(Date.now()/864e5):st<=1?1:2,dark=st>=5,EX=dark?['a fan humming in the next room.','cool air on the back of the hand.','coffee, bitter, then sweet.']:['a palm with wilting leaves on the desk.','fluorescent light on a laminated desk.','a ceramic mug, a painted cactus, geometric lines.'];
       return [dark?'Begin with the thing itself. Leave out \'I hear\' and \'I feel\'.':'Begin with the thing itself. Leave out \'I see\'.','For example: \u201c'+EX[day%3]+'\u201d']}},
-  rest:{st:[['Rest 12 minutes today, in one sit.','Hold the sign to begin.'],'Rest 12 minutes a day, in one sit. 7 full days open wonder.',
+  rest:{st:[['Rest 12 minutes today, in one sit.','Hold the screen to begin.'],'Rest 12 minutes a day, in one sit. 7 full days open wonder.',
     '','',
     ['All 21 days are complete.','Know whenever you like.'],['All 21 days are complete.','Know whenever you like.'],['All 21 days are complete.','Know whenever you like.']], /* no stages (Kevin, Dec 22) */
-    tips:['Hold the sign to begin.','Press and hold to stop early.','Turn up your volume to hear the bell. You can close your eyes.']},
+    tips:['Hold the screen to begin.','Press and hold to stop early.','Turn up your volume to hear the bell. You can close your eyes.']},
   ask:{st:[AS1,[AS1,'Do 3 different ones, on any days.'],[AS1,'Do all 7. Then they open again, in a new way.'],
     'Now do all 7 again, each in front of a real mirror.',
     'Now do all 7 again, each twice as long.'],
     tips:['Tap the question to choose another of the 7.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.','Name, drift, dwell and echo play your words back, then delete them. Pour and ask record nothing.']},
-  witness:{st:['Sit with someone. Tap to choose one of the 7 practices. Then hold the rings to begin together.',['Sit with someone. Tap to choose one of the 7 practices. Then hold the rings to begin together.','Do all 7 together, on any days.']],
+  witness:{st:['Sit with someone. Tap to choose one of the 7 practices. Then hold the screen to begin together.',['Sit with someone. Tap to choose one of the 7 practices. Then hold the screen to begin together.','Do all 7 together, on any days.']],
     tips:['Tap the question to choose another of the 7. One of you chooses for both.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.']}, /* Kevin, Dec 20 */
 };
-function how(i){if(LESSONS[i]&&LESSONS[i][0]==='flow')return {stage:1,text:['Tap to choose a flow, then hold the wave to begin.'],tips:FLOWTIPS}; /* flow's lesson like the others (Kevin, Dec 21) */const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
+function how(i){if(LESSONS[i]&&LESSONS[i][0]==='flow')return {stage:1,text:['Tap to choose a flow, then hold the screen to begin.'],tips:FLOWTIPS}; /* flow's lesson like the others (Kevin, Dec 21) */const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
   const stage=h?h.stage:0,T=TEXT[id];let st=T.st;
   if(typeof st==='function'){const m=h&&h.text&&String(h.text[0]).match(/‘([^’]+)’/);st=st(m?m[1]:null)}
   const t=st[Math.min(stage,st.length-1)];return {stage,text:Array.isArray(t)?t:[t],tips:typeof T.tips==='function'?T.tips(stage):T.tips}}
