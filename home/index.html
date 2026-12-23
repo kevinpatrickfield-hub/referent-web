@@ -507,7 +507,7 @@ window.referentWhy=id=>{try{window.referentOpenInOrder();{const g=id==='arrive'?
   const times=(V,n,total,first,one,many)=>{const r=Math.max(1,total-n);return n<=0?first:`${V} ${r} more ${r===1?one:many} to open.`};
   const arrD=()=>{const j=read('referent-home-arrive');return j?arrTotal(j):0},wonN=()=>{const j=read('referent-home-ask');return j?Object.keys(j.done||{}).length:0};
   if(id==='bloom')return window.referentBloomOpen()?'':left('Arrive',arrD(),BLOOM.arriveDays,'day','days');
-  if(id==='droplet')return window.referentDropletOpen()?'':incenseIn()?times('Read',poemsRead(),OPENS.dropletPoems,`Read ${OPENS.dropletPoems} poems in incense to open.`,'poem','poems'):left('Arrive',arrD(),OPENS.dropletArrive,'day','days');
+  if(id==='droplet')return window.referentDropletOpen()?'':incenseIn()?left('Incense',poemsRead(),OPENS.dropletPoems,'day','days') /* "a few words", not poems (Kevin, Dec 23); one a day, so a count of days */:left('Arrive',arrD(),OPENS.dropletArrive,'day','days');
   if(id==='incense')return window.referentIncenseOpen()?'':incenseIn()?left('Arrive',arrD(),OPENS.incenseArrive,'day','days'):'Coming soon.';
   if(id==='cup')return window.referentCupOpen()?'':times('Complete',dropletsDone(),OPENS.cupDroplets,OPENS.cupDroplets===1?'Complete a droplet to open.':`Complete ${OPENS.cupDroplets} droplets to open.`,'droplet','droplets');
   if(id==='carry')return window.referentCarryOpen()?'':times('Wonder',wonN(),7,'Wonder all 7 ways to open.','way','ways');
