@@ -480,8 +480,8 @@ const poemsRead=()=>{try{return +(window.referentIncense&&window.referentIncense
 /* bloom opens in this order (Kevin, Dec 23): incense, then droplet, then cup, then stream; clockwise round the diamond from the left.
    incense after 7 days of arrive; droplet after 3 poems read; cup after 1 droplet; stream as before. Anything already open stays open (keptOr).
    Until incense's code is in the app (it supplies window.referentIncense), incense stays shut and droplet opens after 7 days of arrive, as before */
-/* incense is in the app (Dec 23): poems read = poems lit, counted from its own storage (incense.html, key referent-home-incense) */
-window.referentIncense={read:()=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^referent-home-incense-lit-/.test(k)&&+localStorage.getItem(k))n++}}catch(e){}return n}};
+/* incense is in the app (Dec 23): pieces read = pieces lit, counted from its own storage (incense.html, key 'referent-home-incense'; quoted, so the workshop copy's build renames it) */
+window.referentIncense={read:()=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('referent-home-incense'+'-lit-')&&+localStorage.getItem(k))n++}}catch(e){}return n}};
 const incenseIn=()=>!!window.referentIncense&&(window.referentPoems||[]).length>0; /* only once there are poems to read: until then droplet keeps opening after 7 days of arrive */
 const arrDays=()=>{const j=read('referent-home-arrive');return j?arrTotal(j):0};
 window.referentIncenseOpen=()=>{if(H.all)return true;return keptOr('incense',incenseIn()&&window.referentBloomOpen()&&arrDays()>=OPENS.incenseArrive)};
