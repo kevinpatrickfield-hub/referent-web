@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""Builds the workshop copy (Dec 22): workshop/home, workshop/flow and workshop/dream, from home, flow and dream.
+"""Builds the workshop copy: workshop/home, workshop/flow and workshop/dream, from src/home, src/flow and src/dream.
 
-The field copy (/home/) is what Kevin and the field test use; the workshop copy (/workshop/home/) is where changes can be
-tried. They live on the same site, so they would share saved data; here every storage name is renamed, so each copy keeps
-its own and neither can touch the other's. Run after changing home, flow or dream, and commit workshop/ too.
+Two copies, on two versions (Dec 23). src/ is where all new work is made. The workshop copy (/workshop/home/) is built
+from it after every change, so it is always the newest. The field copy (/home/, /flow/, /dream/) is what Kevin and the
+field test use for real journeys; it changes only when Kevin says a version is ready, with tools/promote.py. See README.
+
+They live on the same site, so they would share saved data; here every storage name is renamed, so each copy keeps
+its own and neither can touch the other's. The workshop also has its own icon and name, so it's plain which is which.
+Run after changing anything in src/, and commit workshop/ too.
 """
 import os, re, shutil
 
@@ -20,6 +24,9 @@ def build_text(path, text):
     text = NAMES.sub(rename, text)
     if path.endswith('index.html') and 'COPYNAME=' in text:
         text = text.replace("COPYNAME='field test no.1'", "COPYNAME='workshop'")
+    if path.endswith('.html'):
+        text = text.replace('<meta name="apple-mobile-web-app-title" content="referent">', '<meta name="apple-mobile-web-app-title" content="workshop">')
+        text = text.replace('<title>referent</title>', '<title>referent workshop</title>')
     if path.endswith('manifest.webmanifest'):
         text = text.replace('"name": "referent"', '"name": "referent workshop"').replace('"short_name": "referent"', '"short_name": "workshop"')
     return text
@@ -27,7 +34,7 @@ def build_text(path, text):
 if os.path.isdir(OUT):
     shutil.rmtree(OUT)
 for part in ('home', 'flow', 'dream'):
-    src, dst = os.path.join(ROOT, part), os.path.join(OUT, part)
+    src, dst = os.path.join(ROOT, 'src', part), os.path.join(OUT, part)
     for dirpath, _, files in os.walk(src):
         rel = os.path.relpath(dirpath, src)
         os.makedirs(os.path.join(dst, rel), exist_ok=True)
@@ -40,6 +47,12 @@ for part in ('home', 'flow', 'dream'):
                     fh.write(build_text(f, t))
             else:
                 shutil.copy2(s, d)
+
+# the workshop's own icons: the field copy's, inverted (black on white), so the two are told apart on a home screen
+ICONS = os.path.join(ROOT, 'tools', 'workshop-icons')
+for f in os.listdir(ICONS):
+    if f.endswith(('.png', '.svg')):
+        shutil.copy2(os.path.join(ICONS, f), os.path.join(OUT, 'home', f))
 
 # check: nothing in the workshop copy still names the field copy's storage
 left = []

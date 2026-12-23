@@ -7,7 +7,7 @@ Run after every change to index.html:
 """
 import pathlib, sys
 root = pathlib.Path(__file__).resolve().parent.parent
-out = root / "home"
+out = root / "src" / "home"  # new work goes to src/ (see README)
 out.mkdir(exist_ok=True)
 
 EMB = "window.parent!==window"
