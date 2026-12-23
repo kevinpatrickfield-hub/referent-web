@@ -131,6 +131,7 @@ body.busy #name{opacity:0!important;pointer-events:none!important;transition:opa
 <div id="dummy"><div id="stage"></div><div id="list"></div><button id="prevBtn"></button><button id="nextPBtn"></button><button id="toList"></button><div id="hold"><svg id="sign"></svg></div>
 <div id="pName"></div><div id="pDesc"></div><div id="pTime"></div><div id="pBars"></div><div id="pDots"></div><button id="rpBtn"></button><button id="skipBtn"></button>
 <button id="editBtn"></button><button id="addBtn"></button><button id="calM"></button><button id="calP"></button><div id="card"></div><button id="beginBtn"></button></div>
+<script src="signs.js"></script>
 <script>
 /* ---- the practices, alone (from "witness and wonder, 8 practices", Dec 20, 2026, as Kevin trimmed them) ---- */
 const KINDS={gaze:'gaze',respond:'respond',reflect:'reflect',note:'note',listen:'listen',quiet:'silence',write:'write',a:'A',b:'B'};  /* A and B: whose turn it is, together (witness) */
@@ -494,6 +495,11 @@ window.referentHowNow=()=>({stage:howStage(),text:[]});
 function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}}
 function FADE(p){if(document.body.classList.contains('busy'))return;document.querySelectorAll('.fd').forEach(e=>{e.style.transition=p>0?'none':'';e.style.opacity=p>0?String(1-p):''});try{parent!==window&&parent.referentFade&&parent.referentFade(p)}catch(e){}}
 
+/* the new signs (Dec 23): wonder's three dots in a row, witness's eye. Each fills as the day's 7 are done
+   (a dot for each third; the pupil grows), resting grey; the hold lights it, and it stays lit once all 7 are done. false: the old signs */
+const NEWSIGN=true;
+const nsP=()=>{if(window.__nsP!=null)return window.__nsP; /* tests */try{return doneN()/7}catch(e){return 0}};
+function NS(lit){const g=$('nsg');if(!g)return;const p=nsP();lit=Math.max(lit,p>=1?1:0);g.setAttribute('opacity',(.27+.73*lit).toFixed(3));g.innerHTML=referentSign.prog(NOW_P==='wonder'?'wonder':'witness','#faf9f6',p)}
 {const cx=350,cy=370,INK='#faf9f6';let sg='';
  const TRI=[[0,-80],[-96,80],[96,80]]; /* wonder's sign is a triangle of 3 dots, point up (Kevin, Dec 21) */
  if(NOW_P==='wonder')sg=TRI.map(([dx,dy])=>`<circle class="pc" cx="${cx+dx}" cy="${cy+dy}" r="28" fill="${INK}" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`).join('');
@@ -502,8 +508,8 @@ function FADE(p){if(document.body.classList.contains('busy'))return;document.que
   const over=(id,yc,s)=>`<clipPath id="${id}k" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${yc}" r="22"/></clipPath><clipPath id="${id}" clipPathUnits="userSpaceOnUse"><circle cx="${cx}" cy="${yc}" r="30"/></clipPath><g clip-path="url(#${id}k)">${ar(s,'#000',W+2*GAP)}</g><g clip-path="url(#${id})">${ar(s,INK,W)}</g>`;
   sg=`<path class="pl" d="M${cx} ${cy-y}A${r} ${r} 0 0 1 ${cx} ${cy+y}A${r} ${r} 0 0 1 ${cx} ${cy-y}Z" fill="${INK}" opacity="0"/>`+ar(-1,INK,W)+ar(1,INK,W)+over('wk1',cy-y,-1)+over('wk2',cy+y,1)} /* the middle fills as the second ring closes (Dec 22) */ /* witness: the hold draws the two rings interlocked, each over the other once (Kevin, Dec 21); at rest the sign is the plain overlap (Dec 20) */
  const GR='#4a4845',grey=NOW_P==='wonder'?TRI.map(([dx,dy])=>`<circle cx="${cx+dx}" cy="${cy+dy}" r="28" fill="${GR}"/>`).join(''):(()=>{const y=Math.sqrt(92*92-57.5*57.5);return `<path d="M${cx} ${cy-y}A92 92 0 0 1 ${cx} ${cy+y}A92 92 0 0 1 ${cx} ${cy-y}Z" fill="${GR}"/>`})()+[-1,1].map(s=>`<circle cx="${cx+s*57.5}" cy="${cy}" r="92" fill="none" stroke="${GR}" stroke-width="19.2"/>`).join(''); /* the sign rests grey; the hold draws it white (Kevin, Dec 20) */
- $('stoneS').innerHTML=`<g transform="translate(350 480) scale(2.5) translate(-350 -370)"><g>${grey}</g><g>${sg}</g></g>`} /* no stone in the practices: the sign alone, much bigger, where the stone was; the stone is the logo now (Kevin, Dec 20) */
-function sDraw(p){if(NOW_P==='wonder')document.querySelectorAll('.pc').forEach((c,i)=>{const q=Math.max(0,Math.min(1,p*3-i));c.style.transform='scale('+(q*(2-q)).toFixed(3)+')'});
+ if(NEWSIGN)$('stoneS').innerHTML=`<g id="nsg" transform="translate(350 480) scale(4.4)"></g>`;else $('stoneS').innerHTML=`<g transform="translate(350 480) scale(2.5) translate(-350 -370)"><g>${grey}</g><g>${sg}</g></g>`} /* no stone in the practices: the sign alone, much bigger, where the stone was; the stone is the logo now (Kevin, Dec 20) */
+function sDraw(p){if(NEWSIGN){NS(p);return}if(NOW_P==='wonder')document.querySelectorAll('.pc').forEach((c,i)=>{const q=Math.max(0,Math.min(1,p*3-i));c.style.transform='scale('+(q*(2-q)).toFixed(3)+')'});
   else{document.querySelectorAll('.pr').forEach(c=>{const i=+c.dataset.s,C=+c.dataset.c,q=Math.max(0,Math.min(1,p*2-i));c.setAttribute('stroke-dasharray',(C*q).toFixed(1)+' '+C)});document.querySelectorAll('.pl').forEach(l=>l.setAttribute('opacity',Math.max(0,Math.min(1,p*4-3)).toFixed(3)))}} /* witness: one circle, then the other joins it (Kevin, Dec 20) */
 /* the tester's 'play the sign': the hold's drawing on its own, then back */
 window.demoSign=window.demoOpening=()=>{if(running)return;const t0=performance.now(),run=n=>{const t=(n-t0)/1000,p=t<3?t/3:t<4?1:Math.max(0,1-(t-4)/.6);sDraw(p);if(t<4.6)requestAnimationFrame(run);else sDraw(0)};requestAnimationFrame(run)};
@@ -545,7 +551,7 @@ addEventListener('keydown',e=>{if(!document.body.classList.contains('picking'))r
  const up=()=>{if(!on)return;on=false;cancelAnimationFrame(raf);const from=last,s0=performance.now();const bk=()=>{const q=Math.min(1,(performance.now()-s0)/400),f=from*(1-q);sDraw(f);FADE(f);if(q<1)requestAnimationFrame(bk)};requestAnimationFrame(bk)};
  ['pointerup','pointercancel','pointerleave'].forEach(v=>el.addEventListener(v,up));el.addEventListener('contextmenu',e=>e.preventDefault())}
 $('name').textContent=FLOW?'dissolve':NOW_P;
-if(!FLOW)nextVer();cur=chosenP()||PRAC()[0];room();
+if(!FLOW)nextVer();cur=chosenP()||PRAC()[0];room();sDraw(0);
 window.sketchEnter=()=>{};
 
 </script>

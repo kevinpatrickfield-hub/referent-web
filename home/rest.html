@@ -57,7 +57,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 </head>
 <body>
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
-<script src="words.js"></script>
+<script src="words.js"></script><script src="signs.js"></script>
 <script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
 <main id="stage" aria-label="referent · know">
   <svg id="stone" viewBox="-30 -20 760 990" aria-hidden="true"></svg>
@@ -154,21 +154,28 @@ $('stone').innerHTML=`<defs><mask id="kArcs" maskUnits="userSpaceOnUse" x="-2000
     <text id="kNum" x="${cx}" y="${cy+13}" font-size="36" font-family="-apple-system,Helvetica,sans-serif" text-anchor="middle" fill="#000" opacity="0"></text></g></g>
 `;
 OPEN=restOpen();drawRing();
+/* know's new sign (Dec 23): three corners of a triangle, grey; the hold lights them; through the 12 minutes they come in
+   slowly and close into the triangle, which stays white once the day is done. The old ring and dot are hidden */
+const NEWSIGN=true;
+if(NEWSIGN){['kRing','cG','hRing','kDot','hDot','kNum'].forEach(id=>{$(id).style.display='none'});$('signAll').insertAdjacentHTML('beforeend',`<g id="nSign" transform="translate(${cx} ${cy}) scale(3.1)"></g>`)}
+const NS=(p,lit)=>{if(!NEWSIGN)return;const g=$('nSign');g.innerHTML=referentSign.prog('know','#faf9f6',p);g.setAttribute('opacity',(.27+.73*cl(lit)).toFixed(3))};
+const nsRest=()=>{const d=doneT()>=TN()&&!free();NS(d?1:0,d?1:0)};
 const cl=v=>Math.max(0,Math.min(1,v));
 /* the hold draws the sign white: the ring round from the top, the centre filling (Kevin, Dec 19). Let go and it goes back */
 /* the light runs through the gaps between arcs at twice its speed along them, so it never seems to jump (Kevin, Dec 22) */
 function gapAng(p){const iv=tickGeom().out.map(([a,b])=>[Math.max(0,a),Math.min(360,b)]).sort((x,y)=>x[0]-y[0]),seg=[];let at=0;
   for(const [a,b] of iv){if(a>at)seg.push([a-at,0]);if(b>a)seg.push([b-Math.max(a,at),1]);at=Math.max(at,b)}if(at<360)seg.push([360-at,0]);
   const T=seg.reduce((t,[l,v])=>t+(v?l:l/2),0);let t=p*T,A=0;for(const [l,v] of seg){const c=v?l:l/2;if(t<=c)return A+(v?t:t*2);t-=c;A+=l}return 360}
-const signFill=p=>{p=cl(p);$('hRing').setAttribute('stroke-dasharray',(PC*gapAng(p)/360).toFixed(1)+' '+PC);$('hDot').setAttribute('opacity',String(p));FADE(p)};
+const signFill=p=>{p=cl(p);NS(doneT()>=TN()&&!free()?1:0,Math.max(p,doneT()>=TN()&&!free()?1:0));$('hRing').setAttribute('stroke-dasharray',(PC*gapAng(p)/360).toFixed(1)+' '+PC);$('hDot').setAttribute('opacity',String(p));FADE(p)};
 const dotCol=()=>{const d=doneT();return d>=TN()&&!free()?WH:DIMC};
 /* the sit: the centre dot shrinks over the minutes; the ring holds the day */
 /* the sit, seen at a glance (Kevin, Dec 22: he couldn't tell it was running, with the sound off): a thin ring fills
    white as the minutes pass, and the dot breathes, slowly, about 6 breaths a minute */
 const BREATH=10000;
-const setProg=p=>{p=cl(p);const t=R?(Date.now()-R.t0)%BREATH/BREATH:0,b=.5-.5*Math.cos(2*Math.PI*t);
+const setProg=p=>{p=cl(p);NS(p,1);const t=R?(Date.now()-R.t0)%BREATH/BREATH:0,b=.5-.5*Math.cos(2*Math.PI*t);
   $('hDot').setAttribute('opacity',(.55+.45*b).toFixed(3));$('hDot').setAttribute('r',(30+12*b).toFixed(2));
   $('cArc').setAttribute('stroke-width','8');$('cArc').setAttribute('d',p>.001?arcD(Math.min(.9999,p)):'')};
+window.__sign={fill:p=>signFill(p),prog:p=>setProg(p)}; /* for the screenshot tests */
 /* a flash of the whole ring: the start and the end are seen even when no bell can be heard */
 function flash(){const c=$('cG');const f=document.createElementNS('http://www.w3.org/2000/svg','circle');f.setAttribute('cx',cx);f.setAttribute('cy',cy);f.setAttribute('r',RR);
   f.setAttribute('fill','none');f.setAttribute('stroke','#faf9f6');f.setAttribute('stroke-width','10');f.style.transition='opacity 1.6s ease';c.parentNode.insertBefore(f,c.nextSibling);
@@ -176,7 +183,7 @@ function flash(){const c=$('cG');const f=document.createElementNS('http://www.w3
 const sitShow=on=>{$('kNum').setAttribute('opacity','0');
   if(on){$('hRing').setAttribute('stroke-dasharray','0 '+PC);$('kDot').setAttribute('opacity','0');$('kRing').style.opacity=0;$('cArc').setAttribute('d','');$('cG').setAttribute('opacity','1');flash()}
   else{$('cG').setAttribute('opacity','0');$('cArc').setAttribute('stroke-width','14');$('kRing').style.opacity=1;$('hDot').setAttribute('opacity','0');$('hDot').setAttribute('r','42');$('kDot').setAttribute('fill',dotCol());$('kDot').setAttribute('opacity','1');drawRing();
-    const v=restOpen();if(v!==OPEN)setTimeout(()=>{if(!R&&!CHOOSE)openTo(restOpen(),900)},1400)}};
+    nsRest();const v=restOpen();if(v!==OPEN)setTimeout(()=>{if(!R&&!CHOOSE)openTo(restOpen(),900)},1400)}};
 /* sound, and the screen kept on */
 let ac=null,wl=null;
 function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
@@ -210,7 +217,7 @@ function week(){const w=$('week'),ds=[...w.children];const show=!!J.start&&!free
     const n=split()?(doneOn(k)?1:0):J.days[k]||0,nd=need(k);d.className=(nd<2?'one':'')+(firstDay&&i!==ti?' off':'');
     [...d.children].forEach((c,j)=>{c.className=(j<n?'done':'')+(i===ti&&j===n&&j<nd?' today':'');c.style.transitionDelay=w.dataset.was?'':(i*.25)+'s'})}); /* the next sit's circle has the white rim */
   w.dataset.was='1'}
-function render(){checkpoint();const t=today(),n=J.days[t]||0;$('mins').hidden=true;if(!R&&!CHOOSE){cancelAnimationFrame(openRaf);OPEN=restOpen();$('kDot').setAttribute('fill',dotCol());drawRing()}
+function render(){checkpoint();const t=today(),n=J.days[t]||0;$('mins').hidden=true;if(!R&&!CHOOSE){cancelAnimationFrame(openRaf);OPEN=restOpen();$('kDot').setAttribute('fill',dotCol());drawRing();nsRest()}
   document.body.classList.toggle('fresh',!J.seenHow||J.howAt!==undefined&&J.howAt!==howStage());week();
   // the minutes of the next sit; on a 2-sit day, a small dot for each of today's sits (white when done)
   $('mins').innerHTML=minsNow()+(split()&&J.m[t]&&minsNow()!==left()&&left()>=MIN?'<span class="left">'+left()+' left today</span>':'')+(free()||need(t)<2||J.start?'':'<span class="sits">'+Array.from({length:need(t)},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</span>'); /* today's sits show in the week's columns now; the pair under the minutes only before they appear */document.body.classList.toggle('sit',!!R);$('short').hidden=!short||EMB}
