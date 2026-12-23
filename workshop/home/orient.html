@@ -173,7 +173,7 @@ const dreamOpen=()=>{try{return !!parent.referentDreamOpen()}catch(e){return fal
 function drawBloom(){const B=$('bloomP'),why=id=>{try{return parent.referentWhy(id)}catch(e){return ''}},so=()=>{try{return !!parent.referentStreamOpen()}catch(e){return false}},io=()=>{try{return !!parent.referentIncenseOpen()}catch(e){return false}};
   let when='sun 8am';try{when=parent.referentTalkWhen()||when}catch(e){}
   const DESC={droplet:'A live teaching and a sit together, every Sunday.',incense:'One poem a day.<br>It burns while you read.',cup:'A lesson from Kevin, once a week.',stream:'A live retreat, in pairs.'}; /* drafts (Dec 22) */
-  const doneT=k=>{try{return !!parent.referentBloomToday(k)}catch(e){return false}}; /* incense burned today shows its ash; droplet after Sunday's sit shows its arcs, for the rest of that day. The incense and droplet code supply referentBloomToday(k) */
+  const doneT=k=>{try{return !!parent.referentBloomToday(k)}catch(e){return false}}; /* incense burned today shows its ash; droplet after Sunday's sit shows still water for the rest of that day; stream's sign after a retreat (the ocean) is still being chosen. The incense and droplet code supply referentBloomToday(k) */
   const cupFull=()=>{try{return parent.referentCupFull()!==false}catch(e){return true}}; /* the cup's page isn't built yet: full until it says otherwise */
   const dO=()=>{try{return !!parent.referentDropletOpen()}catch(e){return true}};
   const ITEMS=[['droplet','droplet',dO()],['incense','incense',io()],['cup',cupFull()?'cup':'cupEmpty',true],['stream','stream',so()]]; /* the order they open in (Kevin, Dec 22) */
