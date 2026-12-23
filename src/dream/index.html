@@ -50,6 +50,7 @@ html.emb #name{right:auto;left:1px;bottom:calc(var(--sb,0px) + 3px)}html.emb #na
 #log{background:#000}
 #logList{flex:1;overflow-y:auto;padding:4px 26px 70px;-webkit-overflow-scrolling:touch}
 #logList .e{padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
+#logList .r{display:flex;justify-content:space-between;align-items:baseline;gap:18px}#logList .r .interp{flex:none;padding:6px 0 6px 10px}#logList .tx{color:var(--soft);font-size:15px;line-height:1.5;margin-top:4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#logList .e.open .tx{display:none}#logIdea{align-self:center;color:var(--info);font-size:14px;padding:10px 16px}
 #logList .d{color:var(--info);font-size:12.5px}
 #logList .w{color:var(--ink);font-size:16px;margin-top:3px}
 #logList .pt{color:var(--soft);font-size:14px;font-style:italic;margin-top:3px}
@@ -85,6 +86,14 @@ body:not(.typing) #tellT{display:none}
 #pick span.sel{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 #pick span.sel.act{font-style:italic}
 #scHint{color:var(--info);font-size:13px;text-align:center;padding:10px 20px 18px}
+
+/* v0.23 (Kevin, Dec 23): what to do, at the top of each step, and the first page: Jung's idea of a dream */
+#scTop{color:var(--soft);font-size:16px;line-height:1.45;text-align:center;padding:2px 26px 14px}#scTop small{display:block;color:var(--info);font-size:13.5px;margin-top:3px}
+#wClear{align-self:center;color:var(--info);font-size:14px;padding:10px 18px 16px;transition:opacity .4s ease}
+#idea{justify-content:center}#idea .in{padding:0 34px;color:var(--soft);font-size:18px;line-height:1.55;max-width:460px;margin:0 auto}#idea p{margin:0 0 18px}#idea b{font-weight:400;color:var(--ink)}#idea .act{display:block;margin:26px auto 0;padding:14px 20px}
+/* leaving a half-told dream asks first */
+#ask{position:absolute;inset:0;z-index:5;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center;opacity:0;pointer-events:none;transition:opacity .4s ease}#ask.on{opacity:1;pointer-events:auto}
+#askT{color:var(--soft);font-size:17px;line-height:1.5;padding:0 40px;white-space:pre-line}#ask div+div{display:flex;gap:44px}#ask .act{padding:14px 12px}
 
 /* a visit */
 #visitTop{position:relative;flex:1;min-height:0;max-height:380px}
@@ -150,6 +159,7 @@ body.bare #lineIn{opacity:.15}
   <div id="rec"><svg id="speak" viewBox="-50 -50 100 100" aria-hidden="true"></svg><div id="recT"></div></div>
   <textarea id="tellT" maxlength="6000" autocapitalize="sentences" spellcheck="false" placeholder="tell it here"></textarea>
   <button id="tellAlt">type instead</button>
+  <div id="ask"><div id="askT"></div><div><button id="askNo" class="act">STAY</button><button id="askYes" class="act" style="color:var(--info)!important">LEAVE</button></div></div>
 </section>
 
 <section id="writing" class="v">
@@ -158,14 +168,25 @@ body.bare #lineIn{opacity:.15}
   <div id="wrSub"></div>
 </section>
 
+<section id="idea" class="v">
+  <div class="in">
+    <p><b>Jung thought a dream isn’t hiding anything.</b> It speaks in pictures, and it often shows a side of things you’ve been missing.</p>
+    <p>The people and places in it can be parts of you.</p>
+    <p>No book can tell you what they mean. Only you can, starting with what each one brings to mind.</p>
+    <button id="ideaGo" class="act">NEXT</button>
+  </div>
+</section>
+
 <section id="words" class="v">
   <div class="bar"><button id="wBack" aria-label="back">‹</button><span></span><button id="wKeep" class="act">BEGIN</button></div>
+  <div id="scTop">Choose the images that stand out.<small>Tap a word, or drag across a phrase.<br>Tap again to undo.</small></div>
   <div id="pick"></div>
-  <div id="scHint">choose images that stand out. tap a word, or drag across a phrase</div>
+  <div id="scHint"></div>
+  <button id="wClear">clear all</button>
 </section>
 
 <section id="visit" class="v">
-  <div class="bar"><span id="vCount"></span><button id="vSkip">skip</button></div>
+  <div class="bar"><button id="vBack" aria-label="back to choosing">‹</button><span id="vCount"></span><button id="vSkip">skip</button></div>
   <div id="visitTop"><svg id="ring" viewBox="-78 -78 156 156" aria-hidden="true"></svg></div>
   <div id="vPrompt"></div>
   <div id="lines"></div>
@@ -182,6 +203,7 @@ body.bare #lineIn{opacity:.15}
 
 <section id="log" class="v">
   <div class="bar"></div>
+  <button id="logIdea">how to interpret a dream</button>
   <div id="logList"></div>
   <button id="lName" class="cn l" aria-label="back to dream"><span>dream</span></button>
 </section>
@@ -231,7 +253,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.22';
+const VERSION='0.23';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
@@ -331,7 +353,7 @@ const MODELS={base:'Xenova/whisper-base.en',tiny:'Xenova/whisper-tiny.en'};
 let rec=null,recStream=null,recChunks=[],recT0=0,recRaf=0,recAn=null,recBuf=null,recLv=0;
 const speakSvg=(lv,c)=>window.referentSign?referentSign.speak(lv,c):'';
 function typing(on){document.body.classList.toggle('typing',on)}
-function openTell(){cur={};typing(false);$('tellQ').textContent='tell your dream as if it’s happening now';$('tellKeep').textContent='DONE';
+function openTell(){$('ask').classList.remove('on');cur={};typing(false);$('tellQ').textContent='tell your dream as if it’s happening now';$('tellKeep').textContent='DONE';
   $('tellT').value='';$('recT').textContent='';$('speak').innerHTML=speakSvg(0,'var(--soft)');show('tell');setTimeout(()=>drawHome(),1300);startRec()}
 async function startRec(){
   try{recStream=await referentSign.mic({audio:{echoCancellation:true,noiseSuppression:true}})}
@@ -351,31 +373,47 @@ function stopRec(use){cancelAnimationFrame(recRaf);const r=rec;rec=null;
     r.onstop=()=>{endStream();res(use&&recChunks.length?new Blob(recChunks,{type:r.mimeType||'audio/mp4'}):null)};try{r.stop()}catch(e){endStream();res(null)}})}
 function endStream(){if(recStream)recStream.getTracks().forEach(t=>t.stop());recStream=null;recAn=null;wake(false)}
 function toTyping(msg){typing(true);$('tellQ').textContent=msg||'tell your dream as if it’s happening now';$('tellKeep').textContent='KEEP';
-  if(!$('tellT').value&&J.draft)$('tellT').value=J.draft;setTimeout(()=>{try{$('tellT').focus({preventScroll:true})}catch(e){}},60)}
-$('tellAlt').onclick=async()=>{await stopRec(false);toTyping()};
-$('tellT').addEventListener('input',()=>{J.draft=$('tellT').value;save()}); /* a dream half-told is never lost */
-$('tellBack').onclick=async()=>{await stopRec(false);$('tellT').blur();if(cur&&cur.rec){cur=null;typing(false);openLog();return}show('home')};
+  $('tellT').value=draft()||'';setTimeout(()=>{try{$('tellT').focus({preventScroll:true})}catch(e){}},60)}
+/* a dream half-told is never lost. It's kept as you type and waits at the top of the book until you KEEP it; nothing else erases it (v0.23).
+   Words changed in a dream from the book are kept with that dream */
+const draft=()=>!cur||cur.pretend?'':cur.rec?cur.rec.draft:J.draft;
+function keepDraft(){if(!cur||cur.pretend)return;const v=$('tellT').value;if(cur.rec)cur.rec.draft=v;else J.draft=v;save()}
+$('tellT').addEventListener('input',keepDraft);
+/* leaving takes two touches, the second away from the keyboard (Kevin, Dec 23: too easy to leave while typing) */
+let askGo=null;function ask(t,yes,go){askGo=go;$('askT').textContent=t;$('askYes').textContent=yes;$('tellT').blur();$('ask').classList.add('on')}
+$('askNo').onclick=()=>{askGo=null;$('ask').classList.remove('on')};
+$('askYes').onclick=()=>{const g=askGo;askGo=null;$('ask').classList.remove('on');if(g)g()};
+const spoken=()=>!!rec&&Date.now()-recT0>5000;
+$('tellAlt').onclick=()=>{const go=async()=>{await stopRec(false);toTyping()};if(spoken())ask('Type it instead?\nThis recording won’t be kept.','TYPE',go);else go()};
+$('tellBack').onclick=()=>{const go=async()=>{await stopRec(false);$('tellT').blur();if(cur&&cur.rec){cur=null;typing(false);openLog();return}show('home')};
+  const ty=document.body.classList.contains('typing');
+  if(ty&&$('tellT').value.trim())ask('Leave for now?\n'+(cur&&cur.rec?'Your changes stay with this dream.':'What you’ve written stays in the book.'),'LEAVE',go);
+  else if(!ty&&spoken())ask('Leave?\nThis recording won’t be kept.','LEAVE',go);else go()};
 $('tellKeep').onclick=async()=>{
   if(!document.body.classList.contains('typing')){const blob=await stopRec(true);if(!blob){toTyping();return}
     cur.audio='a'+Date.now();await idbPut(cur.audio,blob); /* the recording is kept before anything else happens */
     if(cur.rec){writeOut(blob);return}
     /* v0.20: in the morning the recording goes into the book as it is, and the day begins: it's written out when you open it from the book
        (not in the background: the model would run during the morning, and the app may be closed) */
-    J.dreams.push({at:Date.now(),text:'',audio:cur.audio,pending:true,toks:null,words:[],part:'',intent:lastNight()});delete J.draft;save();
+    J.dreams.push({at:Date.now(),text:'',audio:cur.audio,pending:true,toks:null,words:[],part:'',intent:lastNight()});save();
     cur=null;drawHome();show('home');return}
   const t=$('tellT').value.trim();if(!t)return;$('tellT').blur();cur.text=t;keepTold()};
 /* v0.20 (Kevin, Dec 22: you'd want to record and interpret the dream at different times): telling ends here. The dream is kept in the book
    at once, and the day can start; you interpret it later, from the book */
 function keepTold(){if(cur.pretend){openWords();return}
-  if(cur.rec){const a=cur.rec.audio;cur.rec.text=cur.text;delete cur.rec.pending;
+  if(cur.rec){const a=cur.rec.audio;cur.rec.text=cur.text;delete cur.rec.pending;delete cur.rec.draft;
     /* v0.21 (Kevin, Dec 22: nothing recorded is kept): once you've checked the words and kept them, the recording is deleted. The written dream stays */
     if(a&&cur.audio===a&&cur.wrote){ /* only after it was written out; if that failed, it waits to be tried again */cur.rec.audio=null;cur.audio=null;idbDel(a)}save();openWords();return} /* written out from the book: on to choosing */
  const r={at:Date.now(),text:cur.text,audio:cur.audio||null,toks:null,words:[],part:'',intent:lastNight()};
   J.dreams.push(r);delete J.draft;save();cur=null;typing(false);drawHome();show('home')}
 const lastNight=()=>!!(J.nights[nightKey()]||J.nights[key(new Date(dayStart()-6*3600e3))]); /* the night before: after 4 am nightKey is already today's */
 /* interpreting a kept dream: choose, return, gather, all saved into the same entry */
-function interpret(d){audio();cur={text:d.text,audio:d.audio,rec:d,pretend:!!d.pretend};
-  if(d.pending||!d.text){(d.audio?idbGet(d.audio):Promise.resolve(null)).then(b=>{if(b)writeOut(b);else{cur.text='';$('tellT').value='';toTyping('the recording isn’t here; you can type it instead');show('tell')}});return}
+/* the first page of interpreting is Jung's idea; once read, it's in the book, above the dreams */
+let ideaGo=null;function openIdea(go){ideaGo=go;$('ideaGo').textContent=go?'NEXT':'BACK';show('idea')}
+$('ideaGo').onclick=()=>{const g=ideaGo;ideaGo=null;J.seenIdea=true;save();if(g)g();else openLog()};
+$('logIdea').onclick=()=>openIdea(null);
+function interpret(d){if(!J.seenIdea){openIdea(()=>interpret(d));return}audio();cur={text:d.text,audio:d.audio,rec:d,pretend:!!d.pretend};
+  if(d.pending||!d.text){(d.audio?idbGet(d.audio):Promise.resolve(null)).then(b=>{if(b)writeOut(b);else{cur.text='';toTyping('the recording isn’t here; you can type it instead');show('tell')}});return}
   openWords()}
 
 /* writing it out */
@@ -396,7 +434,7 @@ async function writeOut(blob){show('writing');wake(true);const t0=performance.no
     const a=await getASR(p=>{$('wrSub').textContent='getting ready, the first time only · '+Math.round(p*100)+'%'});
     $('wrSub').textContent='';const out=await a(pcm,{chunk_length_s:30,stride_length_s:5});
     const text=(Array.isArray(out)?out.map(o=>o.text).join(' '):out.text||'').replace(/\s+/g,' ').trim();
-    wr=false;wake(false);typing(true);$('tellT').value=text;if(cur)cur.wrote=true;if(!(cur&&cur.rec)){J.draft=text;save()}
+    wr=false;wake(false);typing(true);$('tellT').value=draft()||text;if(cur)cur.wrote=true;
     $('tellQ').textContent=text?'change anything that isn’t right':'nothing came through; you can type it instead';$('tellKeep').textContent='KEEP';show('tell')}
   catch(e){wr=false;wake(false);toTyping('it couldn’t be written out this time; your recording is kept, and you can type it');show('tell');console.error(e)}}
 
@@ -462,18 +500,20 @@ function openWords(){if(!cur.toks){const r=readDream(cur.text);cur.toks=r.toks;c
   const end=e=>{const d=dr;dr=null;if(!d||d.a==null)return;
     if(!d.moved||d.a===d.b){if(e.type==='pointerup')tap(d.a);else paint();return}
     const ks=span(d.a,d.b);if(!ks.length){paint();return}
+    if(ks.every(k=>cur.sel.has(k))){ks.forEach(k=>cur.sel.delete(k));paint();return} /* dragging back over chosen words lets them go */
     const was=new Map(cur.sel),id=++gid;ks.forEach(k=>cur.sel.set(k,id));
     if(runs().length>MAX_ALL){cur.sel=was;hint(`${MAX_ALL} at most`)}paint()};
   box.onpointerup=end;box.onpointercancel=end;
   paint();show('words')}
 function paint(){const rs=runs(),act=new Set();rs.forEach(r=>{if(r.v)r.toks.forEach(i=>act.add(i))});
   $('pick').querySelectorAll('span').forEach(sp=>{const i=+sp.dataset.i;sp.classList.toggle('sel',cur.sel.has(i));sp.classList.toggle('act',act.has(i))});
-  hint();$('wKeep').style.visibility=rs.length?'visible':'hidden'}
+  hint();$('wKeep').style.visibility=rs.length?'visible':'hidden';$('wClear').style.opacity=rs.length?1:0;$('wClear').style.pointerEvents=rs.length?'':'none'}
+$('wClear').onclick=()=>{cur.sel.clear();paint()};
 function hint(extra){const rs=runs(),n=rs.filter(r=>!r.v).length,v=rs.length-n;
-  $('scHint').textContent=extra||(rs.length?`${n} ${n===1?'image':'images'}${v?` · ${v} ${v===1?'action':'actions'}`:''} · ${MAX_ALL} at most`:'choose images that stand out. tap a word, or drag across a phrase')}
+  $('scHint').textContent=extra||(rs.length?`${n} ${n===1?'image':'images'}${v?` · ${v} ${v===1?'action':'actions'}`:''} · ${MAX_ALL} at most`:`up to ${MAX_ALL}`)}
 $('wBack').onclick=()=>{if(cur.rec){cur=null;openLog();return} /* a dream from the book goes back to the book */typing(true);$('tellT').value=cur.text;$('tellQ').textContent='change anything that isn’t right';$('tellKeep').textContent='KEEP';delete cur.toks;show('tell')};
 $('wKeep').onclick=()=>{audio();
-  const pool=runs().map(r=>({w:r.w,v:r.v,lemma:r.lemma,toks:r.toks,lines:[]}));if(!pool.length)return;
+  const pool=runs().map(r=>({w:r.w,v:r.v,lemma:r.lemma,toks:r.toks,lines:((cur.items||[]).find(x=>x.toks.join()===r.toks.join())||{lines:[]}).lines}));if(!pool.length)return; /* back to choosing and on again: what you wrote for an image stays with it */
   cur.items=pool;cur.plan=passes(pool.length);cur.step=0;cur.t=Date.now();
   startRecord();
   wake(true);show('visit');try{$('lineIn').focus({preventScroll:true})}catch(e){} /* the keyboard opens from this tap and stays */
@@ -516,6 +556,7 @@ function commit(){const v=$('lineIn').value.trim();if(!v||vPhase!=='open')return
   const d=document.createElement('div');d.textContent=v;const L=$('lines');[...L.children].forEach(c=>c.style.color='');d.style.color='var(--ink)';L.appendChild(d);
   while(L.children.length>6)L.removeChild(L.firstChild);$('lineIn').value=''}
 $('lineIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commit()}});
+$('vBack').onclick=()=>{commit();cancelAnimationFrame(vRaf);clearTimeout(vT);vPhase='';document.body.classList.remove('bare');$('lineIn').blur();wake(false);openWords()}; /* choices can be changed after beginning, too */
 $('vSkip').onclick=()=>{commit();visit(cur.step+1)};
 
 /* ---- 4 · gathered: the dream back, your words beneath each image ---- */
@@ -535,20 +576,23 @@ function finishVisits(){cancelAnimationFrame(vRaf);clearTimeout(vT);bell(1);$('l
 function startRecord(){const tk=cur.toks.map(t=>[t.text,t.pre,t.post,t.si]);
   if(cur.rec&&J.dreams.includes(cur.rec)){cur.rec.toks=tk;cur.rec.read=Date.now();saveRecord();return} /* a dream from the book: its own entry */
   const r={at:Date.now(),text:cur.text,audio:cur.audio||null,toks:tk,words:[],part:'',intent:lastNight(),read:Date.now()};
-  if(cur.pretend)r.pretend=true;J.dreams.push(r);cur.rec=r;delete J.draft;saveRecord()}
+  if(cur.pretend)r.pretend=true;J.dreams.push(r);cur.rec=r;saveRecord()}
 function saveRecord(){if(!cur||!cur.rec)return;cur.rec.words=cur.items.map(i=>({w:i.w,v:i.v,toks:i.toks,lines:i.lines.slice()}));save()}
-function keepDream(part){if(!cur.rec)startRecord();cur.rec.part=part||'';saveRecord();
-  delete J.draft;save();cur=null;$('partIn').blur();drawHome();show('home')}
+function keepDream(part){if(!cur.rec)startRecord();cur.rec.part=part||'';saveRecord();cur=null;$('partIn').blur();drawHome();show('home')}
 /* ---- the log: a quiet record of every dream; tap one to read it again ---- */
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function when(ms){const d=new Date(ms),h=d.getHours();return `${MON[d.getMonth()]} ${d.getDate()} · ${(h%12)||12}:${String(d.getMinutes()).padStart(2,'0')}${h<12?'am':'pm'}`}
-function openLog(){const L=$('logList'),ds=J.dreams.filter(d=>!d.test).slice().reverse();
-  L.innerHTML=ds.length?ds.map((d,k)=>{const toks=(d.toks||[]).map((t,i)=>({text:t[0],pre:t[1],post:t[2],si:t[3],i}));
-    const full=toks.length?gatherHtml(toks,d.words||[]):'<p>'+(d.text?esc(d.text):'<i>a recording, not yet written out</i>')+'</p>';
-    return `<div class="e"><div class="d">${when(d.at)}${d.intent?' · after an intention':''}${d.pretend?' · pretend':''}</div><div class="w">${(d.words||[]).map(w=>esc(w.w)).join(' · ')||`<button class="interp" data-at="${d.at}">interpret</button>`}</div>${d.part?`<div class="pt">${esc(d.part)}</div>`:''}<div class="full">${full}</div></div>`}).join('')
-    :'<div class="none">your dreams will gather here</div>';
+/* v0.23 (Kevin, Dec 23): every dream shows its words as soon as it's told, with "interpret" beside the ones not interpreted yet */
+const read=d=>!!d.part||(d.words||[]).some(w=>(w.lines||[]).length);
+function openLog(){const L=$('logList'),ds=J.dreams.filter(d=>!d.test).slice().reverse(),half=(J.draft||'').trim();
+  const row=(d,b)=>`<div class="r"><div class="d">${d}</div>${b}</div>`;
+  $('logIdea').hidden=!ds.length;
+  L.innerHTML=(half?`<div class="e">${row('half told',`<button class="interp" data-half="1">go on</button>`)}<div class="tx">${esc(half)}</div><div class="full"><p>${esc(half)}</p></div></div>`:'')+ds.map(d=>{const toks=(d.toks||[]).map((t,i)=>({text:t[0],pre:t[1],post:t[2],si:t[3],i})),ok=read(d),tx=d.text||d.draft||'';
+    const full=toks.length&&ok?gatherHtml(toks,d.words||[]):'<p>'+(tx?esc(tx):'<i>a recording. Tap interpret, and it’s written out</i>')+'</p>';
+    return `<div class="e">${row(`${when(d.at)}${d.intent?' · after an intention':''}${d.pretend?' · pretend':''}`,ok?'':`<button class="interp" data-at="${d.at}">interpret</button>`)}${ok&&(d.words||[]).length?`<div class="w">${d.words.map(w=>esc(w.w)).join(' · ')}</div>`:''}<div class="tx">${tx?esc(tx):'a recording, not yet written out'}</div>${d.part?`<div class="pt">${esc(d.part)}</div>`:''}<div class="full">${full}</div></div>`}).join('')
+    ||'<div class="none">your dreams will gather here</div>';
   L.querySelectorAll('.e').forEach(e=>e.onclick=()=>e.classList.toggle('open'));
-  L.querySelectorAll('.interp').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const d=J.dreams.find(x=>x.at===+b.dataset.at);if(d)interpret(d)});
+  L.querySelectorAll('.interp').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(b.dataset.half){cur={};toTyping();show('tell');return}const d=J.dreams.find(x=>x.at===+b.dataset.at);if(d)interpret(d)});
   L.scrollTop=0;show('log')}
 $('logB').onclick=openLog;$('lName').onclick=()=>{drawHome();show('home')};
 $('gKeep').onclick=()=>keepDream($('partIn').value.trim());
