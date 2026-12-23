@@ -125,7 +125,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <script src="droplet.js"></script>
 <script>
 {
-const VERSION='3.00',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.01',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -271,7 +271,7 @@ const APPS=[ // in the order they open; where each sits is POS above (Kevin, Dec
 ];
 const ORIENT={id:'orient',page:'orient.html'}; // the lessons
 const FLOW={id:'flow',page:'../flow/index.html'};
-const OPENP={id:'open',page:'open.html'},DREAMP={id:'dream',page:'../dream/index.html'},GATHERP={id:'gather',page:'gather.html'}; /* gather (Kevin, Dec 21): the one-phone prototype, from dev */ /* dream (Kevin, Dec 21: everything combined): its own page, from origin's list; same storage, so saved dreams carry over */ /* open (Kevin, Dec 21): an exploration apart from the six, from origin's list */ /* flow (Dec 20): its own full-screen page in a frame, opened from its lesson once wonder's 7 are through; /flow/ still works alone */
+const OPENP={id:'open',page:'open.html'},DREAMP={id:'dream',page:'../dream/index.html'},GATHERP={id:'gather',page:'gather.html'},INCENSEP={id:'incense',page:'incense.html'}; /* incense (Dec 23): opened from its sign on bloom's page */ /* gather (Kevin, Dec 21): the one-phone prototype, from dev */ /* dream (Kevin, Dec 21: everything combined): its own page, from origin's list; same storage, so saved dreams carry over */ /* open (Kevin, Dec 21): an exploration apart from the six, from origin's list */ /* flow (Dec 20): its own full-screen page in a frame, opened from its lesson once wonder's 7 are through; /flow/ still works alone */
 const ANG=[-90,-30,30,90,150,210];
 /* the pairs (Kevin, Dec 17): each practice sits across orient from its partner, on one axis. arrive ↔ become (stillness ↔ action),
    notice ↔ know (openness ↔ focus), wonder ↔ witness (self ↔ another). The first of each pair steps clockwise from the top;
@@ -326,8 +326,8 @@ const seenOf=id=>{try{return localStorage.getItem('referent-home-seen-'+id)}catc
 if(!H.m69){H.m69=1;['arrive','begin','look','rest','ask'].forEach(id=>{const j=read('referent-home-'+id);
   if(j&&j.seenHow&&seenOf(id)==null)try{localStorage.setItem('referent-home-seen-'+id,String(j.howAt!==undefined?j.howAt:0))}catch(e){}});save()}
 let lessonNext=null;
-window.referentCanGo=id=>{if(id==='open'||id==='dream'||id==='gather')return true;if(id==='flow')return !!window.referentSevenAll();const a=APPS.find(x=>x.id===id);return !!a&&lit(a)};
-window.referentGo=id=>{const a=id==='flow'?FLOW:id==='open'?OPENP:id==='dream'?DREAMP:id==='gather'?GATHERP:APPS.find(x=>x.id===id);if(!a||!window.referentCanGo(id))return;const o=frames.orient;opening=false;if(o)o.classList.remove('on');open(a)}; /* from a lesson straight into its practice (Kevin, Dec 20) */
+window.referentCanGo=id=>{if(id==='open'||id==='dream'||id==='gather')return true;if(id==='incense')return !!window.referentIncenseOpen();if(id==='flow')return !!window.referentSevenAll();const a=APPS.find(x=>x.id===id);return !!a&&lit(a)};
+window.referentGo=id=>{const a=id==='flow'?FLOW:id==='open'?OPENP:id==='dream'?DREAMP:id==='gather'?GATHERP:id==='incense'?INCENSEP:APPS.find(x=>x.id===id);if(!a||!window.referentCanGo(id))return;const o=frames.orient;opening=false;if(o)o.classList.remove('on');open(a)}; /* from a lesson straight into its practice (Kevin, Dec 20) */
 window.referentLesson=id=>{const i=id==='flow'?APPS.length:APPS.findIndex(a=>a.id===id); /* flow's lesson follows the six in origin */if(i<0)return;Object.values(frames).forEach(f=>f.classList.remove('on'));lessonNext=i;open(ORIENT)};
 /* before the first lesson has been read, orient is white and the circle isn't: that's where to press first */
 const first=()=>!H.all&&seenOf('arrive')==null;
@@ -379,7 +379,7 @@ function make(a){
   let f=frames[a.id];
   if(!f){f=document.createElement('iframe');f.className='frame';f.title='referent · '+a.id;
     f.setAttribute('allow','camera; microphone; screen-wake-lock; autoplay; fullscreen');
-    f.ready=new Promise(ok=>{f.addEventListener('load',()=>{if(a.id==='flow'||a.id==='dream'){setTimeout(ok,120);return} /* flow and dream lay themselves out on the whole screen */try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}#name{right:auto!important;left:2px!important}html.emb{overflow:hidden}html.emb body{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fk,1))!important;overflow:visible!important}#holdArea::before,#camHold::before,#home.screen::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(var(--cy,0px)*-1)}html.emb #stage,html.emb #stg{overflow:visible!important}#holdS::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(282px - 413px - var(--cy,0px))}#holdArea:has(~#mins)::before{bottom:calc(var(--cy,0px)*-1 - 46px)}#devb{top:calc(var(--fy,0px)/var(--fk,1)*-1)!important;margin-right:calc(-1 * var(--cr,0px))!important}#name,#again{margin-left:var(--cl,0px)!important;margin-bottom:calc(-1 * var(--cy,0px))!important}#back,#out{margin-right:calc(-1 * var(--cr,0px))!important;margin-bottom:calc(-1 * var(--cy,0px))!important}';fitFrame(f);pin(f) /* names bottom left, the way out bottom right (Kevin, Dec 17) */;f.contentDocument.head.appendChild(st);if(a.id!=='orient'){const nm=f.contentDocument.getElementById('name');if(nm)nm.addEventListener('click',e=>{if(f.contentDocument.body.classList.contains('busy'))return;e.stopImmediatePropagation();e.preventDefault();window.referentLesson(a.id)},true)} /* a practice's name, bottom left, opens its lesson (Kevin, Dec 20) */}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
+    f.ready=new Promise(ok=>{f.addEventListener('load',()=>{if(a.id==='flow'||a.id==='dream'||a.id==='incense'){setTimeout(ok,120);return} /* flow and dream lay themselves out on the whole screen */try{const st=f.contentDocument.createElement('style');st.textContent='#how{display:none!important}#name{right:auto!important;left:2px!important}html.emb{overflow:hidden}html.emb body{transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--fk,1))!important;overflow:visible!important}#holdArea::before,#camHold::before,#home.screen::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(var(--cy,0px)*-1)}html.emb #stage,html.emb #stg{overflow:visible!important}#holdS::before{content:"";position:absolute;top:calc(var(--fy,0px)/var(--fk,1)*-1);left:var(--cl,0px);right:calc(var(--cr,0px)*-1);bottom:calc(282px - 413px - var(--cy,0px))}#holdArea:has(~#mins)::before{bottom:calc(var(--cy,0px)*-1 - 46px)}#devb{top:calc(var(--fy,0px)/var(--fk,1)*-1)!important;margin-right:calc(-1 * var(--cr,0px))!important}#name,#again{margin-left:var(--cl,0px)!important;margin-bottom:calc(-1 * var(--cy,0px))!important}#back,#out{margin-right:calc(-1 * var(--cr,0px))!important;margin-bottom:calc(-1 * var(--cy,0px))!important}';fitFrame(f);pin(f) /* names bottom left, the way out bottom right (Kevin, Dec 17) */;f.contentDocument.head.appendChild(st);if(a.id!=='orient'){const nm=f.contentDocument.getElementById('name');if(nm)nm.addEventListener('click',e=>{if(f.contentDocument.body.classList.contains('busy'))return;e.stopImmediatePropagation();e.preventDefault();window.referentLesson(a.id)},true)} /* a practice's name, bottom left, opens its lesson (Kevin, Dec 20) */}catch(e){}setTimeout(ok,120)},{once:true});setTimeout(ok,2500)});
     f.src=a.page+(a.page.includes('?')?'&':'?')+'v='+VERSION+(a.id==='dream'?'&t='+Date.now():'');$('stage').appendChild(f);frames[a.id]=f} /* dream changes on its own, so its address is always new */
   return f}
 function open(a){
@@ -397,7 +397,7 @@ function open(a){
 /* each practice's corner name calls this: back to the six */
 /* the way out is the practice's own sign, bottom left, mirroring its name bottom right: you step back out through it (Kevin, Dec 17) */
 /* in a practice the way out is an arrow pointing back toward the centre along its axis, bottom right (Kevin, Dec 17) */
-function outFor(a){const k=APPS.indexOf(a);if(k<0&&a!==FLOW&&a!==OPENP&&a!==DREAMP&&a!==GATHERP)return;const d=k<0?0:ANG[POS[k]]+180; /* flow, open and dream use the same corner, so it never shifts between pages (review, Dec 21) */
+function outFor(a){const k=APPS.indexOf(a);if(k<0&&a!==FLOW&&a!==OPENP&&a!==DREAMP&&a!==GATHERP&&a!==INCENSEP)return;const d=k<0?0:ANG[POS[k]]+180; /* flow, open and dream use the same corner, so it never shifts between pages (review, Dec 21) */
   /* the way out is the practice's own sign, bottom right (Kevin, Dec 19: "Arrive should be the circle. Orient is only in the bottom corner one time.") */
   /* rooms and doors (Kevin, Dec 20): the way home from a practice is an arrow pointing back along its axis to the centre, the direction you came from (arrive down, become up) */
   void d;$('out').innerHTML=referentSign.svg('origin','#9a9a9a','arr'); /* doors open outward (Kevin, Dec 20): bottom right is always origin, the way home */
@@ -480,6 +480,8 @@ const poemsRead=()=>{try{return +(window.referentIncense&&window.referentIncense
 /* bloom opens in this order (Kevin, Dec 23): incense, then droplet, then cup, then stream; clockwise round the diamond from the left.
    incense after 7 days of arrive; droplet after 3 poems read; cup after 1 droplet; stream as before. Anything already open stays open (keptOr).
    Until incense's code is in the app (it supplies window.referentIncense), incense stays shut and droplet opens after 7 days of arrive, as before */
+/* incense is in the app (Dec 23): poems read = poems lit, counted from its own storage (incense.html, key referent-home-incense) */
+window.referentIncense={read:()=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^referent-home-incense-lit-/.test(k)&&+localStorage.getItem(k))n++}}catch(e){}return n}};
 const incenseIn=()=>!!window.referentIncense;
 const arrDays=()=>{const j=read('referent-home-arrive');return j?arrTotal(j):0};
 window.referentIncenseOpen=()=>{if(H.all)return true;return keptOr('incense',incenseIn()&&window.referentBloomOpen()&&arrDays()>=OPENS.incenseArrive)};
@@ -603,7 +605,7 @@ referentDroplet.start({open:()=>(window.referentDropletOpen||window.referentBloo
   free:()=>!H.open&&$('test').hidden&&$('hint').hidden&&!$('opening')&&!($('rs')&&!$('rs').hidden)&&!night.busy(),
   left:()=>{if(!H.open)setTimeout(()=>referentResearch.offer('open'),900)}}); /* a check-in held back for the droplet comes after it */
 if(!H.open&&!night.wake()&&!referentDroplet.due())setTimeout(()=>referentResearch.offer('open'),300); /* dream mode: the closed eye comes before anything */ /* 'open': reflect may come first in the morning and evening (Dec 22) */ /* a check-in that's due, on the home as it opens */
-if(H.open){const a=H.open==='orient'?ORIENT:H.open==='flow'?FLOW:H.open==='open'?OPENP:H.open==='dream'?DREAMP:H.open==='gather'?GATHERP:APPS.find(x=>x.id===H.open);if(a&&a.page&&(a===ORIENT||a===OPENP||a===DREAMP||a===GATHERP||(a===FLOW?window.referentCanGo('flow'):lit(a)))){opening=false;open(a)}} /* a running flow carries on after a reload, as a sit does */
+if(H.open){const a=H.open==='orient'?ORIENT:H.open==='flow'?FLOW:H.open==='open'?OPENP:H.open==='dream'?DREAMP:H.open==='gather'?GATHERP:H.open==='incense'?INCENSEP:APPS.find(x=>x.id===H.open);if(a&&a.page&&(a===ORIENT||a===OPENP||a===DREAMP||a===GATHERP||(a===INCENSEP&&window.referentIncenseOpen())||(a===FLOW?window.referentCanGo('flow'):lit(a)))){opening=false;open(a)}} /* a running flow carries on after a reload, as a sit does */
 /* updates wait for a fresh open (Kevin, Dec 22: a reload on the way home flashed in front of him): on launch, or on coming back after the app has been away a long while */
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}render();if(hiddenAt&&Date.now()-hiddenAt>30*60e3)checkUpdate();hiddenAt=0});
 /* updates: Safari and GitHub Pages can keep an old copy for a while. On opening (and on coming back to the six),

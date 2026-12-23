@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>referent · incense</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#faf9f6;font-family:-apple-system,BlinkMacSystemFont,"Inter",Helvetica,sans-serif;overflow:hidden;overscroll-behavior:none}
+/* one card everywhere, for reading and for writing. Its shape comes from the smallest iPhone with its keyboard up.
+   Type is sized from the card's width, so the same amount fits on every phone.
+   --u is a 390th of the screen's width, the unit of the app's pages. The table is 45% of the way down the screen, with the words below it.
+   --d is how far the drawing moves down to get there, --top is where the words start. While writing, both are higher, so the page clears the keyboard */
+#app{--u:calc(min(100vw,430px)/390);--w:min(100vw - 40px,380px);--h:calc(var(--w)*.69);--in:calc(var(--w)*.065);--d:calc(45dvh - var(--u)*112);--top:calc(var(--d) + var(--u)*130);
+  position:relative;height:100dvh;max-width:430px;margin:0 auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;outline:none}
+#head{position:absolute;top:0;left:0;right:0;transform:translateY(var(--d));transition:opacity .4s}
+#sign,#asign{display:block;width:100%;overflow:visible}
+
+.page{position:absolute;inset:0;padding-top:var(--top);display:flex;flex-direction:column;align-items:center;opacity:0;pointer-events:none;transition:opacity .9s ease}
+.page.on{opacity:1;pointer-events:auto}
+p{font-size:16px;line-height:1.55;color:#a3a3a3;margin:0 0 12px;max-width:310px;text-wrap:balance}
+/* the word, at the bottom left: white until the instructions have been opened once, then grey, like the app's other words */
+#name{position:absolute;left:calc(var(--u)*24 - 12px);bottom:calc(22px + env(safe-area-inset-bottom));font-size:15px;z-index:4;border:0;padding:0 12px;color:#faf9f6;opacity:0;pointer-events:none;transition:opacity .6s,color .6s}
+#name.on{opacity:1;pointer-events:auto}#name.seen{color:#8f8d88}
+/* the instructions: the sign, the name and the words where become's are on its page in origin */
+#about{display:block;padding:0;background:#000;z-index:3;transition-duration:.5s}
+#asign text{font-size:35px;fill:#faf9f6}
+#about div{position:absolute;top:calc(var(--u)*184);left:calc(var(--u)*34);right:calc(var(--u)*30);opacity:0;transition:opacity .4s}#about div.on{opacity:1}
+#about div p{font-size:calc(var(--u)*17.5);line-height:1.5;color:#b0b0ab;max-width:none;margin:0 0 calc(var(--u)*14)}
+#about nav{position:absolute;left:0;right:0;bottom:44px;display:flex;justify-content:center;gap:9px}#about nav i{width:5px;height:5px;border-radius:50%;background:#4a4a48}#about nav i.on{background:#faf9f6}
+
+button{font:inherit;font-size:13px;color:#a3a3a3;background:none;border:1px solid #444;border-radius:22px;min-height:44px;padding:0 15px}
+[hidden]{display:none!important}
+button:focus-visible{outline:2px solid #faf9f6}
+#paper,#desk{position:relative;flex:none;width:var(--w);height:var(--h)}
+.sheet,#desk textarea{position:absolute;inset:0;padding:calc(var(--w)*.058) var(--in);background:#000;color:#faf9f6;border:1.5px solid transparent;border-radius:4px;text-align:center;font:400 calc(var(--w)*.048)/1.4 -apple-system,BlinkMacSystemFont,"Inter",Helvetica,sans-serif;text-rendering:geometricPrecision;overflow:hidden}
+.outlined :is(.sheet,#desk textarea){border-color:#5c5c59}
+.sheet{display:flex;flex-direction:column}
+#gate p{font-size:calc(var(--u)*18);line-height:1.5;color:#faf9f6;text-align:center;margin:calc(var(--u)*14) 0 0}
+.sheet div+div{margin-top:.6em}.sheet div{white-space:pre-wrap;overflow-wrap:anywhere;text-wrap:balance}
+#desk textarea{width:100%;height:100%;margin:0;resize:none;outline:none;user-select:text;-webkit-user-select:text;touch-action:manipulation;caret-color:#faf9f6}#desk textarea::placeholder{color:#8f8d88;opacity:1}
+.foot{text-align:center;transition:opacity .6s}.foot p{font-size:14px;margin:18px auto 12px}
+#piece.going .foot{opacity:0}
+/* it comes up out of the black, the edge and the words together */
+.fresh #paper{animation:come 1.6s ease-out both}.fresh .foot{animation:come 1.2s 1.4s ease-out both}
+@keyframes come{from{opacity:0}}
+</style></head><body>
+<main id="app" tabindex="0">
+  <header id="head"><svg id="sign" viewBox="0 0 390 180" role="img" aria-label="incense"></svg></header>
+  <section class="page" id="gate"><p>1 poem a day.<br>It burns while you read it.</p></section>
+  <section class="page" id="piece">
+    <div id="paper"><div class="sheet main"></div></div>
+    <div class="foot"><p>hold to close</p></div>
+  </section>
+  <section class="page" id="end"><p id="ep"></p></section>
+  <button id="name">incense</button>
+  <section class="page" id="about" role="dialog" aria-label="incense, instructions"><svg id="asign" viewBox="0 0 390 180" aria-hidden="true"></svg>
+    <div><p>Hold to light.</p><p>Read 1 poem per day.</p></div>
+    <div><p>Incense is designed to give you 1 poem a day.</p><p>It is not something to keep.</p><p>It is here, and then it’s gone.</p></div>
+    <nav><i></i><i></i></nav></section>
+</main>
+<script src="poems.js"></script>
+<script>
+{
+/* incense (from the demo v0.31, Dec 23): nothing is sent or fetched. The poems come with the app (poems.js), one a day, in order. The stick rests on a thin line, like a table, with the words under it, and it's what you hold. The poem appears where those words were (Kevin, Dec 22). The word is at the bottom left, and touching it opens the instructions, laid out like become's page (Kevin, Dec 22).
+   One stick, one piece a day (Kevin). It burns down to a little ash, which stays until the next morning, when there's a new stick.
+   A piece fits one small page. Unlit, it waits until this person opens it. Lit, it burns for SECONDS at most (Kevin), by the clock, and sooner if it's closed.
+   Closing is a 3-second hold (suggested); letting go early keeps it */
+const SECONDS=90,LIGHT=3000,CLOSE=3000,KEY='referent-home-incense';
+/* the poems: window.referentPoems, a list of {id, lines}. Empty until Kevin picks them; then the page says "Nothing is waiting." */
+const PIECES={};for(const p of window.referentPoems||[])PIECES[p.id]=p.lines;
+const IDS=Object.keys(PIECES);
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,LIFE=SECONDS*1e3,main=document.querySelector('.main');
+const mem={},get=k=>{try{return localStorage.getItem(KEY+k)??mem[k]}catch(e){return mem[k]}},put=(k,v)=>{mem[k]=v;try{localStorage.setItem(KEY+k,v)}catch(e){}};
+let kind=get('-kind')||'',mode='gate',g=0,held=false,phase=0,prev=0,lit0=0,ash=0,late=false,c=0; /* c: how long the reader has been holding to close */
+const over=()=>lit0+LIFE-Date.now();
+const waiting=()=>IDS.filter(k=>!+get('-lit-'+k)),today=()=>new Date().toDateString();
+/* the piece on the stick: the one lit today, or else the first that hasn't been. So an unlit one is still there tomorrow */
+const todays=()=>IDS.find(k=>get('-day-'+k)===today())||waiting()[0]||'';
+
+/* The sign (Kevin, Dec 22): a plain line, the stick, standing in the middle of an otherwise empty page. A really tiny flame grows while you press.
+   Once it's lit the flame itself stretches and thins into the smoke, one shape all the way, which moves slowly like a snake, and pieces break off it and dissolve: small ones often, near the tip; now and then a large one, from as low as the middle (Kevin, Dec 22).
+   Neither ever touches the stick, which burns down under them to a small heap of ash.
+   left: how much of the stick remains, 1 to 0. ash: the heap, 0 to 1. flame: its size, 0 to 1. turn: how far the flame has become smoke, 0 to 1. smoke: 1 once it has. lift: the smoke leaving at the end, 0 to 1. t: ms of movement */
+const LINE=112,TALL=60,THICK=3.6,X0=195,NAME=168,WORD=33,AIR=7,TABLE=120,OUTLINE=false,FLAME=9,HEAP=8;
+/* The smoke's pieces. tip: how high the unbroken part reaches, 0 to 1. A break takes everything above it: usually a speck, rarely up to half the smoke.
+   The piece drifts up a little faster than the smoke, so a gap opens, and the smoke grows back to its height. Bigger pieces take longer to dissolve */
+const puff={tip:1,cut:-1e4,next:900,last:0,bits:[]};
+function drift(t,grown){const p=puff,dt=Math.min(60,Math.max(0,t-p.last));p.last=t;
+  if(grown<1){p.tip=grown;p.bits=[];p.cut=-1e4;p.next=t+300;return p}
+  p.tip=Math.min(1,p.tip+dt*.00017);p.bits=p.bits.filter(b=>t-b.t<b.life);for(const b of p.bits){b.a+=dt*.00033;b.b+=dt*.00033}
+  if(t>=p.next){const s=Math.min(.04+.52*Math.random()**7,p.tip-.4);
+    if(s>.03){p.bits.push({a:p.tip-s,b:p.tip,s,t,life:700+Math.min(1500,s*4200)});p.tip-=s;p.cut=t}
+    p.next=t+260+480*Math.random()+Math.max(0,s)*2200}
+  return p}
+const heap=k=>k<.03?'':`<path d="M${-15*k} ${LINE}C${-8*k} ${LINE} ${-6*k} ${LINE-HEAP*k} 0 ${LINE-HEAP*k}S${8*k} ${LINE} ${15*k} ${LINE}Z" fill="#faf9f6"/>`;
+function sign(t,{left=1,ash=0,flame=0,turn=0,smoke=0,lift=0}={}){const tip=LINE-TALL*left,base=Math.min(tip,LINE-HEAP*ash)-AIR,n=v=>v.toFixed(2);let o=heap(ash);
+  if(TALL*left>THICK)o+=`<path d="M0 ${LINE-THICK/2}V${n(tip+THICK/2)}" stroke="#faf9f6" stroke-width="${THICK}" stroke-linecap="round"/>`;
+  const S=46,X=k=>9*Math.min(1.1,k*1.5)*Math.sin(k*6.4-t/750),point=(v,far)=>far?Math.sqrt(Math.max(0,Math.min(1,v/far))):1,thin=k=>.75*Math.max(0,1-k)**.6+.3;
+  if(flame>.03){ /* one shape, from teardrop to thread: it grows taller, its round belly thins, and the snake's sway comes in from the tip down */
+    const f=still?0:Math.sin(t/310)*.6+Math.sin(t/173)*.4,m=ease(turn,0,.75),h=(FLAME*(1+.07*f)*(1-m)+S*turn*m+FLAME*(1-turn)*m)*flame,L=[],R=[],N=60;
+    if(turn)Object.assign(puff,{tip:1,cut:-1e4,next:t+500,last:t,bits:[]});
+    for(let i=0;i<=N;i++){const v=(i/N)**1.5,k=v*h/S,belly=v<.27?Math.sqrt(1-((.27-v)/.27)**2):(1+Math.cos(Math.PI*(v-.27)/.73))/2,w=FLAME*.31*flame*belly*(1-m)**1.4+thin(v)*point(1-v,.16)*m,at=v=>X(v*h/S)*m+.8*f*v*v*(1-m)*flame,x=at(v),y=base-v*h,dx=(at(v+.01)-at(v-.01))/(.02*h),q=Math.hypot(dx,1);
+      L.push(n(x-w/q)+' '+n(y-w*dx/q));R.unshift(n(x+w/q)+' '+n(y+w*dx/q))}
+    o+=`<path d="M${L.join('L')}L${R.join('L')}Z" fill="#faf9f6"/>`}
+  if(smoke>0&&lift<1){const end=lift*.45,p=still?{tip:smoke,cut:-1e4,bits:[]}:drift(t,smoke);
+    /* one stretch of smoke, from height a to b, thinning toward the top; ta and tb are how gradually its ends come to a point */
+    const strip=(a,b,ta,tb,slim)=>{const N=Math.max(6,Math.ceil((b-a)*44)),L=[],R=[];
+      for(let i=0;i<=N;i++){const k=a+(b-a)*i/N,x=X(k),y=base-k*S-lift*10,dx=(X(k+.01)-X(k-.01))/(.02*S),q=Math.hypot(dx,1),
+          w=thin(k)*slim*point(k-a,ta)*point(b-k,tb);
+        L.push(n(x-w/q)+' '+n(y-w*dx/q));R.unshift(n(x+w/q)+' '+n(y+w*dx/q))}
+      return`<path d="M${L.join('L')}L${R.join('L')}Z" fill="#faf9f6"/>`};
+    o+=`<g opacity="${n(1-ease(lift,.3,1))}">`;
+    if(p.tip>end)o+=strip(end,p.tip,0,.02+.14*ease(t-p.cut,0,500),1);
+    for(const b of p.bits){const v=(t-b.t)/b.life,m=(b.a+b.b)/2;
+      o+=`<g opacity="${n((1-v)**1.2)}">`+(b.s<.075?`<circle cx="${n(X(m))}" cy="${n(base-m*S-lift*10)}" r="${n((.75+b.s*3)*(1-.45*v))}" fill="#faf9f6"/>`
+        :strip(b.a+b.s*.2*v,b.b-b.s*.2*v,b.s*(.1+.4*v),b.s*(.1+.4*v),1-.3*v))+'</g>'}
+    o+='</g>'}
+  return o}
+const frac=()=>mode==='burning'?from*(1-ash):lit0?Math.max(0,Math.min(1,over()/LIFE)):1;
+const ease=(v,a,b)=>{const c=Math.max(0,Math.min(1,(v-a)/(b-a)));return c*c*(3-2*c)};
+function draw(){const f=frac(),
+    now=mode==='gate'?{flame:ease(g,250,LIGHT-200)}:mode==='end'?{left:0,ash:kind?1:0}:mode==='smoke'?{left:0,ash:1,smoke:1,lift:ash}
+      :{left:f,ash:Math.sqrt(1-f),...(mode==='lighting'?{flame:1,turn:ease(out,0,2300)}:{smoke:1})};
+  const k=mode==='piece'?Math.min(1,c/CLOSE)*TABLE:0,y=LINE+.75; /* the table; while you hold to close, it turns white from the stick outward */
+  $('sign').innerHTML=`<g transform="translate(${X0})"><path d="M${-TABLE} ${y}H${TABLE}" stroke="#5c5c59" stroke-width="1.5"/>${k?`<path d="M${-k} ${y}H${k}" stroke="#faf9f6" stroke-width="2"/>`:''}${sign(phase,now)}</g>`;
+  if(mode==='piece'||mode==='lighting'||mode==='burning')main.style.opacity=mode==='burning'?dim*(1-ease(ash,0,.9)):glow(f);
+  if(mode==='piece')$('piece').querySelector('.foot').style.opacity=glow(f)<.2?0:''} /* the hint leaves before the card does */
+/* the card dims as the stick runs out: full light for most of the burn, then slowly down to black with the last of it (suggested) */
+const glow=f=>ease(f,0,.25);let dim=1;
+const show=id=>{document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id===id));$('name').classList.toggle('on',['gate','end'].includes(id));};
+
+function gate(){g=0;held=false;late=false;lit0=0;put('-kind',kind=todays());
+  if(!kind)return end();
+  lit0=+get('-lit-'+kind)||0;late=!!lit0&&over()<=0;
+  if(+get('-gone-'+kind)||late)return end();
+  if(lit0)return open();
+  mode='gate';draw();show('gate')}
+function end(){mode='end';$('ep').textContent=kind?'':'Nothing is waiting.';draw();show('end');setTimeout(()=>{if(mode==='end')sheets([])},1000)} /* burned: only the ash, until the morning */
+
+/* the instructions: how to, then what it is, like the practices. A touch or a swipe goes on, and after the last page closes it */
+let ab=-1,ax=0;
+$('name').classList.toggle('seen',!!+get('-seen'));
+function about(i){ab=i>1||i<0?-1:i;held=false;if(ab<0){put('-seen',1);$('name').classList.add('seen')}
+  else{const burned=mode==='end';$('asign').innerHTML=`<g transform="translate(47)">${sign(0,burned?{left:0,ash:kind?1:0}:{})}</g><text x="${WORD}" y="${NAME}">incense</text>`;
+    document.querySelectorAll('#about div').forEach((e,j)=>e.classList.toggle('on',j===ab));document.querySelectorAll('#about nav i').forEach((e,j)=>e.classList.toggle('on',j===ab))}
+  $('about').classList.toggle('on',ab>=0)}
+$('name').onclick=()=>about(ab<0?0:-1);
+$('about').onpointerdown=e=>{ax=e.clientX};$('about').onpointerup=e=>about(e.clientX-ax>40?ab-1:ab+1);
+
+/* lit: the flame turns to smoke by itself, still held or not (Kevin); then the poem comes up below */
+let out=0;
+function light(){mode='lighting';out=0;lit0=Date.now();put('-lit-'+kind,lit0);put('-day-'+kind,today());show('')}
+function lighting(dt){if(!still)phase+=dt;out+=dt;if(out>2600)return open();
+  draw()}
+const sheets=t=>document.querySelectorAll('.sheet').forEach(s=>{s.textContent='';for(const v of t){const b=document.createElement('div');b.textContent=v;s.append(b)}});
+function open(){const fresh=mode==='lighting';$('piece').classList.remove('going');c=0;
+  sheets(PIECES[kind]||[]);mode='piece';held=false;$('piece').classList.toggle('fresh',fresh&&!still);draw();show('piece')}
+
+/* the end: whatever is left of the stick burns down quickly and the card goes dark with it; then the last of the smoke lifts away */
+const BURN=2600,SMOKE=2800;let from=1;
+function burn(){if(mode!=='piece')return;from=frac();dim=glow(from);mode='burning';ash=0;c=0;held=false;put('-gone-'+kind,1);$('piece').classList.remove('fresh');$('piece').classList.add('going')}
+
+function frame(now){const dt=Math.min(60,now-prev);prev=now;
+  if(mode==='gate'){g=held?g+dt:Math.max(0,g-dt*3);if(!still)phase+=dt;draw();if(g>=LIGHT)light()}
+  else if(mode==='lighting')lighting(dt);
+  else if(mode==='piece'){if(!still)phase+=dt;c=held?c+dt:Math.max(0,c-dt*3);draw();
+    if(over()<=0){late=true;burn()}else if(c>=CLOSE)burn()}
+  else if(mode==='burning'){ash=from<.02?1:Math.min(1,ash+dt/BURN);if(!still)phase+=dt;draw();if(ash>=1){mode='smoke';ash=0}}
+  else if(mode==='smoke'){ash=Math.min(1,ash+dt/SMOKE);phase+=dt;draw();if(ash>=1)end()}
+  requestAnimationFrame(frame)}
+const app=$('app');app.classList.toggle('outlined',OUTLINE); /* the thin card outline, if it's wanted back */
+const up=()=>{held=false};
+app.addEventListener('pointerdown',e=>{if(ab>=0||!(mode==='gate'||mode==='piece')||e.target.closest('button'))return;app.setPointerCapture(e.pointerId);held=true});
+for(const n of['pointerup','pointercancel'])app.addEventListener(n,up);
+addEventListener('blur',up);document.addEventListener('visibilitychange',()=>{if(document.hidden)up()});
+app.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(ab>=0){if(e.code==='Escape')about(-1);else if(e.code==='Space'||e.code==='Enter'){e.preventDefault();about(ab+1)}return}if(e.code==='Space'&&e.target.tagName!=='BUTTON'&&(mode==='gate'||mode==='piece')){e.preventDefault();held=true}});
+addEventListener('keyup',e=>{if(e.code==='Space')up()});
+/* a poem counts as read once it has been lit; the home counts them through referentIncense.read() */
+window.referentRead=()=>IDS.filter(k=>+get('-lit-'+k)).length;
+gate();requestAnimationFrame(n=>{prev=n;frame(n)});
+}
+</script></body></html>
