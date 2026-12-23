@@ -56,6 +56,8 @@ static int count_today(const arrive_t *a) { return count_at(a, day_idx(a)); }
 static int shown_at(const arrive_t *a, int i) { return count_at(a, i) - (a->hide_one && i == day_idx(a) ? 1 : 0); }
 static int shown_today(const arrive_t *a) { return shown_at(a, day_idx(a)); }
 static int started(const arrive_t *a) { return a->j.start_day >= 0; }
+int arrive_need(const arrive_t *a, int i) { return a->j.start_day >= 0 && a->j.start_day + i < a->from3 ? AR_SITS_OLD : AR_SITS; }
+static int need_today(const arrive_t *a) { return arrive_need(a, day_idx(a)); }
 
 static void blank(ar_journal_t *j)
 {
@@ -67,7 +69,7 @@ static void check_end(arrive_t *a)
 {
     if (!started(a) || a->j.closed) return;
     int i = day_idx(a);
-    if (i >= AR_DAYS || (i == AR_DAYS - 1 && count_at(a, AR_DAYS - 1) >= AR_SITS)) { a->j.closed = 1; a->events |= AR_EV_SAVE; }
+    if (i >= AR_DAYS || (i == AR_DAYS - 1 && count_at(a, AR_DAYS - 1) >= arrive_need(a, AR_DAYS - 1))) { a->j.closed = 1; a->events |= AR_EV_SAVE; }
 }
 
 /* ---- the stone outline, rasterised once (the web app's SP path) ---- */
@@ -182,7 +184,7 @@ static void finish(arrive_t *a, int minute)
     a->sitting = 0;
     if (!started(a)) { a->j.start_day = today(a); a->j.closed = 0; }
     int i = day_idx(a);
-    if (i >= 0 && i < AR_DAYS && a->j.count[i] < AR_SITS) {
+    if (i >= 0 && i < AR_DAYS && a->j.count[i] < arrive_need(a, i) && a->j.count[i] < AR_SLOTS) {
         a->j.minute[i][a->j.count[i]] = (uint16_t)minute;
         a->j.count[i]++;
     }
@@ -196,6 +198,12 @@ static void finish(arrive_t *a, int minute)
 }
 
 /* ---- public ---- */
+void arrive_set_from3(arrive_t *a, int32_t day)
+{
+    a->from3 = day;
+    ajump(&a->win_col, count_today(a) >= need_today(a) ? 1 : 0);
+}
+
 void arrive_init(arrive_t *a, const ar_journal_t *saved, uint32_t now, int32_t day, int minute)
 {
     for (unsigned i = 0; i < sizeof *a - sizeof a->stone; i++) ((uint8_t *)a)[i] = 0;
@@ -203,7 +211,7 @@ void arrive_init(arrive_t *a, const ar_journal_t *saved, uint32_t now, int32_t d
     else { a->j.number = 1; blank(&a->j); }
     a->now = now; a->day = day; a->minute = minute;
     ajump(&a->fade, 1); ajump(&a->veil, 0); ajump(&a->win_op, 1);
-    ajump(&a->win_col, count_today(a) >= AR_SITS ? 1 : 0); ajump(&a->grow, 1); ajump(&a->today_g, 1);
+    ajump(&a->win_col, count_today(a) >= need_today(a) ? 1 : 0); ajump(&a->grow, 1); ajump(&a->today_g, 1);
     a->hold_fade.to = 1; a->grow_i = -1; a->cel_day = -1;
     a->last_count = count_today(a);
     build_stone(a);
@@ -222,7 +230,7 @@ void arrive_touch(arrive_t *a, int down, uint32_t now)
         a->ring_left = 0;                     /* a touch stops the bell */
         if (a->starting || a->veiled || a->holding) return;
         int can_begin = !started(a) || a->j.closed;   /* the puck has no report: after 21 days a slow hold begins the next journey */
-        int can_sit = started(a) && !a->j.closed && count_today(a) < AR_SITS;  /* after the 7th sit the stone rests until tomorrow */
+        int can_sit = started(a) && !a->j.closed && count_today(a) < need_today(a);  /* after the 3rd sit the stone rests until tomorrow */
         if (!a->sitting && !can_begin && !can_sit) return;
         a->holding = 1; a->hold_t0 = now; a->hold_was_sitting = a->sitting;
         a->hold_d = (!a->sitting && can_begin) ? AR_BEGIN_MS : AR_HOLD_MS;
@@ -267,8 +275,8 @@ uint32_t arrive_tick(arrive_t *a, uint32_t now, int32_t day, int minute)
         a->phase = 0; a->veiled = 0; a->hide_one = 0;
         int n = count_today(a);
         a->fresh = n > a->last_count; a->last_count = n;
-        if (a->fresh && n <= AR_SITS) { a->grow_i = n - 1; a->grow.from = 0; a->grow.to = 1; a->grow.t0 = now; a->grow.dur = 1400; a->grow.curve = C_GROW; }
-        if (a->fresh && n == AR_SITS) {   /* the 7th: a light travels the ring to today */
+        if (a->fresh && n <= need_today(a)) { a->grow_i = n - 1; a->grow.from = 0; a->grow.to = 1; a->grow.t0 = now; a->grow.dur = 1400; a->grow.curve = C_GROW; }
+        if (a->fresh && n == need_today(a)) {   /* the 3rd: a light travels the ring to today */
             int t = day_idx(a);
             a->celebrating = 1; a->cel_day = t; a->cel_t0 = now + 1200 + 500; a->cel_d = pm_min(2600, 900 + t * 90);
             ajump(&a->today_g, 0);
@@ -287,7 +295,7 @@ uint32_t arrive_tick(arrive_t *a, uint32_t now, int32_t day, int minute)
 
     /* the window dot: grey, white once the day is complete; it gives way to the breath (0.9 s) */
     aset(&a->win_op, a->sitting ? 0 : 1, now, 900, C_EASE);
-    aset(&a->win_col, shown_today(a) >= AR_SITS ? 1 : 0, now, 900, C_EASE);
+    aset(&a->win_col, shown_today(a) >= need_today(a) ? 1 : 0, now, 900, C_EASE);
 
     /* the bell again, every 3 s */
     if (a->ring_left > 0 && (int32_t)(now - a->ring_next) >= 0) { a->ring_left--; a->ring_next += 3000; a->events |= AR_EV_BELL; }
@@ -333,7 +341,7 @@ void arrive_render(arrive_t *a, uint8_t *fb)
             continue;
         }
         if (!st) continue;   /* before a journey only the stone shows */
-        int n = shown_at(a, i), full = n >= AR_SITS;
+        int n = shown_at(a, i), full = n >= arrive_need(a, i);
         float op = fade;
         if (full) disc(fb, x, y, dot, AR_SOFT, op);
         else ring(fb, x, y, dot - .8f * S, lw16, AR_DIM, op, 1);
@@ -370,14 +378,14 @@ void arrive_render(arrive_t *a, uint8_t *fb)
         disc(fb, wx, wy, (wr - 4 * S) * scale, AR_INK, op * in);
     }
 
-    /* the 7 */
+    /* the 3 (app 2.93): upper right, bottom, upper left, filling clockwise; on a day from before the change, the old 7 */
     {
-        int n = shown_today(a);
-        for (int i = 0; i < AR_SITS; i++) {
-            float an = (-90 + (i + .5f) * 360 / 7.0f) * PM_PI / 180, r = (WRu + 19) * S;
+        int n = shown_today(a), m = st ? need_today(a) : AR_SITS;
+        for (int i = 0; i < m; i++) {
+            float an = (-90 + (i + .5f) * 360.0f / m) * PM_PI / 180, r = (WRu + 19) * S;
             float x = wx + r * pm_cos(an), y = wy + r * pm_sin(an);
             if (a->starting) {
-                float shown = wave(pm_clamp(e / 3600, 0, 1), AR_SITS, i), out = fe > 0 ? wave(fp, AR_SITS, i) : 0;
+                float shown = wave(pm_clamp(e / 3600, 0, 1), m, i), out = fe > 0 ? wave(fp, m, i) : 0;
                 float lit = shown * (1 - out), rr = (3.2f + .8f * lit) * S;
                 disc(fb, x, y, rr, AR_INK, shown * lit);
                 ring(fb, x, y, rr, lw14, AR_DIM, shown * (1 - lit), 1);
@@ -386,10 +394,10 @@ void arrive_render(arrive_t *a, uint8_t *fb)
             if (!st) continue;
             if (i < n) {
                 float g = (i == a->grow_i) ? av(&a->grow, now) : 1;
-                disc(fb, x, y, 4 * S * g, AR_INK, fade);
+                disc(fb, x, y, 4.6f * S * g, AR_INK, fade);
             } else {
                 int next = i == n && st && !a->j.closed;   /* the next sit: a white rim (v0.68) */
-                ring(fb, x, y, 3.2f * S, lw14, next ? AR_INK : AR_DIM, fade, 1);
+                ring(fb, x, y, 3.7f * S, lw14, next ? AR_INK : AR_DIM, fade, 1);
             }
         }
     }
@@ -427,11 +435,11 @@ void arrive_test_next_day(arrive_t *a)
 {
     if (a->sitting) cancel_sit(a);
     a->j.day_off++; a->events |= AR_EV_SAVE; a->last_count = count_today(a);
-    ajump(&a->win_col, count_today(a) >= AR_SITS ? 1 : 0);
+    ajump(&a->win_col, count_today(a) >= need_today(a) ? 1 : 0);
 }
 void arrive_test_quick_sit(arrive_t *a)
 {
-    if (a->sitting || a->veiled || a->starting || !started(a) || a->j.closed || count_today(a) >= AR_SITS) return;
+    if (a->sitting || a->veiled || a->starting || !started(a) || a->j.closed || count_today(a) >= need_today(a)) return;
     int n = count_today(a);
     finish(a, 390 + n * 125);
 }

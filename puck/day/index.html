@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#151413">
+<title>a day on the puck · sketch</title>
+<style>
+@font-face{font-family:Outfit;src:url(../doorway/fonts/Outfit.ttf) format("truetype");font-weight:100 900;font-display:block}
+:root{color-scheme:dark}
+html,body{margin:0;background:#151413;color:#8a8682;font:14px/1.45 Outfit,-apple-system,sans-serif}
+main{max-width:720px;margin:0 auto;padding:18px 14px 50px;display:flex;flex-direction:column;align-items:center;gap:10px}
+h1{font-weight:400;font-size:20px;color:#faf9f6;margin:0}
+p{margin:0;max-width:640px}
+canvas{width:min(92vw,540px);aspect-ratio:720/860;display:block}
+#bar{display:flex;gap:12px;align-items:center;width:min(92vw,540px)}
+#bar button{font:inherit;color:#faf9f6;background:none;border:1px solid #3a3734;border-radius:20px;padding:4px 14px;cursor:pointer}
+#bar input{flex:1}
+</style></head>
+<body><main>
+<h1>a day on the puck, alone</h1>
+<p>A design sketch, not the firmware. arrive 3 × 3 minutes, become 2 × 7 minutes, know 1 × 12 minutes, and noticing spoken aloud. The sits are shortened here; everything else is at its real pace.</p>
+<canvas id="cv" width="720" height="860"></canvas>
+<div id="bar"><button id="pp">pause</button><input id="sc" type="range" min="0" max="1000" value="0"></div>
+</main>
+<script>
+/* ---- the puck's screen: 466 px across, drawn into an offscreen canvas, then set into the case ---- */
+const N=466,C=233,INK='#f4f2ee',GREY='#6a6764',DIM='#3a3836';
+const scr=document.createElement('canvas');scr.width=scr.height=N;const g=scr.getContext('2d');
+const cv=document.getElementById('cv'),o=cv.getContext('2d');
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>(x=cl(x),x<.5?2*x*x:1-(-2*x+2)**2/2),lerp=(a,b,t)=>a+(b-a)*t;
+const span=(p,a,b)=>cl((p-a)/(b-a));
+function dot(x,y,r,c,a=1){if(r<=0||a<=0)return;g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill();g.globalAlpha=1}
+function ring(x,y,r,c,w,a=1){if(r<=0||a<=0)return;g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.stroke();g.globalAlpha=1}
+function arc(x,y,r,a0,a1,c,w,a=1){if(a<=0)return;g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.arc(x,y,r,a0,a1);g.stroke();g.globalAlpha=1}
+function line(x1,y1,x2,y2,c,w,a=1){if(a<=0)return;g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.globalAlpha=1}
+
+/* ---- the day's three signs, each with its own parts (k = scale) ---- */
+const FK=1.6,POS={arrive:[C,C-104],become:[C+92,C+60],know:[C-92,C+60]};
+function sArrive(x,y,k,n,a,opt={}){                    // 3 sits: the window, and 3 small circles round it
+  ring(x,y,20*k,n>=3?INK:GREY,2.6*Math.sqrt(k),a);
+  for(let i=0;i<3;i++){const an=(-90+(i+.5)*120)*Math.PI/180,px=x+33*k*Math.cos(an),py=y+33*k*Math.sin(an);
+    if(i<n)dot(px,py,4.6*k*(i===n-1&&opt.grow!=null?ease(opt.grow):1),INK,a);
+    else ring(px,py,3.7*k,i===n&&opt.next?INK:GREY,1.6*Math.sqrt(k),a)}
+  if(opt.breath!=null){const s=.3+.7*opt.breath;dot(x,y,16*k*s,INK,a*(.12+.8*opt.breath))}}
+const BL=[[-30,9,14,9],[-14,-9,30,-9]];
+function sBecome(x,y,k,n,a,opt={}){                    // 2 things: two staggered lines
+  BL.forEach(([x1,y1,x2,y2],i)=>{const X1=x+x1*k,Y1=y+y1*k,X2=x+x2*k,Y2=y+y2*k;
+    if(i<n)line(X1,Y1,X2,Y2,INK,4*Math.sqrt(k),a);
+    else{line(X1,Y1,X2,Y2,i===n&&opt.next?'#8d8985':DIM,3*Math.sqrt(k),a);
+      if(i===n&&opt.prog!=null)line(X1,Y1,lerp(X1,X2,opt.prog),Y2,INK,4*Math.sqrt(k),a)}})}
+function sKnow(x,y,k,done,a,opt={}){                   // 1 sit of 12 minutes: four arcs and the dot
+  const c=done?INK:GREY;for(let q=0;q<4;q++){const a0=(-79+q*90)*Math.PI/180;arc(x,y,24*k,a0,a0+1.18,c,2.6*Math.sqrt(k),a)}
+  dot(x,y,(opt.shrink!=null?8.5*(1-opt.shrink)+.6:8.5)*k,done||opt.shrink!=null?INK:GREY,a)}
+/* the centre: noticing. a small grey point; each thing said aloud today leaves a dot round it */
+function sNotice(n,a,sw){dot(C,C,5+(sw||0),sw?INK:GREY,a);for(let i=0;i<n;i++){const an=(-90+i*40)*Math.PI/180;dot(C+17*Math.cos(an),C+17*Math.sin(an),2.4,INK,a)}}
+/* the edge: 21 days, 8 already full, today (9) rimmed */
+const TODAY=8;
+function edge(a,todayFill=0,light=null){for(let i=0;i<21;i++){const an=-Math.PI/2+2*Math.PI*(i+.5)/21,x=C+212*Math.cos(an),y=C+212*Math.sin(an);
+  if(i<TODAY)dot(x,y,6,'#bdb9b3',a);else if(i===TODAY){ring(x,y,6,INK,2.2,a);dot(x,y,6*todayFill,INK,a)}else ring(x,y,5.4,GREY,1.6,a)}
+  if(light!=null){const an=-Math.PI/2+2*Math.PI*(light+.5)/21;dot(C+212*Math.cos(an),C+212*Math.sin(an),9,INK,.9)}}
+
+/* ---- the day, as a list of scenes; S is what's done so far ---- */
+const S0={a:0,b:0,k:0,n:0};
+const K0=1;
+function face(S,a=1,except=null,next=true){            // the puck at rest: the day itself
+  edge(a);sNotice(S.n,a);
+  const nx=S.a<3||S.b<2||S.k<1;
+  if(except!=='arrive')sArrive(...POS.arrive,FK,S.a,a,{next:next&&S.a<3});
+  if(except!=='become')sBecome(...POS.become,FK,S.b,a,{next:next&&S.b<2});
+  if(except!=='know')sKnow(...POS.know,FK,S.k>=1,a)}
+const K=2.6;                                            // a chosen sign's size in the middle
+function focus(S,which,p,draw){                         // tap: the sign comes to the middle, the rest fade
+  const e=ease(p),[x0,y0]=POS[which];face(S,1-e*.82,which);
+  draw(lerp(x0,C,e),lerp(y0,C,e),lerp(FK,K,e))}
+function unfocus(S,which,p,draw){focus(S,which,1-p,draw)}
+const holdRing=(p,a=1)=>{ring(C,C,150,DIM,3,a);arc(C,C,150,-Math.PI/2,-Math.PI/2+2*Math.PI*ease(p),INK,5,a)};
+const bell=(p)=>{ring(C,C,lerp(150,205,p),INK,2,(1-p)*.7)};
+const voice=t=>.35+.65*Math.abs(Math.sin(t*7.3)*Math.sin(t*2.1+1));
+const sitArc=(p,a=1)=>arc(C,C,150,-Math.PI/2,-Math.PI/2+2*Math.PI*p,DIM,3,a);
+
+const SC=[];const sc=(d,cap,f,after)=>SC.push({d,cap,f,after});
+/* morning */
+sc(3.5,'morning. The puck shows the day, nothing done yet: arrive at the top, become and know below, the point in the middle for noticing. No words, no numbers.',(p,S)=>face(S));
+/* arrive 1 */
+const arriveSit=(label,fast)=>{
+  sc(fast?1:1.4,label,(p,S)=>focus(S,'arrive',p,(x,y,k)=>sArrive(x,y,k,S.a,1,{next:true})));
+  sc(fast?1.6:3,'hold 3 seconds: a ring draws round.',(p,S)=>{face(S,.18,'arrive');sArrive(C,C,K,S.a,1,{next:true});holdRing(p)});
+  sc(fast?2:4.5,'3 minutes (shortened): the window breathes, the rest goes quiet.',(p,S)=>{face(S,.18*(1-span(p,0,.2)),'arrive');sArrive(C,C,K,S.a,1-.85*span(p,0,.2),{});
+    const t=p*(fast?2:4.5);dot(C,C,16*K*(.3+.7*(1-Math.cos(t*2*Math.PI/3))/2),INK,.12+.8*(1-Math.cos(t*2*Math.PI/3))/2);sitArc(p)});
+  sc(fast?1.6:2.6,'a bell. The sit fills in, and the puck goes back to the day by itself.',(p,S)=>{bell(span(p,0,.5));const S2={...S,a:S.a+1};
+    if(p<.45)sArrive(C,C,K,S2.a,1,{grow:span(p,.05,.4)});else unfocus(S2,'arrive',span(p,.45,1),(x,y,k)=>sArrive(x,y,k,S2.a,1,{next:true}))},S=>S.a++);
+};
+arriveSit('tap arrive: it comes to the middle. If you don\u2019t hold within 10 seconds, it goes back.');
+sc(2.5,'at rest: one of arrive\u2019s three is white. The screen sleeps after a minute; lift the puck and the day is there.',(p,S)=>face(S));
+/* notice */
+sc(1.4,'noticing, any time: hold the point in the middle.',(p,S)=>{face(S,1-.8*ease(p));sNotice(S.n,1,ease(p)*10);holdRing(p*0)});
+sc(1.2,'',(p,S)=>{face(S,.2);sNotice(S.n,1,10);holdRing(p)});
+sc(4,'say what you notice. The point swells with your voice; let go and it\u2019s kept.',(p,S)=>{face(S,.2);const t=p*4;dot(C,C,12+60*voice(t)*span(p,0,.1)*(1-span(p,.9,1)),INK);sitArc(p*.35)});
+sc(1.8,'kept: a small dot by the point. It\u2019s never played back unless you ask, and never asked for.',(p,S)=>{const S2={...S,n:S.n+1};face(S2,lerp(.2,1,ease(p)))},S=>S.n++);
+/* become 1 */
+const becomeSit=(fast)=>{
+  sc(fast?1:1.4,'tap become.',(p,S)=>focus(S,'become',p,(x,y,k)=>sBecome(x,y,k,S.b,1,{next:true})));
+  sc(fast?1.2:2,'hold 3 seconds\u2026',(p,S)=>{face(S,.18,'become');sBecome(C,C,K,S.b,1,{next:true});holdRing(p)});
+  if(!fast)sc(3.4,'\u2026then say the one thing you\u2019ll do, aloud (\u201cwash the dishes\u201d). Only you hear it, later, if you want.',(p,S)=>{face(S,.18,'become');sBecome(C,C,K,S.b,.25,{});dot(C,C,10+50*voice(p*3.4)*span(p,0,.1)*(1-span(p,.9,1)),INK)});
+  sc(fast?2:4.5,'7 minutes (shortened), doing only that: the line draws itself slowly across.',(p,S)=>{face(S,.18*(1-span(p,0,.15)),'become');sBecome(C,C,K,S.b,1,{next:true,prog:p});sitArc(p)});
+  sc(fast?1.6:2.4,'a bell, and back to the day.',(p,S)=>{bell(span(p,0,.5));const S2={...S,b:S.b+1};
+    if(p<.4)sBecome(C,C,K,S2.b,1,{});else unfocus(S2,'become',span(p,.4,1),(x,y,k)=>sBecome(x,y,k,S2.b,1,{next:true}))},S=>S.b++);
+};
+becomeSit(false);
+sc(2.2,'midday at rest.',(p,S)=>face(S));
+arriveSit('arrive again: tap, hold, sit.',true);
+/* know */
+sc(1.4,'tap know: one sit of 12 minutes today.',(p,S)=>focus(S,'know',p,(x,y,k)=>sKnow(x,y,k,false,1)));
+sc(2,'hold 3 seconds.',(p,S)=>{face(S,.18,'know');sKnow(C,C,K,false,1);holdRing(p)});
+sc(5,'12 minutes (shortened): only the dot, shrinking to the end.',(p,S)=>{face(S,.18*(1-span(p,0,.15)),'know');sKnow(C,C,K,false,1-span(p,0,.15));dot(C,C,(8.5*(1-p)+.6)*K,INK)});
+sc(2.4,'a bell, and back.',(p,S)=>{bell(span(p,0,.5));const S2={...S,k:1};if(p<.4)sKnow(C,C,K,true,1);else unfocus(S2,'know',span(p,.4,1),(x,y,k)=>sKnow(x,y,k,true,1))},S=>S.k=1);
+becomeSit(true);
+sc(2.4,'afternoon. Only one sit of arrive is left.',(p,S)=>face(S));
+/* noticing again, quickly */
+sc(3,'noticing again: hold the point, speak, let go.',(p,S)=>{const S2=p>.85?{...S,n:S.n+1}:S;face(S2,p<.85?.2:lerp(.2,1,span(p,.85,1)));if(p<.85){holdRing(span(p,0,.3));dot(C,C,10+50*voice(p*3)*span(p,.3,.4)*(1-span(p,.75,.85)),INK)}},S=>S.n++);
+arriveSit('the last of arrive.',true);
+/* the day whole */
+sc(3.2,'the day is whole. Everything gathers into the point\u2026',(p,S)=>{edge(1);const e=ease(span(p,0,.85));
+  Object.entries(POS).forEach(([w,[x,y]])=>{const X=lerp(x,C,e),Y=lerp(y,C,e),k=FK*(1-e);const a=1-span(p,.7,.95);
+    w==='arrive'?sArrive(X,Y,k,3,a):w==='become'?sBecome(X,Y,k,2,a):sKnow(X,Y,k,true,a)});
+  sNotice(Math.round(S.n*(1-e)),1);dot(C,C,5+4*e,INK,e)});
+sc(3,'\u2026and a light travels the ring to today, which fills white.',(p,S)=>{const q=ease(span(p,0,.75));edge(1,span(p,.7,1),p<.75?q*TODAY:null);dot(C,C,9,INK)});
+sc(3.5,'evening at rest: the ring of days and one white point. Nothing more to do, and nothing asks.',(p,S)=>{edge(1,1);dot(C,C,9,INK)});
+/* night */
+sc(1.6,'at night, hold the point:',(p,S)=>{edge(1-.7*p,1);dot(C,C,9,INK);holdRing(p)});
+sc(2.6,'the point opens into an eye\u2026',(p,S)=>{edge(.3*(1-p),1);const e=ease(p);ring(C,C,9+51*e,INK,6);dot(C,C,24*e,'#000');ring(C,C,22*e,INK,2.4,e)});
+sc(3,'\u2026the lid comes down and closes (the night doorway, as in the doorway mockup). The puck sleeps until morning.',(p,S)=>{const e=ease(span(p,0,.7));
+  g.save();g.beginPath();g.ellipse(C,C,150,lerp(95,2,e),0,0,2*Math.PI);g.clip();ring(C,C,60,INK,6);dot(C,C,24,'#000');ring(C,C,22,INK,2.4);g.restore();
+  g.lineCap='round';g.strokeStyle=INK;g.lineWidth=6;g.beginPath();g.ellipse(C,C,150,lerp(95,2,e),0,Math.PI,2*Math.PI);g.stroke();
+  g.lineWidth=4;g.globalAlpha=span(p,.6,1);for(let i=0;i<5;i++){const x=C+(i-2)*48;line(x,C+12,x+(i-2)*4,C+32,INK,4,span(p,.6,1))}g.globalAlpha=1;
+  const fo=span(p,.85,1);if(fo>0){g.fillStyle='rgba(0,0,0,'+fo+')';g.fillRect(0,0,N,N)}});
+
+const TOTAL=SC.reduce((s,x)=>s+x.d,0);
+function at(t){let S={...S0},t0=0;for(const s of SC){if(t<t0+s.d)return {s,p:(t-t0)/s.d,S};if(s.after)s.after(S);t0+=s.d}const s=SC[SC.length-1];return {s,p:1,S}}
+/* ---- the frame: the puck in its warm grey case, the caption under it ---- */
+function wrap(txt,x,y,w,lh){const ws=txt.split(' ');let l='';for(const word of ws){const tl=l?l+' '+word:word;if(o.measureText(tl).width>w&&l){o.fillText(l,x,y);y+=lh;l=word}else l=tl}if(l)o.fillText(l,x,y)}
+function drawAt(t){const {s,p,S}=at(t);g.fillStyle='#000';g.fillRect(0,0,N,N);s.f(p,S);
+  o.fillStyle='#151413';o.fillRect(0,0,720,860);
+  const cx=360,cy=330,R=290;const gr=o.createRadialGradient(cx-90,cy-110,40,cx,cy,R);gr.addColorStop(0,'#a29d95');gr.addColorStop(.6,'#86817a');gr.addColorStop(1,'#77726b');
+  o.fillStyle=gr;o.beginPath();o.arc(cx,cy,R,0,2*Math.PI);o.fill();
+  const r=R*44/56;o.save();o.beginPath();o.arc(cx,cy,r,0,2*Math.PI);o.clip();o.drawImage(scr,cx-r,cy-r,2*r,2*r);o.restore();
+  o.fillStyle='#d8d4ce';o.font='300 25px Outfit';o.textAlign='center';wrap(s.cap||'',360,690,640,34);
+  }
+window.drawAt=drawAt;window.TOTAL=TOTAL;
+/* ---- playing ---- */
+let T=0,last=null,play=!/frame/.test(location.search);const sl=document.getElementById('sc'),pp=document.getElementById('pp');
+pp.onclick=()=>{play=!play;pp.textContent=play?'pause':'play';last=null};
+sl.oninput=()=>{T=sl.value/1000*TOTAL;drawAt(T)};
+function loop(ts){if(play){if(last!=null)T=(T+(ts-last)/1000)%TOTAL;last=ts;sl.value=T/TOTAL*1000;drawAt(T)}requestAnimationFrame(loop)}
+document.fonts.load('300 25px Outfit').then(()=>{drawAt(0);requestAnimationFrame(loop)});
+</script>
+</body></html>
