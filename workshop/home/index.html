@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="referent">
+<meta name="apple-mobile-web-app-title" content="workshop">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<title>referent</title>
+<title>referent workshop</title>
 <style>
 /* referent: the combined app. The home is the six signs standing alone, in a column; each sign opens its
    practice. Everything happens inside the Light Phone's screen (360 x 413), scaled up and centred on the
@@ -60,6 +60,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 #hname{position:absolute;left:14px;bottom:14px;color:var(--info);font-size:12px;pointer-events:none}
 #out svg{width:34px;height:34px;overflow:visible;opacity:.6}#out svg.arr{width:30px;height:30px;opacity:1}#out svg.own{width:30px;height:30px;opacity:.6}
 /* test settings: hold the corner name 5 s */
+#wsTag{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);top:calc(env(safe-area-inset-top,0px) + 12px);font-size:15px;letter-spacing:.04em;color:#faf9f6;pointer-events:none;z-index:5}
 #test{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1));transform-origin:0 0;background:#000;z-index:8;display:flex;align-items:center;justify-content:center}
 #test div{display:flex;flex-direction:column;align-items:flex-start}
 #test button{padding:10px 0;font-size:16px}
@@ -363,7 +364,7 @@ function render(){try{window.referentOpenInOrder&&window.referentOpenInOrder()}c
   $('pips').querySelectorAll('.pip').forEach(p=>{const k=AT[+p.dataset.i],a=APPS[k],ok=done[k]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[k])});
   $('tDev').textContent=dev()?'unlock everything: on':'unlock everything: off';
   $('tReal').textContent='all open, real time: '+(H.all&&!H.tester?'on':'off');
-  $('ver').textContent='referent v'+VERSION+' · '+COPYNAME;$('dev').textContent='dev  v'+VERSION+(COPYNAME==='workshop'?'  workshop':''); /* the version beside dev, so Kevin knows which one he has (Dec 22) */$('build').textContent='v'+VERSION;
+  $('ver').textContent='referent v'+VERSION+' · '+COPYNAME;if(COPYNAME==='workshop'&&!$('wsTag')){const t=document.createElement('div');t.id='wsTag';t.textContent='workshop';document.body.appendChild(t)} /* the workshop says so on its home page, so it's never mistaken for the real app (Dec 23) */$('dev').textContent='dev  v'+VERSION+(COPYNAME==='workshop'?'  workshop':''); /* the version beside dev, so Kevin knows which one he has (Dec 22) */$('build').textContent='v'+VERSION;
   window.referentTester=H.tester;
   bar();try{referentDroplet.top()}catch(e){}
   try{dayState()}catch(e){}

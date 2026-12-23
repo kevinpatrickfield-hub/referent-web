@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en" style="background:#000">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="begin">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>referent · become</title>
+<style>
+/* referent · begin, the iPhone version of the Light Phone tool (light-list). Keep the two in step:
+   VERSION here, versionName in light-list's tool/lighttool.toml. */
+:root{color-scheme:dark;--bg:#000;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845;--row:92px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#000}
+body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+[hidden]{display:none!important}
+.screen{position:fixed;inset:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+/* the screen is the Light Phone's, 360 x 413, scaled up to fit the iPhone: what's tried here fits there */
+#stage{position:fixed;left:50%;top:calc(50% - var(--lift,0px));width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));outline:1px solid #161616;outline-offset:2px}
+/* become (Dec 15, matching the Light tester 0.12): nothing moves between the stone and the list. The stone rests in
+   the middle at arrive's size (128 wide), with the 21 days beneath it once a journey is under way (the two centred
+   together); while the day's 5 are up, the stone and days are gone and the 5 stand alone. Between the two the screen
+   goes to black and back */
+#holdArea{position:absolute;inset:0;z-index:2;touch-action:none}
+/* the stone sits where arrive's does (its centre at y 180), and never moves; the days beneath it */
+#stoneBox{position:absolute;left:50%;top:50%;width:128px;margin:-86px 0 0 -64px;transform:translateY(-26.5px);transition:opacity .6s ease;pointer-events:none}
+#stone{display:block;width:128px;height:auto;overflow:visible}
+#light{opacity:0}
+#openDays{position:absolute;left:50%;top:50%;transform:translate(-50%,85.5px);display:grid;grid-template-columns:repeat(7,17px);gap:9px;pointer-events:none}
+#openDays span{width:17px;height:17px;border-radius:50%;border:1.6px solid var(--grey);opacity:0;position:relative}
+#openDays span i{position:absolute;inset:-1.6px;border-radius:50%;background:var(--ink);transform:scale(0);transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
+#openDays span.first,#openDays span.today{border-color:var(--ink)}
+#openDays span.full{border-color:var(--ink)}#openDays span.full i{transform:scale(1)}
+#openDays span.first{transition:border-color .9s ease,opacity 1.6s ease}
+/* the corners of the box the 21 days fill, there from the first seven on, so you can see the space still to fill (Kevin, Dec 16) */
+#rowLines{position:absolute;left:50%;top:50%;transform:translate(-50%,85.5px);width:173px;height:69px;pointer-events:none;opacity:0}
+#rowLines b{position:absolute;width:12px;height:12px;border:0 solid var(--dim)}
+/* today's 5, alone in the middle: 40 tall, 14 apart, 24 from the sides */
+#list{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;z-index:3}
+.thing{position:relative;height:40px;font-size:14px;border:1.5px solid var(--grey);touch-action:none;border-radius:4px;text-align:left;transition:opacity .6s ease,border-color .6s ease}
+.thing.blank{border-color:rgba(138,135,132,.45)}
+/* written but not yet set: dashed, the words grey, until the screen is held */
+.thing.draft{border-style:dashed;color:var(--grey)}
+.thing.later{border-style:dotted;border-color:rgba(138,135,132,.55);pointer-events:none}.thing.later .w{visibility:hidden} /* still to come today: dotted, empty, waiting (Kevin, Dec 21) */
+.thing .w{position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thing .w span{overflow:hidden;text-overflow:ellipsis}
+/* the fill: a dark grey (a little brighter than before, so you can see where it's at), rounded like the bar */
+.thing .f{position:absolute;inset:-1.5px;border-radius:4px;background:#3c3b39;color:#8a8784;clip-path:inset(0 100% 0 0 round 4px);transition:clip-path .5s linear}
+.thing .f .w{inset:1.5px}
+.thing.run .f{color:var(--ink)}
+.thing.done .f{clip-path:inset(0 0 0 0 round 4px)}
+.thing.done{border-color:#3c3b39}
+/* the hold: the grey outline itself turns white from the left, or drains from the right */
+.thing svg{position:absolute;left:-1.5px;top:-1.5px;width:calc(100% + 3px);height:calc(100% + 3px);pointer-events:none;overflow:visible;clip-path:inset(0 100% 0 0)}
+.thing svg rect{fill:none;stroke:var(--ink);stroke-width:2}
+#list.busy .thing:not(.run){opacity:.35}
+#veil{position:absolute;inset:-2px;background:#000;opacity:0;pointer-events:none;z-index:6}
+#name,#how{z-index:7!important}
+/* the corners: ? bottom left, the name bottom right */
+#how{position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:3;touch-action:none}
+#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(138,135,131,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
+body.fresh #how span{color:var(--ink)}
+#write .ex{margin:10px 20px 0;color:#6a6764;font-size:13px;line-height:1.5;transition:opacity .4s ease}#write .ex.off{opacity:0}
+#name{position:absolute;bottom:0;right:2px;padding:12px 12px;z-index:3;color:var(--info);font-size:12px;transition:opacity .9s ease}
+#name.hide span{opacity:0}
+#name span{transition:opacity .9s ease}
+#short{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:var(--dim);font-size:10px}
+.instant,.instant *{transition:none!important}
+/* overlays */
+.page{position:fixed;inset:0;background:#000;z-index:5;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);display:flex;flex-direction:column}
+.bar{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;height:56px;flex:none}
+.bar button{height:52px;display:grid;place-items:center}
+.bar .t{text-align:center;color:var(--grey);font-size:15px}
+#write input{display:block;width:calc(100% - 40px);margin:18px 20px 0;background:none;border:0;border-bottom:1px solid var(--dim);color:var(--ink);font:inherit;font-size:20px;padding:8px 0;outline:none;caret-color:var(--ink);-webkit-user-select:text;user-select:text}
+#write .go{align-self:flex-end;margin:22px 20px 0;padding:12px 4px;font-size:15px;letter-spacing:.06em}
+.tabs{display:flex;justify-content:center;gap:6px;font-size:14px}
+.tabs button{padding:8px 10px;color:var(--info)}
+.tabs button.on{color:var(--ink)}
+.howbody{flex:1;overflow:auto;padding:18px 28px 28px}
+.step{margin:0 0 22px}.step b{display:block;font-weight:500;font-size:19px;margin-bottom:3px}.step span{color:var(--info);font-size:16px}
+.why p{margin:0 0 18px;color:var(--info);font-size:16px}.why b{color:var(--ink);font-weight:500}
+.why h2{font-weight:400;font-size:26px;margin:0 0 16px}
+.ver{align-self:center;text-align:center;color:var(--dim);font-size:11px;padding:10px 28px 18px;cursor:default}
+#test{z-index:7;align-items:center;justify-content:center}
+#test div{display:flex;flex-direction:column;align-items:flex-start}
+#test button{padding:11px 0;font-size:16px}
+#test .h{color:var(--grey);font-size:13px;margin-bottom:6px}
+#review .scroll{flex:1;overflow:auto;padding:30px 28px 40px;-webkit-overflow-scrolling:touch}
+#grid{display:block;margin:0 auto 18px;width:min(350px,100%);height:auto}
+.poem{margin:40px 0 30px}.poem p{font-size:17px;line-height:1.55;color:var(--ink);margin:0}.rday{margin-top:18px}.rday .d{color:var(--info);font-size:13px}.rday div{font-size:16px;margin-top:2px}
+#again{display:block;margin:34px auto 10px;border:1px solid var(--grey);border-radius:22px;padding:12px 22px;font-size:14px;position:relative;overflow:hidden}
+#again i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(250,249,246,.2)}
+#hint{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:32px;text-align:center}
+.hbox{max-width:300px}.hbox p{margin:0 0 22px;font-size:19px;line-height:1.5}.hbox b{font-weight:500}
+.hbox .sub{color:var(--grey);font-size:16px}.hbox .ok{color:var(--dim);font-size:13px;margin:10px 0 0}
+.shr{width:17px;height:21px;vertical-align:-3px;margin:0 2px}
+/* the ? pages, the report and the test settings stay inside the Light-sized screen too */
+.page.framed{inset:auto;left:50%;top:calc(50% - var(--lift,0px));width:360px;height:413px;transform:translate(-50%,-50%) scale(var(--k,1));padding:0}
+.framed .bar{height:40px}.framed .bar button{height:40px}
+.framed .tabs{font-size:12px}.framed .howbody{padding:10px 24px 12px}
+.plainwrap{height:100%;display:flex;flex-direction:column;justify-content:center}.plain{color:var(--info);font-size:15px;line-height:1.5;margin:0 0 18px}.plain.undo{font-size:12px;opacity:.75;margin:0}
+.framed .step{margin:0 0 11px}.framed .step b{font-size:15px;margin-bottom:1px}.framed .step span{font-size:13px}
+.framed .why p{font-size:13px;margin:0 0 11px}.framed .why h2{font-size:20px;margin:0 0 10px}
+.framed .ver{padding:4px 24px 8px;font-size:10px}
+html.in #stage{outline:none}
+#howBody{overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+#hDots{display:flex;justify-content:center;gap:9px;height:14px;align-items:center}
+#hDots i{width:6px;height:6px;border-radius:3px;background:rgba(138,135,132,.4)}#hDots i.on{background:var(--ink)}
+/* the hold that begins another journey fills the rounded shape itself */
+#again i{border-radius:22px}
+body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease} /* during a practice the corners go; its sign is the only one on screen (Kevin, Dec 19) */
+html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
+</style>
+<script src="words.js"></script>
+</head>
+<body>
+<script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
+<script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
+<main id="stage" aria-label="referent · become">
+  <div id="stoneBox">
+    <svg id="stone" viewBox="-6 0 712 960" aria-hidden="true">
+      <g transform="translate(370 480) scale(2.5) translate(-350 -370)"><circle id="light" cx="350" cy="370" r="96" fill="#faf9f6"/>
+      <g id="lines" stroke-width="19.4" stroke-linecap="round">
+        <g id="baseLines"><line x1="210" y1="440" x2="396.7" y2="440" stroke="#4a4845"/><line x1="256.7" y1="370" x2="443.3" y2="370" stroke="#4a4845"/><line x1="303.3" y1="300" x2="490" y2="300" stroke="#4a4845"/></g>
+        <line class="lit" x1="210" y1="440" x2="396.7" y2="440" stroke="#faf9f6" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/><line class="lit" x1="256.7" y1="370" x2="443.3" y2="370" stroke="#faf9f6" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/><line class="lit" x1="303.3" y1="300" x2="490" y2="300" stroke="#faf9f6" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/> <!-- become: 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20); the hold draws them from the bottom up -->
+      </g>
+    </svg>
+  </div>
+  <div id="list"></div>
+  <div id="short" hidden>short timers</div>
+  <div id="openDays" aria-hidden="true"></div>
+  <div id="rowLines" aria-hidden="true"><b style="left:-13px;top:-13px;border-left-width:1.6px;border-top-width:1.6px"></b><b style="right:-13px;top:-13px;border-right-width:1.6px;border-top-width:1.6px"></b><b style="left:-13px;bottom:-13px;border-left-width:1.6px;border-bottom-width:1.6px"></b><b style="right:-13px;bottom:-13px;border-right-width:1.6px;border-bottom-width:1.6px"></b></div>
+  <div id="holdArea" aria-label="tap to write today's 5; press and hold to begin the day"></div>
+  <div id="veil"></div>
+  <button id="how" aria-label="How this works"><span>?</span></button>
+  <button id="name" aria-label="referent · begin (tap to hide or show)"><span>become</span></button>
+</main>
+
+<section id="write" class="page" hidden>
+  <div class="bar"><button id="wBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#faf9f6" stroke-width="1.8"/></svg></button><div class="t" id="wTitle"></div><span></span></div>
+  <input id="wIn" maxlength="60" autocomplete="off" autocorrect="on" autocapitalize="none" enterkeyhint="next" aria-label="one simple thing">
+  <div class="ex" id="wEx"></div>
+  <button class="go" id="wGo">NEXT</button>
+</section>
+
+<section id="howPage" class="page framed" hidden>
+  <div class="bar"><button id="hBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#faf9f6" stroke-width="1.8"/></svg></button><span></span><span></span></div>
+  <div class="howbody" id="howBody" style="position:relative"></div>
+  <div class="hdots" id="hDots"></div>
+  <div class="ver" id="ver"></div>
+</section>
+
+<section id="review" class="page framed" hidden>
+  <div class="scroll">
+    <svg id="grid" viewBox="0 0 250 125" aria-hidden="true"></svg>
+    <div id="rList"></div>
+    <button id="again"><i></i><span style="position:relative">hold to begin another journey</span></button>
+  </div>
+</section>
+
+<section id="test" class="page framed" hidden>
+  <div>
+    <span class="h" id="tHead"></span>
+    <button id="tShort"></button>
+    <button id="tFill">fill today's list</button>
+    <button id="tNext">next day</button>
+    <button id="tEnd">skip to the end of the journey</button>
+    <button id="tReset">reset everything</button>
+    <button id="tClose">close</button>
+  </div>
+</section>
+
+<div id="hint" hidden role="dialog"></div>
+
+<script>
+{
+window.__t=c=>eval(c); /* for the screenshot tests */
+const VERSION='0.36';
+/* the Light-sized screen scales to fill the iPhone's width (or height, if that's tighter) */
+function fitStage(){
+  const k=window.parent!==window?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))
+  /* centred on the whole iPhone screen, not just the part below the status bar: a home-screen app that
+   still starts below the status bar is lifted by half the strip it lost */
+  const gap=navigator.standalone&&!(window.parent!==window)?Math.max(0,Math.min(80,screen.height-innerHeight)):0;
+  document.documentElement.style.setProperty('--lift',(gap/2)+'px');}
+const stageK=()=>parseFloat(document.documentElement.style.getPropertyValue('--k'))||1;
+fitStage();addEventListener('resize',fitStage);
+/* the journey's length: keep in step with DAYS in light-list's Journal.kt */
+const DAYS=21, ITEM_MAX=60;let THINGS=3; // 3 things, 7 minutes each (Kevin, Dec 15: nari-kiru)
+const HOLD_DELAY=0,LINES_MS=3600, OPEN_MS=2400, HOLD_MS=3000, BEGIN_HOLD_MS=6000, AGAIN_HOLD_MS=3000, TAP_MS=400, TEST_HOLD_MS=15000;
+const SAMPLE=['make the bed','stretch','answer one letter','water the plants','clear the counter'];
+const K='referent-home-begin';
+const $=id=>document.getElementById(id);
+
+/* ---- what it remembers: one small record in this browser; nothing leaves the phone ---- */
+const blank=()=>({start:null,lists:{},closed:false,number:1,off:0,seenHow:false,run:null,nameHidden:false,set:null});
+let J=blank();
+try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
+/* the versions (Kevin, Dec 21): each journey completed opens the next, set in advance: 3 actions of 7 minutes, then 3 of 14, then 1 of 40 */
+/* 2 actions of 7 minutes a day (Kevin, Dec 22; it was 3). Days before the change (J.from2) still needed 3. The numbers live here */
+const BECOME=[2,7];
+const VER=1,VP=[BECOME,[3,14],[1,40]][VER-1];THINGS=VP[0]; /* no deeper versions (Kevin, Dec 22): always 3 actions of 7 minutes; J.number still counts journeys */
+/* the days whose list has been set (held into place); from before v0.14, a list already written counts as set */
+for(const d in J.lists)if(J.lists[d].length>3)J.lists[d]=J.lists[d].slice(0,3); // lists from the 5-thing version (3-thing lists are kept whole)
+if(!Array.isArray(J.set))J.set=Object.keys(J.lists).filter(d=>J.lists[d].length===THINGS&&J.lists[d].every(x=>x.t.trim()));
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
+/* short timers (10 seconds) are for testing and never kept: every launch starts with 5-minute timers */
+let shortT=window.parent!==window&&!!parent.referentTester;
+const timerMs=()=>shortT?10e3:VP[1]*60e3;
+
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return ymd(new Date(y,m-1,d+n))};
+const dayNum=s=>{const [y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const today=()=>{const d=new Date();d.setDate(d.getDate()+J.off);return ymd(d)};
+const dayIndex=()=>J.start?dayNum(today())-dayNum(J.start):0;
+const dateAt=i=>J.start?addDays(J.start,i):null;
+if(!J.from2&&Object.keys(J.lists||{}).length){const t=new Date();t.setDate(t.getDate()+(J.off||0));J.from2=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}}
+const needOn=d=>J.from2&&d<J.from2?3:THINGS; /* actions a day needed: 3 before the change */
+const listAt=d=>J.lists[d]||Array.from({length:THINGS},()=>({t:'',d:false,m:false}));
+const todayList=()=>listAt(today());
+/* time away never undoes anything: the practice waits (Kevin, Dec 22; until then a deeper version left untouched for 7 days ended and the one before returned) */
+const editToday=()=>{const d=today();if(!J.lists[d])J.lists[d]=listAt(d);return J.lists[d]};
+/* one bar to begin; once one action has had its 7 minutes, two more appear (Kevin, Dec 20) */
+const everDone=()=>!!J.ever||(J.number||1)>1||(J.cp||0)>=1||Object.values(J.lists).some(l=>l.some(x=>x.d)); /* J.ever: an action has been done once, kept, as an unfinished day drops out the next day (Dec 22: the first-time single action came back every day) */
+const shown=()=>everDone()?THINGS:1;
+const curIdx=()=>{const l=todayList(),k=l.slice(0,shown()).findIndex(x=>!x.d);return k<0?shown():k}; /* the action now: the first not done */
+const allWritten=l=>l.length>=THINGS&&l.slice(0,shown()).every(x=>x.t.trim());
+const doneCount=i=>{const d=dateAt(i);return d&&J.lists[d]?J.lists[d].filter(x=>x.d).length:0};
+const completeAt=i=>{const d=dateAt(i);return !!d&&doneCount(i)>=needOn(d)};
+const completeToday=()=>!!J.start&&completeAt(dayIndex());
+function checkEnd(lastDay=true){
+  if(!J.start||J.closed)return;
+  const i=dayIndex();
+  if(i>=DAYS||(lastDay&&i===DAYS-1&&completeAt(DAYS-1)))J.closed=true;
+}
+const active=()=>J.start&&!J.closed&&!completeToday();
+const setToday=()=>J.set.includes(today());
+/* the list can be written until the day is set; before a journey, the first list is how it begins. Nothing waits
+   on the ? pages: the white ? only invites */
+const canWrite=()=>!J.closed&&active(); /* the bars are always editable, except the one running (Kevin, Dec 20) */
+const TESTER=window.parent!==window&&!!parent.referentTester;
+const canBeginJourney=()=>!J.start&&!J.closed; /* nothing waits on the how-to having been read: you find a practice by doing it (Kevin, Dec 22) */
+const canSet=()=>canWrite()&&allWritten(todayList());
+const placed=()=>!!J.start&&setToday();
+
+/* ---- sound, light and touch ---- */
+let ac=null,wl=null;
+function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+/* the beep at the end of 7 minutes: two short, soft pips, as on the Light Phone */
+function beep(){if(!ac)return;try{const n=ac.currentTime;[0,.32].forEach(p=>{[[880,.8],[1760,.15]].forEach(([f,a])=>{
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+  g.gain.setValueAtTime(0,n+p);g.gain.linearRampToValueAtTime(a*.45,n+p+.008);g.gain.exponentialRampToValueAtTime(.0001,n+p+.22);
+  o.connect(g).connect(ac.destination);o.start(n+p);o.stop(n+p+.25)})})}catch(e){}}
+function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition='';e.style.opacity=''}});parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}}
+function FADE(p){if(document.body.classList.contains('busy'))return;['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition=p>0?'none':'';e.style.opacity=p>0?String(1-p):''}});try{parent!==window&&parent.referentFade&&parent.referentFade(p)}catch(e){}} /* the hold draws the sign in as the corners fade; let go and they come back (Kevin, Dec 19) */ /* the corners fade while a practice runs (Kevin, Dec 19) */
+async function wake(on){BUSY(on);try{if(on&&navigator.wakeLock&&!wl)wl=await navigator.wakeLock.request('screen');else if(!on&&wl){await wl.release();wl=null}}catch(e){}}
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+document.addEventListener('pointerdown',audio,{once:false,passive:true});
+
+/* a press that is a tap (short) or a hold (ms long), with the hold's progress drawn by draw(0..1) */
+function press(el,{ms,can,draw,onHold,onTap}){
+  let t0=0,raf=0,fired=false,on=false;
+  const stop=()=>{cancelAnimationFrame(raf);on=false};
+  el.addEventListener('pointerdown',e=>{
+    if(e.button>0)return;
+    t0=performance.now();fired=false;on=true;
+    const holdable=can?can():true,dur=typeof ms==='function'?ms():ms;
+    const step=()=>{
+      if(!on)return;
+      const p=Math.max(0,Math.min(1,(performance.now()-t0-HOLD_DELAY)/dur));
+      if(holdable&&draw)draw(p);
+      if(p>=1&&holdable){fired=true;stop();onHold&&onHold()}else raf=requestAnimationFrame(step);
+    };
+    raf=requestAnimationFrame(step);
+  });
+  const up=e=>{
+    if(!on)return;
+    const dt=performance.now()-t0;stop();
+    if(!fired){draw&&draw(0);if(e.type==='pointerup'&&dt<TAP_MS&&onTap)onTap(e)}
+  };
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',up);
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+
+/* ---- the screen ---- */
+const stage=$('stage'),list=$('list'),stoneBox=$('stoneBox'),light=$('light'),veil=$('veil'),openDays=$('openDays');
+let running=null,timer=null,beginning=false,closeT=null;
+
+/* the 21 days, beneath the stone */
+for(let i=0;i<DAYS;i++){const d=document.createElement('span');d.innerHTML='<i></i>';openDays.appendChild(d)}
+/* the 5 */
+const rows=[];
+for(let i=0;i<THINGS;i++){
+  const b=document.createElement('button');b.className='thing';
+  b.innerHTML='<div class="w"><span></span></div><div class="f"><div class="w"><span></span></div></div><svg><rect x="1" y="1" rx="4" ry="4"></rect></svg>';
+  list.appendChild(b);
+  const svg=b.querySelector('svg'),rect=b.querySelector('rect');
+  // the hold: the outline itself turns white from the left (or, on a filling bar, drains from the right)
+  const outline=p=>{
+    if(p>0){const w=svg.clientWidth||b.offsetWidth,h=svg.clientHeight||b.offsetHeight;rect.setAttribute('width',w-2);rect.setAttribute('height',h-2)}
+    svg.style.clipPath='inset(0 '+((1-Math.max(0,Math.min(1,p)))*100).toFixed(2)+'% 0 0)';
+  };
+  const r={b,outline,words:b.querySelectorAll('.w span'),fill:b.querySelector('.f')};
+  rows.push(r);
+  // a hold on a bar starts its 7 minutes; on the filling one it drains the white and empties it.
+  // A tap no longer finishes one early (nari-kiru): only its 7 minutes count; a tap on one not started rewrites it
+  press(b,{ms:HOLD_MS,can:()=>canHold(i),
+    draw:p=>{r.held=p>0;r.outline(running===i?1-p:p)},
+    onHold:()=>{r.held=false;holdThing(i)},
+    onTap:()=>{if(running!==i)edit(i)}});
+}
+
+/* checkpoints (Kevin, Dec 16): every 7 complete days in a row (all 3 things done) is one; a missed day starts the current
+   7 again, keeping the checkpoints passed. J.cp counts them; the first opens look on the home */
+/* the first journey begins with a single day, to learn how it works (Kevin, Dec 16): no days show, only the stone. Once
+   that day is complete the first 7 fade in, day 1 white; each checkpoint (7 complete days in a row) brings the next 7.
+   J.learned is false during that first day (a journey from before this has none, and counts as learned); J.wk is this
+   journey's checkpoints; vis is how many days show */
+let vis=-1,revealing=false;
+const willIntro=()=>J.learned===false||(J.learned===undefined&&!(J.number>1));
+const visTarget=()=>!J.start||J.learned===false?0:Math.min(DAYS,((J.wk||0)+1)*7);
+function paintRowLines(grid,fade,upto){const v=upto===undefined?vis:upto,l=$('rowLines');l.style.transition=fade?'opacity 1.2s ease':'';l.style.opacity=grid&&v>0?1:0}
+function revealDays(from,to){const ds=[...openDays.children],grid=mode()==='empty'||mode()==='done';paintRowLines(grid,true,to);
+  ds.forEach((d,i)=>{if(i>=from&&i<to){d.style.transition='opacity 1.6s ease '+((i-from)*.16)+'s';d.style.opacity=grid?1:0}});
+  setTimeout(()=>{ds.forEach(d=>d.style.transition='');vis=to;revealing=false},1600+(to-from)*160)}
+function syncVis(instant){const t=visTarget();if(vis<0||t<vis){vis=t;return}
+  if(t>vis&&!revealing){const from=vis;revealing=true;setTimeout(()=>revealDays(from,t),instant?50:3000)}}
+function checkpoint(){if(!J.start||J.closed)return;
+  const r=referentRebase({start:J.start,today:today(),maps:[J.lists],complete:d=>!!J.lists[d]&&J.lists[d].filter(x=>x.d).length>=needOn(d)});
+  let ch=false;if(r.moved){J.start=r.start;J.set=Object.keys(J.lists).filter(d=>allWritten(J.lists[d]));ch=true}
+  if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}if(ch)save()}
+window.completeDay=()=>{if(!J.start)return;const l=editToday();l.forEach((x,i)=>{if(!x.t.trim())x.t='thing '+(i+1);x.d=true});J.ever=true;if(!J.set.includes(today()))J.set.push(today());save();render(true)};
+/* the new sign (Dec 23): the bars fill as the day's actions are done: the first fills the bottom bar, the second the other two */
+function nsBars(){const n=J.start?todayList().slice(0,THINGS).filter(x=>x.d).length:0,on=n>=THINGS?3:n>0?1:0;
+  [...document.querySelectorAll('#baseLines line')].forEach((l,k)=>{l.setAttribute('stroke',k<on?'#faf9f6':'#4a4845');l.style.transition='stroke 1.6s ease'})}
+function render(instant){checkpoint();nsBars();
+  if(J.learned===false&&J.start&&completeAt(0)){J.learned=true;save()}
+  syncVis(instant);
+  if(instant)document.body.classList.add('instant');
+  checkEnd(false);
+  const started=!!J.start;
+  document.body.classList.toggle('fresh',!started&&!J.seenHow||!!J.seenHow&&J.howAt!==undefined&&J.howAt!==howStage());
+  if(J.closed){openReview();}else $('review').hidden=true;
+  const l=todayList(),complete=completeToday();
+  light.style.opacity=0;
+  const m=mode();
+  layout(m,instant);
+  const ti=dayIndex();
+  if(!beginning)[...openDays.children].forEach((d,i)=>{
+    d.className=(started&&!J.closed&&i===ti?'today':'')+(started&&completeAt(i)?' full':'');
+    d.querySelector('i').style.transitionDelay=(complete&&i===ti)?'1.4s':'0s';
+  });
+  list.classList.toggle('busy',running!==null);
+  const draft=m==='draft';
+  rows.forEach((r,i)=>{
+    const x=l[i];r.b.style.display=i<shown()?'':'none';
+    r.words.forEach(s=>s.textContent=x.t);
+    r.b.classList.toggle('done',!!x.d);
+    r.b.classList.toggle('blank',!x.t.trim());
+    r.b.classList.toggle('draft',draft);
+    r.b.classList.toggle('later',i>curIdx()&&!x.d);
+    r.b.classList.toggle('run',running===i);
+    r.b.setAttribute('aria-label',(x.t||'empty')+(x.d?', done':running===i?', filling':', hold to start 7 minutes'));
+    if(!x.d)r.fill.style.clipPath='inset(0 '+(running===i?(100-progress()*100):100)+'% 0 0 round 4px)';
+    else r.fill.style.clipPath='';
+    if(!draft&&!r.held)r.outline(running===i?1:0);
+  });
+  $('name').hidden=J.closed&&!(window.parent!==window);
+  $('how').hidden=J.closed;
+  $('short').hidden=!shortT||window.parent!==window;
+  if(instant)requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('instant')));
+}
+const progress=()=>J.run?Math.min(1,(Date.now()-J.run.t)/timerMs()):0;
+
+/* ---- the screen's moments ----
+   none: before a journey, the stone alone in the middle (nothing in its window). empty: a day not yet written: the
+   stone and the 21 days beneath it. draft: the 5 written, not yet set, dashed, alone in the middle (a tap on a line
+   rewrites it). placed: the day set, the list solid. done: the day complete: the stone and the days again, today's
+   filled. Between the list and the stone the screen goes to black and back, with no movement (tester 0.12, Kevin) */
+const mode=()=>J.closed?'closed':!J.start?'none':completeToday()?'done':setToday()||todayList().slice(0,shown()).some(x=>x.t.trim())?'placed':'empty'; /* one at a time (Kevin, Dec 21): the first action written shows the day's boxes, no separate setting */
+const isList=m=>m==='draft'||m==='placed';
+let lastMode=null,layoutT=[];
+function show(m){
+  const ls=isList(m),grid=m==='empty'||m==='done';
+  stoneBox.style.opacity=ls?0:1;
+  $('baseLines').style.opacity=1; /* the sign rests grey in the stone, and the hold draws it white (Kevin, Dec 20) */
+  litAll(m==='done'?1:0);
+  list.style.opacity=ls?1:0;list.style.pointerEvents=m==='placed'||m==='draft'?'':'none';
+  [...openDays.children].forEach((d,i)=>{d.style.transition='';d.style.opacity=grid&&i<vis?1:0});
+  paintRowLines(grid,false);
+  $('holdArea').hidden=!(m==='none'||m==='empty'||m==='draft');
+}
+function layout(m,instant){
+  if(beginning)return;
+  const from=lastMode;
+  if(m===from)return;
+  lastMode=m;
+  layoutT.forEach(clearTimeout);layoutT=[];
+  if(from===null||instant||from==='none'||isList(from)===isList(m)){show(m);return}
+  // to the list: black at once, then the list fades up; back to the stone: fade to black, then up again
+  const toList=isList(m);
+  /* back to the stone a little quicker (Kevin, Dec 22: the corners took too long to come back after a day); the corners stay above the veil */
+  veil.style.transition=toList?'none':'opacity .5s ease';veil.style.opacity=1;
+  layoutT.push(setTimeout(()=>{show(m);veil.style.transition='opacity .8s ease';veil.style.opacity=0;layoutT=[]},toList?300:650));
+}
+/* ---- the stone's 3 lines: the hold that begins a journey fills them one at a time; the hold that opens the
+   writing fills them together; the hold that sets the 5 turns the bars' outlines white ---- */
+const lit=[...document.querySelectorAll('#lines .lit')];
+function litLines(p){lit.forEach((ln,k)=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p*3-k)))})} /* one line at a time, rising */
+function litAll(p){lit.forEach(ln=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p)))})}
+let openOnUp=false;
+const holdMs=()=>!J.start?BEGIN_HOLD_MS:mode()==='draft'?LINES_MS:OPEN_MS;
+press($('holdArea'),{ms:holdMs,
+  can:()=>(canBeginJourney()||canWrite()&&mode()!=='draft')&&!beginning,
+  draw:p=>{const m=mode();FADE(p);if(m==='draft')rows.forEach(r=>r.outline(p));else litLines(p)}, /* one line at a time, from the first touch (Kevin, Dec 17) */
+  onHold:()=>{FADE(0);
+    if(canBeginJourney()){openJourney();return}
+    if(!canWrite())return;
+    if(canSet()){revealDay()}else{openOnUp=true;buzz(120);litAll(1)}
+  },
+  onTap:e=>{
+    if(!J.start)return;
+    if(mode()==='draft'){
+      // a tap on a written line rewrites it; a tap elsewhere does nothing
+      const i=rows.findIndex(r=>{const b=r.b.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom});
+      if(i>=0)edit(i);
+    }else edit(0);
+  }});
+{const openNow=()=>{if(openOnUp){openOnUp=false;edit(0)}};['pointerup','pointercancel','touchend'].forEach(k=>$('holdArea').addEventListener(k,openNow)); /* iPhone can end a long touch with a cancel, not an up: the writing opened on neither (Kevin, Dec 21) */
+  $('holdArea').addEventListener('touchstart',e=>e.preventDefault(),{passive:false});$('holdArea').style.touchAction='none'} /* a long touch is a hold, never a scroll or callout */
+/* if the writing closes before the 5 are written, the lines go grey again */
+function greyLines(){if(mode()==='empty'||mode()==='draft'){lit.forEach(l=>l.style.transition='stroke-dashoffset .4s ease');litAll(0);setTimeout(()=>lit.forEach(l=>l.style.transition=''),450)}}
+/* before a journey, a long hold anywhere begins it: the lines fill slowly; the stone rises as the 21 days come up
+   beneath it in a slow wave, day 1 opens white, and this is the journey's main screen */
+function openJourney(){
+  beginning=true;buzz(250);
+  /* the three lines draw in one after another, as the hold would have drawn them (Kevin, Dec 16: they "just appeared") */
+  lit.forEach((l,k)=>{l.style.transition='stroke-dashoffset .9s ease '+(.2+k*.8)+'s'});void lit[0].getBoundingClientRect();litLines(1);
+
+  const ds=[...openDays.children];
+  const solo=willIntro();
+  ds.forEach((d,i)=>{d.className='';d.style.transition='opacity 1.6s ease '+(i*.16)+'s';d.style.opacity=i<(solo?0:7)?1:0});
+  setTimeout(()=>{ds[0].className='first'},5200);
+  setTimeout(()=>{if(solo)J.learned=false;J.start=today();J.closed=false;J.wk=0;vis=solo?0:7;save();ds[0].className='first today';$('baseLines').style.transition='opacity 1.4s ease';lit.forEach(l=>{l.style.transition='stroke-dashoffset 1.4s ease'});litLines(0)},7400);
+  setTimeout(()=>{lit.forEach(l=>{l.style.transition=''});$('baseLines').style.transition='';ds.forEach(d=>d.style.transition='');beginning=false;lastMode='empty';render()},8900);
+}
+function revealDay(){
+  buzz(250);
+  J.set.push(today());save();
+  rows.forEach(r=>r.outline(0));
+  render();
+}
+
+/* ---- writing the 5: all in one go, then the list appears ---- */
+let editing=null;
+function edit(i){
+  if(!canWrite())return;
+  const l=todayList();
+  if(running===i)return; /* a done bar can be renamed too */
+  if(i>=shown()||i>curIdx())return;editing=i; /* the one now, or one done (to rename); the ones still to come wait, dotted */
+  openWrite();
+}
+/* a few faint examples just below the line, never in it, so they read as examples and not as what to write; different for each of the 3 lines and each day (Kevin, Dec 17) */
+const EXAMPLES=['chop wood','carry water','drink tea','cloud gaze','stargaze','birdwatch','take a walk','doodle','stretch','fold the laundry']; /* Kevin, Dec 22: these ten, only these; nothing digital */
+/* the first day: the first three; after that three of the ten, different each day (ROTATE false: always the first three) */
+const ROTATE=true;
+function examples(){const first=!J.start||today()===J.start;if(!ROTATE||first)return EXAMPLES.slice(0,3);const n=EXAMPLES.length,d=dayNum(today()),o=(d*3)%n;return [0,1,2].map(k=>EXAMPLES[(o+k)%n])}
+function openWrite(){
+  const l=todayList(),i=editing;
+  $('wTitle').textContent=(i+1)+' of '+THINGS;
+  const inp=$('wIn');inp.value=l[i].t;$('wEx').textContent='for example: '+examples().join(' · ');$('wEx').classList.toggle('off',!!inp.value.trim());
+  const last=true; /* one bar at a time */
+  $('wGo').textContent=last?'DONE':'NEXT';
+  inp.enterKeyHint=last?'done':'next';
+  $('write').hidden=false;inp.focus({preventScroll:true});
+}
+function writeDone(text){
+  const i=editing;if(i===null)return;
+  // a blank line doesn't close the writing: it waits for the words
+  if(text!=null&&!text.trim()){$('wIn').focus({preventScroll:true});return}
+  if(text==null){
+    // back: on the first pass it steps back a line; from line 1, or once all 5 are written, it closes
+    const l=todayList();
+    if(!allWritten(l)&&i>0){const v=$('wIn').value.trim();if(v){editToday()[i].t=v.slice(0,ITEM_MAX);save()}editing=i-1;openWrite();return}
+    editing=null;$('write').hidden=true;$('wIn').blur();render();greyLines();return
+  }
+  const l=editToday(),wasWhole=allWritten(l);l[i].t=text.trim().replace(/\n/g,' ').slice(0,ITEM_MAX);save();
+  // a line rewritten in a whole list (before it's set): DONE goes back to the list
+  const next=-1; /* one bar at a time: DONE goes back to the bars */
+  if(next>=0){editing=next;openWrite()}else{editing=null;$('write').hidden=true;$('wIn').blur();buzz(120)}
+  render();
+}
+$('wGo').addEventListener('click',()=>writeDone($('wIn').value));
+$('wIn').addEventListener('input',()=>$('wEx').classList.toggle('off',!!$('wIn').value.trim()));
+$('wIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();writeDone($('wIn').value)}});
+$('wBack').addEventListener('click',()=>writeDone(null));
+
+/* ---- doing: a 3-second hold starts 7 minutes; the rectangle fills, then beeps and stays grey ---- */
+function canHold(i){
+  if(paused()&&running===null)return false;
+  if(!active())return false;
+  const l=todayList();if(i>=shown()||!l[i].t.trim())return false;
+  if(running!==i&&l.slice(0,i).some(x=>!x.d))return false; /* one at a time, in order (Kevin, Dec 21) */
+  return running===i||(!l[i].d&&running===null);
+}
+const paused=()=>false&&(()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}})() /* practices keep going after their first 7 full days (Kevin, Dec 22); the rest while the others opened is off */; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
+function holdThing(i){
+  if(!canHold(i))return;
+  const l=editToday();
+  if(running===i){stopTimer();buzz(30);save();render();return}           // interrupted: empty it, start again
+  if(!setToday())J.set.push(today());
+  J.run={d:today(),i,t:Date.now()};save();buzz(120);startLoop();render();
+}
+function tapThing(i){
+  if(!active()||running!==i)return;
+  const l=editToday();stopTimer();l[i].d=true;l[i].m=false;J.ever=true;afterDone(false);
+}
+function startLoop(){
+  running=J.run.i;wake(true);clearInterval(timer);
+  timer=setInterval(()=>{if(!J.run)return;if(Date.now()-J.run.t>=timerMs())finishTimer();else{const r=rows[running];if(r)r.fill.style.clipPath='inset(0 '+(100-progress()*100)+'% 0 0)'}},500);
+}
+function stopTimer(){clearInterval(timer);timer=null;running=null;J.run=null;wake(false)}
+function finishTimer(){
+  const i=J.run.i;stopTimer();
+  const l=editToday();if(l[i]&&!l[i].d){l[i].d=true;l[i].m=true;J.ever=true;beep();afterDone(true)}else{save();render()}
+}
+function afterDone(timed){
+  const complete=completeToday();
+  buzz(complete?900:timed?400:30);
+  save();render();
+  // on the last day, the day completes on screen first, then the journey closes
+  if(complete&&dayIndex()===DAYS-1){clearTimeout(closeT);closeT=setTimeout(()=>{checkEnd();save();render()},7000)}
+}
+function resumeTimer(){
+  const r=J.run;if(!r||running!==null)return;
+  if(r.d!==today()||J.closed){J.run=null;save();return}
+  if(Date.now()-r.t>=timerMs())finishTimer();else startLoop();
+}
+
+/* ---- the name: a tap hides it; a tap on the same corner brings it back ---- */
+$('name').addEventListener('click',()=>{if(window.parent!==window)return; /* the words never take you out; only the symbol does (Kevin, Dec 19) */J.nameHidden=!J.nameHidden;save();render()});
+
+/* ---- the ? : a tap opens the pages; 5 quick taps, or holding it 15 seconds, opens the test settings ---- */
+let qTimer=0,qOpened=false;
+$('how').addEventListener('pointerdown',()=>{qOpened=false;clearTimeout(qTimer);qTimer=setTimeout(()=>{qOpened=true;openTest()},TEST_HOLD_MS)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('how').addEventListener(ev,()=>clearTimeout(qTimer)));
+/* 5 quick taps on the ? open the test settings; one tap opens the pages after a moment, in case more follow */
+let qTaps=0,qWait=0;
+$('how').addEventListener('click',()=>{
+  if(qOpened)return;
+  clearTimeout(qWait);qTaps++;
+  if(qTaps>=5){qTaps=0;openTest();return}
+  qWait=setTimeout(()=>{qTaps=0;openHow()},350);
+});
+$('how').addEventListener('contextmenu',e=>e.preventDefault());
+const HOW=[
+  ['1 · Begin','Press and hold the screen to start a '+DAYS+'-day journey.'],
+  ['2 · Choose','Each morning, press and hold the screen, and write '+THINGS+' simple things to do today.'],
+  ['3 · Set','Look them over and change any you like. Then press and hold the screen: as the 3 lines fill, the list is set for the day.'],
+  ['4 · Start','Press and hold one, and start. It fills over 7 minutes, then beeps and greys out, finished or not. Hold it to start over.'],
+  ['5 · Complete','When all '+THINGS+' are done, the day fills in. Any 7 full days pass a checkpoint.'],
+];
+const WHY='<div class="why"><h2>by design</h2>'+
+  '<p><b>'+THINGS+' things</b> — enough for a day.</p>'+
+  '<p><b>7 minutes</b> — long enough to become what you\'re doing.</p>'+
+  '<p><b>'+DAYS+' days</b> — long enough to change a habit.</p>'+
+  '<p>The goal isn\'t to finish. It\'s to choose, and to begin. <b>Starting is the practice.</b></p></div>';
+/* three pages, swiped: how this works, why this, and the word, 成り切る (nari-kiru); faint dots, the current one white */
+/* two pages, swiped, nothing scrolls: steps 1-3, steps 4-5. By design and 成り切る (nari-kiru) moved to become's lesson under orient (Dec 16) */
+/* one page, one step: the ? says only what comes next, and changes as you go (Kevin's wording, instructions doc, Dec 17) */
+let hp=0;const NP=2; /* the steps, then tips, swiped to (Kevin, Dec 17) */
+/* the first two lines show from the start (Kevin, Dec 17); the ? turns white whenever its words have changed since it was last opened (J.howAt) */
+const howStage=()=>(J.closed||(J.number||1)>1)?4:!everDone()?0:!Object.keys(J.lists).some(d=>J.lists[d].filter(x=>x.d).length>=needOn(d))?1:((J.cp||0)>=1||J.number>1)?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
+function howText(){const A='Choose '+THINGS+' actions.',B='Give each one your undivided attention for 7&nbsp;minutes.';
+  if(VER>1)return '<div class="plainwrap"><p class="plain">'+(VER===2?'Now 3 actions of 14&nbsp;minutes a day, on 21&nbsp;days.':'Now 1 action of 40&nbsp;minutes a day, on 21&nbsp;days.')+'</p><p class="plain">Each full day counts.</p></div>'; /* each version's line, which relights the ? */ /* the hold is taught once, in arrive; here it's in the tips (Kevin, Dec 17) */
+  const t=[[A,B],[A,B,'Become '+THINGS+' actions in one day.'],['Become '+THINGS+' actions a day, on 7&nbsp;days. Each full day counts.'],['Become '+THINGS+' actions a day, on 21&nbsp;days. Each full day counts.']][howStage()];
+  return '<div class="plainwrap">'+t.map(x=>'<p class="plain">'+x+'</p>').join('')+'</div>'}
+const TIPS='<div class="plainwrap"><p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Hold an action to begin it.</p><p class="plain">Interrupted? Hold it again to start it over.</p></div>';
+function showTab(t){hp=Math.max(0,Math.min(NP-1,t));
+  $('howBody').innerHTML=hp?TIPS:howText();
+  $('hDots').innerHTML=NP<2?'':[...Array(NP)].map((_,k)=>'<i class="'+(k===hp?'on':'')+'"></i>').join('');
+}
+function openHow(){if(window.parent!==window&&parent.referentLesson){parent.referentLesson('begin');return}J.howAt=howStage();save();document.body.classList.remove('fresh');showTab(0);$('ver').textContent='v'+VERSION;$('howPage').hidden=false}
+/* tapping the version 5 times opens the test settings */
+{let n=0,t=0;$('ver').addEventListener('click',()=>{const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=5){n=0;$('hBack').click();openTest()}})}
+/* no hold to begin the first journey: closing the ? pages the first time plays the opening (Kevin, Dec 16) */
+$('hBack').onclick=()=>{$('howPage').hidden=true;const first=!J.seenHow;if(first)firstSeen();else render()};
+function firstSeen(){J.seenHow=true;save();render();if(!J.start&&!J.closed&&!beginning)quietStart()}
+/* Dec 17 (Kevin): closing the ? the first time simply brings in the 3 grey lines, ready for the first hold; no opening */
+function quietStart(){const solo=willIntro();if(solo)J.learned=false;J.start=today();J.closed=false;J.wk=0;vis=solo?0:7;save();
+  const ds=[...openDays.children];ds.forEach((d,i)=>{d.className=i?'':'first today';d.style.opacity=i<(solo?0:7)?1:0});
+  $('baseLines').style.transition='opacity 1.4s ease';litLines(0);lastMode='empty';render();setTimeout(()=>{$('baseLines').style.transition=''},1500)}
+{let x0=null;const hb=$('howPage');hb.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+ hb.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(dx<-60)showTab(hp+1);else if(dx>60)showTab(hp-1);x0=null})}
+
+/* ---- the end of the journey: the dots, then everything that was done ---- */
+let POEM=null;
+function openReview(){
+  const g=$('grid');g.setAttribute('viewBox','0 0 '+DAYS*25+' '+THINGS*25);let s='';
+  for(let d=0;d<DAYS;d++)for(let k=0;k<THINGS;k++){
+    const l=J.lists[dateAt(d)],on=l&&l[k]&&l[k].d,cx=12.5+d*25,cy=12.5+k*25;
+    s+=on?'<circle cx="'+cx+'" cy="'+cy+'" r="7.5" fill="#faf9f6"/>':'<circle cx="'+cx+'" cy="'+cy+'" r="6.9" fill="none" stroke="#5a5856" stroke-width="1.2"/>';
+  }
+  g.innerHTML=s;
+  const fmt=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+  /* the ending (Kevin, Dec 22): everything you did, read once, like a poem. Lowercase, a full stop each, no dates. Seen once, it doesn't come back */
+  if(POEM==null)POEM=!J.poemSeen;
+  if(POEM){if(!J.poemSeen){J.poemSeen=true;save()}const rl=$('rList');rl.innerHTML='';rl.className='poem';
+    for(let d=0;d<DAYS;d++)(J.lists[dateAt(d)]||[]).filter(x=>x.t.trim()&&x.d).forEach(x=>{const p=document.createElement('p');let t=x.t.trim();t=t[0].toLowerCase()+t.slice(1);if(!/[.!?]$/.test(t))t+='.';p.textContent=t;rl.appendChild(p)});
+    $('grid').style.display='none';$('review').hidden=false;return}
+  $('grid').style.display='';$('rList').className='';
+  let h='';
+  for(let d=0;d<DAYS;d++){
+    const date=dateAt(d),l=(J.lists[date]||[]).filter(x=>x.t.trim()&&x.d);
+    if(!l.length)continue;
+    h+='<div class="rday"><span class="d">day '+(d+1)+' · '+fmt(date)+'</span>'+l.map(x=>'<div></div>').join('')+'</div>';
+  }
+  const rl=$('rList');rl.innerHTML=h;
+  // the words go in as text, never as markup
+  let n=0;const els=rl.querySelectorAll('.rday div');
+  for(let d=0;d<DAYS;d++){const l=(J.lists[dateAt(d)]||[]).filter(x=>x.t.trim()&&x.d);l.forEach(x=>{els[n++].textContent=x.t})}
+  $('review').hidden=false;
+}
+press($('again'),{ms:AGAIN_HOLD_MS,draw:p=>{$('again').querySelector('i').style.width=(p*100)+'%'},
+  onHold:()=>{$('again').querySelector('i').style.width='0';J.start=null;J.lists={};J.closed=false;J.run=null;J.number++;delete J.poemSeen;stopTimer();save();location.reload()}}); /* the next version: its own number of bars and minutes */
+
+/* ---- test settings ---- */
+function openTest(){$('tHead').textContent='test settings · v'+VERSION;$('tShort').textContent='short timers (10 seconds): '+(shortT?'on':'off');$('test').hidden=false}
+const closeTest=()=>{$('test').hidden=true};
+$('tShort').onclick=()=>{shortT=!shortT;openTest();render()};
+$('tFill').onclick=()=>{if(canWrite()){const l=editToday();l.forEach((x,k)=>{if(!x.t.trim())x.t=SAMPLE[k]});save()}closeTest();render()};
+$('tNext').onclick=()=>{stopTimer();J.off++;save();render(true)};
+$('tEnd').onclick=()=>{stopTimer();if(!J.start)J.start=today();J.off+=Math.max(0,DAYS-dayIndex());checkEnd();save();closeTest();render(true)};
+// reset in place: reloading a home-screen web app can leave iOS on a blank white page
+$('tReset').onclick=()=>{stopTimer();J=blank();J.set=[];save();closeTest();editing=null;$('write').hidden=true;$('howPage').hidden=true;$('review').hidden=true;
+  layoutT.forEach(clearTimeout);layoutT=[];lastMode=null;openOnUp=false;render(true)};
+$('tClose').onclick=closeTest;
+$('test').addEventListener('click',e=>{if(e.target.id==='test')closeTest()});
+
+/* ---- first visit: in Safari, how to add it to the home screen; at home, the beep ---- */
+{
+  const standalone=window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  const SHARE='<svg class="shr" viewBox="0 0 20 24" aria-label="Share"><path d="M10 2v13M5.5 6.5 10 2l4.5 4.5M6.5 10H3v12h14V10h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  const VOL='<p class="sub">Make sure your volume is up.<br>A beep ends each 7 minutes.</p>';
+  let seenVol=false;try{seenVol=localStorage.getItem('referent-home-vol')==='1'}catch(e){}
+  const h=$('hint');
+  if(window.parent!==window){}else if(ios&&!standalone){
+    h.innerHTML='<div class="hbox"><p>Tap '+SHARE+' Share, then <b>Add to Home Screen</b>, and open referent · begin from there.</p>'+VOL+'<p class="ok">tap to close</p></div>';
+    h.hidden=false;
+  }else if(standalone&&!seenVol){
+    h.innerHTML='<div class="hbox">'+VOL+'<p class="ok">tap to begin</p></div>';
+    h.hidden=false;
+  }
+  h.onclick=()=>{h.hidden=true;if(standalone)try{localStorage.setItem('referent-home-vol','1')}catch(e){}};
+}
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){resumeTimer();if(running!==null)wake(true);render()}});
+setInterval(()=>{if(running===null&&!beginning)render()},60000);
+checkEnd();save();
+resumeTimer();
+/* the doorway (Kevin, Dec 17): the ? opens this practice's lesson in orient, which holds the how-to and tips.
+   Orient reads them here, and marks the stage it showed (referent-home-seen-begin); reading it back turns the ? grey,
+   and the first time, once this page is showing, starts quietly as closing the ? used to */
+window.referentHowNow=()=>({stage:howStage(),text:(()=>{const d=document.createElement('div');d.innerHTML=howText();return [...d.querySelectorAll('p')].map(p=>p.innerHTML)})(),tips:['Hold an action to begin it.','Interrupted? Hold it again to start it over.']});
+function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-home-seen-begin')}catch(e){}
+  if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full){firstSeen()}}else if(full)render()}
+window.referentShown=()=>lessonSync(true);
+lessonSync(false);
+render(true);
+/* the tester's 'play the sign': the hold's animation on its own, then back */
+window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>litAll(p))(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>litAll(mode()==='done'?1:0),1400)};requestAnimationFrame(step)};
+/* the tester's 'play the opening': the hold that begins a journey, then the opening itself. A journey under way is
+   set aside for it and put back afterwards */
+const runP=(ms,f,done)=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/ms);f(p);if(p<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)};
+window.demoOpening=()=>{if(beginning)return;const keep=J.start?JSON.stringify(J):null;
+  J=Object.assign(blank(),{seenHow:true,set:[]});lastMode=null;render(true);
+  $('baseLines').style.opacity=0;runP(BEGIN_HOLD_MS,litLines,()=>{openJourney();
+    if(keep)setTimeout(()=>{J=Object.assign(blank(),JSON.parse(keep));save();lastMode=null;render(true)},11000)})};
+}
+</script>
+<script src="paper.js"></script>
+<script>referentPaper(document.querySelector('#review .scroll'));referentPaper(document.querySelector('.howbody'))</script>
+</body>
+</html>
