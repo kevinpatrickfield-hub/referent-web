@@ -265,7 +265,8 @@ const bare=g=>referentSign.svg(SN[g]); /* every sign at one stroke weight, from 
 const cpOf=id=>{const j=read('referent-home-'+id);return j?(j.cp||0):0};
 /* no stages (Kevin, Dec 22): 21 full days of a practice open the next. Anything open before stays open: what each rule
    said under 7 days is kept once, in H.kept, and from then on whatever has opened is kept there too, so nothing closes */
-const restFull=()=>{const j=read('referent-home-rest');return j?Object.keys(j.m||{}).filter(d=>j.m[d]>=(j.from12&&d<j.from12?20:12)).length:0}; /* know: 12 minutes a day, 20 before the change (as in rest.html) */
+const RKEY=()=>FT()?'referent-home-ft-rest':'referent-home-rest',RNEED=(j,d)=>FT()?20:j.from12&&d<j.from12?20:12; /* field test: know's own storage, one sit of 20 minutes (Kevin, Dec 23; as in rest.html) */
+const restFull=()=>{const j=read(RKEY());return j?Object.keys(j.m||{}).filter(d=>j.m[d]>=RNEED(j,d)).length:0}; /* know: 12 minutes a day, 20 before the change (as in rest.html) */
 const was7={
   arrive:()=>{const j=read(AKEY());return !!j&&((j.cp||0)>=1||j.closed||j.number>1)},
   begin:()=>{const j=read('referent-home-begin');return !!j&&((j.cp||0)>=1||j.closed||j.number>1)},
@@ -401,7 +402,7 @@ const DONE_TODAY={
   arrive:()=>{const j=read(AKEY());if(!j)return false;const k=dk(j.off);return (j.sits&&j.sits[k]||[]).length>=arrNeed(j,k)},
   begin:()=>{const j=read('referent-home-begin');if(!j)return false;const k=dk(j.off),l=j.lists&&j.lists[k];return Array.isArray(l)&&l.filter(x=>x&&x.d).length>=(j.from2&&k<j.from2?3:2)},
   look:()=>{const j=read('referent-home-look');if(!j)return false;const k=dk(j.off),ks=[...Object.keys(j.shots||{}),...(j.gals||[]).flatMap(g=>g&&g.keys||[])];return ks.filter(x=>x.slice(0,10)===k).length>=3},
-  rest:()=>{const j=read('referent-home-rest');if(!j)return false;const k=dk(j.off);return ((j.m||{})[k]||0)>=(j.from12&&k<j.from12?20:12)},
+  rest:()=>{const j=read(RKEY());if(!j)return false;const k=dk(j.off);return ((j.m||{})[k]||0)>=RNEED(j,k)},
   ask:()=>{const j=read('referent-home-ask');if(!j)return false;const k=dk(j.off);return Object.keys(j).filter(x=>/^done/.test(x)).some(x=>Object.values(j[x]||{}).some(v=>typeof v==='number'&&dk(0)===k&&new Date(v).toDateString()===new Date().toDateString()))},
   witness:()=>{const j=read('referent-home-witness');if(!j)return false;return Object.keys(j).filter(x=>/^done/.test(x)).some(x=>Object.values(j[x]||{}).some(v=>typeof v==='number'&&new Date(v).toDateString()===new Date().toDateString()))}};
 window.referentDoneToday=()=>APPS.map(a=>{try{return lit(a)&&DONE_TODAY[a.id]()}catch(e){return false}});

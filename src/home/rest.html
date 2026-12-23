@@ -83,7 +83,11 @@ const EMB=window.parent!==window,TESTER=EMB&&!!parent.referentTester;
 function fit(){const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))}
 fit();addEventListener('resize',fit);
 const $=id=>document.getElementById(id);
-const K='referent-home-rest',MINS=[5,10,15,20,30,45,60],HOLD_MS=3000,SHORT_MS=10e3;
+/* field test no. 1 (Kevin, Dec 23): know is one unbroken sit of 20 minutes a day, in its own storage so the everyday journey is
+   untouched. Change KNOW_FT to try other lengths (sits:2 makes it twice a day; then a lone sit is kept in J.part if the second is missed) */
+const FT=(()=>{try{return window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){return false}})();
+const KNOW_FT={min:20,sits:1};
+const K=FT?'referent-home-ft-rest':'referent-home-rest',MINS=[5,10,15,20,30,45,60],HOLD_MS=3000,SHORT_MS=10e3;
 /* the journey (Kevin, Dec 16): 3 checkpoints of 7 days in a row, two sits a day: 10, then 20, then 30 minutes.
    A missed day starts the current 7 again, keeping the checkpoints passed. After the 3rd, the minutes are yours.
    (A longer, 7-step version may follow as a next phase.) */
@@ -94,8 +98,8 @@ const K='referent-home-rest',MINS=[5,10,15,20,30,45,60],HOLD_MS=3000,SHORT_MS=10
 /* reworked (Kevin, Dec 21, "open from day 1"): every version is minutes a day in sits as long as you choose, any minute
    from 1 up to what's left today. Version 1: 20 a day for 7 days. Version 2: 40 a day for 21. Version 3: 60 a day for 21. Then free. */
 /* one unbroken sit of 12 minutes a day (Kevin, Dec 22; it was 20, in sits you chose). Days before the change (J.from12) still needed 20 */
-const KNOW_MIN=12;
-const PER=7,TOTALS=[KNOW_MIN,KNOW_MIN,KNOW_MIN],CPS=[3,Infinity,Infinity],CPBASE=[0,3,3]; /* no deeper versions (Kevin, Dec 22): 20 minutes a day; 21 full days complete know (number 2), and it goes on at 20 */
+const KNOW_MIN=FT?KNOW_FT.min:12,KNOW_SITS=FT?KNOW_FT.sits:1;
+const PER=7,TOTALS=Array(3).fill(KNOW_MIN*KNOW_SITS),CPS=[3,Infinity,Infinity],CPBASE=[0,3,3]; /* no deeper versions (Kevin, Dec 22): 20 minutes a day; 21 full days complete know (number 2), and it goes on at 20 */
 let J={mins:20,start:null,days:{},m:{},cp:0,wk:0,number:1,off:0};try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(J,v)}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -103,15 +107,15 @@ const today=()=>{const d=new Date();d.setDate(d.getDate()+(J.off||0));return ymd
 const dayN=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
 const paused=()=>false&&(()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)===2&&!J.start&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}})() /* practices keep going after their first 7 full days (Kevin, Dec 22); the rest while the others opened is off */; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
 if(!J.m)J.m={};
-if(!J.from12&&Object.keys(J.m).length){J.from12=today();save()}
+if(!FT&&!J.from12&&Object.keys(J.m).length){J.from12=today();save()}
 const VER=()=>J.number||1,free=()=>VER()>=4,split=()=>!free();const TOTAL=()=>TOTALS[Math.min(3,VER())-1];
 const levelOn=d=>J.start?Math.min(CPS[Math.min(3,VER())-1]-1,Math.max(0,Math.floor((dayN(d)-dayN(J.start))/PER))):0; /* which 7 of this version's 21 */
-const need=d=>1;
-const needMin=d=>J.from12&&d<J.from12?20:TOTAL();
+const need=d=>KNOW_SITS;
+const needMin=d=>!FT&&J.from12&&d<J.from12?20:TOTAL();
 const doneOn=d=>(J.m[d]||0)>=needMin(d);
 /* time away never undoes anything: the practice waits (Kevin, Dec 22; until then a deeper version left untouched for 7 days ended and the one before returned) */
 function checkpoint(){if(!J.full&&Object.keys(J.m||{}).some(doneOn)){J.full=true;save()}if(!J.start||free())return;
-  const r=referentRebase({start:J.start,today:today(),maps:[J.days,J.m],per:PER,complete:doneOn});
+  const r=referentRebase({start:J.start,today:today(),maps:[J.days,J.m],per:PER,complete:doneOn,drop:d=>{if(FT&&J.m[d]){J.part=J.part||{};J.part[d]=J.m[d]}}});
   if(r.moved)J.start=r.start;J.wk=r.cp;J.cp=Math.max(J.cp||0,CPBASE[VER()-1]+r.cp);
   if(r.cp>=CPS[VER()-1]&&!R){J.number=VER()+1;J.start=null;J.wk=0}save()} /* 21 days: the next version opens with the next sit */
 const left=()=>free()?120:Math.max(0,TOTAL()-(J.m[today()]||0));
@@ -201,7 +205,7 @@ async function wake(on){BUSY(on);try{
 const fullN=()=>Object.keys(J.m||{}).filter(doneOn).length; /* full days, all told */
 const howStage=()=>{checkpoint();return free()?6:VER()>1&&fullN()>=21?4:!Object.keys(J.days||{}).length&&!J.ever?0:1} /* J.ever: a rest has been done once, kept, as an unfinished day drops out the next day (Dec 22) */; /* first sit, version 1, 2, 3, then free */ /* once, a full day (2 rests), 7 days in a row, then adding up (Kevin, Dec 20) */
 function howText(){const st=howStage();
-  const t=st===0?'Be still for 12 minutes a day, in one sit.':st===6?'The minutes are yours.':st===4?'All 21 days are complete.':st===5?'Now 60 minutes a day, on 21 days.':'12 minutes a day, on 21 days.';
+  const FTW=KNOW_SITS>1?' minutes, twice a day.':' minutes a day, in one sit.',t=FT?(st===0?'Be still for '+KNOW_MIN+FTW:KNOW_MIN+FTW):st===0?'Be still for 12 minutes a day, in one sit.':st===6?'The minutes are yours.':st===4?'All 21 days are complete.':st===5?'Now 60 minutes a day, on 21 days.':'12 minutes a day, on 21 days.';
   return '<p class="plain">'+t+'</p>'}
 /* a second page of tips, swiped to (Kevin, Dec 17) */
 const TIPS='<p class="plain undo" style="margin-bottom:10px">tips</p><p class="plain">Hold the screen to begin.</p><p class="plain">Interrupted? Hold again during a sit to end it.</p>';
@@ -214,7 +218,7 @@ function week(){const w=$('week'),ds=[...w.children];const show=!!J.start&&!free
   const t=today(),lv=levelOn(t),first=dayN(J.start)+lv*PER,ti=dayN(t)-first;
   const firstDay=!J.cp&&Object.keys(J.days).length<=1&&(J.days[t]||0)<need(t)&&dayN(t)===dayN(J.start); /* the first day shows only its own column; the 7 come up once it's done (Kevin, Dec 20) */
   ds.forEach((d,i)=>{const dd=new Date((first+i)*864e5),k=dd.getUTCFullYear()+'-'+String(dd.getUTCMonth()+1).padStart(2,'0')+'-'+String(dd.getUTCDate()).padStart(2,'0');
-    const n=split()?(doneOn(k)?1:0):J.days[k]||0,nd=need(k);d.className=(nd<2?'one':'')+(firstDay&&i!==ti?' off':'');
+    const n=FT?Math.min(KNOW_SITS,Math.floor((J.m[k]||0)/KNOW_MIN)):split()?(doneOn(k)?1:0):J.days[k]||0,nd=need(k);d.className=(nd<2?'one':'')+(firstDay&&i!==ti?' off':'');
     [...d.children].forEach((c,j)=>{c.className=(j<n?'done':'')+(i===ti&&j===n&&j<nd?' today':'');c.style.transitionDelay=w.dataset.was?'':(i*.25)+'s'})}); /* the next sit's circle has the white rim */
   w.dataset.was='1'}
 function render(){checkpoint();const t=today(),n=J.days[t]||0;$('mins').hidden=true;if(!R&&!CHOOSE){cancelAnimationFrame(openRaf);OPEN=restOpen();$('kDot').setAttribute('fill',dotCol());drawRing();nsRest()}

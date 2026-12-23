@@ -233,7 +233,7 @@ const FIRST={
   arrive:{stage:0,text:['Hold the screen, then be still for 3&nbsp;minutes.'],tips:['Interrupted? Hold it again to stop. That moment won\'t count.']},
   begin:{stage:0,text:['Type an action. Hold it to begin. Then give it your undivided attention for 7&nbsp;minutes.','for example: chop wood · carry water · drink tea · take a walk · cloud gaze · stargaze'],tips:['Interrupted? Hold it again to start it over.']},
   look:{stage:0,text:['Hold the screen to open a window. Then briefly describe what you notice.','For example: \u201ca palm with wilting leaves on the desk.\u201d'],tips:['Begin with the thing itself. Leave out \'I see\'.']},
-  rest:{stage:0,text:['Rest 12 minutes today, in one sit.','Hold the screen to begin.'],tips:['Press and hold to stop early.']},
+  rest:{stage:0,get text(){return FTO()?['Rest 20 minutes today, in one sit.','Hold the screen to begin.']:['Rest 12 minutes today, in one sit.','Hold the screen to begin.']}, /* field test: one sit of 20 minutes (Kevin, Dec 23) */tips:['Press and hold to stop early.']},
   ask:{stage:0,text:['Tap to choose one of the 7 practices, then hold the screen to begin.'],tips:['Interrupted? Hold the screen while you listen to end it. Nothing is kept.']},
 };
 /* the lesson text, stage by stage (Kevin, Dec 22: plain sentences for someone who has never seen the app: what to do, how
@@ -253,7 +253,8 @@ const TEXT={
     /* tips (Kevin, Dec 22): the thing itself, no 'I see'; one example, a new one with each step: the palm first (in the text), then the light, then the mug. No line on 'my' (Kevin, Dec 22: not needed) */
     tips:st=>{const day=st>=5?Math.floor(Date.now()/864e5):st<=1?1:2,dark=st>=5,EX=dark?['a fan humming in the next room.','cool air on the back of the hand.','coffee, bitter, then sweet.']:['a palm with wilting leaves on the desk.','fluorescent light on a laminated desk.','a ceramic mug, a painted cactus, geometric lines.'];
       return [dark?'Begin with the thing itself. Leave out \'I hear\' and \'I feel\'.':'Begin with the thing itself. Leave out \'I see\'.','For example: \u201c'+EX[day%3]+'\u201d']}},
-  rest:{st:[['Rest 12 minutes today, in one sit.','Hold the screen to begin.'],'Rest 12 minutes a day, in one sit. 7 full days open wonder.',
+  rest:{get st(){return FTO()?[['Rest 20 minutes today, in one sit.','Hold the screen to begin.'],'Rest 20 minutes a day, in one sit.',...this.st0.slice(2)]:this.st0}, /* field test: one sit of 20 minutes (Kevin, Dec 23) */
+    st0:[['Rest 12 minutes today, in one sit.','Hold the screen to begin.'],'Rest 12 minutes a day, in one sit. 7 full days open wonder.',
     '','',
     ['All 21 days are complete.','Know whenever you like.'],['All 21 days are complete.','Know whenever you like.'],['All 21 days are complete.','Know whenever you like.']], /* no stages (Kevin, Dec 22) */
     tips:['Hold the screen to begin.','Press and hold to stop early.','Turn up your volume to hear the bell. You can close your eyes.']},
