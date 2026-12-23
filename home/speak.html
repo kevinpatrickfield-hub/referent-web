@@ -50,7 +50,7 @@ h2{font-size:14px;font-weight:400;color:var(--grey);margin:6px 0 14px}
 <script>
 {
 /* the same address as droplet.js */
-const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8787':'';
+const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8787':'https://referent-droplet.kevinpatrickfield.workers.dev';
 const $=id=>document.getElementById(id),K='referent-home-speak';
 document.querySelector('#key span').innerHTML=referentSign.svg('droplet');$('sg').innerHTML=referentSign.svg('droplet');
 let ws=null,st=null,off=0,cap=null,P=null,pass='',ok=false,tries=0,phase0='',wl=null;try{pass=localStorage.getItem(K)||''}catch(e){}
