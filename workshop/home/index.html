@@ -116,7 +116,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 <div id="build"></div>
 <div id="hint" hidden role="dialog"></div>
 
-<script src="signs.js"></script>
+<script src="signs.js"></script><script src="poems.js"></script>
 <script src="research.js"></script>
 <script src="keep.js"></script>
 <script src="night.js"></script>
@@ -482,7 +482,7 @@ const poemsRead=()=>{try{return +(window.referentIncense&&window.referentIncense
    Until incense's code is in the app (it supplies window.referentIncense), incense stays shut and droplet opens after 7 days of arrive, as before */
 /* incense is in the app (Dec 23): poems read = poems lit, counted from its own storage (incense.html, key referent-home-incense) */
 window.referentIncense={read:()=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^referent-home-incense-lit-/.test(k)&&+localStorage.getItem(k))n++}}catch(e){}return n}};
-const incenseIn=()=>!!window.referentIncense;
+const incenseIn=()=>!!window.referentIncense&&(window.referentPoems||[]).length>0; /* only once there are poems to read: until then droplet keeps opening after 7 days of arrive */
 const arrDays=()=>{const j=read('referent-workshop-arrive');return j?arrTotal(j):0};
 window.referentIncenseOpen=()=>{if(H.all)return true;return keptOr('incense',incenseIn()&&window.referentBloomOpen()&&arrDays()>=OPENS.incenseArrive)};
 window.referentDropletOpen=()=>{if(H.all)return true;return keptOr('droplet',window.referentBloomOpen()&&((incenseIn()?window.referentIncenseOpen()&&poemsRead()>=OPENS.dropletPoems:arrDays()>=OPENS.dropletArrive)||dropletsDone()>0))};
