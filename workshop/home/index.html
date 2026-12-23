@@ -75,17 +75,6 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 .hbox{max-width:300px}.hbox p{margin:0 0 22px;font-size:19px;line-height:1.5}.hbox b{font-weight:500}
 .hbox .sub{color:var(--grey);font-size:16px}.hbox .ok{color:var(--dim);font-size:13px;margin:10px 0 0}
 .shr{width:17px;height:21px;vertical-align:-3px;margin:0 2px}
-/* bloom: the talk's circle alone in the top-right corner of home, with its time under it, only when a talk is near (Kevin, Dec 22) */
-#talk{position:fixed;right:calc(env(safe-area-inset-right,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 30px);width:56px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;transition:opacity .6s ease}
-#talk[hidden]{display:none}#talk svg{width:26px;height:26px;overflow:visible}#talk span{font-size:11px;color:var(--grey);white-space:nowrap}
-body:has(#home.away) #talk,body:has(#talkP.on) #talk,body:has(#test:not([hidden])) #talk{opacity:0;pointer-events:none}
-
-#talkP{position:fixed;inset:0;z-index:7;background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 180px) 44px 0;text-align:center}
-#talkP.on{opacity:1;pointer-events:auto}
-#talkP .c{width:44px;height:44px;margin-bottom:22px}#talkP h2{font-weight:400;font-size:17px;color:var(--ink);margin:0 0 8px}
-#talkP .wh{font-size:13px;color:var(--grey);margin:0}#talkP .jn{width:100%;max-width:302px;border:1.5px solid var(--ink);border-radius:24px;padding:13px 0;font-size:16px;color:var(--ink);margin-top:18px;opacity:.35}
-#talkP .op{font-size:12px;color:var(--grey);margin:10px 0 0}#talkP .ab{font-size:13px;color:var(--grey);line-height:1.6;margin:34px 0 0}
-#talkP .ast{position:fixed;right:calc(env(safe-area-inset-right,0px) + 22px);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);width:34px;height:34px}#talkP .ast svg{width:30px;height:30px}
 #out.busy{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease}
 </style>
 <style>html.boot body{opacity:0}html.reveal body{transition:opacity .7s ease}</style>
@@ -100,8 +89,6 @@ body:has(#home.away) #talk,body:has(#talkP.on) #talk,body:has(#test:not([hidden]
     <div id="signs"></div><div id="black"></div>
   </div>
   <button id="out" aria-label="back"></button>
-  <button id="talk" aria-label="a live talk" hidden></button>
-  <section id="talkP" aria-label="a live talk"></section>
   <section id="test" hidden>
     <div>
       <span class="h">test settings</span>
@@ -114,6 +101,7 @@ body:has(#home.away) #talk,body:has(#talkP.on) #talk,body:has(#test:not([hidden]
       <button id="tGather" hidden>gather</button> <!-- the old circle gather, off the menu (Kevin, Dec 22) -->
       <button id="tPhoto"></button>
       <button id="tTalk"></button>
+      <button id="tDrop">try the drop, with your voice</button>
       <button id="tDreamOpen">open dream</button>
       <span class="nm">sample gallery</span><span><button class="tSam" data-c="7">7 s</button> <button class="tSam" data-c="10">10 s</button> <button class="tSam" data-c="20">20 s</button></span>
       <button id="tReset">reset everything</button>
@@ -132,9 +120,12 @@ body:has(#home.away) #talk,body:has(#talkP.on) #talk,body:has(#test:not([hidden]
 <script src="research.js"></script>
 <script src="keep.js"></script>
 <script src="night.js"></script>
+<script src="voice.js"></script>
+<script src="water.js"></script>
+<script src="droplet.js"></script>
 <script>
 {
-const VERSION='2.97',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='2.98',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -373,7 +364,7 @@ function render(){try{window.referentOpenInOrder&&window.referentOpenInOrder()}c
   $('tReal').textContent='all open, real time: '+(H.all&&!H.tester?'on':'off');
   $('ver').textContent='referent v'+VERSION+' · '+COPYNAME;$('dev').textContent='dev  v'+VERSION+(COPYNAME==='workshop'?'  workshop':''); /* the version beside dev, so Kevin knows which one he has (Dec 22) */$('build').textContent='v'+VERSION;
   window.referentTester=H.tester;
-  bar();try{talkCorner()}catch(e){}
+  bar();try{referentDroplet.top()}catch(e){}
   try{dayState()}catch(e){}
 }
 
@@ -468,14 +459,8 @@ const night=referentNight({H:()=>H,save,dev,ready:asked,
 window.referentDreamMode={on:night.on,toggle:night.toggle,words:night.words}; /* its switch is on dream's page, in origin's list */
 const intoDream=fn=>{window.referentGo('dream');make(DREAMP).ready.then(()=>{const w=frames.dream&&frames.dream.contentWindow;try{w&&w[fn]&&w[fn]()}catch(e){}})};
 /* dream opens last, with flow and carry (Dec 22: too much at once before then). Whoever already uses it keeps it: dream mode was ever switched on here, or a dream is saved. Dream's storage is only read */
-/* ---- bloom, the live talks (Kevin, Dec 22). Each number is a first guess, easy to change:
-   arriveDays: full days of arrive that open bloom (one, Kevin, Dec 22); the droplet shows on home only once bloom is open;
-   flows: complete flows that open bloom's retreats (stream), and carry (one: a proposal, not yet confirmed by Kevin);
-   near: days before a talk that its circle shows; joinBefore: minutes before that join would open; minutes: a talk's length;
-   talks: when they are, local time, e.g. '2027-01-03T19:00'. Until the live voice is built, talks stays empty,
-   so no one sees a join that does nothing; the test menu's preview shows the droplet with a pretend Sunday sit ---- */
-const BLOOM={flows:OPENS.streamFlows,arriveDays:1,near:7,joinBefore:10,minutes:60,talks:[]};
-window.referentBloomPlan=BLOOM;
+/* ---- bloom (Kevin, Dec 22). arriveDays: full days of arrive that open it (one). The live Sunday, droplet, is droplet.js ---- */
+const BLOOM={arriveDays:1};
 const flowsWhole=()=>((read('referent-workshop-flow-1')||{}).whole||0);
 /* carry and bloom open with the first complete flow; what was already open stays open (H.kept) */
 const keptOr=(id,ok)=>{if(H.kept&&H.kept[id])return true;if(!ok||!mayOpen(id))return false;H.kept=H.kept||{};H.kept[id]=1;openedOn(id);save();return true};
@@ -489,30 +474,17 @@ window.referentFlowOpen=()=>!!H.all||keptOr('flow',four21()); /* flow: 21 full d
 window.referentBloomOpen=()=>{if(H.all)return true;const j=read('referent-workshop-arrive');return keptOr('bloom',!!j&&arrTotal(j)>=BLOOM.arriveDays)};
 window.referentStreamOpen=()=>!!H.all||keptOr('stream',flowsWhole()>=OPENS.streamFlows);
 /* incense: after 2 droplets (Kevin, Dec 22; was the second Sunday) */
-/* droplets completed, listening later included (the droplet's join is designed apart: it keeps referent-droplet-1 .done, a count; none yet) */
-const dropletsDone=()=>((read('referent-droplet-1')||{}).done||0);
+/* droplets completed, listening later included (droplet.js keeps the count) */
+const dropletsDone=()=>referentDroplet.done(); /* live, or heard later the same day */
 window.referentDropletOpen=()=>{if(H.all)return true;const j=read('referent-workshop-arrive');return keptOr('droplet',window.referentBloomOpen()&&((!!j&&arrTotal(j)>=OPENS.dropletArrive)||dropletsDone()>0))}; /* droplet opens after 7 days of arrive (Kevin, Dec 22: "or something like that"); anyone who has already sat one keeps it */
 const poemsRead=()=>{try{return +(window.referentIncense&&window.referentIncense.read())||0}catch(e){return 0}}; /* incense's code supplies referentIncense.read(): poems read so far */
 window.referentCupOpen=()=>{if(H.all)return true;return keptOr('cup',window.referentIncenseOpen()&&poemsRead()>=OPENS.cupPoems)}; /* the cup opens after 3 poems read in incense (Dec 23) */
 window.referentIncenseOpen=()=>{if(H.all)return true;if(H.kept&&H.kept.incense)return true;return keptOr('incense',window.referentBloomOpen()&&dropletsDone()>=OPENS.incenseDroplets)}; /* like everything, it waits a day if something else opened today (mayOpen) */
-function nextTalk(){const now=Date.now(),len=BLOOM.minutes*60e3;
-  if(H.talkPv){const d=new Date();d.setDate(d.getDate()+((7-d.getDay())%7||7));d.setHours(8,0,0,0);return {at:d.getTime(),pv:1}} /* preview: next Sunday, 8 am (Kevin, Dec 22) */
-  const t=BLOOM.talks.map(x=>new Date(x).getTime()).filter(x=>x+len>now).sort((a,b)=>a-b)[0];return t?{at:t}:null}
-const talkNear=()=>{const t=nextTalk();if(!t)return null;if(t.pv)return t;if(!window.referentBloomOpen())return null;return t.at-Date.now()<=BLOOM.near*864e5?t:null};
-const DAYN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const hm=d=>{let h=d.getHours()%12||12,m=d.getMinutes();return h+(m?':'+String(m).padStart(2,'0'):'')+(d.getHours()<12?'am':'pm')};
-function talkCorner(){const t=talkNear(),b=$('talk');if(!t){b.hidden=true;return}const d=new Date(t.at);
-  b.hidden=false;b.innerHTML=`${referentSign.svg('droplet','#8a8784')}<span>${DAYN[d.getDay()].slice(0,3).toLowerCase()} ${hm(d)}</span>`} /* the droplet, grey, with its time (Kevin, Dec 22) */
-function talkPage(){const t=nextTalk(),P=$('talkP');let when='No talk is planned yet.',join='';
-  if(t){const d=new Date(t.at),days=Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
-    when=`${DAYN[d.getDay()]} · ${hm(d).replace(/(am|pm)/,' $1').replace(/^(\d+) /,'$1:00 ')} · ${days<=0?'today':days===1?'tomorrow':'in '+days+' days'}`;
-    join=`<button class="jn" disabled>join</button><p class="op">opens ${BLOOM.joinBefore} minutes before</p>`}
-  P.innerHTML=`${referentSign.svg('droplet','#faf9f6','c')}<h2>a live talk</h2><p class="wh">${when}</p>${join}<p class="ab">Someone speaks, live.<br>You join by saying your name,<br>and can type a question.<br>The talk can be heard for 24 hours,<br>then it’s deleted.</p><button class="ast" aria-label="back">${referentSign.svg('origin','#9a9a9a')}</button>`;
-  P.querySelector('.ast').onclick=()=>P.classList.remove('on');P.classList.add('on')}
-window.referentTalk=talkPage;window.referentTalkWhen=()=>{const t=nextTalk(),d=t?new Date(t.at):null;return d?DAYN[d.getDay()].slice(0,3).toLowerCase()+' '+hm(d):'sun 8am'}; /* bloom's page: when the Sunday sit is */ /* the droplet on bloom's page opens the same page */
-$('talk').onclick=talkPage;
-{const lab=()=>{$('tTalk').textContent='preview the live talk: '+(H.talkPv?'on':'off')};lab();$('tTalk').onclick=()=>{H.talkPv=!H.talkPv;if(!H.talkPv)delete H.talkPv;save();lab();talkCorner()}}
-setInterval(talkCorner,60e3);talkCorner();
+window.referentBloomToday=k=>k==='droplet'&&referentDroplet.today(); /* what in bloom is done today (incense adds its own) */
+window.referentTalk=()=>referentDroplet.page();window.referentTalkWhen=()=>referentDroplet.when(); /* bloom's page: its droplet, and when the next one is */
+/* a rehearsal (Dec 22): a short droplet Kevin starts from speak.html; only phones with this switch on can see it, and it doesn't count */
+{const lab=()=>{$('tTalk').textContent='droplet rehearsal: '+(referentDroplet.rehearsal()?'on':'off')};lab();$('tTalk').onclick=()=>{referentDroplet.rehearse(!referentDroplet.rehearsal());lab()}}
+$('tDrop').onclick=()=>{$('test').hidden=true;referentDroplet.tryDrop()};
 $('tDreamOpen').onclick=()=>{H.kept=H.kept||{};H.kept.dream=1;save();$('tDreamOpen').textContent='dream is open';try{const o=frames.orient;o&&o.contentWindow.render()}catch(e){}}; /* if dream closed on a phone that had it (Dec 22): open it again, and it stays open */
 /* what opens a grey thing (Kevin, Dec 22): a tap on any grey name says, in one line, what opens it. Each line is built
    from the same checks that do the opening, so they can't disagree; '' when it's open */
@@ -622,7 +594,10 @@ function bar(){
 
 /* opened again with a practice open (a sit running, say): go straight back into it */
 render();
-if(!H.open&&!night.wake())setTimeout(()=>referentResearch.offer('open'),300); /* dream mode: the closed eye comes before anything */ /* 'open': reflect may come first in the morning and evening (Dec 22) */ /* a check-in that's due, on the home as it opens */
+referentDroplet.start({open:()=>(window.referentDropletOpen||window.referentBloomOpen)(), /* home's droplet appears when bloom's does */
+  free:()=>!H.open&&$('test').hidden&&$('hint').hidden&&!$('opening')&&!($('rs')&&!$('rs').hidden)&&!night.busy(),
+  left:()=>{if(!H.open)setTimeout(()=>referentResearch.offer('open'),900)}}); /* a check-in held back for the droplet comes after it */
+if(!H.open&&!night.wake()&&!referentDroplet.due())setTimeout(()=>referentResearch.offer('open'),300); /* dream mode: the closed eye comes before anything */ /* 'open': reflect may come first in the morning and evening (Dec 22) */ /* a check-in that's due, on the home as it opens */
 if(H.open){const a=H.open==='orient'?ORIENT:H.open==='flow'?FLOW:H.open==='open'?OPENP:H.open==='dream'?DREAMP:H.open==='gather'?GATHERP:APPS.find(x=>x.id===H.open);if(a&&a.page&&(a===ORIENT||a===OPENP||a===DREAMP||a===GATHERP||(a===FLOW?window.referentCanGo('flow'):lit(a)))){opening=false;open(a)}} /* a running flow carries on after a reload, as a sit does */
 /* updates wait for a fresh open (Kevin, Dec 22: a reload on the way home flashed in front of him): on launch, or on coming back after the app has been away a long while */
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}render();if(hiddenAt&&Date.now()-hiddenAt>30*60e3)checkUpdate();hiddenAt=0});
@@ -631,7 +606,7 @@ let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hid
 /* each practice loads with the version in its address, so its page is never an old copy from the cache */
 /* on launch it always checks, even when the app reopens straight into a practice (a sit carries on across a reload);
    later it waits until no practice is open, and checks again on the way back home */
-function checkUpdate(force){if(night.busy())return; /* never while a dream is being told */if(!force&&H.open&&frames[H.open]&&frames[H.open].classList.contains('on'))return;{const rs=$('rs');if(rs&&!rs.hidden)return} /* never in the middle of a reflect check-in (Dec 22) */
+function checkUpdate(force){if(night.busy()||referentDroplet.busy())return; /* never while a dream is being told */if(!force&&H.open&&frames[H.open]&&frames[H.open].classList.contains('on'))return;{const rs=$('rs');if(rs&&!rs.hidden)return} /* never in the middle of a reflect check-in (Dec 22) */
   fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION='([^']+)'/);
     /* a newer version: fade to black first, so the reload isn't a flash (Kevin, Dec 20) */
     if(m&&m[1]!==VERSION){const c=document.createElement('div');c.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s ease;z-index:99';
