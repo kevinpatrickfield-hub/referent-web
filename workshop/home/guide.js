@@ -175,7 +175,7 @@ const DROPLET=1;
 function field(){const no=window.guideStream&&guideStream.no&&guideStream.no(),x=[['reflect','reflect','reflect',reflectNote(),1],['witness','witness','witness',witnessNote(),1],['droplet','droplet','droplet no.'+DROPLET,'',1],['stream','stream','stream'+(no?' no.'+no:''),streamNote(),1]];
   const h=head('tuft','field','where we meet.')+'<div class="col">'+x.map(([k,g,l,m,on])=>`<button class="f" data-k="${k}"${on?'':' disabled'}><i class="sg">${sign(g)}</i><b>${l}</b><span>${m}</span></button>`).join('')+'</div><button class="bl">back</button>',el=$('#field');
   if(el.h===h)return;el.h=h;el.innerHTML=h;fit(el); /* drawn again only when something changed, so a sign never flickers */
-  $('#field .bl').onclick=()=>go('home');document.querySelectorAll('#field .f').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='droplet')location.href='speak.html';else go(k)})}
+  $('#field .bl').onclick=()=>go('home');document.querySelectorAll('#field .f').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='droplet')location.href='speak.html'+location.search;else go(k)})}
 function talks(){$('#talks').innerHTML=head(TALK,'cup')+'<div class="grid">'+ORDER.map((id,i)=>{const t=best(id),l=NAMES[id];const w=id===OPEN?l:'week '+(i+1);return `<button class="wk${t?' got':''}" data-n="${id}" aria-label="${w}, ${l}${!t?'':t.day?', '+named(t.day):', recorded'}"><i class="sg">${sign(l,!!(t&&t.day))}</i>${w}</button>`}).join('')+'</div><button class="bl">back</button>';fit($('#talks'));
   $('#talks .bl').onclick=()=>go('home');document.querySelectorAll('#talks .wk').forEach(b=>b.onclick=()=>pick(+b.dataset.n))}
 function pick(n,t){lesson=n;note='';redo=null;s='rest';let o={};try{o=JSON.parse(localStorage.getItem(CUR))||{}}catch(e){}cur=t||of(n).find(x=>x.id===o[n])||best(n)||null;shown=0;['.top','.say','.acts','.time'].forEach(q=>{const e=R(q);clearTimeout(e.t);e.innerHTML='';e.dataset.h='';e.style.opacity=1});remember();go('rec');if(words)sync()}
@@ -185,5 +185,5 @@ function takes(){const a=of(lesson).sort((x,y)=>y.made-x.made);$('#takes').inner
   document.querySelectorAll('#takes [data-x]').forEach(b=>b.onclick=async()=>{const t=T.find(x=>x.id===b.dataset.x);if(sure!==t.id){sure=t.id;takes();setTimeout(()=>{if(sure===t.id){sure='';if(page==='takes')takes()}},3000);return}sure='';await remove(t);remember();of(lesson).length?takes():go('rec')})}
 
 (async()=>{try{db=await open();T=(await tx('readonly',a=>a.getAll())).filter(t=>t.samples)}catch(e){lost=true}
-  go('home');requestAnimationFrame(frame);if(words||pending().length)sync()})();
+  go(location.hash==='#field'?'field':'home');if(location.hash)history.replaceState(null,'',location.pathname+location.search);requestAnimationFrame(frame); /* #field: back from droplet's page */if(words||pending().length)sync()})();
 }
