@@ -15,7 +15,7 @@
 <style>
 /* field guide (Kevin, Dec 23-24): Kevin's own page, on the Mac, with the same map as the phone: incense, the cup, and field. Inside field:
    reflect (questions and notes: guide-reflect.js), witness, droplet, and stream (times for the retreat: guide-stream.js).
-   incense and witness aren't built yet, so they're grey. The cup is the weekly talk: 10 stages, one a week; each opens the page that records it.
+   witness isn't built yet, so it's grey. incense is what the group has offered to burn, each line waiting for a yes (guide-incense.js). The cup is the weekly talk: 10 stages, one a week; each opens the page that records it.
    Recording: the cup fills while you speak and the water moves with your voice; then listen, go on, start over, or keep it for a Sunday.
    Everything is written to this computer as it is said, once a second, so a reload, a dropped connection or another take loses nothing.
    A take is only ever deleted by choosing to. Once kept, it's sent to the service, which lets it out at 8 that Sunday (guide.js).
@@ -33,7 +33,7 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 /* every page but home and recording: its sign, large, beside its name at the top left of one column (Kevin, Dec 24: larger header signs on the Mac).
    Words that describe are left out on purpose; field alone has a line */
 :root{--col:calc(900*var(--s))}
-#talks,#field,#reflect,#stream{overflow:auto;padding:calc(64*var(--s)) 24px calc(110*var(--s))}
+#talks,#field,#reflect,#stream,#incense{overflow:auto;padding:calc(64*var(--s)) 24px calc(110*var(--s))}
 .hd{max-width:var(--col);margin:0 auto calc(52*var(--s));display:flex;flex-wrap:wrap;align-items:center;column-gap:calc(26*var(--s))}.hd svg{height:calc(116*var(--s))}.hd h1{margin:0;font-weight:400;font-size:calc(58*var(--s));line-height:1.2}.hd p{width:100%;font-style:italic;font-weight:300;font-size:calc(30*var(--s));margin-top:calc(10*var(--s))}
 /* home */
 #home{display:flex;align-items:center;justify-content:center;gap:calc(110*var(--s));padding-bottom:4vh}
@@ -67,11 +67,13 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 <section id="field"></section>
 <section id="reflect"></section>
 <section id="stream"></section>
+<section id="incense"></section>
 <script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="voice.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="cupwater.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide-reflect.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide-stream.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
+<script>document.write('<script src="guide-incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 </body>
 </html>
