@@ -38,6 +38,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #lesson{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .6s ease,background-color .9s ease;pointer-events:none}#lesson.grey{background:#d4bd96}#lesson.grey .whole p{color:#3d3a35}#lesson.grey .whole .wq{color:#111}#lesson.grey .whole .wpairs{color:#3d3a35}#lesson.grey .whole .wpairs i{border-color:rgba(0,0,0,.3)}#lesson.grey #ldots i{background:rgba(0,0,0,.2)}#lesson.grey #ldots i.on{background:#222}
 #lesson.on{opacity:1;pointer-events:auto}html.snap *{transition:none!important}#lesson.on{transition:opacity .45s ease .35s,background-color .9s ease}#lesson:not(.on){transition:opacity .35s ease,background-color .9s ease}#list{transition:opacity .45s ease .35s}#wrap:has(#lesson.on) #list{opacity:0;transition:opacity .35s ease} /* through black: the list fades out before a lesson fades in, and back, so words never overlap (Kevin, Dec 19) */
 #lbody{position:absolute;left:30px;right:30px;top:40px;bottom:46px}
+/* the about pages on a card (Kevin, Dec 24: "literally just a rectangle... just a frame around it"): a darker grey, a thin white border, small corners,
+   off-white words; it fills the phone and ends just above the sign in the bottom right, which stays on the black. Placed in screen terms by placeCard() */
+html.emb body:has(#lesson.card){overflow:visible}
+#lesson::before{content:'';position:absolute;left:var(--cl,12px);right:var(--cl,12px);top:var(--ct,0px);bottom:var(--cb,0px);background:#141312;border:var(--cw,1px) solid rgba(250,249,246,.8);border-radius:var(--cr,8px);opacity:0;transition:opacity .6s ease;pointer-events:none}
+#lesson.card::before{opacity:1}#lesson.card #lbody,#lesson.card #ldots{z-index:1}
+#lesson.card .how p,#lesson.card .how .ph{color:#e6e3dd}#lesson.card .how .tip p,#lesson.card .how .tip .tt{color:#c9c6c0}#lesson.card #ldots i{background:rgba(250,249,246,.3)}#lesson.card #ldots i.on{background:#faf9f6}
+
 #lbody .pg{position:absolute;inset:0}
 #ldots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:8px}
 #ldots i{width:5px;height:5px;border-radius:50%;background:var(--dim)}#ldots i.on{background:var(--ink)}
@@ -608,5 +615,12 @@ function dimsIntro(pgEl){
    btns(['CANCEL',home,1],['RESTORE',async()=>{M.textContent='restoring…';try{await parent.referentRestore(f)}catch(e){M.textContent='couldn’t restore'}}])};
 }
 </script>
+<script>/* the about pages' card, measured on the phone's screen: from just under the status bar to just above the sign in the bottom right (Kevin, Dec 24) */
+(()=>{const L=document.getElementById('lesson'),B=document.getElementById('lbody');if(!L||!B||window.parent===window)return;let sT=-1;
+  const safeTop=()=>{if(sT>=0)return sT;try{const d=parent.document,e=d.createElement('div');e.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top,0px);width:1px;visibility:hidden';d.body.appendChild(e);sT=e.getBoundingClientRect().height;e.remove()}catch(e){sT=0}return sT};
+  const place=()=>{const on=!!B.querySelector('.pg.how.lp')&&!L.classList.contains('grey');L.classList.toggle('card',on);if(!on)return;
+    const k=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ek'))||1,r=L.getBoundingClientRect();let ob=innerHeight-70;try{const o=parent.document.getElementById('out').getBoundingClientRect();if(o.height)ob=o.top+4}catch(e){}
+    const top=safeTop()+10,st=L.style;st.setProperty('--ct',((top-r.top)/k).toFixed(2)+'px');st.setProperty('--cb',((r.bottom-ob)/k).toFixed(2)+'px');st.setProperty('--cl',(12/k).toFixed(2)+'px');st.setProperty('--cw',(1/k).toFixed(3)+'px');st.setProperty('--cr',(8/k).toFixed(2)+'px')};
+  new MutationObserver(place).observe(B,{childList:true,subtree:false});new MutationObserver(place).observe(L,{attributes:true,attributeFilter:['class']});addEventListener('resize',place);setTimeout(place,300)})();</script>
 </body>
 </html>
