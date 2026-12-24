@@ -289,6 +289,8 @@ function press(el,{ms,can,draw,onHold,onTap}){
 }
 
 /* ---- the screen ---- */
+/* the field test: become's two lines are the day's two things (Dec 24), so the sign never leaves the page */
+const FTB=(()=>{try{return window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){return false}})();
 const stage=$('stage'),list=$('list'),stoneBox=$('stoneBox'),light=$('light'),veil=$('veil'),openDays=$('openDays');
 let running=null,timer=null,beginning=false,closeT=null;
 
@@ -302,7 +304,7 @@ for(let i=0;i<THINGS;i++){
   list.appendChild(b);
   const svg=b.querySelector('svg'),rect=b.querySelector('rect');
   // the hold: the outline itself turns white from the left (or, on a filling bar, drains from the right)
-  const outline=p=>{
+  const outline=p=>{if(FTB){ftHold(i,r.held?p:0);return}
     if(p>0){const w=svg.clientWidth||b.offsetWidth,h=svg.clientHeight||b.offsetHeight;rect.setAttribute('width',w-2);rect.setAttribute('height',h-2)}
     svg.style.clipPath='inset(0 '+((1-Math.max(0,Math.min(1,p)))*100).toFixed(2)+'% 0 0)';
   };
@@ -338,8 +340,9 @@ function checkpoint(){if(!J.start||J.closed)return;
 window.completeDay=()=>{if(!J.start)return;const l=editToday();l.forEach((x,i)=>{if(!x.t.trim())x.t='thing '+(i+1);x.d=true});J.ever=true;if(!J.set.includes(today()))J.set.push(today());save();render(true)};
 /* the new sign (Dec 23): the bars fill as the day's actions are done: the first fills the bottom bar, the second the other two */
 function nsBars(){const n=J.start?todayList().slice(0,THINGS).filter(x=>x.d).length:0,on=n>=THINGS?3:n>0?1:0;
+  if(FTB){[...document.querySelectorAll('#baseLines line')].forEach((l,k)=>{l.setAttribute('stroke',k<n?'#faf9f6':k===n&&n>0&&running===null?'#8a8784':'#4a4845');l.style.transition='stroke 1.6s ease'});return} /* the one still to do brightens a little */
   [...document.querySelectorAll('#baseLines line')].forEach((l,k)=>{l.setAttribute('stroke',k<on?'#faf9f6':'#4a4845');l.style.transition='stroke 1.6s ease'})}
-function render(instant){checkpoint();nsBars();if(window.ftBecomeDone){const l=todayList();ftBecomeDone(Array.isArray(l)?l.filter(x=>x&&x.d).length:0)}
+function render(instant){checkpoint();nsBars();
   if(J.learned===false&&J.start&&completeAt(0)){J.learned=true;save()}
   syncVis(instant);
   if(instant)document.body.classList.add('instant');
@@ -374,6 +377,7 @@ function render(instant){checkpoint();nsBars();if(window.ftBecomeDone){const l=t
   $('name').hidden=J.closed&&!(window.parent!==window);
   $('how').hidden=J.closed;
   $('short').hidden=!shortT||window.parent!==window;
+  if(FTB)ftPaint();
   if(instant)requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('instant')));
 }
 const progress=()=>J.run?Math.min(1,(Date.now()-J.run.t)/timerMs()):0;
@@ -384,14 +388,14 @@ const progress=()=>J.run?Math.min(1,(Date.now()-J.run.t)/timerMs()):0;
    rewrites it). placed: the day set, the list solid. done: the day complete: the stone and the days again, today's
    filled. Between the list and the stone the screen goes to black and back, with no movement (tester 0.12, Kevin) */
 const mode=()=>J.closed?'closed':!J.start?'none':completeToday()?'done':setToday()||todayList().slice(0,shown()).some(x=>x.t.trim())?'placed':'empty'; /* one at a time (Kevin, Dec 21): the first action written shows the day's boxes, no separate setting */
-const isList=m=>m==='draft'||m==='placed';
+const isList=m=>!FTB&&(m==='draft'||m==='placed');
 let lastMode=null,layoutT=[];
 function show(m){
   const ls=isList(m),grid=m==='empty'||m==='done';
   stoneBox.style.opacity=ls?0:1;
   $('baseLines').style.opacity=1; /* the sign rests grey in the stone, and the hold draws it white (Kevin, Dec 20) */
   litAll(m==='done'?1:0);
-  list.style.opacity=ls?1:0;list.style.pointerEvents=m==='placed'||m==='draft'?'':'none';
+  list.style.opacity=(FTB?m==='placed':ls)?1:0;list.style.pointerEvents=m==='placed'||m==='draft'?'':'none';
   [...openDays.children].forEach((d,i)=>{d.style.transition='';d.style.opacity=grid&&i<vis?1:0});
   paintRowLines(grid,false);
   $('holdArea').hidden=!(m==='none'||m==='empty'||m==='draft');
@@ -419,7 +423,27 @@ function layout(m,instant){
      each grey one leaves its outline, and a white one over it marks it done */
   const NS='http://www.w3.org/2000/svg',mk=(id,c,w)=>{const g=document.createElementNS(NS,'g');g.id=id;G.forEach(q=>{const l=document.createElementNS(NS,'line');set(l,G.indexOf(q));l.setAttribute('stroke',c);if(w)l.setAttribute('stroke-width',w);g.appendChild(l)});return g};
   const bl=document.getElementById('baseLines');bl.after(mk('ftHollow','#000',4));document.getElementById('ftHollow').after(mk('ftDone','#faf9f6'));
-  window.ftBecomeDone=n=>{[...document.querySelectorAll('#ftDone line')].forEach((l,i)=>{l.style.transition='opacity .9s ease';l.style.opacity=i<n?1:0})};ftBecomeDone(0)}}
+  [...document.querySelectorAll('#ftDone line')].forEach(l=>{l.setAttribute('pathLength','1');l.setAttribute('stroke-dasharray','1');l.style.strokeDashoffset='1';l.style.transition='stroke-dashoffset .5s linear'});
+  /* the words sit with their lines: the first (lower) line's below it, the second's above; the line fills white over its 7 minutes */
+  const st=document.createElement('style');st.textContent=`body.ftb #list{inset:0;transform:none;display:block;pointer-events:none!important}
+   body.ftb .thing{position:absolute;border:0;background:none;height:auto;pointer-events:auto;border-radius:0}
+   body.ftb .thing.later{pointer-events:none}
+   body.ftb .thing .f,body.ftb .thing svg{display:none}
+   body.ftb .thing .w{inset:auto;left:50%;transform:translateX(-50%);width:min(300px,86vw);height:24px;justify-content:center;padding:0;font-size:14px;color:#8a8784;transition:color .9s ease}
+   body.ftb .thing.run .w{color:#faf9f6}body.ftb .thing.done .w{color:#5c5a57}
+   #ftMore{position:absolute;left:0;right:0;text-align:center;color:#8a8784;font-size:14px;opacity:0;transition:opacity 1.6s ease;pointer-events:none;z-index:3}#ftMore.on{opacity:1}`;
+  document.head.appendChild(st);document.body.classList.add('ftb');
+  const more=document.createElement('div');more.id='ftMore';more.textContent='one more, whenever you like';document.getElementById('stage').appendChild(more);
+  window.addEventListener('resize',()=>{if(window.ftPaint)ftPaint()})}}
+/* the hold on a line draws it white from the left; the 7 minutes fill it the same way */
+function ftHold(i,p){const l=document.querySelectorAll('#lines .lit')[i];if(l){l.style.transition='';l.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p)))}}
+function ftPaint(){if(!FTB||!J.start)return;const l=todayList(),ls=[...document.querySelectorAll('#baseLines line')],fs=[...document.querySelectorAll('#ftDone line')],box=list.getBoundingClientRect(),m=mode();
+  fs.forEach((f,i)=>{const x=Array.isArray(l)?l[i]:null,p=x&&x.d?1:running===i?progress():0;f.style.strokeDashoffset=String(1-p);f.style.opacity=p>0?1:0});
+  rows.forEach((r,i)=>{const g=ls[i];if(!g)return;const q=g.getBoundingClientRect(),up=i===1,b=r.b,w=r.b.querySelector('.w'),ctm=g.getScreenCTM(),h=Math.max(q.height,23.3*(ctm?ctm.a:.5))/2,cy=q.top+q.height/2-box.top; /* a line's box leaves out its width */
+    b.style.left=(q.left-box.left-12)+'px';b.style.width=(q.width+24)+'px';b.style.top=(cy-h-(up?34:8))+'px';b.style.height=(2*h+42)+'px';
+    if(w){w.style.top=up?'0':'';w.style.bottom=up?'':'0'}});
+  const n=Array.isArray(l)?l.filter(x=>x&&x.d).length:0,mo=$('ftMore');
+  if(mo&&ls[0]){const q=ls[0].getBoundingClientRect(),sb=$('stage').getBoundingClientRect();mo.style.top=(q.bottom-sb.top+64)+'px';mo.classList.toggle('on',m==='placed'&&n===1&&running===null)}}
 const lit=[...document.querySelectorAll('#lines .lit')];
 function litLines(p){lit.forEach((ln,k)=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p*lit.length-k)))})} /* one line at a time, rising */
 function litAll(p){lit.forEach(ln=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p)))})}
@@ -485,7 +509,7 @@ function openWrite(){
   $('wTitle').textContent=(i+1)+' of '+THINGS;
   const inp=$('wIn');inp.value=l[i].t;$('wEx').textContent='for example: '+examples().join(' · ');$('wEx').classList.toggle('off',!!inp.value.trim());
   const last=true; /* one bar at a time */
-  $('wGo').textContent=last?'DONE':'NEXT';
+  $('wGo').textContent=last?'done':'next'; /* lowercase, like everything else (Dec 24) */
   inp.enterKeyHint=last?'done':'next';
   $('write').hidden=false;inp.focus({preventScroll:true});
 }
@@ -532,7 +556,7 @@ function tapThing(i){
 }
 function startLoop(){
   running=J.run.i;wake(true);clearInterval(timer);
-  timer=setInterval(()=>{if(!J.run)return;if(Date.now()-J.run.t>=timerMs())finishTimer();else{const r=rows[running];if(r)r.fill.style.clipPath='inset(0 '+(100-progress()*100)+'% 0 0)'}},500);
+  timer=setInterval(()=>{if(!J.run)return;if(Date.now()-J.run.t>=timerMs())finishTimer();else{const r=rows[running];if(r)r.fill.style.clipPath='inset(0 '+(100-progress()*100)+'% 0 0)';if(FTB)ftPaint()}},500);
 }
 function stopTimer(){clearInterval(timer);timer=null;running=null;J.run=null;wake(false)}
 function finishTimer(){
