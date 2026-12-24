@@ -32,7 +32,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 #ftRow svg{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;overflow:visible;transition:opacity .6s ease}
 #ftRow button.dim svg{opacity:.22}#ftRow path.bl{transition:none}
 #ftPage{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1));transform-origin:0 0;z-index:6;opacity:0;pointer-events:none;transition:opacity .7s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 44px;box-sizing:border-box}
-#ftPage.on{opacity:1;pointer-events:auto}#ftPage svg{width:60px;height:60px;overflow:visible;margin-bottom:26px}#ftPage .t{font-size:19px;color:var(--ink);margin-bottom:12px}#ftPage .w{font-size:15px;line-height:1.5;color:var(--grey)}#ftRow button.dim{cursor:default}
+#ftPage.on{opacity:1;pointer-events:auto}#ftKeep{position:absolute;left:50%;transform:translateX(-50%);bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + 12px);font-size:11px;color:#4a4845;padding:10px 14px} /* keeping one's days, if the phone changes (Dec 23) */#ftPage svg{width:60px;height:60px;overflow:visible;margin-bottom:26px}#ftPage .t{font-size:19px;color:var(--ink);margin-bottom:12px}#ftPage .w{font-size:15px;line-height:1.5;color:var(--grey)}#ftRow button.dim{cursor:default}
 #ftCup svg{width:50px;height:50px;margin:-25px 0 0 -25px}#ftCup svg path[stroke]{stroke-width:4.2px} /* the cup a little smaller and lighter, beside the grass (Dec 23) */
 body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the droplet: the cup is the talk now */ /* reflect's wave isn't on the field test's home */
 /* orient in the middle, the other 6 signs on the ends of its three axes (Kevin, Dec 16, "E"; orient 100 px, a little smaller than the mock-up): drawn like the corner
@@ -103,7 +103,7 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
     <div id="signs"></div><div id="ftRow"><button id="ftInc" aria-label="incense" style="left:64px"></button><button id="ftCup" aria-label="the weekly talk" style="left:180px"></button><button id="ftField" aria-label="field" style="left:296px"></button></div><div id="black"></div>
   </div>
   <button id="out" aria-label="back"></button>
-  <section id="ftPage" aria-live="polite"><div class="ic"></div><div class="t"></div><div class="w"></div></section>
+  <section id="ftPage" aria-live="polite"><div class="ic"></div><div class="t"></div><div class="w"></div><button id="ftKeep" hidden>save · restore</button></section>
   <section id="test" hidden> <!-- one page you can scroll: the field test first, the rest folded away, reset apart at the bottom (Kevin, Dec 23: "wild and hard to use") -->
     <div class="tIn">
       <span class="h">test settings</span>
@@ -150,7 +150,7 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 <script src="incense.js"></script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.22',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.23',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -633,14 +633,15 @@ function ftSprout(){H.ftSprout=1;save();const r=$('ftRow');
   r.querySelectorAll('#ftInc svg,#ftCup svg').forEach((el,i)=>el.animate([{opacity:0},{opacity:.22}],{duration:1400,delay:300+i*500,fill:'backwards',easing:'ease-in-out'}));
   r.querySelectorAll('#ftField path.bl').forEach((el,i)=>{const [t,d]=FT_BLADES[i];el.animate([{strokeDasharray:'1 1',strokeDashoffset:1},{strokeDasharray:'1 1',strokeDashoffset:0}],{duration:d*1000,delay:1600+t*1000,fill:'backwards',easing:'ease-out'})})}
 /* a page of the row: placeholder words for now (field's questions and notes need the server) */
-function ftPage(svg,t,w,html){$('ftPage').querySelector('.ic').innerHTML=svg;$('ftPage').querySelector('.t').textContent=t;$('ftPage').querySelector('.w')[html?'innerHTML':'textContent']=w;
+function ftPage(svg,t,w,html,keep){$('ftKeep').hidden=!keep;$('ftPage').querySelector('.ic').innerHTML=svg;$('ftPage').querySelector('.t').textContent=t;$('ftPage').querySelector('.w')[html?'innerHTML':'textContent']=w;
   $('home').classList.add('away');$('ftPage').classList.add('on');$('out').innerHTML=referentSign.svg('origin','#9a9a9a','arr');$('out').classList.add('on')}
-$('ftField').onclick=()=>{if(!FT())return;if(!H.ftField){H.ftField=1;save()}ftPage(ftFieldSvg(),'field',FT_FIELD_WORDS.join('<br>'),true)};
+$('ftField').onclick=()=>{if(!FT())return;if(!H.ftField){H.ftField=1;save()}ftPage(ftFieldSvg(),'field',FT_FIELD_WORDS.join('<br>'),true,true)};
 $('ftInc').onclick=()=>{if(!FT()||!ftIncOpen()||!window.referentIncenseFT)return;const s=ftIncState();if(s==='ready'||s==='burning')referentIncenseFT.start()}; /* once a day; spent, it does nothing until tomorrow */
 $('ftCup').onclick=()=>{if(!FT()||!ftCupOpen())return;
   if(window.referentCup&&referentCup.open){try{referentCup.open();return}catch(e){}}
   const full=ftCupState()==='full';H.ftHeard=H.ftHeard||{};H.ftHeard[ftWeek()]=1;save();ftDrawn='';
   ftPage(referentSign.svg(full?'cup':'cupEmpty','#faf9f6'),'the weekly talk',full?'[placeholder] this week’s talk plays here, once.':'[placeholder] the next talk comes on sunday.')};
+$('ftKeep').onclick=()=>{$('ftPage').classList.remove('on');open(ORIENT);const f=frames.orient;f&&f.ready.then(()=>setTimeout(()=>{try{f.contentDocument.getElementById('keep').click()}catch(e){}},750))}; /* origin's save · restore page, reached from field */
 window.addEventListener('referent-cup',()=>{ftDrawn='';render()});
 /* the cup's page (from another thread) loads only in the field test, and only if its files are there */
 function ftCupLoad(){if(!FT()||window.referentCup||$('cupjs'))return;const a=document.createElement('script');a.id='cupjs';a.src='cupwater.js?v='+VERSION;
