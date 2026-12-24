@@ -7,10 +7,13 @@
 {
 const A=()=>window.guideAPI,$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const PEN='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8-4 1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+/* ask and note, as the phone's reflect draws them (field.js) */
+const ASK='<svg viewBox="-20 -26 40 52" aria-hidden="true"><path d="M-11 -11C-11 -19 -5 -23 1 -23C8 -23 12 -18 12 -12C12 -5 6 -3 2 1C0 3 0 5 0 8" fill="none" stroke="#faf9f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cy="19" r="3.6" fill="#faf9f6"/></svg>';
+const NOTE='<svg viewBox="-20 -26 40 52" aria-hidden="true"><circle cy="13" r="9" fill="#faf9f6"/></svg>';
 const CHECK='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let E=null,open=null,adding='',trouble='',busy=false;
 const css=document.createElement('style');css.textContent=`
-#reflect{padding-bottom:calc(130*var(--s));font-size:calc(25*var(--s));line-height:1.45}#reflect .list{max-width:var(--col);margin:0 auto}
+#reflect{padding-bottom:calc(210*var(--s));font-size:calc(25*var(--s));line-height:1.45}#reflect .list{max-width:var(--col);margin:0 auto}
 #reflect h4{font-size:calc(18*var(--s));font-weight:400;letter-spacing:.03em;color:var(--grey);margin:calc(40*var(--s)) 0 calc(12*var(--s))}
 #reflect .e{display:flex;gap:calc(20*var(--s));padding:calc(14*var(--s)) 0;color:#b8b5b0}#reflect .e.wait{color:var(--ink)}#reflect .e .mk{flex:none;width:calc(18*var(--s));text-align:center;color:var(--ink);font-style:normal}#reflect .e .tx{flex:1;min-width:0;overflow-wrap:anywhere}
 #reflect .by{display:block;font-size:calc(18*var(--s));color:var(--grey);margin-top:3px}#reflect .an{margin-top:calc(12*var(--s));padding-left:calc(20*var(--s));border-left:2px solid #4a4845;color:var(--ink);display:flex;gap:10px}#reflect .an>div{flex:1}
@@ -19,7 +22,7 @@ const css=document.createElement('style');css.textContent=`
 #reflect form.ln textarea{flex:1;background:none;border:0;border-bottom:1px solid var(--grey);color:var(--ink);font:inherit;resize:none;outline:none;user-select:text;-webkit-user-select:text}
 #reflect form.ln .ok{width:calc(44*var(--s));height:calc(44*var(--s));padding:calc(6*var(--s));color:var(--ink)}#reflect form.ln .ok svg{width:100%;height:100%}#reflect form.ln .sm{font-size:calc(20*var(--s));padding:6px 0}
 #reflect .none,#reflect .say{color:var(--grey);font-size:calc(21*var(--s));margin-top:calc(30*var(--s))}
-#reflect .add{position:fixed;left:0;right:0;bottom:0;padding:calc(50*var(--s)) 0 calc(20*var(--s));background:linear-gradient(transparent,#000 55%);display:flex;justify-content:center;gap:calc(56*var(--s));font-size:calc(21*var(--s));pointer-events:none}#reflect .add button{pointer-events:auto;padding:10px 4px;width:calc(190*var(--s))}#reflect .add b{font-weight:400;color:var(--ink);margin-right:8px}
+#reflect .add{position:fixed;left:0;right:0;bottom:0;padding:calc(50*var(--s)) 0 calc(20*var(--s));background:linear-gradient(transparent,#000 55%);display:flex;justify-content:center;gap:calc(56*var(--s));font-size:calc(21*var(--s));pointer-events:none}#reflect .add button{pointer-events:auto;padding:10px 4px;width:calc(110*var(--s))}#reflect .add svg{width:calc(56*var(--s));height:calc(73*var(--s));margin:0 auto calc(8*var(--s))}
 #reflect .bl{z-index:1}
 #reflect form.wd{max-width:calc(420*var(--s));margin:12vh auto 0}#reflect form.wd input{width:100%;text-align:center;padding:9px 0;border-bottom:1px solid var(--grey);outline:none;user-select:text;-webkit-user-select:text}`;
 document.head.appendChild(css);
@@ -38,7 +41,7 @@ function draw(){const el=$('#reflect');if(!el)return;const top=A().head('reflect
   el.innerHTML=top+'<div class="list">'+(E==null?'':order.length?order.map(k=>`<h4>${k}</h4>`+by[k].map(entry).join('')).join(''):'<p class="none">nothing yet</p>')
     +(adding?`<h4>${adding==='q'?'? ask a question':'. leave a note'}</h4><form class="ln" data-add="${adding}"><textarea rows="2" maxlength="400"></textarea><button type="button" class="sm" data-x="cancel">cancel</button><button class="ok" aria-label="keep">${CHECK}</button></form>`:'')
     +(trouble==='away'?'<p class="say">the service can’t be reached. try again in a moment.</p>':'')+'</div>'
-    +(adding||open!=null?'':'<div class="add"><button data-k="q"><b>?</b>ask a question</button><button data-k="n"><b>.</b>leave a note</button></div>')+'<button class="bl">back</button>';
+    +(adding||open!=null?'':'<div class="add"><button data-k="q" aria-label="ask a question">'+ASK+'ask</button><button data-k="n" aria-label="leave a note">'+NOTE+'note</button></div>')+'<button class="bl">back</button>';
   el.scrollTop=keep;bind(el);A().fit(el);const f=el.querySelector('form.ln textarea');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}
 function bind(el){el.querySelector('.bl').onclick=()=>{open=null;adding='';A().go('field')};
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{open=+b.dataset.p;adding='';draw()});
