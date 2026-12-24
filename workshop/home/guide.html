@@ -14,8 +14,8 @@
 <link rel="apple-touch-icon" href="guide-512.png">
 <style>
 /* field guide (Kevin, Dec 23-24): Kevin's own page, on the Mac, with the same map as the phone: incense, the cup, and field. Inside field:
-   reflect (questions and notes: guide-reflect.js), witness, droplet, and stream (times for the retreat: guide-stream.js).
-   witness isn't built yet, so it's grey. incense is what the group has offered to burn, each line waiting for a yes (guide-incense.js). The cup is the weekly talk: 10 stages, one a week; each opens the page that records it.
+   reflect (questions and notes: guide-reflect.js), witness (the times people have offered each other: guide-witness.js), droplet, and stream (times for the retreat: guide-stream.js).
+   incense is what the group has offered to burn, each line waiting for a yes (guide-incense.js). The cup is the weekly talk: 10 stages, one a week; each opens the page that records it.
    Recording: the cup fills while you speak and the water moves with your voice; then listen, go on, start over, or keep it for a Sunday.
    Everything is written to this computer as it is said, once a second, so a reload, a dropped connection or another take loses nothing.
    A take is only ever deleted by choosing to. Once kept, it's sent to the service, which lets it out at 8 that Sunday (guide.js).
@@ -33,7 +33,7 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 /* every page but home and recording: its sign, large, beside its name at the top left of one column (Kevin, Dec 24: larger header signs on the Mac).
    Words that describe are left out on purpose; field alone has a line */
 :root{--col:calc(900*var(--s))}
-#talks,#field,#reflect,#stream,#incense{overflow:auto;padding:calc(64*var(--s)) 24px calc(110*var(--s))}
+#talks,#field,#reflect,#stream,#witness,#incense{overflow:auto;padding:calc(64*var(--s)) 24px calc(110*var(--s))}
 .hd{max-width:var(--col);margin:0 auto calc(52*var(--s));display:flex;flex-wrap:wrap;align-items:center;column-gap:calc(26*var(--s))}.hd svg{height:calc(116*var(--s))}.hd h1{margin:0;font-weight:400;font-size:calc(58*var(--s));line-height:1.2}.hd p{width:100%;font-style:italic;font-weight:300;font-size:calc(30*var(--s));margin-top:calc(10*var(--s))}
 /* home */
 #home{display:flex;align-items:center;justify-content:center;gap:calc(110*var(--s));padding-bottom:4vh}
@@ -59,7 +59,7 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 .pg{display:none}
 @media(max-width:620px){:root{--s:clamp(.5px,min(.16vw,.088dvh),.8px);--foot:calc(env(safe-area-inset-bottom,0px) + 58px);--col:100%}
 .bl,.br{font-size:16px;padding:12px 14px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}.bl{left:10px}.br{right:10px}.pg.on{display:block}
-#talks,#field,#reflect,#stream,#incense,#takes{overflow:hidden;padding:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 40*var(--s)) 24px var(--foot)}section.tall{overflow-y:auto!important}
+#talks,#field,#reflect,#stream,#witness,#incense,#takes{overflow:hidden;padding:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 40*var(--s)) 24px var(--foot)}section.tall{overflow-y:auto!important}
 .hd{margin-bottom:calc(34*var(--s))}.hd svg{height:calc(96*var(--s))}.hd h1{font-size:calc(54*var(--s))}.hd p{font-size:max(17px,calc(28*var(--s)));margin-top:calc(6*var(--s))}
 #home{flex-direction:column;gap:3dvh;padding:var(--safe-t,env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)}#home svg{height:12dvh}#home i{margin-bottom:1.6dvh}#home button.s{font-size:max(20px,calc(34*var(--s)));line-height:1.25}#home button.s span{font-size:14px;margin-top:2px}
 #talks.on{display:flex;flex-direction:column}#talks .hd{width:100%;flex:none;margin-bottom:calc(16*var(--s))}#talks .grid{flex:1;min-height:0;width:100%;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;row-gap:0}#talks .wk{font-size:max(13px,calc(23*var(--s)));display:flex;flex-direction:column;align-items:center;justify-content:center}#talks .wk i{margin-bottom:calc(14*var(--s));height:auto}#talks .wk svg{height:min(calc(84*var(--s)),7dvh)}
@@ -79,12 +79,14 @@ const safeTop=()=>{if(window.parent!==window)return;const f=Math.max(screen.widt
 <section id="field"></section>
 <section id="reflect"></section>
 <section id="stream"></section>
+<section id="witness"></section>
 <section id="incense"></section>
 <script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="voice.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="cupwater.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide-reflect.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide-stream.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
+<script>document.write('<script src="guide-witness.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide-incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 </body>
