@@ -19,7 +19,7 @@ const $=s=>page&&page.querySelector(s);
 
 const css=document.createElement('style');css.textContent=`
 #ftPage:not(.fd) #fdList,#ftPage:not(.fd) #fdBar,#ftPage:not(.fd) #fdW{display:none}#ftPage.fd .w{display:none}#ftPage.fd #ftKeep{bottom:auto;top:calc(var(--fy,0px) / var(--k,1) * -1 + 10px);left:auto;right:6px;transform:none}
-#fdList{position:absolute;left:30.5px;right:24px;top:calc((var(--st,0px) + 12px - var(--fy,0px)) / var(--k,1) + 127.5px);bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 52px);overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}#fdList::-webkit-scrollbar{display:none}
+#fdList{position:absolute;left:30.5px;right:24px;top:calc((var(--st,0px) + 12px - var(--fy,0px)) / var(--k,1) + 98px);bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 52px);overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}#fdList::-webkit-scrollbar{display:none}
 #fdList .fw{font-size:14.8px;line-height:1.6;color:#b8b5b0;margin:0 0 30px}
 #fdList .fg{margin:-4px 0 24px}#fdList .fg button{display:flex;align-items:center;height:62px;width:100%;background:none;border:0;padding:0;font:inherit;font-size:15.7px;color:#faf9f6;text-align:left;cursor:pointer;transition:opacity .4s ease}#fdList .fg button.qa{margin-bottom:12px}#fdList .fg button.shut{opacity:.4}#fdList .fg i{width:72px;flex:none;display:flex;justify-content:center;margin:0 15px 0 -6px}#fdList .fg svg{display:block;overflow:visible}
 #fdList h4{font-size:11px;font-weight:400;letter-spacing:.06em;color:#6e6c69;margin:26px 0 12px}
@@ -54,7 +54,7 @@ const FLOWER=academySign(C,0,.74);
 const STREAM=[-13,13].map(o=>{let d='';for(let i=0;i<=80;i++){const t=i/80;d+=(i?'L':'M')+(-44+88*t).toFixed(2)+' '+(o-15*Math.sin(t*2*Math.PI)).toFixed(2)}return `<path d="${d}" fill="none" stroke="${C}" stroke-width="5" stroke-linecap="round"/>`}).join('');
 const DROP=()=>{try{return window.referentSign.g('droplet',C)}catch(e){return ''}};
 function line(){const q=k=>{try{return window.referentFieldState(k)}catch(e){return true}};const n=window.referentQAName||'';
-  const R=[['qa',sv(76,76,FLOWER),n],['witness',sv(80,50,EYE),'witness'],['droplet',sv(50,70,DROP()),'droplets'],['stream',sv(102,64,STREAM),'stream']];
+  const R=[/* Quale Academy left field (Kevin, Dec 24: "a different thing"); its page stays, with nothing leading to it for now */['witness',sv(80,50,EYE),'witness'],['droplet',sv(50,70,DROP()),'droplets'],['stream',sv(102,64,STREAM),'stream']];
   return '<div class="fg">'+R.map(([k,g,t])=>`<button data-k="${k}" class="${k==='qa'?'qa ':''}${q(k)?'':'shut'}"><i>${g}</i><span>${esc(t)}</span></button>`).join('')+'</div>'}
 function draw(){if(!page)return;const L=$('#fdList');if(!L)return;const keep=L.scrollTop;
   const words=(window.FT_FIELD_WORDS||[]).map(esc).join('<br>');
