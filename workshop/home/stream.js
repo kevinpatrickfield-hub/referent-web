@@ -1,6 +1,7 @@
 /* stream (Kevin, Dec 24): choosing a time for the live retreat, on stream's page, from field. Kevin offers 4-hour times on the field
    guide (guide-stream.js); you tap every one you could come to, and can change it until Kevin chooses. Each droplet is someone who can
    come, yours the bigger one, white once you can. No names, for Kevin too. Then only the chosen time shows. With nothing offered, only the words.
+   It's numbered, like field test no.1 (Kevin, Dec 24): stream no.1, then no.2 once the first has happened; the service counts.
    Voting is for everyone, whether or not stream has opened for them. Times are shown in the phone's own time zone.
    The service is referent-light's droplet (src/stream.js). What leaves the phone: which times you tapped, and field's random id
    (referent-home-field-id), so your own can be shown back to you; the service keeps only a hash of it.
@@ -9,7 +10,7 @@
 (function(){
 const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8787':'https://referent-droplet.kevinpatrickfield.workers.dev';
 const K='referent-workshop-stream',COPY=K.split('-')[1],LONG=4*36e5,POLL=60e3,MANY=7; /* past MANY others, a number instead of droplets */
-let S={times:[],none:false,chosen:null};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+let S={no:0,times:[],none:false,chosen:null};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
 let page=null,timer=0,busy=0,said='',line=Promise.resolve();
 const id=()=>window.referentField.id;
 
@@ -35,7 +36,7 @@ const shown=()=>page&&page.classList.contains('on')&&page.classList.contains('sm
 
 /* the words are Kevin's (Dec 24) */
 const HEAD='<p class="it">a live retreat. 4 hours.</p><p>we’ll flow together through all the stages of practice.</p>';
-function draw(){if(!page||!page.classList.contains('sm'))return;const w=page.querySelector('.w'),c=chosen(),ts=times();let h=HEAD;
+function draw(){if(!page||!page.classList.contains('sm'))return;name();const w=page.querySelector('.w'),c=chosen(),ts=times();let h=HEAD;
   if(c){const others=c.count-(c.mine?1:0);
     h+=`<p class="big">${day(c.at,true)}</p><p class="at">${span(c.at)}</p>`+(c.count?`<div class="ds${c.mine?' y':''}">${c.mine?drop(1):''}${others>MANY?'':drop().repeat(others)}</div><p class="gy">${c.count} can come${c.mine?', with you':''}.</p>`:'')
       +`<a class="cal" href="${SERVER}/stream/calendar.ics?copy=${COPY}" target="_blank" rel="noopener">add to your calendar</a>`}
@@ -45,13 +46,15 @@ function draw(){if(!page||!page.classList.contains('sm'))return;const w=page.que
   if(w.dataset.h===h&&w.querySelector('.it'))return;const f=document.activeElement&&w.contains(document.activeElement)&&document.activeElement.dataset.n;w.dataset.h=h;w.innerHTML=h;
   if(f){const b=w.querySelector('[data-n="'+f+'"]');if(b)b.focus({preventScroll:true})}}
 
-function take(j){if(!j||!Array.isArray(j.times))return;S={times:j.times,none:!!j.none,chosen:j.chosen==null?null:j.chosen};try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+/* the title: the words after its sign; plain stream until the service has said which it is */
+function name(){const t=page.querySelector('.t'),x=S.no?'stream no.'+S.no:'stream',l=t.lastChild;if(l&&l.nodeType===3&&l.data!==x)l.data=x}
+function take(j){if(!j||!Array.isArray(j.times))return;S={no:j.no||0,times:j.times,none:!!j.none,chosen:j.chosen==null?null:j.chosen};try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 async function pull(){if(busy)return;try{const r=await fetch(SERVER+'/stream?copy='+COPY+'&id='+id(),{cache:'no-store'});if(!r.ok||busy)return;const j=await r.json();if(busy)return;take(j);draw()}catch(e){}}
 /* a tap shows at once, then goes to the service, one after another; what the service says is what stays */
 function send(path,b){busy++;said='';draw();
   line=line.then(async()=>{let j=null;try{const r=await fetch(SERVER+'/stream/'+path+'?copy='+COPY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:id(),...b})});j=await r.json()}catch(e){}
     busy--;const got=j&&Array.isArray(j.times);if(!got)said='not kept. no connection? try again.';
-    if(!busy){if(got)take(j);else{try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}pull()}draw()}else if(got)try{localStorage.setItem(K,JSON.stringify({times:j.times,none:!!j.none,chosen:j.chosen}))}catch(e){}})}
+    if(!busy){if(got)take(j);else{try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}pull()}draw()}else if(got)try{localStorage.setItem(K,JSON.stringify({no:j.no||0,times:j.times,none:!!j.none,chosen:j.chosen}))}catch(e){}})}
 function vote(n){const t=S.times.find(x=>x.n===n);if(!t)return;t.mine=!t.mine;t.count+=t.mine?1:-1;if(t.mine)S.none=false;send('vote',{n,on:t.mine})}
 function none(){S.none=!S.none;send('none',{on:S.none})}
 

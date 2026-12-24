@@ -1,5 +1,6 @@
 /* field guide · stream (Kevin, Dec 24): offering times for the live retreat. You pick a day and when it starts; the 4 hours fill in.
    Each droplet is someone who can come, never who. Then you choose one, and stream's page shows only that; it can be opened again.
+   Once that day is over it has happened: it goes into the log below, numbered, and the next one begins (Kevin, Dec 24).
    Times are entered and shown in this computer's own time zone. The service is referent-light's droplet (src/stream.js). */
 {
 const LONG=4*36e5,$=s=>document.querySelector(s),A=()=>window.guideAPI;
@@ -8,7 +9,7 @@ const css=document.createElement('style');css.textContent=`
 #stream{overflow:auto;padding:max(7vh,48px) 24px 110px}#stream>svg{width:44px;height:44px;margin:0 auto}#stream .nm{text-align:center;font-size:20px;margin:6px 0 5vh}
 #stream .list{max-width:760px}#stream .tm{display:flex;align-items:center;flex-wrap:wrap;min-height:64px;border-top:1px solid var(--line);color:var(--grey);font-size:15px;gap:6px 0}#stream .tm:first-child{border-top:0}
 #stream .tm b{font-weight:400;font-size:18px;width:200px}#stream .tm.w b,#stream .open b{color:var(--ink)}#stream .tm>span{width:150px}#stream .tm i{display:flex;flex:1;min-width:120px;gap:7px;align-items:center;font-style:normal}#stream .tm i svg{width:15px;height:19.5px}#stream .tm path{fill:#77746f}#stream .tm.w path{fill:var(--ink)}
-#stream .tm button{padding:10px 0 10px 22px;font-size:15px}#stream .ct{color:var(--grey);font-size:15px;margin-top:14px}
+#stream .log{margin-top:7vh}#stream .log .tm b{color:var(--grey)}#stream .log .tm>span{width:172px}#stream .tm button{padding:10px 0 10px 22px;font-size:15px}#stream .ct{color:var(--grey);font-size:15px;margin-top:14px}
 #stream form.of{display:flex;align-items:center;flex-wrap:wrap;gap:10px 24px;margin-top:28px;font-size:16px;color:var(--grey)}#stream form.of input{color:var(--ink);border-bottom:1px solid var(--dim);padding:5px 2px;outline:none;user-select:text;-webkit-user-select:text}#stream form.of input:focus{border-color:var(--ink)}#stream form.of button{color:var(--ink);padding:10px 4px}
 #stream form.wd{max-width:320px;margin:6vh auto 0}#stream form.wd input{width:100%;text-align:center;padding:9px 0;border-bottom:1px solid var(--dim);outline:none;user-select:text;-webkit-user-select:text}#stream .say{color:var(--grey);font-size:14px;margin-top:16px}`;
 document.head.appendChild(css);
@@ -26,7 +27,7 @@ async function post(path,b){if(busy)return false;busy=true;why='';let ok=false;t
     if(j.ok){got(j);ok=true}else if(j.why)why={past:'that time has passed.',enough:'that’s as many as can be offered at once.'}[j.why]||'that didn’t work. try again.';else await A().ask('/stream/all').then(got)}catch(e){fail(e)}
   busy=false;sure=0;draw(1);A().home();return ok}
 function draw(force){const el=$('#stream');if(!el)return;if(!force&&el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return; /* never while a time is being typed */
-  const top=A().svg('stream')+'<p class="nm">stream</p>',back='<button class="bl">back</button>',keep=el.scrollTop;
+  const top=A().svg('stream')+'<p class="nm">stream'+(S&&S.no?' no.'+S.no:'')+'</p>',back='<button class="bl">back</button>',keep=el.scrollTop;
   if(trouble==='words'||!A().hasWords()){el.innerHTML=top+'<form class="wd"><input type="password" autocomplete="current-password" placeholder="your words" aria-label="your words"></form>'+back;
     el.querySelector('form').onsubmit=e=>{e.preventDefault();const w=e.target.elements[0].value.trim();if(!w)return;A().setWords(w);trouble='';document.activeElement.blur();load()};bind(el);return}
   const c=S&&S.chosen,ts=S?S.times:[],best=Math.max(1,...ts.map(t=>t.count));
@@ -35,7 +36,8 @@ function draw(force){const el=$('#stream');if(!el)return;if(!force&&el.contains(
         +(c?(t.n===c?'<button data-c="0">open the voting again</button>':''):`<button data-r="${t.n}">${sure===t.n?'press again to take it away':'take away'}</button><button data-c="${t.n}"${w?' class="w"':''}>choose this one</button>`)+'</div>'}).join('')
     +(S&&S.cant&&!c?`<p class="ct">${S.cant} can’t make any of these</p>`:'')
     +(S&&!c?`<form class="of"><span>offer a time</span><input type="date" value="${day}" min="${key(new Date())}" aria-label="the day" required><input type="time" value="${at}" step="900" aria-label="when it starts" required><span class="to"></span><button>offer</button></form>`:'')
-    +(why?`<p class="say">${why}</p>`:'')+(trouble==='away'?'<p class="say">the service can’t be reached. try again in a moment.</p>':'')+'</div>'+back;
+    +(why?`<p class="say">${why}</p>`:'')+(trouble==='away'?'<p class="say">the service can’t be reached. try again in a moment.</p>':'')+'</div>'
+    +(S&&S.past&&S.past.length?'<div class="list log">'+S.past.slice().reverse().map(t=>`<div class="tm"><b>stream no.${t.no}</b><span>${new Date(t.at).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}).toLowerCase()}</span><i role="img" aria-label="${t.count} said they could come">${t.count>12?t.count:DROP.repeat(t.count)}</i><button data-r="${t.n}">${sure===t.n?'press again if it didn’t happen':'take away'}</button></div>`).join('')+'</div>':'')+back;
   el.scrollTop=keep;bind(el)}
 function bind(el){el.querySelector('.bl').onclick=()=>{sure=0;why='';A().go('home')};
   el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>post('choose',{n:+b.dataset.c||null}));
