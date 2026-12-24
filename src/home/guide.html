@@ -60,7 +60,7 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 .pg{display:none}
 @media(max-width:620px){:root{--s:clamp(.5px,min(.16vw,.088dvh),.8px);--foot:calc(env(safe-area-inset-bottom,0px) + 58px);--col:100%}
 .bl,.br{font-size:16px;padding:12px 14px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}.bl{left:10px}.br{right:10px}.pg.on{display:block}
-#talks,#field,#reflect,#stream,#witness,#incense,#takes{overflow:hidden;padding:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 40*var(--s)) 24px var(--foot)}section.tall{overflow-y:auto!important}
+#talks,#field,#reflect,#stream,#witness,#incense,#takes{overflow:hidden;padding:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 40*var(--s) + 2.4dvh) 24px var(--foot)}section.tall{overflow-y:auto!important}
 .hd{margin-bottom:calc(34*var(--s))}.hd svg{height:calc(96*var(--s))}.hd h1{font-size:calc(54*var(--s))}.hd p{font-size:max(17px,calc(28*var(--s)));margin-top:calc(6*var(--s))}
 #home{flex-direction:column;gap:3dvh;padding:var(--safe-t,env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)}#home svg{height:12dvh}#home i{margin-bottom:1.6dvh}#home button.s{font-size:max(20px,calc(34*var(--s)));line-height:1.25}#home button.s span{font-size:14px;margin-top:2px}
 #talks.on{display:flex;flex-direction:column}#talks .hd{width:100%;flex:none;margin-bottom:calc(16*var(--s))}#talks .grid{flex:1;min-height:0;width:100%;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;row-gap:0}#talks .wk{font-size:max(13px,calc(23*var(--s)));display:flex;flex-direction:column;align-items:center;justify-content:center}#talks .wk i{margin-bottom:calc(14*var(--s));height:auto}#talks .wk svg{height:min(calc(84*var(--s)),7dvh)}

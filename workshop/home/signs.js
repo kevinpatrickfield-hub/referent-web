@@ -72,7 +72,7 @@ const SPEAK=(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);let d=`M-45 ${h}`;f
 const PILL=(c,x,X,y,f)=>{const h=6;return `<rect x="${x-h}" y="${y-h}" width="${X-x+2*h}" height="${2*h}" rx="${h}" `+(f?`fill="${c}" stroke="${c}" stroke-width="4"/>`:`stroke="${c}" stroke-width="4" fill="none"/>`)};
 /* name (Kevin, Dec 24, "name 2"): with the word set at 36, a line 80 long whose middle is 7 under the word's baseline, a ring of radius 11
    whose centre is 21 above the line, a stroke of 3.8, and 17 between the line's end and the word. Here at a stroke of 5 (x 5/3.8) */
-const NQ=.8,NK=5/3.8*NQ,NL=40*NK,NY=10.5*NK,NR=11*NK, /* NQ: drawn at .8 of Kevin's proportions, so beside the other signs it's a little bigger than before, not much; beside a title the line is thinned to keep them */NM=x=>`<g data-s="name">${x}</g>`;
+const NQ=.8,NK=5/3.8*NQ,NL=KR*.8660254, /* the line as wide as know's triangle, tip to tip (Kevin, Dec 24) */NY=10.5*NK,NR=11*NK, /* NQ: drawn at .8 of Kevin's proportions, so beside the other signs it's a little bigger than before, not much; beside a title the line is thinned to keep them */NM=x=>`<g data-s="name">${x}</g>`;
 const OW=(c,x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
 const DAY={
   arrive:(c,d)=>O(c,0,0,27)+(d?D(c,0,0,11.5):''), /* done: a small solid disc inside (Kevin, Dec 23) */
@@ -131,10 +131,10 @@ async function micOr(o){o=o||{};let times=0,r;
   while(r.e){const h=await micHelp(r.e,o,++times);if(h.way)return {way:h.way};r=await h.again}
   return {st:r.st}}
 /* Quale Academy's sign (Kevin, Dec 24): six drops round origin's asterisk, its inverse. From signs/quale-academy-sign/academy.js:
-   academySign(c, n, s): n petals filled; s .74 beside other signs (a lighter line), .85 beside a title, 1 full */
+   academySign(c, n, s): n petals filled; s .74 beside other signs (4.6, near the others' 5: the lighter 3.5 looked thin beside them, Dec 24), .85 beside a title, 1 full */
 function academyShape(s){s=s||1;const small=s<.9,k=small?.9:47.5/39.7; /* g: the gap; arm: to the centre of its round end; r: a drop's round tip, outside; w: the line */
   const g=9.7*k+(small?2:0); /* small: the drops stand 2 units further out (Kevin, Dec 24: "spread out the drops just a little bit") */
-  return {w:s<.8?3.5:small?4.5:5,g,arm:g*22.5/11,r:10*k}}
+  return {w:s<.8?4.6:small?4.5:5,g,arm:g*22.5/11,r:10*k}}
 function academySign(c,n,s){c=c||'#faf9f6';n=n||0;const {w,g,r}=academyShape(s),q=r-w/2,a=g+w,o=g+2*r,f=v=>v.toFixed(2); /* q: the tip, middle of the line; a: the point; o: the tip's centre */
   const x=o-q/2,y=q*.8660254,d=`M${f(a)} 0L${f(x)} ${f(y)}A${f(q)} ${f(q)} 0 1 0 ${f(x)} ${f(-y)}Z`;
   return [-60,0,60,120,180,240].map((t,i)=>`<path transform="rotate(${t})" d="${d}" fill="${i<n?c:'none'}" stroke="${c}" stroke-width="${w}" stroke-linejoin="miter"/>`).join('')}

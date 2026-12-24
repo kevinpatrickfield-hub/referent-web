@@ -22,7 +22,7 @@ html,body{height:100%;margin:0;background:#000}html.kb,html.kb body{height:var(-
 body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 [hidden]{display:none!important}
-body{display:flex;align-items:center;justify-content:center;padding-bottom:var(--gapb,0px);box-sizing:border-box} /* the stage centred by the page itself, so no left/top meets zoom (v1.26: Safari went white) */
+body{display:flex;align-items:flex-start;justify-content:center;padding-bottom:var(--gapb,0px);box-sizing:border-box} /* the stage centred across by the page itself, so no left/top meets zoom (v1.26: Safari went white). From the very top, never centred in height: on Kevin's iPhone the page box is 47 points shorter than the screen, so centring lifted everything, on every page, by half of that (measured from the screenshots, Dec 24) */
 #stage{position:relative;flex:none;width:var(--sw,100vw);height:var(--sh,100vh); /* v1.41: the whole iPhone screen, no Light Phone frame (Kevin, Dec 20) */ /* real size: no zoom or transform around the frames (v1.28) */ /* zoom, not a scale transform: iOS mis-aims taps inside iframes under a transform (Kevin, Dec 19) */overflow:hidden}
 #home{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),calc(var(--fy,0px) + var(--hy,0px))) scale(var(--k,1));transform-origin:0 0;transition:opacity .6s ease-in-out} /* ease-in-out, both ways, so a change of page glides (Kevin, Dec 21: "a little rough") */
 #home.away{opacity:0;pointer-events:none}
@@ -34,10 +34,10 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 #ftPage{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1));transform-origin:0 0;z-index:6;opacity:0;pointer-events:none;transition:opacity .7s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 44px;box-sizing:border-box}
 #ftPage.on{opacity:1;pointer-events:auto}#ftKeep{position:absolute;z-index:1;left:50%;transform:translateX(-50%);bottom:auto!important;right:auto!important;top:calc((var(--sh,844px) - var(--fy,0px) - var(--sb,0px)) / var(--k,1) - 46px)!important;white-space:nowrap;font-size:11px;color:#4a4845;padding:10px 14px} /* keeping one's days, if the phone changes (Dec 23) */#ftPage svg{width:60px;height:60px;overflow:visible;margin-bottom:26px}#ftPage .t{font-size:19px;color:var(--ink);margin-bottom:12px}#ftPage .w{font-size:15px;line-height:1.5;color:var(--grey)}
 /* field's pages laid out like a practice's page (Kevin, Dec 24): the sign above, the name under it, left-aligned, same sizes and places (orient's .lp, in 360 space) */
-#ftPage.lp.fd{padding-top:0}#ftPage.lp.fd .ic{margin-top:calc((var(--st,0px) + 28px - var(--fy,0px)) / var(--k,1))}#ftPage.lp.fd .ic{display:none}#ftPage.lp.fd .t{margin-top:calc((var(--st,0px) + 28px - var(--fy,0px)) / var(--k,1) + 44px)}#ftPage.lp .t svg.tg{display:inline-block;width:44px;height:44px;margin:0 10px 0 -9px;vertical-align:-7.5px;overflow:visible} /* the grass grows from the line the title rests on, just before it, a little taller than the letters (Kevin, Dec 24) */ /* field, with its line of four, starts just under the clock so it all fits (sketch 2) */
-#ftPage.qa .ic{display:none}#ftPage.lp.qa .t{margin-top:calc((var(--st,0px) + 28px - var(--fy,0px)) / var(--k,1) + 44px)}#ftPage .t svg.tq{display:inline-block;width:52px;height:52px;margin:0 10px 0 -5px;vertical-align:-14px;overflow:visible}#ftPage.qa .w .ql{margin:0;color:#b8b5b0}#ftPage.qa .w .cs{margin:40px 0 0;color:#8a8784} /* Quale Academy's page: its sign before the name, as the grass before field's (Kevin, Dec 24) */
-#ftPage.lp .ic{display:none}#ftPage.lp.lp{padding-top:0}#ftPage.lp .t{margin-top:calc((var(--st,0px) + 28px - var(--fy,0px)) / var(--k,1) + 44px)!important} /* every titled page starts at the same height, its sign on the title's line (Dec 24) */#ftPage.lp{align-items:flex-start;justify-content:flex-start;text-align:left;padding:44.5px 28px 0 30.5px}#ftPage.lp svg{width:58px;height:58px;margin:5.5px 0 11px 5.5px}#ftPage.lp .t{font-size:29.5px;line-height:1.2;font-weight:400;margin:0 0 26px}#ftPage.lp .w{font-size:14.8px;line-height:1.6;color:#b8b5b0}#ftRow button.dim{cursor:default}
-#ftCup svg{width:50px;height:50px;margin:-21.35px 0 0 -25px}#ftCup svg path[stroke]{stroke-width:4.2px} /* the cup a little smaller and lighter, beside the grass (Dec 23); set down 3.65 so its bottom rests on the same line as incense and field (Kevin, Dec 24) */
+#ftPage.lp.fd{padding-top:0}#ftPage.lp.fd .ic{margin-top:calc((var(--st,0px) + var(--dn,0px) + 28px - var(--fy,0px)) / var(--k,1))}#ftPage.lp.fd .ic{display:none}#ftPage.lp.fd .t{margin-top:calc((var(--st,0px) + var(--dn,0px) + 28px - var(--fy,0px)) / var(--k,1) + 44px)}#ftPage.lp .t svg.tg{display:inline-block;width:44px;height:44px;margin:0 10px 0 -9px;vertical-align:-7.5px;overflow:visible} /* the grass grows from the line the title rests on, just before it, a little taller than the letters (Kevin, Dec 24) */ /* field, with its line of four, starts just under the clock so it all fits (sketch 2) */
+#ftPage.qa .ic{display:none}#ftPage.lp.qa .t{margin-top:calc((var(--st,0px) + var(--dn,0px) + 28px - var(--fy,0px)) / var(--k,1) + 44px)}#ftPage .t svg.tq{display:inline-block;width:52px;height:52px;margin:0 10px 0 -5px;vertical-align:-14px;overflow:visible}#ftPage.qa .w .ql{margin:0;color:#b8b5b0}#ftPage.qa .w .cs{margin:40px 0 0;color:#8a8784} /* Quale Academy's page: its sign before the name, as the grass before field's (Kevin, Dec 24) */
+#ftPage.lp .ic{display:none}#ftPage.lp.lp{padding-top:0}#ftPage.lp .t{margin-top:calc((var(--st,0px) + var(--dn,0px) + 28px - var(--fy,0px)) / var(--k,1) + 44px)!important} /* every titled page starts at the same height, its sign on the title's line (Dec 24) */#ftPage.lp{align-items:flex-start;justify-content:flex-start;text-align:left;padding:44.5px 28px 0 30.5px}#ftPage.lp svg{width:58px;height:58px;margin:5.5px 0 11px 5.5px}#ftPage.lp .t{font-size:29.5px;line-height:1.2;font-weight:400;margin:0 0 26px}#ftPage.lp .w{font-size:14.8px;line-height:1.6;color:#b8b5b0}#ftRow button.dim{cursor:default}
+#ftCup svg{width:50px;height:50px;margin:-21.35px 0 0 -25px}#ftCup svg path[stroke]{stroke-width:5.4px} /* the cup a little smaller and lighter, beside the grass (Dec 23); set down 3.65 so its bottom rests on the same line as incense and field (Kevin, Dec 24) */
 body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the droplet: the cup is the talk now */ /* reflect's wave isn't on the field test's home */
 /* orient in the middle, the other 6 signs on the ends of its three axes (Kevin, Dec 16, "E"; orient 100 px, a little smaller than the mock-up): drawn like the corner
    of a cube, three solid halves (up, down-left, down-right) and three dotted halves behind. Each half starts grey and
@@ -162,7 +162,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.78',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.79',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -214,7 +214,7 @@ function noDrag(e){const a=typingEl();if(!a)return;let t=e.target;
   if(e.cancelable)e.preventDefault()}
 document.addEventListener('touchmove',noDrag,{passive:false});document.addEventListener('focusin',settleSoon);
 function fitFrame(f){if(!FIT)return;try{const d=f.contentDocument.documentElement,{k,fx,fy,H,sb}=FIT;
-  d.style.setProperty('--fk',String(k));d.style.setProperty('--st',FIT.st+'px');d.style.setProperty('--fx',fx+'px');d.style.setProperty('--fy',fy+'px');
+  d.style.setProperty('--fk',String(k));d.style.setProperty('--st',FIT.st+'px');d.style.setProperty('--dn',FIT.dn+'px');d.style.setProperty('--fx',fx+'px');d.style.setProperty('--fy',fy+'px');
   d.style.setProperty('--cl',(-fx/k)+'px');d.style.setProperty('--cr',(fx/k)+'px');d.style.setProperty('--cy',((H-sb-fy)/k-413)+'px')}catch(e){}}
 function fit(){
   if(FIT&&innerWidth===FIT.W&&typingEl()){document.documentElement.classList.add('kb');return} /* the keys are up: keep the size and place (Dec 22) */
@@ -224,13 +224,13 @@ function fit(){
      an empty strip at the bottom, the corners on two lines). There, the stage is the whole screen */
   const sw0=screen.width,sh0=screen.height,full=Math.max(sw0,sh0),tall=!!navigator.standalone&&innerWidth===Math.min(sw0,sh0)&&full>innerHeight&&full-innerHeight<=80;
   document.documentElement.classList.toggle('tall',tall);
-  const W=innerWidth,Hh=tall?full:innerHeight,k=Math.min(W/360,(Hh-150)/413),fx=(W-360*k)/2,fy=Math.max(0,(Hh-413*k)/2-Hh*.03);
+  const W=innerWidth,Hh=tall?full:innerHeight,k=Math.min(W/360,(Hh-150)/413),fx=(W-360*k)/2,dn=Math.round(Hh*.0205),fy=Math.max(0,(Hh-413*k)/2-Hh*.03+dn); /* dn: every page sits a little lower (Kevin, Dec 24): room above whatever is at the top; the bottom can be nearer the edge */
   const pr=document.createElement('div');pr.style.cssText='position:fixed;bottom:0;height:env(safe-area-inset-bottom);width:1px;visibility:hidden';document.body.appendChild(pr);const ds0=document.documentElement.style;let sb=Math.max(10,pr.offsetHeight);pr.style.bottom='';pr.style.top='0';pr.style.height='env(safe-area-inset-top)';let st=pr.offsetHeight;pr.remove();
   if(tall&&!st){st=full-innerHeight;sb=Math.max(sb,34)}
   if(navigator.standalone&&Math.min(sw0,sh0)>=375){const fl=full>=852?59:full>=812?47:20;if(st<fl){st=fl;sb=Math.max(sb,full>=812?34:10)}} /* Kevin's iPhone (Dec 24, 3.69): even that came up short; from the Home Screen the status bar is at least the island's 59 on these phones (47 with a notch, 20 without) */ /* Kevin's iPhone, from the Home Screen (Dec 24): the safe area reads as nothing there, so tops sat under the clock. The status bar is what innerHeight comes up short by; the home bar is 34 */
-  window.referentSafeTop=()=>st;ds0.setProperty('--safe-t',st+'px');
-  const ds=document.documentElement.style;ds.setProperty('--k',String(k));ds.setProperty('--fx',fx+'px');ds.setProperty('--fy',fy+'px');ds.setProperty('--sw',W+'px');ds.setProperty('--sh',Hh+'px');ds.setProperty('--sb',sb+'px');ds.setProperty('--st',st+'px');
-  FIT={k,fx,fy,W,H:Hh,sb,st};document.querySelectorAll('iframe.frame').forEach(fitFrame);try{ftLayout()}catch(e){}
+  window.referentSafeTop=()=>st;window.referentDown=()=>dn;ds0.setProperty('--safe-t',st+'px');
+  const ds=document.documentElement.style;ds.setProperty('--k',String(k));ds.setProperty('--fx',fx+'px');ds.setProperty('--fy',fy+'px');ds.setProperty('--sw',W+'px');ds.setProperty('--sh',Hh+'px');ds.setProperty('--sb',sb+'px');ds.setProperty('--dn',dn+'px');ds.setProperty('--st',st+'px');
+  FIT={k,fx,fy,W,H:Hh,sb,st,dn};document.querySelectorAll('iframe.frame').forEach(fitFrame);try{ftLayout()}catch(e){}
   /* centred on the whole screen, even if a home-screen app starts below the status bar */
   const gap=navigator.standalone?Math.max(0,Math.min(80,screen.height-innerHeight)):0;
   /* v1.29: no lift. With the translucent status bar the page already fills the whole screen, and lifting by the gap put home too high (Kevin, Dec 19) */
@@ -726,7 +726,7 @@ function ftTop(){if(!FT())return;const t=$('ftTop');
   if(!ftTopDrawn){ftTopDrawn=true;$('ftDream').innerHTML=referentSign.svg('dream','#faf9f6')+'<span class="nm"></span>';$('ftFlow').innerHTML=ftFlowSvg()+'<span class="nm"></span>';$('ftQA').innerHTML=`<svg viewBox="-50 -50 100 100" aria-hidden="true">${referentSign.academy('#faf9f6',0,.74)}</svg><span class="nm"></span>`} /* the top row (Kevin, Dec 24): dream, flow in the middle, Quale Academy on the right, each above one of the bottom row */
   [['ftDream','dream'],['ftFlow','flow']] /* droplets moved into field (Kevin, Dec 24): the top row is dream and flow */.forEach(([id,n])=>$(id).classList.toggle('dim',!!ftTopState[n]()));
   ftTopPlace()}
-/* the field test's home (Kevin, Dec 24): the star at the exact middle of the screen, the seven moved down together as one
+/* the field test's home (Kevin, Dec 24): the star near the middle of the screen, a little below (dn, Dec 24), the seven moved down together as one
    piece; the top row as far above the star as the bottom row is below it. Where the top row would meet the phone's clock,
    both rows come in by the same amount, so the star stays centred. Measured on the whole screen, status bar included */
 function ftTopPlace(){try{ftLayout()}catch(e){}}
@@ -738,10 +738,10 @@ const ftFullH=()=>{const h=FIT?FIT.H:innerHeight,sh=screen.height,sw=screen.widt
 window.referentFullH=ftFullH;
 function ftLayout(){const de=document.documentElement.style,r=$('ftRow'),t=$('ftTop');
   if(!FIT||!FT()){de.setProperty('--hy','0px');r.style.top='';t.style.top='';return}
-  const {k,fy}=FIT,H=ftFullH(),c=document.querySelector('#centre svg'),cr=c&&c.getBoundingClientRect();if(!cr||!cr.height)return;
-  const hy=(parseFloat(de.getPropertyValue('--hy'))||0)+H/2-(cr.top+cr.height/2-$('stage').getBoundingClientRect().top);de.setProperty('--hy',hy.toFixed(2)+'px'); /* the star's own centre, the svg's middle */
+  const {k,fy,dn}=FIT,H=ftFullH(),c=document.querySelector('#centre svg'),cr=c&&c.getBoundingClientRect();if(!cr||!cr.height)return;
+  const hy=(parseFloat(de.getPropertyValue('--hy'))||0)+H/2+dn-(cr.top+cr.height/2-$('stage').getBoundingClientRect().top);de.setProperty('--hy',hy.toFixed(2)+'px'); /* the star's own centre, the svg's middle */
   const pr=document.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:var(--safe-t,env(safe-area-inset-top))';document.body.appendChild(pr);let safe=parseFloat(getComputedStyle(pr).paddingTop)||0;pr.remove();try{safe=Math.max(safe,window.referentSafeTop())}catch(e){} /* Kevin's iPhone (Dec 24): the safe area read as nothing in the installed app, so the top row sat under the clock; the status bar is what innerHeight comes up short by */
-  const topY=Math.max(68*k,safe+56),botY=H-topY,y0=fy+hy;
+  const topY=Math.max(68*k,safe+56)+dn,botY=H+2*dn-topY,y0=fy+hy; /* the whole of home together, dn lower */
   r.style.top=((botY-y0)/k).toFixed(2)+'px';t.style.top=((topY-y0)/k).toFixed(2)+'px'}
 window.addEventListener('resize',()=>{if(FT())ftTop()});
 {let nmT=0;const say=(b,w)=>{const n=b.querySelector('.nm');if(!n)return;n.textContent=w;n.classList.add('on');clearTimeout(nmT);nmT=setTimeout(()=>n.classList.remove('on'),2200)};
