@@ -155,7 +155,7 @@ const DEFAULTS=[
   P('share','dwell','what is this?','',3,[S('respond',5),S('listen',5)]),
   Object.assign(P('echo','echo','what is this?','',3,[S('respond',3),S('listen',3),S('reflect',2),S('listen',2),S('reflect',1),S('listen',1)]),{rp:0}),
   Object.assign(P('drift','drift',"what\u2019s on your mind?",'free associate',3,[S('respond',3),S('listen',3),S('quiet',3)],1),{pre:1,skip:true}),
-  P('gaze','gaze','','',1,[S('quiet',7)]),
+  P('gaze','gaze','','',1,[S('quiet',12)]), /* 12 minutes (Kevin, Dec 23; it was 7) */
   Object.assign(P('ask1','ask','','',24,[S('respond',1)]),{qs:Q24,open:1,sound:1}),
   Object.assign(P('ask2','ask · set 2','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[1]}),
   Object.assign(P('ask3','ask · set 3','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[2]}),

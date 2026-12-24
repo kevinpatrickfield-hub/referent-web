@@ -411,8 +411,12 @@ function layout(m,instant){
 }
 /* ---- the stone's 3 lines: the hold that begins a journey fills them one at a time; the hold that opens the
    writing fills them together; the hold that sets the 5 turns the bars' outlines white ---- */
+/* the field test (Kevin, Dec 23): become is two things, so two lines, stepped apart, a little longer and heavier */
+{let ft=false;try{ft=window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}
+ if(ft){const G=[[210,420.6,412.3,420.6],[287.7,319.4,490,319.4]],set=(l,i)=>{const g=G[i];l.setAttribute('x1',g[0]);l.setAttribute('y1',g[1]);l.setAttribute('x2',g[2]);l.setAttribute('y2',g[3])};
+  document.getElementById('lines').setAttribute('stroke-width','23.3');[document.querySelectorAll('#baseLines line'),document.querySelectorAll('#lines .lit')].forEach(ls=>{ls[2].remove();set(ls[0],0);set(ls[1],1)})}}
 const lit=[...document.querySelectorAll('#lines .lit')];
-function litLines(p){lit.forEach((ln,k)=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p*3-k)))})} /* one line at a time, rising */
+function litLines(p){lit.forEach((ln,k)=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p*lit.length-k)))})} /* one line at a time, rising */
 function litAll(p){lit.forEach(ln=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p)))})}
 let openOnUp=false;
 const holdMs=()=>!J.start?BEGIN_HOLD_MS:mode()==='draft'?LINES_MS:OPEN_MS;
