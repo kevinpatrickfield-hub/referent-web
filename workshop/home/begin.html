@@ -117,7 +117,7 @@ html.in #stage{outline:none}
 body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease} /* during a practice the corners go; its sign is the only one on screen (Kevin, Dec 19) */
 html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
 </style>
-<script src="words.js"></script>
+<script>document.write('<script src="words.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 </head>
 <body>
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
@@ -339,7 +339,7 @@ window.completeDay=()=>{if(!J.start)return;const l=editToday();l.forEach((x,i)=>
 /* the new sign (Dec 23): the bars fill as the day's actions are done: the first fills the bottom bar, the second the other two */
 function nsBars(){const n=J.start?todayList().slice(0,THINGS).filter(x=>x.d).length:0,on=n>=THINGS?3:n>0?1:0;
   [...document.querySelectorAll('#baseLines line')].forEach((l,k)=>{l.setAttribute('stroke',k<on?'#faf9f6':'#4a4845');l.style.transition='stroke 1.6s ease'})}
-function render(instant){checkpoint();nsBars();
+function render(instant){checkpoint();nsBars();if(window.ftBecomeDone){const l=todayList();ftBecomeDone(Array.isArray(l)?l.filter(x=>x&&x.d).length:0)}
   if(J.learned===false&&J.start&&completeAt(0)){J.learned=true;save()}
   syncVis(instant);
   if(instant)document.body.classList.add('instant');
@@ -414,7 +414,12 @@ function layout(m,instant){
 /* the field test (Kevin, Dec 23): become is two things, so two lines, stepped apart, a little longer and heavier */
 {let ft=false;try{ft=window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}
  if(ft){const G=[[210,420.6,412.3,420.6],[287.7,319.4,490,319.4]],set=(l,i)=>{const g=G[i];l.setAttribute('x1',g[0]);l.setAttribute('y1',g[1]);l.setAttribute('x2',g[2]);l.setAttribute('y2',g[3])};
-  document.getElementById('lines').setAttribute('stroke-width','23.3');[document.querySelectorAll('#baseLines line'),document.querySelectorAll('#lines .lit')].forEach(ls=>{ls[2].remove();set(ls[0],0);set(ls[1],1)})}}
+  document.getElementById('lines').setAttribute('stroke-width','23.3');[document.querySelectorAll('#baseLines line'),document.querySelectorAll('#lines .lit')].forEach(ls=>{ls[2].remove();set(ls[0],0);set(ls[1],1)});
+  /* hollow, and each fills white once its thing is done today (Kevin, Dec 24), as home's sign does over the day: a black line inside
+     each grey one leaves its outline, and a white one over it marks it done */
+  const NS='http://www.w3.org/2000/svg',mk=(id,c,w)=>{const g=document.createElementNS(NS,'g');g.id=id;G.forEach(q=>{const l=document.createElementNS(NS,'line');set(l,G.indexOf(q));l.setAttribute('stroke',c);if(w)l.setAttribute('stroke-width',w);g.appendChild(l)});return g};
+  const bl=document.getElementById('baseLines');bl.after(mk('ftHollow','#000',4));document.getElementById('ftHollow').after(mk('ftDone','#faf9f6'));
+  window.ftBecomeDone=n=>{[...document.querySelectorAll('#ftDone line')].forEach((l,i)=>{l.style.transition='opacity .9s ease';l.style.opacity=i<n?1:0})};ftBecomeDone(0)}}
 const lit=[...document.querySelectorAll('#lines .lit')];
 function litLines(p){lit.forEach((ln,k)=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p*lit.length-k)))})} /* one line at a time, rising */
 function litAll(p){lit.forEach(ln=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p)))})}
@@ -689,7 +694,7 @@ window.demoOpening=()=>{if(beginning)return;const keep=J.start?JSON.stringify(J)
     if(keep)setTimeout(()=>{J=Object.assign(blank(),JSON.parse(keep));save();lastMode=null;render(true)},11000)})};
 }
 </script>
-<script src="paper.js"></script>
+<script>document.write('<script src="paper.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>referentPaper(document.querySelector('#review .scroll'));referentPaper(document.querySelector('.howbody'))</script>
 <script>
 /* the sign itself does nothing (Kevin, Dec 23): nobody has to hold a particular thing, so a press works anywhere on the screen but the sign.

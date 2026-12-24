@@ -33,7 +33,7 @@ body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important
 html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
 #ftLine{position:absolute;left:0;right:0;bottom:62px;text-align:center;color:#8a8784;font-size:16px;line-height:1.5;opacity:0;transition:opacity 1.4s ease;pointer-events:none;z-index:3}#ftLine.on{opacity:1}#ftLine small{display:block;font-size:13px;color:#5a5855;margin-top:4px} /* field test lines (Dec 23) */
 </style>
-<script src="words.js"></script><script src="sittrack.js"></script>
+<script>document.write('<script src="words.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>document.write('<script src="sittrack.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 </head>
 <body>
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
@@ -733,7 +733,7 @@ lessonSync(false);
 render();
 }
 </script>
-<script src="paper.js"></script>
+<script>document.write('<script src="paper.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>referentPaper(document.querySelector('#howPage .panes'));referentPaper(document.querySelector('#review'))</script>
 <script>
 /* the sign itself does nothing (Kevin, Dec 23): nobody has to hold a particular thing, so a press works anywhere on the screen but the sign.
