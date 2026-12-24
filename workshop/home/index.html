@@ -34,6 +34,8 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 #ftPage{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1));transform-origin:0 0;z-index:6;opacity:0;pointer-events:none;transition:opacity .7s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 44px;box-sizing:border-box}
 #ftPage.on{opacity:1;pointer-events:auto}#ftKeep{position:absolute;left:50%;transform:translateX(-50%);bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + 12px);font-size:11px;color:#4a4845;padding:10px 14px} /* keeping one's days, if the phone changes (Dec 23) */#ftPage svg{width:60px;height:60px;overflow:visible;margin-bottom:26px}#ftPage .t{font-size:19px;color:var(--ink);margin-bottom:12px}#ftPage .w{font-size:15px;line-height:1.5;color:var(--grey)}
 /* field's pages laid out like a practice's page (Kevin, Dec 24): the sign above, the name under it, left-aligned, same sizes and places (orient's .lp, in 360 space) */
+#ftPage.lp.fd{padding-top:0}#ftPage.lp.fd .ic{margin-top:calc((var(--st,0px) + 12px - var(--fy,0px)) / var(--k,1))} /* field, with its line of four, starts just under the clock so it all fits (sketch 2) */
+#ftPage.qa .ic img{display:block;width:185px;height:auto;margin:calc(var(--fy,0px) / var(--k,1) * -1 + 20px) 0 22px 0}#ftPage.qa .w .ql{margin:0 0 20px;color:#b8b5b0} /* Kevin's line (Dec 24) */#ftPage.qa .w u{display:block;text-decoration:none;border:1px dashed #4a4845;border-radius:8px;padding:9px 13px;margin-bottom:13px;color:#8a8784;width:300px} /* the school's first page: Kevin's own flower, white petals floating on black; the words are placeholders */
 #ftPage.lp{align-items:flex-start;justify-content:flex-start;text-align:left;padding:44.5px 28px 0 30.5px}#ftPage.lp svg{width:58px;height:58px;margin:5.5px 0 11px 5.5px}#ftPage.lp .t{font-size:29.5px;line-height:1.2;font-weight:400;margin:0 0 26px}#ftPage.lp .w{font-size:14.8px;line-height:1.6;color:#b8b5b0}#ftRow button.dim{cursor:default}
 #ftCup svg{width:50px;height:50px;margin:-21.35px 0 0 -25px}#ftCup svg path[stroke]{stroke-width:4.2px} /* the cup a little smaller and lighter, beside the grass (Dec 23); set down 3.65 so its bottom rests on the same line as incense and field (Kevin, Dec 24) */
 body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the droplet: the cup is the talk now */ /* reflect's wave isn't on the field test's home */
@@ -153,7 +155,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.46',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.47',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -217,7 +219,7 @@ function fit(){
   document.documentElement.classList.toggle('tall',tall);
   const W=innerWidth,Hh=tall?full:innerHeight,k=Math.min(W/360,(Hh-150)/413),fx=(W-360*k)/2,fy=Math.max(0,(Hh-413*k)/2-Hh*.03);
   const pr=document.createElement('div');pr.style.cssText='position:fixed;bottom:0;height:env(safe-area-inset-bottom);width:1px;visibility:hidden';document.body.appendChild(pr);const sb=Math.max(10,pr.offsetHeight);pr.style.bottom='';pr.style.top='0';pr.style.height='env(safe-area-inset-top)';const st=pr.offsetHeight;pr.remove();
-  const ds=document.documentElement.style;ds.setProperty('--k',String(k));ds.setProperty('--fx',fx+'px');ds.setProperty('--fy',fy+'px');ds.setProperty('--sw',W+'px');ds.setProperty('--sh',Hh+'px');ds.setProperty('--sb',sb+'px');
+  const ds=document.documentElement.style;ds.setProperty('--k',String(k));ds.setProperty('--fx',fx+'px');ds.setProperty('--fy',fy+'px');ds.setProperty('--sw',W+'px');ds.setProperty('--sh',Hh+'px');ds.setProperty('--sb',sb+'px');ds.setProperty('--st',st+'px');
   FIT={k,fx,fy,W,H:Hh,sb,st};document.querySelectorAll('iframe.frame').forEach(fitFrame);try{ftLayout()}catch(e){}
   /* centred on the whole screen, even if a home-screen app starts below the status bar */
   const gap=navigator.standalone?Math.max(0,Math.min(80,screen.height-innerHeight)):0;
@@ -645,12 +647,18 @@ function ftSprout(){H.ftSprout=1;save();const r=$('ftRow');
   r.querySelectorAll('#ftInc svg,#ftCup svg').forEach((el,i)=>el.animate([{opacity:0},{opacity:.22}],{duration:1400,delay:300+i*500,fill:'backwards',easing:'ease-in-out'}));
   r.querySelectorAll('#ftField path.bl').forEach((el,i)=>{const [t,d]=FT_BLADES[i];el.animate([{strokeDasharray:'1 1',strokeDashoffset:1},{strokeDasharray:'1 1',strokeDashoffset:0}],{duration:d*1000,delay:1600+t*1000,fill:'backwards',easing:'ease-out'})})}
 /* a page of the row: placeholder words for now (field's questions and notes need the server) */
-function ftPage(svg,t,w,html,keep){try{referentField.close()}catch(e){}$('ftPage').classList.add('lp');$('ftKeep').hidden=!keep;$('ftPage').querySelector('.ic').innerHTML=svg;$('ftPage').querySelector('.t').textContent=t;$('ftPage').querySelector('.w')[html?'innerHTML':'textContent']=w;
+function ftPage(svg,t,w,html,keep){try{referentField.close()}catch(e){}$('ftPage').classList.remove('qa');$('ftPage').classList.add('lp');$('ftKeep').hidden=!keep;$('ftPage').querySelector('.ic').innerHTML=svg;$('ftPage').querySelector('.t').textContent=t;$('ftPage').querySelector('.w')[html?'innerHTML':'textContent']=w;
   $('home').classList.add('away');$('ftPage').classList.add('on');$('out').innerHTML=referentSign.svg('origin','#9a9a9a','arr');$('out').classList.add('on')}
-/* droplets and stream live inside field (Kevin, Dec 24; bloom is gone): their signs at the bottom of field, each opening its own page; from it, back is field */
-window.referentFieldGo=k=>{const back=()=>$('ftField').onclick();
+/* field's line of four (Kevin, Dec 24): the school, witness, droplets and stream, each opening its own page; from it, back is field.
+   witness opens the practice itself, only once witness is open; the school and droplets are always there; stream says what opens it */
+window.referentQAName='Quale Academy'; /* the school's name, not final: change it here only */
+window.referentFieldState=k=>k==='witness'?(FT()?ftLit('witness'):window.referentCanGo('witness')):k==='stream'?window.referentStreamOpen():true;
+window.referentFieldGo=(k,el)=>{const back=()=>$('ftField').onclick();
+  if(k==='witness'){if(!window.referentFieldState('witness')){const s=el&&el.querySelector('span');if(s){const t=s.textContent,w=FT()?ftWhy('witness'):'';if(!w)return;s.textContent=w;setTimeout(()=>{s.textContent=t},2200)}return}
+    $('ftPage').classList.remove('on','qa');try{referentField.close()}catch(e){}FTBACK=null;window.referentGo('witness');return}
   if(k==='droplet'){ftPage(referentSign.svg('droplet','#faf9f6'),'droplets','[placeholder] sundays, live with kevin.');FTBACK=back;return}
-  if(k==='stream'){const o=window.referentStreamOpen(),y=o?'':(window.referentWhy('stream')||'');ftPage(referentSign.svg('stream','#faf9f6'),'stream','A live retreat, in pairs.'+(y?'<br><br><span style="color:#6e6c69">'+y+'</span>':''),true);FTBACK=back}};
+  if(k==='stream'){const o=window.referentStreamOpen(),y=o?'':(window.referentWhy('stream')||'');ftPage(referentSign.svg('stream','#faf9f6'),'stream','A live retreat, in pairs.'+(y?'<br><br><span style="color:#6e6c69">'+y+'</span>':''),true);FTBACK=back;return}
+  if(k==='qa'){ftPage('<img src="quale-flower.svg" alt="">',window.referentQAName,'<p class="ql">a training in direct experience.</p>'+['what the training asks of you','how to begin'].map(t=>'<u>placeholder: '+t+'</u>').join(''),true);$('ftPage').classList.add('qa');FTBACK=back}};
 var FTBACK=null;
 $('ftField').onclick=()=>{if(!FT())return;FTBACK=null;if(!H.ftField){H.ftField=1;save()}ftPage(ftFieldSvg(),'field test no.1',FT_FIELD_WORDS.join('<br>'),true,true);try{referentField.open($('ftPage'))}catch(e){}};
 /* field: the week an entry was written in, counted from the test's first day; and whether this phone may write yet (once the first talk is heard; Dec 23) */
