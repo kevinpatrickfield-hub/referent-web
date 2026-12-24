@@ -161,7 +161,7 @@ const DEFAULTS=[
   Object.assign(P('ask3','ask · set 3','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[2]}),
   P('stream','pour','','',3,[S('respond',7),S('quiet',3)]), /* no gap: pour runs on time alone and the microphone never opens, so 'nothing is recorded' holds (Kevin, Dec 22) */
   P('note','name',SIX,'',1,[S('note',20),S('listen',5),S('quiet',5)]),
-  P('name','name',SIX,'',1,[S('note',10),S('listen',3),S('quiet',2)]), /* name, in origin (Kevin, Dec 24): 10 minutes naming what comes up, a word at a time; 3 to see the words once; 2 of quiet. Lengths to settle */
+  P('name','name',SIX,'',1,[S('note',15),S('listen',3),S('quiet',2)]), /* name, in origin (Kevin, Dec 24): 20 minutes in all, as know's sit: 15 naming what comes up, a word at a time; 3 to see the words once; 2 of quiet */
   P('sharew','dwell, written','what is this?','',3,[S('quiet',5),S('write',7)]),
   Object.assign(P('sharev','dwell, with video','what is this?','',3,[S('respond',5),S('listen',5)]),{video:true}),
   /* witness: together; A and B show whose turn it is */
@@ -180,6 +180,7 @@ let list;try{list=JSON.parse(localStorage.getItem(KEY)).list}catch(e){}
 if(!Array.isArray(list)){try{const old=JSON.parse(localStorage.getItem('referent-workshop-timer-3')).list.filter(p=>!p.id);if(old.length)list=clone(DEFAULTS).concat(old)}catch(e){}}
 if(!Array.isArray(list))list=clone(DEFAULTS);
 DEFAULTS.forEach(d=>{if(!list.some(p=>p.id===d.id))list.push(clone(d))});
+{const i=list.findIndex(p=>p.id==='name'&&p.steps&&p.steps[0]&&+p.steps[0].min===10);if(i>=0)list[i]=clone(DEFAULTS.find(d=>d.id==='name'))} /* name's first length (10 + 5) becomes 20 */
 list.forEach(p=>{if(p.id==='stream')p.gap=0;if(p.id==='ask1')p.sound=1});
 ['ask1','askt'].forEach(id=>{const i=list.findIndex(p=>p.id===id),d=DEFAULTS.find(x=>x.id===id);if(i>=0&&!list[i].open)list[i]=clone(d)}); /* the 24 replace the 36 (Kevin, Dec 21) */  
 /* the new names reach a saved list, unless you renamed it yourself (Kevin, Dec 20): share is dwell, the stream is pour (follow stays follow, together), labeling and note are name */
