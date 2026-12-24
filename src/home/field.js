@@ -18,8 +18,9 @@ let page=null,timer=0,kind='',priv=false,sending=false;
 const $=s=>page&&page.querySelector(s);
 
 const css=document.createElement('style');css.textContent=`
-#ftPage:not(.fd) #fdList,#ftPage:not(.fd) #fdBar,#ftPage:not(.fd) #fdW{display:none}#ftPage.fd .w{display:none}#ftPage.fd #ftKeep{bottom:auto;top:calc(var(--fy,0px) / var(--k,1) * -1 + 10px);left:auto;right:6px;transform:none}
-#fdList{position:absolute;left:30.5px;right:24px;top:172px;bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + 58px);overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}#fdList::-webkit-scrollbar{display:none}
+#ftPage:not(.fd) #fdList,#ftPage:not(.fd) #fdBar,#ftPage:not(.fd) #fdW,#ftPage:not(.fd) #fdGo{display:none}
+#fdGo{position:absolute;left:22.5px;bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + 56px);display:flex;gap:14px}#fdGo button{background:none;border:0;padding:8px;cursor:pointer;opacity:.75}#fdGo svg{width:22px;height:22px;display:block;overflow:visible}#ftPage.fdw #fdGo{display:none}#ftPage.fd .w{display:none}#ftPage.fd #ftKeep{bottom:auto;top:calc(var(--fy,0px) / var(--k,1) * -1 + 10px);left:auto;right:6px;transform:none}
+#fdList{position:absolute;left:30.5px;right:24px;top:172px;bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + 104px);overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}#fdList::-webkit-scrollbar{display:none}
 #fdList .fw{font-size:14.8px;line-height:1.6;color:#b8b5b0;margin:0 0 30px}
 #fdList h4{font-size:11px;font-weight:400;letter-spacing:.06em;color:#6e6c69;margin:26px 0 12px}
 #fdList .fe{display:flex;gap:12px;margin:0 0 16px;font-size:14.8px;line-height:1.5;color:#b8b5b0}#fdList .fe .mk{flex:none;width:10px;color:#faf9f6;font-style:normal;text-align:center}
@@ -53,6 +54,9 @@ function build(){
   if(!$('#fdList')){const l=document.createElement('div');l.id='fdList';page.appendChild(l)}
   if(!$('#fdBar')){const b=document.createElement('div');b.id='fdBar';b.innerHTML='<button data-k="q"><b>?</b>ask a question</button><button data-k="n"><b>.</b>leave a note</button>';page.appendChild(b);
     b.querySelectorAll('button').forEach(x=>x.onclick=e=>{e.stopPropagation();write(x.dataset.k)})}
+  if(!$('#fdGo')){const g=document.createElement('div');g.id='fdGo';const S=window.referentSign;
+    g.innerHTML=[['droplet','droplets'],['stream','stream']].map(([k,n])=>`<button data-k="${k}" aria-label="${n}">${S?S.svg(k,'#faf9f6'):''}</button>`).join('');page.appendChild(g); /* droplets and stream live inside field (Kevin, Dec 24) */
+    g.querySelectorAll('button').forEach(x=>x.onclick=e=>{e.stopPropagation();try{window.referentFieldGo(x.dataset.k)}catch(_){}})}
   if(!$('#fdW')){const w=document.createElement('div');w.id='fdW';w.innerHTML='<p class="q"></p><p class="say" aria-live="polite"></p><textarea maxlength="'+MAX+'" enterkeyhint="done"></textarea><div class="acts"><span class="who"><button class="ev on">everyone</button><button class="pv">only kevin</button></span><button class="cx">cancel</button><button class="ok">keep</button></div>';page.appendChild(w);
     const who=v=>{priv=v;w.querySelector('.pv').classList.toggle('on',v);w.querySelector('.ev').classList.toggle('on',!v)}; /* both shown, the chosen one white, so it never reads as a promise (Dec 24) */
     w.querySelector('.pv').onclick=e=>{e.stopPropagation();who(true)};w.querySelector('.ev').onclick=e=>{e.stopPropagation();who(false)};
