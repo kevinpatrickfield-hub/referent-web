@@ -117,18 +117,5 @@ async function micOr(o){o=o||{};let times=0,r;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)r={e:{name:'unsupported'}};else r=await mic(o.what).then(st=>({st}),e=>({e}));
   while(r.e){const h=await micHelp(r.e,o,++times);if(h.way)return {way:h.way};r=await h.again}
   return {st:r.st}}
-/* wonder's seven practices, each its own sign (Dec 24, sketched in "Design symbols for wonder's practices", v6 picks;
-   not final: pour's puddle may change). One place to update: WSIGN. Same 100-unit square, 5-unit stroke */
-const WSIGN=(()=>{const P=(c,d)=>`<path d="${d}" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`,D=(c,x,y,q=7)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${c}"/>`;
-  const BLOB=p=>{const n=p.length,f=v=>v.toFixed(2);let d=`M${f(p[0][0])} ${f(p[0][1])}`;for(let i=0;i<n;i++){const a=p[(i+n-1)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n];d+=`C${f(b[0]+(c[0]-a[0])/6)} ${f(b[1]+(c[1]-a[1])/6)} ${f(c[0]-(e[0]-b[0])/6)} ${f(c[1]-(e[1]-b[1])/6)} ${f(c[0])} ${f(c[1])}`}return d+'Z'};
-  const PUD2=BLOB([[-39,17],[-22,8],[4,9],[27,6],[39,16],[22,25],[0,24],[-22,29]]),DOOR='M-19 33V-16A19 19 0 0 1 19 -16V33Z';
-  return {
-  gaze:c=>D(c,-24,0)+P(c,'M0 -30V30')+D(c,24,0),
-  name:c=>D(c,-29,0)+P(c,'M-7 0H34'),
-  pour:c=>`<path d="${PUD2}" fill="${c}"/>`+D(c,-17,-9,4)+D(c,9,-22,5.5),
-  drift:c=>P(c,'M-27 19A14 14 0 0 1 -25 -8A18 18 0 0 1 9 -13A11.5 11.5 0 0 1 27 -4A12 12 0 0 1 29 19Z'),
-  ask:c=>{const R=29,a=38*Math.PI/180,x=(R*Math.sin(a)).toFixed(2),y=(-R*Math.cos(a)).toFixed(2);return P(c,`M${x} ${y}A${R} ${R} 0 1 1 -${x} ${y}`)+D(c,0,-R)},
-  dwell:c=>P(c,DOOR)+D(c,7.5,4,4.4),
-  echo:c=>P(c,'M-20 -31V31M0 -19V19M20 -8V8')}})();
-window.referentSign={meter,wonder:(n,c)=>WSIGN[n]?WSIGN[n](c||'#faf9f6'):'',wonderNames:Object.keys(WSIGN),mic,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#faf9f6',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
+window.referentSign={meter,mic,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#faf9f6',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
 })();
