@@ -32,7 +32,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 #ftRow svg{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;overflow:visible;transition:opacity .6s ease}
 #ftRow button.dim svg{opacity:.22}#ftTop{display:none;position:absolute;left:0;width:360px;height:0}body.ft #ftTop{display:block}#ftTop button{position:absolute;top:-36px;width:72px;height:72px;margin-left:-36px;padding:0;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}#ftTop svg{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;overflow:visible;transition:opacity .6s ease}#ftTop button.dim svg{opacity:.22}#ftTop .nm{position:absolute;left:50%;top:62px;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:#8a8784;opacity:0;transition:opacity .6s ease;pointer-events:none}#ftTop .nm.on{opacity:1} /* above the seven, what floats: dream, the drop, flow (Kevin, Dec 24) */#ftRow path.bl{transition:none}
 #ftPage{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1));transform-origin:0 0;z-index:6;opacity:0;pointer-events:none;transition:opacity .7s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 44px;box-sizing:border-box}
-#ftPage.on{opacity:1;pointer-events:auto}#ftKeep{position:absolute;left:50%;transform:translateX(-50%);bottom:auto!important;right:auto!important;top:calc((var(--sh,844px) - var(--fy,0px) - var(--sb,0px)) / var(--k,1) - 46px)!important;white-space:nowrap;font-size:11px;color:#4a4845;padding:10px 14px} /* keeping one's days, if the phone changes (Dec 23) */#ftPage svg{width:60px;height:60px;overflow:visible;margin-bottom:26px}#ftPage .t{font-size:19px;color:var(--ink);margin-bottom:12px}#ftPage .w{font-size:15px;line-height:1.5;color:var(--grey)}
+#ftPage.on{opacity:1;pointer-events:auto}#ftKeep{position:absolute;z-index:1;left:50%;transform:translateX(-50%);bottom:auto!important;right:auto!important;top:calc((var(--sh,844px) - var(--fy,0px) - var(--sb,0px)) / var(--k,1) - 46px)!important;white-space:nowrap;font-size:11px;color:#4a4845;padding:10px 14px} /* keeping one's days, if the phone changes (Dec 23) */#ftPage svg{width:60px;height:60px;overflow:visible;margin-bottom:26px}#ftPage .t{font-size:19px;color:var(--ink);margin-bottom:12px}#ftPage .w{font-size:15px;line-height:1.5;color:var(--grey)}
 /* field's pages laid out like a practice's page (Kevin, Dec 24): the sign above, the name under it, left-aligned, same sizes and places (orient's .lp, in 360 space) */
 #ftPage.lp.fd{padding-top:0}#ftPage.lp.fd .ic{margin-top:calc((var(--st,0px) + 28px - var(--fy,0px)) / var(--k,1))}#ftPage.lp.fd .ic{display:none}#ftPage.lp.fd .t{margin-top:calc((var(--st,0px) + 28px - var(--fy,0px)) / var(--k,1) + 44px)}#ftPage.lp .t svg.tg{display:inline-block;width:44px;height:44px;margin:0 10px 0 -9px;vertical-align:-7.5px;overflow:visible} /* the grass grows from the line the title rests on, just before it, a little taller than the letters (Kevin, Dec 24) */ /* field, with its line of four, starts just under the clock so it all fits (sketch 2) */
 #ftPage.qa .ic{display:none}#ftPage.lp.qa .t{margin-top:calc((var(--st,0px) + 28px - var(--fy,0px)) / var(--k,1) + 44px)}#ftPage .t svg.tq{display:inline-block;width:52px;height:52px;margin:0 10px 0 -5px;vertical-align:-14px;overflow:visible}#ftPage.qa .w .ql{margin:0;color:#b8b5b0}#ftPage.qa .w .cs{margin:40px 0 0;color:#8a8784} /* Quale Academy's page: its sign before the name, as the grass before field's (Kevin, Dec 24) */
@@ -159,7 +159,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.77',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.78',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -235,7 +235,10 @@ function fit(){
 fit();addEventListener('resize',fit);
 
 let H={all:false,tester:false}; // a fresh install starts as a real user (for Tyler, Dec 19): no tester bar, real timers. Testers turn it on by holding the bottom-right corner 5 s
-try{const v=JSON.parse(localStorage.getItem(K));if(v)H=Object.assign(H,v)}catch(e){}
+/* the workshop is the field test (Kevin, Dec 24): a fresh copy starts in it, and unlocking everything turns it on, so home shows all of it, the top and bottom rows too.
+   A workshop already unlocked without it gets it once */
+const WORKSHOP=COPYNAME==='workshop',ftOn=open=>{if(!WORKSHOP)return;H.ft=true;if(open)H.ftField=1; /* origin opens too */if(!H.ftStart){const d=new Date(),p=n=>String(n).padStart(2,'0');H.ftStart=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}};
+try{const v=JSON.parse(localStorage.getItem(K));if(v){H=Object.assign(H,v);if(H.all&&!H.m377)ftOn(true)}else ftOn();H.m377=1}catch(e){}
 /* once: a tester who had everything lit keeps it lit (light all on); turning that off is the middle ground */
 if(!H.m49){H.m49=1;if(H.tester)H.all=true;try{localStorage.setItem(K,JSON.stringify(H))}catch(e){}}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(H))}catch(e){}};
@@ -443,7 +446,7 @@ function dayState(){const t=dk(0);if(!H.dayShown||H.dayShown.d!==t)H.dayShown={d
 $('black').onclick=()=>{$('black').classList.remove('on');H.darkOn=dk(0);save()};
 function render(){try{window.referentOpenInOrder&&window.referentOpenInOrder()}catch(e){}
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a))}); /* arrive is white from the very first open: the one thing to hold (Dec 22) */
-  $('centre').classList.toggle('first',!FT()&&asked()&&(first()||anyNew()));$('centre').classList.toggle('rest',!asked()||(FT()&&(FT_CENTRE_GREY||!H.ftField))); /* field test: the centre is grey until field has been visited, then white with arrive (Dec 23) */ /* field test: the centre stays grey; only field glows (Dec 23) */
+  $('centre').classList.toggle('first',!FT()&&asked()&&(first()||anyNew()));$('centre').classList.toggle('rest',!asked()||(FT()&&(FT_CENTRE_GREY||!H.ftField&&!H.all))); /* field test: the centre is grey until field has been visited, then white with arrive (Dec 23) */ /* field test: the centre stays grey; only field glows (Dec 23) */
   ftRender();
   const done=window.referentDone();$('centre').querySelectorAll('[data-i]').forEach(l=>{const q=+l.dataset.i;l.classList.toggle('on',done[AT[q]]&&done[AT[(q+3)%6]])});
   $('pips').querySelectorAll('.pip').forEach(p=>{const k=AT[+p.dataset.i],a=APPS[k],ok=done[k]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[k])});
@@ -495,7 +498,7 @@ window.referentFade=p=>{const o=$('out');if(o.classList.contains('busy'))return;
 window.referentHome=()=>{if(H.open==='witness'&&WITFROM){WITFROM=false;const f=frames.witness;if(f){try{f.contentWindow.referentAway&&f.contentWindow.referentAway()}catch(e){}f.classList.remove('on')}$('out').classList.remove('busy');delete H.open;save();render();window.referentFieldGo('witness');return} /* a practice opened from witness's page goes back to it */if(FTBACK&&$('ftPage').classList.contains('on')){const b=FTBACK;FTBACK=null;b();return}FTBACK=null; /* droplets' or stream's page goes back to field */const was=H.open;$('ftPage').classList.remove('on');try{referentField.close()}catch(e){}setTimeout(()=>{!FT()&&window.referentResearch&&referentResearch.around&&referentResearch.around(was,'after')},700); /* reflect: a colour after witness and flow (Dec 22) */$('out').classList.remove('busy');$('out').classList.remove('on');Object.values(frames).forEach(f=>{if(f.classList.contains('on'))try{f.contentWindow.referentAway&&f.contentWindow.referentAway()}catch(e){}f.classList.remove('on')});setTimeout(()=>{$('home').classList.remove('away');!FT()&&window.referentResearch&&referentResearch.offer()},650);setTimeout(()=>{const o=frames.orient;if(o&&!o.classList.contains('on'))try{o.contentWindow.referentTop()}catch(e){}},900); /* origin goes back to its list while hidden (Dec 21) */
   if(H.walk&&H.open){const a=APPS.find(x=>x.id===H.open);if(a&&!passed[a.id]())pass7(a.id)} /* test: leaving a practice counts as its 7 days (Kevin, Dec 19) */
   document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render()};
-$('centre').addEventListener('click',()=>{if(!asked())return;if(FT()&&!H.ftField)return; /* field first */open(ORIENT)}); /* origin waits until reflect has been decided: reflect is the first thing (Kevin, Dec 22) */
+$('centre').addEventListener('click',()=>{if(!asked())return;if(FT()&&!H.ftField&&!H.all)return; /* field first, unless everything is unlocked (Kevin, Dec 24) */open(ORIENT)}); /* origin waits until reflect has been decided: reflect is the first thing (Kevin, Dec 22) */
 window.referentRender=()=>render(); /* research calls this once reflect is decided */
 $('signs').addEventListener('click',e=>{
   const b=e.target.closest('.sign');if(!b)return;const a=APPS.find(x=>x.id===b.dataset.id);
@@ -511,12 +514,12 @@ window.referentDevLine=()=>document.body.classList.contains('nodev')?'':$('dev')
 window.referentDevOpen=()=>{$('dev').click()};
 /* one switch (Kevin, Dec 20): unlock everything = every practice open, each in a 10-second version, with complete today and next day under it */
 const dev=()=>!!(H.all&&H.tester);
-function setDev(on){H.all=on;H.tester=on;save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];
+function setDev(on){H.all=on;H.tester=on;const was=FT();if(on)ftOn(true);if(FT()!==was)setTimeout(()=>{ftFresh();drawSigns();ftLabel();ftCupLoad();render()});save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];
   const o=frames.orient;if(o)try{o.contentWindow.render()}catch(e){}render()}
 $('tDev').onclick=()=>setDev(!dev());
 /* all open, real time (Kevin, Dec 22: to go through the practices himself, one a day): every practice, flow and open unlocked,
    with real timers and the days counted as usual. Only the switches change; nothing recorded is touched */
-function setReal(on){setDev(false);if(on){H.all=true;save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];const o=frames.orient;if(o)try{o.contentWindow.render()}catch(e){}render()}}
+function setReal(on){setDev(on);if(on){H.tester=false;save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];const o=frames.orient;if(o)try{o.contentWindow.render()}catch(e){}render()}}
 $('tReal').onclick=()=>setReal(!(H.all&&!H.tester));
 /* the versions, for testing: 3 dots for each practice, the one it's on now filled. A tap sets that version, fresh (its journey not yet begun) */
 const VAPPS=[['become','begin'],['notice','look'],['know','rest'],['wonder','ask']];
@@ -538,7 +541,7 @@ const resetAll=async dreams=>{
   const mine=['referent-home','referent-flow-1','referent-timer-','referent-gather-'].concat(dreams?['referent-dream-']:[]);
   try{Object.keys(localStorage).filter(k=>mine.some(p=>k.startsWith(p))&&(dreams||!k.startsWith('referent-dream-'))).forEach(k=>localStorage.removeItem(k))}catch(e){}
   for(const n of ['referent-home-look','referent-home-ft-look','referent-gather-letters'].concat(dreams?['referent-dream']:[]))try{indexedDB.deleteDatabase(n)}catch(e){}
-  H={all:false,tester:false};save();referentResearch.reset();$('tResetAsk').hidden=true;$('tReset').hidden=false;$('test').hidden=true;window.referentHome()};
+  H={all:false,tester:false,m377:1};ftOn();save();referentResearch.reset();ftFresh();drawSigns();ftLabel();$('tResetAsk').hidden=true;$('tReset').hidden=false;$('test').hidden=true;window.referentHome()};
 $('tResetYes').onclick=()=>resetAll(false);$('tResetDreams').onclick=()=>resetAll(true);
 $('tMore').onclick=()=>{const b=$('tMoreBox');b.hidden=!b.hidden;$('tMore').setAttribute('aria-expanded',String(!b.hidden));$('tMore').textContent=b.hidden?'more settings':'fewer settings'};
 $('tKeep').onclick=()=>{$('tClose').click();$('ftKeep').click()};
@@ -678,7 +681,7 @@ let WITFROM=false;window.referentWitnessGo=(way,id)=>{if(opening||!window.refere
 window.referentFieldGo=(k,el)=>{const back=()=>$('ftField').onclick();
   if(k==='witness'){if(!window.referentFieldState('witness')){const s=el&&el.querySelector('span');if(s){const t=s.textContent,w=FT()?ftWhy('witness'):'';if(!w)return;s.textContent=w;setTimeout(()=>{s.textContent=t},2200)}return}
     ftPage(referentSign.svg('witness','#faf9f6'),'witness','',true);referentWitness.open($('ftPage'));const out=()=>{if(referentWitness.back())FTBACK=out;else back()};FTBACK=out;return} /* solo · voice · face, and voice's times: witness.js */
-  if(k==='reflect'){ftPage(referentSign.svg('reflect','#faf9f6'),'reflect','',true,true);try{referentField.open($('ftPage'),'r')}catch(e){}FTBACK=back;return} /* reflect (Kevin, Dec 24): the group's questions and notes, and ask · note, first in field's line */
+  if(k==='reflect'){ftPage(referentSign.svg('reflect','#faf9f6'),'reflect','',true);try{referentField.open($('ftPage'),'r')}catch(e){}FTBACK=back;return} /* reflect (Kevin, Dec 24): the group's questions and notes, and ask · note, first in field's line */
   if(k==='droplet'){if(!window.referentFieldState('droplet')){const s=el&&el.querySelector('span'),w=ftWhy('droplet');if(s&&w){const t=s.textContent;s.textContent=w;setTimeout(()=>{s.textContent=t},2200)}return} /* week 8 (Dec 24) */ftPage(referentSign.svg('droplet','#faf9f6'),'droplet','[placeholder] sundays, live with kevin.');FTBACK=back;return}
   if(k==='stream'){ftPage(referentSign.svg('stream','#faf9f6'),'stream','',true);referentStream.open($('ftPage'));FTBACK=back;return} /* its words, and choosing a time for it, are in stream.js */
   if(k==='qa'){ftQAPage();FTBACK=back}};
