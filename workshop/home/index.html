@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 [hidden]{display:none!important}
 body{display:flex;align-items:center;justify-content:center;padding-bottom:var(--gapb,0px);box-sizing:border-box} /* the stage centred by the page itself, so no left/top meets zoom (v1.26: Safari went white) */
 #stage{position:relative;flex:none;width:var(--sw,100vw);height:var(--sh,100vh); /* v1.41: the whole iPhone screen, no Light Phone frame (Kevin, Dec 20) */ /* real size: no zoom or transform around the frames (v1.28) */ /* zoom, not a scale transform: iOS mis-aims taps inside iframes under a transform (Kevin, Dec 19) */overflow:hidden}
-#home{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1));transform-origin:0 0;transition:opacity .6s ease-in-out} /* ease-in-out, both ways, so a change of page glides (Kevin, Dec 21: "a little rough") */
+#home{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),calc(var(--fy,0px) + var(--hy,0px))) scale(var(--k,1));transform-origin:0 0;transition:opacity .6s ease-in-out} /* ease-in-out, both ways, so a change of page glides (Kevin, Dec 21: "a little rough") */
 #home.away{opacity:0;pointer-events:none}
 /* field test no. 1 (Dec 23): home's row at the bottom, incense · cup · field, where the screen ends (as in the opening) */
 #ftRow{display:none;position:absolute;left:0;width:360px;height:0;top:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) - 68px)}body.ft #ftRow{display:block}
@@ -153,7 +153,7 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.31',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.32',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -214,7 +214,7 @@ function fit(){
   const W=innerWidth,Hh=innerHeight,k=Math.min(W/360,(Hh-150)/413),fx=(W-360*k)/2,fy=Math.max(0,(Hh-413*k)/2-Hh*.03);
   const pr=document.createElement('div');pr.style.cssText='position:fixed;bottom:0;height:env(safe-area-inset-bottom);width:1px;visibility:hidden';document.body.appendChild(pr);const sb=Math.max(10,pr.offsetHeight);pr.remove();
   const ds=document.documentElement.style;ds.setProperty('--k',String(k));ds.setProperty('--fx',fx+'px');ds.setProperty('--fy',fy+'px');ds.setProperty('--sw',W+'px');ds.setProperty('--sh',Hh+'px');ds.setProperty('--sb',sb+'px');
-  FIT={k,fx,fy,W,H:Hh,sb};document.querySelectorAll('iframe.frame').forEach(fitFrame);
+  FIT={k,fx,fy,W,H:Hh,sb};document.querySelectorAll('iframe.frame').forEach(fitFrame);try{ftLayout()}catch(e){}
   /* centred on the whole screen, even if a home-screen app starts below the status bar */
   const gap=navigator.standalone?Math.max(0,Math.min(80,screen.height-innerHeight)):0;
   /* v1.29: no lift. With the translucent status bar the page already fills the whole screen, and lifting by the gap put home too high (Kevin, Dec 19) */
@@ -669,11 +669,17 @@ function ftTop(){if(!FT())return;const t=$('ftTop');
   if(!ftTopDrawn){ftTopDrawn=true;$('ftDream').innerHTML=referentSign.svg('dream','#faf9f6')+'<span class="nm"></span>';$('ftDrop').innerHTML=referentSign.svg('droplet','#faf9f6')+'<span class="nm"></span>';$('ftFlow').innerHTML=ftFlowSvg()+'<span class="nm"></span>'}
   [['ftDream','dream'],['ftDrop','drop'],['ftFlow','flow']].forEach(([id,n])=>$(id).classList.toggle('dim',!!ftTopState[n]()));
   ftTopPlace()}
-/* its height: in the empty space above the seven, clear of the phone's clock, whatever the screen */
-function ftTopPlace(){try{const r=$('ftRow'),rb=r.getBoundingClientRect();if(!rb.width)return;const k=rb.width/360,a=document.querySelector('.sign[data-id="arrive"] svg');
-  const pr=document.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top)';document.body.appendChild(pr);const safe=parseFloat(getComputedStyle(pr).paddingTop)||0;pr.remove();
-  let y=Math.max(110,safe+52);if(a){const at=a.getBoundingClientRect().top;if(at>0)y=Math.min(y,at-40*k)}
-  $('ftTop').style.top=(parseFloat(getComputedStyle(r).top)-(rb.top-y)/k)+'px'}catch(e){}}
+/* the field test's home (Kevin, Dec 24): the star at the exact middle of the screen, the seven moved down together as one
+   piece; the top row as far above the star as the bottom row is below it. Where the top row would meet the phone's clock,
+   both rows come in by the same amount, so the star stays centred. Measured on the whole screen, status bar included */
+function ftTopPlace(){try{ftLayout()}catch(e){}}
+function ftLayout(){const de=document.documentElement.style,r=$('ftRow'),t=$('ftTop');
+  if(!FIT||!FT()){de.setProperty('--hy','0px');r.style.top='';t.style.top='';return}
+  const {k,fy,H}=FIT,c=document.querySelector('#centre svg'),cr=c&&c.getBoundingClientRect();if(!cr||!cr.height)return;
+  const hy=(parseFloat(de.getPropertyValue('--hy'))||0)+H/2-(cr.top+cr.height/2-$('stage').getBoundingClientRect().top);de.setProperty('--hy',hy.toFixed(2)+'px'); /* the star's own centre, the svg's middle */
+  const pr=document.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:var(--safe-t,env(safe-area-inset-top))';document.body.appendChild(pr);const safe=parseFloat(getComputedStyle(pr).paddingTop)||0;pr.remove();
+  const topY=Math.max(68*k,safe+44),botY=H-topY,y0=fy+hy;
+  r.style.top=((botY-y0)/k).toFixed(2)+'px';t.style.top=((topY-y0)/k).toFixed(2)+'px'}
 window.addEventListener('resize',()=>{if(FT())ftTop()});
 {let nmT=0;const say=(b,w)=>{const n=b.querySelector('.nm');if(!n)return;n.textContent=w;n.classList.add('on');clearTimeout(nmT);nmT=setTimeout(()=>n.classList.remove('on'),2200)};
  $('ftDream').onclick=e=>{const w=ftTopState.dream();if(w)return say(e.currentTarget,w);window.referentGo('dream')};
