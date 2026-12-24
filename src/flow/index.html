@@ -139,14 +139,27 @@ html.emb #pk{font-size:calc(26px*var(--fk1,1));line-height:calc(34px*var(--fk1,1
 #rseq{top:auto;bottom:calc(100% - var(--ny,66vh) + 27px);flex-direction:column;align-items:center;gap:6px}
 #rseq i{font-size:12px;line-height:14px;height:14px;color:var(--info);white-space:nowrap}#rseq i:not(:empty){margin-top:calc(var(--sz,40px) * -.34)} /* the name tucked right under wonder's dots, so they read as one (Kevin, Dec 24) */#rseq .rw.nm-0 i{display:none}#rseq{bottom:calc(100% - var(--ny,66vh) + 32px)}#rseq .rw{display:grid;grid-template-columns:repeat(var(--cols,1),var(--sz,40px));column-gap:var(--gap,16px);justify-content:center}#rseq svg,#rseq.many svg{width:var(--sz,40px);height:var(--sz,40px)}
 #pnow{top:calc(var(--ny,66vh) + 84px)!important}
+/* B (Kevin, Dec 24): once a flow is shown, the wave rises and shrinks to a small sign above it, plainly, and stays there;
+   the line beneath it, then the flow's signs as large as the room between the line and the name allows; the choices
+   below the name and its length, while picking */
+body.up #go{opacity:1!important;transition:none}
+#gobig{transition:transform .9s cubic-bezier(.45,0,.2,1)}body.up #gobig{transform:translateY(var(--wdy,0px)) scale(var(--ws,.3))}
+#pbox{top:var(--pt,calc(var(--st) + 14vh))!important;height:auto!important;justify-content:flex-start;pointer-events:none!important}
+body.up #pbox{opacity:1;transition:opacity .4s ease .4s}#pline{margin-top:0}
+#pch{position:absolute;left:22px;right:22px;top:calc(var(--ny,66vh) + 84px);display:flex;flex-direction:column;align-items:center;opacity:0;pointer-events:none;transition:opacity .35s ease;z-index:4}
+body.picking #pch{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}#pch #sws{margin-top:0}
+#wm span{color:var(--dim)}#wm span.on{color:var(--info);border-bottom-color:transparent} /* speak · write: quieter, a second line */
+@media (max-height:720px){#pch{top:calc(var(--ny,66vh) + 74px)}#pch #sws{gap:0}} /* a short screen: the choices closer, clear of the corners */
+#rseq .rw{column-gap:var(--gap,16px)}#rseq{gap:var(--rg,6px)}
 </style></head>
 <body>
 <div id="list" class="view"></div>
 <div id="page" class="view">
   <div id="holdF"></div>
   <div id="go"><div class="big" id="gobig"></div></div>
-  <div id="pbox"><div id="pline"></div><div id="seq"></div><div id="total"></div><div id="sizes"></div>
-    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">dwell</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="mv"><span data-v="0">walk</span><span data-v="1">stretch</span><span data-v="2">tidy</span></div><div class="sw" id="qq"><span class="on"></span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div></div>
+  <div id="pbox"><div id="pline"></div><div id="seq"></div><div id="total"></div></div>
+  <div id="pch"><div id="sizes"></div>
+    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="wm"><span data-m="speak">speak</span><span data-m="write">write</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">dwell</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="mv"><span data-v="0">walk</span><span data-v="1">stretch</span><span data-v="2">tidy</span></div><div class="sw" id="qq"><span class="on"></span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div></div>
   <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
   <div id="nmrow"></div>
   <div id="rseq"></div>
@@ -216,15 +229,22 @@ function seqGrid(f,b,cells){let rows=[],cols;
   else{const key=x=>x[0],order=[];b.forEach(x=>{if(!order.includes(key(x)))order.push(key(x))});cols=order.length;let r=[],last=-1;
     b.forEach((x,j)=>{const q=order.indexOf(key(x));if(q<=last&&r.length){rows.push(r);r=[]}r.push([q,cells[j]]);last=q});if(r.length)rows.push(r)}
   return {rows,cols}}
-function seqRows(f,b,cells){SEQ=seqGrid(f,b,cells);seqLay(40);requestAnimationFrame(()=>seqFit())}
+function seqRows(f,b,cells){SEQ=seqGrid(f,b,cells);seqLay(40);seqFit()}
 function seqLay(z){const r=$('rseq');r.style.setProperty('--sz',z+'px');r.style.setProperty('--cols',SEQ.cols);
   r.innerHTML=SEQ.rows.map(row=>`<div class="rw${row.some(([q,c])=>/<i>[^<]/.test(c))?'':' nm-0'}">${row.map(([q,c])=>c.replace('<div class="b"',`<div class="b" style="grid-column:${q+1}"`)).join('')}</div>`).join('')}
-function seqFit(up){const r=$('rseq'),pb=$('pbox');pb.style.height='';pb.style.top=up?'calc(var(--st) + 2vh)':'';if(!SEQ||!SEQ.rows.length)return;
-  const top=pb.getBoundingClientRect().top,need=[...pb.children].filter(c=>c.offsetHeight).reduce((a,c)=>a+c.offsetHeight+parseFloat(getComputedStyle(c).marginTop||0),0)+12,W=r.clientWidth,g=SEQ.cols>5?10:16;
-  r.style.setProperty('--gap',g+'px');
-  let zz=26;for(let z=40;z>=26;z-=2){if(SEQ.cols*z+(SEQ.cols-1)*g>W)continue;seqLay(z);zz=z;if(r.getBoundingClientRect().top-top>=need)break}
-  if(zz<36&&!up)return seqFit(true); /* a small screen: the line and its choices move up, so the signs stay large */
-  pb.style.height=Math.max(need,r.getBoundingClientRect().top-12-top)+'px'}
+function waveUp(){const g=$('gobig'),pb=$('pbox');if(!g)return;const r=g.getBoundingClientRect(),cs=getComputedStyle(g).transform;
+  if(!r.height)return;let h0=r.height,c0=r.top+r.height/2;if(cs&&cs!=='none'){const m=new DOMMatrix(cs);h0=r.height/m.a;c0=r.top+r.height/2-m.f}
+  const st=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st'))||0,sz=Math.min(72,innerWidth*.17),k=sz/h0,
+    cy=Math.max(st+20,innerHeight*.03)+sz/2; /* the small wave, near the top */
+  g.style.setProperty('--ws',k.toFixed(3));g.style.setProperty('--wdy',(cy-c0).toFixed(1)+'px');
+  document.documentElement.style.setProperty('--pt',(cy+sz*.35+14).toFixed(1)+'px')}
+function seqFit(){const r=$('rseq'),pb=$('pbox');waveUp();r.style.translate='';if(!SEQ||!SEQ.rows.length)return;
+  const top=pb.getBoundingClientRect().top+($('pline').offsetHeight||0)+28,W=Math.min(r.clientWidth,innerWidth-56),bot=r.getBoundingClientRect().bottom;
+  const room=bot-top;let zz=26;
+  for(let z=76;z>=26;z-=2){const g=Math.round(z*(SEQ.cols>5?.26:.42));if(SEQ.cols*z+(SEQ.cols-1)*g>W)continue;
+    r.style.setProperty('--gap',g+'px');r.style.setProperty('--rg',Math.round(z*.18)+'px');seqLay(z);zz=z;if(r.offsetHeight<=room)break}
+  r.style.translate='0 '+(-Math.max(0,(room-r.offsetHeight)/2)).toFixed(1)+'px'} /* the signs in the middle of their room */
+
 const cellName=(x,lab)=>(x[0]==='wonder'||x[0]==='witness')&&lab&&lab!==x[0]?esc(lab):''; /* which wonder it is, in small letters under the dots (Kevin, Dec 24: a name, not a new sign); other signs get none */
 addEventListener('resize',()=>requestAnimationFrame(()=>seqFit()));
 function blocks(f,size,tog){
@@ -327,14 +347,14 @@ function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.
     $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
     {const lb=labels(FLOWS[i],b);seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(x[0],D.done[j]?INK:'#5a5855')}<i>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
   $('pkm').textContent=len(total(b));{const lb=labels(FLOWS[i],b);seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(x[0],'#8a8784')}<i>${cellName(x,lb[j])}</i></div>`))}}
-function room(){const c=chosenF();document.body.classList.remove('picking');
+function room(){const c=chosenF();document.body.classList.remove('picking');document.body.classList.toggle('up',c>=0);requestAnimationFrame(()=>seqFit());
   if(c>=0){cur=c;renderPage();$('pk').textContent=FLOWS[c].n;under(c)}
   else{$('pk').textContent='select one';$('pkm').textContent='';$('rseq').innerHTML=''}
   $('when').style.display=c>=0?'':'none'}
 function pickF(i){pi=ORDER.includes(i)?i:ORDER[0];cur=pi;renderPage();under(pi);const k0=ORDER.indexOf(pi);
   $('nmrow').innerHTML=ORDER.map((j,k)=>`<span data-j="${j}" class="${j===pi?'on':Math.abs(k-k0)===1?'nb':'far'}" style="left:${(k-k0)*130}px">${esc(FLOWS[j].n)}</span>`).join('');
   $('when').style.display='none'}
-function openPickF(){const c=chosenF();pickF(c>=0?c:0);document.body.classList.add('picking')}
+function openPickF(){const c=chosenF();pickF(c>=0?c:0);document.body.classList.add('picking','up');requestAnimationFrame(()=>seqFit())}
 function chooseF(){st.cur=pi;save();room();countdown()}
 $('pkb').addEventListener('click',e=>{if(running)return;if(!document.body.classList.contains('picking')){openPickF();return}
   const dx=e.clientX-innerWidth/2;if(Math.abs(dx)>65){pickF(stepF(pi,dx>0?1:-1));return}chooseF()});
@@ -363,6 +383,9 @@ function renderPage(){
   /* one question through the flow (Kevin, Dec 21): a tap steps from each practice's own root question through the 7, carried through every part that asks */
   {const asks=f.sizes||f.b.some(x=>x[0]==='wonder'||x[0]==='witness'),e=$('qq').firstChild;$('qq').style.display=asks?'':'none';if(p.q==null)p.q=-1;
    e.textContent=p.q<0?'each its own question':SEVEN[p.q];e.style.fontStyle=p.q<0?'':'italic';e.onclick=()=>{p.q=p.q>=SEVEN.length-1?-1:p.q+1;save();renderPage()}}
+  /* speak · write (Kevin, Dec 24): wonder's own choice, for a flow whose wonder can be written (not gaze), alone; the same setting wonder keeps */
+  {const lb=labels(f,b),can=!p.tog&&b.some((x,j)=>x[0]==='wonder'&&lb[j]&&lb[j]!=='gaze'&&FULL_ID[lb[j]]);let w=false;try{w=localStorage.getItem('referent-wonder-mode')==='write'}catch(e){}
+   $('wm').style.display=can?'':'none';$('wm').querySelectorAll('span').forEach(e=>{e.classList.toggle('on',(e.dataset.m==='write')===w);e.onclick=()=>{try{localStorage.setItem('referent-wonder-mode',e.dataset.m)}catch(_){}renderPage()}})}
   $('who').style.visibility=f.sizes||f.b.some(x=>x[0]==='wonder')?'':'hidden';
   const A=armed();$('pbegin').textContent=A?'begins '+clock(A.at):p.start?'begins '+clock(startAt(p)):'';
   big('gobig','flow',0); /* the page's own sign to hold, flow's wave, not the first practice's (Kevin, Dec 20) */
@@ -583,7 +606,7 @@ $('out').onclick=()=>{if(EMBED&&parent.referentHome){parent.referentHome();retur
 if(EMBED)document.documentElement.classList.add('emb');
 /* in the app: the name, its length and the wave sit exactly where wonder's and witness's name and sign do (review, Dec 21) */
 function placeLike(){try{const F=parent.referentFit&&parent.referentFit();if(!F)return;const cy=(F.H-F.sb-F.fy)/F.k-413,ny=F.fy+F.k*(282+cy*.4),gy=F.fy+F.k*180.5;
-  document.documentElement.style.setProperty('--ny',ny.toFixed(1)+'px');const R=document.documentElement.style;R.setProperty('--fk1',String(F.k));const g=$('go');g.style.top=(gy-g.offsetHeight/2).toFixed(1)+'px'}catch(e){}}
+  document.documentElement.style.setProperty('--ny',ny.toFixed(1)+'px');const R=document.documentElement.style;R.setProperty('--fk1',String(F.k));const g=$('go');g.style.top=(gy-g.offsetHeight/2).toFixed(1)+'px';requestAnimationFrame(()=>seqFit())}catch(e){}}
 if(EMBED){placeLike();addEventListener('resize',()=>setTimeout(placeLike,60))} /* in the app: the app's own corner, and the name where every practice has it (review, Dec 21) */ /* inside the app, home is the app's */
 $('name').onclick=()=>{if(running)return;if(EMBED&&($('list').classList.contains('on')||$('page').classList.contains('on'))&&parent.referentLesson){parent.referentLesson('flow');return} /* in the app, flow's name opens its lesson, as a practice's does (Kevin, Dec 21) */if($('sched').classList.contains('on')){renderPage();show('page');return}};
 
