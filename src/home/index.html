@@ -69,6 +69,8 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
    practice's own axis, so leaving reads as returning down the dimension you came out along (Kevin, Dec 17) */
 #out{position:absolute;right:0;bottom:var(--sb,0px);width:58px;height:54px;z-index:3;transform:scale(var(--k,1));transform-origin:100% 100%;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s ease}
 #out.on{opacity:1;pointer-events:auto}
+/* two ways out (Kevin, Dec 24): bottom right, origin, always goes all the way home; bottom left, a small grey word names the room you came from, and goes there */
+#bk{position:absolute;left:0;bottom:var(--sb,0px);height:54px;padding:0 24px 0 30.5px;z-index:7;transform:scale(var(--k,1));transform-origin:0 100%;background:none;border:0;font:inherit;font-size:13.5px;color:#8a8784;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s ease}#bk.on{opacity:1;pointer-events:auto;transition:opacity .45s ease .55s}#bk.in{padding-left:14px;font-size:12px}#ftPage.fdw~#bk,#out.busy~#bk{opacity:0;pointer-events:none}
 #out.on{transition:opacity .45s ease .55s}#out:not(.on){transition:opacity .3s ease} /* the way out fades in only once the page before has gone, so corner signs never blend (Kevin, Dec 20) */
 #hname{position:absolute;left:14px;bottom:14px;color:var(--info);font-size:12px;pointer-events:none}
 #out svg{width:34px;height:34px;overflow:visible;opacity:.6}#out svg.arr{width:30px;height:30px;opacity:1}#out svg.own{width:30px;height:30px;opacity:.6}
@@ -108,6 +110,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
   </div>
   <button id="out" aria-label="back"></button>
   <section id="ftPage" aria-live="polite"><div class="ic"></div><div class="t"></div><div class="w"></div><button id="ftKeep" hidden>save · restore</button></section>
+  <button id="bk"></button>
   <section id="test" hidden> <!-- one page you can scroll: the field test first, the rest folded away, reset apart at the bottom (Kevin, Dec 23: "wild and hard to use") -->
     <div class="tIn">
       <span class="h">test settings</span>
@@ -492,12 +495,17 @@ function outFor(a){const k=APPS.indexOf(a);if(k<0&&a!==FLOW&&a!==OPENP&&a!==DREA
   /* rooms and doors (Kevin, Dec 20): the way home from a practice is an arrow pointing back along its axis to the centre, the direction you came from (arrive down, become up) */
   void d;$('out').innerHTML=referentSign.svg('origin','#9a9a9a','arr'); /* doors open outward (Kevin, Dec 20): bottom right is always origin, the way home */
   $('out').classList.add('on')}
-$('out').addEventListener('click',()=>window.referentHome());
+$('out').addEventListener('click',()=>{FTBACK=null;WITFROM=false;window.referentHome()}); /* all the way home, from anywhere */
+/* the word at the bottom left: field, for the pages opened from it; witness, for a step inside witness's page and for a practice opened from it */
+function bk(){const b=$('bk'),pg=$('ftPage').classList.contains('on')&&!!FTBACK,fr=!pg&&WITFROM&&H.open==='witness',w=pg?(FTBACK.word&&FTBACK.word()||'field'):fr?'witness':'';
+  b.classList.toggle('on',!!w);if(!w)return;b.classList.toggle('in',fr);b.textContent=w;b.setAttribute('aria-label','back to '+w)}
+window.referentBk=()=>queueMicrotask(bk);
+$('bk').onclick=()=>window.referentHome();
 window.referentBusy=on=>{if(!on&&H.open==='dream')night.told(); /* dream mode: the telling is over */$('out').classList.toggle('busy',!!on);$('out').style.opacity='';$('out').style.transition=''};
 window.referentFade=p=>{const o=$('out');if(o.classList.contains('busy'))return;o.style.transition=p>0?'none':'';o.style.opacity=p>0?String(1-p):''}; /* a practice's hold: its sign leaves the corner as the hold draws in, and comes back if you let go (Kevin, Dec 19) */ /* a practice running: its sign leaves the corner (Kevin, Dec 19) */
 window.referentHome=()=>{if(H.open==='witness'&&WITFROM){WITFROM=false;const f=frames.witness;if(f){try{f.contentWindow.referentAway&&f.contentWindow.referentAway()}catch(e){}f.classList.remove('on')}$('out').classList.remove('busy');delete H.open;save();render();window.referentFieldGo('witness');return} /* a practice opened from witness's page goes back to it */if(FTBACK&&$('ftPage').classList.contains('on')){const b=FTBACK;FTBACK=null;b();return}FTBACK=null; /* droplets' or stream's page goes back to field */const was=H.open;$('ftPage').classList.remove('on');try{referentField.close()}catch(e){}setTimeout(()=>{!FT()&&window.referentResearch&&referentResearch.around&&referentResearch.around(was,'after')},700); /* reflect: a colour after witness and flow (Dec 22) */$('out').classList.remove('busy');$('out').classList.remove('on');Object.values(frames).forEach(f=>{if(f.classList.contains('on'))try{f.contentWindow.referentAway&&f.contentWindow.referentAway()}catch(e){}f.classList.remove('on')});setTimeout(()=>{$('home').classList.remove('away');!FT()&&window.referentResearch&&referentResearch.offer()},650);setTimeout(()=>{const o=frames.orient;if(o&&!o.classList.contains('on'))try{o.contentWindow.referentTop()}catch(e){}},900); /* origin goes back to its list while hidden (Dec 21) */
   if(H.walk&&H.open){const a=APPS.find(x=>x.id===H.open);if(a&&!passed[a.id]())pass7(a.id)} /* test: leaving a practice counts as its 7 days (Kevin, Dec 19) */
-  document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render()};
+  document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render();referentBk()};
 $('centre').addEventListener('click',()=>{if(!asked())return;if(FT()&&!H.ftField&&!H.all)return; /* field first, unless everything is unlocked (Kevin, Dec 24) */open(ORIENT)}); /* origin waits until reflect has been decided: reflect is the first thing (Kevin, Dec 22) */
 window.referentRender=()=>render(); /* research calls this once reflect is decided */
 $('signs').addEventListener('click',e=>{
@@ -669,7 +677,7 @@ function ftSprout(){H.ftSprout=1;save();const r=$('ftRow');
   r.querySelectorAll('#ftField path.bl').forEach((el,i)=>{const [t,d]=FT_BLADES[i];el.animate([{strokeDasharray:'1 1',strokeDashoffset:1},{strokeDasharray:'1 1',strokeDashoffset:0}],{duration:d*1000,delay:1600+t*1000,fill:'backwards',easing:'ease-out'})})}
 /* a page of the row: placeholder words for now (field's questions and notes need the server) */
 function ftPage(svg,t,w,html,keep){try{referentField.close()}catch(e){}$('ftPage').classList.remove('qa','sm','wt');$('ftPage').classList.add('lp');$('ftKeep').hidden=!keep;$('ftPage').querySelector('.ic').innerHTML=svg;$('ftPage').classList.toggle('sl',!!svg);$('ftPage').querySelector('.t').textContent=t;$('ftPage').querySelector('.w')[html?'innerHTML':'textContent']=w;
-  ftTitleSign();$('home').classList.add('away');$('ftPage').classList.add('on');$('out').innerHTML=referentSign.svg('origin','#9a9a9a','arr');$('out').classList.add('on')}
+  referentBk();ftTitleSign();$('home').classList.add('away');$('ftPage').classList.add('on');$('out').innerHTML=referentSign.svg('origin','#9a9a9a','arr');$('out').classList.add('on')}
 /* one layout for every titled page (Kevin, Dec 24): the sign just before the name, on its line. Field's grass keeps its own size (it grows from the line) */
 function ftTitleSign(){const pg=$('ftPage'),sv=pg.querySelector('.ic svg'),t=pg.querySelector('.t');if(!sv||!t)return;const g=!!sv.querySelector('path.bl');sv.classList.add(g?'tg':'tq');t.prepend(sv);if(!g)referentSign.fit(sv)}
 /* field's line of four (Kevin, Dec 24): the school, witness, droplets and stream, each opening its own page; from it, back is field.
@@ -677,10 +685,10 @@ function ftTitleSign(){const pg=$('ftPage'),sv=pg.querySelector('.ic svg'),t=pg.
 window.referentQAName='Quale Academy'; /* the school's name, not final: change it here only */
 window.referentFieldState=k=>k==='witness'?(FT()?ftLit('witness'):window.referentCanGo('witness')):k==='droplet'?(!FT()||ftLit('droplet')):k==='stream'?(FT()&&ftLit('stream'))||window.referentStreamOpen()||referentStream.offered():true; /* stream: week 10, or earlier for anyone while there's a time to vote on */
 /* witness.js: one of its practices, on this phone */
-let WITFROM=false;window.referentWitnessGo=(way,id)=>{if(opening||!window.referentCanGo('witness'))return;const f=make(WITNESSP);f.ready.then(()=>{try{f.contentWindow.referentWitness(way,id)}catch(e){}});FTBACK=null;WITFROM=true;$('ftPage').classList.remove('on');window.referentGo('witness')};
+let WITFROM=false;window.referentWitnessGo=(way,id)=>{if(opening||!window.referentCanGo('witness'))return;const f=make(WITNESSP);f.ready.then(()=>{try{f.contentWindow.referentWitness(way,id);f.contentDocument.getElementById('name').style.visibility='hidden'}catch(e){}});FTBACK=null;WITFROM=true;referentBk();$('ftPage').classList.remove('on');window.referentGo('witness')};
 window.referentFieldGo=(k,el)=>{const back=()=>$('ftField').onclick();
   if(k==='witness'){if(!window.referentFieldState('witness')){const s=el&&el.querySelector('span');if(s){const t=s.textContent,w=FT()?ftWhy('witness'):'';if(!w)return;s.textContent=w;setTimeout(()=>{s.textContent=t},2200)}return}
-    ftPage(referentSign.svg('witness','#faf9f6'),'witness','',true);referentWitness.open($('ftPage'));const out=()=>{if(referentWitness.back())FTBACK=out;else back()};FTBACK=out;return} /* solo · voice · face, and voice's times: witness.js */
+    ftPage(referentSign.svg('witness','#faf9f6'),'witness','',true);referentWitness.open($('ftPage'));const out=()=>{if(referentWitness.back()){FTBACK=out;referentBk()}else back()};out.word=()=>referentWitness.deep()?'witness':'field';FTBACK=out;return} /* solo · voice · face, and voice's times: witness.js */
   if(k==='reflect'){ftPage(referentSign.svg('reflect','#faf9f6'),'reflect','',true);try{referentField.open($('ftPage'),'r')}catch(e){}FTBACK=back;return} /* reflect (Kevin, Dec 24): the group's questions and notes, and ask · note, first in field's line */
   if(k==='droplet'){if(!window.referentFieldState('droplet')){const s=el&&el.querySelector('span'),w=ftWhy('droplet');if(s&&w){const t=s.textContent;s.textContent=w;setTimeout(()=>{s.textContent=t},2200)}return} /* week 8 (Dec 24) */ftPage(referentSign.svg('droplet','#faf9f6'),'droplet','[placeholder] sundays, live with kevin.');FTBACK=back;return}
   if(k==='stream'){ftPage(referentSign.svg('stream','#faf9f6'),'stream','',true);referentStream.open($('ftPage'));FTBACK=back;return} /* its words, and choosing a time for it, are in stream.js */

@@ -57,7 +57,7 @@ function slide(el,words,i,gap,cb,tap){let x=i,x0=null,from=0,moved=0,last=-1;con
   el.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')to(x-1);else if(e.key==='ArrowRight')to(x+1);else if(e.key==='Enter'&&tap)tap(x)})}
 
 const line2=t=>`${hour(t.at)} · ${esc(t.practice)}`;
-function draw(force){if(!page||!page.classList.contains('wt'))return;const w=page.querySelector('.w'),ts=times();let h=`<div class="ways" role="tablist">${WAYS.map(k=>`<button role="tab" data-w="${k}" aria-selected="${S.way===k}"${S.way===k?' class="on"':''}>${k}</button>`).join('')}</div>`,after=null;
+function draw(force){if(!page||!page.classList.contains('wt'))return;if(window.referentBk)referentBk();const w=page.querySelector('.w'),ts=times();let h=`<div class="ways" role="tablist">${WAYS.map(k=>`<button role="tab" data-w="${k}" aria-selected="${S.way===k}"${S.way===k?' class="on"':''}>${k}</button>`).join('')}</div>`,after=null;
   if(S.way!=='voice'){h+='<div class="sl one"></div>';
     after=()=>{const L=S.way==='solo'?SOLO:FACE,way=S.way;slide(w.querySelector('.one'),L.map(x=>x[1]),Math.max(0,L.findIndex(x=>x[0]===S[way])),120,i=>{S[way]=L[i][0];save()},i=>window.referentWitnessGo(way,L[i][0]))}}
   else if(at==='offer'){
@@ -97,6 +97,7 @@ window.referentWitness={
   open(el){page=el;el.classList.add('wt');said='';at='';see=0;pg=0;skip=false;el.querySelector('.w').dataset.h='';draw();
     if(!el.dataset.wt){el.dataset.wt=1;el.querySelector('.w').addEventListener('click',e=>{if(!el.classList.contains('wt'))return;const b=e.target.closest('button');if(!b)return;e.stopPropagation();act(b)})}
     pull();clearInterval(timer);timer=setInterval(()=>{if(!shown()){clearInterval(timer);return}if(!document.hidden)pull();if(at!=='offer'&&S.way==='voice')draw()},POLL)},
+  deep:()=>S.way==='voice'&&(at==='offer'||!!see),
   back(){if(S.way!=='voice'||(at!=='offer'&&!see))return false;at='';see=0;skip=true;said='';draw();return true}, /* the way out steps back from offering, or from one time, to the list first */
   peek:pull};
 })();
