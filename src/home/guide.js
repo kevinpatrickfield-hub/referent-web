@@ -6,15 +6,15 @@ const WORDS='referent-home-speak'; /* the words only Kevin knows, checked by the
 const DB='referent-home-talks',CUR='referent-home-talks-open',COPY=DB.split('-')[1]; /* home or workshop: each copy of the app has its own talks */
 const RATE=24000,FULL=600,LONGEST=44*60,PART=240000; /* a full cup is 10 minutes; a part is what's sent at once, 10 seconds */
 /* the lessons by number. A recording is saved, here and on the service, under its number, so a number never changes what it means.
-   WEEKS is the order they show in: one stage a week for 10 weeks (Kevin, Dec 24); to change the order, only WEEKS changes. wonder is dwell
-   now, under wonder's number; name (9), droplet (10) and stream (11) are new;
+   WEEKS is the order they show in: one stage a week for 12 weeks (Kevin, Dec 24); to change the order, only WEEKS changes. wonder is dwell
+   now, under wonder's number; name (9), droplet (10), stream (11), dream (12) and quale (13, the closing talk) are new;
    open, the old last week, only shows if something was recorded for it */
-const NAMES={1:'arrive',2:'become',3:'notice',4:'know',9:'name',5:'dwell',7:'flow',10:'droplet',6:'witness',11:'stream',8:'open'},WEEKS=[1,2,3,4,9,5,7,10,6,11],OPEN=8;let ORDER=WEEKS;
+const NAMES={1:'arrive',2:'become',3:'notice',4:'know',9:'name',5:'dwell',7:'flow',10:'droplet',6:'witness',11:'stream',12:'dream',13:'quale',8:'open'},WEEKS=[1,2,3,4,9,5,7,10,6,12,11,13],OPEN=8;let ORDER=WEEKS;
 const TALK='cup'; /* the talks' sign: a cup (Kevin, Dec 23); the drop is only for live Sundays */
 const INK='#0a0a0a'; /* ink on paper: guide.html's --ink */
 const TUFT=referentSign.svg('field',INK); /* from signs.js */ /* home's own (FT_FIELD) */
-const DRAWN={open:'bloom',dwell:'wonder'},svg=n=>n==='tuft'?TUFT:referentSign.svg(DRAWN[n]||n,INK);
-const sign=(n,done)=>{const d=referentSign.day(DRAWN[n]||n,INK,done);return d?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${d}</svg>`:svg(n)}; /* a lesson's sign as home draws it (Dec 24); flow and open have only one */
+const DRAWN={open:'bloom',dwell:'wonder'},FLOWER=`<svg viewBox="-50 -50 100 100" aria-hidden="true">${referentSign.academy(INK,0,.85)}</svg>`,svg=n=>n==='tuft'?TUFT:n==='quale'?FLOWER:referentSign.svg(DRAWN[n]||n,INK);
+const sign=(n,done)=>{if(n==='quale')return done?FLOWER.replace(/fill="none"/g,`fill="${INK}"`):FLOWER;const d=referentSign.day(DRAWN[n]||n,INK,done);return d?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${d}</svg>`:svg(n)}; /* a lesson's sign as home draws it (Dec 24); flow and open have only one */
 /* every sign is sized by how big it looks, not by its box (signs.js, fit), so a wide low one like name is never smaller than the rest */
 const fit=el=>{el.querySelectorAll('i.sg>svg').forEach(x=>referentSign.fit(x));deal(el)};
 /* on a phone nothing scrolls (Kevin, Dec 24): a list longer than the screen is dealt out in pages, whole lines only, turned by a swipe or by touching "1 of 3" at the bottom right.
@@ -79,9 +79,9 @@ const join=a=>{const b=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let o=0;for
 addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&words){if(!pending().length)list=null;sync()}});
 
 /* the Sundays: from the service, or worked out here until it answers */
-function sundays(){if(list)return list.sundays.filter(s=>s.at>now()).map(s=>s.key);const a=[],d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+((7-d.getDay())%7||(new Date().getHours()<8?0:7)));for(let i=0;i<12;i++){a.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));d.setDate(d.getDate()+7)}return a}
+function sundays(){if(list)return list.sundays.filter(s=>s.at>now()).map(s=>s.key);const a=[],d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+((7-d.getDay())%7||(new Date().getHours()<18?0:7)));for(let i=0;i<12;i++){a.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));d.setDate(d.getDate()+7)}return a}
 const free=t=>sundays().filter(k=>!T.some(x=>x!==t&&(x.day===k||x.sent===k)));
-const isOut=t=>!!t.sent&&(list?(list.set.find(x=>x.take===t.id)||{at:1/0}).at<=now():Date.parse(t.sent+'T15:00:00Z')<=now());
+const isOut=t=>!!t.sent&&(list?(list.set.find(x=>x.take===t.id)||{at:1/0}).at<=now():Date.parse(t.sent+'T18:00:00')<=now());
 
 /* ---- the cup (cupwater.js): it fills as you speak ---- */
 const C=referentCupWater(R('canvas'),{paper:true});let shown=0,dim=0,last=0;
