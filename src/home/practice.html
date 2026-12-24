@@ -47,6 +47,7 @@ body.picking #vShow{touch-action:none} /* the swipe is ours, not the page's */
 #wshow{position:absolute;top:36px;left:30px;right:30px;text-align:center;color:var(--ink);font-size:19px;line-height:1.4;font-style:italic;opacity:0;transition:opacity .8s ease;pointer-events:none;z-index:2}#wshow.on{opacity:1}
 #pt{position:absolute;top:206px;left:44px;right:44px;line-height:1.4;white-space:pre-line;text-align:center;color:var(--info);font-size:13px}
 #pdots{position:absolute;bottom:calc(62px - var(--cy,0px)*.4);left:60px;right:60px;text-align:center;line-height:0;z-index:4;transition:opacity .6s}#pdots i{display:inline-block;width:20px;height:3px;border-radius:2px;background:#4a4845;margin:0 5px;vertical-align:middle}#pdots i.dn{background:var(--ink)}#pdots i.on{height:6px;width:28px}#pdots i.on:not(.dn){background:#8a8784} /* the 7 as short marks, so they don't echo wonder's 3 dots (Kevin, Dec 20); the chosen one a little thicker */ /* bigger dots, a fainter, thinner ring (Kevin, Dec 20) */ /* the 7: done white, not yet an empty circle; the chosen one ringed, as today is on arrive's ring (Kevin, Dec 20) */body.busy #pdots{opacity:0}
+html.one body:not(.busy) #pick{opacity:1;pointer-events:none}html.one #pm{pointer-events:auto} /* speak or write stays under the sign (Kevin, Dec 24) */
 html.one #pk,html.one #pkm,html.one #edit,html.one #pd,html.one #pb,html.one #pt{display:none!important} /* name and dwell's start page: the sign, speak or write, and the button; the rest is on the about page, the length at the bottom */
 #edit{position:absolute;top:8px;right:10px;padding:10px;color:var(--info);font-size:13px}
 #name{position:absolute;bottom:0;left:2px;padding:12px;z-index:5;color:var(--info);font-size:12px}
@@ -598,6 +599,6 @@ window.sketchEnter=()=>{};
  if(SIGN_STILL)['pointerdown','touchstart','mousedown'].forEach(t=>document.addEventListener(t,e=>{const a=area();if(!a||!a.contains(e.target))return;const p=e.touches?e.touches[0]:e;if(!p||!on(p))return;
    e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();if(t==='pointerdown')dim()},{capture:true,passive:false}))}
 </script>
-<script>document.write('<script src="cue.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>if(NOW_P==='name'||DWELL1){document.documentElement.classList.add('one');referentCue(()=>{const p=chosenP();return p&&!p.sound?fmt(total(p))+'m':''})} /* name and dwell: the sign and speak or write, the length at the bottom (Kevin, Dec 24) */</script>
+<script>document.write('<script src="cue.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>if(NOW_P==='name'||DWELL1){document.documentElement.classList.add('one');try{modeUI(chosenP()||PRAC()[0])}catch(e){}referentCue(()=>{const p=chosenP();return p&&!p.sound?fmt(total(p))+'m':''})} /* name and dwell: the sign and speak or write, the length at the bottom (Kevin, Dec 24) */</script>
 </body>
 </html>
