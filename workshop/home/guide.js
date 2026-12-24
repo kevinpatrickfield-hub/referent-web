@@ -15,7 +15,22 @@ const TUFT=referentSign.svg('field'); /* from signs.js */ /* home's own (FT_FIEL
 const DRAWN={open:'bloom',dwell:'wonder'},svg=n=>n==='tuft'?TUFT:referentSign.svg(DRAWN[n]||n);
 const sign=(n,done)=>{const d=referentSign.day(DRAWN[n]||n,'#faf9f6',done);return d?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${d}</svg>`:svg(n)}; /* a lesson's sign as home draws it (Dec 24); flow and open have only one */
 /* every sign is sized by how big it looks, not by its box (signs.js, fit), so a wide low one like name is never smaller than the rest */
-const fit=el=>el.querySelectorAll('i.sg>svg').forEach(x=>referentSign.fit(x));
+const fit=el=>{el.querySelectorAll('i.sg>svg').forEach(x=>referentSign.fit(x));deal(el)};
+/* on a phone nothing scrolls (Kevin, Dec 24): a list longer than the screen is dealt out in pages, whole lines only, turned by a swipe or by touching "1 of 3" at the bottom right.
+   A heading stays with the line under it. While something is being written only that shows, at the top, clear of the keyboard. One line longer than a whole screen is the only thing that still scrolls */
+const PHONE=matchMedia('(max-width:620px)'),AT={};
+function deal(el){const lists=[...el.querySelectorAll('.list')];el.classList.remove('tall');if(!lists.length||!el.id)return;let b=el.querySelector('.pg');const its=lists.flatMap(l=>[...l.children]);
+  its.concat(lists).forEach(e=>{e.style.display='';e.style.marginTop=''});if(!PHONE.matches){if(b)b.classList.remove('on');return}
+  el.scrollTop=0;const groups=[];its.forEach((e,i)=>{const p=its[i-1];if(p&&p.tagName==='H4'&&p.parentNode===e.parentNode)groups[groups.length-1].push(e);else groups.push([e])});
+  const form=el.querySelector('.list form.ln'),first=its[0]&&its[0].getBoundingClientRect().top,foot=el.querySelector('.add')||el.querySelector('.bl'),end=(foot?foot.getBoundingClientRect().top:innerHeight)-first;
+  let pages=[[]];if(form)pages=[groups.filter(g=>g.some(e=>e===form||e.contains(form)))];
+  else{let from=first;for(const g of groups){const t=g[0].getBoundingClientRect().top,z=g[g.length-1].getBoundingClientRect().bottom;if(pages[pages.length-1].length&&z-from>end){pages.push([]);from=t}pages[pages.length-1].push(g)}}
+  const n=pages.length,i=AT[el.id]=Math.max(0,Math.min(n-1,AT[el.id]||0)),on=new Set(pages[i].flat());
+  its.forEach(e=>{if(!on.has(e))e.style.display='none'});lists.forEach(l=>{if([...l.children].every(e=>!on.has(e)))l.style.display='none'});
+  const f=pages[i][0];if(f){f[0].style.marginTop='0';f[0].parentNode.style.marginTop='0';if(!form&&f[f.length-1].getBoundingClientRect().bottom-first>end)el.classList.add('tall')}
+  if(!b){b=document.createElement('button');b.className='br pg';el.append(b)}b.classList.toggle('on',n>1);b.textContent=(i+1)+' of '+n;b.onclick=()=>{AT[el.id]=(i+1)%n;deal(el)};el.turn=d=>{const k=i+d;if(k>=0&&k<n){AT[el.id]=k;deal(el)}}}
+{let x=0,y=0;addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x,s=document.querySelector('section.on');if(PHONE.matches&&s&&s.turn&&Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(t.clientY-y))s.turn(dx<0?1:-1)},{passive:true});
+  addEventListener('resize',()=>{const s=document.querySelector('section.on');if(s&&!(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)))deal(s)})}
 const head=(n,l,it)=>`<div class="hd"><i class="sg">${n==='witness'?sign(n):svg(n)}</i><h1>${l}</h1>${it?`<p>${it}</p>`:''}</div>`; /* a page's title: its sign, large, beside its name */
 const $=s=>document.querySelector(s),R=s=>$('#rec '+s),mmss=x=>{x=Math.max(0,Math.floor(x+.001));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -128,7 +143,7 @@ function line(){if(page!=='rec')return;let x='';const t=cur;
   else if(t.day)x=isOut(t)?'it’s out, since '+named(t.sent):t.sent===t.day?named(t.day):named(t.day)+(trouble==='words'?'':trouble==='away'?'<br>it’s safe here, and goes when the service can be reached.':' · on its way'+(pct&&!t.sent?', '+pct+'%':''));
   set(R('.say'),x)}
 function setTop(t){const e=R('.top'),l=NAMES[lesson],h='<i class="sg">'+sign(l,!!(t&&t.day))+'</i>'+l;if(e.dataset.h===h)return;e.dataset.h=h;e.innerHTML=h;e.style.opacity=1;fit(e)}
-function show(){ORDER=of(OPEN).length?WEEKS.concat(OPEN):WEEKS;if(page==='home')home();if(page==='field')field();if(page==='reflect'&&window.guideReflect)guideReflect.draw();if(page==='stream'&&window.guideStream)guideStream.draw();if(page==='incense'&&window.guideIncense)guideIncense.draw();if(page==='talks')talks();if(page==='takes')takes();if(page!=='rec')return;const t=cur,need=t&&trouble==='words'&&(t.day!==t.sent||t.back),out=t&&isOut(t);
+function show(){ORDER=of(OPEN).length?WEEKS.concat(OPEN):WEEKS;if(page==='home')home();if(page==='field')field();if(page==='reflect'&&window.guideReflect)guideReflect.draw();if(page==='stream'&&window.guideStream)guideStream.draw();if(page==='witness'&&window.guideWitness)guideWitness.draw();if(page==='incense'&&window.guideIncense)guideIncense.draw();if(page==='talks')talks();if(page==='takes')takes();if(page!=='rec')return;const t=cur,need=t&&trouble==='words'&&(t.day!==t.sent||t.back),out=t&&isOut(t);
   setTop(t);line();
   set(R('.acts'),s==='rec'?'':s==='play'?B('stop','stop'):!t?'':need?`<form><input type="password" autocomplete="current-password" placeholder="${tried?'those aren’t the words':'your words'}" aria-label="your words"></form>`:t.back?'':
     t.day?(B('listen','listen')+(out?'':B('day','another sunday'))+B('redo','record it again')+B('back','take it back')):B('go','go on')+B('listen','listen')+B('over','start over')+B('keep','keep it for a sunday',1));
@@ -136,17 +151,18 @@ function show(){ORDER=of(OPEN).length?WEEKS.concat(OPEN):WEEKS;if(page==='home')
 R('.br').onclick=e=>{e.stopPropagation();go('takes')};R('.bl').onclick=e=>{e.stopPropagation();if(s!=='rest')rest();remember();go('talks')};
 const press=()=>{if(s==='rec')rest();else if(s==='rest'&&!cur)record()};
 $('#rec').onclick=e=>{if(e.target.closest('button,form'))return;if(C.on(e.clientX,e.clientY)){dim=1;return}press()}; /* the sign is never the button: touching it only dims it */
-addEventListener('keydown',e=>{if(document.querySelector('.micHelp')||/^(BUTTON|INPUT)$/.test(e.target.tagName)&&e.code!=='Escape')return;if(e.code==='Escape'){({rec:()=>R('.bl').click(),talks:()=>go('home'),takes:()=>go('rec'),field:()=>go('home'),reflect:()=>{if(!document.querySelector('#reflect form.ln'))go('field')},stream:()=>go('field'),incense:()=>go('home')}[page]||(()=>{}))();return}
+addEventListener('keydown',e=>{if(document.querySelector('.micHelp')||/^(BUTTON|INPUT)$/.test(e.target.tagName)&&e.code!=='Escape')return;if(e.code==='Escape'){({rec:()=>R('.bl').click(),talks:()=>go('home'),takes:()=>go('rec'),field:()=>go('home'),reflect:()=>{if(!document.querySelector('#reflect form.ln'))go('field')},stream:()=>go('field'),witness:()=>go('field'),incense:()=>go('home')}[page]||(()=>{}))();return}
   if(e.code!=='Space'||page!=='rec')return;e.preventDefault();if(e.repeat)return;if(s==='rest'&&cur&&!cur.day&&!cur.back)record();else press()});
 function remember(){try{const o=JSON.parse(localStorage.getItem(CUR))||{};o[lesson]=cur?cur.id:'';localStorage.setItem(CUR,JSON.stringify(o))}catch(e){}}
 
 /* ---- the pages ---- */
 /* reflect's questions and notes live in guide-reflect.js; it reaches the words and the service through this */
 const incenseNote=()=>{const g=window.guideIncense;if(!g)return '';g.peek();return g.note()};
+const witnessNote=()=>{const g=window.guideWitness;if(!g)return '';g.peek();return g.note()};
 const streamNote=()=>{const g=window.guideStream;if(!g)return '';g.peek();return g.note()};
 const reflectNote=()=>{const g=window.guideReflect;if(!g)return '';g.peek();const n=g.waiting();return n==null?'':n?n+(n===1?' question':' questions'):''};
 window.guideAPI={ask:(p,o)=>ask(p,o),hasWords:()=>!!words,setWords:w=>{words=w;try{localStorage.setItem(WORDS,w)}catch(e){}},go:p=>go(p),home:()=>{if(page==='home')home();if(page==='field')field()},svg,head,fit};
-function go(p){page=p;document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id===p));if(document.activeElement)document.activeElement.blur();show()}
+function go(p){page=p;AT[p]=0;document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id===p));if(document.activeElement)document.activeElement.blur();show()}
 const of=n=>T.filter(t=>t.lesson===n&&(t.samples||t.away)),best=n=>of(n).find(t=>t.day)||of(n).sort((a,b)=>b.made-a.made)[0];
 function home(){const n=WEEKS.filter(i=>of(i).some(t=>t.day)).length,r=WEEKS.filter(i=>of(i).length).length;
   const x=[['incense','incense','incense',incenseNote(),1],['talks',TALK,'cup',n?n+' of '+WEEKS.length+' set':r?r+' of '+WEEKS.length+' recorded':'',1],['field','tuft','field',reflectNote(),1]];
@@ -155,16 +171,16 @@ function home(){const n=WEEKS.filter(i=>of(i).some(t=>t.day)).length,r=WEEKS.fil
 /* field: where we meet (Kevin, Dec 24). The same four as the phone's field, in its order. droplet opens the page that leads the live Sunday.
    DROPLET: which droplet is next; it doesn't count by itself yet, as stream's does */
 const DROPLET=1;
-function field(){const no=window.guideStream&&guideStream.no&&guideStream.no(),x=[['reflect','reflect','reflect',reflectNote(),1],['witness','witness','witness','not yet',0],['droplet','droplet','droplet no.'+DROPLET,'',1],['stream','stream','stream'+(no?' no.'+no:''),streamNote(),1]];
+function field(){const no=window.guideStream&&guideStream.no&&guideStream.no(),x=[['reflect','reflect','reflect',reflectNote(),1],['witness','witness','witness',witnessNote(),1],['droplet','droplet','droplet no.'+DROPLET,'',1],['stream','stream','stream'+(no?' no.'+no:''),streamNote(),1]];
   const h=head('tuft','field','where we meet.')+'<div class="col">'+x.map(([k,g,l,m,on])=>`<button class="f" data-k="${k}"${on?'':' disabled'}><i class="sg">${sign(g)}</i><b>${l}</b><span>${m}</span></button>`).join('')+'</div><button class="bl">back</button>',el=$('#field');
   if(el.h===h)return;el.h=h;el.innerHTML=h;fit(el); /* drawn again only when something changed, so a sign never flickers */
   $('#field .bl').onclick=()=>go('home');document.querySelectorAll('#field .f').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='droplet')location.href='speak.html';else go(k)})}
-function talks(){$('#talks').innerHTML=head(TALK,'cup')+'<div class="grid">'+ORDER.map((id,i)=>{const t=best(id),l=NAMES[id];const w=id===OPEN?l:'week '+(i+1);return `<button class="t${t?' got':''}" data-n="${id}" aria-label="${w}, ${l}${!t?'':t.day?', '+named(t.day):', recorded'}"><i class="sg">${sign(l,!!(t&&t.day))}</i>${w}</button>`}).join('')+'</div><button class="bl">back</button>';fit($('#talks'));
-  $('#talks .bl').onclick=()=>go('home');document.querySelectorAll('#talks .t').forEach(b=>b.onclick=()=>pick(+b.dataset.n))}
+function talks(){$('#talks').innerHTML=head(TALK,'cup')+'<div class="grid">'+ORDER.map((id,i)=>{const t=best(id),l=NAMES[id];const w=id===OPEN?l:'week '+(i+1);return `<button class="wk${t?' got':''}" data-n="${id}" aria-label="${w}, ${l}${!t?'':t.day?', '+named(t.day):', recorded'}"><i class="sg">${sign(l,!!(t&&t.day))}</i>${w}</button>`}).join('')+'</div><button class="bl">back</button>';fit($('#talks'));
+  $('#talks .bl').onclick=()=>go('home');document.querySelectorAll('#talks .wk').forEach(b=>b.onclick=()=>pick(+b.dataset.n))}
 function pick(n,t){lesson=n;note='';redo=null;s='rest';let o={};try{o=JSON.parse(localStorage.getItem(CUR))||{}}catch(e){}cur=t||of(n).find(x=>x.id===o[n])||best(n)||null;shown=0;['.top','.say','.acts','.time'].forEach(q=>{const e=R(q);clearTimeout(e.t);e.innerHTML='';e.dataset.h='';e.style.opacity=1});remember();go('rec');if(words)sync()}
 let sure='';
 function takes(){const a=of(lesson).sort((x,y)=>y.made-x.made);$('#takes').innerHTML='<div class="list">'+a.map(t=>`<div class="row${t.day?' set':''}"><button data-t="${t.id}">${t.made?when(t.made):'on another computer'} · ${mmss(t.samples/RATE)}</button><span>${t.day?named(t.day):t.back||t.sent?'':`<button data-x="${t.id}">${sure===t.id?'press again to delete it':'delete'}</button>`}</span></div>`).join('')+'</div><button class="bl">back</button>';
-  $('#takes .bl').onclick=()=>go('rec');document.querySelectorAll('#takes [data-t]').forEach(b=>b.onclick=()=>pick(lesson,T.find(t=>t.id===b.dataset.t)));
+  deal($('#takes'));$('#takes .bl').onclick=()=>go('rec');document.querySelectorAll('#takes [data-t]').forEach(b=>b.onclick=()=>pick(lesson,T.find(t=>t.id===b.dataset.t)));
   document.querySelectorAll('#takes [data-x]').forEach(b=>b.onclick=async()=>{const t=T.find(x=>x.id===b.dataset.x);if(sure!==t.id){sure=t.id;takes();setTimeout(()=>{if(sure===t.id){sure='';if(page==='takes')takes()}},3000);return}sure='';await remove(t);remember();of(lesson).length?takes():go('rec')})}
 
 (async()=>{try{db=await open();T=(await tx('readonly',a=>a.getAll())).filter(t=>t.samples)}catch(e){lost=true}

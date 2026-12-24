@@ -168,6 +168,7 @@ const DEFAULTS=[
   P('sharew','dwell, written','what is this?','',3,[S('quiet',5),S('write',7)]),
   Object.assign(P('sharev','dwell, with video','what is this?','',3,[S('respond',5),S('listen',5)]),{video:true}),
   /* witness: together; A and B show whose turn it is */
+  P('follow','follow, alone','','',1,[S('respond',30)]), /* witness, solo (Dec 24): its steps are in FT_LEN */
   P('sharet','dwell, together','what is this?','',3,[S('a',5),S('b',5)]),
   Object.assign(P('echot','echo, together','what matters most to you right now?','',2,[S('b',3),S('a',2),S('b',1),S('a',3),S('b',2),S('a',1)]),{rp:0}),
   P('driftt','drift, together',"what\u2019s on your mind?",'free associate',4,[S('a',3),S('quiet',1),S('b',3),S('quiet',1)]),
@@ -354,7 +355,7 @@ function buildDial(){const tot=seq.reduce((a,s)=>a+s.min,0),g=seq.length>1?GAP:0
   const ks=Object.keys(KINDS).filter(k=>seq.some(s=>(s.w||s.kind)===k));
   $('words').className=ks.every(k=>k==='a'||k==='b')?'ab':'';$('words').innerHTML=ks.length>1?ks.map(k=>`<span data-k="${k}">${KINDS[k]}</span>`).join(''):''}
 function fill(i,f){const p=$('prog').children[i];if(!p)return;const[a,b]=arcs[i];p.setAttribute('d',f>0?arc(a,a+(b-a)*Math.min(1,f)):'')}
-function flatten(p){const out=gazeMin(p)?[{kind:'gaze',min:gazeMin(p),r:0}]:[];if(+p.pre)out.push({kind:'quiet',min:+p.pre,r:0});for(let r=0;r<p.rounds;r++)p.steps.forEach(s=>out.push(s.kind==='reflect'?{kind:'respond',w:'reflect',rf:1,min:+s.min,r}:{kind:s.kind,min:+s.min,r}));if(+p.close)out.push({kind:'quiet',min:+p.close,r:p.rounds});
+function flatten(p){const out=gazeMin(p)?[{kind:'gaze',min:gazeMin(p),r:0}]:[];if(+p.pre)out.push({kind:'quiet',min:+p.pre,r:0});for(let r=0;r<p.rounds;r++)p.steps.forEach(s=>out.push(s.kind==='reflect'?{kind:'respond',w:'reflect',rf:1,min:+s.min,r}:{kind:s.kind,min:+s.min,r,...(s.q!=null?{q:s.q}:{})}));if(+p.close)out.push({kind:'quiet',min:+p.close,r:p.rounds});
   out.forEach((s,i)=>{if(s.kind!=='respond')return;for(let j=i+1;j<out.length;j++){if(out[j].kind==='listen'){s.rec=true;break}if(out[j].kind==='respond'||out[j].kind==='note')break}});return out}
 
 function unlock(){audio();wake(true);player=cur.video?vid:audioEl;try{player.muted=false;player.src=silentWav();player.play().catch(()=>{})}catch(e){}}
@@ -386,7 +387,7 @@ wt.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const s=running&&seq
   if(cur.sound){e.preventDefault();if(wt.value.trim()&&!busy)advance()}}); /* ask: done answers, and goes on */
 wt.addEventListener('input',()=>{if(running&&cur.sound&&seq[idx].kind==='respond')heard=wt.value.trim()?SOUND_MS:0});
 wt.addEventListener('click',e=>e.stopPropagation());wt.addEventListener('pointerdown',e=>e.stopPropagation());
-async function startStep(){const s=seq[idx];toFlow({step:idx});startStep.first=startStep.first&&startStep.n++===0;if(idx===0)bell();else chime();showQ(s.r);if(s.rf&&cur.rp!=null){$('q').textContent=RP[cur.rp];$('q').classList.remove('long','xlong','xxlong')}if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
+async function startStep(){const s=seq[idx];toFlow({step:idx});startStep.first=startStep.first&&startStep.n++===0;if(idx===0)bell();else chime();showQ(s.r);if(s.q!=null){$('q').textContent=s.q;$('q').classList.toggle('long',s.q.length>40);$('q').classList.remove('xlong','xxlong')} /* a step with its own words */if(s.rf&&cur.rp!=null){$('q').textContent=RP[cur.rp];$('q').classList.remove('long','xlong','xxlong')}if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
   if(startStep.first&&!noMic){const pv=privacy(cur);if(pv){$('sub').textContent=pv;setTimeout(()=>{if($('sub').textContent===pv)$('sub').textContent=''},7000)}}
   document.querySelectorAll('#words span').forEach(e=>e.classList.toggle('on',e.dataset.k===(s.w||s.kind)));
   t0=Date.now();tEnd=t0+(devQuick()?Math.max(1200,10000*(+s.min||0)/Math.max(.01,seq.reduce((a,x)=>a+(+x.min||0),0))):s.min*60000);lastTick=0;lastVoice=t0;heard=0;shoutT=0;clearInterval(tick);tick=setInterval(step,200);
@@ -460,31 +461,36 @@ if(localStorage.getItem('referent-workshop-timer-real')){$('run').classList.add(
    The room is the stone, with the chosen practice's name under it. A tap on the name dissolves the stone, and the
    practices swipe in a row where the name was, with a line, the bars and the time above. A tap on the name in the
    middle chooses it and brings the stone back. Hold the stone: the sign draws, and the practice begins. No timer shows. */
-const WON=['gaze','note','stream','drift','ask1','share','echo'],WIT=['gazet','notet','sharet','echot','driftt','askt','followt']; /* wonder: gaze, name, pour, drift, ask, dwell, echo (Kevin, Dec 22); witness: gaze, name, dwell, echo, drift, ask, follow (Dec 20, kept for now) */
+const WON=['gaze','note','stream','drift','ask1','share','echo'],WIT=['gazet','notet','sharet','driftt','askt','echot','followt'],SOLO=['gaze','stream','drift','ask1','echo','follow']; /* witness's two ways on this phone (Kevin, Dec 24): face, and solo; witness.js in home chooses which (referentWitness). */ /* wonder: gaze, name, pour, drift, ask, dwell, echo (Kevin, Dec 22); witness: gaze, name, dwell, echo, drift, ask, follow (Dec 20, kept for now) */
 /* dwell as one question (Kevin, Dec 24, to try): origin's wonder is now dwell, "what is this?" each day, in place of wonder's 7. Home sets it
    (referentDwellOne); off, the 7 come back as they were, with their done lists untouched. Flows keep using wonder's practices either way */
 const DWELL1=NOW_P==='wonder'&&!FLOW&&(()=>{try{return !!parent.referentDwellOne}catch(e){return false}})();
-const IDS7=NOW_P==='witness'?WIT:NOW_P==='name'?['name']:DWELL1?['dwell1']:WON;
+let IDS7=NOW_P==='witness'?WIT:NOW_P==='name'?['name']:DWELL1?['dwell1']:WON;
 /* the field test (Kevin, Dec 24): wonder's and witness's practices all 30 minutes, gaze 12. Only here: the everyday app,
    flow and dissolve keep their lengths. Ask: 15 questions; alone 2 minutes each, together 1 minute each person. The minute
    is a soft cue and only a tap goes on, as before. FT_Q15 are placeholders from Q24 (outward, inward, alternating, ending on
    what is this?) until ask's questions are rewritten: replace the list and nothing else needs to change */
 const FT_Q15=["what is something far away?", "what are you doing right now?", "what is something near?", "what are you holding?", "what do you hear?", "who is on your mind?", "what is moving?", "what do you want right now?", "what is still?", "what are you carrying today?", "what is touching you?", "what do you feel in your body?", "where is your breath?", "what notices the thinking?", "what is this?"];
+/* witness (Kevin, Dec 24): every practice 30 minutes, everywhere it's opened from field, so no length is shown. Follow's words are Kevin's;
+   gaze is three rounds of 7 gazing and 3 with eyes closed */
+const FQ=(k,m,q)=>Object.assign(S(k,m),{q}),ALIVE='what is alive for you?',FEEL='how do you feel, having listened to yourself?',SAYS='what does that feeling have to say?',ALIVE2='what is alive for you now?';
+const GAZE=[FQ('quiet',7,''),FQ('quiet',3,'eyes closed')];
 const FT_LEN={
   echo:{rounds:1,steps:[S('respond',5),S('listen',5),S('reflect',4),S('listen',4),S('reflect',3),S('listen',3),S('reflect',2),S('listen',2),S('reflect',1),S('listen',1)]}, /* the descending ratio kept, one round */
   drift:{close:2}, /* 1 + 3 x 9 + 2 */
   ask1:{rounds:15,steps:[S('respond',2)],qs:FT_Q15},
   echot:{rounds:1,steps:[S('b',5),S('a',4),S('b',3),S('a',2),S('b',1),S('a',5),S('b',4),S('a',3),S('b',2),S('a',1)]}, /* 15 each */
   driftt:{rounds:3,steps:[S('a',4),S('quiet',1),S('b',4),S('quiet',1)]},
-  followt:{rounds:1,steps:[S('a',4),S('b',2),S('a',4),S('b',2),S('a',3),S('b',4),S('a',2),S('b',4),S('a',2),S('b',3)]}, /* A leads, then B, mirrored: 15 each */
+  follow:{rounds:1,steps:[FQ('respond',2,ALIVE),...Array.from({length:6},()=>[FQ('respond',2,FEEL),FQ('respond',2,SAYS)]).flat(),FQ('respond',2,ALIVE2)],close:2},
+  followt:{rounds:1,steps:[FQ('a',1,ALIVE),FQ('b',1,ALIVE),...['a','b','a','b','a','b'].flatMap(w=>[FQ(w,2,FEEL),FQ(w,2,SAYS)]),FQ('a',1,ALIVE2),FQ('b',1,ALIVE2)],close:2}, /* 14 each, then 2 of quiet */
   askt:{rounds:15,steps:[S('a',1),S('b',1)],qs:FT_Q15},
-  gazet:{steps:[S('quiet',12)]}};
-const ftLen=p=>{let ft=false;try{ft=!FLOW&&window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}return ft&&FT_LEN[p.id]?Object.assign({},p,clone(FT_LEN[p.id])):p};
+  gaze:{rounds:3,steps:GAZE},gazet:{rounds:3,steps:GAZE}}; /* gaze here is witness's; dwell's stays 12 (ftLen) */
+const ftLen=p=>{let ft=false;try{ft=!FLOW&&window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}if(NOW_P==='witness')ft=!FLOW;return ft&&FT_LEN[p.id]&&(p.id!=='gaze'||NOW_P==='witness')?Object.assign({},p,clone(FT_LEN[p.id])):p};
 const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean).map(vx).map(ftLen);
 const NAMES={dwell1:'dwell',name:'name',gaze:'gaze',note:'name',stream:'pour',share:'dwell',echo:'echo',drift:'drift',ask1:'ask',follow:'follow'}; /* together, pour is follow: the listener asks what's under that (Kevin, Dec 20) */ /* Kevin, Dec 20: share is dwell, labeling is name */
-const NM=p=>NAMES[(NOW_P==='witness'?p.id.replace(/t$/,''):p.id).replace(/^ask$/,'ask1')]||String(p.name).replace(/, together$/,'');
+const NM=p=>NAMES[p.id]||NAMES[(NOW_P==='witness'?p.id.replace(/t$/,''):p.id).replace(/^ask$/,'ask1')]||String(p.name).replace(/, together$/,'');
 const NOTE={gaze:'a mirror'};const noteOf=p=>NOTE[p.id]||(NOW_P!=='witness'&&VER===2?'a real mirror':''); /* wonder's second version: each of the 7 in front of a real mirror (Kevin, Dec 21) */ /* a practice that needs something says so, briefly, by its time (Kevin, Dec 20) */
-const fm=p=>(p.sound?p.rounds+' questions':fmt(total(p))+'m')+(noteOf(p)?' · '+noteOf(p):'');
+const fm=p=>NOW_P==='witness'?noteOf(p):(p.sound?p.rounds+' questions':fmt(total(p))+'m')+(noteOf(p)?' · '+noteOf(p):'');
 const PK='referent-workshop-pick-'+NOW_P;
 let chosen=null;try{chosen=localStorage.getItem(PK)}catch(e){}if(FLOW)chosen=FLOW;
 /* field test (Kevin, Dec 24: "in order but I'll want to keep pondering it"): wonder gives the next of its 7 each day, in this
@@ -512,14 +518,14 @@ let VER=1;{const j=rd();VER=Math.min(VMAX,j.ver||1);
 /* the 7 root questions (Kevin, Dec 21): one for each practice that asks, each used once; a tap on the question steps through
    all 7, and the room opens on the root again next time. They replace version 2's held-back questions */
 const SEVEN=['what is this?','who am I?','who is in control?','what is life?','what is another?','where am I from?','what do I desire?'];
-const ROOT={share:'what is this?',echo:'who am I?',drift:'what is life?',sharet:'what is another?',echot:'what do I desire?',driftt:'who is in control?',followt:'where am I from?'};
+const ROOT={share:'what is this?',echo:'who am I?',drift:'what is life?',sharet:'what is another?',echot:'what do I desire?',driftt:'who is in control?'};
 const QPICK={};
 const VX=new WeakMap();
 function vx(p){let c=VER===1?p:VX.get(p);if(!c){c=clone(p);
   if(NOW_P!=='witness'&&VER===3){c.steps=c.steps.map(x=>Object.assign({},x,{min:+x.min*2}));if(+c.pre)c.pre=+c.pre*2;if(+c.close)c.close=+c.close*2}
   VX.set(p,c)}if(ROOT[p.id])c.q=QPICK[p.id]||ROOT[p.id];return c}
 const doneMap=j=>j[DK(VER)]||{};
-const doneN=()=>Object.keys(doneMap(rd())).filter(k=>IDS7.includes(k)).length;
+const doneN=()=>Math.min(7,Object.keys(doneMap(rd())).filter(k=>IDS7.includes(k)).length);
 /* all 7 of this version done: the next one opens (seen the next time the room opens) */
 function nextVer(){const j=rd();if(VER>=VMAX||IDS7.some(k=>!doneMap(j)[k]))return false;VER++;j.ver=VER;j.verAt=Date.now();delete j.again;AG=false;try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}return true}
 function markDone(){if(FLOW)return;const j=rd();const k=DK(VER);j[k]=j[k]||{};j[k][cur.id]=Date.now();if(NOW_P==='name'||DWELL1){const t=new Date();j.days=j.days||{};j.days[t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')]=1} /* name counts its days, as home's sign does */try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}}
@@ -588,6 +594,9 @@ addEventListener('keydown',e=>{if(!document.body.classList.contains('picking'))r
 $('name').textContent=FLOW?'dissolve':NOW_P==='wonder'?'dwell':NOW_P; /* wonder is dwell in origin (Kevin, Dec 24) */
 if(!FLOW)nextVer();cur=chosenP()||PRAC()[0];room();sDraw(0);
 window.sketchEnter=()=>{};
+/* home's witness page (witness.js) says which practice, and whether alone or face to face; the room opens on it, ready to hold */
+if(NOW_P==='witness'&&!FLOW)window.referentWitness=(way,id)=>{if(running)return;IDS7=way==='solo'?SOLO:WIT;if(!IDS7.includes(id))id=IDS7[0];chosen=id;try{localStorage.setItem(PK,id)}catch(e){}cur=chosenP();room();sDraw(0)};
+if(NOW_P==='witness'&&!FLOW&&SOLO.includes(chosen))window.referentWitness('solo',chosen);
 
 </script>
 <script>
