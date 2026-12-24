@@ -464,7 +464,14 @@ const NOTE={gaze:'a mirror'};const noteOf=p=>NOTE[p.id]||(NOW_P!=='witness'&&VER
 const fm=p=>(p.sound?p.rounds+' questions':fmt(total(p))+'m')+(noteOf(p)?' · '+noteOf(p):'');
 const PK='referent-home-pick-'+NOW_P;
 let chosen=null;try{chosen=localStorage.getItem(PK)}catch(e){}if(FLOW)chosen=FLOW;
-const chosenP=()=>PRAC().find(p=>p.id===chosen)||null;
+/* field test (Kevin, Dec 24: "in order but I'll want to keep pondering it"): wonder gives the next of its 7 each day, in this
+   order, instead of a choice. A missed day waits: it's always the first not yet done; once one is done today, it stays that one
+   until tomorrow. After all 7, the choice comes back. Rearrange the list to change the order */
+const FT_WONDER_ORDER=['gaze','note','stream','drift','ask1','share','echo'];
+const ftWonder=()=>{if(NOW_P!=='wonder'||FLOW)return null;let ft=false;try{ft=window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}if(!ft)return null;
+  const d=doneMap(rd()),td=new Date().toDateString(),today=FT_WONDER_ORDER.find(id=>typeof d[id]==='number'&&new Date(d[id]).toDateString()===td);
+  return today||FT_WONDER_ORDER.find(id=>!d[id])||null};
+const chosenP=()=>{const f=ftWonder();if(f)return PRAC().find(p=>p.id===f)||null;return PRAC().find(p=>p.id===chosen)||null};
 let pi=0;
 function chime(){if(!ac)return;try{ac.resume();const n=ac.currentTime;[[1176,.16,1.6],[2352,.04,2.6]].forEach(([f,a,d])=>{
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
@@ -540,7 +547,7 @@ function openPick(){const ps=PRAC(),c=chosenP();pick(c?ps.indexOf(c):0);void $('
 function choose(){if(FLOW)return;chosen=PRAC()[pi].id;try{localStorage.setItem(PK,chosen)}catch(e){}room()}
 /* edit, save and cancel come back here */
 function show(p){cur=p;go('vShow');const i=PRAC().indexOf(p);if(i>=0){openPick();pick(i)}else room()}
-$('pkb').addEventListener('click',e=>{if(running||FLOW)return;if(document.body.classList.contains('picking')){const r=$('pkb').getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),k=r.width/360;if(Math.abs(dx)>60*k){pick(pi+(dx>0?1:-1));return}choose()}else openPick()}); /* a tap left or right of the middle name picks its neighbour, even just under the words (Kevin, Dec 21) */
+$('pkb').addEventListener('click',e=>{if(running||FLOW||ftWonder())return;if(document.body.classList.contains('picking')){const r=$('pkb').getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),k=r.width/360;if(Math.abs(dx)>60*k){pick(pi+(dx>0?1:-1));return}choose()}else openPick()}); /* a tap left or right of the middle name picks its neighbour, even just under the words (Kevin, Dec 21) */
 $('pq').addEventListener('click',()=>{if(running)return;const p=chosenP();if(!p||!ROOT[p.id])return;QPICK[p.id]=SEVEN[(SEVEN.indexOf(p.q)+1)%SEVEN.length];vx(p);room()});
 let swiped=false;
 $('nmrow').addEventListener('click',e=>{const s=e.target.closest('span');if(!s||swiped)return;e.stopPropagation();const j=+s.dataset.j;if(j===pi)choose();else pick(j)});
