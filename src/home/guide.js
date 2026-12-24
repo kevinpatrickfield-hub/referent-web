@@ -1,5 +1,6 @@
 /* field guide (Dec 23): what guide.html does. In order: the lessons, this computer's store, the service, the cup, and the pages. */
 {
+window.referentFT=window.referentFT||(()=>true); /* the guide is for the field test: its signs are the field test's (become's two lines) */
 const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8787':'https://referent-droplet.kevinpatrickfield.workers.dev';
 const WORDS='referent-home-speak'; /* the words only Kevin knows, checked by the service; the same as speak.html's */
 const DB='referent-home-talks',CUR='referent-home-talks-open',COPY=DB.split('-')[1]; /* home or workshop: each copy of the app has its own talks */
