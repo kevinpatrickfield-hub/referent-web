@@ -46,6 +46,8 @@ html.emb #name{right:auto;left:1px;bottom:calc(var(--sb,0px) + 3px)}html.emb #na
 #logB{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px;padding:14px;z-index:3;color:rgba(138,135,131,.85)}
 #logB svg{display:block;width:26px;height:26px}
 #stone .tsign{cursor:pointer}
+#when{position:fixed;left:0;right:0;margin:0;text-align:center;color:var(--soft)}html:not(.emb) #when{display:none}html.emb #home{touch-action:none}
+#when,#logB,#name{transition:opacity .6s ease}body.held #stone{opacity:0}body.held #when,body.held #logB,body.held #name{opacity:0;pointer-events:none} /* home's eye has taken over */
 /* the log: every dream, newest first */
 #log{background:#000}
 #logList{flex:1;overflow-y:auto;padding:4px 26px 70px;-webkit-overflow-scrolling:touch}
@@ -146,6 +148,7 @@ body.bare #lineIn{opacity:.15}
 
 <main id="home" class="v on">
   <svg id="stone" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+  <p id="when"></p>
 </main>
 <button id="how" aria-label="how this works"><span>?</span></button>
 <button id="logB" aria-label="your dreams"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0 -18C-10 -26 -26 -26 -36 -20V24C-26 18 -10 18 0 26C10 18 26 18 36 24V-20C26 -26 10 -26 0 -18ZM0 -18V26" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></button>
@@ -251,7 +254,7 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.24';
+const VERSION='0.25';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-workshop-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
@@ -302,25 +305,33 @@ let eyeOpen=0,eyeLight=0;
 /* home: the eye alone (v0.5 had a sunrise and a half moon beneath it; gone in v0.8).
    no ring and no count: this is a log of dreams, not a challenge */
 const SA=`stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
-const lateNow=()=>{if(J.force)return J.force==='night';const h=new Date().getHours();return h>=17||h<3};
+const lateNow=()=>{if(J.force)return J.force==='night';const h=new Date().getHours();return h>=19||h<3}; /* 7 pm (Kevin, Dec 24; it was 5) */
 /* the eye keeps the day (v0.6, Kevin, Dec 20): it opens in the morning, stays open through the day, and closes at night.
    a day starts at 3 am, so an eye left open yesterday is closed again by morning */
 const dayStart=()=>{const d=new Date();if(d.getHours()<3)d.setDate(d.getDate()-1);d.setHours(3,0,0,0);return d.getTime()};
-/* v0.15 (Kevin, Dec 22: he wanted to close the eye at night and it was already closed): from 5 pm until 3 am the eye is open
+/* v0.15 (Kevin, Dec 22: he wanted to close the eye at night and it was already closed): from 7 pm until 3 am the eye is open
    until the press and hold closes it that night (J.shut, written only by the hold). In the day it's open once you've told a dream */
-const eveStart=()=>{const d=new Date(),h=d.getHours();if(h>=3&&h<17)return dayStart(); /* only when the test menu forces night */if(h<3)d.setDate(d.getDate()-1);d.setHours(17,0,0,0);return d.getTime()};
-/* v0.24: inside referent the night and the morning are home's own (home/night.js), so here the eye is always closed at rest and a tap always means telling a dream.
+const eveStart=()=>{const d=new Date(),h=d.getHours();if(h>=3&&h<19)return dayStart(); /* only when the test menu forces night */if(h<3)d.setDate(d.getDate()-1);d.setHours(19,0,0,0);return d.getTime()};
+/* v0.24: inside referent the night and the morning are home's own (home/night.js), so here the eye is always closed at rest (v0.25: a hold on this page is home's too; see appHome).
    It used to close under a hold by day, too, and ask for the intention (Kevin, Dec 23: the eye only opened and closed) */
 const awake=()=>EMB?false:lateNow()?(J.shut||0)<eveStart():(J.wake||0)>=dayStart()&&(J.wake||0)>(J.sleep||0);
 /* v0.8 (Kevin, Dec 20): no sun and no moon. the eye itself says the time of day, so you tap the eye.
    closed, it opens and you tell the dream; open, it closes and you set the intention.
    closed in the evening (you didn't tell a dream today), a tap goes to the intention */
-function drawHome(){
+function drawHome(){if(EMB&&appHome())return;
   $('stone').innerHTML=`<g id="eyeB" class="tsign"><rect x="-120" y="-90" width="240" height="180" fill="transparent"/><g id="eyeG" pointer-events="none"></g></g>`; /* the touch always lands on the steady rect, never on a line redrawn under the finger */
   eyeOpen=awake()?1:0;eyeLight=0;setEye(eyeOpen,0);
   document.body.classList.toggle('fresh',!J.seenHow);
   const eb=$('eyeB');eb.onpointerdown=eyeDown;
 }
+/* v0.25, in referent (Kevin, Dec 24): the closed eye, and one line under it for the hour: opens at 7pm, or what to do at night or in the morning. A hold anywhere
+   on the page is home's (home/night.js): at night the lid lifts and you go in to the intention; in the morning, to telling the dream */
+function appHome(){let M=null,E=null;try{M=parent.referentDreamMode;E=M.closedEye()}catch(e){return false}
+  const u=E.s,st=$('stone');st.innerHTML=E.svg;st.setAttribute('viewBox','-200 -200 400 400');st.style.cssText=`position:fixed;margin:0;width:${400*u}px;left:${E.x-200*u}px;top:${E.y-200*u}px`;
+  const w=$('when');w.textContent=M.say[M.when()];w.style.top=E.y+E.below+'px';w.style.fontSize=E.font+'px';return true}
+if(EMB){const again=()=>{if($('home').classList.contains('on'))drawHome()};window.referentShown=again;addEventListener('resize',()=>setTimeout(again,60));document.addEventListener('visibilitychange',again);setInterval(again,30000);
+  $('home').addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  $('home').addEventListener('pointerdown',()=>{try{parent.referentDreamMode.hold(window)}catch(e){}})}
 /* in the morning a tap opens the eye (lid, then pupil) and you tell the dream.
    v0.14 (Kevin, Dec 22): at night you press and hold: the eye closes as you hold (the pupil goes first, then the lid), and the intention follows.
    let go early and it opens again. In the evening the closed eye takes the hold too, and brightens */
@@ -664,11 +675,7 @@ $('tClose').onclick=()=>{$('test').hidden=true};
 function kb(){const v=window.visualViewport;if(!v)return;const k=Math.max(0,innerHeight-v.height-v.offsetTop);document.documentElement.style.setProperty('--kb',k+'px')}
 if(!EMB&&window.visualViewport){visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}
 if(EMB)try{const pd=parent.document,pr=pd.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)';pd.body.appendChild(pr);let sb=parseFloat(parent.getComputedStyle(pr).paddingBottom)||0;try{sb=Math.max(sb,parent.referentFit().sb)}catch(e){}document.documentElement.style.setProperty('--sb',sb+'px');pr.remove()}catch(e){} /* the frame has no safe area of its own: take the app's */
-/* in the app, the eye is the size of the other practices' signs and sits where they sit; the ring of z's comes with it (review, Dec 21) */
-function placeEye(){try{const F=parent.referentFit&&parent.referentFit();if(!F)return;const w=257.8*F.k,gy=F.fy+F.k*180.5,st=$('stone');
-  st.style.cssText='position:fixed;left:50%;width:'+w.toFixed(1)+'px;margin-left:'+(-w/2).toFixed(1)+'px;top:'+(gy-w/2).toFixed(1)+'px'}catch(e){}} /* the stone's centre on the signs' line: since v0.9 the open pupil sits at its centre, and the lid drifts up into place as it opens (Kevin) */
-if(EMB){placeEye();addEventListener('resize',()=>setTimeout(placeEye,60))}
-if(EMB){const goHome=()=>{try{parent.referentHome()}catch(e){}};$('out').innerHTML=referentSign.svg('origin','#9a9a9a');$('out').onclick=goHome;$('name').onclick=goHome}
+if(EMB){const goHome=()=>{try{parent.referentHome()}catch(e){}};$('out').innerHTML=referentSign.svg('origin','#9a9a9a');$('out').onclick=goHome;$('name').onclick=()=>{try{parent.referentLesson('dream')}catch(e){goHome()}}} /* its name goes to its about card, as in every practice (Dec 24) */
 /* the door (v0.16, Kevin, Dec 22: the animation was confusing): nothing plays when dream opens. The touch is the animation.
    On its own (not in the app): the morning tap opens the eye and its pupil becomes the light, in 3 s, and you tell the dream straight away
    (a dream fades: no figure in between). At night the open eye closes under the hold. In the day it rests open.
