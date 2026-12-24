@@ -119,6 +119,11 @@ body:has(#lesson.on) #keep,body:has(#carry.on) #keep,body:has(#bloomP.on) #keep{
 
 /* one layout for every titled page (Kevin, Dec 24): the sign just before the name, on the name's line, as on field and Quale Academy. Same size, gap and height everywhere (home's ftPage uses the same numbers) */
 .how.lp .pw{display:block!important;font-size:29.5px!important;line-height:1.2}.how.lp>.pw:first-child{margin-top:calc((var(--st,0px) + var(--dn,0px) + 28px - var(--fy,0px)) / var(--fk,1) + 4px)} /* at the same height as home's titled pages: the lesson's box starts 40 below the frame's top */.how.lp .pw .tsg{display:inline-block!important;vertical-align:-14px;margin:0 10px 0 -5px}.how.lp .pw .tsg{width:auto!important;height:52px!important}.how.lp .pw .tsg svg{width:52px;height:52px!important}
+/* the one-page abouts (Kevin, Dec 24) */
+.how.lp .pw::before{content:'';display:inline-block;height:52px;vertical-align:-14px} /* name's sign is less tall: its word still sits at the others' height */
+.how.lp.one .ph{margin:0 0 24px}.how.lp.one>p:not(.ph){color:#d3d0c9!important;font-size:17px;line-height:1.5;margin:0 0 14px}.how.lp.one>p.nn{color:#8a8784!important}
+.one .hb{display:flex;justify-content:space-between;align-items:baseline;color:#d3d0c9!important;font-size:17px;margin:0 0 12px!important}.one .hb i{font-style:normal;color:#8a8784;font-size:15px}.one .tl1{display:block;width:100%;height:auto;margin:0 0 18px;overflow:visible}.one .ky{display:grid;grid-template-columns:20px auto 1fr;gap:10px 8px;margin:0 -16px 18px 0}.one .ky svg{width:20px;height:12px;margin-top:6px}.one .ky i{font-style:normal;color:#8a8784;font-size:14px;line-height:23px;margin-right:2px}.one .ky p{color:#d3d0c9!important;font-size:15.5px;line-height:1.5;margin:0!important}.one .nw{white-space:nowrap}
+.one .tp{margin:24px 0 0 3px;padding:1px 0 1px 18px;border-left:1.5px solid #4a4845}.one .tp p{color:#8a8784!important;font-size:14.5px;line-height:1.5;font-style:italic;margin:0 0 9px!important}.one .tp p:last-child{margin:0!important}
 </style>
 <script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
 <body>
@@ -217,8 +222,8 @@ const INTRO={arrive:'arrive helps you pause during your day.',begin:'become help
 const IDS=['arrive','begin','look','rest','name','ask'];
 /* dwell as one question (Kevin, Dec 24, to try): home says which; its words here */
 const DW1=()=>{try{return !!parent.referentDwellOne}catch(e){return false}};
-const DWT='Hold the screen to begin. Speak freely to the question for 5&nbsp;minutes, then rest in quiet for 5. Three times.';
-const DWTIPS=['A soft bell marks each change, so you can keep your eyes closed.','Nothing is recorded.'];
+const DWT='Hold the screen to begin. Speak freely to the question for 5&nbsp;minutes, then hear it back. Three times.';
+const DWTIPS=['A soft bell marks each change, so you can keep your eyes closed.','Your words play once, then they\'re deleted.'];
 /* where you are in each practice's 3 versions: tiny dots under its name, finished ones filled, the one now ringed, the rest faint. Under the name and much smaller than wonder's sign, so they never read as it (Kevin, Dec 21) */
 const SK=k=>'referent-home-seen-'+k,sk=k=>{try{return localStorage.getItem(SK(k))}catch(e){return null}},mark=(k,v)=>{try{localStorage.setItem(SK(k),String(v==null?1:v))}catch(e){}};
 const ND=a=>a.length?'<span class="nd">'+a.map(x=>'<i class="'+x+'"></i>').join('')+'</span>':'';
@@ -240,7 +245,7 @@ function VDOTS(i){const id=IDS[i];if(!id||id!=='ask')return ''; /* no versions n
 /* the six in a phrase each, in pairs: be / do, open / focus, yourself / another (Kevin, Dec 18) */
 /* each practice's pair: the practice stands where the two meet (Kevin, Dec 19) */
 const PAIR={arrive:['dreaming','waking'],begin:['birth','death'],look:['light','shadow'],rest:['right','wrong'],name:['thinking','feeling'],ask:['inside','outside'],witness:['me','you']};
-const PHRASE={get dream(){return DSAY('day').replace(/\.$/,'')},flow:'weave the practices',arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'focus your mind',name:'say what is alive',get ask(){return DW1()?'what is this?':'find your self'},witness:'find another'};
+const PHRASE={get dream(){return DSAY('day').replace(/\.$/,'')},flow:'weave the practices',arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'focus your mind',name:'label what is arising',get ask(){return DW1()?'what is this?':'find your self'},witness:'find another'};
 const FIRST={
   arrive:{stage:0,text:['Hold the screen, then be still.'],tips:['Interrupted? Hold it again to stop. That moment won\'t count.']},
   begin:{stage:0,text:['Type an action. Hold it to begin. Then give it your undivided attention.','for example: chop wood · carry water · drink tea · take a walk · cloud gaze · stargaze'],tips:['Interrupted? Hold it again to start it over.']},
@@ -375,6 +380,28 @@ let cur=null,pg=0;
 /* begin is gone (Kevin, Dec 22): its lessons are second pages of the practices. what is this? is arrive's; the 3 dimensions
    become's (body open), know's (mind) and witness's (heart); the 2 ways of knowing notice's. A swipe on goes into it; back comes out */
 /* what each practice is: its second page, after the how-to (Kevin, Dec 22; his words, still open to edits). All the texts are here */
+/* the field test's about pages: one page each (Kevin, Dec 24): the sign, its line, what to do, how often, and the tips beside a thin line.
+   No second page and no card; a tap anywhere goes in. WHATIS below stays for the talks. The days come from home (FT_DAYS), the minutes in
+   the bars are the practices' own (practice.html: name 15, 3, 2; dwell 5 and 5, three times). Gray is listening back, on both */
+const BAR={name:'fill="none" stroke="#faf9f6" stroke-dasharray="1 3"',answer:'fill="#faf9f6" stroke="#faf9f6"',listen:'fill="#808080" stroke="#808080"',rest:'fill="none" stroke="#5a5856"'};
+function LINE1(all,key){const W=340,G=3,sum=all.reduce((a,x)=>a+x[1],0),u=(W-G*(all.length-1))/sum;let x=0;
+  const r=(x,w,h,k)=>`<rect x="${(x+.5).toFixed(1)}" y=".5" width="${(w-1).toFixed(1)}" height="${h-1}" ${BAR[k]}/>`;
+  return '<p class="hb">Hold to begin.<i>'+sum+'m</i></p><svg class="tl1" viewBox="0 0 '+W+' 12" aria-hidden="true">'+all.map(([k,m])=>{const w=m*u,s=r(x,w,12,k);x+=w+G;return s}).join('')+'</svg><div class="ky">'
+    +key.map(([k,m,t])=>'<svg viewBox="0 0 20 12" aria-hidden="true">'+r(0,20,12,k)+'</svg><i>'+m+'m</i><p>'+t+'</p>').join('')+'</div>'}
+const ONE={
+ arrive:{text:['Hold the screen, then be still.'],n:'3 times a day',tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold it again to stop.']},
+ begin:{text:['Type an action. Hold it to begin.<br>Give it your undivided attention.'],n:'twice a day',tips:['chop wood · carry water · drink tea','Interrupted? Hold it again to start over.']},
+ look:{text:['Hold the screen to open a window.<br>Briefly describe what you notice.'],n:'once a day',tips:['Begin with the thing itself.','\u201ca palm with wilting leaves on the desk\u201d']},
+ rest:{text:['Hold the screen, then allow everything to be as it is.'],n:'once a day',tips:['Turn up your volume to hear the bell. You can close your eyes.','Hold again to stop early.']},
+ /* the key is the instructions: each part of the bar, its minutes, and what to do in it */
+ name:{text:[],bar:LINE1([['name',15],['listen',3],['rest',2]],[['name',15,'Drop in. When something arises, tap and name it in a few words. Drop in again.'],['listen',3,'Listen back. Remain open. Feel.'],['rest',2,'Rest.']]),n:'once a day',
+  tips:['Notice if what arises is one of these: <span class="nw">planning · remembering · hearing · feeling</span>','For example: \u201cremembering the lake.\u201d']},
+ get ask(){return DW1()?{text:[],bar:LINE1([0,1,2].flatMap(()=>[['answer',5],['listen',5]]),[['answer',5,'Pose the question. Speak, and express what arises in response.'],['listen',5,'Listen back. Remain open. Feel.']]),n:'once a day',tips:['A soft bell marks each change.']}:null}};
+const NUM=id=>{try{return parent.referentFTDays(id).of}catch(e){return 0}};
+function onePage(){const o=ONE[cur.id]||{text:cur.how.text,tips:cur.how.tips},d=NUM(cur.id);
+  return '<div class="pg how lp one"><h3 class="pw"><i class="tsg">'+cur.sign+'</i>'+cur.name+'</h3><p class="ph">'+(PHRASE[cur.id]||'')+'</p>'+o.text.map(x=>'<p>'+x+'</p>').join('')+(o.bar||'')
+    +(o.n?'<p class="nn">'+o.n+(d?', for '+d+' days':'')+'</p>':'')+(o.tips&&o.tips.length?'<div class="tp">'+o.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>':'')+'</div>'}
+const canGo1=()=>{try{return !!(EMB&&cur&&cur.how&&FTO()&&(IDS.includes(cur.id)||cur.id==='flow'||cur.id==='dream')&&parent.referentCanGo(cur.id))}catch(e){return false}};
 const WHATIS={
  arrive:['Arrive is designed to help you come back, a few times a day.','It is not a break from your life.','It is a way into it.'],
  begin:['Become is designed to help you do one thing at a time.','It is not a task list.','It is a presence practice.'],
@@ -388,7 +415,7 @@ const WHATIS={
  carry:['Carry is designed to take this with you, without your phone.','It is not a gadget.','It is a reminder you can hold.']};
 window.referentWhatIs=WHATIS;
 const SUB={0:-3,1:-2,2:-1,3:-2,5:-2};let CURI=null,PARENT=null;
-function pagesOf(){const h=cur.how,ps=[];if(h){const w=WHATIS[cur.id]?['how','is']:['how'];return SUB[CURI]!=null&&PARENT==null&&CURI!=null&&!FTO()?w.concat('sub'):w} /* field test: a practice's about pages are a deck that loops, so referent's own lesson isn't tacked on the end (Dec 24) */ /* the how-to, then what this is, then the lesson that was the second page (Dec 22) */ /* a practice's lesson is one page: name, subheader, what to do, tips (Kevin, Dec 21: "super simple") */ /* page 1 only the name, its line and what to do; the teaching and the tip a swipe over (Kevin, Dec 20) */
+function pagesOf(){const h=cur.how,ps=[];if(h){if(FTO())return ['how']; /* one page each in the field test */const w=WHATIS[cur.id]?['how','is']:['how'];return SUB[CURI]!=null&&PARENT==null&&CURI!=null&&!FTO()?w.concat('sub'):w} /* field test: a practice's about pages are a deck that loops, so referent's own lesson isn't tacked on the end (Dec 24) */ /* the how-to, then what this is, then the lesson that was the second page (Dec 22) */ /* a practice's lesson is one page: name, subheader, what to do, tips (Kevin, Dec 21: "super simple") */ /* page 1 only the name, its line and what to do; the teaching and the tip a swipe over (Kevin, Dec 20) */
   return ps.concat(PAGES[cur.name])} /* no contemplation page for now (Kevin's review, Dec 17) */
 const WS='stroke="#faf9f6" stroke-width="1.25" fill="none" stroke-linecap="round"';
 /* one sign, built up over the 4 pages, ending exactly on orient's sign (same geometry as the home screen): 2 points, up and down;
@@ -486,6 +513,7 @@ function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('less
     /* each word with its practice's sign beside it, shown once that practice is lit (Kevin, Dec 17) */
     b.innerHTML='<div class="pg how axes">'+ax.map(([a,z,k,w])=>'<p class="ax'+(L[k]?' on':'')+'"'+(L[k]?' data-k="'+k+'"':'')+'><span class="wd">'+SG(k)+'</span><i class="ln"></i>'+(L[k]&&TENS[k]&&!/to be written/.test(TENS[k][0][1])?'<button class="mid open" data-k="'+k+'">'+w+(!tensSeen(k)?NEW:'')+'</button>':'<span class="mid">'+w+'</span>')+'<i class="ln"></i><span class="wd">'+SG(k+1)+'</span></p>').join('')+'</div>'
     if(!wasT&&was!=='axes')dimsIntro(b.querySelector('.axes'))}
+  else if(p==='how'&&FTO())b.innerHTML=onePage();
   else if(p==='how')b.innerHTML='<div class="pg how lp'+(ps.length>1?' md':'')+'">'+(PHRASE[cur.id]?'<h3 class="pw"><i class="tsg">'+cur.sign+'</i>'+cur.name+'</h3><p class="ph">'+PHRASE[cur.id]+'</p>'+'':INTRO[cur.id]?'<p class="intro">'+INTRO[cur.id]+'</p>':'')+cur.how.text.map(x=>'<p>'+x+'</p>').join('')+(cur.how.tips&&cur.how.tips.length&&cur.how.stage>0?'<div class="tip"><p class="tt">tip'+(cur.how.tips.length>1?'s':'')+'</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>':'')+'</div>';
   else if(p==='is')b.innerHTML='<div class="pg how lp is"><h3 class="pw"><i class="tsg">'+cur.sign+'</i>'+cur.name+'</h3>'+WHATIS[cur.id].map(x=>'<p>'+x+'</p>').join('')+'</div>'; /* what this is: plain, one sentence a line */
   else if(p==='more')b.innerHTML='<div class="pg how lp md">'+DOOR()+(cur.how.tips&&cur.how.tips.length&&cur.how.stage>0?'<div class="tip"><p class="tt">tip'+(cur.how.tips.length>1?'s':'')+'</p>'+cur.how.tips.map(x=>'<p>'+x+'</p>').join('')+'</div>':'')+'</div>';
@@ -517,7 +545,8 @@ new MutationObserver(()=>$('lbody').querySelectorAll('animate[begin=indefinite],
 {let x0=null;const l=$('lesson');const past=to=>!deckOn()&&TK==null&&!!cur&&cur.id!=='referent'&&(to<0&&PARENT==null||to>=pagesOf().length);l.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  l.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(TK!=null){if(dx<-50)tens(TK,TI+1);else if(dx>50)tens(TK,TI-1);return}if(dx<-50&&!past(pg+1))flip(1,()=>showPage(pg+1));else if(dx>50&&!past(pg-1))flip(-1,()=>showPage(pg-1))});
  /* a tap on the right half goes on, on the left half goes back */
- l.addEventListener('click',e=>{if(e.target.closest('button'))return;const r=l.getBoundingClientRect(),to=pg+(e.clientX-r.left>r.width/2?1:-1);if(past(to))return; /* a tap past either end of a lesson does nothing, so a one-page lesson never redraws (Kevin, Dec 21: the definition blinked) */flip(to>pg?1:-1,()=>showPage(to))})}
+ document.addEventListener('click',e=>{if(e.target===document.documentElement&&l.classList.contains('on')&&canGo1())goIn(null,cur.id)}); /* the black below the page too: the page's own box ends partway down a tall phone */
+ l.addEventListener('click',e=>{if(e.target.closest('button'))return;if(cur&&cur.how&&FTO()){if(canGo1())goIn(null,cur.id);return} /* one page: a tap anywhere goes in (Kevin, Dec 24) */const r=l.getBoundingClientRect(),to=pg+(e.clientX-r.left>r.width/2?1:-1);if(past(to))return; /* a tap past either end of a lesson does nothing, so a one-page lesson never redraws (Kevin, Dec 21: the definition blinked) */flip(to>pg?1:-1,()=>showPage(to))})}
 /* flip(dir, go): on a deck, the front page slides off to the side and the next is already under it; back, the page from the back slides in on top.
    Plain and quick, no curl (Kevin, Dec 24) */
 function flip(dir,go){const L=$('lesson');if(!deckOn()||!L.classList.contains('card')||matchMedia('(prefers-reduced-motion: reduce)').matches){go();return}
@@ -614,7 +643,7 @@ function dimsIntro(pgEl){
 <script>/* the about pages' card, measured on the phone's screen: from just under the status bar to just above the sign in the bottom right (Kevin, Dec 24) */
 (()=>{const L=document.getElementById('lesson'),B=document.getElementById('lbody');if(!L||!B||window.parent===window)return;let sT=-1;
   const safeTop=()=>{try{const v=parent.referentSafeTop();if(v)return v}catch(e){}if(sT>=0)return sT;try{const d=parent.document,e=d.createElement('div');e.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top,0px);width:1px;visibility:hidden';d.body.appendChild(e);sT=e.getBoundingClientRect().height;e.remove()}catch(e){sT=0}return sT};
-  const place=()=>{const on=!!B.querySelector('.pg.how.lp')&&!L.classList.contains('grey');L.classList.toggle('card',on);if(!on)return;
+  const place=()=>{const on=!!B.querySelector('.pg.how.lp:not(.one)')&&!L.classList.contains('grey');L.classList.toggle('card',on);if(!on)return;
     const k=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ek'))||1,r=L.getBoundingClientRect();let ob=innerHeight-70;try{const o=parent.document.getElementById('out').getBoundingClientRect();if(o.height)ob=o.top+4}catch(e){}
     let dn=0;try{dn=parent.referentDown()}catch(e){}const top=safeTop()+dn+34,st=L.style;st.setProperty('--ct',((top-r.top)/k).toFixed(2)+'px');st.setProperty('--cb',((r.bottom-ob)/k).toFixed(2)+'px');st.setProperty('--cl',(12/k).toFixed(2)+'px');st.setProperty('--cw',(1/k).toFixed(3)+'px');st.setProperty('--cr',(8/k).toFixed(2)+'px');
     let n=0;try{n=deckOn()?deckN()-1:0}catch(e){}L.classList.toggle('deck',n>0);const E=7/k,lw=1/k;st.setProperty('--ct',((top-r.top)/k+n*E).toFixed(2)+'px');st.setProperty('--clr',(12/k+n*E).toFixed(2)+'px');

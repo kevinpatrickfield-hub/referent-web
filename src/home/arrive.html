@@ -50,6 +50,7 @@ html.in #how{bottom:0;left:2px;padding:8px 12px}html.in #how span{width:22px;hei
 #how span{display:grid;place-items:center;width:26px;height:26px;color:rgba(138,135,131,.85);font-size:27px;line-height:1;transition:color 1.2s ease}
 body.fresh #how span{color:var(--ink)}
 /* the name, bottom right across from the ?: on the start screen and once the day is complete; a tap hides it, a tap on the corner brings it back */
+html.dl #fadeA,html.dl #sweepHalo,html.dl #sweepDot{visibility:hidden} /* the field test counts the days in small lines at the bottom (cue.js) */
 #name{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px;padding:18px 14px;z-index:3}
 #name span{color:rgba(138,135,131,.85);font-size:13px;letter-spacing:.02em;transition:opacity .9s ease}
 #name.off span{opacity:0}
@@ -338,6 +339,7 @@ const howStage=()=>!anySit()&&!(J.prevFull>0)?0:referentArriveStage(J); /* 0 bef
 function howText(){const p=$('paneHow');if(!p)return;const t=howLine();p.innerHTML='<p class="plain">'+t+'</p>';if(J.seenHow&&J.howAt!==undefined)document.body.classList.toggle('fresh',J.howAt!==howStage())}
 const paused=()=>false&&(()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}})() /* practices keep going after their first 7 full days (Kevin, Dec 22); the rest while the others opened is off */; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
 function checkpoint(){if(!(window.parent!==window)||!J.start||J.closed)return;const r=referentRebase({start:J.start,today:key(today()),maps:[J.sits,J.notes],complete:d=>(J.sits[d]||[]).length>=need(d)});let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}
+window.finishNow=()=>{if(sitting)finish(new Date());else{if(!J.start)J.start=key(today());completeDay()}}; /* the workshop's finish now */
 window.completeDay=()=>{if(!J.start)return;const d=key(today());J.sits[d]=Array.from({length:SITS},(_,i)=>Date.now()-i*1000);save();render()};
 /* in the app nothing ends at 21: days add up to 49 and on, and there's no report asking to begin again (Kevin, Dec 22).
    A journey closed before this opens again, with everything in it kept. */
@@ -744,6 +746,6 @@ render();
  if(SIGN_STILL)['pointerdown','touchstart','mousedown'].forEach(t=>document.addEventListener(t,e=>{const a=area();if(!a||!a.contains(e.target))return;const p=e.touches?e.touches[0]:e;if(!p||!on(p))return;
    e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();if(t==='pointerdown')dim()},{capture:true,passive:false}))}
 </script>
-<script>document.write('<script src="cue.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>referentCue('3m')</script>
+<script>document.write('<script src="cue.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>referentCue('3m');referentDayLines('arrive')</script>
 </body>
 </html>

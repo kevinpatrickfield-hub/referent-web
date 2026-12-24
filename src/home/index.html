@@ -432,7 +432,8 @@ const first=()=>!H.all&&!FT()&&seenOf('arrive')==null; /* the field test goes st
 /* the practices have no "?" of their own now (Kevin, Dec 17): orient turns white instead whenever a lit practice's
    how-to has changed since its lesson was last read, and the asterisk in orient shows which */
 const anyNew=()=>APPS.some(a=>{if(a.id==='witness'||!lit(a))return false;const h=window.referentHow(a.id),st=h?h.stage:0,v=seenOf(a.id);return v==null||+v!==st})||(lit(APPS[2])&&seenOf('referent')==null); /* the 2 ways of knowing is notice's second page now */
-const ftFull={arrive:()=>{const j=read(AKEY());return j?arrTotal(j):0},begin:becomeDays,rest:restFull,name:()=>nameDays(),ask:()=>askDays()}; /* full days, in the field test */
+const ftFull={arrive:()=>{const j=read(AKEY());return j?arrTotal(j):0},begin:becomeDays,look:()=>{const j=read(LKEY());return j?(j.galBase||0)+new Set(Object.keys(j.shots||{}).map(k=>k.slice(0,10))).size:0},rest:restFull,name:()=>nameDays(),ask:()=>askDays()}; /* full days, in the field test */
+window.referentFTDays=id=>FT()&&ftFull[id]?{n:Math.min(FT_DAYS[id],ftFull[id]()),of:FT_DAYS[id]}:null; /* the small lines on each start page (cue.js), and 'for 7 days' on the about pages */
 window.referentDone=()=>APPS.map(a=>!!complete[a.id]()||FT()&&!!ftFull[a.id]&&ftFull[a.id]()>=FT_DAYS[a.id]); /* notice's 7 are in rule21 */
 /* done today (Dec 22): each practice's own day, in its own storage (with its test offset) */
 const dk=off=>{const t=new Date();t.setDate(t.getDate()+(off||0));return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
@@ -802,6 +803,7 @@ const TB={ /* unlocked: under every practice, complete today and next day (Kevin
   rest:[['complete today',()=>{try{frames.rest.contentWindow.completeDay()}catch(e){}}],['next day',()=>{try{frames.rest.contentWindow.nextDay()}catch(e){}}]],
   ask:[['complete today',()=>{try{frames.ask.contentWindow.completeDay()}catch(e){}}],['undo',()=>{try{frames.ask.contentWindow.completeDay(1)}catch(e){}}]], /* just the practice shown (Kevin, Dec 21) */
   witness:[['complete today',()=>{try{frames.witness.contentWindow.completeDay()}catch(e){}}],['undo',()=>{try{frames.witness.contentWindow.completeDay(1)}catch(e){}}]], /* just the practice shown (Kevin, Dec 21) */
+  name:[['complete today',()=>{try{frames.name.contentWindow.completeDay()}catch(e){}}],['undo',()=>{try{frames.name.contentWindow.completeDay(1)}catch(e){}}]],
   orient:[],
 };
 /* tester: mark a practice's whole journey complete (or not), for the lines and the lessons */
@@ -818,7 +820,7 @@ const reloadFrame=id=>{try{frames[id].contentWindow.room()}catch(e){}}; /* wonde
 function bar(){
   const nb=$('tbar');nb.hidden=!H.tester;if(!H.tester)return;
   const where=H.open||'home';nb.innerHTML='';
-  (TB[where]||[]).forEach(([label,act])=>{const b=document.createElement('button');b.textContent=typeof label==='function'?label():label;
+  (TB[where]||[]).concat(WORKSHOP&&['arrive','begin','look','rest','name','ask','witness'].includes(where)?[['finish now',()=>{try{frames[where].contentWindow.finishNow()}catch(e){}}]]:[]).forEach(( /* finish now (Kevin, Dec 24): the running practice ends as if done in full; none running, today counts as done. Only in the workshop */[label,act])=>{const b=document.createElement('button');b.textContent=typeof label==='function'?label():label;
     b.onclick=()=>{if(typeof act==='function'){act();return}
       const f=frames[where];if(act==='demo'){try{f.contentWindow.demoSign()}catch(e){}return}
       if(act==='opening'){try{f.contentWindow.demoOpening()}catch(e){}return}
