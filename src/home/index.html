@@ -220,7 +220,8 @@ function fit(){
   document.documentElement.classList.toggle('tall',tall);
   const W=innerWidth,Hh=tall?full:innerHeight,k=Math.min(W/360,(Hh-150)/413),fx=(W-360*k)/2,fy=Math.max(0,(Hh-413*k)/2-Hh*.03);
   const pr=document.createElement('div');pr.style.cssText='position:fixed;bottom:0;height:env(safe-area-inset-bottom);width:1px;visibility:hidden';document.body.appendChild(pr);const ds0=document.documentElement.style;let sb=Math.max(10,pr.offsetHeight);pr.style.bottom='';pr.style.top='0';pr.style.height='env(safe-area-inset-top)';let st=pr.offsetHeight;pr.remove();
-  if(tall&&!st){st=full-innerHeight;sb=Math.max(sb,34)} /* Kevin's iPhone, from the Home Screen (Dec 24): the safe area reads as nothing there, so tops sat under the clock. The status bar is what innerHeight comes up short by; the home bar is 34 */
+  if(tall&&!st){st=full-innerHeight;sb=Math.max(sb,34)}
+  if(navigator.standalone&&Math.min(sw0,sh0)>=375){const fl=full>=852?59:full>=812?47:20;if(st<fl){st=fl;sb=Math.max(sb,full>=812?34:10)}} /* Kevin's iPhone (Dec 24, 3.69): even that came up short; from the Home Screen the status bar is at least the island's 59 on these phones (47 with a notch, 20 without) */ /* Kevin's iPhone, from the Home Screen (Dec 24): the safe area reads as nothing there, so tops sat under the clock. The status bar is what innerHeight comes up short by; the home bar is 34 */
   window.referentSafeTop=()=>st;ds0.setProperty('--safe-t',st+'px');
   const ds=document.documentElement.style;ds.setProperty('--k',String(k));ds.setProperty('--fx',fx+'px');ds.setProperty('--fy',fy+'px');ds.setProperty('--sw',W+'px');ds.setProperty('--sh',Hh+'px');ds.setProperty('--sb',sb+'px');ds.setProperty('--st',st+'px');
   FIT={k,fx,fy,W,H:Hh,sb,st};document.querySelectorAll('iframe.frame').forEach(fitFrame);try{ftLayout()}catch(e){}
@@ -723,7 +724,7 @@ function ftLayout(){const de=document.documentElement.style,r=$('ftRow'),t=$('ft
   const {k,fy}=FIT,H=ftFullH(),c=document.querySelector('#centre svg'),cr=c&&c.getBoundingClientRect();if(!cr||!cr.height)return;
   const hy=(parseFloat(de.getPropertyValue('--hy'))||0)+H/2-(cr.top+cr.height/2-$('stage').getBoundingClientRect().top);de.setProperty('--hy',hy.toFixed(2)+'px'); /* the star's own centre, the svg's middle */
   const pr=document.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:var(--safe-t,env(safe-area-inset-top))';document.body.appendChild(pr);let safe=parseFloat(getComputedStyle(pr).paddingTop)||0;pr.remove();try{safe=Math.max(safe,window.referentSafeTop())}catch(e){} /* Kevin's iPhone (Dec 24): the safe area read as nothing in the installed app, so the top row sat under the clock; the status bar is what innerHeight comes up short by */
-  const topY=Math.max(68*k,safe+80),botY=H-topY,y0=fy+hy;
+  const topY=Math.max(68*k,safe+56),botY=H-topY,y0=fy+hy;
   r.style.top=((botY-y0)/k).toFixed(2)+'px';t.style.top=((topY-y0)/k).toFixed(2)+'px'}
 window.addEventListener('resize',()=>{if(FT())ftTop()});
 {let nmT=0;const say=(b,w)=>{const n=b.querySelector('.nm');if(!n)return;n.textContent=w;n.classList.add('on');clearTimeout(nmT);nmT=setTimeout(()=>n.classList.remove('on'),2200)};
