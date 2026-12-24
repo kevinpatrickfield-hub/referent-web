@@ -31,7 +31,7 @@ html.in #quick{display:none!important}
 html.in .tabs{display:none}
 body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease} /* during a practice the corners go; its sign is the only one on screen (Kevin, Dec 19) */
 html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
-#ftLine{position:absolute;left:0;right:0;bottom:80px;text-align:center;color:#8a8784;font-size:16px;line-height:1.5;opacity:0;transition:opacity 1.4s ease;pointer-events:none;z-index:3}#ftLine.on{opacity:1}#ftLine small{display:block;font-size:13px;color:#5a5855;margin-top:4px} /* field test lines (Dec 23) */
+#ftLine{position:absolute;left:0;right:0;bottom:2px;text-align:center;color:#8a8784;font-size:16px;line-height:1.5;opacity:0;transition:opacity 1.4s ease;pointer-events:none;z-index:3}#ftLine.on{opacity:1}#ftLine small{display:block;font-size:13px;color:#5a5855;margin-top:4px} /* field test lines (Dec 23) */
 </style>
 <script>document.write('<script src="words.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>document.write('<script src="sittrack.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 </head>
@@ -726,7 +726,7 @@ window.referentShown=()=>{lessonSync(true);ftInvite(5000)};
 /* field test: before the first sit, "hold the screen" fades in 5 s after arrive opens (Kevin, Dec 23), and at once after a tap
    or a hold let go early (the circle itself does nothing, so a tap there lands here too). It stays until a hold begins */
 let ftT=0,ftDown=0,ftSaid=false; /* ftSaid: the length has been told before the hold (Kevin, Dec 23: tell them how long before they start) */
-function ftInvite(ms){clearTimeout(ftT);if(!FT||J.ever||sitting||starting)return;ftT=setTimeout(()=>{if(!J.ever&&!sitting&&!starting&&!holding)ftSay('hold the screen<br>to sit for 3 minutes.','',0);ftSaid=true},ms)}
+function ftInvite(ms){clearTimeout(ftT);if(!FT||J.ever||sitting||starting)return;ftT=setTimeout(()=>{if(!J.ever&&!sitting&&!starting&&!holding)ftSay('hold the screen to sit for 3 minutes.','',0);ftSaid=true},ms)}
 addEventListener('pointerdown',e=>{ftDown=Date.now();if(FT&&!J.ever&&!e.target.closest('button')){clearTimeout(ftT);const l=$('ftLine');if(l)l.classList.remove('on')}},true);
 addEventListener('pointerup',e=>{if(FT&&!J.ever&&!sitting&&!starting&&!e.target.closest('button')&&Date.now()-ftDown<HOLD)ftInvite(400)},true);
 lessonSync(false);
