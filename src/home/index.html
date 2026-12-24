@@ -18,7 +18,7 @@
    that size (arrive.html is made by tools/build-home.py; begin.html (become), look.html (look) and ask.html are edited by hand). */
 :root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;background:#000}html.kb,html.kb body{height:var(--sh)} /* the keys are up: the screen keeps its full height, so nothing re-centres (Dec 22) */
+html,body{height:100%;margin:0;background:#000}html.kb,html.kb body{height:var(--sh)}html.tall,html.tall body{height:var(--sh)} /* the installed app: the whole screen (Dec 24) */ /* the keys are up: the screen keeps its full height, so nothing re-centres (Dec 22) */
 body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 [hidden]{display:none!important}
@@ -153,7 +153,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.45',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.46',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -211,10 +211,14 @@ function fit(){
   if(FIT&&innerWidth===FIT.W&&typingEl()){document.documentElement.classList.add('kb');return} /* the keys are up: keep the size and place (Dec 22) */
   document.documentElement.classList.remove('kb');
   /* v1.41: the Light Phone's 360 x 413 screen, as wide as the iPhone, a little above the middle; the corners at the iPhone's own corners */
-  const W=innerWidth,Hh=innerHeight,k=Math.min(W/360,(Hh-150)/413),fx=(W-360*k)/2,fy=Math.max(0,(Hh-413*k)/2-Hh*.03);
-  const pr=document.createElement('div');pr.style.cssText='position:fixed;bottom:0;height:env(safe-area-inset-bottom);width:1px;visibility:hidden';document.body.appendChild(pr);const sb=Math.max(10,pr.offsetHeight);pr.remove();
+  /* the installed app on iPhone draws on the whole screen, but innerHeight can come up about 46 points short (Kevin's screenshot of flow, Dec 24:
+     an empty strip at the bottom, the corners on two lines). There, the stage is the whole screen */
+  const sw0=screen.width,sh0=screen.height,full=Math.max(sw0,sh0),tall=!!navigator.standalone&&innerWidth===Math.min(sw0,sh0)&&full>innerHeight&&full-innerHeight<=80;
+  document.documentElement.classList.toggle('tall',tall);
+  const W=innerWidth,Hh=tall?full:innerHeight,k=Math.min(W/360,(Hh-150)/413),fx=(W-360*k)/2,fy=Math.max(0,(Hh-413*k)/2-Hh*.03);
+  const pr=document.createElement('div');pr.style.cssText='position:fixed;bottom:0;height:env(safe-area-inset-bottom);width:1px;visibility:hidden';document.body.appendChild(pr);const sb=Math.max(10,pr.offsetHeight);pr.style.bottom='';pr.style.top='0';pr.style.height='env(safe-area-inset-top)';const st=pr.offsetHeight;pr.remove();
   const ds=document.documentElement.style;ds.setProperty('--k',String(k));ds.setProperty('--fx',fx+'px');ds.setProperty('--fy',fy+'px');ds.setProperty('--sw',W+'px');ds.setProperty('--sh',Hh+'px');ds.setProperty('--sb',sb+'px');
-  FIT={k,fx,fy,W,H:Hh,sb};document.querySelectorAll('iframe.frame').forEach(fitFrame);try{ftLayout()}catch(e){}
+  FIT={k,fx,fy,W,H:Hh,sb,st};document.querySelectorAll('iframe.frame').forEach(fitFrame);try{ftLayout()}catch(e){}
   /* centred on the whole screen, even if a home-screen app starts below the status bar */
   const gap=navigator.standalone?Math.max(0,Math.min(80,screen.height-innerHeight)):0;
   /* v1.29: no lift. With the translucent status bar the page already fills the whole screen, and lifting by the gap put home too high (Kevin, Dec 19) */

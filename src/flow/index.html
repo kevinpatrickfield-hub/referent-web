@@ -26,7 +26,7 @@ svg{display:block;overflow:visible}
 #out svg{width:30px;height:30px}
 body.run #name,body.run #out{opacity:0;pointer-events:none}
 html.emb #pk{font-size:calc(18px*var(--fk1,1));line-height:calc(25px*var(--fk1,1));height:calc(25px*var(--fk1,1))}html.emb #pkm{font-size:calc(13px*var(--fk1,1));margin-top:calc(4px*var(--fk1,1));height:calc(18px*var(--fk1,1))}
-html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;bottom:calc(var(--sb) + 6px)}
+html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;bottom:var(--sb);height:calc(54px * var(--fk1,1))} /* level with the app's asterisk, which is 54 high, scaled, above the home bar */
 
 /* the list of flows */
 #list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 54px) 26px calc(var(--sb) + 90px)}
@@ -614,7 +614,7 @@ $('out').onclick=()=>{if(EMBED&&parent.referentHome){parent.referentHome();retur
 if(EMBED)document.documentElement.classList.add('emb');
 /* in the app: the name, its length and the wave sit exactly where wonder's and witness's name and sign do (review, Dec 21) */
 function placeLike(){try{const F=parent.referentFit&&parent.referentFit();if(!F)return;const cy=(F.H-F.sb-F.fy)/F.k-413,ny=F.fy+F.k*(282+cy*.4),gy=F.fy+F.k*180.5;
-  document.documentElement.style.setProperty('--ny',ny.toFixed(1)+'px');const R=document.documentElement.style;R.setProperty('--fk1',String(F.k));const g=$('go');g.style.top=(gy-g.offsetHeight/2).toFixed(1)+'px';requestAnimationFrame(()=>seqFit())}catch(e){}}
+  document.documentElement.style.setProperty('--ny',ny.toFixed(1)+'px');const R=document.documentElement.style;R.setProperty('--st',(F.st||0)+'px');R.setProperty('--sb',(F.sb||0)+'px');/* the frame covers the whole screen but sees no safe area of its own: the clock's and the home bar's come from the app (Dec 24) */R.setProperty('--fk1',String(F.k));const g=$('go');g.style.top=(gy-g.offsetHeight/2).toFixed(1)+'px';requestAnimationFrame(()=>seqFit())}catch(e){}}
 if(EMBED){placeLike();addEventListener('resize',()=>setTimeout(placeLike,60))} /* in the app: the app's own corner, and the name where every practice has it (review, Dec 21) */ /* inside the app, home is the app's */
 $('name').onclick=()=>{if(running)return;if(EMBED&&($('list').classList.contains('on')||$('page').classList.contains('on'))&&parent.referentLesson){parent.referentLesson('flow');return} /* in the app, flow's name opens its lesson, as a practice's does (Kevin, Dec 21) */if($('sched').classList.contains('on')){renderPage();show('page');return}};
 
