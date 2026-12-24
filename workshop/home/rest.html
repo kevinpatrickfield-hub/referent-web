@@ -57,7 +57,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 </head>
 <body>
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
-<script src="words.js"></script><script src="signs.js"></script>
+<script>document.write('<script src="words.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
 <main id="stage" aria-label="referent · know">
   <svg id="stone" viewBox="-30 -20 760 990" aria-hidden="true"></svg>

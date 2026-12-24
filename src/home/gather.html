@@ -86,7 +86,7 @@ html.emb #stage{left:0;top:0;transform:none}
     <button class="hold" id="lGo" hidden><span></span><b></b></button>
   </section>
 </main>
-<script src="signs.js"></script>
+<script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>
 {
 const EMB=window.parent!==window,TESTER=EMB&&!!parent.referentTester||/[?&]quick\b/.test(location.search);

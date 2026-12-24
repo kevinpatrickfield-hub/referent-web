@@ -4,7 +4,7 @@
    A file from the other copy can be restored here too: its names are mapped onto this copy's. */
 (function(){
 const LS=['referent-workshop-gather-','referent-workshop-flow-1','referent-workshop-dream-','referent-workshop-timer-','referent-workshop']; /* key prefixes, the copy's own name last (it is a prefix of nothing else here) */
-const DBS=['referent-workshop-look','referent-workshop-research','referent-workshop-gather-letters','referent-workshop-dream'];
+const DBS=['referent-workshop-look','referent-workshop-ft-look','referent-workshop-research','referent-workshop-gather-letters','referent-workshop-dream'];
 const COPY=LS[LS.length-1]; /* names this copy: referent-home, or referent-workshop */
 const mine=k=>LS.some(p=>k.startsWith(p));
 

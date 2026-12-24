@@ -50,9 +50,9 @@ h2{font-size:14px;font-weight:400;color:var(--grey);margin:6px 0 14px}
     <section><canvas id="pool"></canvas><p id="who"></p><input id="ask" maxlength="140" autocomplete="off" aria-label="the question for the round" placeholder="what came up in the sit?" hidden><div id="go"></div><div id="ans"></div><div id="hands"></div><h2 id="qh"></h2><div id="qs"></div></section>
   </div>
 </main>
-<script src="signs.js"></script>
-<script src="voice.js"></script>
-<script src="water.js"></script>
+<script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
+<script>document.write('<script src="voice.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
+<script>document.write('<script src="water.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>
 {
 /* the same address as droplet.js */

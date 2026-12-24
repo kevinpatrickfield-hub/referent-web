@@ -108,8 +108,8 @@ body.fresh #how span{color:var(--ink)}
 body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease} /* during a practice the corners go; its sign is the only one on screen (Kevin, Dec 19) */
 html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
 </style>
-<script src="words.js"></script>
-<script src="signs.js"></script>
+<script>document.write('<script src="words.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
+<script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 </head>
 <body>
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
@@ -181,12 +181,15 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 <script>
 {
 window.__t=c=>eval(c); /* for the screenshot tests */
-const DAYS=21,DEVELOP=3,NOTE_MAX=200;
+/* field test no. 1 (Kevin, Dec 24): one window a day, which fills the day; a roll of 7, which develops after the 7th as the 21 do
+   elsewhere. Its own storage and photos, so the everyday roll is untouched */
+const FT=(()=>{try{return window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){return false}})();
+const DAYS=FT?7:21,DEVELOP=3,NOTE_MAX=200;
 const BEGIN_MS=5000,DAY_MS=3000,SHOT_MS=3000,AGAIN_MS=3000,DELAY=500,TAP_MS=400;
 /* a sample gallery, from the test menu (Kevin, Dec 22): ?sample&clip=7|10|20. Its own storage, wiped as it opens and after
    it plays; nothing in the real roll is read or touched. Take as many windows as you like, then play them through */
 const SAMPLE=/[?&]sample\b/.test(location.search),CLIP=+(new URLSearchParams(location.search).get('clip')||7);
-const K=SAMPLE?'referent-sample-look':'referent-workshop-look';
+const K=SAMPLE?'referent-sample-look':FT?'referent-workshop-ft-look':'referent-workshop-look';
 if(SAMPLE)try{localStorage.removeItem(K)}catch(e){}
 const $=id=>document.getElementById(id);
 const EMB=window.parent!==window,TESTER=EMB&&!!parent.referentTester;
@@ -199,7 +202,7 @@ let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v,{len:DAYS})}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}};
 let dbp=null;
-function db(){return dbp=dbp||new Promise((ok,no)=>{const r=indexedDB.open(SAMPLE?'referent-sample-look':'referent-workshop-look',1);
+function db(){return dbp=dbp||new Promise((ok,no)=>{const r=indexedDB.open(SAMPLE?'referent-sample-look':FT?'referent-workshop-ft-look':'referent-workshop-look',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function put(id,blob){const d=await db();return new Promise((ok,no)=>{const t=d.transaction('photos','readwrite');t.objectStore('photos').put(blob,id);t.oncomplete=ok;t.onerror=no})}
 async function get(id){const d=await db();return new Promise(ok=>{const r=d.transaction('photos').objectStore('photos').get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}
@@ -218,7 +221,7 @@ const frames=()=>Object.keys(J.shots).sort();
 /* the versions (Kevin, Dec 21): each roll completed opens the next: 3 windows a day, then 7 windows a day, then 3 dark
    windows (the picture stays closed: only what you hear, feel, smell, taste). Every roll is 21 frames */
 const GV=Math.min(3,J.number||1),VER=1,DARK=false; /* no deeper versions (Kevin, Dec 22): 3 windows a day, never dark; GV is the journey, so each gallery keeps its own place */
-const PER=[3,7,3][VER-1],LEN=DAYS,ROWS=3,dayOf=k=>k.slice(0,10),countOn=d=>Object.keys(J.shots).filter(k=>dayOf(k)===d).length;
+const PER=FT?1:[3,7,3][VER-1],LEN=DAYS,ROWS=FT?1:3,dayOf=k=>k.slice(0,10),countOn=d=>Object.keys(J.shots).filter(k=>dayOf(k)===d).length;
 const newKey=()=>{const d=today(),n=countOn(d);return n?d+'#'+(n+1):d};
 /* a day before today left short of 3 starts the 7 over: its frames, and all before it, leave the roll (kept aside in J.past) */
 /* any 7 full days, not in a row (Kevin, Dec 20): only a past day with fewer than 3 windows leaves the roll; full days stay */
@@ -313,7 +316,7 @@ let daysShown=null,shownFirst3=false,opening=false,hold=0,camOpen=false,lastMode
 J.gals=J.gals||[];
 /* the ending (Kevin, Dec 22): the 3 galleries of 21 days open together, at the end, and are watched one at a time. A gallery waits, shut, until its 3 are made. Galleries made before this change stay open (J.gal3) */
 if(!J.gal3){J.gal3=Date.now();save()}
-const galOpen=i=>{const G=J.gals[i];if(!G||G.seen)return true;if(G.old||(G.at||0)<J.gal3)return true;return Math.floor(i/3)*3+3<=J.gals.length};
+const galOpen=i=>{const G=J.gals[i];if(!G||G.seen||FT)return true; /* field test: a gallery opens as soon as it's made */if(G.old||(G.at||0)<J.gal3)return true;return Math.floor(i/3)*3+3<=J.gals.length};
 function rollGals(){if(SAMPLE)return false;let ch=false;for(;;){const ds=galDays();if(ds.length<7)break;const take=ds.slice(0,7),keys=take.flatMap(dayKeys),shots={};
     keys.forEach(k=>{shots[k]=J.shots[k];delete J.shots[k]});J.gals.push({keys,shots,pos:0,at:Date.now()});J.galBase=(J.galBase||0)+7;ch=true}
   if(ch)save();return ch}
@@ -567,14 +570,14 @@ press($('again'),{ms:AGAIN_MS,wait:0,back:300,draw:p=>{againP=p;drawCorners($('a
 /* the words never take you out; only the symbol does (Kevin, Dec 19) */
 const HOW=[['1 · Look','Each day, press and hold the screen, and the camera opens. Hold again: as the corners close in, the photo is taken.'],
   ['2 · Notice','Then say what is here, in a few words, or skip.'],
-  ['3 · Let it go','You won\'t see the photos. Every 7 full days make a gallery, and after 21 days all 3 open.'],
+  ['3 · Let it go',FT?'You won\'t see the photos. After 7 full days, they make a gallery.':'You won\'t see the photos. Every 7 full days make a gallery, and after 21 days all 3 open.'],
   ['4 · Watch','Play a gallery when you like. It plays through once, with what you said, and each window is deleted as it passes.']];
 const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, one meeting.</p><p><b>unseen</b> — so you look at the world, not the picture.</p><p><b>3 days</b> — long enough to forget, and see again.</p></div>';
 /* two pages, swiped, nothing scrolls: steps 1-2, steps 3-4. By design and 一期一会 (ichi-go ichi-e) moved to notice's lesson under orient (Dec 16) */
 /* one page, only the next step, changing as you go; the ? turns white when its words have changed since it was last opened (J.howAt; Kevin, Dec 17) */
 let hp=0;const NP=2; /* the step, then tips, swiped to (Kevin, Dec 17) */
 const TIPS='<p class="plain" style="font-size:12px;opacity:.75;margin:0 0 10px">tips</p><p class="plain">Hold to open a window. Hold again to notice.</p>';
-const howLines=()=>{const st=howStage();return st===4?['Now 7 windows a day, on 21 days, for your second gallery.']:st===5?['Now 3 dark windows a day. The picture stays closed: say what is here, in sound, touch, smell or taste.']:st===0?['Open a window, and notice.']:['Notice 3 moments a day. After 21 full days, your gallery develops and plays once.']};
+const howLines=()=>{const st=howStage();if(FT)return st===0?['Open a window, and notice.']:['Notice 1 moment a day. After 7 full days, your gallery develops and plays once.'];return st===4?['Now 7 windows a day, on 21 days, for your second gallery.']:st===5?['Now 3 dark windows a day. The picture stays closed: say what is here, in sound, touch, smell or taste.']:st===0?['Open a window, and notice.']:['Notice 3 moments a day. After 21 full days, your gallery develops and plays once.']};
 const howStage=()=>(J.number||1)>1?4:!frames().length&&!J.full&&!J.ever?0:!J.full?1:(J.cp||0)>=1||J.number>1?3:2; /* once, a full day, 7 days in a row, then adding up (Kevin, Dec 20) */
 function showHow(i){hp=Math.max(0,Math.min(NP-1,i||0));const t=howLines();
   $('howBody').innerHTML=hp?TIPS:t.map(x=>'<p class="plain">'+x+'</p>').join('');$('hDots').innerHTML=[0,1].map(k=>'<i class="'+(k===hp?'on':'')+'"></i>').join('')}

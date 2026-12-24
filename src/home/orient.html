@@ -124,8 +124,8 @@ body:has(#lesson.on) #keep,body:has(#carry.on) #keep,body:has(#dreamP.on) #keep,
   <section id="keepP" aria-label="save or restore"><p id="keepT"></p><p class="msg" id="keepM"></p><p class="kv" id="keepV"></p><div class="row" id="keepR"></div><input type="file" id="keepF" accept=".json,application/json" hidden></section>
   <button id="name" aria-label="orient"><span class="s"></span><span class="t">orient</span></button>
 </div>
-<script src="signs.js"></script>
-<script src="words.js"></script>
+<script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
+<script>document.write('<script src="words.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -237,7 +237,7 @@ const PHRASE={flow:'weave the practices',arrive:'be for one moment',begin:'do on
 const FIRST={
   arrive:{stage:0,text:['Hold the screen, then be still for 3&nbsp;minutes.'],tips:['Interrupted? Hold it again to stop. That moment won\'t count.']},
   begin:{stage:0,text:['Type an action. Hold it to begin. Then give it your undivided attention for 7&nbsp;minutes.','for example: chop wood · carry water · drink tea · take a walk · cloud gaze · stargaze'],tips:['Interrupted? Hold it again to start it over.']},
-  look:{stage:0,text:['Hold the screen to open a window. Then briefly describe what you notice.','For example: \u201ca palm with wilting leaves on the desk.\u201d'],tips:['Begin with the thing itself. Leave out \'I see\'.']},
+  look:{stage:0,get text(){return FTO()?['Hold the screen to open a window, once today. Then briefly describe what you notice.','For example: \u201ca palm with wilting leaves on the desk.\u201d']:['Hold the screen to open a window. Then briefly describe what you notice.','For example: \u201ca palm with wilting leaves on the desk.\u201d']}, /* field test: one window a day (Kevin, Dec 24) */tips:['Begin with the thing itself. Leave out \'I see\'.']},
   rest:{stage:0,get text(){return FTO()?['Rest 20 minutes today, in one sit.','Hold the screen to begin.']:['Rest 12 minutes today, in one sit.','Hold the screen to begin.']}, /* field test: one sit of 20 minutes (Kevin, Dec 23) */tips:['Press and hold to stop early.']},
   ask:{stage:0,text:['Tap to choose one of the 7 practices, then hold the screen to begin.'],tips:['Interrupted? Hold the screen while you listen to end it. Nothing is kept.']},
 };
@@ -252,7 +252,8 @@ const TEXT={
   begin:{st:[[BE1,BEX],[BE1,'To continue, do 2 actions in a day.'],[BE1,'2 actions a day, for 7 days, open notice.'],[BE1,'2 actions a day, for 21 days, complete become.'],
     ['All 21 days are complete.','Become whenever you like.']], /* no stages (Kevin, Dec 22) */
     tips:['Hold an action to start it, and again to start over if you\'re interrupted. Rename it any time it isn\'t running.']},
-  look:{st:[[LO1,'For example: \u201ca palm with wilting leaves on the desk.\u201d'],[LO1,'To continue, open 3 windows today.'],[LO1,'Open 3 windows a day. 7 full days open know.'],
+  look:{get st(){return FTO()?[[LO1,'For example: \u201ca palm with wilting leaves on the desk.\u201d'],[LO1,'Open 1 window a day. After 7 full days, your windows become a gallery.'],[LO1,'Open 1 window a day. After 7 full days, your windows become a gallery.'],[LO1,'Open 1 window a day.','Tap the square to watch your gallery when you like: it plays once, then it\'s deleted.'],...this.st0.slice(4)]:this.st0}, /* field test: one window a day, a gallery of 7 (Kevin, Dec 24) */
+    st0:[[LO1,'For example: \u201ca palm with wilting leaves on the desk.\u201d'],[LO1,'To continue, open 3 windows today.'],[LO1,'Open 3 windows a day. 7 full days open know.'],
     [LO1,'Open 3 windows a day. 21 full days complete notice.','Every 7 full days, your windows become a gallery. After 21 days, all 3 open. Tap a square to watch one when you like: it plays once, then it\'s deleted.'],
     ['All 21 days are complete.','Notice whenever you like.']], /* no stages, no dark window (Kevin, Dec 22) */
     /* tips (Kevin, Dec 22): the thing itself, no 'I see'; one example, a new one with each step: the palm first (in the text), then the light, then the mug. No line on 'my' (Kevin, Dec 22: not needed) */

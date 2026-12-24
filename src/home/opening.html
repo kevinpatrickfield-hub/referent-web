@@ -13,7 +13,7 @@ canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block}
 <body>
 <canvas id="c"></canvas>
 
-<script src="signs.js"></script>
+<script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>
 /* referent · opening, in the app (from the exploration "referent · opening", v0.20, Dec 21). The first open: the point; hold and a soft light grows in it, breathes once and shrinks into a dot no wider than a line; the
    outline fades; one line, then two, then three, loosely joined, turning until they lock into home's three axes, and the

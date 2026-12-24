@@ -133,7 +133,7 @@ html.keys #dw{position:absolute;left:30px;top:116px;height:calc(var(--kr,413px) 
 <div id="dummy"><div id="stage"></div><div id="list"></div><button id="prevBtn"></button><button id="nextPBtn"></button><button id="toList"></button><div id="hold"><svg id="sign"></svg></div>
 <div id="pName"></div><div id="pDesc"></div><div id="pTime"></div><div id="pBars"></div><div id="pDots"></div><button id="rpBtn"></button><button id="skipBtn"></button>
 <button id="editBtn"></button><button id="addBtn"></button><button id="calM"></button><button id="calP"></button><div id="card"></div><button id="beginBtn"></button></div>
-<script src="signs.js"></script>
+<script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>
 /* ---- the practices, alone (from "witness and wonder, 8 practices", Dec 20, 2026, as Kevin trimmed them) ---- */
 const KINDS={gaze:'gaze',respond:'respond',reflect:'reflect',note:'note',listen:'listen',quiet:'silence',write:'write',a:'A',b:'B'};  /* A and B: whose turn it is, together (witness) */
@@ -502,7 +502,8 @@ function FADE(p){if(document.body.classList.contains('busy'))return;document.que
 /* the new signs (Dec 23): wonder's three dots in a row, witness's eye. Each fills as the day's 7 are done
    (a dot for each third; the pupil grows), resting grey; the hold lights it, and it stays lit once all 7 are done. false: the old signs */
 const NEWSIGN=true;
-const nsP=()=>{if(window.__nsP!=null)return window.__nsP; /* tests */try{return doneN()/7}catch(e){return 0}};
+const nsP=()=>{if(window.__nsP!=null)return window.__nsP; /* tests */try{if(PFT())return Object.values(doneMap(rd())).some(v=>typeof v==='number'&&new Date(v).toDateString()===new Date().toDateString())?1:0; /* field test (Kevin, Dec 24): one done today finishes the sign, as on home */return doneN()/7}catch(e){return 0}};
+const PFT=()=>{try{return window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){return false}};
 function NS(lit){const g=$('nsg');if(!g)return;const p=nsP();lit=Math.max(lit,p>=1?1:0);g.setAttribute('opacity',(.27+.73*lit).toFixed(3));g.innerHTML=referentSign.prog(NOW_P==='wonder'?'wonder':'witness','#faf9f6',p)}
 {const cx=350,cy=370,INK='#faf9f6';let sg='';
  const TRI=[[0,-80],[-96,80],[96,80]]; /* wonder's sign is a triangle of 3 dots, point up (Kevin, Dec 21) */
