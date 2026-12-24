@@ -41,8 +41,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* the about pages on a card (Kevin, Dec 24: "literally just a rectangle... just a frame around it"): a darker grey, a thin white border, small corners,
    off-white words; it fills the phone and ends just above the sign in the bottom right, which stays on the black. Placed in screen terms by placeCard() */
 html.emb body:has(#lesson.card){overflow:visible}
-#lesson::before{content:'';position:absolute;left:var(--cl,12px);right:var(--cl,12px);top:var(--ct,0px);bottom:var(--cb,0px);background:#141312;border:var(--cw,1px) solid rgba(250,249,246,.8);border-radius:var(--cr,8px);opacity:0;transition:opacity .6s ease;pointer-events:none}
-#lesson.card::before{opacity:1}#lesson.card #lbody,#lesson.card #ldots{z-index:1}
+#lesson::before{content:'';position:absolute;left:var(--cl,12px);right:var(--clr,var(--cl,12px));top:var(--ct,0px);bottom:var(--cb,0px);background:#141312;border:var(--cw,1px) solid rgba(250,249,246,.8);border-radius:var(--cr,8px);opacity:0;transition:opacity .6s ease;pointer-events:none}
+#lesson.card::before{opacity:1}
+/* the deck (Kevin, Dec 24): the card a little smaller, the other pages' edges just showing above and to the right, the same count on every page; no dots */
+#lesson.card.deck::before{box-shadow:var(--dk,none)}#lesson.card.deck #ldots{display:none}
+.flipc{position:absolute;inset:0;z-index:3;pointer-events:none}.flipc .fcard{position:absolute;left:var(--cl,12px);right:var(--clr,12px);top:var(--ct,0px);bottom:var(--cb,0px);background:#141312;border:var(--cw,1px) solid rgba(250,249,246,.8);border-radius:var(--cr,8px)}
+.flipc .lbodyc{position:absolute;left:30px;right:30px;top:40px;bottom:46px}#lesson.card .flipc .how p,#lesson.card .flipc .how .ph{color:#e6e3dd}
+#lesson.card #lbody,#lesson.card #ldots{z-index:1}
 #lesson.card .how p,#lesson.card .how .ph{color:#e6e3dd}#lesson.card .how .tip p,#lesson.card .how .tip .tt{color:#c9c6c0}#lesson.card #ldots i{background:rgba(250,249,246,.3)}#lesson.card #ldots i.on{background:#faf9f6}
 
 #lbody .pg{position:absolute;inset:0}
@@ -400,7 +405,7 @@ const WHATIS={
  carry:['Carry is designed to take this with you, without your phone.','It is not a gadget.','It is a reminder you can hold.']};
 window.referentWhatIs=WHATIS;
 const SUB={0:-3,1:-2,2:-1,3:-2,5:-2};let CURI=null,PARENT=null;
-function pagesOf(){const h=cur.how,ps=[];if(h){const w=WHATIS[cur.id]?['how','is']:['how'];return SUB[CURI]!=null&&PARENT==null&&CURI!=null?w.concat('sub'):w} /* the how-to, then what this is, then the lesson that was the second page (Dec 22) */ /* a practice's lesson is one page: name, subheader, what to do, tips (Kevin, Dec 21: "super simple") */ /* page 1 only the name, its line and what to do; the teaching and the tip a swipe over (Kevin, Dec 20) */
+function pagesOf(){const h=cur.how,ps=[];if(h){const w=WHATIS[cur.id]?['how','is']:['how'];return SUB[CURI]!=null&&PARENT==null&&CURI!=null&&!FTO()?w.concat('sub'):w} /* field test: a practice's about pages are a deck that loops, so referent's own lesson isn't tacked on the end (Dec 24) */ /* the how-to, then what this is, then the lesson that was the second page (Dec 22) */ /* a practice's lesson is one page: name, subheader, what to do, tips (Kevin, Dec 21: "super simple") */ /* page 1 only the name, its line and what to do; the teaching and the tip a swipe over (Kevin, Dec 20) */
   return ps.concat(PAGES[cur.name])} /* no contemplation page for now (Kevin's review, Dec 17) */
 const WS='stroke="#faf9f6" stroke-width="1.25" fill="none" stroke-linecap="round"';
 /* one sign, built up over the 4 pages, ending exactly on orient's sign (same geometry as the home screen): 2 points, up and down;
@@ -485,7 +490,8 @@ function showPage(i){if(cur&&cur.how&&pagesOf()[i]==='sub'){const k=CURI;showLes
   const c=$('lbody').querySelector('.whole .wsym');
   if(c&&pagesOf()[pg]==='w5'&&i>pg&&TK==null){showPage0(pagesOf().indexOf('w0'));return} /* origin is a loop: past home, the story begins again at the dot (Kevin, Dec 19) */
   showPage0(i)}
-function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('lesson').classList.contains('on')&&!wasT?ps[pg]:null;pg=cur.id==='referent'?((i%ps.length)+ps.length)%ps.length:Math.max(0,Math.min(ps.length-1,i));$('back').style.visibility=cur.id==='referent'&&pg>0?'hidden':''; /* origin loops round to its first page, and only there is the dot to leave by (Kevin, Dec 20) */const p=ps[pg],b=$('lbody');if(p==='w5')try{localStorage.setItem('referent-workshop-seen-whole','1')}catch(e){}
+const deckOn=()=>{try{return !!(cur&&cur.how&&FTO()&&PARENT==null&&pagesOf().length>1)}catch(e){return false}};window.deckOn=deckOn;window.deckPage=()=>pg;window.deckN=()=>pagesOf().length; /* the about pages as a deck: the front page goes to the back (Kevin, Dec 24) */
+function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('lesson').classList.contains('on')&&!wasT?ps[pg]:null;pg=cur.id==='referent'||deckOn()?((i%ps.length)+ps.length)%ps.length:Math.max(0,Math.min(ps.length-1,i));$('back').style.visibility=cur.id==='referent'&&pg>0?'hidden':''; /* origin loops round to its first page, and only there is the dot to leave by (Kevin, Dec 20) */const p=ps[pg],b=$('lbody');if(p==='w5')try{localStorage.setItem('referent-workshop-seen-whole','1')}catch(e){}
   if(p.startsWith('word:')){b.innerHTML='<div class="pg" style="top:-62px;bottom:-46px;left:-30px;right:-30px"></div>';referentWord(b.firstChild,p.slice(5))}
   else if(WHOLE[p]){const n=WHOLE[p][0],back=was===ps[pg+1]&&!['we','wr'].includes(was)&&!['we','wr'].includes(p),fromAxes=n===5&&was==='axes'; /* backwards, each step plays in reverse; back from the 3 dimensions, you come out through the dot (Kevin, Dec 18) */
     b.innerHTML='<div class="pg how whole'+(p==='we'||p==='wr'||p==='w2'||p==='w3'?' wk':'')+(back?' back':'')+(fromAxes?' still unzoom':'')+'"><span class="wsym"><svg viewBox="-180 -180 360 360">'+(WBACK=back,WFROMDEF=(n===0&&was==='def'),WFROMEYE=(p==='w2'&&was==='we'),WFROMWR=(p==='w3'&&was==='wr'),WSIGN(back?n+1:n))+(back&&n===0?'<circle class="wmerge" r="10.5" fill="'+WONE+'"/>':'')+'</svg></span><div class="wtx">'+WHOLE[p][1]+'</div>'+(p==='we'||p==='wr'||p==='w2'||p==='w3'?'<p class="wsub'+(was==='we'||was==='wr'||was==='w2'||was==='w3'?'':' wnew')+'">the 2 ways of knowing</p>':'')+'</div>'} /* the subheader stays put across the two pages (Kevin, Dec 19) */ /* the whole, over 4 pages, each with its own sign (Kevin, Dec 18: "break it into different pages with symbols") */
@@ -525,10 +531,17 @@ function corner(i){const n=i==null?($('carry').classList.contains('on')?COIN_NAM
 function setTitle(t){const e=$('ttl');if(e.dataset.t===t)return;e.dataset.t=t;e.classList.add('off');clearTimeout(e._t);e._t=setTimeout(()=>{e.textContent=t;e.classList.toggle('off',!t)},350)}
 window.lessonPage=showPage;
 new MutationObserver(()=>$('lbody').querySelectorAll('animate[begin=indefinite],animateTransform[begin=indefinite]').forEach(x=>{if(!x.dataset.go){x.dataset.go=1;try{x.beginElement()}catch(e){}}})).observe($('lbody'),{childList:true,subtree:true}); /* the stone-and-dot morph starts as its page appears */
-{let x0=null;const l=$('lesson');const past=to=>TK==null&&!!cur&&cur.id!=='referent'&&(to<0&&PARENT==null||to>=pagesOf().length);l.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
- l.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(TK!=null){if(dx<-50)tens(TK,TI+1);else if(dx>50)tens(TK,TI-1);return}if(dx<-50&&!past(pg+1))showPage(pg+1);else if(dx>50&&!past(pg-1))showPage(pg-1)});
+{let x0=null;const l=$('lesson');const past=to=>!deckOn()&&TK==null&&!!cur&&cur.id!=='referent'&&(to<0&&PARENT==null||to>=pagesOf().length);l.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+ l.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(TK!=null){if(dx<-50)tens(TK,TI+1);else if(dx>50)tens(TK,TI-1);return}if(dx<-50&&!past(pg+1))flip(1,()=>showPage(pg+1));else if(dx>50&&!past(pg-1))flip(-1,()=>showPage(pg-1))});
  /* a tap on the right half goes on, on the left half goes back */
- l.addEventListener('click',e=>{if(e.target.closest('button'))return;const r=l.getBoundingClientRect(),to=pg+(e.clientX-r.left>r.width/2?1:-1);if(past(to))return; /* a tap past either end of a lesson does nothing, so a one-page lesson never redraws (Kevin, Dec 21: the definition blinked) */showPage(to)})}
+ l.addEventListener('click',e=>{if(e.target.closest('button'))return;const r=l.getBoundingClientRect(),to=pg+(e.clientX-r.left>r.width/2?1:-1);if(past(to))return; /* a tap past either end of a lesson does nothing, so a one-page lesson never redraws (Kevin, Dec 21: the definition blinked) */flip(to>pg?1:-1,()=>showPage(to))})}
+/* flip(dir, go): on a deck, the front page slides off to the side and the next is already under it; back, the page from the back slides in on top.
+   Plain and quick, no curl (Kevin, Dec 24) */
+function flip(dir,go){const L=$('lesson');if(!deckOn()||!L.classList.contains('card')||matchMedia('(prefers-reduced-motion: reduce)').matches){go();return}
+  const mk=()=>{const o=document.createElement('div');o.className='flipc';o.innerHTML='<div class="fcard"></div>';const c=$('lbody').cloneNode(true);c.removeAttribute('id');c.className='lbodyc';o.appendChild(c);L.appendChild(o);return o};
+  const W=L.getBoundingClientRect().width/(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ek'))||1);
+  if(dir>0){const o=mk();go();o.animate([{transform:'translateX(0)'},{transform:`translateX(${-1.15*W}px)`}],{duration:260,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=()=>o.remove()}
+  else{go();const o=mk();$('lbody').style.visibility='hidden';o.animate([{transform:`translateX(${-1.15*W}px)`},{transform:'translateX(0)'}],{duration:260,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=()=>{$('lbody').style.visibility='';o.remove()}}}
 /* a dimension's own pages, from its word on the pairs page (mock-up, Dec 18). A tap goes on; after the last, back to the pairs */
 /* the door to a practice's cards, at the foot of its lesson: its pair joined by the loop's sign; grey until the practice has been done once and its cards are written (Kevin, Dec 19) */
 const DSIGN=c=>'<svg viewBox="0 -5 56 10"><circle cx="3" cy="0" r="3" fill="'+c+'"/><line x1="12" y1="0" x2="44" y2="0" stroke="'+c+'" stroke-width="3" stroke-linecap="round"/><circle cx="53" cy="0" r="3" fill="'+c+'"/></svg>';
@@ -620,7 +633,10 @@ function dimsIntro(pgEl){
   const safeTop=()=>{try{const v=parent.referentSafeTop();if(v)return v}catch(e){}if(sT>=0)return sT;try{const d=parent.document,e=d.createElement('div');e.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top,0px);width:1px;visibility:hidden';d.body.appendChild(e);sT=e.getBoundingClientRect().height;e.remove()}catch(e){sT=0}return sT};
   const place=()=>{const on=!!B.querySelector('.pg.how.lp')&&!L.classList.contains('grey');L.classList.toggle('card',on);if(!on)return;
     const k=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ek'))||1,r=L.getBoundingClientRect();let ob=innerHeight-70;try{const o=parent.document.getElementById('out').getBoundingClientRect();if(o.height)ob=o.top+4}catch(e){}
-    const top=safeTop()+34,st=L.style;st.setProperty('--ct',((top-r.top)/k).toFixed(2)+'px');st.setProperty('--cb',((r.bottom-ob)/k).toFixed(2)+'px');st.setProperty('--cl',(12/k).toFixed(2)+'px');st.setProperty('--cw',(1/k).toFixed(3)+'px');st.setProperty('--cr',(8/k).toFixed(2)+'px')};
+    const top=safeTop()+34,st=L.style;st.setProperty('--ct',((top-r.top)/k).toFixed(2)+'px');st.setProperty('--cb',((r.bottom-ob)/k).toFixed(2)+'px');st.setProperty('--cl',(12/k).toFixed(2)+'px');st.setProperty('--cw',(1/k).toFixed(3)+'px');st.setProperty('--cr',(8/k).toFixed(2)+'px');
+    let n=0;try{n=deckOn()?deckN()-1:0}catch(e){}L.classList.toggle('deck',n>0);const E=7/k,lw=1/k;st.setProperty('--ct',((top-r.top)/k+n*E).toFixed(2)+'px');st.setProperty('--clr',(12/k+n*E).toFixed(2)+'px');
+    st.setProperty('--dk',n?Array.from({length:n},(_,j)=>{const o=((j+1)*E).toFixed(2);return `${o}px -${o}px 0 -${lw.toFixed(3)}px #141312, ${o}px -${o}px 0 0 rgba(250,249,246,${(.8-.2*j).toFixed(2)})`}).join(', '):'none');
+    try{B.setAttribute('aria-label',n?('page '+(deckPage()+1)+' of '+deckN()):'')}catch(e){}};
   new MutationObserver(place).observe(B,{childList:true,subtree:false});new MutationObserver(place).observe(L,{attributes:true,attributeFilter:['class']});addEventListener('resize',place);setTimeout(place,300)})();</script>
 </body>
 </html>
