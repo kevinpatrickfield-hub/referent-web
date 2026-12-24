@@ -12,7 +12,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 /* flow v0.1: the practices one after another, as one sit. Its own app first, to join the main app later. */
-:root{--ink:#faf9f6;--info:#808080;--dim:#4a4845;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+:root{--ink:#faf9f6;--info:#808080;--dim:#4a4845;--sb:env(safe-area-inset-bottom,0px);--st:var(--safe-t,env(safe-area-inset-top,0px))}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;color:var(--ink);overflow:hidden;font:17px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 svg{display:block;overflow:visible}
@@ -152,7 +152,7 @@ body.picking #pch{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}
 @media (max-height:720px){#pch{top:calc(var(--ny,66vh) + 74px)}#pch #sws{gap:0}} /* a short screen: the choices closer, clear of the corners */
 #rseq i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.21)} /* wander's walk: its name as close under the bars as wonder's names under its dots */
 #rseq .rw{column-gap:var(--gap,16px)}#rseq{gap:var(--rg,6px)}
-</style></head>
+</style><script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
 <body>
 <div id="list" class="view"></div>
 <div id="page" class="view">
@@ -609,7 +609,7 @@ $('out').innerHTML=S.svg('origin','#9a9a9a');
 const EMBED=window.parent!==window;
 /* inside the app's frame, iPhone gives the frame no safe areas: take the app's own, so the corners clear the home bar */
 if(EMBED)try{const pd=parent.document,pr=pd.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
-  pd.body.appendChild(pr);const cs=parent.getComputedStyle(pr);document.documentElement.style.setProperty('--st',cs.paddingTop);document.documentElement.style.setProperty('--sb',cs.paddingBottom);pr.remove()}catch(e){}
+  pd.body.appendChild(pr);const cs=parent.getComputedStyle(pr);let st=parseFloat(cs.paddingTop)||0,sb=parseFloat(cs.paddingBottom)||0;try{const v=parent.referentSafeTop();if(v>st){st=v;sb=Math.max(sb,34)}}catch(e){}document.documentElement.style.setProperty('--st',st+'px');document.documentElement.style.setProperty('--sb',sb+'px');pr.remove()}catch(e){} /* the installed app: the safe area can read as nothing (Dec 24) */
 $('out').onclick=()=>{if(EMBED&&parent.referentHome){parent.referentHome();return}location.href='../home/'};
 if(EMBED)document.documentElement.classList.add('emb');
 /* in the app: the name, its length and the wave sit exactly where wonder's and witness's name and sign do (review, Dec 21) */

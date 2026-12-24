@@ -45,12 +45,7 @@ const weekOf=at=>{try{return Math.max(1,window.referentFTWeekOf(at))}catch(e){re
    each with its name. One line's thickness whatever the sign's size; the stream widest, but only a little, the eye and the flower about equal.
    The school's name lives in one place: window.referentQAName (index.html) */
 const C='#faf9f6',sv=(w,h,q,m)=>`<svg style="width:${(w*m).toFixed(1)}px;height:${(h*m).toFixed(1)}px" viewBox="${-w/2} ${-h/2} ${w} ${h}">${q}</svg>`;
-const EYE=(()=>{const e=.82;return `<g transform="scale(${e})"><path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${C}" stroke="${C}" stroke-width="${(5/e).toFixed(2)}" stroke-linejoin="round"/><circle r="23" fill="#000"/></g>`})();
-/* Quale Academy's sign (Kevin, Dec 24: "a little fatter"): six petals whose gaps are origin's asterisk, drawn as in academy.js. n: petals filled, 0 to 6; here always 0 for now */
-function academySign(c,n,s){c=c||C;n=n||0;s=s||1;const w=5/s,a=2*w,L=34.64-a*.8660254,x=L*.8660254,y=L/2,T=x+12.5,f=v=>v.toFixed(2);
-  const d=`M0 0L${f(x)} ${f(y)}C${f(x+5.6)} ${f(y+3.23)} ${f(T)} ${f(y*.62)} ${f(T)} 0C${f(T)} ${f(-y*.62)} ${f(x+5.6)} ${f(-y-3.23)} ${f(x)} ${f(-y)}Z`;
-  return `<g transform="scale(${s})">`+[-60,0,60,120,180,240].map((q,i)=>`<path transform="rotate(${q}) translate(${f(a)} 0)" d="${d}" fill="${i<n?c:'none'}" stroke="${c}" stroke-width="${f(w)}" stroke-linejoin="round"/>`).join('')+'</g>'}
-const FLOWER=academySign(C,0,.74);
+const EYE=(()=>{const e=.82;try{return `<g transform="scale(${e})">${window.referentSign.g('witness',C).replace(/stroke-width="5"/g,`stroke-width="${(5/e).toFixed(2)}"`)}</g>`}catch(_){return ''}})(); /* witness from signs.js, a little smaller, the same line */
 /* the stream here: shorter and taller than its sign elsewhere, deeper waves, the two lines further apart (Kevin, Dec 24) */
 const STREAMG=()=>{try{return window.referentSign.g('stream',C)}catch(e){return ''}}; /* one stream everywhere, the titles' (Dec 24) */
 const SAW=()=>{try{return window.referentSign.g('reflect',C)}catch(e){return ''}}; /* reflect: the saw wave (Kevin, Dec 24) */
@@ -72,7 +67,7 @@ async function pull(){try{const r=await fetch(SERVER+'/field?copy='+COPY+'&id='+
 function build(){
   if(!$('#fdList')){const l=document.createElement('div');l.id='fdList';page.appendChild(l);
     l.addEventListener('click',e=>{const b=e.target.closest('.fg button');if(!b)return;e.stopPropagation();try{window.referentFieldGo(b.dataset.k,b)}catch(_){}})}
-  if(!$('#fdBar')){const b=document.createElement('div');b.id='fdBar';b.innerHTML='<button data-k="q" aria-label="ask a question"><i><svg viewBox="-20 -26 40 52"><path d="M-11 -11C-11 -19 -5 -23 1 -23C8 -23 12 -18 12 -12C12 -5 6 -3 2 1C0 3 0 5 0 8" fill="none" stroke="#faf9f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cy="19" r="3.6" fill="#faf9f6"/></svg></i><span>ask</span></button><button data-k="n" aria-label="leave a note"><i><svg viewBox="-20 -26 40 52"><circle cy="13" r="9" fill="#faf9f6"/></svg></i><span>note</span></button>' /* drawn as signs, the size of field's, one word under each (Kevin, Dec 24: "much bigger") */;page.appendChild(b);
+  if(!$('#fdBar')){const b=document.createElement('div');b.id='fdBar';b.innerHTML='<button data-k="q" aria-label="ask a question"><i>'+window.referentSign.mark('ask')+'</i><span>ask</span></button><button data-k="n" aria-label="leave a note"><i>'+window.referentSign.mark('note')+'</i><span>note</span></button>' /* drawn as signs, the size of field's, one word under each (Kevin, Dec 24: "much bigger") */;page.appendChild(b);
     b.querySelectorAll('button').forEach(x=>x.onclick=e=>{e.stopPropagation();write(x.dataset.k)})}
   if(!$('#fdW')){const w=document.createElement('div');w.id='fdW';w.innerHTML='<p class="q"></p><p class="say" aria-live="polite"></p><textarea maxlength="'+MAX+'" enterkeyhint="done"></textarea><div class="acts"><span class="who"><button class="ev on">everyone</button><button class="pv">only kevin</button></span><button class="cx">cancel</button><button class="ok">keep</button></div>';page.appendChild(w);
     const who=v=>{priv=v;w.querySelector('.pv').classList.toggle('on',v);w.querySelector('.ev').classList.toggle('on',!v)}; /* both shown, the chosen one white, so it never reads as a promise (Dec 24) */

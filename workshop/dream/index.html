@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.v{position:fixed;inset:0;bottom:var(--kb,0px);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
+.v{position:fixed;inset:0;bottom:var(--kb,0px);padding:var(--safe-t,env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 .v.on{opacity:1;pointer-events:auto}
 .bar{display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 18px;flex:none;color:var(--info);font-size:14px}
 .bar button{padding:12px 4px;color:var(--info);font-size:14px}
@@ -41,7 +41,7 @@ body.fresh #how span{color:var(--ink)}
 #name{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px;padding:18px 14px;z-index:3}
 #name span{color:rgba(138,135,131,.85);font-size:13px;letter-spacing:.02em}
 /* inside the app (Kevin, Dec 21: everything combined): the name bottom left and origin bottom right, as in every practice; the ? top left */
-html.emb #name{right:auto;left:1px;bottom:calc(var(--sb,0px) + 3px)}html.emb #name span{font-size:12px}html.emb #how{bottom:auto;top:calc(env(safe-area-inset-top) + 6px)}html.emb #ver{display:none!important}
+html.emb #name{right:auto;left:1px;bottom:calc(var(--sb,0px) + 3px)}html.emb #name span{font-size:12px}html.emb #how{bottom:auto;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 6px)}html.emb #ver{display:none!important}
 #out{display:none;position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px;padding:14px;z-index:3}#out svg{display:block;width:30px;height:30px}
 #logB{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px;padding:14px;z-index:3;color:rgba(138,135,131,.85)}
 #logB svg{display:block;width:26px;height:26px}
@@ -62,7 +62,7 @@ html.emb #name{right:auto;left:1px;bottom:calc(var(--sb,0px) + 3px)}html.emb #na
 #logList .none{color:var(--info);text-align:center;padding-top:40%}
 html.emb #how{display:none!important} /* in referent the how-to lives on dream's page in origin (Dec 22) */
 html:not(.emb) #name{display:none!important} /* on its own, dream has no name (v0.5); in the app its name sits bottom left like every practice */
-html.emb #logB{bottom:auto;top:calc(env(safe-area-inset-top) + 6px)} /* in the app the corner bottom right is origin's, so the log's book goes top right, across from the ? */
+html.emb #logB{bottom:auto;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 6px)} /* in the app the corner bottom right is origin's, so the log's book goes top right, across from the ? */
 #ver{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;color:var(--dim);font-size:11px;pointer-events:none}
 
 /* tell */
@@ -141,7 +141,7 @@ body.bare #lineIn{opacity:.15}
 #test button{padding:11px;color:var(--ink);font-size:16px}
 #test button.dim{color:var(--soft)}
 </style>
-</head>
+<script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
 <body>
 
 <main id="home" class="v on">

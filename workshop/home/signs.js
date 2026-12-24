@@ -13,12 +13,13 @@ const CENTER='none'; /* notice and know collapse (Kevin, Dec 23, A): the corners
 const CORNER=(c,pts,dx,dy)=>`<path class="cp" style="--tx:${dx.toFixed(2)}px;--ty:${dy.toFixed(2)}px" d="M${pts.map(([x,y])=>x.toFixed(2)+' '+y.toFixed(2)).join('L')}" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 const SQC=(c,h,slide)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>CORNER(c,[[x*(h-20),y*h],[x*h,y*h],[x*h,y*(h-20)]],slide?-x*(h-20):0,slide?-y*(h-20):0)).join('');
 const TRA=[-90,30,150].map(q=>q*Math.PI/180),TRV=R=>TRA.map(q=>[R*Math.cos(q),6+R*Math.sin(q)]);
-const KA=23; /* know's arms (Kevin, Dec 24: its gaps the same as notice's, on screen): 23, not 20, on the same outer triangle */
+const KA=25.9,KR=40.3; /* know 9% bigger (Kevin, Dec 24), its gaps still notice's: outer 40.3 (was 37), arms 25.9 (was 23) */ /* know's arms (Kevin, Dec 24: its gaps the same as notice's, on screen): 23, not 20, on the same outer triangle */
 const TRC=(c,R,slide)=>{const v=TRV(R),R1=KA/.8660254;return v.map((p,i)=>{const pt=j=>{const q=v[j],d=Math.hypot(q[0]-p[0],q[1]-p[1]);return [p[0]+(q[0]-p[0])*KA/d,p[1]+(q[1]-p[1])*KA/d]};return CORNER(c,[pt((i+1)%3),p,pt((i+2)%3)],slide?-(R-R1)*Math.cos(TRA[i]):0,slide?-(R-R1)*Math.sin(TRA[i]):0)}).join('')};
 const SQ_IN=c=>`<rect x="-5" y="-5" width="10" height="10" fill="${c}"/>`,TR_IN=c=>`<path d="M${TRV(8).map(([x,y])=>x.toFixed(2)+' '+y.toFixed(2)).join('L')}Z" fill="${c}"/>`;
 const KNOW_SHAPE='triangle'; /* know (Dec 23): 'triangle' (Kevin's), 'rest' (the long block on a line) or 'dot' (the dot on a line) */
 let uid=0;const WD=15; /* witness: half the distance between its circles' centres */
 const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
+const FIELD='M-0.6 33C-1.6 7 0.4 -14 7.4 -34|M-0.6 33C-4.6 9 -13.6 -10 -30.6 -16.5|M-0.6 33C4.4 15 13.4 1 29.9 -6'.split('|');
 const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-36+72*t,y=-16*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}return d})();
 /* become in the field test (Kevin, Dec 23): two things of 7 minutes, so two lines, stepped apart, a little longer and heavier than the three */
 const FT2=()=>{try{if(window.referentFT)return !!window.referentFT();return window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){return false}};
@@ -36,7 +37,7 @@ const G={
   know:c=>KNOW_SHAPE==='triangle'?`<g transform="translate(0 -6)">${DAY.know(c,true)}</g>`:KNOW_SHAPE==='rest'?`<g transform="translate(0 -9)">${DAY.know(c,true)}</g>`:L(c,-38,10,38,10)+D(c,0,-10,11), /* know's sign everywhere follows the rest (Dec 23) */ /* the dot lifted a little off the line (Kevin, Dec 22) */ /* K-c, the dot resting on a line (Kevin, Dec 22) */
   wonder:c=>WONDER_ROW?D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7):D(c,0,-20,7)+D(c,-24,20,7)+D(c,24,20,7), /* to try (Kevin, Dec 21): 3 dots as a triangle, point up, the triangle of reference before its lines */ wonderRow:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
   witness:c=>DAY.witness(c,false), /* the eye everywhere (Dec 24): the two rings are gone */
-  name:c=>L(c,-32,12,32,12)+OW(c,0,-4.5,7.7,4.6), /* name (Kevin, Dec 24): a dot over a line, centred, the size of dwell's dots */
+  name:c=>NM(L(c,-NL,NY,NL,NY)+OW(c,0,-NY,NR,5)), /* name (Kevin, Dec 24): a dot over a line, centred, the size of dwell's dots */
   flow:c=>P(c,WAVE),
   reflect:(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);return P(c,`M-42 ${h}L-14 -${h}L-14 ${h}L14 -${h}L14 ${h}L42 -${h}`)}, /* a saw wave, 5 strokes (Kevin, Dec 20); also the one sign for speaking: its height follows the voice, lv 0 (flat) to 1 (the sign) to 1.25 (loud) */
   carry:c=>`<g transform="rotate(14)">${P(c,'M-34 -5.0A34 14 0 1 1 34 -5.0A34 14 0 1 1 -34 -5.0ZM-34 -5.0V5.0A34 14 0 0 0 34 5.0V-5.0')}</g>`,
@@ -48,6 +49,9 @@ const G={
   cup:c=>P(c,'M-32 -18.8A32 14.5 0 1 1 32 -18.8A32 14.5 0 1 1 -32 -18.8ZM-32 -18.8C-32 23.5 -26 33.2 0 33.2S32 23.5 32 -18.8')+`<path d="M-25.1 -15.2A27.1 9.6 0 0 1 25.1 -15.2A27.1 9.6 0 0 1 -25.1 -15.2Z" fill="${c}"/>`,
   cupEmpty:c=>P(c,'M-32 -18.8A32 14.5 0 1 1 32 -18.8A32 14.5 0 1 1 -32 -18.8ZM-32 -18.8C-32 23.5 -26 33.2 0 33.2S32 23.5 32 -18.8'), /* waiting: a plain upright line (Kevin, Dec 22) */
   incenseLit:c=>P(c,'M-0.00 -32.80L0.39 -31.98L0.80 -31.16L1.23 -30.34L1.66 -29.52L2.10 -28.70L2.54 -27.88L2.98 -27.06L3.42 -26.24L3.85 -25.42L4.27 -24.60L4.68 -23.78L5.08 -22.96L5.44 -22.14L5.79 -21.32L6.11 -20.50L6.40 -19.68L6.65 -18.86L6.86 -18.04L7.04 -17.22L7.17 -16.40L7.27 -15.58L7.31 -14.76L7.31 -13.94L7.25 -13.12L7.15 -12.30L6.99 -11.48L6.79 -10.66L6.54 -9.84L6.22 -9.02L5.87 -8.20L5.46 -7.38L5.01 -6.56L4.52 -5.74L3.98 -4.92L3.39 -4.10L2.77 -3.28L2.12 -2.46L1.44 -1.64L0.73 -0.82L-0.00 -0.00L-0.75 0.82L-1.51 1.64L-2.28 2.46L-3.05 3.28L-3.82 4.10L-4.59 4.92L-5.34 5.74L-6.08 6.56L-6.78 7.38L-7.46 8.20L-8.11 9.02L-8.72 9.84L-9.29 10.66L-9.81 11.48L-10.27 12.30L-10.68 13.12L-11.04 13.94L-11.32 14.76L-11.54 15.58L-11.68 16.40L-11.76 17.22L-11.77 18.04L-11.69 18.86L-11.55 19.68L-11.32 20.50L-11.01 21.32L-10.64 22.14L-10.18 22.96L-9.66 23.78L-9.06 24.60L-8.40 25.42L-7.67 26.24L-6.87 27.06L-6.02 27.88L-5.12 28.70L-4.17 29.52L-3.17 30.34L-2.15 31.16L-1.08 31.98L-0.00 32.80'), /* lit: one line of smoke, rising (Kevin, Dec 22); for when a note is lit, not built yet */
+  field:c=>FIELD.map(d=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`).join(''), /* field: three blades from one root */
+  ask:c=>`<path d="M-11 -11C-11 -19 -5 -23 1 -23C8 -23 12 -18 12 -12C12 -5 6 -3 2 1C0 3 0 5 0 8" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cy="19" r="3.6" fill="${c}"/>`, /* reflect's ask */
+  note:c=>`<circle cy="13" r="9" fill="${c}"/>`, /* reflect's note */
   dream:c=>P(c,'M-36 -6C-22 14 22 14 36 -6')+L(c,-24.48,5.6,-28.68,16.6)+L(c,-8.64,10.4,-10.04,21.4)+L(c,8.64,10.4,10.04,21.4)+L(c,24.48,5.6,28.68,16.6),
 };
 /* g(name, colour): the sign's shapes; svg(name, colour, class): the sign in its own 100-unit svg */
@@ -64,16 +68,19 @@ const SPEAK=(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);let d=`M-45 ${h}`;f
 /* the day's signs on home (Dec 22, Kevin's idea, drawn by the coordinator): each starts open in the morning and completes itself
    once that practice is done for the day. day(n,c,done) */
 const PILL=(c,x,X,y,f)=>{const h=6;return `<rect x="${x-h}" y="${y-h}" width="${X-x+2*h}" height="${2*h}" rx="${h}" `+(f?`fill="${c}" stroke="${c}" stroke-width="4"/>`:`stroke="${c}" stroke-width="4" fill="none"/>`)};
+/* name (Kevin, Dec 24, "name 2"): with the word set at 36, a line 80 long whose middle is 7 under the word's baseline, a ring of radius 11
+   whose centre is 21 above the line, a stroke of 3.8, and 17 between the line's end and the word. Here at a stroke of 5 (x 5/3.8) */
+const NQ=.8,NK=5/3.8*NQ,NL=40*NK,NY=10.5*NK,NR=11*NK, /* NQ: drawn at .8 of Kevin's proportions, so beside the other signs it's a little bigger than before, not much; beside a title the line is thinned to keep them */NM=x=>`<g data-s="name">${x}</g>`;
 const OW=(c,x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
 const DAY={
   arrive:(c,d)=>O(c,0,0,27)+(d?D(c,0,0,11.5):''), /* done: a small solid disc inside (Kevin, Dec 23) */
   become:(c,d)=>FT2()?PILL7(c,-33,11,14,d)+PILL7(c,-11,33,-14,d):PILL(c,-32,8,20,d)+PILL(c,-20,20,0,d)+PILL(c,-8,32,-20,d),
   notice:(c,d)=>d?SQC(c,20)+(CENTER!=='none'?SQ_IN(c):''):SQC(c,30,true)+(CENTER==='start'?SQ_IN(c):''), /* collapses: the four corners slide in and close (Kevin, Dec 23) */
-  know:(c,d)=>KNOW_SHAPE==='triangle'?(d?TRC(c,KA/.8660254)+(CENTER!=='none'?TR_IN(c):''):TRC(c,37,true)+(CENTER==='start'?TR_IN(c):'')) /* collapses: the three corners slide in and close (Kevin, Dec 23) */
+  know:(c,d)=>KNOW_SHAPE==='triangle'?(d?TRC(c,KA/.8660254)+(CENTER!=='none'?TR_IN(c):''):TRC(c,KR,true)+(CENTER==='start'?TR_IN(c):'')) /* collapses: the three corners slide in and close (Kevin, Dec 23) */
     :KNOW_SHAPE==='rest'?L(c,-38,16,38,16)+(d?`<rect x="-34" y="-0.5" width="68" height="16.5" rx="1" fill="${c}"/>`:`<rect x="-31.7" y="-10.7" width="63.4" height="9.4" rx="1" stroke="${c}" stroke-width="4.6" fill="none"/>`)
     :L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)),
   wonder:(c,d)=>(WONDER_ROW?[[-31,0],[0,0],[31,0]]:[[0,-20],[-24,20],[24,20]]).map(([x,y])=>d?D(c,x,y,10):OW(c,x,y,7.7,4.6)).join(''), /* three dots in a row, an ellipsis, a thought left open (Dec 23, to try); WONDER_ROW=false: the triangle of dots */
-  name:(c,d)=>L(c,-32,12,32,12)+(d?D(c,0,-4.5,10):OW(c,0,-4.5,7.7,4.6)), /* name: open, solid once done today */
+  name:(c,d)=>NM(L(c,-NL,NY,NL,NY)+(d?D(c,0,-NY,NR+2.5):OW(c,0,-NY,NR,5))), /* name: open, solid once done today */
   incense:(c,d)=>d?`<path d="M-15 33C-9 33 -6 24.5 0 24.5C6 24.5 9 33 15 33Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`:G.incense(c), /* done: a little ash; smoke only while it burns */
   /* witness, an eye (Kevin, Dec 23, B): the sides always filled, the iris an empty dark circle, and a solid pupil once done. EYE_SIDES=false: the open-sided eye with a hollow iris */
   witness:(c,d)=>{const E='M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z';return EYE_SIDES?`<path d="${E}" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" fill="#000"/>`+(d?D(c,0,0,EYE.pupil):''):P(c,E)+OW(c,0,0,21.75,4.6)+(d?D(c,0,0,10.5):'')}};
@@ -84,9 +91,9 @@ const PROG={
   arrive:(c,p)=>O(c,0,0,27)+(p>0?D(c,0,0,11.5*Math.min(1,p)):''),
   become:(c,p)=>{if(FT2()){const n=Math.round(p*2);return PILL7(c,-33,11,14,n>=1)+PILL7(c,-11,33,-14,n>=2)}const n=Math.round(p*3);return PILL(c,-32,8,20,n>=1)+PILL(c,-20,20,0,n>=2)+PILL(c,-8,32,-20,n>=3)},
   notice:(c,p)=>SQC(c,30-10*Math.min(1,p),false),
-  know:(c,p)=>TRC(c,37-(37-KA/.8660254)*Math.min(1,p),false),
+  know:(c,p)=>TRC(c,KR-(KR-KA/.8660254)*Math.min(1,p),false),
   wonder:(c,p)=>{const q=Math.min(1,p)*3;return [-31,0,31].map((x,i)=>{const f=Math.max(0,Math.min(1,q-i));return f>=1?D(c,x,0,10):OW(c,x,0,7.7,4.6)+(f>0?D(c,x,0,10*f):'')}).join('')},
-  name:(c,p)=>{p=Math.max(0,Math.min(1,p));return L(c,-32,12,32,12)+(p>=1?D(c,0,-4.5,10):OW(c,0,-4.5,7.7,4.6)+(p>0?D(c,0,-4.5,10*p):''))},
+  name:(c,p)=>{p=Math.max(0,Math.min(1,p));return NM(L(c,-NL,NY,NL,NY)+(p>=1?D(c,0,-NY,NR+2.5):OW(c,0,-NY,NR,5)+(p>0?D(c,0,-NY,(NR+2.5)*p):'')))},
   witness:(c,p)=>`<path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" fill="#000"/>`+(p>0?D(c,0,0,EYE.pupil*Math.min(1,p)):'')};
 /* mic(what): opens the microphone (Dec 23); a page that records asks through here rather than calling getUserMedia itself.
    A sit sets the phone's audio to 'playback', so its bell rings in silent mode. On iPhone that setting belongs to the whole
@@ -108,7 +115,7 @@ function micHelp(e,o,times){return new Promise(ok=>{const n=e&&e.name||'',off=n=
   const t=off?'The microphone is off for referent.':none?'This phone can’t record here.':busy?'Something else is using the microphone.':'The microphone didn’t start.';
   const steps=off?STEPS:busy?['It may be a call or another app. Close it there, then try again.']:none?[]:times>1?['Close referent fully, open it again, and it should work. Nothing you’ve kept is lost.']:['This can happen after a sound has played. Trying again resets it.'];
   const d=document.createElement('div');d.className='micHelp';d.setAttribute('role','dialog');d.setAttribute('aria-label',t);
-  d.style.cssText='position:fixed;inset:0;z-index:60;background:#000;color:#a9a6a1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 24px) 34px calc(env(safe-area-inset-bottom,0px) + 24px);font-size:16px;line-height:1.5;opacity:0;transition:opacity .4s ease;box-sizing:border-box';
+  d.style.cssText='position:fixed;inset:0;z-index:60;background:#000;color:#a9a6a1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 24px) 34px calc(env(safe-area-inset-bottom,0px) + 24px);font-size:16px;line-height:1.5;opacity:0;transition:opacity .4s ease;box-sizing:border-box';
   const b=(w,l,c)=>l?`<button data-w="${w}" style="font:inherit;font-size:16px;color:${c};background:none;border:0;padding:13px 20px">${l}</button>`:'';
   d.innerHTML=`<div style="max-width:330px;width:100%"><p class="mt" style="margin:0 0 20px;color:#faf9f6;font-size:19px;line-height:1.4;text-align:center">${t}</p>${steps.length>1?'<ol style="margin:0;padding:0 0 0 22px;text-align:left">'+steps.map(x=>`<li style="margin:0 0 12px;padding-left:4px">${x}</li>`).join('')+'</ol>':steps.map(x=>`<p style="margin:0;text-align:center">${x}</p>`).join('')}</div>
     <div style="display:flex;flex-direction:column;align-items:center;margin-top:30px">${none?'':b('again','try again','#faf9f6')}${b('write',o.write,none?'#faf9f6':'#a9a6a1')}${b('back',o.back||'go back','#8a8783')}</div>`;
@@ -133,10 +140,16 @@ function academySign(c,n,s){c=c||'#faf9f6';n=n||0;const {w,g,r}=academyShape(s),
    same 100 box, but a flat one (name, become) or a small one fills less of it. This sets the svg's view round what is actually drawn,
    so each sign looks about as big as the others: halfway between its longest side and the side of a square of the same area. A little
    heavier or lighter line comes with it, kept within bounds */
-function fitSign(svg,fill){try{const b=svg.getBBox();if(!b.width&&!b.height)return;svg.style.removeProperty('width');const w=b.width+5,h=b.height+5,cx=b.x+b.width/2,cy=b.y+b.height/2;
-  let S=Math.sqrt(w*h)/(fill||.75);if(svg.querySelectorAll('.cp').length===3)S*=.88; /* know's open corners read small: a little bigger */
+function fitName(svg){svg.querySelectorAll('[stroke-width]').forEach(e=>e.setAttribute('stroke-width',(5*NQ).toFixed(2)));const t=svg.closest('h1,h2,h3,.pw,.t,.nm,button')||svg.parentElement,fs=parseFloat(getComputedStyle(t).fontSize)||32,u=fs/36/NK,kw=1; /* u: px per unit */
+  const top=-NY-NR-2.5,bot=NY-7*NK,X=NL+2.5,box=svg.closest('i')||svg;
+  svg.setAttribute('viewBox',`${(-X).toFixed(2)} ${top.toFixed(2)} ${(2*X).toFixed(2)} ${(bot-top).toFixed(2)}`);
+  [box,svg].forEach(e=>{e.style.setProperty('width',(2*X*u).toFixed(1)+'px','important');e.style.setProperty('height',((bot-top)*u).toFixed(1)+'px','important')});
+  svg.style.setProperty('overflow','visible');box.style.setProperty('overflow','visible','important');box.style.setProperty('align-self','baseline','important');box.style.setProperty('vertical-align','baseline','important');
+  box.style.setProperty('margin-right',(17*fs/36).toFixed(1)+'px','important');box.style.setProperty('margin-top','0','important');box.style.setProperty('margin-left','0','important');if(box!==svg){box.style.setProperty('display','inline-block','important');svg.style.setProperty('display','block')}}
+function fitSign(svg,fill){try{if(svg.querySelector('[data-s=name]')&&svg.closest('h1,h2,h3,.pw,.t'))return fitName(svg);const b=svg.getBBox();if(!b.width&&!b.height)return;svg.style.removeProperty('width');const w=b.width+5,h=b.height+5,cx=b.x+b.width/2,cy=b.y+b.height/2;
+  let S=Math.sqrt(w*h)/(fill||.75);if(svg.querySelectorAll('.cp').length===3)S*=.81; /* know's open corners read small: a little bigger */
   S=Math.max(50,Math.min(100,S),h/.95,w/1.5);const Wd=Math.max(S,w/.9); /* a wide sign: a wider box, never touching its word */
   const kw=Math.min(1,S/78);svg.querySelectorAll('[stroke-width]').forEach(e=>{const o=e.dataset.sw||e.getAttribute('stroke-width');e.dataset.sw=o;e.setAttribute('stroke-width',(+o*kw).toFixed(2))}); /* the same line weight on screen, however much a sign is enlarged */ /* by area, so a flat sign (name, dwell, stream) is drawn bigger; a wide one gets a wider box, at the same height */
   svg.setAttribute('viewBox',`${(cx-Wd/2).toFixed(2)} ${(cy-S/2).toFixed(2)} ${Wd.toFixed(2)} ${S.toFixed(2)}`);if(Wd>S){const px=parseFloat(getComputedStyle(svg).height)||0;if(px)svg.style.setProperty('width',(px*Wd/S).toFixed(1)+'px','important')}}catch(e){}}
-window.referentSign={fit:fitSign,academy:(c,n,s)=>academySign(c||'#faf9f6',n||0,s||.74),meter,mic,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#faf9f6',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
+window.referentSign={FIELD,mark:(n,c)=>`<svg viewBox="-20 -26 40 52" aria-hidden="true">${G[n]?G[n](c||'#faf9f6'):''}</svg>`, /* ask and note in their own small box */fit:fitSign,academy:(c,n,s)=>academySign(c||'#faf9f6',n||0,s||.74),meter,mic,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#faf9f6',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
 })();
