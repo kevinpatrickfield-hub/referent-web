@@ -149,10 +149,11 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 <script>document.write('<script src="voice.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="water.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="droplet.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
+<script>document.write('<script src="field.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- field's questions and notes -->
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.25',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.26',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -470,7 +471,7 @@ function outFor(a){const k=APPS.indexOf(a);if(k<0&&a!==FLOW&&a!==OPENP&&a!==DREA
 $('out').addEventListener('click',()=>window.referentHome());
 window.referentBusy=on=>{if(!on&&H.open==='dream')night.told(); /* dream mode: the telling is over */$('out').classList.toggle('busy',!!on);$('out').style.opacity='';$('out').style.transition=''};
 window.referentFade=p=>{const o=$('out');if(o.classList.contains('busy'))return;o.style.transition=p>0?'none':'';o.style.opacity=p>0?String(1-p):''}; /* a practice's hold: its sign leaves the corner as the hold draws in, and comes back if you let go (Kevin, Dec 19) */ /* a practice running: its sign leaves the corner (Kevin, Dec 19) */
-window.referentHome=()=>{const was=H.open;$('ftPage').classList.remove('on');setTimeout(()=>{!FT()&&window.referentResearch&&referentResearch.around&&referentResearch.around(was,'after')},700); /* reflect: a colour after witness and flow (Dec 22) */$('out').classList.remove('busy');$('out').classList.remove('on');Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>{$('home').classList.remove('away');!FT()&&window.referentResearch&&referentResearch.offer()},650);setTimeout(()=>{const o=frames.orient;if(o&&!o.classList.contains('on'))try{o.contentWindow.referentTop()}catch(e){}},900); /* origin goes back to its list while hidden (Dec 21) */
+window.referentHome=()=>{const was=H.open;$('ftPage').classList.remove('on');try{referentField.close()}catch(e){}setTimeout(()=>{!FT()&&window.referentResearch&&referentResearch.around&&referentResearch.around(was,'after')},700); /* reflect: a colour after witness and flow (Dec 22) */$('out').classList.remove('busy');$('out').classList.remove('on');Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>{$('home').classList.remove('away');!FT()&&window.referentResearch&&referentResearch.offer()},650);setTimeout(()=>{const o=frames.orient;if(o&&!o.classList.contains('on'))try{o.contentWindow.referentTop()}catch(e){}},900); /* origin goes back to its list while hidden (Dec 21) */
   if(H.walk&&H.open){const a=APPS.find(x=>x.id===H.open);if(a&&!passed[a.id]())pass7(a.id)} /* test: leaving a practice counts as its 7 days (Kevin, Dec 19) */
   document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render()};
 $('centre').addEventListener('click',()=>{if(!asked())return;if(FT()&&!H.ftField)return; /* field first */open(ORIENT)}); /* origin waits until reflect has been decided: reflect is the first thing (Kevin, Dec 22) */
@@ -637,9 +638,12 @@ function ftSprout(){H.ftSprout=1;save();const r=$('ftRow');
   r.querySelectorAll('#ftInc svg,#ftCup svg').forEach((el,i)=>el.animate([{opacity:0},{opacity:.22}],{duration:1400,delay:300+i*500,fill:'backwards',easing:'ease-in-out'}));
   r.querySelectorAll('#ftField path.bl').forEach((el,i)=>{const [t,d]=FT_BLADES[i];el.animate([{strokeDasharray:'1 1',strokeDashoffset:1},{strokeDasharray:'1 1',strokeDashoffset:0}],{duration:d*1000,delay:1600+t*1000,fill:'backwards',easing:'ease-out'})})}
 /* a page of the row: placeholder words for now (field's questions and notes need the server) */
-function ftPage(svg,t,w,html,keep){$('ftPage').classList.add('lp');$('ftKeep').hidden=!keep;$('ftPage').querySelector('.ic').innerHTML=svg;$('ftPage').querySelector('.t').textContent=t;$('ftPage').querySelector('.w')[html?'innerHTML':'textContent']=w;
+function ftPage(svg,t,w,html,keep){try{referentField.close()}catch(e){}$('ftPage').classList.add('lp');$('ftKeep').hidden=!keep;$('ftPage').querySelector('.ic').innerHTML=svg;$('ftPage').querySelector('.t').textContent=t;$('ftPage').querySelector('.w')[html?'innerHTML':'textContent']=w;
   $('home').classList.add('away');$('ftPage').classList.add('on');$('out').innerHTML=referentSign.svg('origin','#9a9a9a','arr');$('out').classList.add('on')}
-$('ftField').onclick=()=>{if(!FT())return;if(!H.ftField){H.ftField=1;save()}ftPage(ftFieldSvg(),'field test no.1',FT_FIELD_WORDS.join('<br>'),true,true)};
+$('ftField').onclick=()=>{if(!FT())return;if(!H.ftField){H.ftField=1;save()}ftPage(ftFieldSvg(),'field test no.1',FT_FIELD_WORDS.join('<br>'),true,true);try{referentField.open($('ftPage'))}catch(e){}};
+/* field: the week an entry was written in, counted from the test's first day; and whether this phone may write yet (once the first talk is heard; Dec 23) */
+window.referentFTWeekOf=at=>H.ftStart?Math.floor((ftNum(ftKey(new Date(at)))-ftNum(H.ftStart))/7)+1:1;
+window.referentFieldCanWrite=()=>{if(H.all)return true;if(Object.keys(H.ftHeard||{}).length)return true;const c=read('referent-workshop-cup');return !!(c&&c.heard&&Object.keys(c.heard).length)};
 $('ftInc').onclick=()=>{if(!FT()||!ftIncOpen()||!window.referentIncenseFT)return;const s=ftIncState();if(s==='ready'||s==='burning')referentIncenseFT.start()}; /* once a day; spent, it does nothing until tomorrow */
 $('ftCup').onclick=()=>{if(!FT()||!ftCupOpen())return;
   if(window.referentCup&&referentCup.open){try{referentCup.open();return}catch(e){}}
@@ -730,7 +734,7 @@ let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hid
 /* each practice loads with the version in its address, so its page is never an old copy from the cache */
 /* on launch it always checks, even when the app reopens straight into a practice (a sit carries on across a reload);
    later it waits until no practice is open, and checks again on the way back home */
-function checkUpdate(force){if(night.busy()||referentDroplet.busy()||(window.referentCup&&referentCup.busy&&referentCup.busy())||(window.referentIncenseFT&&referentIncenseFT.busy()))return; /* never while a dream is being told */if(!force&&H.open&&frames[H.open]&&frames[H.open].classList.contains('on'))return;{const rs=$('rs');if(rs&&!rs.hidden)return} /* never in the middle of a reflect check-in (Dec 22) */
+function checkUpdate(force){if(night.busy()||referentDroplet.busy()||(window.referentCup&&referentCup.busy&&referentCup.busy())||(window.referentIncenseFT&&referentIncenseFT.busy())||(window.referentField&&referentField.busy()))return; /* never while a dream is being told */if(!force&&H.open&&frames[H.open]&&frames[H.open].classList.contains('on'))return;{const rs=$('rs');if(rs&&!rs.hidden)return} /* never in the middle of a reflect check-in (Dec 22) */
   fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION='([^']+)'/);
     /* a newer version: fade to black first, so the reload isn't a flash (Kevin, Dec 20) */
     if(m&&m[1]!==VERSION){const c=document.createElement('div');c.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s ease;z-index:99';

@@ -1,0 +1,76 @@
+/* field (field test no. 1, Kevin, Dec 23-24): the group's questions and notes, behind the tuft on home. Field holds only these; the
+   cup holds the talks and incense the quotes. One shared page, grouped by week, no names. Two kinds, marked beside each entry:
+   ? a question, · a note. At the bottom, two plain words: "? ask a question" and ". leave a note". Either can be kept private,
+   "only kevin sees this", plain words that go grey to white. Kevin answers questions under them, signed "kevin", from the field
+   guide; notes never get a reply, and nothing else can be done to an entry.
+   The service is referent-light's droplet (src/field.js). What leaves the phone: what's written, and this phone's random id, so
+   its own private entries can be shown back to it; the service keeps only a hash of the id and never says who wrote what.
+   Saved here: the id (referent-home-field-id) and the last page the service gave (referent-home-field), to show when offline.
+   For home: referentField.open(page) draws field into #ftPage; close() when it's left. */
+(function(){
+const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8787':'https://referent-droplet.kevinpatrickfield.workers.dev';
+const K='referent-home-field',IDK=K+'-id',COPY=K.split('-')[1],MAX=400,POLL=60e3;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let S={entries:[]};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const id=(()=>{let v='';try{v=localStorage.getItem(IDK)||''}catch(e){}if(!/^[a-z0-9]{24}$/.test(v)){const a=new Uint8Array(24);crypto.getRandomValues(a);v=[...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');try{localStorage.setItem(IDK,v)}catch(e){}}return v})();
+let page=null,timer=0,kind='',priv=false,sending=false;
+const $=s=>page&&page.querySelector(s);
+
+const css=document.createElement('style');css.textContent=`
+#ftPage:not(.fd) #fdList,#ftPage:not(.fd) #fdBar,#ftPage:not(.fd) #fdW{display:none}#ftPage.fd .w{display:none}#ftPage.fd #ftKeep{bottom:auto;top:calc(var(--fy,0px) / var(--k,1) * -1 + 10px);left:auto;right:6px;transform:none}
+#fdList{position:absolute;left:30.5px;right:24px;top:172px;bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + 58px);overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}#fdList::-webkit-scrollbar{display:none}
+#fdList .fw{font-size:14.8px;line-height:1.6;color:#b8b5b0;margin:0 0 30px}
+#fdList h4{font-size:11px;font-weight:400;letter-spacing:.06em;color:#6e6c69;margin:26px 0 12px}
+#fdList .fe{display:flex;gap:12px;margin:0 0 16px;font-size:14.8px;line-height:1.5;color:#b8b5b0}#fdList .fe .mk{flex:none;width:10px;color:#faf9f6;font-style:normal;text-align:center}
+#fdList .fe .tx{flex:1;min-width:0;overflow-wrap:anywhere}#fdList .by,#fdList .pv{display:block;font-size:11px;color:#6e6c69;margin-top:3px}
+#fdList .an{margin:8px 0 0;padding:0 0 0 12px;border-left:1px solid #3a3936;color:#faf9f6}
+#fdList .none{font-size:13px;color:#6e6c69}
+#fdBar{position:absolute;left:0;right:0;bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + 14px);display:flex;justify-content:flex-start;padding-left:30.5px;gap:30px;font-size:14.5px}#ftPage.fdw #fdBar{display:none}
+#fdBar button,#fdW button{background:none;border:0;padding:10px 2px;font:inherit;color:#8a8784;cursor:pointer;transition:color .4s ease}#fdBar button:active,#fdW button:active,#fdW button.on{color:#faf9f6}
+#fdBar b{font-weight:400;color:#faf9f6;margin-right:6px}
+#fdW{position:absolute;left:0;top:calc(var(--fy,0px) / var(--k,1) * -1);width:360px;height:calc(var(--sh,844px) / var(--k,1));background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease;z-index:2}#fdW.on{opacity:1;pointer-events:auto}
+#fdW .q{position:absolute;left:30.5px;right:24px;top:calc(var(--fy,0px) / var(--k,1) + 44.5px);font-size:19px;color:#faf9f6;text-align:left}#fdW .q b{font-weight:400;margin-right:10px}
+#fdW textarea{position:absolute;left:30.5px;right:24px;top:calc(var(--fy,0px) / var(--k,1) + 96px);bottom:calc(var(--sh,844px) / var(--k,1) - var(--fy,0px) / var(--k,1) - var(--kr,413px) + 52px);min-height:60px;max-height:200px;background:none;border:0;outline:none;resize:none;color:#faf9f6;font-size:16px;line-height:1.5;font-family:inherit;padding:0;-webkit-user-select:text;user-select:text}
+#fdW textarea::placeholder{color:#4a4845}
+#fdW .acts{position:absolute;left:30.5px;right:24px;bottom:calc(var(--sh,844px) / var(--k,1) - var(--fy,0px) / var(--k,1) - var(--kr,413px) + 6px);top:auto;display:flex;gap:22px;align-items:center;font-size:14px}
+html:not(.keys) #fdW .acts{bottom:14px}html:not(.keys) #fdW textarea{bottom:auto;height:170px}
+#fdW .acts .pv{margin-right:auto}#fdW .say{position:absolute;left:30.5px;right:24px;top:calc(var(--fy,0px) / var(--k,1) + 74px);font-size:12px;color:#8a8784;text-align:left;min-height:16px}`;
+document.head.appendChild(css);
+
+const weekOf=at=>{try{return Math.max(1,window.referentFTWeekOf(at))}catch(e){return 1}};
+function draw(){if(!page)return;const L=$('#fdList');if(!L)return;const keep=L.scrollTop;
+  const words=(window.FT_FIELD_WORDS||[]).map(esc).join('<br>');
+  const by={};S.entries.forEach(e=>{const w=weekOf(e.at);(by[w]=by[w]||[]).push(e)});
+  const ws=Object.keys(by).map(Number).sort((a,b)=>a-b);
+  L.innerHTML=(words?`<p class="fw">${words}</p>`:'')+(ws.length?ws.map(w=>`<h4>week ${w}</h4>`+by[w].map(e=>`<div class="fe"><i class="mk">${e.kind==='q'?'?':'·'}</i><div class="tx">${esc(e.text)}${e.host?'<span class="by">kevin</span>':''}${e.private?'<span class="pv">only kevin sees this</span>':''}${e.answer?`<div class="an">${esc(e.answer)}<span class="by">kevin</span></div>`:''}</div></div>`).join('')).join(''):'');
+  L.scrollTop=keep;
+  const b=$('#fdBar');if(b)b.hidden=!canWrite()}
+const canWrite=()=>{try{return !!window.referentFieldCanWrite()}catch(e){return true}};
+
+async function pull(){try{const r=await fetch(SERVER+'/field?copy='+COPY+'&id='+id,{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.entries)){S.entries=j.entries;save();draw()}}catch(e){}}
+function build(){
+  if(!$('#fdList')){const l=document.createElement('div');l.id='fdList';page.appendChild(l)}
+  if(!$('#fdBar')){const b=document.createElement('div');b.id='fdBar';b.innerHTML='<button data-k="q"><b>?</b>ask a question</button><button data-k="n"><b>.</b>leave a note</button>';page.appendChild(b);
+    b.querySelectorAll('button').forEach(x=>x.onclick=e=>{e.stopPropagation();write(x.dataset.k)})}
+  if(!$('#fdW')){const w=document.createElement('div');w.id='fdW';w.innerHTML='<p class="q"></p><p class="say" aria-live="polite"></p><textarea maxlength="'+MAX+'" enterkeyhint="done"></textarea><div class="acts"><button class="pv">only kevin sees this</button><button class="cx">cancel</button><button class="ok">keep</button></div>';page.appendChild(w);
+    w.querySelector('.pv').onclick=e=>{e.stopPropagation();priv=!priv;w.querySelector('.pv').classList.toggle('on',priv)};
+    w.querySelector('.cx').onclick=e=>{e.stopPropagation();unwrite()};
+    w.querySelector('.ok').onclick=e=>{e.stopPropagation();send()};
+    w.querySelector('textarea').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+    w.addEventListener('click',e=>e.stopPropagation())}}
+function write(k){kind=k;priv=false;const w=$('#fdW');w.querySelector('.q').innerHTML=k==='q'?'<b>?</b>ask a question':'<b>.</b>leave a note';w.querySelector('.say').textContent='';
+  w.querySelector('.pv').classList.remove('on');const t=w.querySelector('textarea');t.value='';t.placeholder=k==='q'?'about anything':'about anything';w.classList.add('on');page.classList.add('fdw');setTimeout(()=>t.focus(),60)}
+function unwrite(){const w=$('#fdW');if(!w)return;const t=w.querySelector('textarea');t.blur();w.classList.remove('on');page.classList.remove('fdw')}
+async function send(){if(sending)return;const w=$('#fdW'),t=w.querySelector('textarea'),text=t.value.trim();if(!text){unwrite();return}
+  sending=true;w.querySelector('.say').textContent='';
+  try{const r=await fetch(SERVER+'/field/add?copy='+COPY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,kind,text,private:priv})});
+    if(r.ok){unwrite();await pull()}else w.querySelector('.say').textContent=r.status===429?'that’s enough for today. it’s kept here; try tomorrow.':'not sent. try again.'}
+  catch(e){w.querySelector('.say').textContent='not sent. no connection? try again.'}
+  sending=false}
+
+window.referentField={
+  open(el){page=el;el.classList.add('fd');build();unwrite();draw();pull();clearInterval(timer);timer=setInterval(()=>{if(page&&page.classList.contains('on')&&!document.hidden)pull()},POLL)},
+  close(){if(!page)return;unwrite();page.classList.remove('fd');clearInterval(timer);page=null},
+  busy(){const w=$('#fdW');return !!(w&&w.classList.contains('on'))}};
+})();
