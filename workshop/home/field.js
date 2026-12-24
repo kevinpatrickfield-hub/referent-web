@@ -19,15 +19,15 @@ const $=s=>page&&page.querySelector(s);
 
 const css=document.createElement('style');css.textContent=`
 #ftPage:not(.fd) #fdList,#ftPage:not(.fd) #fdBar,#ftPage:not(.fd) #fdW{display:none}#ftPage.fd .w{display:none}#ftPage.fd #ftKeep{bottom:auto;top:calc(var(--fy,0px) / var(--k,1) * -1 + 10px);left:auto;right:6px;transform:none}
-#fdList{position:absolute;left:30.5px;right:24px;top:calc((var(--st,0px) + 12px - var(--fy,0px)) / var(--k,1) + 127.5px);bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + 58px);overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}#fdList::-webkit-scrollbar{display:none}
+#fdList{position:absolute;left:30.5px;right:24px;top:calc((var(--st,0px) + 12px - var(--fy,0px)) / var(--k,1) + 127.5px);bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 52px);overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}#fdList::-webkit-scrollbar{display:none}
 #fdList .fw{font-size:14.8px;line-height:1.6;color:#b8b5b0;margin:0 0 30px}
-#fdList .fg{margin:-4px 0 24px}#fdList .fg button{display:flex;align-items:center;height:52px;width:100%;background:none;border:0;padding:0;font:inherit;font-size:15.7px;color:#faf9f6;text-align:left;cursor:pointer;transition:opacity .4s ease}#fdList .fg button.qa{margin-bottom:12px}#fdList .fg button.shut{opacity:.4}#fdList .fg i{width:72px;flex:none;display:flex;justify-content:center;margin:0 15px 0 -6px}#fdList .fg svg{display:block;overflow:visible}
+#fdList .fg{margin:-4px 0 24px}#fdList .fg button{display:flex;align-items:center;height:62px;width:100%;background:none;border:0;padding:0;font:inherit;font-size:15.7px;color:#faf9f6;text-align:left;cursor:pointer;transition:opacity .4s ease}#fdList .fg button.qa{margin-bottom:12px}#fdList .fg button.shut{opacity:.4}#fdList .fg i{width:72px;flex:none;display:flex;justify-content:center;margin:0 15px 0 -6px}#fdList .fg svg{display:block;overflow:visible}
 #fdList h4{font-size:11px;font-weight:400;letter-spacing:.06em;color:#6e6c69;margin:26px 0 12px}
 #fdList .fe{display:flex;gap:12px;margin:0 0 16px;font-size:14.8px;line-height:1.5;color:#b8b5b0}#fdList .fe .mk{flex:none;width:10px;color:#faf9f6;font-style:normal;text-align:center}
 #fdList .fe .tx{flex:1;min-width:0;overflow-wrap:anywhere}#fdList .by,#fdList .pv{display:block;font-size:11px;color:#6e6c69;margin-top:3px}
 #fdList .an{margin:8px 0 0;padding:0 0 0 12px;border-left:1px solid #3a3936;color:#faf9f6}
 #fdList .none{font-size:13px;color:#6e6c69}
-#fdBar{position:absolute;left:0;right:0;bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + 14px);display:flex;justify-content:flex-start;padding-left:30.5px;gap:30px;font-size:14.5px}#ftPage.fdw #fdBar{display:none}
+#fdBar{position:absolute;left:0;right:0;bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 6px);display:flex;justify-content:flex-start;padding-left:30.5px;gap:30px;font-size:14.5px}#ftPage.fdw #fdBar{display:none}
 #fdBar button,#fdW button{background:none;border:0;padding:10px 2px;font:inherit;color:#8a8784;cursor:pointer;transition:color .4s ease}#fdBar button:active,#fdW button:active,#fdW button.on{color:#faf9f6}
 #fdBar b{font-weight:400;color:#faf9f6;margin-right:6px}
 #fdW{position:absolute;left:0;top:calc(var(--fy,0px) / var(--k,1) * -1);width:360px;height:calc(var(--sh,844px) / var(--k,1));background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease;z-index:2}#fdW.on{opacity:1;pointer-events:auto}
@@ -43,7 +43,7 @@ const weekOf=at=>{try{return Math.max(1,window.referentFTWeekOf(at))}catch(e){re
 /* the line of four under field's words (Kevin, Dec 24, sketch 2): the school first, a little apart, then witness, droplets and stream,
    each with its name. One line's thickness whatever the sign's size; the stream widest, but only a little, the eye and the flower about equal.
    The school's name lives in one place: window.referentQAName (index.html) */
-const Z=.57,C='#faf9f6',sv=(w,h,q)=>`<svg width="${(w*Z).toFixed(1)}" height="${(h*Z).toFixed(1)}" viewBox="${-w/2} ${-h/2} ${w} ${h}">${q}</svg>`;
+const Z=.52,C='#faf9f6',sv=(w,h,q)=>`<svg width="${(w*Z).toFixed(1)}" height="${(h*Z).toFixed(1)}" viewBox="${-w/2} ${-h/2} ${w} ${h}">${q}</svg>`;
 const EYE=(()=>{const e=.82;return `<g transform="scale(${e})"><path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${C}" stroke="${C}" stroke-width="${(5/e).toFixed(2)}" stroke-linejoin="round"/><circle r="23" fill="#000"/></g>`})();
 const FLOWER=(()=>{const f=.74;return `<g transform="scale(${f})">`+[0,60,120,180,240,300].map(a=>`<path transform="rotate(${a}) translate(12.5 0)" d="M0 0L17.000 9.815A11.333 11.333 0 1 0 17.000 -9.815Z" fill="none" stroke="${C}" stroke-width="${(5/f).toFixed(2)}" stroke-linejoin="round"/>`).join('')+'</g>'})();
 /* the stream here: shorter and taller than its sign elsewhere, deeper waves, the two lines further apart (Kevin, Dec 24) */
