@@ -45,6 +45,7 @@ body.fresh #how span{color:var(--ink)}
 body.sit #how,body.sit #week{opacity:0;pointer-events:none}
 /* this week's 7 days, under the minutes: white when both sits are done, today with a white rim; they come after the first sit */
 #week{position:absolute;left:50%;top:345px;width:160px;margin-left:-80px;display:flex;justify-content:center;gap:10px;z-index:3;transition:opacity 1.6s ease}
+html.dl #week{visibility:hidden} /* the field test counts the days in small lines at the bottom (cue.js) */
 #week i{width:9px;height:9px;border-radius:50%;border:1.4px solid var(--dim);box-sizing:border-box;opacity:0;transition:opacity 1.2s ease,background .9s ease,border-color .9s ease}
 #week b{display:flex;flex-direction:column;gap:7px}#week b.one i+i{visibility:hidden}#week b.off i{opacity:0!important} /* a day is a column of 2 circles, one for each sit (Kevin, Dec 20) */
 #week.on i{opacity:1}#week i.done{background:var(--ink);border-color:var(--ink)}#week i.today{border-color:var(--ink)}
@@ -286,6 +287,7 @@ function chooseUI(on){$('kRing').style.opacity=on?0:1;$('cG').setAttribute('opac
 /* the tester's buttons */
 window.demoSign=()=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/3000);signFill(p);if(p<1)requestAnimationFrame(st);else setTimeout(()=>signFill(0),1400)};requestAnimationFrame(st)};
 window.restShort=()=>{short=!short;render()};
+window.finishNow=()=>{if(R)end(true);else completeDay()}; /* the workshop's finish now */
 window.completeDay=()=>{if(free())return;const t=today();if(!J.start)J.start=t;J.days[t]=Math.max(J.days[t]||0,2);J.m[t]=Math.max(J.m[t]||0,TOTAL());checkpoint();save();render()};
 window.nextDay=()=>{J.off=(J.off||0)+1;save();render()};
 window.resetRest=()=>{J={mins:20,start:null,days:{},m:{},cp:0,wk:0,number:1,off:0,seenHow:!!J.seenHow};$('week').dataset.was='';save();render()};
@@ -309,6 +311,6 @@ render();
  if(SIGN_STILL)['pointerdown','touchstart','mousedown'].forEach(t=>document.addEventListener(t,e=>{const a=area();if(!a||!a.contains(e.target))return;const p=e.touches?e.touches[0]:e;if(!p||!on(p))return;
    e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();if(t==='pointerdown')dim()},{capture:true,passive:false}))}
 </script>
-<script>document.write('<script src="cue.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>referentCue(()=>{try{return parent.referentFT&&parent.referentFT()?'20m':'12m'}catch(e){return '20m'}})</script>
+<script>document.write('<script src="cue.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>referentCue(()=>{try{return parent.referentFT&&parent.referentFT()?'20m':'12m'}catch(e){return '20m'}});referentDayLines('rest')</script>
 </body>
 </html>

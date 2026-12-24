@@ -27,8 +27,8 @@ const css=document.createElement('style');css.textContent=`
 #reflect form.wd{max-width:calc(420*var(--s));margin:12vh auto 0}#reflect form.wd input{width:100%;text-align:center;padding:9px 0;border-bottom:1px solid var(--grey);outline:none;user-select:text;-webkit-user-select:text}
 @media(max-width:620px){#reflect{padding-bottom:var(--foot);font-size:17px}#reflect h4,#reflect .by{font-size:14px}#reflect h4{margin:18px 0 4px}#reflect .e{padding:9px 0;gap:12px}#reflect .none,#reflect .say{font-size:16px}#reflect form.ln{flex-wrap:wrap;justify-content:flex-end;padding-left:12px;gap:6px 18px}#reflect form.ln textarea{flex:none;width:100%}#reflect form.ln .sm{font-size:16px}#reflect .pen{width:40px;height:40px;padding:9px}#reflect form.ln .ok{width:40px;height:40px;padding:7px}#reflect .add{font-size:16px;padding:16px 0 calc(env(safe-area-inset-bottom,0px) + 8px);gap:24px}#reflect .add svg{width:28px;height:36px}#reflect .add button{width:76px;padding:4px}}`;
 document.head.appendChild(css);
-const sunday=t=>{const d=new Date(t);d.setHours(12,0,0,0);d.setDate(d.getDate()-d.getDay());return d};
-const wk=t=>'week of '+sunday(t).toLocaleDateString('en-US',{month:'long',day:'numeric'}).toLowerCase();
+const monday=t=>{const d=new Date(t);d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d}; /* weeks run Monday to Sunday (Dec 24) */
+const wk=t=>'week of '+monday(t).toLocaleDateString('en-US',{month:'long',day:'numeric'}).toLowerCase();
 async function load(){try{const j=await A().ask('/field/all');E=j.entries||[];trouble=''}catch(e){trouble=e&&e.words?'words':'away'}draw();A().home()}
 async function post(path,body){if(busy)return;busy=true;try{const j=await A().ask(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(j.entries)E=j.entries;open=null;adding='';trouble=''}catch(e){trouble=e&&e.words?'words':'away'}busy=false;draw();A().home()}
 function entry(e){const q=e.kind==='q',ed=open===e.n;

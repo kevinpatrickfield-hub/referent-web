@@ -6,15 +6,15 @@ const WORDS='referent-workshop-speak'; /* the words only Kevin knows, checked by
 const DB='referent-workshop-talks',CUR='referent-workshop-talks-open',COPY=DB.split('-')[1]; /* home or workshop: each copy of the app has its own talks */
 const RATE=24000,FULL=600,LONGEST=44*60,PART=240000; /* a full cup is 10 minutes; a part is what's sent at once, 10 seconds */
 /* the lessons by number. A recording is saved, here and on the service, under its number, so a number never changes what it means.
-   WEEKS is the order they show in: one stage a week for 10 weeks (Kevin, Dec 24); to change the order, only WEEKS changes. wonder is dwell
-   now, under wonder's number; name (9), droplet (10) and stream (11) are new;
+   WEEKS is the order they show in: one stage a week for 12 weeks (Kevin, Dec 24); to change the order, only WEEKS changes. wonder is dwell
+   now, under wonder's number; name (9), droplet (10), stream (11), dream (12) and quale (13, the closing talk) are new;
    open, the old last week, only shows if something was recorded for it */
-const NAMES={1:'arrive',2:'become',3:'notice',4:'know',9:'name',5:'dwell',7:'flow',10:'droplet',6:'witness',11:'stream',8:'open'},WEEKS=[1,2,3,4,9,5,7,10,6,11],OPEN=8;let ORDER=WEEKS;
+const NAMES=referentCupWater.NAMES,WEEKS=[1,2,3,4,9,5,7,10,6,12,11,13],OPEN=8;let ORDER=WEEKS;
 const TALK='cup'; /* the talks' sign: a cup (Kevin, Dec 23); the drop is only for live Sundays */
 const INK='#0a0a0a'; /* ink on paper: guide.html's --ink */
 const TUFT=referentSign.svg('field',INK); /* from signs.js */ /* home's own (FT_FIELD) */
-const DRAWN={open:'bloom',dwell:'wonder'},svg=n=>n==='tuft'?TUFT:referentSign.svg(DRAWN[n]||n,INK);
-const sign=(n,done)=>{const d=referentSign.day(DRAWN[n]||n,INK,done);return d?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${d}</svg>`:svg(n)}; /* a lesson's sign as home draws it (Dec 24); flow and open have only one */
+const DRAWN=referentCupWater.DRAWN,FLOWER=`<svg viewBox="-50 -50 100 100" aria-hidden="true">${referentSign.academy(INK,0,.85)}</svg>`,svg=n=>n==='tuft'?TUFT:n==='quale'?FLOWER:referentSign.svg(DRAWN[n]||n,INK);
+const sign=(n,done)=>{if(n==='quale')return done?FLOWER.replace(/fill="none"/g,`fill="${INK}"`):FLOWER;const d=referentSign.day(DRAWN[n]||n,INK,done);return d?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${d}</svg>`:svg(n)}; /* a lesson's sign as home draws it (Dec 24); flow and open have only one */
 /* every sign is sized by how big it looks, not by its box (signs.js, fit), so a wide low one like name is never smaller than the rest */
 const fit=el=>{el.querySelectorAll('i.sg>svg').forEach(x=>referentSign.fit(x));deal(el)};
 /* on a phone nothing scrolls (Kevin, Dec 24): a list longer than the screen is dealt out in pages, whole lines only, turned by a swipe or by touching "1 of 3" at the bottom right.
@@ -79,9 +79,9 @@ const join=a=>{const b=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let o=0;for
 addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&words){if(!pending().length)list=null;sync()}});
 
 /* the Sundays: from the service, or worked out here until it answers */
-function sundays(){if(list)return list.sundays.filter(s=>s.at>now()).map(s=>s.key);const a=[],d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+((7-d.getDay())%7||(new Date().getHours()<8?0:7)));for(let i=0;i<12;i++){a.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));d.setDate(d.getDate()+7)}return a}
+function sundays(){if(list)return list.sundays.filter(s=>s.at>now()).map(s=>s.key);const a=[],d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+((7-d.getDay())%7||(new Date().getHours()<18?0:7)));for(let i=0;i<12;i++){a.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'));d.setDate(d.getDate()+7)}return a}
 const free=t=>sundays().filter(k=>!T.some(x=>x!==t&&(x.day===k||x.sent===k)));
-const isOut=t=>!!t.sent&&(list?(list.set.find(x=>x.take===t.id)||{at:1/0}).at<=now():Date.parse(t.sent+'T15:00:00Z')<=now());
+const isOut=t=>!!t.sent&&(list?(list.set.find(x=>x.take===t.id)||{at:1/0}).at<=now():Date.parse(t.sent+'T18:00:00')<=now());
 
 /* ---- the cup (cupwater.js): it fills as you speak ---- */
 const C=referentCupWater(R('canvas'),{paper:true});let shown=0,dim=0,last=0;
@@ -143,7 +143,7 @@ function line(){if(page!=='rec')return;let x='';const t=cur;
   else if(t.day&&trouble==='short')x='some of this can’t be read back on this computer. listen to it before you count on it.';
   else if(t.day)x=isOut(t)?'it’s out, since '+named(t.sent):t.sent===t.day?named(t.day):named(t.day)+(trouble==='words'?'':trouble==='away'?'<br>it’s safe here, and goes when the service can be reached.':' · on its way'+(pct&&!t.sent?', '+pct+'%':''));
   set(R('.say'),x)}
-function setTop(t){const e=R('.top'),l=NAMES[lesson],h='<i class="sg">'+sign(l,!!(t&&t.day))+'</i>'+l;if(e.dataset.h===h)return;e.dataset.h=h;e.innerHTML=h;e.style.opacity=1;fit(e)}
+function setTop(){const e=R('.top'),l=NAMES[lesson];C.face(lesson);if(e.dataset.h===l)return;e.dataset.h=l;e.textContent=l;e.style.opacity=1} /* its sign is on the cup, and only there (Kevin, Dec 24) */
 function show(){ORDER=of(OPEN).length?WEEKS.concat(OPEN):WEEKS;if(page==='home')home();if(page==='field')field();if(page==='reflect'&&window.guideReflect)guideReflect.draw();if(page==='stream'&&window.guideStream)guideStream.draw();if(page==='witness'&&window.guideWitness)guideWitness.draw();if(page==='incense'&&window.guideIncense)guideIncense.draw();if(page==='talks')talks();if(page==='takes')takes();if(page!=='rec')return;const t=cur,need=t&&trouble==='words'&&(t.day!==t.sent||t.back),out=t&&isOut(t);
   setTop(t);line();
   set(R('.acts'),s==='rec'?'':s==='play'?B('stop','stop'):!t?'':need?`<form><input type="password" autocomplete="current-password" placeholder="${tried?'those aren’t the words':'your words'}" aria-label="your words"></form>`:t.back?'':
