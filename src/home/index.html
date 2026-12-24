@@ -163,7 +163,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.81',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.82',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -255,7 +255,7 @@ const FT=()=>!!H.ft;window.referentFT=FT;
 const AKEY=()=>FT()?'referent-home-ft-arrive':'referent-home-arrive'; /* the field test's arrive has its own journey, so the workshop's own is untouched */
 const ftKey=(t=new Date())=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
 const ftNum=k=>{const [y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
-window.referentFTDay=()=>ftDay();const ftDay=()=>H.ftStart?Math.max(0,ftNum(ftKey())-ftNum(H.ftStart)):0,ftWeek=()=>Math.floor(ftDay()/7),ftIn=()=>FT()&&H.ftStart?ftNum(H.ftStart)-ftNum(ftKey()):0; /* ftIn: days until it begins */
+window.referentFTDay=()=>ftDay();const ftDay=()=>H.ftStart?Math.max(0,ftNum(ftKey())-ftNum(H.ftStart)):0,ftWeek=()=>Math.floor(ftDay()/7),ftIn=()=>{if(!FT()||!H.ftStart)return 0;const [y,m,d]=H.ftStart.split('-').map(Number);return new Date(y,m-1,d)-Date.now()}; /* ftIn: until it begins, in ms: midnight on this phone's own clock */
 const FT_CENTRE_GREY=false; /* true keeps the centre grey after field too (the 3.20 look) */
 const FT_ORDER=['arrive','begin','look','rest','name','ask','flow','droplet','witness','dream','stream','quale']; /* twelve weeks, one stage each (Kevin, Dec 24): arrive, become, notice, know, name, dwell, flow, droplet, witness, dream, stream, quale. Whatever has opened stays open, so there's always time to catch up. Reflect, incense and the cup are there from the start; stream's vote is open to everyone early. Quale's week has the closing talk and no new practice */
 /* the first Monday of the field test, the same for everyone: 'YYYY-MM-DD', a Monday. '' until Kevin chooses it: each phone then counts from its own first open.
@@ -680,7 +680,7 @@ function ftRender(){try{document.body.classList.toggle('ft',FT());if(!FT())retur
   if(ftIn()>0&&!H.all)return;if(!H.ftSprout&&!$('opening')&&!H.ftWait&&!H.open&&!window.referentCountdown.on())ftSprout()}catch(e){}}
 /* before the first Monday: the countdown, over everything (countdown.js). ftWait: this phone has waited, so on the Monday it goes straight into arrive */
 function ftCount(){if(!FT())return;const n=H.all?0:ftIn();if(n>0&&!H.ftWait){H.ftWait=1;save()}referentCountdown.check(n,!!H.ftWait&&n<=0&&!H.all)}
-referentCountdown.set({stage:$('stage'),field:ftFieldSvg(),arrive:()=>make(APPS[0]),begin:()=>{if(H.ftWait){delete H.ftWait;H.ftField=1;save()}render();open(APPS[0])}});
+referentCountdown.set({stage:$('stage'),field:ftFieldSvg(),arrive:()=>make(APPS[0]),check:()=>render(),begin:()=>{if(H.ftWait){delete H.ftWait;H.ftField=1;save()}render();open(APPS[0])}});
 /* the sprout, once: incense and the cup fade in grey, then field grows in white, blade by blade. The centre stays grey */
 function ftSprout(){H.ftSprout=1;save();const r=$('ftRow');
   r.querySelectorAll('#ftInc svg,#ftCup svg').forEach((el,i)=>el.animate([{opacity:0},{opacity:.22}],{duration:1400,delay:300+i*500,fill:'backwards',easing:'ease-in-out'}));
