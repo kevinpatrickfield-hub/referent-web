@@ -8,7 +8,7 @@ let S=null,trouble='',busy=false;
 const css=document.createElement('style');css.textContent=`
 #incense{padding-bottom:110px}#incense .list{max-width:var(--col);margin:0 auto}
 #incense .ln{display:flex;align-items:flex-start;gap:calc(40*var(--s));padding:calc(26*var(--s)) 0;border-top:1px solid var(--line);font-size:calc(22*var(--s));line-height:1.45;color:var(--grey)}#incense .list>.ln:first-child{border-top:0}
-#incense .ln p{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}#incense .ln.wait p{color:var(--ink);font-size:calc(29*var(--s));line-height:1.4}#incense .ln.next p{color:#b8b5b0}
+#incense .ln p{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}#incense .ln.wait p{color:var(--ink);font-size:calc(29*var(--s));line-height:1.4}#incense .ln.next p{color:var(--soft)}
 #incense .ln span{flex:none;display:flex;gap:calc(26*var(--s));font-size:calc(20*var(--s));line-height:1.6}#incense .ln.wait span{padding-top:calc(5*var(--s))}#incense .ln button{padding:0 calc(4*var(--s))}#incense .ln .y{color:var(--ink)}
 #incense .none,#incense .say{color:var(--grey);font-size:calc(21*var(--s))}#incense .say{margin-top:calc(30*var(--s))}#incense .rest{margin-top:calc(70*var(--s))}
 #incense form.wd{max-width:calc(420*var(--s));margin:12vh auto 0}#incense form.wd input{width:100%;text-align:center;padding:9px 0;border-bottom:1px solid var(--grey);outline:none;user-select:text;-webkit-user-select:text}

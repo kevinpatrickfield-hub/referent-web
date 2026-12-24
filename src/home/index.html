@@ -130,6 +130,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
         <span class="nm tSamH">sample gallery</span><span><button class="tSam" data-c="7">7 s</button> <button class="tSam" data-c="10">10 s</button> <button class="tSam" data-c="20">20 s</button></span>
         <div id="tVers"></div>
       </div>
+      <button id="tKeep">save · restore</button> <!-- also here (Dec 24): on a brand new copy, field, where it lives, can't be reached yet -->
       <button id="tClose">close</button>
       <div class="tApart">
         <button id="tReset">reset everything</button>
@@ -158,7 +159,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.75',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.77',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -540,6 +541,7 @@ const resetAll=async dreams=>{
   H={all:false,tester:false};save();referentResearch.reset();$('tResetAsk').hidden=true;$('tReset').hidden=false;$('test').hidden=true;window.referentHome()};
 $('tResetYes').onclick=()=>resetAll(false);$('tResetDreams').onclick=()=>resetAll(true);
 $('tMore').onclick=()=>{const b=$('tMoreBox');b.hidden=!b.hidden;$('tMore').setAttribute('aria-expanded',String(!b.hidden));$('tMore').textContent=b.hidden?'more settings':'fewer settings'};
+$('tKeep').onclick=()=>{$('tClose').click();$('ftKeep').click()};
 $('tClose').onclick=()=>{$('test').hidden=true;$('tResetAsk').hidden=true;$('tReset').hidden=false};
 $('tResearch').onclick=()=>{$('test').hidden=true;referentResearch.page()};
 /* dream mode (Dec 22; night.js): origin folds into the eye at night, and the closed eye is the first thing in the morning */

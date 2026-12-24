@@ -18,7 +18,7 @@ The Light Phone version lives in a separate repository.
 There are two copies of the app on the site, and they can be on different versions.
 
 - **The field copy**, `home/`, `flow/` and `dream/` (kevinpatrickfield-hub.github.io/referent-web/home/), is where real journeys are kept. It changes only when Kevin says a version is ready.
-- **The workshop**, `workshop/` (…/referent-web/workshop/home/), is where everything new is tried. It has its own saved data, a black-on-white icon, the name "workshop" on the home screen, and "workshop" at the top right of its home page.
+- **The workshop**, `workshop/` (…/referent-web/workshop/home/), is where everything new is tried. It has its own saved data, its own icon (origin's sign, off-white on black), the name "origin" on the home screen, and "workshop" at the top right of its home page.
 
 **The rule for every change:**
 

@@ -8,21 +8,21 @@
 const A=()=>window.guideAPI,$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const PEN='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8-4 1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 /* ask and note, as the phone's reflect draws them (field.js) */
-const ASK=referentSign.mark('ask'); /* from signs.js */
-const NOTE=referentSign.mark('note'); /* from signs.js */
+const ASK=referentSign.mark('ask','#0a0a0a'); /* from signs.js */
+const NOTE=referentSign.mark('note','#0a0a0a'); /* from signs.js */
 const CHECK='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let E=null,open=null,adding='',trouble='',busy=false;
 const css=document.createElement('style');css.textContent=`
 #reflect{padding-bottom:calc(210*var(--s));font-size:calc(25*var(--s));line-height:1.45}#reflect .list{max-width:var(--col);margin:0 auto}
 #reflect h4{font-size:calc(18*var(--s));font-weight:400;letter-spacing:.03em;color:var(--grey);margin:calc(40*var(--s)) 0 calc(12*var(--s))}
-#reflect .e{display:flex;gap:calc(20*var(--s));padding:calc(14*var(--s)) 0;color:#b8b5b0}#reflect .e.wait{color:var(--ink)}#reflect .e .mk{flex:none;width:calc(18*var(--s));text-align:center;color:var(--ink);font-style:normal}#reflect .e .tx{flex:1;min-width:0;overflow-wrap:anywhere}
-#reflect .by{display:block;font-size:calc(18*var(--s));color:var(--grey);margin-top:3px}#reflect .an{margin-top:calc(12*var(--s));padding-left:calc(20*var(--s));border-left:2px solid #4a4845;color:var(--ink);display:flex;gap:10px}#reflect .an>div{flex:1}
+#reflect .e{display:flex;gap:calc(20*var(--s));padding:calc(14*var(--s)) 0;color:var(--soft)}#reflect .e.wait{color:var(--ink)}#reflect .e .mk{flex:none;width:calc(18*var(--s));text-align:center;color:var(--ink);font-style:normal}#reflect .e .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+#reflect .by{display:block;font-size:calc(18*var(--s));color:var(--grey);margin-top:3px}#reflect .an{margin-top:calc(12*var(--s));padding-left:calc(20*var(--s));border-left:2px solid var(--edge);color:var(--ink);display:flex;gap:10px}#reflect .an>div{flex:1}
 #reflect .pen{flex:none;width:calc(44*var(--s));height:calc(44*var(--s));padding:calc(7*var(--s));margin-top:calc(-4*var(--s));color:var(--grey)}#reflect .pen svg{width:100%;height:100%}#reflect .wait>.pen,#reflect .pen:hover{color:var(--ink)}
-#reflect form.ln{display:flex;align-items:flex-end;gap:calc(18*var(--s));margin-top:calc(12*var(--s));padding-left:calc(20*var(--s));border-left:2px solid #4a4845}
+#reflect form.ln{display:flex;align-items:flex-end;gap:calc(18*var(--s));margin-top:calc(12*var(--s));padding-left:calc(20*var(--s));border-left:2px solid var(--edge)}
 #reflect form.ln textarea{flex:1;background:none;border:0;border-bottom:1px solid var(--grey);color:var(--ink);font:inherit;resize:none;outline:none;user-select:text;-webkit-user-select:text}
 #reflect form.ln .ok{width:calc(44*var(--s));height:calc(44*var(--s));padding:calc(6*var(--s));color:var(--ink)}#reflect form.ln .ok svg{width:100%;height:100%}#reflect form.ln .sm{font-size:calc(20*var(--s));padding:6px 0}
 #reflect .none,#reflect .say{color:var(--grey);font-size:calc(21*var(--s));margin-top:calc(30*var(--s))}
-#reflect .add{position:fixed;left:0;right:0;bottom:0;padding:calc(50*var(--s)) 0 calc(20*var(--s));background:linear-gradient(transparent,#000 55%);display:flex;justify-content:center;gap:calc(56*var(--s));font-size:calc(21*var(--s));pointer-events:none}#reflect .add button{pointer-events:auto;padding:10px 4px;width:calc(110*var(--s))}#reflect .add svg{width:calc(56*var(--s));height:calc(73*var(--s));margin:0 auto calc(8*var(--s))}
+#reflect .add{position:fixed;left:0;right:0;bottom:0;padding:calc(50*var(--s)) 0 calc(20*var(--s));background:linear-gradient(rgba(244,242,236,0),var(--paper) 55%);display:flex;justify-content:center;gap:calc(56*var(--s));font-size:calc(21*var(--s));pointer-events:none}#reflect .add button{pointer-events:auto;padding:10px 4px;width:calc(110*var(--s))}#reflect .add svg{width:calc(56*var(--s));height:calc(73*var(--s));margin:0 auto calc(8*var(--s))}
 #reflect .bl{z-index:1}
 #reflect form.wd{max-width:calc(420*var(--s));margin:12vh auto 0}#reflect form.wd input{width:100%;text-align:center;padding:9px 0;border-bottom:1px solid var(--grey);outline:none;user-select:text;-webkit-user-select:text}
 @media(max-width:620px){#reflect{padding-bottom:var(--foot);font-size:17px}#reflect h4,#reflect .by{font-size:14px}#reflect h4{margin:18px 0 4px}#reflect .e{padding:9px 0;gap:12px}#reflect .none,#reflect .say{font-size:16px}#reflect form.ln{flex-wrap:wrap;justify-content:flex-end;padding-left:12px;gap:6px 18px}#reflect form.ln textarea{flex:none;width:100%}#reflect form.ln .sm{font-size:16px}#reflect .pen{width:40px;height:40px;padding:9px}#reflect form.ln .ok{width:40px;height:40px;padding:7px}#reflect .add{font-size:16px;padding:16px 0 calc(env(safe-area-inset-bottom,0px) + 8px);gap:24px}#reflect .add svg{width:28px;height:36px}#reflect .add button{width:76px;padding:4px}}`;
