@@ -133,7 +133,7 @@ body.picking #pnow{opacity:0}
   <div id="holdF"></div>
   <div id="go"><div class="big" id="gobig"></div></div>
   <div id="pbox"><div id="pline"></div><div id="seq"></div><div id="total"></div><div id="sizes"></div>
-    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">dwell</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="qq"><span class="on"></span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div></div>
+    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">dwell</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="mv"><span data-v="0">walk</span><span data-v="1">stretch</span><span data-v="2">tidy</span></div><div class="sw" id="qq"><span class="on"></span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div></div>
   <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
   <div id="nmrow"></div>
   <div id="rseq"></div>
@@ -201,13 +201,15 @@ function blocks(f,size,tog){
 const WN7=['gaze','name','pour','drift','ask','dwell','echo','gaze'];
 const FULL_ID={gaze:'gaze',name:'note',pour:'stream',drift:'drift',ask:'ask1',dwell:'share',echo:'echo'}; /* wonder's practices by the names the flow shows */
 const WIT7=['gaze','name','dwell','echo','drift','ask','follow']; /* witness's seven, as its picker names them */
+const MOVES=['walk','stretch','tidy'];
 function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
   if(f.wit&&x[0]==='witness')return WIT7[pick(FLOWS.indexOf(f)).wp||0];
   if(x[0]==='wonder'||x[0]==='witness')return f.n==='dissolve'?(f.wn||WN7)[w++]:f.n==='loom'?'ask':x[0];
   if(x[0]!=='become')return x[0];
   if(x[2]&&x[2].touch)return 'outside';
   if(x[2]&&x[2].k)return 'walk';
-  if(f.n==='loom'||f.n==='still · moving')return 'become';
+  if(f.n==='still · moving')return MOVES[pick(FLOWS.indexOf(f)).mv||0]; /* what the moving is, chosen before it begins, the same all three times (Kevin, Dec 24) */
+  if(f.n==='loom')return 'become';
   if(x[1]>=60)return 'lunch';
   if(f.n==='retreat')return (k++)%2?'walk':'tea';
   if(f.n==='dissolve')return (k++)%2?'tea':'walk';
@@ -311,10 +313,12 @@ function renderPage(){
   $('seq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k&&x[0]!=='notice'?`<span class="k">${sv('notice','#808080')}×${x[2].k}</span>`:''}${x[0]==='notice'&&x[2]&&x[2].k>1?`<span class="k">×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */
   $('total').textContent=len(total(b));$('pline').textContent=f.t||'';
   if(pick(cur).wp==null)pick(cur).wp=0;
-  [['who','tog'],['pace','day'],['wp','wp']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
+  if(p.mv==null)p.mv=0;
+  [['who','tog'],['pace','day'],['wp','wp'],['mv','mv']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
   /* together matters only where there is wonder to swap for witness */
   $('wp').style.display=f.wit?'':'none';
+  $('mv').style.display=f.n==='still · moving'?'':'none'; /* still · moving: walk, stretch or tidy (Kevin, Dec 24); walk unless chosen */
   /* no unbroken or woven (Kevin, Dec 22): a flow runs in one go; a woven day already under way carries on */
   $('pace').style.display='none';if(p.day&&!dayOn(cur)){p.day=0;save()}
   /* one question through the flow (Kevin, Dec 21): a tap steps from each practice's own root question through the 7, carried through every part that asks */
