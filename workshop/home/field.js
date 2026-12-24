@@ -1,8 +1,8 @@
 /* field (field test no. 1, Kevin, Dec 23-24): the group's questions and notes, behind the tuft on home. Field holds only these; the
    cup holds the talks and incense the quotes. One shared page, grouped by week, no names. Two kinds, marked beside each entry:
    ? a question, · a note. At the bottom, two plain words: "? ask a question" and ". leave a note". Either can be kept private,
-   by choosing between "everyone" and "only kevin", both always shown, the chosen one white (Dec 24). Kevin answers questions under them, signed "kevin", from the field
-   guide; notes never get a reply, and nothing else can be done to an entry.
+   by choosing between "everyone" and "only kevin", both always shown, the chosen one white (Dec 24). Kevin answers questions under them, in italics, from the field
+   guide; notes never get a reply. Your own can be switched between everyone and only kevin at any time, and nothing else can be done to an entry.
    The service is referent-light's droplet (src/field.js). What leaves the phone: what's written, and this phone's random id, so
    its own private entries can be shown back to it; the service keeps only a hash of the id and never says who wrote what.
    Saved here: the id (referent-home-field-id) and the last page the service gave (referent-home-field), to show when offline.
@@ -11,7 +11,8 @@
 const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8787':'https://referent-droplet.kevinpatrickfield.workers.dev';
 const K='referent-workshop-field',IDK=K+'-id',COPY=K.split('-')[1],MAX=400,POLL=60e3;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-let S={entries:[]};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+let S={entries:[],seen:null};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+if(!S.seen){S.seen={};S.entries.forEach(e=>{if(e.answer)S.seen[e.n]=e.answered})} /* which answers this phone has shown */
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const id=(()=>{let v='';try{v=localStorage.getItem(IDK)||''}catch(e){}if(!/^[a-z0-9]{24}$/.test(v)){const a=new Uint8Array(24);crypto.getRandomValues(a);v=[...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');try{localStorage.setItem(IDK,v)}catch(e){}}return v})();
 let page=null,timer=0,kind='',priv=false,sending=false,mode='f'; /* mode: 'f' field (the words and the line of four), 'r' reflect (the group's questions and notes) */
@@ -24,7 +25,7 @@ const css=document.createElement('style');css.textContent=`
 #fdList .fg{margin:-4px 0 24px}#fdList .fg button{display:flex;align-items:center;height:92px;width:100%;background:none;border:0;padding:0;font:inherit;font-size:15.7px;color:#faf9f6;text-align:left;cursor:pointer;transition:opacity .4s ease}#fdList .fg button.qa{margin-bottom:12px}#fdList .fg button.shut{opacity:.4}#fdList .fg i{width:72px;flex:none;display:flex;justify-content:center;margin:0 15px 0 -6px}#fdList .fg svg{display:block;overflow:visible}
 #fdList h4{font-size:11px;font-weight:400;letter-spacing:.06em;color:#6e6c69;margin:26px 0 12px}
 #fdList .fe{display:flex;gap:12px;margin:0 0 16px;font-size:14.8px;line-height:1.5;color:#b8b5b0}#fdList .fe .mk{flex:none;width:10px;color:#faf9f6;font-style:normal;text-align:center}
-#fdList .fe .tx{flex:1;min-width:0;overflow-wrap:anywhere}#ftPage.fr #fdList .fe{background:#141312;border-radius:14px;padding:13px 16px 13px 14px;margin:0 0 10px;color:#e6e3dd}#ftPage.fr #fdList .fe .an{border-left:0;padding-left:0;margin-top:8px;color:#faf9f6} /* each question with its answer on one card, a darker grey, off-white words (Kevin, Dec 24) */#fdList .by,#fdList .pv{display:block;font-size:11px;color:#6e6c69;margin-top:3px}
+#fdList .fe .tx{flex:1;min-width:0;overflow-wrap:anywhere}#ftPage.fr #fdList .fe{background:#141312;border-radius:14px;padding:13px 16px 13px 14px;margin:0 0 10px;color:#e6e3dd}#ftPage.fr #fdList .fe .an{border-left:0;padding-left:20px;margin-top:8px;color:#faf9f6;font-style:italic;font-weight:300}#ftPage.fr #fdList .fe{position:relative}#ftPage.fr #fdList .fe.my{padding-top:32px}#fdList .to{position:absolute;top:0;right:0;padding:9px 16px 11px 28px;background:none;border:0;font:inherit;font-size:11.5px;line-height:1.4;color:#8a8784;cursor:pointer}#fdList .wkl{display:block;width:100%;text-align:left;background:none;border:0;font:inherit;font-size:11px;letter-spacing:.06em;color:#8a8784;padding:14px 0;cursor:pointer} /* each question with its answer on one card, a darker grey, off-white words (Kevin, Dec 24) */#fdList .by,#fdList .pv{display:block;font-size:11px;color:#6e6c69;margin-top:3px}
 #fdList .an{margin:8px 0 0;padding:0 0 0 12px;border-left:1px solid #3a3936;color:#faf9f6}
 #fdList .none{font-size:13px;color:#6e6c69}
 #ftPage.fd:not(.fr) #fdBar{display:none!important}#ftPage.fd:not(.fr) #fdList{bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 6px)}#ftPage.fr #fdList{bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 152px)!important;top:calc((var(--st,0px) + 28px - var(--fy,0px)) / var(--k,1) + 104px)} /* field holds the line of four; reflect holds the entries and ask · note (Kevin, Dec 24) */
@@ -53,12 +54,20 @@ const DROP=()=>{try{return window.referentSign.g('droplet',C)}catch(e){return ''
 function line(){const q=k=>{try{return window.referentFieldState(k)}catch(e){return true}};const n=window.referentQAName||'';
   const R=[['reflect',sv(92,32,SAW(),.64),'reflect'] /* first (Kevin, Dec 24): ask a question and leave a note live behind it */,/* Quale Academy left field (Kevin, Dec 24: "a different thing"); its page stays, with nothing leading to it for now */['witness',sv(80,50,EYE,.725),'witness'],['droplet',sv(50,70,DROP(),.6),'droplet'],['stream',sv(80,50,STREAMG(),.725),'stream'] /* the droplet about as tall as the stream, with the same line (Kevin, Dec 24: "just too big"). The size is a style, since #ftPage's rule for every sign overrides a width attribute and had drawn all three in one box */];
   return '<div class="fg">'+R.map(([k,g,t])=>`<button data-k="${k}" class="${k==='qa'?'qa ':''}${q(k)?'':'shut'}"><i>${g}</i><span>${esc(t)}</span></button>`).join('')+'</div>'}
+/* one entry on its card. Your own says who sees it, in the corner, and a touch on that changes it; everyone else's is always for everyone, so it says nothing.
+   Kevin's answer is under it, further in, in italics (Kevin, Dec 24) */
+const openW=new Set();
+function card(e){return `<div class="fe${e.mine?' my':''}"><i class="mk">${e.kind==='q'?'?':'·'}</i><div class="tx">${esc(e.text)}${e.host?'<span class="by">kevin</span>':''}${e.answer?`<div class="an">${esc(e.answer)}</div>`:''}${e.held&&!e.private?'<span class="pv">only you see the answer</span>':''}</div>${e.mine?`<button class="to" data-n="${e.n}" aria-label="who sees this: ${e.private?'only kevin':'everyone'}. change it">${e.no?'not changed':e.private?'only kevin':'everyone'}</button>`:''}</div>`}
+async function turn(n){const e=S.entries.find(x=>x.n===n);if(!e||sending)return;sending=true;e.private=!e.private;delete e.no;draw();let ok=false;
+  try{ok=(await fetch(SERVER+'/field/private?copy='+COPY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,n,private:e.private})})).ok}catch(_){}
+  sending=false;if(ok){await pull();return}e.private=!e.private;e.no=1;draw();setTimeout(()=>{delete e.no;draw()},2200)}
 function draw(){if(!page)return;const L=$('#fdList');if(!L)return;const keep=L.scrollTop;
   const words=(window.FT_FIELD_WORDS||[]).map(esc).join('<br>').split('<br><br>').map(x=>`<p class="fw">${x}</p>`).join(''),sub=window.FT_FIELD_SUB?`<p class="fsub">${esc(window.FT_FIELD_SUB)}</p>`:'';
   const by={};S.entries.forEach(e=>{const w=weekOf(e.at);(by[w]=by[w]||[]).push(e)});
-  const ws=Object.keys(by).map(Number).sort((a,b)=>a-b);
+  const W=weekOf(Date.now()),ws=Object.keys(by).map(Number).sort((a,b)=>b-a); /* this week first and open; each week that's over is one line, newest first, that a tap opens and closes (Kevin, Dec 24) */
+  if(mode==='r'){let n=0;S.entries.forEach(e=>{const w=weekOf(e.at);if(e.answer&&S.seen[e.n]!==e.answered){if(w<W)openW.add(w);S.seen[e.n]=e.answered;n=1}});if(n)save()} /* a week with an answer this phone hasn't seen opens by itself */
   if(mode==='f'){L.innerHTML=sub+(words?`<div class="fws">${words}</div>`:'')+line();L.scrollTop=keep;return}
-  L.innerHTML='<div class="frTop"></div>' /* kept for the check-in, which may sit here with its switch (Kevin, Dec 24); empty until that's settled */+(ws.length?ws.map(w=>`<h4>week ${w}</h4>`+by[w].map(e=>`<div class="fe"><i class="mk">${e.kind==='q'?'?':'·'}</i><div class="tx">${esc(e.text)}${e.host?'<span class="by">kevin</span>':''}${e.private?'<span class="pv">only kevin sees this</span>':''}${e.answer?`<div class="an">${esc(e.answer)}<span class="by">kevin</span></div>`:''}</div></div>`).join('')).join(''):'<p class="none">nothing here yet.</p>');
+  L.innerHTML='<div class="frTop"></div>' /* kept for the check-in, which may sit here with its switch (Kevin, Dec 24); empty until that's settled */+(ws.length?ws.map(w=>{const past=w<W,on=!past||openW.has(w);return (past?`<button class="wkl" data-wk="${w}" aria-expanded="${on}">week ${w}</button>`:`<h4>week ${w}</h4>`)+(on?by[w].map(card).join(''):'')}).join(''):'<p class="none">nothing here yet.</p>');
   L.scrollTop=keep;
   const b=$('#fdBar');if(b)b.hidden=!canWrite()}
 const canWrite=()=>{try{return !!window.referentFieldCanWrite()}catch(e){return true}};
@@ -66,7 +75,7 @@ const canWrite=()=>{try{return !!window.referentFieldCanWrite()}catch(e){return 
 async function pull(){try{const r=await fetch(SERVER+'/field?copy='+COPY+'&id='+id,{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.entries)){S.entries=j.entries;save();draw()}}catch(e){}}
 function build(){
   if(!$('#fdList')){const l=document.createElement('div');l.id='fdList';page.appendChild(l);
-    l.addEventListener('click',e=>{const b=e.target.closest('.fg button');if(!b)return;e.stopPropagation();try{window.referentFieldGo(b.dataset.k,b)}catch(_){}})}
+    l.addEventListener('click',e=>{const c=e.target.closest('.wkl,.to');if(c){e.stopPropagation();if(c.dataset.n)turn(+c.dataset.n);else{const w=+c.dataset.wk;openW.has(w)?openW.delete(w):openW.add(w);draw()}return}const b=e.target.closest('.fg button');if(!b)return;e.stopPropagation();try{window.referentFieldGo(b.dataset.k,b)}catch(_){}})}
   if(!$('#fdBar')){const b=document.createElement('div');b.id='fdBar';b.innerHTML='<button data-k="q" aria-label="ask a question"><i>'+window.referentSign.mark('ask')+'</i><span>ask</span></button><button data-k="n" aria-label="leave a note"><i>'+window.referentSign.mark('note')+'</i><span>note</span></button>' /* drawn as signs, the size of field's, one word under each (Kevin, Dec 24: "much bigger") */;page.appendChild(b);
     b.querySelectorAll('button').forEach(x=>x.onclick=e=>{e.stopPropagation();write(x.dataset.k)})}
   if(!$('#fdW')){const w=document.createElement('div');w.id='fdW';w.innerHTML='<p class="q"></p><p class="say" aria-live="polite"></p><textarea maxlength="'+MAX+'" enterkeyhint="done"></textarea><div class="acts"><span class="who"><button class="ev on">everyone</button><button class="pv">only kevin</button></span><button class="cx">cancel</button><button class="ok">keep</button></div>';page.appendChild(w);
@@ -87,7 +96,7 @@ async function send(){if(sending)return;const w=$('#fdW'),t=w.querySelector('tex
   sending=false}
 
 window.referentField={id, /* stream.js votes with it too */
-  open(el,m){page=el;mode=m==='r'?'r':'f';el.classList.add('fd');el.classList.toggle('fr',mode==='r');build();unwrite();draw();pull();clearInterval(timer);timer=setInterval(()=>{if(page&&page.classList.contains('on')&&!document.hidden)pull()},POLL)},
+  open(el,m){page=el;mode=m==='r'?'r':'f';openW.clear();el.classList.add('fd');el.classList.toggle('fr',mode==='r');build();unwrite();draw();pull();clearInterval(timer);timer=setInterval(()=>{if(page&&page.classList.contains('on')&&!document.hidden)pull()},POLL)},
   close(){if(!page)return;unwrite();page.classList.remove('fd','fr');clearInterval(timer);page=null},
   busy(){const w=$('#fdW');return !!(w&&w.classList.contains('on'))}};
 })();

@@ -1,7 +1,7 @@
 /* field guide · reflect (Kevin, Dec 23-24; inside field, as on the phone): the group's questions and notes as everyone sees them, with Kevin's tools. A small pen
    beside each question without an answer opens a line under it; the check mark at the line's end adds the answer for everyone
    (for a private question, only for the one who asked), "cancel" closes it. The pen beside an answer reopens it with its words;
-   "take back" removes it, and the question waits again. Answers and Kevin's own entries are signed "kevin"; everyone else's are
+   "take back" removes it, and the question waits again. Answers are in italics, and Kevin's own entries are signed "kevin"; everyone else's are
    unsigned, and private ones say "only you", with no way to know who wrote them. Kevin can also ask or note, from the bottom.
    Needs guide.js (window.guideAPI) for the words and the service. */
 {
@@ -16,7 +16,7 @@ const css=document.createElement('style');css.textContent=`
 #reflect{padding-bottom:calc(210*var(--s));font-size:calc(25*var(--s));line-height:1.45}#reflect .list{max-width:var(--col);margin:0 auto}
 #reflect h4{font-size:calc(18*var(--s));font-weight:400;letter-spacing:.03em;color:var(--grey);margin:calc(40*var(--s)) 0 calc(12*var(--s))}
 #reflect .e{display:flex;gap:calc(20*var(--s));padding:calc(14*var(--s)) 0;color:var(--soft)}#reflect .e.wait{color:var(--ink)}#reflect .e .mk{flex:none;width:calc(18*var(--s));text-align:center;color:var(--ink);font-style:normal}#reflect .e .tx{flex:1;min-width:0;overflow-wrap:anywhere}
-#reflect .by{display:block;font-size:calc(18*var(--s));color:var(--grey);margin-top:3px}#reflect .an{margin-top:calc(12*var(--s));padding-left:calc(20*var(--s));border-left:2px solid var(--edge);color:var(--ink);display:flex;gap:10px}#reflect .an>div{flex:1}
+#reflect .by{display:block;font-size:calc(18*var(--s));color:var(--grey);margin-top:3px}#reflect .an{margin-top:calc(12*var(--s));padding-left:calc(20*var(--s));border-left:2px solid var(--edge);color:var(--ink);display:flex;gap:10px}#reflect .an>div{flex:1}#reflect .an em{font-style:italic;font-weight:300}#reflect .sh{margin-left:14px;padding:6px;color:var(--ink)}
 #reflect .pen{flex:none;width:calc(44*var(--s));height:calc(44*var(--s));padding:calc(7*var(--s));margin-top:calc(-4*var(--s));color:var(--grey)}#reflect .pen svg{width:100%;height:100%}#reflect .wait>.pen,#reflect .pen:hover{color:var(--ink)}
 #reflect form.ln{display:flex;align-items:flex-end;gap:calc(18*var(--s));margin-top:calc(12*var(--s));padding-left:calc(20*var(--s));border-left:2px solid var(--edge)}
 #reflect form.ln textarea{flex:1;background:none;border:0;border-bottom:1px solid var(--grey);color:var(--ink);font:inherit;resize:none;outline:none;user-select:text;-webkit-user-select:text}
@@ -33,7 +33,7 @@ async function load(){try{const j=await A().ask('/field/all');E=j.entries||[];tr
 async function post(path,body){if(busy)return;busy=true;try{const j=await A().ask(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(j.entries)E=j.entries;open=null;adding='';trouble=''}catch(e){trouble=e&&e.words?'words':'away'}busy=false;draw();A().home()}
 function entry(e){const q=e.kind==='q',ed=open===e.n;
   const ans=ed?`<form class="ln" data-n="${e.n}"><textarea rows="2" maxlength="1200" placeholder="answer">${esc(e.answer)}</textarea>${e.answer?'<button type="button" class="sm" data-x="back">take back</button>':''}<button type="button" class="sm" data-x="cancel">cancel</button><button class="ok" aria-label="add the answer">${CHECK}</button></form>`
-    :e.answer?`<div class="an"><div>${esc(e.answer)}<span class="by">kevin</span></div><button class="pen" data-p="${e.n}" aria-label="change the answer">${PEN}</button></div>`:'';
+    :e.answer?`<div class="an"><div><em>${esc(e.answer)}</em>${e.held&&!e.private?`<span class="by">only they see the answer<button class="sh" data-share="${e.n}">share</button></span>`:''}</div><button class="pen" data-p="${e.n}" aria-label="change the answer">${PEN}</button></div>`:'';
   return `<div class="e${q&&!e.answer?' wait':''}"><i class="mk">${q?'?':'·'}</i><div class="tx">${esc(e.text)}${e.host?'<span class="by">kevin</span>':''}${e.private?'<span class="by">only you</span>':''}${ans}</div>${q&&!e.answer&&!ed?`<button class="pen" data-p="${e.n}" aria-label="answer">${PEN}</button>`:''}</div>`}
 function draw(){const el=$('#reflect');if(!el)return;const top=A().head('reflect','reflect');
   if(trouble==='words'||!A().hasWords()){el.innerHTML=top+'<form class="wd"><input type="password" autocomplete="current-password" placeholder="your words" aria-label="your words"></form><button class="bl">back</button>';
@@ -45,6 +45,7 @@ function draw(){const el=$('#reflect');if(!el)return;const top=A().head('reflect
     +(adding||open!=null?'':'<div class="add"><button data-k="q" aria-label="ask a question">'+ASK+'ask</button><button data-k="n" aria-label="leave a note">'+NOTE+'note</button></div>')+'<button class="bl">back</button>';
   el.scrollTop=keep;bind(el);A().fit(el);const f=el.querySelector('form.ln textarea');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}
 function bind(el){el.querySelector('.bl').onclick=()=>{open=null;adding='';A().go('field')};
+  el.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>post('/field/share',{n:+b.dataset.share})); /* an answer given while its question was private stays between the two until this */
   el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{open=+b.dataset.p;adding='';draw()});
   el.querySelectorAll('.add [data-k]').forEach(b=>b.onclick=()=>{adding=b.dataset.k;open=null;draw()});
   el.querySelectorAll('form.ln').forEach(f=>{const t=f.querySelector('textarea');
