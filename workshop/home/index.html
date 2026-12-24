@@ -30,7 +30,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 #ftRow{display:none;position:absolute;left:0;width:360px;height:0;top:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) - 68px)}body.ft #ftRow{display:block}
 #ftRow button{position:absolute;top:-36px;width:72px;height:72px;margin-left:-36px;padding:0;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #ftRow svg{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;overflow:visible;transition:opacity .6s ease}
-#ftRow button.dim svg{opacity:.22}#ftRow path.bl{transition:none}
+#ftRow button.dim svg{opacity:.22}#ftTop{display:none;position:absolute;left:0;width:360px;height:0}body.ft #ftTop{display:block}#ftTop button{position:absolute;top:-36px;width:72px;height:72px;margin-left:-36px;padding:0;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}#ftTop svg{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;overflow:visible;transition:opacity .6s ease}#ftTop button.dim svg{opacity:.22}#ftTop .nm{position:absolute;left:50%;top:62px;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:#8a8784;opacity:0;transition:opacity .6s ease;pointer-events:none}#ftTop .nm.on{opacity:1} /* above the seven, what floats: dream, the drop, flow (Kevin, Dec 24) */#ftRow path.bl{transition:none}
 #ftPage{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1));transform-origin:0 0;z-index:6;opacity:0;pointer-events:none;transition:opacity .7s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 44px;box-sizing:border-box}
 #ftPage.on{opacity:1;pointer-events:auto}#ftKeep{position:absolute;left:50%;transform:translateX(-50%);bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + 12px);font-size:11px;color:#4a4845;padding:10px 14px} /* keeping one's days, if the phone changes (Dec 23) */#ftPage svg{width:60px;height:60px;overflow:visible;margin-bottom:26px}#ftPage .t{font-size:19px;color:var(--ink);margin-bottom:12px}#ftPage .w{font-size:15px;line-height:1.5;color:var(--grey)}
 /* field's pages laid out like a practice's page (Kevin, Dec 24): the sign above, the name under it, left-aligned, same sizes and places (orient's .lp, in 360 space) */
@@ -102,7 +102,7 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
   <div id="home"><span id="hname" hidden>referent</span><!-- the name moved to the list's title (Kevin, Dec 20) -->
     <button id="centre" aria-label="origin"></button>
     <div id="pips" hidden></div><!-- the small circles, gone: the axes show progress now (Kevin, Dec 17) -->
-    <div id="signs"></div><div id="ftRow"><button id="ftInc" aria-label="incense" style="left:64px"></button><button id="ftCup" aria-label="the weekly talk" style="left:180px"></button><button id="ftField" aria-label="field" style="left:296px"></button></div><div id="black"></div>
+    <div id="signs"></div><div id="ftRow"><button id="ftInc" aria-label="incense" style="left:64px"></button><button id="ftCup" aria-label="the weekly talk" style="left:180px"></button><button id="ftField" aria-label="field" style="left:296px"></button></div><div id="ftTop"><button id="ftDream" aria-label="dream" style="left:64px"></button><button id="ftDrop" aria-label="drop" style="left:180px"></button><button id="ftFlow" aria-label="flow" style="left:296px"></button></div><div id="black"></div>
   </div>
   <button id="out" aria-label="back"></button>
   <section id="ftPage" aria-live="polite"><div class="ic"></div><div class="t"></div><div class="w"></div><button id="ftKeep" hidden>save · restore</button></section>
@@ -153,7 +153,7 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.30',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.31',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -631,7 +631,7 @@ function ftRender(){try{document.body.classList.toggle('ft',FT());if(!FT())retur
     $('ftInc').innerHTML=ftIncState()==='ash'?FT_ASH:referentSign.svg('incense','#faf9f6');
     $('ftCup').innerHTML=referentSign.svg(cs==='empty'?'cupEmpty':'cup','#faf9f6');
     if(!$('ftField').firstChild)$('ftField').innerHTML=ftFieldSvg()}
-  $('ftInc').classList.toggle('dim',!ic);$('ftCup').classList.toggle('dim',!co);
+  $('ftInc').classList.toggle('dim',!ic);$('ftCup').classList.toggle('dim',!co);try{ftTop()}catch(e){}
   if(!H.ftSprout&&!$('opening'))ftSprout()}catch(e){}}
 /* the sprout, once: incense and the cup fade in grey, then field grows in white, blade by blade. The centre stays grey */
 function ftSprout(){H.ftSprout=1;save();const r=$('ftRow');
@@ -654,6 +654,31 @@ window.addEventListener('referent-cup',()=>{ftDrawn='';render()});
 /* the cup's page (from another thread) loads only in the field test, and only if its files are there */
 function ftCupLoad(){if(!FT()||window.referentCup||$('cupjs'))return;const a=document.createElement('script');a.id='cupjs';a.src='cupwater.js?v='+VERSION;
   a.onload=()=>{const b=document.createElement('script');b.src='cup.js?v='+VERSION;b.onload=()=>{ftDrawn='';render()};b.onerror=()=>{};document.head.appendChild(b)};a.onerror=()=>{};document.head.appendChild(a)}
+/* the top row (Kevin, Dec 24): what floats above the seven. Dream opens in week 3 and is lit from evening until morning;
+   the drop is lit on Sundays; flow opens in week 7. Each is grey until then, and a touch on a grey one says when.
+   It sits in the empty space above arrive, clear of the phone's clock; nothing else on home moves */
+const FT_FLOW_SCALE=1.15; /* flow's wave: today's sine, a little larger, wider and taller together */
+const ftFlowSvg=()=>{let d='';for(let i=0;i<=200;i++){const t=i/200;d+=(i?'L':'M')+((-36+72*t)*FT_FLOW_SCALE).toFixed(3)+' '+(-16*FT_FLOW_SCALE*Math.sin(t*2*Math.PI)).toFixed(3)}return `<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${d}" stroke="#faf9f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`};
+const ftEvening=()=>{const h=new Date().getHours();return h>=18||h<9};
+const ftTopState={
+  dream:()=>H.all||ftWeek()>=2&&ftEvening()?'':ftWeek()>=2?'this evening':ftWeek()===1?'opens sunday':'week 3',
+  drop:()=>H.all||new Date().getDay()===0?'':'sundays',
+  flow:()=>ftLit('flow')?'':ftWhy('flow')};
+let ftTopDrawn=false;
+function ftTop(){if(!FT())return;const t=$('ftTop');
+  if(!ftTopDrawn){ftTopDrawn=true;$('ftDream').innerHTML=referentSign.svg('dream','#faf9f6')+'<span class="nm"></span>';$('ftDrop').innerHTML=referentSign.svg('droplet','#faf9f6')+'<span class="nm"></span>';$('ftFlow').innerHTML=ftFlowSvg()+'<span class="nm"></span>'}
+  [['ftDream','dream'],['ftDrop','drop'],['ftFlow','flow']].forEach(([id,n])=>$(id).classList.toggle('dim',!!ftTopState[n]()));
+  ftTopPlace()}
+/* its height: in the empty space above the seven, clear of the phone's clock, whatever the screen */
+function ftTopPlace(){try{const r=$('ftRow'),rb=r.getBoundingClientRect();if(!rb.width)return;const k=rb.width/360,a=document.querySelector('.sign[data-id="arrive"] svg');
+  const pr=document.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top)';document.body.appendChild(pr);const safe=parseFloat(getComputedStyle(pr).paddingTop)||0;pr.remove();
+  let y=Math.max(110,safe+52);if(a){const at=a.getBoundingClientRect().top;if(at>0)y=Math.min(y,at-40*k)}
+  $('ftTop').style.top=(parseFloat(getComputedStyle(r).top)-(rb.top-y)/k)+'px'}catch(e){}}
+window.addEventListener('resize',()=>{if(FT())ftTop()});
+{let nmT=0;const say=(b,w)=>{const n=b.querySelector('.nm');if(!n)return;n.textContent=w;n.classList.add('on');clearTimeout(nmT);nmT=setTimeout(()=>n.classList.remove('on'),2200)};
+ $('ftDream').onclick=e=>{const w=ftTopState.dream();if(w)return say(e.currentTarget,w);window.referentGo('dream')};
+ $('ftDrop').onclick=e=>{const w=ftTopState.drop();if(w)return say(e.currentTarget,w);ftPage(referentSign.svg('droplet','#faf9f6'),'drop','[placeholder] sundays, live with kevin.')};
+ $('ftFlow').onclick=e=>{const w=ftTopState.flow();if(w)return say(e.currentTarget,w);window.referentGo('flow')}}
 const ftWhy=id=>{const w=FT_ORDER.indexOf(id);if(w<0||ftLit(id))return '';if(id==='arrive')return '';return w===ftWeek()+1?'opens sunday':'week '+(w+1)}; /* grey, under a practice not yet open (design: "opens sunday", then "week 5") */
 function ftLabel(){$('tFT').textContent='field test: '+(FT()?'on, day '+(ftDay()+1):'off');$('tFTNext').hidden=$('tFTAgain').hidden=!FT()}
 const ftFresh=()=>{Object.values(frames).forEach(f=>f.remove());for(const k in frames)delete frames[k];ftDrawn=''}; /* the practices load again, so arrive reads the right journey */
