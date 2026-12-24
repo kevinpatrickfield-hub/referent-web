@@ -137,7 +137,7 @@ html.emb #pk{font-size:calc(26px*var(--fk1,1));line-height:calc(34px*var(--fk1,1
 #rseq{top:calc(var(--ny,66vh) - 84px);gap:10px 16px;left:12px;right:12px}#rseq svg{width:min(40px,calc((100vw - 24px - (var(--n,1) - 1) * 16px) / var(--n,1)));height:min(40px,calc((100vw - 24px - (var(--n,1) - 1) * 16px) / var(--n,1)))}#rseq i{font-size:12px;height:14px}
 #rseq.many{gap:10px 5px}#rseq.many svg{width:min(40px,calc((100vw - 24px - (var(--n,1) - 1) * 5px) / var(--n,1)));height:min(40px,calc((100vw - 24px - (var(--n,1) - 1) * 5px) / var(--n,1)))}
 #rseq{top:auto;bottom:calc(100% - var(--ny,66vh) + 27px);flex-direction:column;align-items:center;gap:6px}
-#rseq .rw{display:flex;justify-content:center;gap:10px 16px}#rseq svg,#rseq.many svg{width:var(--sz,40px);height:var(--sz,40px)}
+#rseq i{display:none}#rseq{bottom:calc(100% - var(--ny,66vh) + 40px)}#rseq .rw{display:grid;grid-template-columns:repeat(var(--cols,1),var(--sz,40px));column-gap:var(--gap,16px);justify-content:center}#rseq svg,#rseq.many svg{width:var(--sz,40px);height:var(--sz,40px)}
 #pnow{top:calc(var(--ny,66vh) + 84px)!important}
 </style></head>
 <body>
@@ -189,8 +189,8 @@ const FLOWS=[
   {n:'still · moving',hide:1,t:'stillness gives rise to movement; movement returns to stillness.',b:rep(3,[['become',7],['know',5]])},
   {n:'tide',hide:1,t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',9,{k:3}],['know',10]])},
   {n:'touch grass',hide:1,t:'the ground was here the whole time.',b:[['know',5],['become',20,{touch:1}],['know',5]]}, /* in place of wander (Kevin, Dec 22): 20 minutes outside, phone in your pocket, shoes off if you can; one soft bell halfway, and the words say touch grass (Kevin, Dec 22). Same place and three blocks as wander, so a saved or half-done wander carries on as this */
-  {n:'clear',rows:[3,3,3],t:'muddy water, left still, becomes clear.',b:[...rep(3,[['become',7],['know',10],['wonder',10]]),['wonder',12]],wn:['pour','pour','pour','gaze']}, /* was settle (Kevin, Dec 24): become, know, pour, three times, then gaze; pour one round (speak 7, quiet 3) */ /* the Zen shape: sits with walking between; stretches with tea */
-  {n:'dissolve',rows:[1,5,5,5],t:'seven ways to wonder, until the one who wonders is gone.',full:1,b:[['notice',3,{k:1}],['wonder',12],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',29],['become',5],['wonder',24],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',12]]}, /* gaze 12 minutes, first and last (Kevin, Dec 23; it was 7) */ /* one noticing first, then straight into gaze (Kevin, Dec 24) */ /* all 7 of wonder's practices in wonder's own order: gaze, name, pour, drift, ask, dwell, echo, then gaze again; become between (Kevin, Dec 22).
+  {n:'clear',t:'muddy water, left still, becomes clear.',b:[...rep(3,[['become',7],['know',10],['wonder',10]]),['wonder',12]],wn:['pour','pour','pour','gaze']}, /* was settle (Kevin, Dec 24): become, know, pour, three times, then gaze; pour one round (speak 7, quiet 3) */ /* the Zen shape: sits with walking between; stretches with tea */
+  {n:'dissolve',grid:{lead:1,cols:6},t:'seven ways to wonder, until the one who wonders is gone.',full:1,b:[['notice',3,{k:1}],['wonder',12],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',29],['become',5],['wonder',24],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',12]]}, /* gaze 12 minutes, first and last (Kevin, Dec 23; it was 7) */ /* one noticing first, then straight into gaze (Kevin, Dec 24) */ /* all 7 of wonder's practices in wonder's own order: gaze, name, pour, drift, ask, dwell, echo, then gaze again; become between (Kevin, Dec 22).
    full: each wonder runs the real practice, at its own length (ask's 24 is a guess: it has no timer), and the flow waits for it */
   {n:'labyrinth',hide:1,t:'one way, three times, deeper each time.',wit:true, /* was focus (Kevin, Dec 22) */b:[['witness',20],['become',7],['witness',20],['become',7],['witness',20]]}, /* three witnesses, two becomes between; the only choice is which (Kevin, Dec 21) */
   {n:'retreat',hide:1,t:'the day itself becomes the practice.',sizes:[ /* off the list (Kevin, Dec 22): kept here so a saved retreat still reads */
@@ -206,20 +206,25 @@ const stepF=(i,d)=>{let k=ORDER.indexOf(i);if(k<0)k=0;return ORDER[((k+d)%ORDER.
 /* the practices in rows, at loom's size (Kevin, Dec 24: "way too small"): a long flow breaks into rows, its own (rows:[...])
    or up to 7 a row, stacked upward from above the name. The line and alone · together above make room; only if even that
    can't fit do the signs get smaller, never below 28 */
+/* the practices on a grid (Kevin, Dec 24: "as if they're on a grid", so the units of a flow show). Each kind of practice
+   keeps its own column, in the order it first comes; a new row starts whenever the column goes back (clear: become, know,
+   wonder, three times, and its last gaze under the wonders). A flow can say grid:{lead,cols} instead: dissolve's noticing
+   alone, then wonder and become in pairs, three pairs a row. Each wonder shows its own practice's sign (referentSign.wonder) */
 let SEQ=null;
-function seqRows(spec,items){SEQ={spec,items};requestAnimationFrame(seqFit);seqLay(seqPlans()[0],40)}
-/* the ways to break it: its own rows first, then up to 7, 8 ... a row, so a small screen gets fewer, smaller rows */
-function seqPlans(){const {spec,items}=SEQ,n=items.length,P=[];
-  if(spec&&spec.reduce((a,x)=>a+x,0)===n)P.push(spec);
-  for(let m=Math.min(7,Math.max(1,n));m<=Math.max(n,1);m++){const k=Math.ceil(n/m)||1,w=Math.ceil(n/k),L=[];for(let i=0;i<n;i+=w)L.push(Math.min(w,n-i));P.push(L);if(k===1)break}
-  return P}
-function seqLay(L,z){const r=$('rseq');let i=0;r.innerHTML=L.map(c=>`<div class="rw">${SEQ.items.slice(i,i+=c).join('')}</div>`).join('');r.style.setProperty('--sz',z+'px')}
-function seqFit(){const r=$('rseq'),pb=$('pbox');pb.style.height='';if(!SEQ||!SEQ.items.length)return;
-  const top=pb.getBoundingClientRect().top,need=[...pb.children].filter(c=>c.offsetHeight).reduce((a,c)=>a+c.offsetHeight+parseFloat(getComputedStyle(c).marginTop||0),0)+24,W=r.clientWidth;
-  let ok=false;
-  for(let z=40;z>=28&&!ok;z-=2)for(const L of seqPlans()){const m=Math.max(...L);if(m*z+(m-1)*16>W)continue;seqLay(L,z);if(r.getBoundingClientRect().top-top>=need){ok=true;break}}
-  if(!ok){const P=seqPlans();seqLay(P[P.length-1],28)}
+function seqGrid(f,b,cells){let rows=[],cols;
+  if(f&&f.grid){const {lead,cols:k}=f.grid;cols=k;let r=[];cells.forEach((c,j)=>{if(j<lead){rows.push([[0,c]]);return}const q=(j-lead)%k;if(!q&&r.length){rows.push(r);r=[]}r.push([q,c])});if(r.length)rows.push(r)}
+  else{const key=x=>x[0],order=[];b.forEach(x=>{if(!order.includes(key(x)))order.push(key(x))});cols=order.length;let r=[],last=-1;
+    b.forEach((x,j)=>{const q=order.indexOf(key(x));if(q<=last&&r.length){rows.push(r);r=[]}r.push([q,cells[j]]);last=q});if(r.length)rows.push(r)}
+  return {rows,cols}}
+function seqRows(f,b,cells){SEQ=seqGrid(f,b,cells);seqLay(40);requestAnimationFrame(seqFit)}
+function seqLay(z){const r=$('rseq');r.style.setProperty('--sz',z+'px');r.style.setProperty('--cols',SEQ.cols);
+  r.innerHTML=SEQ.rows.map(row=>`<div class="rw">${row.map(([q,c])=>c.replace('<div class="b"',`<div class="b" style="grid-column:${q+1}"`)).join('')}</div>`).join('')}
+function seqFit(){const r=$('rseq'),pb=$('pbox');pb.style.height='';if(!SEQ||!SEQ.rows.length)return;
+  const top=pb.getBoundingClientRect().top,need=[...pb.children].filter(c=>c.offsetHeight).reduce((a,c)=>a+c.offsetHeight+parseFloat(getComputedStyle(c).marginTop||0),0)+24,W=r.clientWidth,g=SEQ.cols>5?10:16;
+  r.style.setProperty('--gap',g+'px');
+  for(let z=40;z>=26;z-=2){if(SEQ.cols*z+(SEQ.cols-1)*g>W)continue;seqLay(z);if(r.getBoundingClientRect().top-top>=need)break}
   pb.style.height=Math.max(need,r.getBoundingClientRect().top-12-top)+'px'}
+const cellSign=(f,x,lab,c)=>x[0]==='wonder'&&S.wonder&&S.wonder(lab,c)?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${S.wonder(lab,c)}</svg>`:sv(x[0],c);
 addEventListener('resize',()=>requestAnimationFrame(seqFit));
 function blocks(f,size,tog){
   let b,br=[];
@@ -319,8 +324,8 @@ const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]&&(!FLOWS[st.cur].hide|
 function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.size:p.size,D?D.tog:p.tog);
   if(D){const left=Math.max(0,DAY-(Date.now()-D.t0)),h=Math.floor(left/3600e3),m=Math.floor(left/60e3)%60,n=b.filter((x,j)=>D.done[j]).length;
     $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
-    seqRows(null,b.map((x,j)=>`<div class="b">${sv(x[0],D.done[j]?INK:'#5a5855')}<i></i></div>`));return} /* the day's practices one by one, white when done */
-  $('pkm').textContent=len(total(b));seqRows(FLOWS[i].rows,runs(b).map(([x,n])=>`<div class="b">${sv(x[0],'#8a8784')}<i>${n>1?'×'+n:''}</i></div>`))}
+    {const lb=labels(FLOWS[i],b);seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${cellSign(FLOWS[i],x,lb[j],D.done[j]?INK:'#5a5855')}<i></i></div>`))}return} /* the day's practices one by one, white when done */
+  $('pkm').textContent=len(total(b));{const lb=labels(FLOWS[i],b);seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${cellSign(FLOWS[i],x,lb[j],'#8a8784')}<i></i></div>`))}}
 function room(){const c=chosenF();document.body.classList.remove('picking');
   if(c>=0){cur=c;renderPage();$('pk').textContent=FLOWS[c].n;under(c)}
   else{$('pk').textContent='select one';$('pkm').textContent='';$('rseq').innerHTML=''}
