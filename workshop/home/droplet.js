@@ -39,7 +39,7 @@ function tidy(){const old=Date.now()-3*864e5,keep=k=>N.next&&N.next.key===k||N.l
   for(const m of ['in','id','later','named','went'])for(const k in S[m]||{})if(!keep(k))delete S[m][k];save()} /* the random numbers go after a few days; what's completed stays */
 
 /* ---- home: a quiet countdown, once you've chosen to drop in; before that, the droplet in the corner when one is near ---- */
-const T=document.createElement('button');T.id='drT';T.hidden=true;T.setAttribute('aria-label','droplet');
+const T=document.createElement('button');T.id='drT';T.hidden=true;T.setAttribute('aria-label','droplets');
 function away(at){const l=at-now(),d=Math.round((new Date(at).setHours(0,0,0,0)-new Date(now()).setHours(0,0,0,0))/864e5);
   if(d>1)return 'in '+d+' days';if(l>12*36e5&&d===1)return 'tomorrow';const m=Math.ceil(l/6e4);if(m>90)return 'in '+Math.round(m/60)+' hours';return 'in '+Math.max(1,m)+' min'}
 function top(){let text='',corner=false;const s=N.next,l=N.later;
@@ -48,10 +48,10 @@ function top(){let text='',corner=false;const s=N.next,l=N.later;
     else if(l&&!S.done[l.key]&&now()<l.until&&!(s&&S.in[s.key]&&s.at-now()<36e5))text='listen';
     else if(s&&ph==='before'&&S.in[s.key])text=away(s.at);
     else if(s&&ph==='before'&&s.at-now()<NEAR){text=DAY[new Date(s.at).getDay()].slice(0,3).toLowerCase()+' '+hm(s.at);corner=true}}
-  T.hidden=!text;const only=text==='listen';T.className=corner?'corner':only?'only':'';T.setAttribute('aria-label',only?'droplet, listen':'droplet'); /* when the talk can be heard, the drop alone says so (Kevin, Dec 23) */if(T.dataset.t!==text+corner){T.dataset.t=text+corner;T.innerHTML=sign('#8a8784')+(only?'':`<span>${text}</span>`)}}
+  T.hidden=!text;const only=text==='listen';T.className=corner?'corner':only?'only':'';T.setAttribute('aria-label',only?'droplets, listen':'droplets'); /* when the talk can be heard, the drop alone says so (Kevin, Dec 23) */if(T.dataset.t!==text+corner){T.dataset.t=text+corner;T.innerHTML=sign('#8a8784')+(only?'':`<span>${text}</span>`)}}
 
 /* ---- the screens ---- */
-const D=document.createElement('section');D.id='dr';D.setAttribute('aria-label','droplet');
+const D=document.createElement('section');D.id='dr';D.setAttribute('aria-label','droplets');
 D.innerHTML=`<div class="b"></div><button class="ast" aria-label="back">${referentSign.svg('origin','#9a9a9a')}</button>`;
 const B=D.firstChild;D.lastChild.onclick=()=>leave();
 let at='',swap=0,R=null; /* R: the one under way (live, or heard later) */
@@ -63,9 +63,9 @@ const $=s=>B.querySelector(s);
 /* the page (Kevin, Dec 23): the drop, the next sit, its date and hour, and join. Touching the drop does the same as the
    button: a full drop means you're joining, and it glows slowly while there's something to come into. Live at 8am, then
    open until 8pm. Its name, bottom left, opens the instructions */
-const OPEN=12*36e5,onPage=()=>at==='info'||at==='how',nameBtn='<button class="drN">droplet</button>';
+const OPEN=12*36e5,onPage=()=>at==='info'||at==='how',nameBtn='<button class="drN">droplets</button>';
 const date=t=>new Date(t).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
-function page(){poll().then(()=>{if(at==='info')paint()});screen('info',`<button class="drop" aria-label="droplet">${sign('#faf9f6')}</button><div class="nx"></div>${nameBtn}`,()=>{B.dataset.h='';$('.drN').onclick=how;$('.drop').onclick=()=>{const a=state().act;a&&a()};paint()})}
+function page(){poll().then(()=>{if(at==='info')paint()});screen('info',`<button class="drop" aria-label="droplets">${sign('#faf9f6')}</button><div class="nx"></div>${nameBtn}`,()=>{B.dataset.h='';$('.drN').onclick=how;$('.drop').onclick=()=>{const a=state().act;a&&a()};paint()})}
 function paint(){const d=$('.drop'),m=state();if(!d)return;d.classList.toggle('full',!!m.on);d.classList.toggle('now',!!m.act&&!m.pick);
   const html=`<p class="wh">${m.head||''}</p><h2>${m.main}</h2><p class="wh">${m.time||''}</p>${m.btn?`<button class="jn${m.on?' yes':''}">${m.btn}</button>`:''}<p class="ab">${m.sub||''}</p>`;
   if(B.dataset.h!==html){$('.nx').innerHTML=html;B.dataset.h=html;const b=$('.jn');if(b)b.onclick=()=>{const a=state().act;a&&a()}}}
@@ -80,11 +80,11 @@ function state(){const s=N.next,l=N.later,ph=s&&phase(s,now());
   if(inside(s.key))return {main:ph==='share'?'it’s under way':WHO+' is speaking',btn:'come back in',act:()=>live(s,false)};
   return {main:'the door is closed',sub:s.rehearsal?`listen after ${hm(s.at+s.plan.end)}.`:`open from ${hm(s.at+s.plan.end)} until ${hm(s.at+OPEN)}.`}}
 /* the word, typed: for the app on the home screen, which a link can't reach */
-function invited(){screen('info',`<button class="drop" aria-label="droplet">${sign('#faf9f6')}</button><form class="nx wd"><p class="wh">you were invited</p><input maxlength="20" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="the word" aria-label="the word you were given"><p class="ab"></p></form>`,()=>{const f=$('form'),i=$('input');at='invited';
-  f.onsubmit=e=>{e.preventDefault();const w=i.value.trim();if(!w)return;i.blur();welcome(w).then(ok=>{if(at!=='invited')return;if(ok)page();else $('.ab').textContent='that isn’t the word.'},()=>{if(at==='invited')$('.ab').textContent='can’t reach droplet right now.'})}})}
+function invited(){screen('info',`<button class="drop" aria-label="droplets">${sign('#faf9f6')}</button><form class="nx wd"><p class="wh">you were invited</p><input maxlength="20" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go" placeholder="the word" aria-label="the word you were given"><p class="ab"></p></form>`,()=>{const f=$('form'),i=$('input');at='invited';
+  f.onsubmit=e=>{e.preventDefault();const w=i.value.trim();if(!w)return;i.blur();welcome(w).then(ok=>{if(at!=='invited')return;if(ok)page();else $('.ab').textContent='that isn’t the word.'},()=>{if(at==='invited')$('.ab').textContent='can’t reach droplets right now.'})}})}
 /* the instructions; the name steps back to the drop */
 function how(){const s=N.next&&!N.next.rehearsal?N.next:null,t=s?s.at:Date.UTC(2026,11,27,15);
-  screen('how',`${sign('#faf9f6','c')}<h2>droplet</h2><p class="ab">${!s||s.plan.share!=null?'a 10-minute sit, then a question.<br>everyone answers out loud, in about a minute,<br>and then you hear each other.<br>after that, a 10-minute talk, and questions.':'a 10-minute sit, a 10-minute talk,<br>and 10 minutes of questions.'}</p><p class="ab">live on ${DAY[new Date(t).getDay()]} at ${hm(t)}.<br>if you miss it, it stays open until ${hm(t+OPEN)}.</p>${nameBtn}`,()=>{$('.drN').onclick=page})}
+  screen('how',`${sign('#faf9f6','c')}<h2>droplets</h2><p class="ab">${!s||s.plan.share!=null?'a 10-minute sit, then a question.<br>everyone answers out loud, in about a minute,<br>and then you hear each other.<br>after that, a 10-minute talk, and questions.':'a 10-minute sit, a 10-minute talk,<br>and 10 minutes of questions.'}</p><p class="ab">live on ${DAY[new Date(t).getDay()]} at ${hm(t)}.<br>if you miss it, it stays open until ${hm(t+OPEN)}.</p>${nameBtn}`,()=>{$('.drN').onclick=page})}
 const mins=ms=>{const m=Math.round(ms/6e4);return m===1?'1 minute':m+' minutes'};
 function choose(s,on){if(on)S.in[s.key]=s.at;else delete S.in[s.key];save();paint();top();
   fetch(SERVER+'/coming',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:s.key,id:myId(s.key),on})}).catch(()=>{})} /* the count is only Kevin's; if it doesn't arrive, nothing here changes */

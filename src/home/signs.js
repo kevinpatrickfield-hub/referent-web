@@ -35,6 +35,7 @@ const G={
   know:c=>KNOW_SHAPE==='triangle'?`<g transform="translate(0 -6)">${DAY.know(c,true)}</g>`:KNOW_SHAPE==='rest'?`<g transform="translate(0 -9)">${DAY.know(c,true)}</g>`:L(c,-38,10,38,10)+D(c,0,-10,11), /* know's sign everywhere follows the rest (Dec 23) */ /* the dot lifted a little off the line (Kevin, Dec 22) */ /* K-c, the dot resting on a line (Kevin, Dec 22) */
   wonder:c=>WONDER_ROW?D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7):D(c,0,-20,7)+D(c,-24,20,7)+D(c,24,20,7), /* to try (Kevin, Dec 21): 3 dots as a triangle, point up, the triangle of reference before its lines */ wonderRow:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
   witness:(c,_,d)=>{d=d==null?WD:d;const h=Math.sqrt(24*24-d*d).toFixed(2);return `<path d="M0 -${h}A24 24 0 0 1 0 ${h}A24 24 0 0 1 0 -${h}Z" fill="${c}"/>`+O(c,-d,0,24)+O(c,d,0,24)}, /* two circles, the shared middle filled (Kevin, Dec 22: number 1), set a little further apart than before (12) */
+  name:c=>L(c,-32,12,32,12)+OW(c,0,-4.5,7.7,4.6), /* name (Kevin, Dec 24): a dot over a line, centred, the size of dwell's dots */
   flow:c=>P(c,WAVE),
   reflect:(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);return P(c,`M-42 ${h}L-14 -${h}L-14 ${h}L14 -${h}L14 ${h}L42 -${h}`)}, /* a saw wave, 5 strokes (Kevin, Dec 20); also the one sign for speaking: its height follows the voice, lv 0 (flat) to 1 (the sign) to 1.25 (loud) */
   carry:c=>`<g transform="rotate(14)">${P(c,'M-34 -5.0A34 14 0 1 1 34 -5.0A34 14 0 1 1 -34 -5.0ZM-34 -5.0V5.0A34 14 0 0 0 34 5.0V-5.0')}</g>`,
@@ -71,6 +72,7 @@ const DAY={
     :KNOW_SHAPE==='rest'?L(c,-38,16,38,16)+(d?`<rect x="-34" y="-0.5" width="68" height="16.5" rx="1" fill="${c}"/>`:`<rect x="-31.7" y="-10.7" width="63.4" height="9.4" rx="1" stroke="${c}" stroke-width="4.6" fill="none"/>`)
     :L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)),
   wonder:(c,d)=>(WONDER_ROW?[[-31,0],[0,0],[31,0]]:[[0,-20],[-24,20],[24,20]]).map(([x,y])=>d?D(c,x,y,10):OW(c,x,y,7.7,4.6)).join(''), /* three dots in a row, an ellipsis, a thought left open (Dec 23, to try); WONDER_ROW=false: the triangle of dots */
+  name:(c,d)=>L(c,-32,12,32,12)+(d?D(c,0,-4.5,10):OW(c,0,-4.5,7.7,4.6)), /* name: open, solid once done today */
   incense:(c,d)=>d?`<path d="M-15 33C-9 33 -6 24.5 0 24.5C6 24.5 9 33 15 33Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`:G.incense(c), /* done: a little ash; smoke only while it burns */
   /* witness, an eye (Kevin, Dec 23, B): the sides always filled, the iris an empty dark circle, and a solid pupil once done. EYE_SIDES=false: the open-sided eye with a hollow iris */
   witness:(c,d)=>{const E='M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z';return EYE_SIDES?`<path d="${E}" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" fill="#000"/>`+(d?D(c,0,0,EYE.pupil):''):P(c,E)+OW(c,0,0,21.75,4.6)+(d?D(c,0,0,10.5):'')}};
@@ -83,6 +85,7 @@ const PROG={
   notice:(c,p)=>SQC(c,30-10*Math.min(1,p),false),
   know:(c,p)=>TRC(c,37-(37-20/.8660254)*Math.min(1,p),false),
   wonder:(c,p)=>{const q=Math.min(1,p)*3;return [-31,0,31].map((x,i)=>{const f=Math.max(0,Math.min(1,q-i));return f>=1?D(c,x,0,10):OW(c,x,0,7.7,4.6)+(f>0?D(c,x,0,10*f):'')}).join('')},
+  name:(c,p)=>{p=Math.max(0,Math.min(1,p));return L(c,-32,12,32,12)+(p>=1?D(c,0,-4.5,10):OW(c,0,-4.5,7.7,4.6)+(p>0?D(c,0,-4.5,10*p):''))},
   witness:(c,p)=>`<path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" fill="#000"/>`+(p>0?D(c,0,0,EYE.pupil*Math.min(1,p)):'')};
 /* mic(what): opens the microphone (Dec 23); a page that records asks through here rather than calling getUserMedia itself.
    A sit sets the phone's audio to 'playback', so its bell rings in silent mode. On iPhone that setting belongs to the whole
@@ -117,5 +120,22 @@ async function micOr(o){o=o||{};let times=0,r;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)r={e:{name:'unsupported'}};else r=await mic(o.what).then(st=>({st}),e=>({e}));
   while(r.e){const h=await micHelp(r.e,o,++times);if(h.way)return {way:h.way};r=await h.again}
   return {st:r.st}}
-window.referentSign={meter,mic,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#faf9f6',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
+/* Quale Academy's sign (Kevin, Dec 24): six drops round origin's asterisk, its inverse. From signs/quale-academy-sign/academy.js:
+   academySign(c, n, s): n petals filled; s .74 beside other signs (a lighter line), .85 beside a title, 1 full */
+function academyShape(s){s=s||1;const small=s<.9,k=small?.9:47.5/39.7; /* g: the gap; arm: to the centre of its round end; r: a drop's round tip, outside; w: the line */
+  const g=9.7*k+(small?2:0); /* small: the drops stand 2 units further out (Kevin, Dec 24: "spread out the drops just a little bit") */
+  return {w:s<.8?3.5:small?4.5:5,g,arm:g*22.5/11,r:10*k}}
+function academySign(c,n,s){c=c||'#faf9f6';n=n||0;const {w,g,r}=academyShape(s),q=r-w/2,a=g+w,o=g+2*r,f=v=>v.toFixed(2); /* q: the tip, middle of the line; a: the point; o: the tip's centre */
+  const x=o-q/2,y=q*.8660254,d=`M${f(a)} 0L${f(x)} ${f(y)}A${f(q)} ${f(q)} 0 1 0 ${f(x)} ${f(-y)}Z`;
+  return [-60,0,60,120,180,240].map((t,i)=>`<path transform="rotate(${t})" d="${d}" fill="${i<n?c:'none'}" stroke="${c}" stroke-width="${w}" stroke-linejoin="miter"/>`).join('')}
+/* fit(svg): a sign beside a title (Kevin, Dec 24: "very different" sizes; know shrank, name looked tiny). Every sign is drawn in the
+   same 100 box, but a flat one (name, become) or a small one fills less of it. This sets the svg's view round what is actually drawn,
+   so each sign looks about as big as the others: halfway between its longest side and the side of a square of the same area. A little
+   heavier or lighter line comes with it, kept within bounds */
+function fitSign(svg,fill){try{const b=svg.getBBox();if(!b.width&&!b.height)return;svg.style.removeProperty('width');const w=b.width+5,h=b.height+5,cx=b.x+b.width/2,cy=b.y+b.height/2;
+  let S=Math.sqrt(w*h)/(fill||.75);if(svg.querySelectorAll('.cp').length===3)S*=.88; /* know's open corners read small: a little bigger */
+  S=Math.max(50,Math.min(100,S),h/.95,w/1.5);const Wd=Math.max(S,w/.9); /* a wide sign: a wider box, never touching its word */
+  const kw=Math.min(1,S/78);svg.querySelectorAll('[stroke-width]').forEach(e=>{const o=e.dataset.sw||e.getAttribute('stroke-width');e.dataset.sw=o;e.setAttribute('stroke-width',(+o*kw).toFixed(2))}); /* the same line weight on screen, however much a sign is enlarged */ /* by area, so a flat sign (name, dwell, stream) is drawn bigger; a wide one gets a wider box, at the same height */
+  svg.setAttribute('viewBox',`${(cx-Wd/2).toFixed(2)} ${(cy-S/2).toFixed(2)} ${Wd.toFixed(2)} ${S.toFixed(2)}`);if(Wd>S){const px=parseFloat(getComputedStyle(svg).height)||0;if(px)svg.style.setProperty('width',(px*Wd/S).toFixed(1)+'px','important')}}catch(e){}}
+window.referentSign={fit:fitSign,academy:(c,n,s)=>academySign(c||'#faf9f6',n||0,s||.74),meter,mic,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#faf9f6',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
 })();

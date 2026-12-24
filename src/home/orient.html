@@ -109,6 +109,10 @@ html.ft #list{top:calc((413px + var(--cy,0px) - var(--fy,0px) / var(--fk,1)) / 2
 body:has(#lesson.on) #keep,body:has(#carry.on) #keep,body:has(#dreamP.on) #keep,body:has(#bloomP.on) #keep{opacity:0;pointer-events:none}
 #keepP{position:absolute;inset:0;background:#000;z-index:8;display:flex;flex-direction:column;justify-content:center;padding:0 34px;opacity:0;pointer-events:none;transition:opacity .4s ease}#keepP.on{opacity:1;pointer-events:auto}#keepP p.kv{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);margin:0;text-align:center;font-size:11px;color:#4a4845} /* the version, quiet, now that the real app has no dev line (Dec 23) */
 #keepP p{margin:0 0 22px;color:var(--info);font-size:15px;line-height:1.45}#keepP .row{display:flex;justify-content:space-between;margin-top:14px}#keepP .row button{padding:12px 0;font-size:14px;letter-spacing:.04em}#keepP .row button.g{color:var(--info)}#keepP .msg{min-height:20px;color:var(--ink);font-size:14px;margin:0}
+
+/* one layout for every titled page (Kevin, Dec 24): the sign just before the name, on the name's line, as on field and Quale Academy. Same size, gap and height everywhere (home's ftPage uses the same numbers) */
+.how.lp .pw{display:block!important;font-size:29.5px!important;line-height:1.2}.how.lp>.pw:first-child{margin-top:calc((var(--st,0px) + 12px - var(--fy,0px)) / var(--fk,1) + 4px)} /* at the same height as home's titled pages: the lesson's box starts 40 below the frame's top */.how.lp .pw .tsg{display:inline-block!important;vertical-align:-14px;margin:0 10px 0 -5px}.how.lp .pw .tsg{width:auto!important;height:52px!important}.how.lp .pw .tsg svg{width:52px;height:52px!important}
+#dreamP .pw{display:block;font-size:29.5px;line-height:1.2}#dreamP .pw svg{display:inline-block;width:52px;height:52px;vertical-align:-14px;margin:0 10px 0 -5px}
 </style>
 </head>
 <body>
@@ -118,7 +122,7 @@ body:has(#lesson.on) #keep,body:has(#carry.on) #keep,body:has(#dreamP.on) #keep,
   <!-- the way out of orient, where the practices have their arrows: the stone, since orient is the centre (Kevin, Dec 17) -->
   <section id="carry" aria-label="carry"></section>
   <section id="dreamP" aria-label="dream"></section>
-  <section id="bloomP" aria-label="bloom"></section>
+  <section id="bloomP" aria-label="bloom"></section> <!-- bloom is gone (Kevin, Dec 24): nothing opens this page now; droplets and stream live in field -->
   <button id="out" aria-label="back"></button>
   <section id="lesson"><div id="lbody"></div><div id="ldots"></div><button id="back" aria-label="back"></button></section>
   <button id="keep" hidden>save · restore</button>
@@ -134,7 +138,9 @@ const $=id=>document.getElementById(id);
 $('ftDev').onclick=()=>{try{parent.referentDevOpen()}catch(e){}}; /* opens the developer settings, as on home before */
 const EMB=window.parent!==window;
 /* the 7 lessons: referent (the stone), then one for each practice, in order */
-const LESSONS=[['arrive'],['become'],['notice'],['know'],['wonder'],['witness'],['flow']];
+/* every title's sign about as big as the others (Kevin, Dec 24): fitted once it's on the page */
+new MutationObserver(()=>document.querySelectorAll('.pw .tsg svg:not([data-fit]),#dreamP .pw svg:not([data-fit])').forEach(v=>{v.dataset.fit=1;referentSign.fit(v)})).observe(document.documentElement,{childList:true,subtree:true});
+const LESSONS=[['arrive'],['become'],['notice'],['know'],['name'],['dwell'],['flow']]; /* name and dwell in place of wonder and witness (Kevin, Dec 24); witness lives in field */
 const WAVE=referentSign.svg('flow'); /* one stroke weight (Tyler, Dec 20) */
 /* the coin (Kevin, Dec 19): last on the list, below flow. The puck itself, seen at an angle: a flat cylinder, the one
    sign drawn as an object. It's where you carry the practice off the phone (and where the puck and merch live). Name to settle */
@@ -184,7 +190,7 @@ function drawBloom(){const B=$('bloomP'),why=id=>{try{return parent.referentWhy(
   const dO=()=>{try{return !!parent.referentDropletOpen()}catch(e){return true}};
   const ITEMS=[['droplet','droplet',dO()],['incense','incense',io()],['cup',cupFull()?'cup':'cupEmpty',cO()],['stream','stream',so()]]; /* the order they open in */
   /* wordless: one touch goes into the sign's own page, even before it opens; a page that's still shut says what it is and what opens it (Kevin, Dec 22) */
-  B.innerHTML=`<div class="bh">${referentSign.svg('bloom','#faf9f6')}bloom</div><div class="bl">`+ITEMS.map(([k,sg,o])=>`<button data-k="${k}" class="${o?'':'shut'}" aria-label="${k}"><svg viewBox="-50 -50 100 100" aria-hidden="true">${o&&k==='incense'&&doneT(k)?referentSign.day(k,'#faf9f6',1):referentSign.svg(sg,'#faf9f6').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><b>${k}</b></button>`).join('')+`</div><div id="bpage"></div>`;
+  B.innerHTML=`<div class="bh">${referentSign.svg('bloom','#faf9f6')}bloom</div><div class="bl">`+ITEMS.map(([k,sg,o])=>`<button data-k="${k}" class="${o?'':'shut'}" aria-label="${k==='droplet'?'droplets':k}"><svg viewBox="-50 -50 100 100" aria-hidden="true">${o&&k==='incense'&&doneT(k)?referentSign.day(k,'#faf9f6',1):referentSign.svg(sg,'#faf9f6').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><b>${k==='droplet'?'droplets':k}</b></button>`).join('')+`</div><div id="bpage"></div>`;
   const P=$('bpage');P.onclick=()=>{if(P.classList.contains('how')){P.classList.remove('how');return}P.classList.remove('on');BPK='';corner()};B.querySelector('.bh').onclick=e=>{e.stopPropagation();closeBloom()};
   B.querySelectorAll('.bl button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,shut=b.classList.contains('shut');
     if(!shut){mark(k);if(k==='droplet')try{if(parent.referentTalk()!==false)return}catch(e){}if(k==='cup')try{if(parent.referentCup()!==false)return}catch(e){}}
@@ -212,9 +218,13 @@ function open(i){if(i===6){try{if(parent.referentAllOn())return true;return pare
    ever been opened, its first stage, as written here. Keep these in step with each practice's own howText and TIPS */
 /* a line on what each practice is for, above its how-to (Kevin, Dec 17); arrive's only, for now */
 const INTRO={arrive:'arrive helps you pause during your day.',begin:'become helps you give yourself fully to what you\'re doing.',
-  look:'notice helps you see what\'s in front of you.',rest:'know helps you find stillness.',ask:'wonder helps you discover your self.',
+  look:'notice helps you see what\'s in front of you.',rest:'know helps you find stillness.',name:'name helps you see what your mind is doing.',ask:'dwell helps you discover your self.',
   witness:'witness helps you discover another.'};
-const IDS=['arrive','begin','look','rest','ask','witness'];
+const IDS=['arrive','begin','look','rest','name','ask'];
+/* dwell as one question (Kevin, Dec 24, to try): home says which; its words here */
+const DW1=()=>{try{return !!parent.referentDwellOne}catch(e){return false}};
+const DWT='Hold the screen to begin. Speak freely to the question for 5&nbsp;minutes, then rest in quiet for 5. Three times, 30&nbsp;minutes.';
+const DWTIPS=['A soft bell marks each change, so you can keep your eyes closed.','Nothing is recorded.'];
 /* where you are in each practice's 3 versions: tiny dots under its name, finished ones filled, the one now ringed, the rest faint. Under the name and much smaller than wonder's sign, so they never read as it (Kevin, Dec 21) */
 const SK=k=>'referent-home-seen-'+k,sk=k=>{try{return localStorage.getItem(SK(k))}catch(e){return null}},mark=(k,v)=>{try{localStorage.setItem(SK(k),String(v==null?1:v))}catch(e){}};
 const ND=a=>a.length?'<span class="nd">'+a.map(x=>'<i class="'+x+'"></i>').join('')+'</span>':'';
@@ -235,14 +245,16 @@ function VDOTS(i){const id=IDS[i];if(!id||id!=='ask')return ''; /* no versions n
   return '<span class="vd">'+[1,2,3].map(k=>'<i class="'+(k<v?'f':k===v?'c':'')+'"></i>').join('')+'</span>'}
 /* the six in a phrase each, in pairs: be / do, open / focus, yourself / another (Kevin, Dec 18) */
 /* each practice's pair: the practice stands where the two meet (Kevin, Dec 19) */
-const PAIR={arrive:['dreaming','waking'],begin:['birth','death'],look:['light','shadow'],rest:['right','wrong'],ask:['inside','outside'],witness:['me','you']};
-const PHRASE={flow:'weave the practices',arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'focus your mind',ask:'find your self',witness:'find another'};
+const PAIR={arrive:['dreaming','waking'],begin:['birth','death'],look:['light','shadow'],rest:['right','wrong'],name:['thinking','feeling'],ask:['inside','outside'],witness:['me','you']};
+const PHRASE={flow:'weave the practices',arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'focus your mind',name:'say what is alive',get ask(){return DW1()?'what is this?':'find your self'},witness:'find another'};
 const FIRST={
   arrive:{stage:0,text:['Hold the screen, then be still for 3&nbsp;minutes.'],tips:['Interrupted? Hold it again to stop. That moment won\'t count.']},
   begin:{stage:0,text:['Type an action. Hold it to begin. Then give it your undivided attention for 7&nbsp;minutes.','for example: chop wood · carry water · drink tea · take a walk · cloud gaze · stargaze'],tips:['Interrupted? Hold it again to start it over.']},
   look:{stage:0,get text(){return FTO()?['Hold the screen to open a window, once today. Then briefly describe what you notice.','For example: \u201ca palm with wilting leaves on the desk.\u201d']:['Hold the screen to open a window. Then briefly describe what you notice.','For example: \u201ca palm with wilting leaves on the desk.\u201d']}, /* field test: one window a day (Kevin, Dec 24) */tips:['Begin with the thing itself. Leave out \'I see\'.']},
   rest:{stage:0,get text(){return FTO()?['Rest 20 minutes today, in one sit.','Hold the screen to begin.']:['Rest 12 minutes today, in one sit.','Hold the screen to begin.']}, /* field test: one sit of 20 minutes (Kevin, Dec 23) */tips:['Press and hold to stop early.']},
-  ask:{stage:0,text:['Tap to choose one of the 7 practices, then hold the screen to begin.'],tips:['Interrupted? Hold the screen while you listen to end it. Nothing is kept.']},
+  name:{stage:0,text:['Hold the screen to begin. Name what comes up, a word or two at a time, for 15&nbsp;minutes.','for example: planning · remembering · hearing · feeling'],tips:['Turn up your volume. A bell begins, a softer one marks every change, and two end it.']},
+  get ask(){return DW1()?{stage:0,text:[DWT],tips:DWTIPS}:this.ask7},
+  ask7:{stage:0,text:['Tap to choose one of the 7 practices, then hold the screen to begin.'],tips:['Interrupted? Hold the screen while you listen to end it. Nothing is kept.']},
 };
 /* the lesson text, stage by stage (Kevin, Dec 22: plain sentences for someone who has never seen the app: what to do, how
    often, and how it finishes). The practice only says which stage it's at. Nothing repeats on a page */
@@ -263,11 +275,14 @@ const TEXT={
     tips:st=>{const day=st>=5?Math.floor(Date.now()/864e5):st<=1?1:2,dark=st>=5,EX=dark?['a fan humming in the next room.','cool air on the back of the hand.','coffee, bitter, then sweet.']:['a palm with wilting leaves on the desk.','fluorescent light on a laminated desk.','a ceramic mug, a painted cactus, geometric lines.'];
       return [dark?'Begin with the thing itself. Leave out \'I hear\' and \'I feel\'.':'Begin with the thing itself. Leave out \'I see\'.','For example: \u201c'+EX[day%3]+'\u201d']}},
   rest:{get st(){return FTO()?[['Rest 20 minutes today, in one sit.','Hold the screen to begin.'],'Rest 20 minutes a day, in one sit.',...this.st0.slice(2)]:this.st0}, /* field test: one sit of 20 minutes (Kevin, Dec 23) */
-    st0:[['Rest 12 minutes today, in one sit.','Hold the screen to begin.'],'Rest 12 minutes a day, in one sit. 7 full days open wonder.',
+    st0:[['Rest 12 minutes today, in one sit.','Hold the screen to begin.'],'Rest 12 minutes a day, in one sit. 7 full days open name.',
     '','',
     ['All 21 days are complete.','Know whenever you like.'],['All 21 days are complete.','Know whenever you like.'],['All 21 days are complete.','Know whenever you like.']], /* no stages (Kevin, Dec 22) */
     tips:['Hold the screen to begin.','Press and hold to stop early.','Turn up your volume to hear the bell. You can close your eyes.']},
-  ask:{st:[AS1,[AS1,'Do 3 different ones, on any days.'],[AS1,'Do all 7. Then they open again, in a new way.'],
+  name:{st:[['Hold the screen to begin. Name what comes up, a word or two at a time, for 15&nbsp;minutes.','for example: planning · remembering · hearing · feeling'],['Name once a day. 7 days open dwell.','for example: planning · remembering · hearing · feeling']],
+    tips:['Speak or write each word as it comes, then let it go. You\'ll see your words once, then they\'re gone.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.']},
+  get ask(){return DW1()?{st:[[DWT],[DWT,'Once a day.']],tips:DWTIPS}:this.ask7},
+  ask7:{st:[AS1,[AS1,'Do 3 different ones, on any days.'],[AS1,'Do all 7. Then they open again, in a new way.'],
     'Now do all 7 again, each in front of a real mirror.',
     'Now do all 7 again, each twice as long.'],
     tips:['Tap the question to choose another of the 7.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.','Name, drift, dwell and echo play your words back, then delete them. Pour and ask record nothing.']},
@@ -296,8 +311,8 @@ const FTO=()=>{try{return !!(parent.referentFT&&parent.referentFT())}catch(e){re
 const SGM=i=>{try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}};
 window.render=()=>{document.documentElement.classList.toggle('ft',FTO());{let g=0;try{if(FTO())g=(parent.referentFullH()-parent.innerHeight)/2/(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ek'))||1)}catch(e){}$('list').style.translate=g?`0 ${g.toFixed(1)}px`:''} /* centred on the whole screen in the installed app, like home's star (Dec 24) */{const d=$('ftDev');let t='';try{t=FTO()&&LV==='top'?parent.referentDevLine():''}catch(e){}d.textContent=t;d.hidden=!t}$('list').classList.toggle('two',LV==='top'&&!FTO()); /* the field test: one column, in the order they open (Dec 23) */$('keep').hidden=LV!=='top';
   if(LV==='top'){const on=(isNew(-3)||isNew(-1)||isNew(-2));
-    $('list').innerHTML=LESSONS.map(([t],i)=>{if(i===6&&FTO())return ''; /* the field test: flow has its own place at the top of home, so origin lists just the six (Kevin, Dec 24); flow's name opens its lesson */const o=open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><i class="mk ps">${SGM(i)}</i><span class="lt">${t}${rowDots(String(i))}</span>${o&&isNew(i)?NEW:''}</button>`}).join('')+(FTO()?'':''+`<button data-i="c" class="${carryOpen()?'':'shut'}"><i class="mk ps">${COIN()}</i><span class="lt">${COIN_NAME}${rowDots('c')}</span></button>`+`<button data-i="b" class="${bloomOpen()?'':'shut'}"><i class="mk ps">${referentSign.svg('bloom','#faf9f6')}</i><span class="lt">bloom${rowDots('b')}</span></button>`+`<button data-i="d" class="${dreamOpen()?'':'shut'}"><i class="mk ps">${referentSign.svg('dream','#faf9f6')}</i><span class="lt">dream${rowDots('d')}</span></button>`);
-    {const nx=['0','b','1','2','3','4','5','c','6','d'].map(k=>$('list').querySelector(`button[data-i="${k}"]`)).find(b=>b&&b.classList.contains('shut'));if(nx&&!FTO())nx.classList.add('nx')}} /* the next to open, a lighter grey (Dec 22) */ /* dream is back on the list, after reflect (Dec 22) */ /* open is how know works now (Kevin, Dec 21) */ /* reflect: research's page, open from the start (Dec 20) */
+    $('list').innerHTML=LESSONS.map(([t],i)=>{if(i===6&&FTO())return ''; /* the field test: flow has its own place at the top of home, so origin lists just the six (Kevin, Dec 24); flow's name opens its lesson */const o=open(i);return `<button data-i="${i}" class="${o?'':'shut'}"><i class="mk ps">${SGM(i)}</i><span class="lt">${t}${rowDots(String(i))}</span>${o&&isNew(i)?NEW:''}</button>`}).join('')+(FTO()?'':''+`<button data-i="c" class="${carryOpen()?'':'shut'}"><i class="mk ps">${COIN()}</i><span class="lt">${COIN_NAME}${rowDots('c')}</span></button>`+`<button data-i="d" class="${dreamOpen()?'':'shut'}"><i class="mk ps">${referentSign.svg('dream','#faf9f6')}</i><span class="lt">dream${rowDots('d')}</span></button>`);
+    {const nx=['0','1','2','3','4','5','c','6','d'].map(k=>$('list').querySelector(`button[data-i="${k}"]`)).find(b=>b&&b.classList.contains('shut'));if(nx&&!FTO())nx.classList.add('nx')}} /* the next to open, a lighter grey (Dec 22) */ /* dream is back on the list, after reflect (Dec 22) */ /* open is how know works now (Kevin, Dec 21) */ /* reflect: research's page, open from the start (Dec 20) */
   else $('list').innerHTML=[['what is this?',-3],['the 2 ways of knowing',-1],['the 3 dimensions',-2]] /* what is this? first, the definition on its own (Kevin, Dec 20) */.map(([t,i])=>{const o=dimOpen(i);return `<button data-i="${i}" class="${o?'':'shut'}">${MK(i)}${t}${o&&isNew(i)?NEW:''}</button>`}).join('');
   setOut(ASTB)}; /* doors open outward (Kevin, Dec 20): bottom right is always origin, the way home */
 /* a corner sign changes through black: the old one fades out, then the new one fades in */
@@ -357,7 +372,7 @@ const why=(ps)=>'<div class="why"><h2>by design</h2>'+ps.map(p=>'<p>'+p+'</p>').
    triangle are out of the app for now, kept in WHAT, LADDER and the doc for a later home */
 const PAGES={
   what:['def'],referent:['w0','w1','we','w2','wr','w3','w4','w5'],dims:['axes'],
-  arrive:[],become:['word:narikiru'],notice:['word:ichigo'],know:['word:mu'],wonder:['word:taigi'] /* 大疑, great doubt (Kevin, Dec 17) */,witness:['word:funi'],flow:['word:yugen'],
+  arrive:[],become:['word:narikiru'],notice:['word:ichigo'],know:['word:mu'],name:[],dwell:['word:taigi'],wonder:['word:taigi'] /* 大疑, great doubt (Kevin, Dec 17) */,witness:['word:funi'],flow:['word:yugen'],
 };
 let cur=null,pg=0;
 /* the pages of a lesson: the how-to, the tips, then the about pages. The contemplation appears only once the
@@ -370,7 +385,8 @@ const WHATIS={
  begin:['Become is designed to help you do one thing at a time.','It is not a task list.','It is a presence practice.'],
  look:['Notice is designed to help you see what is already here.','It is not about capturing.','It is about looking.'],
  rest:['Know is designed to help you recognize stillness.','It is not about concentrating.','It is about allowing everything to be as it is.'],
- ask:['Wonder is designed to help you realize non-separation.','There is no difference between inside and outside.'],
+ name:['Name is designed to help you see what comes up, as it comes.','It is not about stopping thoughts.','It is about knowing them.'],
+ ask:['Dwell is designed to help you realize non-separation.','There is no difference between inside and outside.'],
  witness:['Witness is designed to help you realize non-separation.','There is no difference between self and other.'],
  flow:['Flow is designed to occasion peak experiences.','It is not about wellness.','It is about awakening.'],
  dream:['Dream is designed to help you access your unconscious.','It is not a journal.','It is a doorway.'],

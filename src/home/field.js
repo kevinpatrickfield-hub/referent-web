@@ -14,19 +14,21 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let S={entries:[]};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const id=(()=>{let v='';try{v=localStorage.getItem(IDK)||''}catch(e){}if(!/^[a-z0-9]{24}$/.test(v)){const a=new Uint8Array(24);crypto.getRandomValues(a);v=[...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('');try{localStorage.setItem(IDK,v)}catch(e){}}return v})();
-let page=null,timer=0,kind='',priv=false,sending=false;
+let page=null,timer=0,kind='',priv=false,sending=false,mode='f'; /* mode: 'f' field (the words and the line of four), 'r' reflect (the group's questions and notes) */
 const $=s=>page&&page.querySelector(s);
 
 const css=document.createElement('style');css.textContent=`
 #ftPage:not(.fd) #fdList,#ftPage:not(.fd) #fdBar,#ftPage:not(.fd) #fdW{display:none}#ftPage.fd .w{display:none}#ftPage.fd #ftKeep{bottom:auto;top:calc(var(--fy,0px) / var(--k,1) * -1 + 10px);left:auto;right:6px;transform:none}
-#fdList{position:absolute;left:30.5px;right:24px;top:172px;bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + 58px);overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}#fdList::-webkit-scrollbar{display:none}
-#fdList .fw{font-size:14.8px;line-height:1.6;color:#b8b5b0;margin:0 0 30px}
+#fdList{position:absolute;left:30.5px;right:24px;top:calc((var(--st,0px) + 12px - var(--fy,0px)) / var(--k,1) + 98px);bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 52px);overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}#fdList::-webkit-scrollbar{display:none}
+#fdList .fw{font-size:14.8px;line-height:1.6;color:#b8b5b0;margin:0 0 14px}#fdList .fws{margin-bottom:40px}@media (max-height:700px){#fdList .fg button{height:78px!important}#fdList .fws{margin-bottom:18px}#fdList .fw{margin-bottom:10px}} /* a small iPhone: all three still show without scrolling */#fdList .fsub{font-size:19px;font-weight:300;font-style:italic;color:#faf9f6;margin:-2px 0 18px} /* what is this?, under the title like a practice's line */
+#fdList .fg{margin:-4px 0 24px}#fdList .fg button{display:flex;align-items:center;height:92px;width:100%;background:none;border:0;padding:0;font:inherit;font-size:15.7px;color:#faf9f6;text-align:left;cursor:pointer;transition:opacity .4s ease}#fdList .fg button.qa{margin-bottom:12px}#fdList .fg button.shut{opacity:.4}#fdList .fg i{width:72px;flex:none;display:flex;justify-content:center;margin:0 15px 0 -6px}#fdList .fg svg{display:block;overflow:visible}
 #fdList h4{font-size:11px;font-weight:400;letter-spacing:.06em;color:#6e6c69;margin:26px 0 12px}
 #fdList .fe{display:flex;gap:12px;margin:0 0 16px;font-size:14.8px;line-height:1.5;color:#b8b5b0}#fdList .fe .mk{flex:none;width:10px;color:#faf9f6;font-style:normal;text-align:center}
 #fdList .fe .tx{flex:1;min-width:0;overflow-wrap:anywhere}#fdList .by,#fdList .pv{display:block;font-size:11px;color:#6e6c69;margin-top:3px}
 #fdList .an{margin:8px 0 0;padding:0 0 0 12px;border-left:1px solid #3a3936;color:#faf9f6}
 #fdList .none{font-size:13px;color:#6e6c69}
-#fdBar{position:absolute;left:0;right:0;bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + 14px);display:flex;justify-content:flex-start;padding-left:30.5px;gap:30px;font-size:14.5px}#ftPage.fdw #fdBar{display:none}
+#ftPage.fd:not(.fr) #fdBar{display:none!important}#ftPage.fd:not(.fr) #fdList{bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 6px)}#ftPage.fr #fdList{top:calc((var(--st,0px) + 12px - var(--fy,0px)) / var(--k,1) + 104px)} /* field holds the line of four; reflect holds the entries and ask · note (Kevin, Dec 24) */
+#fdBar{position:absolute;left:0;right:0;bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 6px);display:flex;justify-content:flex-start;padding-left:30.5px;gap:30px;font-size:14.5px}#ftPage.fdw #fdBar{display:none}
 #fdBar button,#fdW button{background:none;border:0;padding:10px 2px;font:inherit;color:#8a8784;cursor:pointer;transition:color .4s ease}#fdBar button:active,#fdW button:active,#fdW button.on{color:#faf9f6}
 #fdBar b{font-weight:400;color:#faf9f6;margin-right:6px}
 #fdW{position:absolute;left:0;top:calc(var(--fy,0px) / var(--k,1) * -1);width:360px;height:calc(var(--sh,844px) / var(--k,1));background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease;z-index:2}#fdW.on{opacity:1;pointer-events:auto}
@@ -39,18 +41,37 @@ html:not(.keys) #fdW .acts{bottom:14px}html:not(.keys) #fdW textarea{bottom:auto
 document.head.appendChild(css);
 
 const weekOf=at=>{try{return Math.max(1,window.referentFTWeekOf(at))}catch(e){return 1}};
+/* the line of four under field's words (Kevin, Dec 24, sketch 2): the school first, a little apart, then witness, droplets and stream,
+   each with its name. One line's thickness whatever the sign's size; the stream widest, but only a little, the eye and the flower about equal.
+   The school's name lives in one place: window.referentQAName (index.html) */
+const C='#faf9f6',sv=(w,h,q,m)=>`<svg style="width:${(w*m).toFixed(1)}px;height:${(h*m).toFixed(1)}px" viewBox="${-w/2} ${-h/2} ${w} ${h}">${q}</svg>`;
+const EYE=(()=>{const e=.82;return `<g transform="scale(${e})"><path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${C}" stroke="${C}" stroke-width="${(5/e).toFixed(2)}" stroke-linejoin="round"/><circle r="23" fill="#000"/></g>`})();
+/* Quale Academy's sign (Kevin, Dec 24: "a little fatter"): six petals whose gaps are origin's asterisk, drawn as in academy.js. n: petals filled, 0 to 6; here always 0 for now */
+function academySign(c,n,s){c=c||C;n=n||0;s=s||1;const w=5/s,a=2*w,L=34.64-a*.8660254,x=L*.8660254,y=L/2,T=x+12.5,f=v=>v.toFixed(2);
+  const d=`M0 0L${f(x)} ${f(y)}C${f(x+5.6)} ${f(y+3.23)} ${f(T)} ${f(y*.62)} ${f(T)} 0C${f(T)} ${f(-y*.62)} ${f(x+5.6)} ${f(-y-3.23)} ${f(x)} ${f(-y)}Z`;
+  return `<g transform="scale(${s})">`+[-60,0,60,120,180,240].map((q,i)=>`<path transform="rotate(${q}) translate(${f(a)} 0)" d="${d}" fill="${i<n?c:'none'}" stroke="${c}" stroke-width="${f(w)}" stroke-linejoin="round"/>`).join('')+'</g>'}
+const FLOWER=academySign(C,0,.74);
+/* the stream here: shorter and taller than its sign elsewhere, deeper waves, the two lines further apart (Kevin, Dec 24) */
+const STREAM=[-13,13].map(o=>{let d='';for(let i=0;i<=80;i++){const t=i/80;d+=(i?'L':'M')+(-44+88*t).toFixed(2)+' '+(o-15*Math.sin(t*2*Math.PI)).toFixed(2)}return `<path d="${d}" fill="none" stroke="${C}" stroke-width="5" stroke-linecap="round"/>`}).join('');
+const SAW=()=>{try{return window.referentSign.g('reflect',C)}catch(e){return ''}}; /* reflect: the saw wave (Kevin, Dec 24) */
+const DROP=()=>{try{return window.referentSign.g('droplet',C)}catch(e){return ''}};
+function line(){const q=k=>{try{return window.referentFieldState(k)}catch(e){return true}};const n=window.referentQAName||'';
+  const R=[['reflect',sv(92,32,SAW(),.64),'reflect'] /* first (Kevin, Dec 24): ask a question and leave a note live behind it */,/* Quale Academy left field (Kevin, Dec 24: "a different thing"); its page stays, with nothing leading to it for now */['witness',sv(80,50,EYE,.725),'witness'],['droplet',sv(50,70,DROP(),.6),'droplets'],['stream',sv(102,64,STREAM,.569),'stream'] /* the droplet about as tall as the stream, with the same line (Kevin, Dec 24: "just too big"). The size is a style, since #ftPage's rule for every sign overrides a width attribute and had drawn all three in one box */];
+  return '<div class="fg">'+R.map(([k,g,t])=>`<button data-k="${k}" class="${k==='qa'?'qa ':''}${q(k)?'':'shut'}"><i>${g}</i><span>${esc(t)}</span></button>`).join('')+'</div>'}
 function draw(){if(!page)return;const L=$('#fdList');if(!L)return;const keep=L.scrollTop;
-  const words=(window.FT_FIELD_WORDS||[]).map(esc).join('<br>');
+  const words=(window.FT_FIELD_WORDS||[]).map(esc).join('<br>').split('<br><br>').map(x=>`<p class="fw">${x}</p>`).join(''),sub=window.FT_FIELD_SUB?`<p class="fsub">${esc(window.FT_FIELD_SUB)}</p>`:'';
   const by={};S.entries.forEach(e=>{const w=weekOf(e.at);(by[w]=by[w]||[]).push(e)});
   const ws=Object.keys(by).map(Number).sort((a,b)=>a-b);
-  L.innerHTML=(words?`<p class="fw">${words}</p>`:'')+(ws.length?ws.map(w=>`<h4>week ${w}</h4>`+by[w].map(e=>`<div class="fe"><i class="mk">${e.kind==='q'?'?':'·'}</i><div class="tx">${esc(e.text)}${e.host?'<span class="by">kevin</span>':''}${e.private?'<span class="pv">only kevin sees this</span>':''}${e.answer?`<div class="an">${esc(e.answer)}<span class="by">kevin</span></div>`:''}</div></div>`).join('')).join(''):'');
+  if(mode==='f'){L.innerHTML=sub+(words?`<div class="fws">${words}</div>`:'')+line();L.scrollTop=keep;return}
+  L.innerHTML='<div class="frTop"></div>' /* kept for the check-in, which may sit here with its switch (Kevin, Dec 24); empty until that's settled */+(ws.length?ws.map(w=>`<h4>week ${w}</h4>`+by[w].map(e=>`<div class="fe"><i class="mk">${e.kind==='q'?'?':'·'}</i><div class="tx">${esc(e.text)}${e.host?'<span class="by">kevin</span>':''}${e.private?'<span class="pv">only kevin sees this</span>':''}${e.answer?`<div class="an">${esc(e.answer)}<span class="by">kevin</span></div>`:''}</div></div>`).join('')).join(''):'<p class="none">nothing here yet.</p>');
   L.scrollTop=keep;
   const b=$('#fdBar');if(b)b.hidden=!canWrite()}
 const canWrite=()=>{try{return !!window.referentFieldCanWrite()}catch(e){return true}};
 
 async function pull(){try{const r=await fetch(SERVER+'/field?copy='+COPY+'&id='+id,{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.entries)){S.entries=j.entries;save();draw()}}catch(e){}}
 function build(){
-  if(!$('#fdList')){const l=document.createElement('div');l.id='fdList';page.appendChild(l)}
+  if(!$('#fdList')){const l=document.createElement('div');l.id='fdList';page.appendChild(l);
+    l.addEventListener('click',e=>{const b=e.target.closest('.fg button');if(!b)return;e.stopPropagation();try{window.referentFieldGo(b.dataset.k,b)}catch(_){}})}
   if(!$('#fdBar')){const b=document.createElement('div');b.id='fdBar';b.innerHTML='<button data-k="q"><b>?</b>ask a question</button><button data-k="n"><b>.</b>leave a note</button>';page.appendChild(b);
     b.querySelectorAll('button').forEach(x=>x.onclick=e=>{e.stopPropagation();write(x.dataset.k)})}
   if(!$('#fdW')){const w=document.createElement('div');w.id='fdW';w.innerHTML='<p class="q"></p><p class="say" aria-live="polite"></p><textarea maxlength="'+MAX+'" enterkeyhint="done"></textarea><div class="acts"><span class="who"><button class="ev on">everyone</button><button class="pv">only kevin</button></span><button class="cx">cancel</button><button class="ok">keep</button></div>';page.appendChild(w);
@@ -70,8 +91,8 @@ async function send(){if(sending)return;const w=$('#fdW'),t=w.querySelector('tex
   catch(e){w.querySelector('.say').textContent='not sent. no connection? try again.'}
   sending=false}
 
-window.referentField={
-  open(el){page=el;el.classList.add('fd');build();unwrite();draw();pull();clearInterval(timer);timer=setInterval(()=>{if(page&&page.classList.contains('on')&&!document.hidden)pull()},POLL)},
-  close(){if(!page)return;unwrite();page.classList.remove('fd');clearInterval(timer);page=null},
+window.referentField={id, /* stream.js votes with it too */
+  open(el,m){page=el;mode=m==='r'?'r':'f';el.classList.add('fd');el.classList.toggle('fr',mode==='r');build();unwrite();draw();pull();clearInterval(timer);timer=setInterval(()=>{if(page&&page.classList.contains('on')&&!document.hidden)pull()},POLL)},
+  close(){if(!page)return;unwrite();page.classList.remove('fd','fr');clearInterval(timer);page=null},
   busy(){const w=$('#fdW');return !!(w&&w.classList.contains('on'))}};
 })();
