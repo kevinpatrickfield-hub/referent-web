@@ -96,11 +96,6 @@ html.emb body:has(#lesson.card){overflow:visible}
 #bloomP #bpage .w{margin-top:96px;font-size:17px;line-height:1.5;color:var(--ink)}#bloomP #bpage .y{margin-top:22px;font-size:14px;color:var(--dim)}
 #bloomP #bname{margin-top:16px;text-align:center;color:var(--ink);font-size:17px;min-height:64px;opacity:0;transition:opacity .4s ease}#bloomP #bname.on{opacity:1}#bloomP #bname small{display:block;color:var(--dim);font-size:13px;line-height:1.45;margin-top:4px;max-width:250px}
 #bloomP #bwhy{color:var(--info);font-size:13px;min-height:18px;margin-top:22px;text-align:center;opacity:0;transition:opacity .5s ease}#bloomP #bwhy.on{opacity:1}
-/* dream's page (Dec 22: in origin's list after reflect, and no "?" in dream itself): its how-to */
-#dreamP{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease;padding:40px 30px 46px;display:flex;flex-direction:column}#dreamP.on{opacity:1;pointer-events:auto;transition:opacity .45s ease .35s}#dreamP:not(.on){transition:opacity .35s ease}#wrap:has(#dreamP.on) #list{opacity:0;pointer-events:none;transition:opacity .35s ease} /* through black, as the lessons do */
-#dreamP .pw{display:flex;align-items:center;gap:12px;font-size:24px;line-height:1.2;color:var(--ink);margin:0 0 20px}#dreamP .pw svg{width:40px;height:40px;overflow:visible}
-#dreamP p{margin:0 0 13px;color:var(--info);font-size:16px;line-height:1.45}#dreamP p i{color:var(--ink)}
-#dreamP .rw{display:flex;justify-content:space-between;align-items:center;margin-top:6px}#dreamP .bk{display:flex;align-items:center;gap:12px;padding:10px 0;color:var(--ink);font-size:16px}#dreamP .bk svg{width:26px;height:26px;overflow:visible}
 #out{position:absolute;right:0;bottom:0;width:58px;height:54px;display:flex;align-items:center;justify-content:center}#out svg{width:20px;height:27px;overflow:visible}
 body:has(.whole.wk) #name .t{opacity:0}#name .t{transition:opacity .6s ease} /* the page's own heading names it; the corner steps aside (nothing repeats on a page, Kevin, Dec 21) */
 #ftDev{position:absolute;bottom:0;left:50%;transform:translateX(-50%);padding:12px 10px;white-space:pre;font-size:11px;letter-spacing:.04em;color:#4a4845;z-index:2;margin-bottom:calc(-1 * var(--cy,0px))}#ftDev[hidden]{display:none}body:has(#lesson.on) #ftDev,body:has(#keepP.on) #ftDev{display:none} /* the field test: the version and workshop, small and quiet, at the bottom of origin's list (Kevin, Dec 24) */
@@ -118,13 +113,12 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 #keep{position:absolute;right:4px;top:0;padding:12px 14px;color:#5a5855;font-size:12px;z-index:3;transition:opacity .35s ease}#keep[hidden]{display:block!important;opacity:0;pointer-events:none}
 html.ft #keep{display:none!important} /* field test: save · restore is at the bottom of field's page (Dec 23) */ /* field test: small, at the bottom */
 html.ft #list{top:calc((413px + var(--cy,0px) - var(--fy,0px) / var(--fk,1)) / 2);left:50%;right:auto;transform:translate(-50%,-50%)} /* field test: the column in the middle of the screen, both ways (Kevin, Dec 23) */
-body:has(#lesson.on) #keep,body:has(#carry.on) #keep,body:has(#dreamP.on) #keep,body:has(#bloomP.on) #keep{opacity:0;pointer-events:none}
+body:has(#lesson.on) #keep,body:has(#carry.on) #keep,body:has(#bloomP.on) #keep{opacity:0;pointer-events:none}
 #keepP{position:absolute;inset:0;background:#000;z-index:8;display:flex;flex-direction:column;justify-content:center;padding:0 34px;opacity:0;pointer-events:none;transition:opacity .4s ease}#keepP.on{opacity:1;pointer-events:auto}#keepP p.kv{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);margin:0;text-align:center;font-size:11px;color:#4a4845} /* the version, quiet, now that the real app has no dev line (Dec 23) */
 #keepP p{margin:0 0 22px;color:var(--info);font-size:15px;line-height:1.45}#keepP .row{display:flex;justify-content:space-between;margin-top:14px}#keepP .row button{padding:12px 0;font-size:14px;letter-spacing:.04em}#keepP .row button.g{color:var(--info)}#keepP .msg{min-height:20px;color:var(--ink);font-size:14px;margin:0}
 
 /* one layout for every titled page (Kevin, Dec 24): the sign just before the name, on the name's line, as on field and Quale Academy. Same size, gap and height everywhere (home's ftPage uses the same numbers) */
 .how.lp .pw{display:block!important;font-size:29.5px!important;line-height:1.2}.how.lp>.pw:first-child{margin-top:calc((var(--st,0px) + 28px - var(--fy,0px)) / var(--fk,1) + 4px)} /* at the same height as home's titled pages: the lesson's box starts 40 below the frame's top */.how.lp .pw .tsg{display:inline-block!important;vertical-align:-14px;margin:0 10px 0 -5px}.how.lp .pw .tsg{width:auto!important;height:52px!important}.how.lp .pw .tsg svg{width:52px;height:52px!important}
-#dreamP .pw{display:block;font-size:29.5px;line-height:1.2}#dreamP .pw svg{display:inline-block;width:52px;height:52px;vertical-align:-14px;margin:0 10px 0 -5px}
 </style>
 <script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
 <body>
@@ -133,7 +127,6 @@ body:has(#lesson.on) #keep,body:has(#carry.on) #keep,body:has(#dreamP.on) #keep,
   <div id="list"></div>
   <!-- the way out of orient, where the practices have their arrows: the stone, since orient is the centre (Kevin, Dec 17) -->
   <section id="carry" aria-label="carry"></section>
-  <section id="dreamP" aria-label="dream"></section>
   <section id="bloomP" aria-label="bloom"></section> <!-- bloom is gone (Kevin, Dec 24): nothing opens this page now; droplets and stream live in field -->
   <button id="out" aria-label="back"></button>
   <section id="lesson"><div id="lbody"></div><div id="ldots"></div><button id="back" aria-label="back"></button></section>
@@ -151,8 +144,8 @@ $('ftDev').onclick=()=>{try{parent.referentDevOpen()}catch(e){}}; /* opens the d
 const EMB=window.parent!==window;
 /* the 7 lessons: referent (the stone), then one for each practice, in order */
 /* every title's sign about as big as the others (Kevin, Dec 24): fitted once it's on the page */
-new MutationObserver(()=>document.querySelectorAll('.pw .tsg svg:not([data-fit]),#dreamP .pw svg:not([data-fit])').forEach(v=>{v.dataset.fit=1;referentSign.fit(v)})).observe(document.documentElement,{childList:true,subtree:true});
-const LESSONS=[['arrive'],['become'],['notice'],['know'],['name'],['dwell'],['flow']]; /* name and dwell in place of wonder and witness (Kevin, Dec 24); witness lives in field */
+new MutationObserver(()=>document.querySelectorAll('.pw .tsg svg:not([data-fit])').forEach(v=>{v.dataset.fit=1;referentSign.fit(v)})).observe(document.documentElement,{childList:true,subtree:true});
+const LESSONS=[['arrive'],['become'],['notice'],['know'],['name'],['dwell'],['flow']];LESSONS.d=['dream']; /* dream's about card, a lesson like the others but not one of the list's (Kevin, Dec 24: "it should go to the About section first") */ /* name and dwell in place of wonder and witness (Kevin, Dec 24); witness lives in field */
 const WAVE=referentSign.svg('flow'); /* one stroke weight (Tyler, Dec 20) */
 /* the coin (Kevin, Dec 19): last on the list, below flow. The puck itself, seen at an angle: a flat cylinder, the one
    sign drawn as an object. It's where you carry the practice off the phone (and where the puck and merch live). Name to settle */
@@ -180,15 +173,6 @@ function openCarry(){carryPage(0);$('carry').classList.add('on');corner()}
 window.carryPage=carryPage;
 function closeCarry(){$('carry').classList.remove('on');render();corner()}
 window.COIN_PAGE=openCarry;
-/* ---- dream's page: a tap on its name goes in. The night and the morning are night.js ---- */
-function drawDream(){const M=EMB&&parent.referentDreamMode,D=$('dreamP');
-  D.innerHTML=`<button class="pw">${referentSign.svg('dream')}dream</button>
-    <p>At night, press and hold origin. Speak your intention 3 times: <i>${M?M.words:''}</i> Press and hold, and the eye closes until morning.</p>
-    <p>When you wake up, press and hold the eye. Speak your dream as if it’s happening now. It’s kept in the book, and your day can begin.</p>
-    <p>Later, open the book and tap interpret. You interpret your own dreams.</p>
-    <div class="rw"><button class="bk"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0 -18C-10 -26 -26 -26 -36 -20V24C-26 18 -10 18 0 26C10 18 26 18 36 24V-20C26 -26 10 -26 0 -18ZM0 -18V26" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>the book</button></div>`;
-  D.querySelector('.pw').onclick=()=>{try{parent.referentGo('dream')}catch(e){}setTimeout(closeDream,900)};
-  D.querySelector('.bk').onclick=()=>{try{parent.referentDreamBook()}catch(e){}setTimeout(closeDream,900)};}
 const carryOpen=()=>{try{return !!parent.referentCarryOpen()}catch(e){return done()[4]}}; /* carry and bloom open with the first complete flow (Dec 22) */
 const bloomOpen=()=>{try{return !!parent.referentBloomOpen()}catch(e){return false}};
 const dreamOpen=()=>{try{return !!parent.referentDreamOpen()}catch(e){return false}}; /* last to open, with carry */
@@ -211,8 +195,6 @@ function drawBloom(){const B=$('bloomP'),why=id=>{try{return parent.referentWhy(
 let BPK=''; /* the bloom sign whose page is open */
 function openBloom(){BPK='';drawBloom();$('bloomP').classList.add('on');corner()}
 function closeBloom(){BPK='';$('bloomP').classList.remove('on');render();corner()}
-function openDream(){drawDream();$('dreamP').classList.add('on');corner()}
-function closeDream(){$('dreamP').classList.remove('on');corner()}
 window.WAVE=WAVE;
 const COIN_NAME='carry';
 /* referent comes first, as lesson 0: the philosophy of the whole (Kevin, Dec 17). Its sign is the asterisk alone */
@@ -220,7 +202,7 @@ const AXES='<svg viewBox="-200 -200 400 400">'+[-90,-30,30,90,150,210].map((d,i)
   return `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#faf9f6" stroke-width="30" stroke-linecap="round"/>`}).join('')+'</svg>';
 const TRI3='<svg viewBox="-200 -200 400 400">'+[-90,-30,30,90,150,210].map(d=>{const c=Math.cos(d*Math.PI/180),n=Math.sin(d*Math.PI/180);return '<line x1="0" y1="0" x2="'+(100*c).toFixed(1)+'" y2="'+(100*n).toFixed(1)+'" stroke="#faf9f6" stroke-width="22" stroke-linecap="round"/><circle cx="'+(165*c).toFixed(1)+'" cy="'+(165*n).toFixed(1)+'" r="17" fill="#faf9f6"/>'}).join('')+'</svg>'; /* the 3 dimensions: the 3 axes with the 6 practices as points at their ends (Kevin, Dec 19) */
 const DOTS='<svg viewBox="-200 -200 400 400"><circle r="42" fill="#faf9f6"/></svg>';
-function sign(i){if(i<0)return referentSign.svg(i===-2?'dims':i===-3?'what':'eye');try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}}
+function sign(i){if(i==='d')return referentSign.svg('dream','#faf9f6');if(i<0)return referentSign.svg(i===-2?'dims':i===-3?'what':'eye');try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}}
 function done(){try{return parent.referentDone()}catch(e){return [false,false,false,false,false,false]}}
 /* a lesson is there as soon as its practice is lit (Kevin, Dec 17) */
 /* the 2 ways of knowing open with become, the 3 dimensions with notice; what is this? from the start (Kevin, Dec 20) */
@@ -258,7 +240,7 @@ function VDOTS(i){const id=IDS[i];if(!id||id!=='ask')return ''; /* no versions n
 /* the six in a phrase each, in pairs: be / do, open / focus, yourself / another (Kevin, Dec 18) */
 /* each practice's pair: the practice stands where the two meet (Kevin, Dec 19) */
 const PAIR={arrive:['dreaming','waking'],begin:['birth','death'],look:['light','shadow'],rest:['right','wrong'],name:['thinking','feeling'],ask:['inside','outside'],witness:['me','you']};
-const PHRASE={flow:'weave the practices',arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'focus your mind',name:'say what is alive',get ask(){return DW1()?'what is this?':'find your self'},witness:'find another'};
+const PHRASE={get dream(){return DSAY('day').replace(/\.$/,'')},flow:'weave the practices',arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'focus your mind',name:'say what is alive',get ask(){return DW1()?'what is this?':'find your self'},witness:'find another'};
 const FIRST={
   arrive:{stage:0,text:['Hold the screen, then be still.'],tips:['Interrupted? Hold it again to stop. That moment won\'t count.']},
   begin:{stage:0,text:['Type an action. Hold it to begin. Then give it your undivided attention.','for example: chop wood · carry water · drink tea · take a walk · cloud gaze · stargaze'],tips:['Interrupted? Hold it again to start it over.']},
@@ -301,7 +283,8 @@ const TEXT={
   witness:{st:['Sit with someone. Tap to choose one of the 7 practices. Then hold the screen to begin together.',['Sit with someone. Tap to choose one of the 7 practices. Then hold the screen to begin together.','Do all 7 together, on any days.']],
     tips:['Tap the question to choose another of the 7. One of you chooses for both.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.']}, /* Kevin, Dec 20 */
 };
-function how(i){if(LESSONS[i]&&LESSONS[i][0]==='flow')return {stage:1,text:['Tap to choose a flow, then hold the screen to begin.'],tips:FLOWTIPS}; /* flow's lesson like the others (Kevin, Dec 21) */const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
+const DSAY=k=>{try{return parent.referentDreamMode.say[k]}catch(e){return ''}},CAP=t=>t.charAt(0).toUpperCase()+t.slice(1); /* dream's words are in night.js, once */
+function how(i){if(i==='d')return {stage:1,text:[CAP(DSAY('bed')),CAP(DSAY('wake'))],tips:[]};if(LESSONS[i]&&LESSONS[i][0]==='flow')return {stage:1,text:['Tap to choose a flow, then hold the screen to begin.'],tips:FLOWTIPS}; /* flow's lesson like the others (Kevin, Dec 21) */const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
   const stage=h?h.stage:0,T=TEXT[id];let st=T.st;
   if(typeof st==='function'){const m=h&&h.text&&String(h.text[0]).match(/‘([^’]+)’/);st=st(m?m[1]:null)}
   const t=st[Math.min(stage,st.length-1)];return {stage,text:Array.isArray(t)?t:[t],tips:typeof T.tips==='function'?T.tips(stage):T.tips}}
@@ -318,7 +301,7 @@ const NEW=''; /* no new marks anywhere: things open one at a time by turning whi
 /* two lists (Kevin, Dec 19): the referent page (orient, the six, flow; the stone bottom right, back home) and, inside orient, origin and the 3 dimensions (the asterisk bottom right, back to referent) */
 let LV='top';
 const OPENSG='<svg viewBox="-50 -50 100 100"><circle r="40" fill="none" stroke="#faf9f6" stroke-width="5"/><circle r="24" fill="none" stroke="#faf9f6" stroke-width="2.5"/></svg>'; /* open: the day\'s ring and the sit inside it */
-window.referentTop=()=>{const d=document.documentElement;d.classList.add('snap');setTimeout(()=>d.classList.remove('snap'),80); /* at once, while hidden: the last lesson never flashes through on the way back to origin's list (Kevin, Dec 21) */LV='top';try{$('lesson').classList.remove('on');$('dreamP').classList.remove('on');$('bloomP').classList.remove('on');$('keepP').classList.remove('on')}catch(e){}render();corner()}; /* save · restore closes too, when origin goes back to its list */
+window.referentTop=()=>{const d=document.documentElement;d.classList.add('snap');setTimeout(()=>d.classList.remove('snap'),80); /* at once, while hidden: the last lesson never flashes through on the way back to origin's list (Kevin, Dec 21) */LV='top';try{$('lesson').classList.remove('on');$('bloomP').classList.remove('on');$('keepP').classList.remove('on')}catch(e){}render();corner()}; /* save · restore closes too, when origin goes back to its list */
 const FTO=()=>{try{return !!(parent.referentFT&&parent.referentFT())}catch(e){return false}}; /* the field test: origin lists only the practices (Dec 23) */
 const SGM=i=>{try{return i<6?parent.referentSigns()[i]:WAVE}catch(e){return ''}};
 window.render=()=>{document.documentElement.classList.toggle('ft',FTO());{let g=0;try{if(FTO())g=(parent.referentFullH()-parent.innerHeight)/2/(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ek'))||1)}catch(e){}$('list').style.translate=g?`0 ${g.toFixed(1)}px`:''} /* centred on the whole screen in the installed app, like home's star (Dec 24) */{const d=$('ftDev');let t='';try{t=FTO()&&LV==='top'?parent.referentDevLine():''}catch(e){}d.textContent=t;d.hidden=!t}$('list').classList.toggle('two',LV==='top'&&!FTO()); /* the field test: one column, in the order they open (Dec 23) */$('keep').hidden=LV!=='top';
@@ -510,7 +493,7 @@ function showPage0(i){const wasT=TK!=null;TK=null;const ps=pagesOf(),was=$('less
   else if(p==='cont')b.innerHTML=cur.done?'<div class="cont open">'+cur.sign+'<span>a contemplation<br>to be written</span></div>':'<div class="cont">'+cur.sign+'<span>opens when the 21 days<br>are complete</span></div>';
   else b.innerHTML='<div class="pg">'+p+'</div>';
   $('ldots').innerHTML=ps.length<2?'':ps.map((_,k)=>'<i class="'+(k===pg?'on':'')+'"></i>').join('');
-  const pw=b.querySelector('.pw');if(pw&&EMB&&(IDS.includes(cur.id)||cur.id==='flow')&&parent.referentCanGo&&parent.referentCanGo(cur.id)){pw.classList.add('go');pw.onclick=ev=>{ev.stopPropagation();goIn(pw,cur.id)}}
+  const pw=b.querySelector('.pw');if(pw&&EMB&&(IDS.includes(cur.id)||cur.id==='flow'||cur.id==='dream')&&parent.referentCanGo&&parent.referentCanGo(cur.id)){pw.classList.add('go');pw.onclick=ev=>{ev.stopPropagation();goIn(pw,cur.id)}}
   /* flow, once open: its wave under the word, held or tapped, goes into flow itself (Dec 20: flow joins the app, behind its unlock) */
   if(false&&cur.name==='flow'&&EMB&&parent.referentCanGo&&parent.referentCanGo('flow')){const g=document.createElement('button');g.className='flowgo';g.setAttribute('aria-label','begin flow');g.innerHTML=WAVE;
     g.onclick=ev=>{ev.stopPropagation();goIn(g,'flow')};b.appendChild(g)}}
@@ -523,10 +506,10 @@ window.showLesson=(i,now)=>{CURI=i;PARENT=null;if(now){const d=document.document
   if(h)try{localStorage.setItem(seenKey(i),String(h.stage))}catch(e){}render();
   /* the loop plays in full the first time; after that, referent opens on the 3 dimensions, the loop a swipe back (Kevin, Dec 19) */
   const start=0; /* origin always plays from its start now that it's its own lesson */
-  corner(i);showPage(start);$('lesson').classList.toggle('lsn',i>=0);$('lesson').classList.add('on')};
+  corner(i);showPage(start);$('lesson').classList.toggle('lsn',i>=0||i==='d');$('lesson').classList.add('on')};
 /* the corner names where you are, with its sign above: referent on the list, the lesson's name in a lesson;
    no sign at the top (Kevin, Dec 17) */
-function corner(i){const n=i==null?($('carry').classList.contains('on')?COIN_NAME:$('bloomP').classList.contains('on')?(BPK||'bloom'):LV==='orient'?'begin':'origin'):i>=0?'origin':i===-2?'the 3 dimensions':i===-3?'what is this?':i<0?L0:LESSONS[i][0]; /* the 3 dimensions name their own corner, not origin (Kevin, Dec 19) */$('name').querySelector('.s').hidden=true;if(i!=null)$('back').innerHTML=sign(i); /* names bottom right, symbols bottom left: the lesson's sign takes you back to the list, the stone back home (Kevin, Dec 17) */$('back').innerHTML=ASTB; /* rooms and doors (Kevin, Dec 20): origin and the 3 dimensions go back to begin with the arrow; a practice's lesson goes back to orient with the asterisk */ /* origin's and the 3 dimensions' corner is orient's asterisk (back to orient); a practice's lesson shows the stone (back to referent) (Kevin, Dec 19) */$('name').querySelector('.t').textContent=n;$('name').setAttribute('aria-label',n);setTitle('') /* only the list is titled: referent is a doorway, not a heading over origin and the 3 dimensions (Kevin, Dec 20) */;$('ttl').classList.toggle('go',i==null&&LV==='top')}
+function corner(i){const n=i==null?($('carry').classList.contains('on')?COIN_NAME:$('bloomP').classList.contains('on')?(BPK||'bloom'):LV==='orient'?'begin':'origin'):i>=0||i==='d'?'origin':i===-2?'the 3 dimensions':i===-3?'what is this?':i<0?L0:LESSONS[i][0]; /* the 3 dimensions name their own corner, not origin (Kevin, Dec 19) */$('name').querySelector('.s').hidden=true;if(i!=null)$('back').innerHTML=sign(i); /* names bottom right, symbols bottom left: the lesson's sign takes you back to the list, the stone back home (Kevin, Dec 17) */$('back').innerHTML=ASTB; /* rooms and doors (Kevin, Dec 20): origin and the 3 dimensions go back to begin with the arrow; a practice's lesson goes back to orient with the asterisk */ /* origin's and the 3 dimensions' corner is orient's asterisk (back to orient); a practice's lesson shows the stone (back to referent) (Kevin, Dec 19) */$('name').querySelector('.t').textContent=n;$('name').setAttribute('aria-label',n);setTitle('') /* only the list is titled: referent is a doorway, not a heading over origin and the 3 dimensions (Kevin, Dec 20) */;$('ttl').classList.toggle('go',i==null&&LV==='top')}
 /* the page's title, top left: referent on the list, begin on its own page, origin and the 3 dimensions on theirs; a practice's lesson has its own header (Kevin, Dec 20). Through black: the old title fades out before the new one fades in */
 function setTitle(t){const e=$('ttl');if(e.dataset.t===t)return;e.dataset.t=t;e.classList.add('off');clearTimeout(e._t);e._t=setTimeout(()=>{e.textContent=t;e.classList.toggle('off',!t)},350)}
 window.lessonPage=showPage;
@@ -582,12 +565,12 @@ function tens(k,i){const t=TENS[k];if(i<0||i>=t.length){showPage(pg);return}TK=k
 $('lbody').addEventListener('click',e=>{const m=e.target.closest('.ax[data-k],.door[data-k]');if(!m)return;e.stopPropagation();const k=m.dataset.k;tens(isNaN(k)?k:+k,0)},true);
 $('ttl').addEventListener('click',e=>{return; /* begin's page is gone (Dec 22) */if(!$('ttl').classList.contains('go'))return;e.stopPropagation();LV='orient';render();corner()});
 
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('shut')){const id={c:'carry',b:'bloom',d:'dream'}[b.dataset.i]||(+b.dataset.i===6?'flow':IDS[+b.dataset.i]);let t='';if(b.classList.contains('nx')||FTO()){try{t=parent.referentWhy(id)}catch(e){}}else t=(WHATIS[id]||[''])[0]; /* field test: a closed practice says only when it opens, never what it is (Kevin, Dec 23) */if(FTO()){nameSwap(b,t);return}whyLine(t);return} /* only the next says how it opens; the others say what they are (Kevin, Dec 22) */if(b.dataset.i==='o'){LV='orient';render();corner();return}if(b.dataset.i==='r'){try{parent.referentResearch&&parent.referentResearch.reflect&&parent.referentResearch.reflect()}catch(e){}return}if(b.dataset.i==='s'){try{EMB&&parent.referentGo('open')}catch(e){}return}if(b.dataset.i==='d'){if(!b.classList.contains('shut'))openDream();return}if(b.dataset.i==='b'){openBloom();return} /* bloom's page */if(b.dataset.i==='c')mark('carry');if(b.dataset.i==='d')mark('dream');if(IDS[+b.dataset.i]==='ask'){try{mark('wonder-ver',Math.min(3,(JSON.parse(localStorage.getItem('referent-home-ask'))||{}).ver||1))}catch(e){}}if(+b.dataset.i===6&&b.dataset.i!==''){try{const h=how(6);localStorage.setItem(seenKey(6),String(h.stage))}catch(e){}} /* dream's page (Dec 22) */ /* open: an exploration, its own page (Kevin, Dec 21) */if(b.dataset.i==='c'){if(!b.classList.contains('shut'))openCarry();return} /* the coin opens with flow */if(b.classList.contains('shut')&&+b.dataset.i<0)return;if(LESSONS[+b.dataset.i]&&LESSONS[+b.dataset.i][0]==='flow'&&EMB)try{if(parent.referentCanGo('flow')){parent.referentGo('flow');return}}catch(e){} /* flow opens like a practice; its lesson is a tap on its name, inside (Kevin, Dec 21) */showLesson(+b.dataset.i)});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('shut')){const id={c:'carry',b:'bloom',d:'dream'}[b.dataset.i]||(+b.dataset.i===6?'flow':IDS[+b.dataset.i]);let t='';if(b.classList.contains('nx')||FTO()){try{t=parent.referentWhy(id)}catch(e){}}else t=(WHATIS[id]||[''])[0]; /* field test: a closed practice says only when it opens, never what it is (Kevin, Dec 23) */if(FTO()){nameSwap(b,t);return}whyLine(t);return} /* only the next says how it opens; the others say what they are (Kevin, Dec 22) */if(b.dataset.i==='o'){LV='orient';render();corner();return}if(b.dataset.i==='r'){try{parent.referentResearch&&parent.referentResearch.reflect&&parent.referentResearch.reflect()}catch(e){}return}if(b.dataset.i==='s'){try{EMB&&parent.referentGo('open')}catch(e){}return}if(b.dataset.i==='d'){if(!b.classList.contains('shut')){mark('dream');showLesson('d')}return}if(b.dataset.i==='b'){openBloom();return} /* bloom's page */if(b.dataset.i==='c')mark('carry');if(b.dataset.i==='d')mark('dream');if(IDS[+b.dataset.i]==='ask'){try{mark('wonder-ver',Math.min(3,(JSON.parse(localStorage.getItem('referent-home-ask'))||{}).ver||1))}catch(e){}}if(+b.dataset.i===6&&b.dataset.i!==''){try{const h=how(6);localStorage.setItem(seenKey(6),String(h.stage))}catch(e){}} /* dream's page (Dec 22) */ /* open: an exploration, its own page (Kevin, Dec 21) */if(b.dataset.i==='c'){if(!b.classList.contains('shut'))openCarry();return} /* the coin opens with flow */if(b.classList.contains('shut')&&+b.dataset.i<0)return;if(LESSONS[+b.dataset.i]&&LESSONS[+b.dataset.i][0]==='flow'&&EMB)try{if(parent.referentCanGo('flow')){parent.referentGo('flow');return}}catch(e){} /* flow opens like a practice; its lesson is a tap on its name, inside (Kevin, Dec 21) */showLesson(+b.dataset.i)});
 /* the words never take you out; only the symbol does (Kevin, Dec 19) */
 $('out').onclick=()=>{if(EMB)parent.referentHome()};
 $('back').onclick=e=>{e.stopPropagation();if(EMB)parent.referentHome()};
 /* bottom left, the page's own name steps back one level: origin home, begin to the list, a lesson to where it opened from (Kevin, Dec 20) */
-$('name').onclick=e=>{e.stopPropagation();if($('bloomP').classList.contains('on')){if(BPK){const P=$('bpage');P.classList.toggle('how');return}closeBloom();return}if($('carry').classList.contains('on')){closeCarry();return}if($('dreamP').classList.contains('on')){closeDream();return}if($('lesson').classList.contains('on')){if(cur&&cur.id!=='referent'&&cur.id!=='dims'&&cur.id!=='what')LV='top';$('lesson').classList.remove('on');render();corner();return}if(LV==='orient'){LV='top';render();corner();return}if(EMB)parent.referentHome()}; /* the asterisk steps back to referent; the stone goes home (Kevin, Dec 19) */
+$('name').onclick=e=>{e.stopPropagation();if($('bloomP').classList.contains('on')){if(BPK){const P=$('bpage');P.classList.toggle('how');return}closeBloom();return}if($('carry').classList.contains('on')){closeCarry();return}if($('lesson').classList.contains('on')){if(cur&&cur.id!=='referent'&&cur.id!=='dims'&&cur.id!=='what')LV='top';$('lesson').classList.remove('on');render();corner();return}if(LV==='orient'){LV='top';render();corner();return}if(EMB)parent.referentHome()}; /* the asterisk steps back to referent; the stone goes home (Kevin, Dec 19) */
 window.referentFirst=()=>{LV='top';render();corner();showLesson(0)}; /* after the opening: arrive's lesson, the only thing open on day one (Dec 22) */
 render();corner();addEventListener('focus',render);
 }
