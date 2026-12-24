@@ -183,8 +183,15 @@ const FLOWS=[
   {n:'retreat',hide:1,t:'the day itself becomes the practice.',sizes:[ /* off the list (Kevin, Dec 22): kept here so a saved retreat still reads */
     {n:'short',g:[RW(10,7,30),[...AN,['know',10]]]},
     {n:'half day',g:[RW(20,15,40),SH(21,20),SH(21,20)]},
-    {n:'whole day',g:[RW(10,7,40),SH(7,10),SH(7,10),[['become',60]],RW(10,7,40),SH(7,10),SH(7,10),[...AN,['know',20]]]}]}
+    {n:'whole day',g:[RW(10,7,40),SH(7,10),SH(7,10),[['become',60]],RW(10,7,40),SH(7,10),SH(7,10),[...AN,['know',20]]]}]},
+  /* the field test's one flow (Kevin, Dec 24): the four practices of the first weeks in a row, about 30 minutes, the same for
+     everyone; its name isn't chosen yet, so it shows none. Notice here is one window, marked with a tap, so no picture joins its roll */
+  {n:'',hide:1,ft:1,t:'',b:[]}
 ];
+/* the field test's flow, easy to change: its practices and minutes, once through, and how many times round (still being shaped, Dec 24: it may end with wonder) */
+const FT_STEPS=[['arrive',3],['become',7],['notice',3,{k:1}],['know',20]],FT_ROUNDS=1;
+FLOWS.find(f=>f.ft).b=Array.from({length:FT_ROUNDS},()=>FT_STEPS).flat();
+const FTF=(()=>{try{return parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){return false}})(),FT_FLOW=FLOWS.findIndex(f=>f.ft);
 /* the seven, in Kevin's order (Dec 22): each done once, dissolve last. Places in FLOWS stay as they were, so what's saved still points right */
 const ORDER=[0,1,2,3,4,6,5];
 const stepF=(i,d)=>{let k=ORDER.indexOf(i);if(k<0)k=0;return ORDER[((k+d)%ORDER.length+ORDER.length)%ORDER.length]};
@@ -193,7 +200,7 @@ function blocks(f,size,tog){
   let b,br=[];
   if(f.sizes){b=[];f.sizes[size].g.forEach(g=>{b=b.concat(g);br.push(b.length)});br.pop()}else b=f.b;
   /* no arrive in flow: know carries the sitting; arrive stays the practice of remembering through the day (Kevin, Dec 20) */
-  b=b.filter(x=>x[0]!=='arrive');
+  if(!f.ft)b=b.filter(x=>x[0]!=='arrive'); /* the field test's flow keeps its arrive */
   if(tog)b=b.map(x=>x[0]==='wonder'?['witness',x[1]]:x);
   return {b,br};
 }
@@ -203,6 +210,7 @@ const FULL_ID={gaze:'gaze',name:'note',pour:'stream',drift:'drift',ask:'ask1',dw
 const WIT7=['gaze','name','dwell','echo','drift','ask','follow']; /* witness's seven, as its picker names them */
 const MOVES=['walk','stretch','tidy'];
 function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
+  if(f.ft)return x[0];
   if(f.wit&&x[0]==='witness')return WIT7[pick(FLOWS.indexOf(f)).wp||0];
   if(x[0]==='wonder'||x[0]==='witness')return f.n==='dissolve'?(f.wn||WN7)[w++]:f.n==='loom'?'ask':x[0];
   if(x[0]!=='become')return x[0];
@@ -282,7 +290,7 @@ let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
 function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
 /* the chosen flow, and the picker */
 let pi=0,swiped=false;
-const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]&&(!FLOWS[st.cur].hide||dayOn(st.cur)||(st.run&&st.run.f===st.cur))?st.cur:-1;
+const chosenF=()=>FTF?FT_FLOW:Number.isInteger(st.cur)&&FLOWS[st.cur]&&(!FLOWS[st.cur].hide||dayOn(st.cur)||(st.run&&st.run.f===st.cur))?st.cur:-1;
 function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.size:p.size,D?D.tog:p.tog);
   if(D){const left=Math.max(0,DAY-(Date.now()-D.t0)),h=Math.floor(left/3600e3),m=Math.floor(left/60e3)%60,n=b.filter((x,j)=>D.done[j]).length;
     $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
@@ -297,7 +305,7 @@ function pickF(i){pi=ORDER.includes(i)?i:ORDER[0];cur=pi;renderPage();under(pi);
   $('when').style.display='none'}
 function openPickF(){const c=chosenF();pickF(c>=0?c:0);document.body.classList.add('picking')}
 function chooseF(){st.cur=pi;save();room();countdown()}
-$('pkb').addEventListener('click',e=>{if(running)return;if(!document.body.classList.contains('picking')){openPickF();return}
+$('pkb').addEventListener('click',e=>{if(running||FTF)return; /* the field test: one flow, nothing to choose */if(!document.body.classList.contains('picking')){openPickF();return}
   const dx=e.clientX-innerWidth/2;if(Math.abs(dx)>65){pickF(stepF(pi,dx>0?1:-1));return}chooseF()});
 $('nmrow').addEventListener('click',e=>{const s=e.target.closest('span');if(!s||swiped)return;e.stopPropagation();const j=+s.dataset.j;if(j===pi)chooseF();else pickF(j)});
 {let x0=null,y0=0;$('page').addEventListener('pointerdown',e=>{if(!document.body.classList.contains('picking'))return;x0=e.clientX;y0=e.clientY;swiped=false});
