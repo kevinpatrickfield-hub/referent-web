@@ -102,7 +102,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
   <div id="home"><span id="hname" hidden>referent</span><!-- the name moved to the list's title (Kevin, Dec 20) -->
     <button id="centre" aria-label="origin"></button>
     <div id="pips" hidden></div><!-- the small circles, gone: the axes show progress now (Kevin, Dec 17) -->
-    <div id="signs"></div><div id="ftRow"><button id="ftInc" aria-label="incense" style="left:64px"></button><button id="ftCup" aria-label="the weekly talk" style="left:180px"></button><button id="ftField" aria-label="field" style="left:296px"></button></div><div id="ftTop"><button id="ftDream" aria-label="dream" style="left:64px"></button><button id="ftDrop" aria-label="drop" style="left:180px"></button><button id="ftFlow" aria-label="flow" style="left:296px"></button></div><div id="black"></div>
+    <div id="signs"></div><div id="ftRow"><button id="ftInc" aria-label="incense" style="left:64px"></button><button id="ftCup" aria-label="the weekly talk" style="left:180px"></button><button id="ftField" aria-label="field" style="left:296px"></button></div><div id="ftTop"><button id="ftDream" aria-label="dream" style="left:64px"></button><button id="ftDrop" aria-label="droplets" style="left:180px"></button><button id="ftFlow" aria-label="flow" style="left:296px"></button></div><div id="black"></div>
   </div>
   <button id="out" aria-label="back"></button>
   <section id="ftPage" aria-live="polite"><div class="ic"></div><div class="t"></div><div class="w"></div><button id="ftKeep" hidden>save · restore</button></section>
@@ -121,8 +121,8 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
         <button id="tGather" hidden>gather</button> <!-- the old circle gather, off the menu (Kevin, Dec 22) -->
         <button id="tPhoto"></button>
         <button id="tTalk"></button>
-        <button id="tInvite">droplet: I was invited</button>
-        <button id="tDrop">try the drop, with your voice</button>
+        <button id="tInvite">droplets: I was invited</button>
+        <button id="tDrop">try droplets, with your voice</button>
         <button id="tPair">witness for two</button>
         <button id="tDreamOpen">open dream</button>
         <span class="nm tSamH">sample gallery</span><span><button class="tSam" data-c="7">7 s</button> <button class="tSam" data-c="10">10 s</button> <button class="tSam" data-c="20">20 s</button></span>
@@ -153,7 +153,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.43',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.44',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -563,7 +563,7 @@ window.referentCupOpen=()=>{if(H.all)return true;return keptOr('cup',window.refe
 window.referentBloomToday=k=>k==='droplet'&&referentDroplet.today(); /* what in bloom is done today (incense adds its own) */
 window.referentTalk=()=>referentDroplet.page();window.referentTalkWhen=()=>referentDroplet.when(); /* bloom's page: its droplet, and when the next one is */
 /* a rehearsal (Dec 22): a short droplet Kevin starts from speak.html; only phones with this switch on can see it, and it doesn't count */
-{const lab=()=>{$('tTalk').textContent='droplet rehearsal: '+(referentDroplet.rehearsal()?'on':'off')};lab();$('tTalk').onclick=()=>{referentDroplet.rehearse(!referentDroplet.rehearsal());lab()}}
+{const lab=()=>{$('tTalk').textContent='droplets rehearsal: '+(referentDroplet.rehearsal()?'on':'off')};lab();$('tTalk').onclick=()=>{referentDroplet.rehearse(!referentDroplet.rehearsal());lab()}}
 $('tInvite').onclick=()=>{$('test').hidden=true;referentDroplet.invited()};
 $('tPair').onclick=()=>{location.href='pair.html'}; /* witness for two (Dec 23): two phones, a shared word, live voices while held */
 $('tDrop').onclick=()=>{$('test').hidden=true;referentDroplet.tryDrop()};
@@ -692,7 +692,7 @@ function ftLayout(){const de=document.documentElement.style,r=$('ftRow'),t=$('ft
 window.addEventListener('resize',()=>{if(FT())ftTop()});
 {let nmT=0;const say=(b,w)=>{const n=b.querySelector('.nm');if(!n)return;n.textContent=w;n.classList.add('on');clearTimeout(nmT);nmT=setTimeout(()=>n.classList.remove('on'),2200)};
  $('ftDream').onclick=e=>{const w=ftTopState.dream();if(w)return say(e.currentTarget,w);window.referentGo('dream')};
- $('ftDrop').onclick=e=>{const w=ftTopState.drop();if(w)return say(e.currentTarget,w);ftPage(referentSign.svg('droplet','#faf9f6'),'drop','[placeholder] sundays, live with kevin.')};
+ $('ftDrop').onclick=e=>{const w=ftTopState.drop();if(w)return say(e.currentTarget,w);ftPage(referentSign.svg('droplet','#faf9f6'),'droplets','[placeholder] sundays, live with kevin.')};
  $('ftFlow').onclick=e=>{const w=ftTopState.flow();if(w)return say(e.currentTarget,w);window.referentGo('flow')}}
 const ftWhy=id=>{const w=FT_ORDER.indexOf(id);if(w<0||ftLit(id))return '';if(id==='arrive')return '';return w===ftWeek()+1?'opens sunday':'week '+(w+1)}; /* grey, under a practice not yet open (design: "opens sunday", then "week 5") */
 function ftLabel(){$('tFT').textContent='field test: '+(FT()?'on, day '+(ftDay()+1):'off');$('tFTNext').hidden=$('tFTAgain').hidden=!FT()}
