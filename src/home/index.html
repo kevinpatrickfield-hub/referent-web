@@ -156,7 +156,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.59',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.60',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -635,7 +635,7 @@ window.referentOpened=()=>{H.opened=1;save();const f=$('opening');if(!f)return;f
 /* ---- field test no. 1: home's row, its pages, the sprout, and the switch (Dec 23) ---- */
 /* field's opening words (Kevin, Dec 23); one line each, '' for a gap. The second line is still being settled */
 var FT_FIELD_SUB='what is this?'; /* under the title, in italic, like the line under a practice's name (Kevin, Dec 24) */
-var FT_FIELD_WORDS=['this field test is designed to let that question grow into a doorway through which you meet your life.','','this is not a wellness app.','it’s designed to shift the way you see.','','forget what you know, and let experience define itself.']; /* Kevin's words, Dec 24; '' starts a new paragraph */
+var FT_FIELD_WORDS=['this is designed to let that question grow into a doorway through which you meet your life.','','this is not a wellness app.']; /* Kevin's words, Dec 24; '' starts a new paragraph */
 var FT_FIELD='M-0.6 33C-1.6 7 0.4 -14 7.4 -34|M-0.6 33C-4.6 9 -13.6 -10 -30.6 -16.5|M-0.6 33C4.4 15 13.4 1 29.9 -6'.split('|'); /* field: three blades from one root (field-sign-refined) */
 var FT_BLADES=[[0,1.5],[.75,1.45],[1.5,1.5]]; /* the sprout, as the opening demo has it: start and length of each blade, in seconds */
 function ftFieldSvg(){return '<svg viewBox="-50 -50 100 100" aria-hidden="true">'+FT_FIELD.map(d=>`<path class="bl" d="${d}" pathLength="1" fill="none" stroke="#faf9f6" stroke-width="5" stroke-linecap="round"/>`).join('')+'</svg>'}
