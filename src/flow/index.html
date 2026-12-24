@@ -126,6 +126,17 @@ body.picking #pnow{opacity:0}
 #run.fade .bigwrap{opacity:0}
 #cover{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.4s ease;z-index:9}
 #cover.on{opacity:1}
+
+/* bigger, on the whole screen (Kevin, Dec 24: "the symbols are way too small on this page, so are the words"). The signs
+   are 40 wide, smaller only when a long flow needs it to stay on one line (--n: how many) */
+#pline{font-size:19px;max-width:340px;margin-top:6px}
+#sizes,.sw{font-size:17px;gap:24px}
+#nmrow span{font-size:28px;line-height:36px;top:-16px}
+#pk{font-size:28px;line-height:36px;height:36px}#pkm{font-size:18px;margin-top:6px;height:24px}
+html.emb #pk{font-size:calc(26px*var(--fk1,1));line-height:calc(34px*var(--fk1,1));height:calc(34px*var(--fk1,1))}html.emb #pkm{font-size:calc(17px*var(--fk1,1));margin-top:calc(6px*var(--fk1,1));height:calc(22px*var(--fk1,1))}
+#rseq{top:calc(var(--ny,66vh) - 84px);gap:10px 16px;left:12px;right:12px}#rseq svg{width:min(40px,calc((100vw - 24px - (var(--n,1) - 1) * 16px) / var(--n,1)));height:min(40px,calc((100vw - 24px - (var(--n,1) - 1) * 16px) / var(--n,1)))}#rseq i{font-size:12px;height:14px}
+#rseq.many{gap:10px 5px}#rseq.many svg{width:min(40px,calc((100vw - 24px - (var(--n,1) - 1) * 5px) / var(--n,1)));height:min(40px,calc((100vw - 24px - (var(--n,1) - 1) * 5px) / var(--n,1)))}
+#pnow{top:calc(var(--ny,66vh) + 84px)!important}
 </style></head>
 <body>
 <div id="list" class="view"></div>
@@ -172,28 +183,29 @@ const rep=(n,a,join)=>{let r=[];for(let i=0;i<n;i++){r=r.concat(a);if(join&&i<n-
 /* the 7 (Kevin, Dec 20). A third item {k:n} on a become: n noticings along the way, each prompted by a soft chime,
    notice's sign shown for 30 seconds, then back to the walk */
 const FLOWS=[
-  {n:'loom',t:'four threads, one cloth.',b:[['arrive',3],['become',21],['notice',12,{k:3}],['know',20],['wonder',30]]}, /* one of each; wonder is ask, the core question */
-  {n:'still · moving',t:'stillness gives rise to movement; movement returns to stillness.',b:rep(3,[['become',7],['know',5]])},
-  {n:'tide',t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',9,{k:3}],['know',10]])},
-  {n:'touch grass',t:'the ground was here the whole time.',b:[['know',5],['become',20,{touch:1}],['know',5]]}, /* in place of wander (Kevin, Dec 22): 20 minutes outside, phone in your pocket, shoes off if you can; one soft bell halfway, and the words say touch grass (Kevin, Dec 22). Same place and three blocks as wander, so a saved or half-done wander carries on as this */
-  {n:'settle',t:'muddy water, left still, becomes clear.',b:rep(3,[['know',25]],[['become',5]])}, /* the Zen shape: sits with walking between; stretches with tea */
+  {n:'loom',arr:1,t:'five threads, one cloth.',b:[['arrive',3],['become',21],['notice',12,{k:3}],['know',20],['wonder',30]]}, /* one of each; wonder is ask, the core question */
+  {n:'still · moving',hide:1,t:'stillness gives rise to movement; movement returns to stillness.',b:rep(3,[['become',7],['know',5]])},
+  {n:'tide',hide:1,t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',9,{k:3}],['know',10]])},
+  {n:'touch grass',hide:1,t:'the ground was here the whole time.',b:[['know',5],['become',20,{touch:1}],['know',5]]}, /* in place of wander (Kevin, Dec 22): 20 minutes outside, phone in your pocket, shoes off if you can; one soft bell halfway, and the words say touch grass (Kevin, Dec 22). Same place and three blocks as wander, so a saved or half-done wander carries on as this */
+  {n:'clear',t:'muddy water, left still, becomes clear.',b:[...rep(3,[['become',7],['know',10],['wonder',10]]),['wonder',12]],wn:['pour','pour','pour','gaze']}, /* was settle (Kevin, Dec 24): become, know, pour, three times, then gaze; pour one round (speak 7, quiet 3) */ /* the Zen shape: sits with walking between; stretches with tea */
   {n:'dissolve',t:'seven ways to wonder, until the one who wonders is gone.',full:1,b:[['notice',3,{k:1}],['wonder',12],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',29],['become',5],['wonder',24],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',12]]}, /* gaze 12 minutes, first and last (Kevin, Dec 23; it was 7) */ /* one noticing first, then straight into gaze (Kevin, Dec 24) */ /* all 7 of wonder's practices in wonder's own order: gaze, name, pour, drift, ask, dwell, echo, then gaze again; become between (Kevin, Dec 22).
    full: each wonder runs the real practice, at its own length (ask's 24 is a guess: it has no timer), and the flow waits for it */
-  {n:'labyrinth',t:'one way, three times, deeper each time.',wit:true, /* was focus (Kevin, Dec 22) */b:[['witness',20],['become',7],['witness',20],['become',7],['witness',20]]}, /* three witnesses, two becomes between; the only choice is which (Kevin, Dec 21) */
+  {n:'labyrinth',hide:1,t:'one way, three times, deeper each time.',wit:true, /* was focus (Kevin, Dec 22) */b:[['witness',20],['become',7],['witness',20],['become',7],['witness',20]]}, /* three witnesses, two becomes between; the only choice is which (Kevin, Dec 21) */
   {n:'retreat',hide:1,t:'the day itself becomes the practice.',sizes:[ /* off the list (Kevin, Dec 22): kept here so a saved retreat still reads */
     {n:'short',g:[RW(10,7,30),[...AN,['know',10]]]},
     {n:'half day',g:[RW(20,15,40),SH(21,20),SH(21,20)]},
-    {n:'whole day',g:[RW(10,7,40),SH(7,10),SH(7,10),[['become',60]],RW(10,7,40),SH(7,10),SH(7,10),[...AN,['know',20]]]}]}
+    {n:'whole day',g:[RW(10,7,40),SH(7,10),SH(7,10),[['become',60]],RW(10,7,40),SH(7,10),SH(7,10),[...AN,['know',20]]]}]},
+  {n:'wander',t:'',b:rep(3,[['notice',3,{k:1}],['become',7]])} /* new (Kevin, Dec 24): notice and become, outside, to get you out. A first version: notice, then a walk, three times, 30 minutes; no line yet */
 ];
 /* the seven, in Kevin's order (Dec 22): each done once, dissolve last. Places in FLOWS stay as they were, so what's saved still points right */
-const ORDER=[0,1,2,3,4,6,5];
+const ORDER=[0,8,4,5]; /* the workshop's four (Kevin, Dec 24): loom, wander, clear (was settle), dissolve. still · moving, tide, touch grass and labyrinth are hidden (hide:1), kept so they come back easily, and one already begun still finishes */
 const stepF=(i,d)=>{let k=ORDER.indexOf(i);if(k<0)k=0;return ORDER[((k+d)%ORDER.length+ORDER.length)%ORDER.length]};
 /* a flow's blocks, and where its groups break (for as one) */
 function blocks(f,size,tog){
   let b,br=[];
   if(f.sizes){b=[];f.sizes[size].g.forEach(g=>{b=b.concat(g);br.push(b.length)});br.pop()}else b=f.b;
   /* no arrive in flow: know carries the sitting; arrive stays the practice of remembering through the day (Kevin, Dec 20) */
-  b=b.filter(x=>x[0]!=='arrive');
+  if(!f.arr)b=b.filter(x=>x[0]!=='arrive'); /* loom keeps it: five threads (Kevin, Dec 24) */
   if(tog)b=b.map(x=>x[0]==='wonder'?['witness',x[1]]:x);
   return {b,br};
 }
@@ -204,7 +216,7 @@ const WIT7=['gaze','name','dwell','echo','drift','ask','follow']; /* witness's s
 const MOVES=['walk','stretch','tidy'];
 function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
   if(f.wit&&x[0]==='witness')return WIT7[pick(FLOWS.indexOf(f)).wp||0];
-  if(x[0]==='wonder'||x[0]==='witness')return f.n==='dissolve'?(f.wn||WN7)[w++]:f.n==='loom'?'ask':x[0];
+  if(x[0]==='wonder'||x[0]==='witness')return f.wn&&f.n!=='dissolve'?f.wn[w++]:f.n==='dissolve'?(f.wn||WN7)[w++]:f.n==='loom'?'ask':x[0];
   if(x[0]!=='become')return x[0];
   if(x[2]&&x[2].touch)return 'outside';
   if(x[2]&&x[2].k)return 'walk';
@@ -219,12 +231,13 @@ const runs=b=>b.reduce((a,x)=>{const l=a[a.length-1];if(l&&l[0][0]===x[0]&&!x[2]
 const total=b=>b.reduce((a,x)=>a+x[1],0);
 const len=m=>m<60?m+'m':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'');
 const clock=t=>{const d=new Date(t);let h=d.getHours()%12||12;return h+':'+String(d.getMinutes()).padStart(2,'0')};
-const sv=(n,c)=>S.svg(n,c);
+const sv=(n,c)=>S.day&&S.day(n,c,0)?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${S.day(n,c,0)}</svg>`:S.svg(n,c); /* home's own signs, as origin draws them (Kevin, Dec 24: the old ones looked closed and plain) */
 
 /* ---- saved state ---- */
 const KEY='referent-flow-1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
 /* a dissolve begun before an order change (Dec 22, twice) finishes in the order it began */
+{const r=st.run,d=st.day,L=FLOWS[0],old=x=>x&&x.f===0&&(x.ord||0)<6;if(old(r)||old(d))L.arr=0;const was=x=>x&&x.f===4&&(x.ord||0)<6;if(was(r)||was(d)){FLOWS[4].b=rep(3,[['know',25]],[['become',5]]);delete FLOWS[4].wn}} /* a loom begun before arrive joined it (Dec 24) finishes as it began */
 {const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&r.ord===4&&f.b[0][0]==='notice')f.b=f.b.slice(1)} /* begun before the noticing was added (Dec 24): finishes without it */
 {const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&r.ord===3){f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',7]];f.full=0}}
 {const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&r.ord===2){f.full=0;f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',7]];f.wn=['gaze','name','dwell','echo','drift','ask','pour','gaze']}}
@@ -276,7 +289,7 @@ function cdFill(){if(cur<0)return 0;const A=armed(),left=A?A.at-Date.now():1;
 let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
   const A=st.arm;
   if(A&&!running&&A.at-Date.now()<=0){st.arm=null;save();chime();cur=A.f;
-    const p=pick(cur);R={ord:5,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
+    const p=pick(cur);R={ord:6,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
   if(cur<0||!$('page').classList.contains('on'))return;
   cdFill();const a=armed();$('count').textContent=a?mmss(a.at-Date.now()):''};tickC();cdT=setInterval(tickC,250)}
 function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
@@ -286,8 +299,8 @@ const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]&&(!FLOWS[st.cur].hide|
 function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.size:p.size,D?D.tog:p.tog);
   if(D){const left=Math.max(0,DAY-(Date.now()-D.t0)),h=Math.floor(left/3600e3),m=Math.floor(left/60e3)%60,n=b.filter((x,j)=>D.done[j]).length;
     $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
-    $('rseq').classList.toggle('many',b.length>10);$('rseq').innerHTML=b.map((x,j)=>`<div class="b">${sv(x[0],D.done[j]?INK:'#5a5855')}<i></i></div>`).join('');return} /* the day's practices one by one, white when done */
-  $('pkm').textContent=len(total(b));$('rseq').classList.toggle('many',runs(b).length>10);$('rseq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],'#8a8784')}<i>${n>1?'×'+n:''}</i></div>`).join('')}
+    $('rseq').classList.toggle('many',b.length>10);$('rseq').style.setProperty('--n',b.length);$('rseq').innerHTML=b.map((x,j)=>`<div class="b">${sv(x[0],D.done[j]?INK:'#5a5855')}<i></i></div>`).join('');return} /* the day's practices one by one, white when done */
+  $('pkm').textContent=len(total(b));$('rseq').classList.toggle('many',runs(b).length>10);$('rseq').style.setProperty('--n',runs(b).length);$('rseq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],'#8a8784')}<i>${n>1?'×'+n:''}</i></div>`).join('')}
 function room(){const c=chosenF();document.body.classList.remove('picking');
   if(c>=0){cur=c;renderPage();$('pk').textContent=FLOWS[c].n;under(c)}
   else{$('pk').textContent='select one';$('pkm').textContent='';$('rseq').innerHTML=''}
@@ -374,9 +387,9 @@ function begin(){
   const p=pick(cur);
   if(armed()){st.arm=null;save();renderPage();return}
   if(p.day){let D=dayOn(cur);const n=blocks(FLOWS[cur],p.size,p.tog).b.length;
-    if(!D){D=st.day={f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
-    const j=nextJ(D,n);if(j<0)return;R={ord:5,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
-  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:5,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q};st.run=R;save();
+    if(!D){D=st.day={ord:6,f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
+    const j=nextJ(D,n);if(j<0)return;R={ord:6,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
+  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:6,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q};st.run=R;save();
   startRun(true);
 }
 function startRun(fresh){
