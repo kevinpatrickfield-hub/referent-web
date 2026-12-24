@@ -120,5 +120,13 @@ async function micOr(o){o=o||{};let times=0,r;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)r={e:{name:'unsupported'}};else r=await mic(o.what).then(st=>({st}),e=>({e}));
   while(r.e){const h=await micHelp(r.e,o,++times);if(h.way)return {way:h.way};r=await h.again}
   return {st:r.st}}
-window.referentSign={meter,mic,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#faf9f6',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
+/* Quale Academy's sign (Kevin, Dec 24): six drops round origin's asterisk, its inverse. From signs/quale-academy-sign/academy.js:
+   academySign(c, n, s): n petals filled; s .74 beside other signs (a lighter line), .85 beside a title, 1 full */
+function academyShape(s){s=s||1;const small=s<.9,k=small?.9:47.5/39.7; /* g: the gap; arm: to the centre of its round end; r: a drop's round tip, outside; w: the line */
+  const g=9.7*k+(small?2:0); /* small: the drops stand 2 units further out (Kevin, Dec 24: "spread out the drops just a little bit") */
+  return {w:s<.8?3.5:small?4.5:5,g,arm:g*22.5/11,r:10*k}}
+function academySign(c,n,s){c=c||'#faf9f6';n=n||0;const {w,g,r}=academyShape(s),q=r-w/2,a=g+w,o=g+2*r,f=v=>v.toFixed(2); /* q: the tip, middle of the line; a: the point; o: the tip's centre */
+  const x=o-q/2,y=q*.8660254,d=`M${f(a)} 0L${f(x)} ${f(y)}A${f(q)} ${f(q)} 0 1 0 ${f(x)} ${f(-y)}Z`;
+  return [-60,0,60,120,180,240].map((t,i)=>`<path transform="rotate(${t})" d="${d}" fill="${i<n?c:'none'}" stroke="${c}" stroke-width="${w}" stroke-linejoin="miter"/>`).join('')}
+window.referentSign={academy:(c,n,s)=>academySign(c||'#faf9f6',n||0,s||.74),meter,mic,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#faf9f6',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
 })();

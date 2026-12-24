@@ -215,6 +215,10 @@ const INTRO={arrive:'arrive helps you pause during your day.',begin:'become help
   look:'notice helps you see what\'s in front of you.',rest:'know helps you find stillness.',name:'name helps you see what your mind is doing.',ask:'dwell helps you discover your self.',
   witness:'witness helps you discover another.'};
 const IDS=['arrive','begin','look','rest','name','ask'];
+/* dwell as one question (Kevin, Dec 24, to try): home says which; its words here */
+const DW1=()=>{try{return !!parent.referentDwellOne}catch(e){return false}};
+const DWT='Hold the screen to begin. Speak freely to the question for 5&nbsp;minutes, then rest in quiet for 5. Three times, 30&nbsp;minutes.';
+const DWTIPS=['A soft bell marks each change, so you can keep your eyes closed.','Nothing is recorded.'];
 /* where you are in each practice's 3 versions: tiny dots under its name, finished ones filled, the one now ringed, the rest faint. Under the name and much smaller than wonder's sign, so they never read as it (Kevin, Dec 21) */
 const SK=k=>'referent-workshop-seen-'+k,sk=k=>{try{return localStorage.getItem(SK(k))}catch(e){return null}},mark=(k,v)=>{try{localStorage.setItem(SK(k),String(v==null?1:v))}catch(e){}};
 const ND=a=>a.length?'<span class="nd">'+a.map(x=>'<i class="'+x+'"></i>').join('')+'</span>':'';
@@ -236,14 +240,15 @@ function VDOTS(i){const id=IDS[i];if(!id||id!=='ask')return ''; /* no versions n
 /* the six in a phrase each, in pairs: be / do, open / focus, yourself / another (Kevin, Dec 18) */
 /* each practice's pair: the practice stands where the two meet (Kevin, Dec 19) */
 const PAIR={arrive:['dreaming','waking'],begin:['birth','death'],look:['light','shadow'],rest:['right','wrong'],name:['thinking','feeling'],ask:['inside','outside'],witness:['me','you']};
-const PHRASE={flow:'weave the practices',arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'focus your mind',name:'see your mind',ask:'find your self',witness:'find another'};
+const PHRASE={flow:'weave the practices',arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'focus your mind',name:'say what is here',get ask(){return DW1()?'what is this?':'find your self'},witness:'find another'};
 const FIRST={
   arrive:{stage:0,text:['Hold the screen, then be still for 3&nbsp;minutes.'],tips:['Interrupted? Hold it again to stop. That moment won\'t count.']},
   begin:{stage:0,text:['Type an action. Hold it to begin. Then give it your undivided attention for 7&nbsp;minutes.','for example: chop wood · carry water · drink tea · take a walk · cloud gaze · stargaze'],tips:['Interrupted? Hold it again to start it over.']},
   look:{stage:0,get text(){return FTO()?['Hold the screen to open a window, once today. Then briefly describe what you notice.','For example: \u201ca palm with wilting leaves on the desk.\u201d']:['Hold the screen to open a window. Then briefly describe what you notice.','For example: \u201ca palm with wilting leaves on the desk.\u201d']}, /* field test: one window a day (Kevin, Dec 24) */tips:['Begin with the thing itself. Leave out \'I see\'.']},
   rest:{stage:0,get text(){return FTO()?['Rest 20 minutes today, in one sit.','Hold the screen to begin.']:['Rest 12 minutes today, in one sit.','Hold the screen to begin.']}, /* field test: one sit of 20 minutes (Kevin, Dec 23) */tips:['Press and hold to stop early.']},
   name:{stage:0,text:['Hold the screen to begin. Name what comes up, a word or two at a time, for 15&nbsp;minutes.','for example: planning · remembering · hearing · feeling'],tips:['Turn up your volume. A bell begins, a softer one marks every change, and two end it.']},
-  ask:{stage:0,text:['Tap to choose one of the 7 practices, then hold the screen to begin.'],tips:['Interrupted? Hold the screen while you listen to end it. Nothing is kept.']},
+  get ask(){return DW1()?{stage:0,text:[DWT],tips:DWTIPS}:this.ask7},
+  ask7:{stage:0,text:['Tap to choose one of the 7 practices, then hold the screen to begin.'],tips:['Interrupted? Hold the screen while you listen to end it. Nothing is kept.']},
 };
 /* the lesson text, stage by stage (Kevin, Dec 22: plain sentences for someone who has never seen the app: what to do, how
    often, and how it finishes). The practice only says which stage it's at. Nothing repeats on a page */
@@ -270,7 +275,8 @@ const TEXT={
     tips:['Hold the screen to begin.','Press and hold to stop early.','Turn up your volume to hear the bell. You can close your eyes.']},
   name:{st:[['Hold the screen to begin. Name what comes up, a word or two at a time, for 15&nbsp;minutes.','for example: planning · remembering · hearing · feeling'],['Name once a day. 7 days open dwell.','for example: planning · remembering · hearing · feeling']],
     tips:['Speak or write each word as it comes, then let it go. You\'ll see your words once, then they\'re gone.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.']},
-  ask:{st:[AS1,[AS1,'Do 3 different ones, on any days.'],[AS1,'Do all 7. Then they open again, in a new way.'],
+  get ask(){return DW1()?{st:[[DWT],[DWT,'Once a day.']],tips:DWTIPS}:this.ask7},
+  ask7:{st:[AS1,[AS1,'Do 3 different ones, on any days.'],[AS1,'Do all 7. Then they open again, in a new way.'],
     'Now do all 7 again, each in front of a real mirror.',
     'Now do all 7 again, each twice as long.'],
     tips:['Tap the question to choose another of the 7.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.','Name, drift, dwell and echo play your words back, then delete them. Pour and ask record nothing.']},
