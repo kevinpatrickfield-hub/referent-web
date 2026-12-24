@@ -150,7 +150,7 @@ body.up #pbox{opacity:1;transition:opacity .4s ease .4s}#pline{margin-top:0}
 body.picking #pch{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}#pch #sws{margin-top:0}
 #wm span{color:var(--dim)}#wm span.on{color:var(--info);border-bottom-color:transparent} /* speak · write: quieter, a second line */
 @media (max-height:720px){#pch{top:calc(var(--ny,66vh) + 74px)}#pch #sws{gap:0}} /* a short screen: the choices closer, clear of the corners */
-#rseq i.u:not(:empty){margin-top:2px} /* wander's walk: its name under the sign, not tucked in as under wonder's dots */
+#rseq i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.21)} /* wander's walk: its name as close under the bars as wonder's names under its dots */
 #rseq .rw{column-gap:var(--gap,16px)}#rseq{gap:var(--rg,6px)}
 </style></head>
 <body>
@@ -233,7 +233,8 @@ function seqGrid(f,b,cells){let rows=[],cols;
   return {rows,cols}}
 function seqRows(f,b,cells){SEQ=seqGrid(f,b,cells);seqLay(40);seqFit()}
 function seqLay(z){const r=$('rseq');r.style.setProperty('--sz',z+'px');r.style.setProperty('--cols',SEQ.cols);
-  r.innerHTML=SEQ.rows.map(row=>`<div class="rw${row.some(([q,c])=>/<i>[^<]/.test(c))?'':' nm-0'}">${row.map(([q,c])=>c.replace('<div class="b"',`<div class="b" style="grid-column:${q+1}"`)).join('')}</div>`).join('')}
+  r.innerHTML=SEQ.rows.map(row=>`<div class="rw${row.some(([q,c])=>/<i>[^<]/.test(c))?'':' nm-0'}">${row.map(([q,c])=>c.replace('<div class="b"',`<div class="b" style="grid-column:${q+1}"`)).join('')}</div>`).join('');
+  {const rw=[...r.children];const m=Math.max(...rw.map(e=>e.offsetHeight));rw.forEach(e=>e.style.minHeight=m+'px')}} /* every row as tall as the tallest, so the signs fall on an even beat: clear's two gazes sit as far from the pours above as below */
 function waveUp(){const g=$('gobig'),pb=$('pbox');if(!g)return;const r=g.getBoundingClientRect(),cs=getComputedStyle(g).transform;
   if(!r.height)return;let h0=r.height,c0=r.top+r.height/2;if(cs&&cs!=='none'){const m=new DOMMatrix(cs);h0=r.height/m.a;c0=r.top+r.height/2-m.f}
   const st=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st'))||0,sz=Math.min(72,innerWidth*.17),k=sz/h0,
