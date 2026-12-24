@@ -153,7 +153,7 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.32',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.33',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -623,6 +623,7 @@ function ftFieldSvg(){return '<svg viewBox="-50 -50 100 100" aria-hidden="true">
 const ftIncState=()=>{try{return window.referentIncenseFT?referentIncenseFT.state():'none'}catch(e){return 'none'}};
 var FT_ASH='<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M-15 35.5C-8 35.5 -6 27.5 0 27.5S8 35.5 15 35.5Z" fill="#aaa8a1"/></svg>'; /* a little ash where the stick was, until tomorrow (Kevin, Dec 23); resting on the row's line (Dec 24) */
 function ftCupState(){if(window.referentCup&&referentCup.state)try{return referentCup.state()}catch(e){}return (H.ftHeard||{})[ftWeek()]?'empty':'full'}
+const FT_DREAM_DAY=15; /* dream opens the day after notice opens: day 2 of week 3, counted from 0 (Kevin, Dec 24: "maybe"; change it here) */
 const ftIncOpen=()=>H.all||ftArrFull(),ftCupOpen=()=>H.all||ftDay()>=1; /* incense after the first full day of arrive; the cup from the second day */
 let ftDrawn='';
 function ftRender(){try{document.body.classList.toggle('ft',FT());if(!FT())return;
@@ -661,7 +662,7 @@ const FT_FLOW_SCALE=1.15; /* flow's wave: today's sine, a little larger, wider a
 const ftFlowSvg=()=>{let d='';for(let i=0;i<=200;i++){const t=i/200;d+=(i?'L':'M')+((-36+72*t)*FT_FLOW_SCALE).toFixed(3)+' '+(-16*FT_FLOW_SCALE*Math.sin(t*2*Math.PI)).toFixed(3)}return `<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${d}" stroke="#faf9f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`};
 const ftEvening=()=>{const h=new Date().getHours();return h>=18||h<9};
 const ftTopState={
-  dream:()=>H.all||ftWeek()>=2&&ftEvening()?'':ftWeek()>=2?'this evening':ftWeek()===1?'opens sunday':'week 3',
+  dream:()=>H.all||ftDay()>=FT_DREAM_DAY&&ftEvening()?'':ftDay()>=FT_DREAM_DAY?'this evening':ftDay()===FT_DREAM_DAY-1?'opens tomorrow':'week 3',
   drop:()=>H.all||new Date().getDay()===0?'':'sundays',
   flow:()=>ftLit('flow')?'':ftWhy('flow')};
 let ftTopDrawn=false;
