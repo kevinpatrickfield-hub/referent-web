@@ -457,7 +457,22 @@ if(localStorage.getItem('referent-workshop-timer-real')){$('run').classList.add(
    middle chooses it and brings the stone back. Hold the stone: the sign draws, and the practice begins. No timer shows. */
 const WON=['gaze','note','stream','drift','ask1','share','echo'],WIT=['gazet','notet','sharet','echot','driftt','askt','followt']; /* wonder: gaze, name, pour, drift, ask, dwell, echo (Kevin, Dec 22); witness: gaze, name, dwell, echo, drift, ask, follow (Dec 20, kept for now) */
 const IDS7=NOW_P==='witness'?WIT:WON;
-const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean).map(vx);
+/* the field test (Kevin, Dec 24): wonder's and witness's practices all 30 minutes, gaze 12. Only here: the everyday app,
+   flow and dissolve keep their lengths. Ask: 15 questions; alone 2 minutes each, together 1 minute each person. The minute
+   is a soft cue and only a tap goes on, as before. FT_Q15 are placeholders from Q24 (outward, inward, alternating, ending on
+   what is this?) until ask's questions are rewritten: replace the list and nothing else needs to change */
+const FT_Q15=["what is something far away?", "what are you doing right now?", "what is something near?", "what are you holding?", "what do you hear?", "who is on your mind?", "what is moving?", "what do you want right now?", "what is still?", "what are you carrying today?", "what is touching you?", "what do you feel in your body?", "where is your breath?", "what notices the thinking?", "what is this?"];
+const FT_LEN={
+  echo:{rounds:1,steps:[S('respond',5),S('listen',5),S('reflect',4),S('listen',4),S('reflect',3),S('listen',3),S('reflect',2),S('listen',2),S('reflect',1),S('listen',1)]}, /* the descending ratio kept, one round */
+  drift:{close:2}, /* 1 + 3 x 9 + 2 */
+  ask1:{rounds:15,steps:[S('respond',2)],qs:FT_Q15},
+  echot:{rounds:1,steps:[S('b',5),S('a',4),S('b',3),S('a',2),S('b',1),S('a',5),S('b',4),S('a',3),S('b',2),S('a',1)]}, /* 15 each */
+  driftt:{rounds:3,steps:[S('a',4),S('quiet',1),S('b',4),S('quiet',1)]},
+  followt:{rounds:1,steps:[S('a',4),S('b',2),S('a',4),S('b',2),S('a',3),S('b',4),S('a',2),S('b',4),S('a',2),S('b',3)]}, /* A leads, then B, mirrored: 15 each */
+  askt:{rounds:15,steps:[S('a',1),S('b',1)],qs:FT_Q15},
+  gazet:{steps:[S('quiet',12)]}};
+const ftLen=p=>{let ft=false;try{ft=!FLOW&&window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}return ft&&FT_LEN[p.id]?Object.assign({},p,clone(FT_LEN[p.id])):p};
+const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean).map(vx).map(ftLen);
 const NAMES={gaze:'gaze',note:'name',stream:'pour',share:'dwell',echo:'echo',drift:'drift',ask1:'ask',follow:'follow'}; /* together, pour is follow: the listener asks what's under that (Kevin, Dec 20) */ /* Kevin, Dec 20: share is dwell, labeling is name */
 const NM=p=>NAMES[(NOW_P==='witness'?p.id.replace(/t$/,''):p.id).replace(/^ask$/,'ask1')]||String(p.name).replace(/, together$/,'');
 const NOTE={gaze:'a mirror'};const noteOf=p=>NOTE[p.id]||(NOW_P!=='witness'&&VER===2?'a real mirror':''); /* wonder's second version: each of the 7 in front of a real mirror (Kevin, Dec 21) */ /* a practice that needs something says so, briefly, by its time (Kevin, Dec 20) */
