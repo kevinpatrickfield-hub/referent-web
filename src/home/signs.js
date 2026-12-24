@@ -134,7 +134,8 @@ function academySign(c,n,s){c=c||'#faf9f6';n=n||0;const {w,g,r}=academyShape(s),
    heavier or lighter line comes with it, kept within bounds */
 function fitSign(svg,fill){try{const b=svg.getBBox();if(!b.width&&!b.height)return;svg.style.removeProperty('width');const w=b.width+5,h=b.height+5,cx=b.x+b.width/2,cy=b.y+b.height/2;
   let S=Math.sqrt(w*h)/(fill||.75);if(svg.querySelectorAll('.cp').length===3)S*=.88; /* know's open corners read small: a little bigger */
-  S=Math.max(50,Math.min(100,S),h/.95);const Wd=Math.min(Math.max(S,w/.95),S*1.5); /* by area, so a flat sign (name, dwell, stream) is drawn bigger; a wide one gets a wider box, at the same height */
+  S=Math.max(50,Math.min(100,S),h/.95,w/1.5);const Wd=Math.max(S,w/.9); /* a wide sign: a wider box, never touching its word */
+  const kw=Math.min(1,S/78);svg.querySelectorAll('[stroke-width]').forEach(e=>{const o=e.dataset.sw||e.getAttribute('stroke-width');e.dataset.sw=o;e.setAttribute('stroke-width',(+o*kw).toFixed(2))}); /* the same line weight on screen, however much a sign is enlarged */ /* by area, so a flat sign (name, dwell, stream) is drawn bigger; a wide one gets a wider box, at the same height */
   svg.setAttribute('viewBox',`${(cx-Wd/2).toFixed(2)} ${(cy-S/2).toFixed(2)} ${Wd.toFixed(2)} ${S.toFixed(2)}`);if(Wd>S){const px=parseFloat(getComputedStyle(svg).height)||0;if(px)svg.style.setProperty('width',(px*Wd/S).toFixed(1)+'px','important')}}catch(e){}}
 window.referentSign={fit:fitSign,academy:(c,n,s)=>academySign(c||'#faf9f6',n||0,s||.74),meter,mic,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#faf9f6',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
 })();
