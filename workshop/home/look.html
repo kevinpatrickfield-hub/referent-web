@@ -45,7 +45,7 @@ body.end .day{width:42px;height:42px}
 
 /* the corners: ? bottom left, the name bottom right */
 body:has(#one:not([hidden])) #sBar{display:none}
-#sBar{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 14px;z-index:60;font-size:13px;color:#808080}#sBar button{background:none;border:0;color:#faf9f6;font:inherit;padding:8px}
+#sBar{position:fixed;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 10px);left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 14px;z-index:60;font-size:13px;color:#808080}#sBar button{background:none;border:0;color:#faf9f6;font:inherit;padding:8px}
 #how{position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:4;touch-action:none}
 #how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(138,135,131,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
 body.fresh #how span{color:var(--ink)}
@@ -110,7 +110,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 </style>
 <script>document.write('<script src="words.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
-</head>
+<script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
 <body>
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
 <main id="home" class="stage" aria-label="referent · notice">

@@ -20,9 +20,9 @@ html,body{height:100%;margin:0;background:#000}
 body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 [hidden]{display:none!important}
-.back{position:fixed;left:14px;top:calc(env(safe-area-inset-top,0px) + 10px);padding:12px;color:var(--grey);font-size:15px}
+.back{position:fixed;left:14px;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 10px);padding:12px;color:var(--grey);font-size:15px}
 /* setting out */
-#set{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 70px);padding:0 34px;max-width:420px;margin:0 auto;touch-action:manipulation;-webkit-user-select:text;user-select:text}
+#set{position:fixed;left:0;right:0;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 70px);padding:0 34px;max-width:420px;margin:0 auto;touch-action:manipulation;-webkit-user-select:text;user-select:text}
 #set h1{font-weight:400;font-size:19px;margin:0 0 30px;text-align:center}
 #set label{display:block;color:var(--grey);font-size:13px;margin:0 0 4px}
 #set input{width:100%;font:inherit;font-size:19px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--low);padding:6px 0 8px;margin:0 0 24px;border-radius:0;outline:0;text-transform:lowercase}
@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #lag{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);text-align:center;font-size:11px;color:var(--low);line-height:1.5}
 .fade{opacity:0}
 </style>
-</head>
+<script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
 <body>
 <button class="back" id="back" aria-label="back">&lsaquo;</button>
 <div id="set">

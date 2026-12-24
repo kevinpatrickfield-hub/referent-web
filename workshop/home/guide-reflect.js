@@ -8,8 +8,8 @@
 const A=()=>window.guideAPI,$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const PEN='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8-4 1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 /* ask and note, as the phone's reflect draws them (field.js) */
-const ASK='<svg viewBox="-20 -26 40 52" aria-hidden="true"><path d="M-11 -11C-11 -19 -5 -23 1 -23C8 -23 12 -18 12 -12C12 -5 6 -3 2 1C0 3 0 5 0 8" fill="none" stroke="#faf9f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cy="19" r="3.6" fill="#faf9f6"/></svg>';
-const NOTE='<svg viewBox="-20 -26 40 52" aria-hidden="true"><circle cy="13" r="9" fill="#faf9f6"/></svg>';
+const ASK=referentSign.mark('ask'); /* from signs.js */
+const NOTE=referentSign.mark('note'); /* from signs.js */
 const CHECK='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let E=null,open=null,adding='',trouble='',busy=false;
 const css=document.createElement('style');css.textContent=`

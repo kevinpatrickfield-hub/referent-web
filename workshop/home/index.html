@@ -32,7 +32,7 @@ body{display:flex;align-items:center;justify-content:center;padding-bottom:var(-
 #ftRow svg{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;overflow:visible;transition:opacity .6s ease}
 #ftRow button.dim svg{opacity:.22}#ftTop{display:none;position:absolute;left:0;width:360px;height:0}body.ft #ftTop{display:block}#ftTop button{position:absolute;top:-36px;width:72px;height:72px;margin-left:-36px;padding:0;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}#ftTop svg{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;overflow:visible;transition:opacity .6s ease}#ftTop button.dim svg{opacity:.22}#ftTop .nm{position:absolute;left:50%;top:62px;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:#8a8784;opacity:0;transition:opacity .6s ease;pointer-events:none}#ftTop .nm.on{opacity:1} /* above the seven, what floats: dream, the drop, flow (Kevin, Dec 24) */#ftRow path.bl{transition:none}
 #ftPage{position:absolute;left:0;top:0;width:360px;height:413px;transform:translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1));transform-origin:0 0;z-index:6;opacity:0;pointer-events:none;transition:opacity .7s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 44px;box-sizing:border-box}
-#ftPage.on{opacity:1;pointer-events:auto}#ftKeep{position:absolute;left:50%;transform:translateX(-50%);bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + 12px);font-size:11px;color:#4a4845;padding:10px 14px} /* keeping one's days, if the phone changes (Dec 23) */#ftPage svg{width:60px;height:60px;overflow:visible;margin-bottom:26px}#ftPage .t{font-size:19px;color:var(--ink);margin-bottom:12px}#ftPage .w{font-size:15px;line-height:1.5;color:var(--grey)}
+#ftPage.on{opacity:1;pointer-events:auto}#ftKeep{position:absolute;left:50%;transform:translateX(-50%);bottom:auto!important;right:auto!important;top:calc((var(--sh,844px) - var(--fy,0px) - var(--sb,0px)) / var(--k,1) - 46px)!important;white-space:nowrap;font-size:11px;color:#4a4845;padding:10px 14px} /* keeping one's days, if the phone changes (Dec 23) */#ftPage svg{width:60px;height:60px;overflow:visible;margin-bottom:26px}#ftPage .t{font-size:19px;color:var(--ink);margin-bottom:12px}#ftPage .w{font-size:15px;line-height:1.5;color:var(--grey)}
 /* field's pages laid out like a practice's page (Kevin, Dec 24): the sign above, the name under it, left-aligned, same sizes and places (orient's .lp, in 360 space) */
 #ftPage.lp.fd{padding-top:0}#ftPage.lp.fd .ic{margin-top:calc((var(--st,0px) + 12px - var(--fy,0px)) / var(--k,1))}#ftPage.lp.fd .ic{display:none}#ftPage.lp.fd .t{margin-top:calc((var(--st,0px) + 12px - var(--fy,0px)) / var(--k,1) + 44px)}#ftPage.lp .t svg.tg{display:inline-block;width:44px;height:44px;margin:0 10px 0 -9px;vertical-align:-7.5px;overflow:visible} /* the grass grows from the line the title rests on, just before it, a little taller than the letters (Kevin, Dec 24) */ /* field, with its line of four, starts just under the clock so it all fits (sketch 2) */
 #ftPage.qa .ic{display:none}#ftPage.lp.qa .t{margin-top:calc((var(--st,0px) + 12px - var(--fy,0px)) / var(--k,1) + 44px)}#ftPage .t svg.tq{display:inline-block;width:52px;height:52px;margin:0 10px 0 -5px;vertical-align:-14px;overflow:visible}#ftPage.qa .w .ql{margin:0;color:#b8b5b0}#ftPage.qa .w .cs{margin:40px 0 0;color:#8a8784} /* Quale Academy's page: its sign before the name, as the grass before field's (Kevin, Dec 24) */
@@ -61,7 +61,7 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 .sign .nm{position:absolute;left:50%;top:calc(50% + 50px);transform:translateX(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .sign .nm.on{opacity:1}
 /* wordless: the corner is empty; holding it 5 s opens the test settings */
-#dev{white-space:pre;position:fixed;left:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 18px 12px calc(env(safe-area-inset-left,0px) + 18px);z-index:6;font:inherit;font-size:15px;letter-spacing:.04em;color:#5a5855;background:none;border:0} /* developer settings: a small "dev" button, top left (Kevin, Dec 21) */#dev{transition:opacity .4s ease}body:has(#home.away) #dev,body:has(#rsf.on) #dev,body:has(#test:not([hidden])) #dev{opacity:0;pointer-events:none} /* on the home only */body.nodev #dev{display:none} /* the real app has no dev line, so it feels like the journey itself; the workshop keeps it, and so does a phone with unlock or all open still on, so it can be turned off (Kevin, Dec 23) */
+#dev{white-space:pre;position:fixed;left:0;top:0;padding:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 12px) 18px 12px calc(env(safe-area-inset-left,0px) + 18px);z-index:6;font:inherit;font-size:15px;letter-spacing:.04em;color:#5a5855;background:none;border:0} /* developer settings: a small "dev" button, top left (Kevin, Dec 21) */#dev{transition:opacity .4s ease}body:has(#home.away) #dev,body:has(#rsf.on) #dev,body:has(#test:not([hidden])) #dev{opacity:0;pointer-events:none} /* on the home only */body.nodev #dev{display:none} /* the real app has no dev line, so it feels like the journey itself; the workshop keeps it, and so does a phone with unlock or all open still on, so it can be turned off (Kevin, Dec 23) */
 /* a practice: its own frame, the Light Phone's size */
 .frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;color-scheme:dark;opacity:0;transition:opacity .6s ease-in-out;pointer-events:none}
 .frame.on{opacity:1;pointer-events:auto}
@@ -73,9 +73,9 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 #hname{position:absolute;left:14px;bottom:14px;color:var(--info);font-size:12px;pointer-events:none}
 #out svg{width:34px;height:34px;overflow:visible;opacity:.6}#out svg.arr{width:30px;height:30px;opacity:1}#out svg.own{width:30px;height:30px;opacity:.6}
 /* test settings: hold the corner name 5 s */
-#wsTag{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);top:calc(env(safe-area-inset-top,0px) + 12px);font-size:15px;letter-spacing:.04em;color:#faf9f6;pointer-events:none;z-index:5}
+#wsTag{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 12px);font-size:15px;letter-spacing:.04em;color:#faf9f6;pointer-events:none;z-index:5}
 body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live at the bottom of origin's page (Kevin, Dec 24) */#wsTag{transition:opacity .6s ease}body:has(#home.away) #wsTag{opacity:0} /* on home only: inside dream it sat on top of DONE and skip (Dec 23) */
-#test{position:fixed;inset:0;background:#000;z-index:8;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 56px) calc(env(safe-area-inset-right,0px) + 28px) calc(env(safe-area-inset-bottom,0px) + 40px) calc(env(safe-area-inset-left,0px) + 28px);box-sizing:border-box;overscroll-behavior:contain} /* the whole screen, below the clock, and it scrolls (Dec 23) */
+#test{position:fixed;inset:0;background:#000;z-index:8;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 56px) calc(env(safe-area-inset-right,0px) + 28px) calc(env(safe-area-inset-bottom,0px) + 40px) calc(env(safe-area-inset-left,0px) + 28px);box-sizing:border-box;overscroll-behavior:contain} /* the whole screen, below the clock, and it scrolls (Dec 23) */
 #test .tIn,#test #tMoreBox,#test .tApart{display:flex;flex-direction:column;align-items:flex-start;max-width:420px}#test #tMoreBox[hidden]{display:none}#test #tMoreBox{padding-left:14px;border-left:1px solid #2a2a2a;margin:2px 0 8px}#test .tSamH{margin-top:10px}
 #test .tFTRow{display:flex;flex-wrap:wrap;align-items:center;margin-bottom:10px}#test .tFTRow #tFT{font-size:19px}#test #tMore{color:var(--grey)}
 #test .tApart{margin-top:56px;padding-top:18px;border-top:1px solid #2a2a2a;align-self:stretch}#test .tApart #tReset{color:#8a5a55}#tResetAsk{display:flex;flex-direction:column;align-items:flex-start}
@@ -104,7 +104,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
   <div id="home"><span id="hname" hidden>referent</span><!-- the name moved to the list's title (Kevin, Dec 20) -->
     <button id="centre" aria-label="origin"></button>
     <div id="pips" hidden></div><!-- the small circles, gone: the axes show progress now (Kevin, Dec 17) -->
-    <div id="signs"></div><div id="ftRow"><button id="ftInc" aria-label="incense" style="left:64px"></button><button id="ftCup" aria-label="the weekly talk" style="left:180px"></button><button id="ftField" aria-label="field" style="left:296px"></button></div><div id="ftTop"><button id="ftDream" aria-label="dream" style="left:64px"></button><button id="ftFlow" aria-label="flow" style="left:180px"></button><button id="ftQA" aria-label="Quale Academy" style="left:296px"></button></div><div id="black"></div>
+    <div id="signs"></div><div id="ftRow"><button id="ftInc" aria-label="incense" style="left:74px"></button><button id="ftCup" aria-label="the weekly talk" style="left:180px"></button><button id="ftField" aria-label="field" style="left:286px"></button></div><div id="ftTop"><button id="ftDream" aria-label="dream" style="left:74px"></button><button id="ftFlow" aria-label="flow" style="left:180px"></button><button id="ftQA" aria-label="Quale Academy" style="left:286px"></button></div><div id="black"></div>
   </div>
   <button id="out" aria-label="back"></button>
   <section id="ftPage" aria-live="polite"><div class="ic"></div><div class="t"></div><div class="w"></div><button id="ftKeep" hidden>save · restore</button></section>
@@ -156,7 +156,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.68',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.71',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -219,7 +219,9 @@ function fit(){
   const sw0=screen.width,sh0=screen.height,full=Math.max(sw0,sh0),tall=!!navigator.standalone&&innerWidth===Math.min(sw0,sh0)&&full>innerHeight&&full-innerHeight<=80;
   document.documentElement.classList.toggle('tall',tall);
   const W=innerWidth,Hh=tall?full:innerHeight,k=Math.min(W/360,(Hh-150)/413),fx=(W-360*k)/2,fy=Math.max(0,(Hh-413*k)/2-Hh*.03);
-  const pr=document.createElement('div');pr.style.cssText='position:fixed;bottom:0;height:env(safe-area-inset-bottom);width:1px;visibility:hidden';document.body.appendChild(pr);const sb=Math.max(10,pr.offsetHeight);pr.style.bottom='';pr.style.top='0';pr.style.height='env(safe-area-inset-top)';const st=pr.offsetHeight;pr.remove();
+  const pr=document.createElement('div');pr.style.cssText='position:fixed;bottom:0;height:env(safe-area-inset-bottom);width:1px;visibility:hidden';document.body.appendChild(pr);const ds0=document.documentElement.style;let sb=Math.max(10,pr.offsetHeight);pr.style.bottom='';pr.style.top='0';pr.style.height='env(safe-area-inset-top)';let st=pr.offsetHeight;pr.remove();
+  if(tall&&!st){st=full-innerHeight;sb=Math.max(sb,34)} /* Kevin's iPhone, from the Home Screen (Dec 24): the safe area reads as nothing there, so tops sat under the clock. The status bar is what innerHeight comes up short by; the home bar is 34 */
+  window.referentSafeTop=()=>st;ds0.setProperty('--safe-t',st+'px');
   const ds=document.documentElement.style;ds.setProperty('--k',String(k));ds.setProperty('--fx',fx+'px');ds.setProperty('--fy',fy+'px');ds.setProperty('--sw',W+'px');ds.setProperty('--sh',Hh+'px');ds.setProperty('--sb',sb+'px');ds.setProperty('--st',st+'px');
   FIT={k,fx,fy,W,H:Hh,sb,st};document.querySelectorAll('iframe.frame').forEach(fitFrame);try{ftLayout()}catch(e){}
   /* centred on the whole screen, even if a home-screen app starts below the status bar */
@@ -367,7 +369,7 @@ const ftArrFull=()=>{const j=read(AKEY());return !!j&&arrTotal(j)>=1};
 /* the 7-day series (Kevin, Dec 20): 7 days each of arrive, become, notice and know, and 7 of wonder's practices; witness never blocks.
    Until all are through, each practice rests after its first 7; then the 21 days open, and flow, carry and the puck */
 window.referentSevenAll=()=>window.referentFlowOpen(); /* the name is old: it now means flow is open (see OPENS) */
-function drawSigns(){$('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,R=134,x=180+R*Math.cos(an),y=210+R*Math.sin(an); /* v1.29: the whole figure 15% bigger, to fill the screen, and centred in it; the six signs one size, all the same distance out (Kevin: the depth is in the axes only) (Kevin, Dec 19) */ /* the far signs a little closer in, for depth (Kevin, Dec 19) */
+function drawSigns(){$('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,R=FT()?126:134,x=180+R*Math.cos(an),y=210+R*Math.sin(an); /* v1.29: the whole figure 15% bigger, to fill the screen, and centred in it; the six signs one size, all the same distance out (Kevin: the depth is in the axes only) (Kevin, Dec 19) */ /* the far signs a little closer in, for depth (Kevin, Dec 19) */
   const n=SN[a.sign],dy=k=>`<svg viewBox="-50 -50 100 100" class="dy ${k?'d':'o'} dy-${n}" aria-hidden="true">${referentSign.day(n,'#faf9f6',k)}</svg>`; /* the day's sign: open, and done over it (Dec 22) */
   return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?dy(0)+dy(1):''}<span class="nm"></span></button>`}).join('');}drawSigns(); /* drawn again when the field test is switched, as become's sign differs there */
 /* orient: six half-axes from the centre, one per practice. At the centre, in a small gap, a small asterisk of six even
@@ -636,7 +638,7 @@ window.referentOpened=()=>{H.opened=1;save();const f=$('opening');if(!f)return;f
 /* field's opening words (Kevin, Dec 23); one line each, '' for a gap. The second line is still being settled */
 var FT_FIELD_SUB='where we meet.'; /* under the title, in italic, like the line under a practice's name (Kevin, Dec 24) */
 var FT_FIELD_WORDS=[]; /* Kevin's words, Dec 24; '' starts a new paragraph */
-var FT_FIELD='M-0.6 33C-1.6 7 0.4 -14 7.4 -34|M-0.6 33C-4.6 9 -13.6 -10 -30.6 -16.5|M-0.6 33C4.4 15 13.4 1 29.9 -6'.split('|'); /* field: three blades from one root (field-sign-refined) */
+var FT_FIELD=referentSign.FIELD; /* field: three blades from one root (field-sign-refined) */
 var FT_BLADES=[[0,1.5],[.75,1.45],[1.5,1.5]]; /* the sprout, as the opening demo has it: start and length of each blade, in seconds */
 function ftFieldSvg(){return '<svg viewBox="-50 -50 100 100" aria-hidden="true">'+FT_FIELD.map(d=>`<path class="bl" d="${d}" pathLength="1" fill="none" stroke="#faf9f6" stroke-width="5" stroke-linecap="round"/>`).join('')+'</svg>'}
 const ftIncState=()=>{try{return window.referentIncenseFT?referentIncenseFT.state():'none'}catch(e){return 'none'}};
@@ -685,6 +687,7 @@ $('ftCup').onclick=()=>{if(!FT()||!ftCupOpen())return;
   if(window.referentCup&&referentCup.open){try{referentCup.open();return}catch(e){}}
   const full=ftCupState()==='full';H.ftHeard=H.ftHeard||{};H.ftHeard[ftWeek()]=1;save();ftDrawn='';
   ftPage(referentSign.svg(full?'cup':'cupEmpty','#faf9f6'),'the weekly talk',full?'[placeholder] this week’s talk plays here, once.':'[placeholder] the next talk comes on sunday.')};
+$('ftKeep').textContent='save · restore · v'+VERSION; /* the version where it's easy to find, at the bottom of field (Dec 24) */
 $('ftKeep').onclick=()=>{$('ftPage').classList.remove('on');open(ORIENT);const f=frames.orient;f&&f.ready.then(()=>setTimeout(()=>{try{f.contentDocument.getElementById('keep').click()}catch(e){}},750))}; /* origin's save · restore page, reached from field */
 window.addEventListener('referent-cup',()=>{ftDrawn='';render()});
 /* the cup's page (from another thread) loads only in the field test, and only if its files are there */
@@ -694,7 +697,7 @@ function ftCupLoad(){if(!FT()||window.referentCup||$('cupjs'))return;const a=doc
    the drop is lit on Sundays; flow opens in week 7. Each is grey until then, and a touch on a grey one says when.
    It sits in the empty space above arrive, clear of the phone's clock; nothing else on home moves */
 const FT_FLOW_SCALE=1.15; /* flow's wave: today's sine, a little larger, wider and taller together */
-const ftFlowSvg=()=>{let d='';for(let i=0;i<=200;i++){const t=i/200;d+=(i?'L':'M')+((-36+72*t)*FT_FLOW_SCALE).toFixed(3)+' '+(-16*FT_FLOW_SCALE*Math.sin(t*2*Math.PI)).toFixed(3)}return `<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${d}" stroke="#faf9f6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`};
+const ftFlowSvg=()=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><g transform="scale(${FT_FLOW_SCALE})">${referentSign.g('flow','#faf9f6').replace(/stroke-width="5"/g,`stroke-width="${(5/FT_FLOW_SCALE).toFixed(3)}"`)}</g></svg>`; /* flow from signs.js, a little larger, the same line */
 const ftEvening=()=>{const h=new Date().getHours();return h>=18||h<9};
 const ftTopState={
   dream:()=>H.all||ftDay()>=FT_DREAM_DAY&&ftEvening()?'':ftDay()>=FT_DREAM_DAY?'this evening':ftDay()===FT_DREAM_DAY-1?'opens tomorrow':'week 3',
@@ -719,8 +722,8 @@ function ftLayout(){const de=document.documentElement.style,r=$('ftRow'),t=$('ft
   if(!FIT||!FT()){de.setProperty('--hy','0px');r.style.top='';t.style.top='';return}
   const {k,fy}=FIT,H=ftFullH(),c=document.querySelector('#centre svg'),cr=c&&c.getBoundingClientRect();if(!cr||!cr.height)return;
   const hy=(parseFloat(de.getPropertyValue('--hy'))||0)+H/2-(cr.top+cr.height/2-$('stage').getBoundingClientRect().top);de.setProperty('--hy',hy.toFixed(2)+'px'); /* the star's own centre, the svg's middle */
-  const pr=document.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:var(--safe-t,env(safe-area-inset-top))';document.body.appendChild(pr);const safe=parseFloat(getComputedStyle(pr).paddingTop)||0;pr.remove();
-  const topY=Math.max(68*k,safe+44),botY=H-topY,y0=fy+hy;
+  const pr=document.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:var(--safe-t,env(safe-area-inset-top))';document.body.appendChild(pr);let safe=parseFloat(getComputedStyle(pr).paddingTop)||0;pr.remove();try{safe=Math.max(safe,window.referentSafeTop())}catch(e){} /* Kevin's iPhone (Dec 24): the safe area read as nothing in the installed app, so the top row sat under the clock; the status bar is what innerHeight comes up short by */
+  const topY=Math.max(68*k,safe+56),botY=H-topY,y0=fy+hy;
   r.style.top=((botY-y0)/k).toFixed(2)+'px';t.style.top=((topY-y0)/k).toFixed(2)+'px'}
 window.addEventListener('resize',()=>{if(FT())ftTop()});
 {let nmT=0;const say=(b,w)=>{const n=b.querySelector('.nm');if(!n)return;n.textContent=w;n.classList.add('on');clearTimeout(nmT);nmT=setTimeout(()=>n.classList.remove('on'),2200)};
