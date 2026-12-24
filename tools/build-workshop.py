@@ -25,10 +25,11 @@ def build_text(path, text):
     if path.endswith('index.html') and 'COPYNAME=' in text:
         text = text.replace("COPYNAME='field test no.1'", "COPYNAME='workshop'")
     if path.endswith('.html'):
-        text = text.replace('<meta name="apple-mobile-web-app-title" content="referent">', '<meta name="apple-mobile-web-app-title" content="workshop">')
-        text = text.replace('<title>referent</title>', '<title>referent workshop</title>')
+        text = text.replace('<meta name="apple-mobile-web-app-title" content="referent">', '<meta name="apple-mobile-web-app-title" content="origin">')
+        text = text.replace('<title>referent</title>', '<title>origin</title>')
+        text = text.replace('href="apple-touch-icon.png"', 'href="apple-touch-icon.png?i=2"')  # a new address, so a phone that kept the old picture asks for the new one
     if path.endswith('manifest.webmanifest'):
-        text = text.replace('"name": "referent"', '"name": "referent workshop"').replace('"short_name": "referent"', '"short_name": "workshop"')
+        text = text.replace('"name": "referent"', '"name": "origin"').replace('"short_name": "referent"', '"short_name": "origin"')
     return text
 
 if os.path.isdir(OUT):
@@ -48,7 +49,7 @@ for part in ('home', 'flow', 'dream'):
             else:
                 shutil.copy2(s, d)
 
-# the workshop's own icons: the field copy's, inverted (black on white), so the two are told apart on a home screen
+# the workshop's own icon: origin's sign, off-white on black, named "origin" on the home screen (Kevin, Dec 24)
 ICONS = os.path.join(ROOT, 'tools', 'workshop-icons')
 for f in os.listdir(ICONS):
     if f.endswith(('.png', '.svg')):

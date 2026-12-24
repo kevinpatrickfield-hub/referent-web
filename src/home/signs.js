@@ -85,7 +85,7 @@ const DAY={
   name:(c,d)=>NM(L(c,-NL,NY,NL,NY)+(d?D(c,0,-NY,NR+2.5):OW(c,0,-NY,NR,5))), /* name: open, solid once done today */
   incense:(c,d)=>d?`<path d="M-15 33C-9 33 -6 24.5 0 24.5C6 24.5 9 33 15 33Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`:G.incense(c), /* done: a little ash; smoke only while it burns */
   /* witness, an eye (Kevin, Dec 23, B): the sides always filled, the iris an empty dark circle, and a solid pupil once done. EYE_SIDES=false: the open-sided eye with a hollow iris */
-  witness:(c,d)=>{const E='M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z';return EYE_SIDES?`<path d="${E}" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" fill="#000"/>`+(d?D(c,0,0,EYE.pupil):''):P(c,E)+OW(c,0,0,21.75,4.6)+(d?D(c,0,0,10.5):'')}};
+  witness:(c,d)=>{const E='M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z';return EYE_SIDES?`<path d="${E}" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" style="fill:var(--paper,#000)"/>`+(d?D(c,0,0,EYE.pupil):''):P(c,E)+OW(c,0,0,21.75,4.6)+(d?D(c,0,0,10.5):'')}};
 /* each practice's own sign, part way (Dec 23): p from 0 (open) to 1 (done), the way home's sign finishes.
    arrive: the disc grows with each sit; become: a bar fills with each action; notice and know: the corners come in;
    wonder: a dot fills as each part passes; witness: the pupil grows */
@@ -96,7 +96,7 @@ const PROG={
   know:(c,p)=>TRC(c,KR-(KR-KA/.8660254)*Math.min(1,p),false),
   wonder:(c,p)=>{const q=Math.min(1,p)*3;return [-31,0,31].map((x,i)=>{const f=Math.max(0,Math.min(1,q-i));return f>=1?D(c,x,0,10):OW(c,x,0,7.7,4.6) /* each ring fills only when its round is done (Kevin, Dec 24) */}).join('')},
   name:(c,p)=>{p=Math.max(0,Math.min(1,p));return NM(L(c,-NL,NY,NL,NY)+(p>=1?D(c,0,-NY,NR+2.5):OW(c,0,-NY,NR,5)+(p>0?D(c,0,-NY,(NR+2.5)*p):'')))},
-  witness:(c,p)=>`<path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" fill="#000"/>`+(p>0?D(c,0,0,EYE.pupil*Math.min(1,p)):'')};
+  witness:(c,p)=>`<path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" style="fill:var(--paper,#000)"/>`+(p>0?D(c,0,0,EYE.pupil*Math.min(1,p)):'')};
 /* mic(what): opens the microphone (Dec 23); a page that records asks through here rather than calling getUserMedia itself.
    A sit sets the phone's audio to 'playback', so its bell rings in silent mode. On iPhone that setting belongs to the whole
    app, not to one page, and while it holds, the microphone is refused (InvalidStateError) until the app is closed. So it is

@@ -11,9 +11,10 @@ const RATE=24000,FULL=600,LONGEST=44*60,PART=240000; /* a full cup is 10 minutes
    open, the old last week, only shows if something was recorded for it */
 const NAMES={1:'arrive',2:'become',3:'notice',4:'know',9:'name',5:'dwell',7:'flow',10:'droplet',6:'witness',11:'stream',8:'open'},WEEKS=[1,2,3,4,9,5,7,10,6,11],OPEN=8;let ORDER=WEEKS;
 const TALK='cup'; /* the talks' sign: a cup (Kevin, Dec 23); the drop is only for live Sundays */
-const TUFT=referentSign.svg('field'); /* from signs.js */ /* home's own (FT_FIELD) */
-const DRAWN={open:'bloom',dwell:'wonder'},svg=n=>n==='tuft'?TUFT:referentSign.svg(DRAWN[n]||n);
-const sign=(n,done)=>{const d=referentSign.day(DRAWN[n]||n,'#faf9f6',done);return d?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${d}</svg>`:svg(n)}; /* a lesson's sign as home draws it (Dec 24); flow and open have only one */
+const INK='#0a0a0a'; /* ink on paper: guide.html's --ink */
+const TUFT=referentSign.svg('field',INK); /* from signs.js */ /* home's own (FT_FIELD) */
+const DRAWN={open:'bloom',dwell:'wonder'},svg=n=>n==='tuft'?TUFT:referentSign.svg(DRAWN[n]||n,INK);
+const sign=(n,done)=>{const d=referentSign.day(DRAWN[n]||n,INK,done);return d?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${d}</svg>`:svg(n)}; /* a lesson's sign as home draws it (Dec 24); flow and open have only one */
 /* every sign is sized by how big it looks, not by its box (signs.js, fit), so a wide low one like name is never smaller than the rest */
 const fit=el=>{el.querySelectorAll('i.sg>svg').forEach(x=>referentSign.fit(x));deal(el)};
 /* on a phone nothing scrolls (Kevin, Dec 24): a list longer than the screen is dealt out in pages, whole lines only, turned by a swipe or by touching "1 of 3" at the bottom right.
@@ -83,7 +84,7 @@ const free=t=>sundays().filter(k=>!T.some(x=>x!==t&&(x.day===k||x.sent===k)));
 const isOut=t=>!!t.sent&&(list?(list.set.find(x=>x.take===t.id)||{at:1/0}).at<=now():Date.parse(t.sent+'T15:00:00Z')<=now());
 
 /* ---- the cup (cupwater.js): it fills as you speak ---- */
-const C=referentCupWater(R('canvas'));let shown=0,dim=0,last=0;
+const C=referentCupWater(R('canvas'),{paper:true});let shown=0,dim=0,last=0;
 function frame(n){requestAnimationFrame(frame);if(page!=='rec')return;const dt=Math.min(.05,(n-last)/1000||0);last=n;
   const l=s==='rec'&&cap?Math.min(1.2,cap.level()*9):s==='play'&&P?P.level():0;
   const len=cur?cur.samples/RATE:0,share=Math.min(1,len/FULL),kept=cur&&cur.day,want=!cur?0:s==='play'?(kept?1:share)*Math.max(0,1-heard()/Math.max(1,cur.samples)):kept&&s==='rest'?1:share;

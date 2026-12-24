@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="en" style="background:#000">
+<html lang="en" style="background:#f4f2ec">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#f4f2ec">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="field guide">
 <title>field guide</title>
 <link rel="manifest" href="guide.webmanifest">
-<link rel="icon" href="guide.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="guide-512.png">
+<link rel="icon" href="guide.svg?i=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="guide-512.png?i=2">
 <style>
 /* field guide (Kevin, Dec 23-24): Kevin's own page, on the Mac, with the same map as the phone: incense, the cup, and field. Inside field:
    reflect (questions and notes: guide-reflect.js), witness (the times people have offered each other: guide-witness.js), droplet, and stream (times for the retreat: guide-stream.js).
@@ -20,8 +20,9 @@
    Everything is written to this computer as it is said, once a second, so a reload, a dropped connection or another take loses nothing.
    A take is only ever deleted by choosing to. Once kept, it's sent to the service, which lets it out at 8 that Sunday (guide.js).
    Speaking live is still speak.html, from droplet, in field. No round buttons: plain words, grey to white. Touching a sign while recording does nothing. */
-:root{color-scheme:dark;--ink:#faf9f6;--grey:#918e8a;--dim:#5d5a57;--line:#1f1e1d}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;overflow:hidden}[hidden]{display:none!important}
+/* ink on paper (Kevin, Dec 24: "invert all the colors for the field guide so I know I'm in there"). The app stays white on black. signs.js cuts witness's iris in --paper */
+:root{color-scheme:light;--paper:#f4f2ec;--ink:#0a0a0a;--soft:#45423f;--grey:#66635f;--dim:#8a8680;--edge:#b5b1a9;--line:#dcd8cf}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--paper);overflow:hidden}[hidden]{display:none!important}
 body{color:var(--ink);font:17px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0}button{cursor:pointer;color:var(--grey);transition:color .4s ease}button:hover,button:focus-visible,button.w{color:var(--ink);outline:none}p{margin:0}
 svg{display:block;overflow:visible}
@@ -37,7 +38,7 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 .hd{max-width:var(--col);margin:0 auto calc(52*var(--s));display:flex;flex-wrap:wrap;align-items:center;column-gap:calc(26*var(--s))}.hd svg{height:calc(116*var(--s))}.hd h1{margin:0;font-weight:400;font-size:calc(58*var(--s));line-height:1.2}.hd p{width:100%;font-style:italic;font-weight:300;font-size:calc(30*var(--s));margin-top:calc(10*var(--s))}
 /* home */
 #home{display:flex;align-items:center;justify-content:center;gap:calc(110*var(--s));padding-bottom:4vh}
-#home button.s{width:calc(260*var(--s));text-align:center;color:var(--ink);font-size:calc(36*var(--s));line-height:1.3}#home i{margin-bottom:calc(38*var(--s))}#home svg{height:calc(172*var(--s))}#home button.s span{display:block;font-size:calc(21*var(--s));color:#b8b5b0;margin-top:calc(8*var(--s));min-height:1.5em}
+#home button.s{width:calc(260*var(--s));text-align:center;color:var(--ink);font-size:calc(36*var(--s));line-height:1.3}#home i{margin-bottom:calc(38*var(--s))}#home svg{height:calc(172*var(--s))}#home button.s span{display:block;font-size:calc(21*var(--s));color:var(--soft);margin-top:calc(8*var(--s));min-height:1.5em}
 #home button.s:disabled{cursor:default;color:var(--grey)}#home button.s:disabled svg{opacity:.45}#home button.s:disabled span{color:var(--dim)}
 /* field: the four, each its sign, its name, and what's waiting */
 .col{max-width:var(--col);margin:0 auto}
@@ -51,7 +52,7 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 #takes .row{padding:calc(20*var(--s)) 0}#takes .row span button{padding:8px 0 8px 22px;font-size:calc(19*var(--s))}
 /* recording */
 #rec canvas{position:absolute;inset:0;width:100%;height:100%}#rec>p,#rec .acts{position:absolute;left:0;right:0;text-align:center;transition:opacity .5s ease}
-#rec{--u:calc(40% + min(20vh,33vw + 24px,190px))}#rec>p{pointer-events:none;color:#b8b5b0;font-size:calc(24*var(--s))}#rec .acts{font-size:calc(24*var(--s))}
+#rec{--u:calc(40% + min(20vh,33vw + 24px,190px))}#rec>p{pointer-events:none;color:var(--soft);font-size:calc(24*var(--s))}#rec .acts{font-size:calc(24*var(--s))}
 #rec .top{top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 24*var(--s));color:var(--ink)}#rec .top i{margin-bottom:calc(8*var(--s))}#rec .top svg{height:calc(76*var(--s))}#rec .time{top:var(--u);font-size:calc(42*var(--s));font-weight:300;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}#rec .say{top:calc(var(--u) + 56*var(--s));padding:0 24px}
 #rec .acts{top:calc(var(--u) + 108*var(--s));display:flex;flex-wrap:wrap;justify-content:center;padding:0 12px}#rec .acts button{padding:14px calc(26*var(--s))}
 #rec form{width:260px}#rec input{width:100%;text-align:center;padding:9px 0;border-bottom:1px solid var(--dim);outline:none;user-select:text;-webkit-user-select:text}#rec input::placeholder{color:var(--dim)}
@@ -66,6 +67,8 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 .f{height:calc(126*var(--s));font-size:max(19px,calc(32*var(--s)))}.f i{width:calc(110*var(--s))}.f svg{height:calc(80*var(--s))}.f b{width:auto;flex:1;margin-left:calc(26*var(--s))}.f span{font-size:14px}
 #takes .row{flex-wrap:wrap;gap:2px 14px;font-size:17px}#takes .row span,#takes .row span button{font-size:15px}
 #rec .top svg{height:calc(72*var(--s))}#rec>p,#rec .acts{font-size:17px}#rec .time{font-size:30px}#rec .say{top:calc(var(--u) + 44px)}#rec .acts{top:calc(var(--u) + 78px)}#rec .acts button{padding:11px 16px}}
+/* the microphone's help page (signs.js) is drawn for the app; here it's on paper too */
+.micHelp{background:var(--paper)!important;color:var(--soft)!important}.micHelp .mt,.micHelp button{color:var(--ink)!important}.micHelp button[data-w=back]{color:var(--grey)!important}
 </style>
 <script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}
 /* the same when it's opened by itself from the Home Screen, as home's fit does: the page comes up short by the status bar, and the safe area reads as nothing */
