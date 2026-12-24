@@ -8,11 +8,11 @@
 :root{color-scheme:dark}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block}
-#v{position:fixed;left:16px;white-space:nowrap;top:calc(env(safe-area-inset-top) + 12px);display:flex;gap:14px;z-index:2;font:13px -apple-system,"Helvetica Neue",Arial,sans-serif}
+#v{position:fixed;left:16px;white-space:nowrap;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 12px);display:flex;gap:14px;z-index:2;font:13px -apple-system,"Helvetica Neue",Arial,sans-serif}
 #v button{background:none;border:0;padding:6px 2px;color:#4a4845;font:inherit;cursor:pointer}
 #v button.on{color:#8a8784}
 </style>
-</head>
+<script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
 <body>
 <canvas id="c"></canvas>
 

@@ -11,7 +11,7 @@ const RATE=24000,FULL=600,LONGEST=44*60,PART=240000; /* a full cup is 10 minutes
    open, the old last week, only shows if something was recorded for it */
 const NAMES={1:'arrive',2:'become',3:'notice',4:'know',9:'name',5:'dwell',7:'flow',10:'droplet',6:'witness',11:'stream',8:'open'},WEEKS=[1,2,3,4,9,5,7,10,6,11],OPEN=8;let ORDER=WEEKS;
 const TALK='cup'; /* the talks' sign: a cup (Kevin, Dec 23); the drop is only for live Sundays */
-const TUFT='<svg viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="#faf9f6" stroke-width="5" stroke-linecap="round"><path d="M-0.6 33C-1.6 7 0.4 -14 7.4 -34"/><path d="M-0.6 33C-4.6 9 -13.6 -10 -30.6 -16.5"/><path d="M-0.6 33C4.4 15 13.4 1 29.9 -6"/></g></svg>'; /* home's own (FT_FIELD) */
+const TUFT=referentSign.svg('field'); /* from signs.js */ /* home's own (FT_FIELD) */
 const DRAWN={open:'bloom',dwell:'wonder'},svg=n=>n==='tuft'?TUFT:referentSign.svg(DRAWN[n]||n);
 const sign=(n,done)=>{const d=referentSign.day(DRAWN[n]||n,'#faf9f6',done);return d?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${d}</svg>`:svg(n)}; /* a lesson's sign as home draws it (Dec 24); flow and open have only one */
 /* every sign is sized by how big it looks, not by its box (signs.js, fit), so a wide low one like name is never smaller than the rest */

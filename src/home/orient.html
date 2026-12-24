@@ -121,7 +121,7 @@ body:has(#lesson.on) #keep,body:has(#carry.on) #keep,body:has(#dreamP.on) #keep,
 .how.lp .pw{display:block!important;font-size:29.5px!important;line-height:1.2}.how.lp>.pw:first-child{margin-top:calc((var(--st,0px) + 12px - var(--fy,0px)) / var(--fk,1) + 4px)} /* at the same height as home's titled pages: the lesson's box starts 40 below the frame's top */.how.lp .pw .tsg{display:inline-block!important;vertical-align:-14px;margin:0 10px 0 -5px}.how.lp .pw .tsg{width:auto!important;height:52px!important}.how.lp .pw .tsg svg{width:52px;height:52px!important}
 #dreamP .pw{display:block;font-size:29.5px;line-height:1.2}#dreamP .pw svg{display:inline-block;width:52px;height:52px;vertical-align:-14px;margin:0 10px 0 -5px}
 </style>
-</head>
+<script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
 <body>
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
 <div id="wrap"><div id="ttl"></div>
@@ -617,10 +617,10 @@ function dimsIntro(pgEl){
 </script>
 <script>/* the about pages' card, measured on the phone's screen: from just under the status bar to just above the sign in the bottom right (Kevin, Dec 24) */
 (()=>{const L=document.getElementById('lesson'),B=document.getElementById('lbody');if(!L||!B||window.parent===window)return;let sT=-1;
-  const safeTop=()=>{if(sT>=0)return sT;try{const d=parent.document,e=d.createElement('div');e.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top,0px);width:1px;visibility:hidden';d.body.appendChild(e);sT=e.getBoundingClientRect().height;e.remove()}catch(e){sT=0}return sT};
+  const safeTop=()=>{try{const v=parent.referentSafeTop();if(v)return v}catch(e){}if(sT>=0)return sT;try{const d=parent.document,e=d.createElement('div');e.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top,0px);width:1px;visibility:hidden';d.body.appendChild(e);sT=e.getBoundingClientRect().height;e.remove()}catch(e){sT=0}return sT};
   const place=()=>{const on=!!B.querySelector('.pg.how.lp')&&!L.classList.contains('grey');L.classList.toggle('card',on);if(!on)return;
     const k=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ek'))||1,r=L.getBoundingClientRect();let ob=innerHeight-70;try{const o=parent.document.getElementById('out').getBoundingClientRect();if(o.height)ob=o.top+4}catch(e){}
-    const top=safeTop()+10,st=L.style;st.setProperty('--ct',((top-r.top)/k).toFixed(2)+'px');st.setProperty('--cb',((r.bottom-ob)/k).toFixed(2)+'px');st.setProperty('--cl',(12/k).toFixed(2)+'px');st.setProperty('--cw',(1/k).toFixed(3)+'px');st.setProperty('--cr',(8/k).toFixed(2)+'px')};
+    const top=safeTop()+18,st=L.style;st.setProperty('--ct',((top-r.top)/k).toFixed(2)+'px');st.setProperty('--cb',((r.bottom-ob)/k).toFixed(2)+'px');st.setProperty('--cl',(12/k).toFixed(2)+'px');st.setProperty('--cw',(1/k).toFixed(3)+'px');st.setProperty('--cr',(8/k).toFixed(2)+'px')};
   new MutationObserver(place).observe(B,{childList:true,subtree:false});new MutationObserver(place).observe(L,{attributes:true,attributeFilter:['class']});addEventListener('resize',place);setTimeout(place,300)})();</script>
 </body>
 </html>

@@ -143,7 +143,7 @@ html.keys #rs .rx textarea{flex:1;height:auto;min-height:0}html.keys #rs .rx:has
 #rsc .pad{bottom:calc(var(--sb,0px) + 84px);background:#161616;touch-action:none}
 #rsc .pk{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:#5a5a5a;opacity:0;transition:opacity .3s ease;pointer-events:none}#rsc .pk.on{opacity:1}
 #rsc button{position:absolute;color:var(--ink);font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 18px;transition:opacity .3s ease}#rsc button.hid{opacity:0;pointer-events:none}
-#rsc .bk{left:4px;top:calc(env(safe-area-inset-top,0px) + 8px);width:48px;display:grid;place-items:center;padding:0}#rsc .bk svg{width:12px;height:20px}
+#rsc .bk{left:4px;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 8px);width:48px;display:grid;place-items:center;padding:0}#rsc .bk svg{width:12px;height:20px}
 #rsc .sk{left:4px;bottom:calc(var(--sb,0px) + 14px)}#rsc .dn{right:4px;bottom:calc(var(--sb,0px) + 14px)}
 #rs .pk{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px;border-radius:50%;border:2.5px solid #faf9f6;box-shadow:0 0 0 1px #000;opacity:0;transition:opacity .3s ease;pointer-events:none}#rs .pk.on{opacity:1}
 #rs .sl{position:relative;height:64px;margin:40px 4px 0;touch-action:none}#rs .sl:before{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:var(--grey)}
