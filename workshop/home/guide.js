@@ -119,7 +119,7 @@ function line(){if(page!=='rec')return;let x='';const t=cur;
   else if(t.day&&trouble==='short')x='some of this can’t be read back on this computer. listen to it before you count on it.';
   else if(t.day)x=isOut(t)?'it’s out, since '+named(t.sent):t.sent===t.day?named(t.day):named(t.day)+(trouble==='words'?'':trouble==='away'?'<br>it’s safe here, and goes when the service can be reached.':' · on its way'+(pct&&!t.sent?', '+pct+'%':''));
   set(R('.say'),x)}
-function show(){if(page==='home')home();if(page==='field'&&window.guideField)guideField.draw();if(page==='talks')talks();if(page==='takes')takes();if(page!=='rec')return;const t=cur,need=t&&trouble==='words'&&(t.day!==t.sent||t.back),out=t&&isOut(t);
+function show(){if(page==='home')home();if(page==='field'&&window.guideField)guideField.draw();if(page==='stream'&&window.guideStream)guideStream.draw();if(page==='talks')talks();if(page==='takes')takes();if(page!=='rec')return;const t=cur,need=t&&trouble==='words'&&(t.day!==t.sent||t.back),out=t&&isOut(t);
   set(R('.top'),LESSONS[lesson-1]);line();
   set(R('.acts'),s==='rec'?'':s==='play'?B('stop','stop'):!t?'':need?`<form><input type="password" autocomplete="current-password" placeholder="${tried?'those aren’t the words':'your words'}" aria-label="your words"></form>`:t.back?'':
     t.day?(B('listen','listen')+(out?'':B('day','another sunday'))+B('redo','record it again')+B('back','take it back')):B('go','go on')+B('listen','listen')+B('over','start over')+B('keep','keep it for a sunday',1));
@@ -127,20 +127,21 @@ function show(){if(page==='home')home();if(page==='field'&&window.guideField)gui
 R('.br').onclick=e=>{e.stopPropagation();go('takes')};R('.bl').onclick=e=>{e.stopPropagation();if(s!=='rest')rest();remember();go('talks')};
 const press=()=>{if(s==='rec')rest();else if(s==='rest'&&!cur)record()};
 $('#rec').onclick=e=>{if(e.target.closest('button,form'))return;if(C.on(e.clientX,e.clientY)){dim=1;return}press()}; /* the sign is never the button: touching it only dims it */
-addEventListener('keydown',e=>{if(document.querySelector('.micHelp')||/^(BUTTON|INPUT)$/.test(e.target.tagName)&&e.code!=='Escape')return;if(e.code==='Escape'){({rec:()=>R('.bl').click(),talks:()=>go('home'),takes:()=>go('rec'),field:()=>{if(!document.querySelector('#field form.ln'))go('home')}}[page]||(()=>{}))();return}
+addEventListener('keydown',e=>{if(document.querySelector('.micHelp')||/^(BUTTON|INPUT)$/.test(e.target.tagName)&&e.code!=='Escape')return;if(e.code==='Escape'){({rec:()=>R('.bl').click(),talks:()=>go('home'),takes:()=>go('rec'),field:()=>{if(!document.querySelector('#field form.ln'))go('home')},stream:()=>go('home')}[page]||(()=>{}))();return}
   if(e.code!=='Space'||page!=='rec')return;e.preventDefault();if(e.repeat)return;if(s==='rest'&&cur&&!cur.day&&!cur.back)record();else press()});
 function remember(){try{const o=JSON.parse(localStorage.getItem(CUR))||{};o[lesson]=cur?cur.id:'';localStorage.setItem(CUR,JSON.stringify(o))}catch(e){}}
 
 /* ---- the pages ---- */
 /* field's questions and notes live in guide-field.js; it reaches the words and the service through this */
+const streamNote=()=>{const g=window.guideStream;if(!g)return '';g.peek();return g.note()};
 const fieldNote=()=>{const g=window.guideField;if(!g)return '';g.peek();const n=g.waiting();return n==null?'':n?n+' waiting':''};
 window.guideAPI={ask:(p,o)=>ask(p,o),hasWords:()=>!!words,setWords:w=>{words=w;try{localStorage.setItem(WORDS,w)}catch(e){}},go:p=>go(p),home:()=>{if(page==='home')home()},svg};
 function go(p){page=p;document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id===p));if(document.activeElement)document.activeElement.blur();show()}
 const of=n=>T.filter(t=>t.lesson===n&&(t.samples||t.away)),best=n=>of(n).find(t=>t.day)||of(n).sort((a,b)=>b.made-a.made)[0];
 function home(){const n=LESSONS.filter((_,i)=>of(i+1).some(t=>t.day)).length,r=LESSONS.filter((_,i)=>of(i+1).length).length;
-  const x=[['talks',TALK,'talks',n?n+' of 8 set':r?r+' of 8 recorded':'',1],['field','tuft','field',fieldNote(),1],['stream','stream','stream','not yet',0]];
+  const x=[['talks',TALK,'talks',n?n+' of 8 set':r?r+' of 8 recorded':'',1],['field','tuft','field',fieldNote(),1],['stream','stream','stream',streamNote(),1]];
   $('#home').innerHTML=x.map(([k,g,l,m,on])=>`<button class="s" data-k="${k}"${on?'':' disabled'}>${svg(g)}${l}<span>${m}</span></button>`).join('')+'<button class="br">live</button>';
-  $('#home [data-k=talks]').onclick=()=>go('talks');$('#home [data-k=field]').onclick=()=>go('field');$('#home .br').onclick=()=>{location.href='speak.html'}}
+  $('#home [data-k=talks]').onclick=()=>go('talks');$('#home [data-k=field]').onclick=()=>go('field');$('#home [data-k=stream]').onclick=()=>go('stream');$('#home .br').onclick=()=>{location.href='speak.html'}}
 function talks(){$('#talks').innerHTML=svg(TALK)+'<div class="list">'+LESSONS.map((l,i)=>{const t=best(i+1);return `<button class="row${t&&t.day?' set':''}" data-n="${i+1}">${svg(l)}${l}<span>${!t?'':t.day?(isOut(t)?'out since '+named(t.sent).replace('sunday, ',''):named(t.day)):'recorded · '+mmss(t.samples/RATE)}</span></button>`}).join('')+'</div><button class="bl">back</button>';
   $('#talks .bl').onclick=()=>go('home');document.querySelectorAll('#talks .row').forEach(b=>b.onclick=()=>pick(+b.dataset.n))}
 function pick(n,t){lesson=n;note='';redo=null;s='rest';let o={};try{o=JSON.parse(localStorage.getItem(CUR))||{}}catch(e){}cur=t||of(n).find(x=>x.id===o[n])||best(n)||null;shown=0;['.top','.say','.acts','.time'].forEach(q=>{const e=R(q);clearTimeout(e.t);e.innerHTML='';e.dataset.h='';e.style.opacity=1});remember();go('rec');if(words)sync()}

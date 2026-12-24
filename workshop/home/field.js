@@ -20,8 +20,8 @@ const $=s=>page&&page.querySelector(s);
 const css=document.createElement('style');css.textContent=`
 #ftPage:not(.fd) #fdList,#ftPage:not(.fd) #fdBar,#ftPage:not(.fd) #fdW{display:none}#ftPage.fd .w{display:none}#ftPage.fd #ftKeep{bottom:auto;top:calc(var(--fy,0px) / var(--k,1) * -1 + 10px);left:auto;right:6px;transform:none}
 #fdList{position:absolute;left:30.5px;right:24px;top:calc((var(--st,0px) + 12px - var(--fy,0px)) / var(--k,1) + 98px);bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 52px);overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}#fdList::-webkit-scrollbar{display:none}
-#fdList .fw{font-size:14.8px;line-height:1.6;color:#b8b5b0;margin:0 0 30px}
-#fdList .fg{margin:-4px 0 24px}#fdList .fg button{display:flex;align-items:center;height:62px;width:100%;background:none;border:0;padding:0;font:inherit;font-size:15.7px;color:#faf9f6;text-align:left;cursor:pointer;transition:opacity .4s ease}#fdList .fg button.qa{margin-bottom:12px}#fdList .fg button.shut{opacity:.4}#fdList .fg i{width:72px;flex:none;display:flex;justify-content:center;margin:0 15px 0 -6px}#fdList .fg svg{display:block;overflow:visible}
+#fdList .fw{font-size:14.8px;line-height:1.6;color:#b8b5b0;margin:0 0 14px}#fdList .fws{margin-bottom:30px}@media (max-height:700px){#fdList .fg button{height:64px!important}#fdList .fws{margin-bottom:18px}#fdList .fw{margin-bottom:10px}} /* a small iPhone: all three still show without scrolling */#fdList .fsub{font-size:19px;font-weight:300;font-style:italic;color:#faf9f6;margin:-2px 0 18px} /* what is this?, under the title like a practice's line */
+#fdList .fg{margin:-4px 0 24px}#fdList .fg button{display:flex;align-items:center;height:76px;width:100%;background:none;border:0;padding:0;font:inherit;font-size:15.7px;color:#faf9f6;text-align:left;cursor:pointer;transition:opacity .4s ease}#fdList .fg button.qa{margin-bottom:12px}#fdList .fg button.shut{opacity:.4}#fdList .fg i{width:72px;flex:none;display:flex;justify-content:center;margin:0 15px 0 -6px}#fdList .fg svg{display:block;overflow:visible}
 #fdList h4{font-size:11px;font-weight:400;letter-spacing:.06em;color:#6e6c69;margin:26px 0 12px}
 #fdList .fe{display:flex;gap:12px;margin:0 0 16px;font-size:14.8px;line-height:1.5;color:#b8b5b0}#fdList .fe .mk{flex:none;width:10px;color:#faf9f6;font-style:normal;text-align:center}
 #fdList .fe .tx{flex:1;min-width:0;overflow-wrap:anywhere}#fdList .by,#fdList .pv{display:block;font-size:11px;color:#6e6c69;margin-top:3px}
@@ -43,7 +43,7 @@ const weekOf=at=>{try{return Math.max(1,window.referentFTWeekOf(at))}catch(e){re
 /* the line of four under field's words (Kevin, Dec 24, sketch 2): the school first, a little apart, then witness, droplets and stream,
    each with its name. One line's thickness whatever the sign's size; the stream widest, but only a little, the eye and the flower about equal.
    The school's name lives in one place: window.referentQAName (index.html) */
-const Z=.52,C='#faf9f6',sv=(w,h,q)=>`<svg width="${(w*Z).toFixed(1)}" height="${(h*Z).toFixed(1)}" viewBox="${-w/2} ${-h/2} ${w} ${h}">${q}</svg>`;
+const Z=.52,C='#faf9f6',sv=(w,h,q,m)=>`<svg width="${(w*Z*(m||1)).toFixed(1)}" height="${(h*Z*(m||1)).toFixed(1)}" viewBox="${-w/2} ${-h/2} ${w} ${h}">${q}</svg>`;
 const EYE=(()=>{const e=.82;return `<g transform="scale(${e})"><path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${C}" stroke="${C}" stroke-width="${(5/e).toFixed(2)}" stroke-linejoin="round"/><circle r="23" fill="#000"/></g>`})();
 /* Quale Academy's sign (Kevin, Dec 24: "a little fatter"): six petals whose gaps are origin's asterisk, drawn as in academy.js. n: petals filled, 0 to 6; here always 0 for now */
 function academySign(c,n,s){c=c||C;n=n||0;s=s||1;const w=5/s,a=2*w,L=34.64-a*.8660254,x=L*.8660254,y=L/2,T=x+12.5,f=v=>v.toFixed(2);
@@ -54,13 +54,13 @@ const FLOWER=academySign(C,0,.74);
 const STREAM=[-13,13].map(o=>{let d='';for(let i=0;i<=80;i++){const t=i/80;d+=(i?'L':'M')+(-44+88*t).toFixed(2)+' '+(o-15*Math.sin(t*2*Math.PI)).toFixed(2)}return `<path d="${d}" fill="none" stroke="${C}" stroke-width="5" stroke-linecap="round"/>`}).join('');
 const DROP=()=>{try{return window.referentSign.g('droplet',C)}catch(e){return ''}};
 function line(){const q=k=>{try{return window.referentFieldState(k)}catch(e){return true}};const n=window.referentQAName||'';
-  const R=[/* Quale Academy left field (Kevin, Dec 24: "a different thing"); its page stays, with nothing leading to it for now */['witness',sv(80,50,EYE),'witness'],['droplet',sv(50,70,DROP()),'droplets'],['stream',sv(102,64,STREAM),'stream']];
+  const R=[/* Quale Academy left field (Kevin, Dec 24: "a different thing"); its page stays, with nothing leading to it for now */['witness',sv(80,50,EYE),'witness'],['droplet',sv(50,70,DROP(),.85),'droplets'],['stream',sv(102,64,STREAM,1.3),'stream'] /* the stream a good deal bigger (Kevin, Dec 24) */];
   return '<div class="fg">'+R.map(([k,g,t])=>`<button data-k="${k}" class="${k==='qa'?'qa ':''}${q(k)?'':'shut'}"><i>${g}</i><span>${esc(t)}</span></button>`).join('')+'</div>'}
 function draw(){if(!page)return;const L=$('#fdList');if(!L)return;const keep=L.scrollTop;
-  const words=(window.FT_FIELD_WORDS||[]).map(esc).join('<br>');
+  const words=(window.FT_FIELD_WORDS||[]).map(esc).join('<br>').split('<br><br>').map(x=>`<p class="fw">${x}</p>`).join(''),sub=window.FT_FIELD_SUB?`<p class="fsub">${esc(window.FT_FIELD_SUB)}</p>`:'';
   const by={};S.entries.forEach(e=>{const w=weekOf(e.at);(by[w]=by[w]||[]).push(e)});
   const ws=Object.keys(by).map(Number).sort((a,b)=>a-b);
-  L.innerHTML=(words?`<p class="fw">${words}</p>`:'')+line()+(ws.length?ws.map(w=>`<h4>week ${w}</h4>`+by[w].map(e=>`<div class="fe"><i class="mk">${e.kind==='q'?'?':'·'}</i><div class="tx">${esc(e.text)}${e.host?'<span class="by">kevin</span>':''}${e.private?'<span class="pv">only kevin sees this</span>':''}${e.answer?`<div class="an">${esc(e.answer)}<span class="by">kevin</span></div>`:''}</div></div>`).join('')).join(''):'');
+  L.innerHTML=sub+(words?`<div class="fws">${words}</div>`:'')+line()+(ws.length?ws.map(w=>`<h4>week ${w}</h4>`+by[w].map(e=>`<div class="fe"><i class="mk">${e.kind==='q'?'?':'·'}</i><div class="tx">${esc(e.text)}${e.host?'<span class="by">kevin</span>':''}${e.private?'<span class="pv">only kevin sees this</span>':''}${e.answer?`<div class="an">${esc(e.answer)}<span class="by">kevin</span></div>`:''}</div></div>`).join('')).join(''):'');
   L.scrollTop=keep;
   const b=$('#fdBar');if(b)b.hidden=!canWrite()}
 const canWrite=()=>{try{return !!window.referentFieldCanWrite()}catch(e){return true}};
@@ -88,7 +88,7 @@ async function send(){if(sending)return;const w=$('#fdW'),t=w.querySelector('tex
   catch(e){w.querySelector('.say').textContent='not sent. no connection? try again.'}
   sending=false}
 
-window.referentField={
+window.referentField={id, /* stream.js votes with it too */
   open(el){page=el;el.classList.add('fd');build();unwrite();draw();pull();clearInterval(timer);timer=setInterval(()=>{if(page&&page.classList.contains('on')&&!document.hidden)pull()},POLL)},
   close(){if(!page)return;unwrite();page.classList.remove('fd');clearInterval(timer);page=null},
   busy(){const w=$('#fdW');return !!(w&&w.classList.contains('on'))}};

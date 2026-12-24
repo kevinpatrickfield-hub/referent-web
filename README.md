@@ -9,6 +9,8 @@ then by everyone if it's shared; in the workshop it's played to everyone, with t
 any question you type. Kevin's talk stays open until 8pm that day. The talk and the typed questions are deleted after 24 hours.
 The weekly talk, in the cup, is recorded ahead: the app asks the service for it, and sends nothing about you or whether you've heard it.
 
+On stream's page, voting on a time for the retreat sends which times you tapped, with your phone's random id and no name. Everyone, Kevin too, sees only how many can come.
+
 The Light Phone version lives in a separate repository.
 
 ## Two copies: the field copy and the workshop (Dec 23)
