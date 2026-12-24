@@ -7,8 +7,9 @@ const DB='referent-home-talks',CUR='referent-home-talks-open',COPY=DB.split('-')
 const RATE=24000,FULL=600,LONGEST=44*60,PART=240000; /* a full cup is 10 minutes; a part is what's sent at once, 10 seconds */
 const LESSONS=['arrive','become','notice','know','wonder','witness','flow','open']; /* the field test's order */
 const TALK='cup'; /* the talks' sign: a cup (Kevin, Dec 23); the drop is only for live Sundays */
-const TUFT='<svg viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="#faf9f6" stroke-width="5" stroke-linecap="round"><path d="M0 34C1 10 3 -12 10 -34"/><path d="M0 34C-3 10 -14 -6 -32 -14"/><path d="M0 34C4 17 14 6 31 2"/></g></svg>';
+const TUFT='<svg viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="#faf9f6" stroke-width="5" stroke-linecap="round"><path d="M-0.6 33C-1.6 7 0.4 -14 7.4 -34"/><path d="M-0.6 33C-4.6 9 -13.6 -10 -30.6 -16.5"/><path d="M-0.6 33C4.4 15 13.4 1 29.9 -6"/></g></svg>'; /* home's own (FT_FIELD) */
 const svg=n=>n==='tuft'?TUFT:referentSign.svg(n==='open'?'bloom':n);
+const sign=(n,done)=>{const d=referentSign.day(n,'#faf9f6',done);return d?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${d}</svg>`:svg(n)}; /* a lesson's sign as home draws it (Dec 24); flow and open have only one */
 const $=s=>document.querySelector(s),R=s=>$('#rec '+s),mmss=x=>{x=Math.max(0,Math.floor(x+.001));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const named=k=>new Date(k+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}).toLowerCase();
@@ -120,7 +121,7 @@ function line(){if(page!=='rec')return;let x='';const t=cur;
   else if(t.day)x=isOut(t)?'it’s out, since '+named(t.sent):t.sent===t.day?named(t.day):named(t.day)+(trouble==='words'?'':trouble==='away'?'<br>it’s safe here, and goes when the service can be reached.':' · on its way'+(pct&&!t.sent?', '+pct+'%':''));
   set(R('.say'),x)}
 function show(){if(page==='home')home();if(page==='field'&&window.guideField)guideField.draw();if(page==='talks')talks();if(page==='takes')takes();if(page!=='rec')return;const t=cur,need=t&&trouble==='words'&&(t.day!==t.sent||t.back),out=t&&isOut(t);
-  set(R('.top'),LESSONS[lesson-1]);line();
+  set(R('.top'),sign(LESSONS[lesson-1],!!(t&&t.day))+LESSONS[lesson-1]);line();
   set(R('.acts'),s==='rec'?'':s==='play'?B('stop','stop'):!t?'':need?`<form><input type="password" autocomplete="current-password" placeholder="${tried?'those aren’t the words':'your words'}" aria-label="your words"></form>`:t.back?'':
     t.day?(B('listen','listen')+(out?'':B('day','another sunday'))+B('redo','record it again')+B('back','take it back')):B('go','go on')+B('listen','listen')+B('over','start over')+B('keep','keep it for a sunday',1));
   const o=T.filter(x=>x.lesson===lesson&&x!==t),b=R('.br');b.hidden=!o.length||s!=='rest';b.textContent=o.length===1?'1 other take':o.length+' other takes'}
@@ -139,10 +140,10 @@ function go(p){page=p;document.querySelectorAll('section').forEach(x=>x.classLis
 const of=n=>T.filter(t=>t.lesson===n&&(t.samples||t.away)),best=n=>of(n).find(t=>t.day)||of(n).sort((a,b)=>b.made-a.made)[0];
 function home(){const n=LESSONS.filter((_,i)=>of(i+1).some(t=>t.day)).length,r=LESSONS.filter((_,i)=>of(i+1).length).length;
   const x=[['talks',TALK,'talks',n?n+' of 8 set':r?r+' of 8 recorded':'',1],['field','tuft','field',fieldNote(),1],['stream','stream','stream','not yet',0]];
-  $('#home').innerHTML=x.map(([k,g,l,m,on])=>`<button class="s" data-k="${k}"${on?'':' disabled'}>${svg(g)}${l}<span>${m}</span></button>`).join('')+'<button class="br">live</button>';
-  $('#home [data-k=talks]').onclick=()=>go('talks');$('#home [data-k=field]').onclick=()=>go('field');$('#home .br').onclick=()=>{location.href='speak.html'}}
-function talks(){$('#talks').innerHTML=svg(TALK)+'<div class="list">'+LESSONS.map((l,i)=>{const t=best(i+1);return `<button class="row${t&&t.day?' set':''}" data-n="${i+1}">${svg(l)}${l}<span>${!t?'':t.day?(isOut(t)?'out since '+named(t.sent).replace('sunday, ',''):named(t.day)):'recorded · '+mmss(t.samples/RATE)}</span></button>`}).join('')+'</div><button class="bl">back</button>';
-  $('#talks .bl').onclick=()=>go('home');document.querySelectorAll('#talks .row').forEach(b=>b.onclick=()=>pick(+b.dataset.n))}
+  $('#home').innerHTML=x.map(([k,g,l,m,on])=>`<button class="s" data-k="${k}"${on?'':' disabled'}>${svg(g)}${l}<span>${m}</span></button>`).join('')+'<button class="live">'+svg('droplet')+'live</button>';
+  $('#home [data-k=talks]').onclick=()=>go('talks');$('#home [data-k=field]').onclick=()=>go('field');$('#home .live').onclick=()=>{location.href='speak.html'}}
+function talks(){$('#talks').innerHTML='<div class="hd">'+svg(TALK)+'talks</div><div class="grid">'+LESSONS.map((l,i)=>{const t=best(i+1);return `<button class="t${t?' got':''}" data-n="${i+1}">${sign(l,!!(t&&t.day))}${l}<span>${!t?'':t.day?(isOut(t)?'out since '+named(t.sent).replace('sunday, ',''):named(t.day)):'recorded · '+mmss(t.samples/RATE)}</span></button>`}).join('')+'</div><button class="bl">back</button>';
+  $('#talks .bl').onclick=()=>go('home');document.querySelectorAll('#talks .t').forEach(b=>b.onclick=()=>pick(+b.dataset.n))}
 function pick(n,t){lesson=n;note='';redo=null;s='rest';let o={};try{o=JSON.parse(localStorage.getItem(CUR))||{}}catch(e){}cur=t||of(n).find(x=>x.id===o[n])||best(n)||null;shown=0;['.top','.say','.acts','.time'].forEach(q=>{const e=R(q);clearTimeout(e.t);e.innerHTML='';e.dataset.h='';e.style.opacity=1});remember();go('rec');if(words)sync()}
 let sure='';
 function takes(){const a=of(lesson).sort((x,y)=>y.made-x.made);$('#takes').innerHTML='<div class="list">'+a.map(t=>`<div class="row${t.day?' set':''}"><button data-t="${t.id}">${t.made?when(t.made):'on another computer'} · ${mmss(t.samples/RATE)}</button><span>${t.day?named(t.day):t.back||t.sent?'':`<button data-x="${t.id}">${sure===t.id?'press again to delete it':'delete'}</button>`}</span></div>`).join('')+'</div><button class="bl">back</button>';
