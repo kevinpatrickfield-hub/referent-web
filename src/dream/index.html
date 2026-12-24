@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 button:focus-visible{outline:1px solid var(--soft);outline-offset:4px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.v{position:fixed;inset:0;bottom:var(--kb,0px);padding:var(--safe-t,env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
+.v{position:fixed;inset:0;bottom:var(--kb,0px);padding:calc(var(--safe-t,env(safe-area-inset-top,0px)) + var(--dn,0px)) 0 env(safe-area-inset-bottom);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 .v.on{opacity:1;pointer-events:auto}
 .bar{display:flex;justify-content:space-between;align-items:center;height:52px;padding:0 18px;flex:none;color:var(--info);font-size:14px}
 .bar button{padding:12px 4px;color:var(--info);font-size:14px}
@@ -64,7 +64,7 @@ html.emb #name{right:auto;left:1px;bottom:calc(var(--sb,0px) + 3px)}html.emb #na
 #logList .none{color:var(--info);text-align:center;padding-top:40%}
 html.emb #how{display:none!important} /* in referent the how-to lives on dream's page in origin (Dec 22) */
 html:not(.emb) #name{display:none!important} /* on its own, dream has no name (v0.5); in the app its name sits bottom left like every practice */
-html.emb #logB{bottom:auto;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 6px)} /* in the app the corner bottom right is origin's, so the log's book goes top right, across from the ? */
+html.emb #logB{bottom:auto;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + var(--dn,0px) + 6px)} /* in the app the corner bottom right is origin's, so the log's book goes top right, across from the ? */
 #ver{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;color:var(--dim);font-size:11px;pointer-events:none}
 
 /* tell */
@@ -674,7 +674,7 @@ $('tClose').onclick=()=>{$('test').hidden=true};
    about the keys, so the app measures them and sets --kb here (home/index.html, keys) */
 function kb(){const v=window.visualViewport;if(!v)return;const k=Math.max(0,innerHeight-v.height-v.offsetTop);document.documentElement.style.setProperty('--kb',k+'px')}
 if(!EMB&&window.visualViewport){visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}
-if(EMB)try{const pd=parent.document,pr=pd.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)';pd.body.appendChild(pr);document.documentElement.style.setProperty('--sb',parent.getComputedStyle(pr).paddingBottom);pr.remove()}catch(e){} /* the frame has no safe area of its own: take the app's */
+if(EMB)try{const pd=parent.document,pr=pd.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)';pd.body.appendChild(pr);let sb=parseFloat(parent.getComputedStyle(pr).paddingBottom)||0;try{sb=Math.max(sb,parent.referentFit().sb)}catch(e){}document.documentElement.style.setProperty('--sb',sb+'px');pr.remove()}catch(e){} /* the frame has no safe area of its own: take the app's */
 if(EMB){const goHome=()=>{try{parent.referentHome()}catch(e){}};$('out').innerHTML=referentSign.svg('origin','#9a9a9a');$('out').onclick=goHome;$('name').onclick=()=>{try{parent.referentLesson('dream')}catch(e){goHome()}}} /* its name goes to its about card, as in every practice (Dec 24) */
 /* the door (v0.16, Kevin, Dec 22: the animation was confusing): nothing plays when dream opens. The touch is the animation.
    On its own (not in the app): the morning tap opens the eye and its pupil becomes the light, in 3 s, and you tell the dream straight away

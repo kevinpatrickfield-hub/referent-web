@@ -21,11 +21,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();if
 /* ---- the page ---- */
 const E=document.createElement('section');E.id='cup';E.setAttribute('aria-label','cup');
 E.innerHTML=`<canvas aria-hidden="true"></canvas><p class="ln" aria-live="polite"></p><span class="nm">cup</span><button class="ast" aria-label="back">${referentSign.svg('origin','#9a9a9a')}</button>`;
-const css=document.createElement('style');css.textContent=`#cup{position:fixed;inset:0;z-index:30;background:#000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s ease,visibility 0s .6s;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-#cup.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .6s ease}#cup canvas{position:absolute;inset:0;width:100%;height:100%}
-#cup .ln{position:absolute;left:30px;right:30px;top:66%;margin:0;text-align:center;font-size:16px;line-height:1.5;color:#918e8a;transition:opacity .6s ease}
-#cup .nm{position:absolute;left:calc(env(safe-area-inset-left,0px) + 24px);bottom:calc(env(safe-area-inset-bottom,0px) + 24px);font-size:14px;color:#8a8784}
-#cup .ast{position:absolute;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:46px;height:46px;padding:8px;background:none;border:0;cursor:pointer}#cup .ast svg{display:block;width:30px;height:30px;overflow:visible}`;
+const css=document.createElement('style');css.textContent=`#cup{position:fixed;left:0;right:0;top:0;height:var(--sh,100%);z-index:30;background:#000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s ease,visibility 0s .6s;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#cup.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .6s ease}#cup canvas{position:absolute;left:0;top:var(--dn,0px);width:100%;height:100%}
+#cup .ln{position:absolute;left:30px;right:30px;top:calc(66% + var(--dn,0px));margin:0;text-align:center;font-size:16px;line-height:1.5;color:#918e8a;transition:opacity .6s ease}
+#cup .nm{position:absolute;left:calc(env(safe-area-inset-left,0px) + 24px);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--sb,0px)) + 24px);font-size:14px;color:#8a8784}
+#cup .ast{position:absolute;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--sb,0px)) + 12px);width:46px;height:46px;padding:8px;background:none;border:0;cursor:pointer}#cup .ast svg{display:block;width:30px;height:30px;overflow:visible}`;
 const ln=E.querySelector('.ln');let C=null,raf=0,last=0,level=0,dim=0,lt=0;
 const shown=()=>E.classList.contains('on');
 function line(x){if(ln.dataset.t===x)return;ln.dataset.t=x;clearTimeout(lt);if(!ln.textContent){ln.textContent=x;ln.style.opacity=1;return}ln.style.opacity=0;lt=setTimeout(()=>{ln.textContent=x;ln.style.opacity=1},600)}
