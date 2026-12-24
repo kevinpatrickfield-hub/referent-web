@@ -35,6 +35,7 @@ const G={
   know:c=>KNOW_SHAPE==='triangle'?`<g transform="translate(0 -6)">${DAY.know(c,true)}</g>`:KNOW_SHAPE==='rest'?`<g transform="translate(0 -9)">${DAY.know(c,true)}</g>`:L(c,-38,10,38,10)+D(c,0,-10,11), /* know's sign everywhere follows the rest (Dec 23) */ /* the dot lifted a little off the line (Kevin, Dec 22) */ /* K-c, the dot resting on a line (Kevin, Dec 22) */
   wonder:c=>WONDER_ROW?D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7):D(c,0,-20,7)+D(c,-24,20,7)+D(c,24,20,7), /* to try (Kevin, Dec 21): 3 dots as a triangle, point up, the triangle of reference before its lines */ wonderRow:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
   witness:(c,_,d)=>{d=d==null?WD:d;const h=Math.sqrt(24*24-d*d).toFixed(2);return `<path d="M0 -${h}A24 24 0 0 1 0 ${h}A24 24 0 0 1 0 -${h}Z" fill="${c}"/>`+O(c,-d,0,24)+O(c,d,0,24)}, /* two circles, the shared middle filled (Kevin, Dec 22: number 1), set a little further apart than before (12) */
+  name:c=>L(c,-32,12,32,12)+OW(c,8,-4.5,7.7,4.6), /* name (Kevin, Dec 24): a dot over a line, barely right of centre, the size of dwell's dots */
   flow:c=>P(c,WAVE),
   reflect:(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);return P(c,`M-42 ${h}L-14 -${h}L-14 ${h}L14 -${h}L14 ${h}L42 -${h}`)}, /* a saw wave, 5 strokes (Kevin, Dec 20); also the one sign for speaking: its height follows the voice, lv 0 (flat) to 1 (the sign) to 1.25 (loud) */
   carry:c=>`<g transform="rotate(14)">${P(c,'M-34 -5.0A34 14 0 1 1 34 -5.0A34 14 0 1 1 -34 -5.0ZM-34 -5.0V5.0A34 14 0 0 0 34 5.0V-5.0')}</g>`,
@@ -71,6 +72,7 @@ const DAY={
     :KNOW_SHAPE==='rest'?L(c,-38,16,38,16)+(d?`<rect x="-34" y="-0.5" width="68" height="16.5" rx="1" fill="${c}"/>`:`<rect x="-31.7" y="-10.7" width="63.4" height="9.4" rx="1" stroke="${c}" stroke-width="4.6" fill="none"/>`)
     :L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)),
   wonder:(c,d)=>(WONDER_ROW?[[-31,0],[0,0],[31,0]]:[[0,-20],[-24,20],[24,20]]).map(([x,y])=>d?D(c,x,y,10):OW(c,x,y,7.7,4.6)).join(''), /* three dots in a row, an ellipsis, a thought left open (Dec 23, to try); WONDER_ROW=false: the triangle of dots */
+  name:(c,d)=>L(c,-32,12,32,12)+(d?D(c,8,-4.5,10):OW(c,8,-4.5,7.7,4.6)), /* name: open, solid once done today */
   incense:(c,d)=>d?`<path d="M-15 33C-9 33 -6 24.5 0 24.5C6 24.5 9 33 15 33Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`:G.incense(c), /* done: a little ash; smoke only while it burns */
   /* witness, an eye (Kevin, Dec 23, B): the sides always filled, the iris an empty dark circle, and a solid pupil once done. EYE_SIDES=false: the open-sided eye with a hollow iris */
   witness:(c,d)=>{const E='M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z';return EYE_SIDES?`<path d="${E}" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" fill="#000"/>`+(d?D(c,0,0,EYE.pupil):''):P(c,E)+OW(c,0,0,21.75,4.6)+(d?D(c,0,0,10.5):'')}};
@@ -83,6 +85,7 @@ const PROG={
   notice:(c,p)=>SQC(c,30-10*Math.min(1,p),false),
   know:(c,p)=>TRC(c,37-(37-20/.8660254)*Math.min(1,p),false),
   wonder:(c,p)=>{const q=Math.min(1,p)*3;return [-31,0,31].map((x,i)=>{const f=Math.max(0,Math.min(1,q-i));return f>=1?D(c,x,0,10):OW(c,x,0,7.7,4.6)+(f>0?D(c,x,0,10*f):'')}).join('')},
+  name:(c,p)=>{p=Math.max(0,Math.min(1,p));return L(c,-32,12,32,12)+(p>=1?D(c,8,-4.5,10):OW(c,8,-4.5,7.7,4.6)+(p>0?D(c,8,-4.5,10*p):''))},
   witness:(c,p)=>`<path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" fill="#000"/>`+(p>0?D(c,0,0,EYE.pupil*Math.min(1,p)):'')};
 /* mic(what): opens the microphone (Dec 23); a page that records asks through here rather than calling getUserMedia itself.
    A sit sets the phone's audio to 'playback', so its bell rings in silent mode. On iPhone that setting belongs to the whole

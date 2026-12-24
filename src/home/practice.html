@@ -161,6 +161,7 @@ const DEFAULTS=[
   Object.assign(P('ask3','ask · set 3','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[2]}),
   P('stream','pour','','',3,[S('respond',7),S('quiet',3)]), /* no gap: pour runs on time alone and the microphone never opens, so 'nothing is recorded' holds (Kevin, Dec 22) */
   P('note','name',SIX,'',1,[S('note',20),S('listen',5),S('quiet',5)]),
+  P('name','name',SIX,'',1,[S('note',10),S('listen',3),S('quiet',2)]), /* name, in origin (Kevin, Dec 24): 10 minutes naming what comes up, a word at a time; 3 to see the words once; 2 of quiet. Lengths to settle */
   P('sharew','dwell, written','what is this?','',3,[S('quiet',5),S('write',7)]),
   Object.assign(P('sharev','dwell, with video','what is this?','',3,[S('respond',5),S('listen',5)]),{video:true}),
   /* witness: together; A and B show whose turn it is */
@@ -196,7 +197,7 @@ const total=p=>gazeMin(p)+(+p.pre||0)+p.rounds*p.steps.reduce((a,s)=>a+(+s.min||
 const QS_=new URLSearchParams(location.search),FLOW=QS_.get('flow'),FROM=Math.max(0,+(QS_.get('from')||0));
 const toFlow=m=>{try{FLOW&&parent.referentFlowMsg&&parent.referentFlowMsg(m)}catch(e){}};
 if(FLOW)document.documentElement.classList.add('inflow');
-let cur=null;const NOW_P=new URLSearchParams(location.search).get('p')==='witness'?'witness':'wonder';
+let cur=null;const NOW_P=(q=>q==='witness'||q==='name'?q:'wonder')(new URLSearchParams(location.search).get('p')); /* name: origin's own practice since Dec 24 */
 function go(v){document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id===v));scrollTo(0,0)}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{go(b.dataset.go);if(b.dataset.go==='vList')renderList()}));
 
@@ -220,7 +221,7 @@ function bars(p){const st=[...(gazeMin(p)?[S('gaze',gazeMin(p))]:[]),...(+p.pre?
 /* speak or write (Kevin, Dec 22): under each of wonder's practices but gaze. Writing keeps the same turns: where your voice
    would play back, your words show once instead; nothing is kept either way. The last choice is remembered; speaking first */
 const MK='referent-wonder-mode';
-const canWrite=p=>NOW_P==='wonder'&&!!p&&p.id!=='gaze'&&!p.video;
+const canWrite=p=>NOW_P!=='witness'&&!!p&&p.id!=='gaze'&&!p.video;
 const writing=p=>{p=p||cur;if(!canWrite(p))return false;try{return localStorage.getItem(MK)==='write'}catch(e){return false}};
 function privacy(p){if(writing(p)){const k=p.steps.map(x=>x.kind);if(p.sound)return 'answer in a word or a line.\nnothing is kept.';
     if(k.includes('listen'))return 'you\u2019ll see your words once, then they\u2019re gone';if(k.includes('note'))return 'a word or two at a time, then done.\nyou\u2019ll see them once, then they\u2019re gone';return 'nothing is kept. no one will read this, not even you'}const k=p.steps.map(x=>x.kind),back=k.includes('listen'),two=k.includes('a')||k.includes('b'),speak=two||k.includes('respond')||k.includes('reflect');
@@ -456,7 +457,7 @@ if(localStorage.getItem('referent-timer-real')){$('run').classList.add('real');$
    practices swipe in a row where the name was, with a line, the bars and the time above. A tap on the name in the
    middle chooses it and brings the stone back. Hold the stone: the sign draws, and the practice begins. No timer shows. */
 const WON=['gaze','note','stream','drift','ask1','share','echo'],WIT=['gazet','notet','sharet','echot','driftt','askt','followt']; /* wonder: gaze, name, pour, drift, ask, dwell, echo (Kevin, Dec 22); witness: gaze, name, dwell, echo, drift, ask, follow (Dec 20, kept for now) */
-const IDS7=NOW_P==='witness'?WIT:WON;
+const IDS7=NOW_P==='witness'?WIT:NOW_P==='name'?['name']:WON;
 /* the field test (Kevin, Dec 24): wonder's and witness's practices all 30 minutes, gaze 12. Only here: the everyday app,
    flow and dissolve keep their lengths. Ask: 15 questions; alone 2 minutes each, together 1 minute each person. The minute
    is a soft cue and only a tap goes on, as before. FT_Q15 are placeholders from Q24 (outward, inward, alternating, ending on
@@ -473,7 +474,7 @@ const FT_LEN={
   gazet:{steps:[S('quiet',12)]}};
 const ftLen=p=>{let ft=false;try{ft=!FLOW&&window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}return ft&&FT_LEN[p.id]?Object.assign({},p,clone(FT_LEN[p.id])):p};
 const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean).map(vx).map(ftLen);
-const NAMES={gaze:'gaze',note:'name',stream:'pour',share:'dwell',echo:'echo',drift:'drift',ask1:'ask',follow:'follow'}; /* together, pour is follow: the listener asks what's under that (Kevin, Dec 20) */ /* Kevin, Dec 20: share is dwell, labeling is name */
+const NAMES={name:'name',gaze:'gaze',note:'name',stream:'pour',share:'dwell',echo:'echo',drift:'drift',ask1:'ask',follow:'follow'}; /* together, pour is follow: the listener asks what's under that (Kevin, Dec 20) */ /* Kevin, Dec 20: share is dwell, labeling is name */
 const NM=p=>NAMES[(NOW_P==='witness'?p.id.replace(/t$/,''):p.id).replace(/^ask$/,'ask1')]||String(p.name).replace(/, together$/,'');
 const NOTE={gaze:'a mirror'};const noteOf=p=>NOTE[p.id]||(NOW_P!=='witness'&&VER===2?'a real mirror':''); /* wonder's second version: each of the 7 in front of a real mirror (Kevin, Dec 21) */ /* a practice that needs something says so, briefly, by its time (Kevin, Dec 20) */
 const fm=p=>(p.sound?p.rounds+' questions':fmt(total(p))+'m')+(noteOf(p)?' · '+noteOf(p):'');
@@ -486,19 +487,19 @@ const FT_WONDER_ORDER=['gaze','note','stream','drift','ask1','share','echo'];
 const ftWonder=()=>{if(NOW_P!=='wonder'||FLOW)return null;let ft=false;try{ft=window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}if(!ft)return null;
   const d=doneMap(rd()),td=new Date().toDateString(),today=FT_WONDER_ORDER.find(id=>typeof d[id]==='number'&&new Date(d[id]).toDateString()===td);
   return today||FT_WONDER_ORDER.find(id=>!d[id])||null};
-const chosenP=()=>{const f=ftWonder();if(f)return PRAC().find(p=>p.id===f)||null;return PRAC().find(p=>p.id===chosen)||null};
+const chosenP=()=>{if(NOW_P==='name')return PRAC()[0]||null; /* name has one practice: nothing to choose */const f=ftWonder();if(f)return PRAC().find(p=>p.id===f)||null;return PRAC().find(p=>p.id===chosen)||null};
 let pi=0;
 function chime(){if(!ac)return;try{ac.resume();const n=ac.currentTime;[[1176,.16,1.6],[2352,.04,2.6]].forEach(([f,a,d])=>{
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+2.4/d);
   o.connect(g).connect(ac.destination);o.start(n);o.stop(n+2.5)})}catch(e){}}
-const SK='referent-home-'+(NOW_P==='witness'?'witness':'ask');
+const SK='referent-home-'+(NOW_P==='witness'?'witness':NOW_P==='name'?'name':'ask');
 const rd=()=>{try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return {}}};
 /* the versions (Kevin, Dec 21): all 7 done opens the next. Wonder: the 7, then the 7 with the questions held back until
    now (who is in control? · what is life? · what is another?), then the 7 at double length. Witness: the 7 together, then
    the 7 alone in front of a mirror, your reflection as the other. Each version keeps its own done list (j.done is the
    first, which the home reads) */
-const VMAX=NOW_P==='witness'?1:3; /* Kevin, Dec 21: the mirror is wonder's second version, not witness's; witness has one version for now */let AG=!!rd().again;const DK=v=>v>1?'done'+v:AG?'done1':'done'; /* the first version again, after a lapse, keeps its own list (the home reads j.done) */
+const VMAX=NOW_P==='wonder'?3:1; /* Kevin, Dec 21: the mirror is wonder's second version, not witness's; witness has one version for now */let AG=!!rd().again;const DK=v=>v>1?'done'+v:AG?'done1':'done'; /* the first version again, after a lapse, keeps its own list (the home reads j.done) */
 let VER=1;{const j=rd();VER=Math.min(VMAX,j.ver||1);
   /* time away never undoes anything: the version waits (Kevin, Dec 22; until then one untouched for 7 days ended and the one before returned) */}
 /* the 7 root questions (Kevin, Dec 21): one for each practice that asks, each used once; a tap on the question steps through
@@ -514,7 +515,7 @@ const doneMap=j=>j[DK(VER)]||{};
 const doneN=()=>Object.keys(doneMap(rd())).filter(k=>IDS7.includes(k)).length;
 /* all 7 of this version done: the next one opens (seen the next time the room opens) */
 function nextVer(){const j=rd();if(VER>=VMAX||IDS7.some(k=>!doneMap(j)[k]))return false;VER++;j.ver=VER;j.verAt=Date.now();delete j.again;AG=false;try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}return true}
-function markDone(){if(FLOW)return;const j=rd();const k=DK(VER);j[k]=j[k]||{};j[k][cur.id]=Date.now();try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}}
+function markDone(){if(FLOW)return;const j=rd();const k=DK(VER);j[k]=j[k]||{};j[k][cur.id]=Date.now();if(NOW_P==='name'){const t=new Date();j.days=j.days||{};j.days[t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')]=1} /* name counts its days, as home's sign does */try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}}
 const howStage=()=>{const n=doneN();return VER>1?(NOW_P==='witness'?2:VER+1):NOW_P==='witness'?(n?1:0):(n>=3?2:n?1:0)};
 window.referentHowNow=()=>({stage:howStage(),text:[]});
 
@@ -524,9 +525,9 @@ function FADE(p){if(document.body.classList.contains('busy'))return;document.que
 /* the new signs (Dec 23): wonder's three dots in a row, witness's eye. Each fills as the day's 7 are done
    (a dot for each third; the pupil grows), resting grey; the hold lights it, and it stays lit once all 7 are done. false: the old signs */
 const NEWSIGN=true;
-const nsP=()=>{if(window.__nsP!=null)return window.__nsP; /* tests */try{if(PFT())return Object.values(doneMap(rd())).some(v=>typeof v==='number'&&new Date(v).toDateString()===new Date().toDateString())?1:0; /* field test (Kevin, Dec 24): one done today finishes the sign, as on home */return doneN()/7}catch(e){return 0}};
+const nsP=()=>{if(window.__nsP!=null)return window.__nsP; /* tests */try{if(PFT()||NOW_P==='name')return Object.values(doneMap(rd())).some(v=>typeof v==='number'&&new Date(v).toDateString()===new Date().toDateString())?1:0; /* field test (Kevin, Dec 24): one done today finishes the sign, as on home */return doneN()/7}catch(e){return 0}};
 const PFT=()=>{try{return window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){return false}};
-function NS(lit){const g=$('nsg');if(!g)return;const p=nsP();lit=Math.max(lit,p>=1?1:0);g.setAttribute('opacity',(.27+.73*lit).toFixed(3));g.innerHTML=referentSign.prog(NOW_P==='wonder'?'wonder':'witness','#faf9f6',p)}
+function NS(lit){const g=$('nsg');if(!g)return;const p=nsP();lit=Math.max(lit,p>=1?1:0);g.setAttribute('opacity',(.27+.73*lit).toFixed(3));g.innerHTML=referentSign.prog(NOW_P,'#faf9f6',p)}
 {const cx=350,cy=370,INK='#faf9f6';let sg='';
  const TRI=[[0,-80],[-96,80],[96,80]]; /* wonder's sign is a triangle of 3 dots, point up (Kevin, Dec 21) */
  if(NOW_P==='wonder')sg=TRI.map(([dx,dy])=>`<circle class="pc" cx="${cx+dx}" cy="${cy+dy}" r="28" fill="${INK}" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`).join('');
@@ -577,7 +578,7 @@ addEventListener('keydown',e=>{if(!document.body.classList.contains('picking'))r
    const st=()=>{if(!on)return;const f=Math.min(1,(performance.now()-t0)/HOLD);last=f;sDraw(f);FADE(f);if(f>=1){on=false;BUSY(true);$('stoneS').style.opacity=0;setTimeout(begin,900);return}raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)});
  const up=()=>{if(!on)return;on=false;cancelAnimationFrame(raf);const from=last,s0=performance.now();const bk=()=>{const q=Math.min(1,(performance.now()-s0)/400),f=from*(1-q);sDraw(f);FADE(f);if(q<1)requestAnimationFrame(bk)};requestAnimationFrame(bk)};
  ['pointerup','pointercancel','pointerleave'].forEach(v=>el.addEventListener(v,up));el.addEventListener('contextmenu',e=>e.preventDefault())}
-$('name').textContent=FLOW?'dissolve':NOW_P;
+$('name').textContent=FLOW?'dissolve':NOW_P==='wonder'?'dwell':NOW_P; /* wonder is dwell in origin (Kevin, Dec 24) */
 if(!FLOW)nextVer();cur=chosenP()||PRAC()[0];room();sDraw(0);
 window.sketchEnter=()=>{};
 
