@@ -54,7 +54,7 @@ const FLOWER=academySign(C,0,.74);
 const STREAM=[-13,13].map(o=>{let d='';for(let i=0;i<=80;i++){const t=i/80;d+=(i?'L':'M')+(-44+88*t).toFixed(2)+' '+(o-15*Math.sin(t*2*Math.PI)).toFixed(2)}return `<path d="${d}" fill="none" stroke="${C}" stroke-width="5" stroke-linecap="round"/>`}).join('');
 const DROP=()=>{try{return window.referentSign.g('droplet',C)}catch(e){return ''}};
 function line(){const q=k=>{try{return window.referentFieldState(k)}catch(e){return true}};const n=window.referentQAName||'';
-  const R=[/* Quale Academy left field (Kevin, Dec 24: "a different thing"); its page stays, with nothing leading to it for now */['witness',sv(80,50,EYE),'witness'],['droplet',sv(50,70,DROP()),'droplets'],['stream',sv(102,64,STREAM,1.3),'stream'] /* the stream a good deal bigger (Kevin, Dec 24) */];
+  const R=[/* Quale Academy left field (Kevin, Dec 24: "a different thing"); its page stays, with nothing leading to it for now */['witness',sv(80,50,EYE),'witness'],['droplet',sv(50,70,DROP(),.85),'droplets'],['stream',sv(102,64,STREAM,1.3),'stream'] /* the stream a good deal bigger (Kevin, Dec 24) */];
   return '<div class="fg">'+R.map(([k,g,t])=>`<button data-k="${k}" class="${k==='qa'?'qa ':''}${q(k)?'':'shut'}"><i>${g}</i><span>${esc(t)}</span></button>`).join('')+'</div>'}
 function draw(){if(!page)return;const L=$('#fdList');if(!L)return;const keep=L.scrollTop;
   const words=(window.FT_FIELD_WORDS||[]).map(esc).join('<br>').split('<br><br>').map(x=>`<p class="fw">${x}</p>`).join(''),sub=window.FT_FIELD_SUB?`<p class="fsub">${esc(window.FT_FIELD_SUB)}</p>`:'';
