@@ -102,7 +102,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
   <div id="home"><span id="hname" hidden>referent</span><!-- the name moved to the list's title (Kevin, Dec 20) -->
     <button id="centre" aria-label="origin"></button>
     <div id="pips" hidden></div><!-- the small circles, gone: the axes show progress now (Kevin, Dec 17) -->
-    <div id="signs"></div><div id="ftRow"><button id="ftInc" aria-label="incense" style="left:64px"></button><button id="ftCup" aria-label="the weekly talk" style="left:180px"></button><button id="ftField" aria-label="field" style="left:296px"></button></div><div id="ftTop"><button id="ftDream" aria-label="dream" style="left:64px"></button><button id="ftDrop" aria-label="droplets" style="left:180px"></button><button id="ftFlow" aria-label="flow" style="left:296px"></button></div><div id="black"></div>
+    <div id="signs"></div><div id="ftRow"><button id="ftInc" aria-label="incense" style="left:64px"></button><button id="ftCup" aria-label="the weekly talk" style="left:180px"></button><button id="ftField" aria-label="field" style="left:296px"></button></div><div id="ftTop"><button id="ftDream" aria-label="dream" style="left:122px"></button><button id="ftFlow" aria-label="flow" style="left:238px"></button></div><div id="black"></div>
   </div>
   <button id="out" aria-label="back"></button>
   <section id="ftPage" aria-live="polite"><div class="ic"></div><div class="t"></div><div class="w"></div><button id="ftKeep" hidden>save · restore</button></section>
@@ -153,7 +153,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.44',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.45',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -471,7 +471,7 @@ function outFor(a){const k=APPS.indexOf(a);if(k<0&&a!==FLOW&&a!==OPENP&&a!==DREA
 $('out').addEventListener('click',()=>window.referentHome());
 window.referentBusy=on=>{if(!on&&H.open==='dream')night.told(); /* dream mode: the telling is over */$('out').classList.toggle('busy',!!on);$('out').style.opacity='';$('out').style.transition=''};
 window.referentFade=p=>{const o=$('out');if(o.classList.contains('busy'))return;o.style.transition=p>0?'none':'';o.style.opacity=p>0?String(1-p):''}; /* a practice's hold: its sign leaves the corner as the hold draws in, and comes back if you let go (Kevin, Dec 19) */ /* a practice running: its sign leaves the corner (Kevin, Dec 19) */
-window.referentHome=()=>{const was=H.open;$('ftPage').classList.remove('on');try{referentField.close()}catch(e){}setTimeout(()=>{!FT()&&window.referentResearch&&referentResearch.around&&referentResearch.around(was,'after')},700); /* reflect: a colour after witness and flow (Dec 22) */$('out').classList.remove('busy');$('out').classList.remove('on');Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>{$('home').classList.remove('away');!FT()&&window.referentResearch&&referentResearch.offer()},650);setTimeout(()=>{const o=frames.orient;if(o&&!o.classList.contains('on'))try{o.contentWindow.referentTop()}catch(e){}},900); /* origin goes back to its list while hidden (Dec 21) */
+window.referentHome=()=>{if(FTBACK&&$('ftPage').classList.contains('on')){const b=FTBACK;FTBACK=null;b();return}FTBACK=null; /* droplets' or stream's page goes back to field */const was=H.open;$('ftPage').classList.remove('on');try{referentField.close()}catch(e){}setTimeout(()=>{!FT()&&window.referentResearch&&referentResearch.around&&referentResearch.around(was,'after')},700); /* reflect: a colour after witness and flow (Dec 22) */$('out').classList.remove('busy');$('out').classList.remove('on');Object.values(frames).forEach(f=>f.classList.remove('on'));setTimeout(()=>{$('home').classList.remove('away');!FT()&&window.referentResearch&&referentResearch.offer()},650);setTimeout(()=>{const o=frames.orient;if(o&&!o.classList.contains('on'))try{o.contentWindow.referentTop()}catch(e){}},900); /* origin goes back to its list while hidden (Dec 21) */
   if(H.walk&&H.open){const a=APPS.find(x=>x.id===H.open);if(a&&!passed[a.id]())pass7(a.id)} /* test: leaving a practice counts as its 7 days (Kevin, Dec 19) */
   document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render()};
 $('centre').addEventListener('click',()=>{if(!asked())return;if(FT()&&!H.ftField)return; /* field first */open(ORIENT)}); /* origin waits until reflect has been decided: reflect is the first thing (Kevin, Dec 22) */
@@ -643,7 +643,12 @@ function ftSprout(){H.ftSprout=1;save();const r=$('ftRow');
 /* a page of the row: placeholder words for now (field's questions and notes need the server) */
 function ftPage(svg,t,w,html,keep){try{referentField.close()}catch(e){}$('ftPage').classList.add('lp');$('ftKeep').hidden=!keep;$('ftPage').querySelector('.ic').innerHTML=svg;$('ftPage').querySelector('.t').textContent=t;$('ftPage').querySelector('.w')[html?'innerHTML':'textContent']=w;
   $('home').classList.add('away');$('ftPage').classList.add('on');$('out').innerHTML=referentSign.svg('origin','#9a9a9a','arr');$('out').classList.add('on')}
-$('ftField').onclick=()=>{if(!FT())return;if(!H.ftField){H.ftField=1;save()}ftPage(ftFieldSvg(),'field test no.1',FT_FIELD_WORDS.join('<br>'),true,true);try{referentField.open($('ftPage'))}catch(e){}};
+/* droplets and stream live inside field (Kevin, Dec 24; bloom is gone): their signs at the bottom of field, each opening its own page; from it, back is field */
+window.referentFieldGo=k=>{const back=()=>$('ftField').onclick();
+  if(k==='droplet'){ftPage(referentSign.svg('droplet','#faf9f6'),'droplets','[placeholder] sundays, live with kevin.');FTBACK=back;return}
+  if(k==='stream'){const o=window.referentStreamOpen(),y=o?'':(window.referentWhy('stream')||'');ftPage(referentSign.svg('stream','#faf9f6'),'stream','A live retreat, in pairs.'+(y?'<br><br><span style="color:#6e6c69">'+y+'</span>':''),true);FTBACK=back}};
+var FTBACK=null;
+$('ftField').onclick=()=>{if(!FT())return;FTBACK=null;if(!H.ftField){H.ftField=1;save()}ftPage(ftFieldSvg(),'field test no.1',FT_FIELD_WORDS.join('<br>'),true,true);try{referentField.open($('ftPage'))}catch(e){}};
 /* field: the week an entry was written in, counted from the test's first day; and whether this phone may write yet (once the first talk is heard; Dec 23) */
 window.referentFTWeekOf=at=>H.ftStart?Math.floor((ftNum(ftKey(new Date(at)))-ftNum(H.ftStart))/7)+1:1;
 window.referentFieldCanWrite=()=>{if(H.all)return true;if(Object.keys(H.ftHeard||{}).length)return true;const c=read('referent-workshop-cup');return !!(c&&c.heard&&Object.keys(c.heard).length)};
@@ -669,8 +674,8 @@ const ftTopState={
   flow:()=>ftLit('flow')?'':ftWhy('flow')};
 let ftTopDrawn=false;
 function ftTop(){if(!FT())return;const t=$('ftTop');
-  if(!ftTopDrawn){ftTopDrawn=true;$('ftDream').innerHTML=referentSign.svg('dream','#faf9f6')+'<span class="nm"></span>';$('ftDrop').innerHTML=referentSign.svg('droplet','#faf9f6')+'<span class="nm"></span>';$('ftFlow').innerHTML=ftFlowSvg()+'<span class="nm"></span>'}
-  [['ftDream','dream'],['ftDrop','drop'],['ftFlow','flow']].forEach(([id,n])=>$(id).classList.toggle('dim',!!ftTopState[n]()));
+  if(!ftTopDrawn){ftTopDrawn=true;$('ftDream').innerHTML=referentSign.svg('dream','#faf9f6')+'<span class="nm"></span>';$('ftFlow').innerHTML=ftFlowSvg()+'<span class="nm"></span>'}
+  [['ftDream','dream'],['ftFlow','flow']] /* droplets moved into field (Kevin, Dec 24): the top row is dream and flow */.forEach(([id,n])=>$(id).classList.toggle('dim',!!ftTopState[n]()));
   ftTopPlace()}
 /* the field test's home (Kevin, Dec 24): the star at the exact middle of the screen, the seven moved down together as one
    piece; the top row as far above the star as the bottom row is below it. Where the top row would meet the phone's clock,
@@ -692,7 +697,6 @@ function ftLayout(){const de=document.documentElement.style,r=$('ftRow'),t=$('ft
 window.addEventListener('resize',()=>{if(FT())ftTop()});
 {let nmT=0;const say=(b,w)=>{const n=b.querySelector('.nm');if(!n)return;n.textContent=w;n.classList.add('on');clearTimeout(nmT);nmT=setTimeout(()=>n.classList.remove('on'),2200)};
  $('ftDream').onclick=e=>{const w=ftTopState.dream();if(w)return say(e.currentTarget,w);window.referentGo('dream')};
- $('ftDrop').onclick=e=>{const w=ftTopState.drop();if(w)return say(e.currentTarget,w);ftPage(referentSign.svg('droplet','#faf9f6'),'droplets','[placeholder] sundays, live with kevin.')};
  $('ftFlow').onclick=e=>{const w=ftTopState.flow();if(w)return say(e.currentTarget,w);window.referentGo('flow')}}
 const ftWhy=id=>{const w=FT_ORDER.indexOf(id);if(w<0||ftLit(id))return '';if(id==='arrive')return '';return w===ftWeek()+1?'opens sunday':'week '+(w+1)}; /* grey, under a practice not yet open (design: "opens sunday", then "week 5") */
 function ftLabel(){$('tFT').textContent='field test: '+(FT()?'on, day '+(ftDay()+1):'off');$('tFTNext').hidden=$('tFTAgain').hidden=!FT()}
