@@ -152,10 +152,11 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
 <script>document.write('<script src="water.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="droplet.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="field.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- field's questions and notes -->
+<script>document.write('<script src="stream.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- stream: choosing a time -->
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.58',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.59',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -657,19 +658,19 @@ function ftSprout(){H.ftSprout=1;save();const r=$('ftRow');
   r.querySelectorAll('#ftInc svg,#ftCup svg').forEach((el,i)=>el.animate([{opacity:0},{opacity:.22}],{duration:1400,delay:300+i*500,fill:'backwards',easing:'ease-in-out'}));
   r.querySelectorAll('#ftField path.bl').forEach((el,i)=>{const [t,d]=FT_BLADES[i];el.animate([{strokeDasharray:'1 1',strokeDashoffset:1},{strokeDasharray:'1 1',strokeDashoffset:0}],{duration:d*1000,delay:1600+t*1000,fill:'backwards',easing:'ease-out'})})}
 /* a page of the row: placeholder words for now (field's questions and notes need the server) */
-function ftPage(svg,t,w,html,keep){try{referentField.close()}catch(e){}$('ftPage').classList.remove('qa');$('ftPage').classList.add('lp');$('ftKeep').hidden=!keep;$('ftPage').querySelector('.ic').innerHTML=svg;$('ftPage').classList.toggle('sl',!!svg);$('ftPage').querySelector('.t').textContent=t;$('ftPage').querySelector('.w')[html?'innerHTML':'textContent']=w;
+function ftPage(svg,t,w,html,keep){try{referentField.close()}catch(e){}$('ftPage').classList.remove('qa','sm');$('ftPage').classList.add('lp');$('ftKeep').hidden=!keep;$('ftPage').querySelector('.ic').innerHTML=svg;$('ftPage').classList.toggle('sl',!!svg);$('ftPage').querySelector('.t').textContent=t;$('ftPage').querySelector('.w')[html?'innerHTML':'textContent']=w;
   ftTitleSign();$('home').classList.add('away');$('ftPage').classList.add('on');$('out').innerHTML=referentSign.svg('origin','#9a9a9a','arr');$('out').classList.add('on')}
 /* one layout for every titled page (Kevin, Dec 24): the sign just before the name, on its line. Field's grass keeps its own size (it grows from the line) */
 function ftTitleSign(){const pg=$('ftPage'),sv=pg.querySelector('.ic svg'),t=pg.querySelector('.t');if(!sv||!t)return;const g=!!sv.querySelector('path.bl');sv.classList.add(g?'tg':'tq');t.prepend(sv);if(!g)referentSign.fit(sv)}
 /* field's line of four (Kevin, Dec 24): the school, witness, droplets and stream, each opening its own page; from it, back is field.
-   witness opens the practice itself, only once witness is open; the school and droplets are always there; stream says what opens it */
+   witness opens the practice itself, only once witness is open; the school and droplets are always there; stream is lit once it has opened, or once there are times to vote on */
 window.referentQAName='Quale Academy'; /* the school's name, not final: change it here only */
-window.referentFieldState=k=>k==='witness'?(FT()?ftLit('witness'):window.referentCanGo('witness')):k==='stream'?window.referentStreamOpen():true;
+window.referentFieldState=k=>k==='witness'?(FT()?ftLit('witness'):window.referentCanGo('witness')):k==='stream'?window.referentStreamOpen()||referentStream.offered():true;
 window.referentFieldGo=(k,el)=>{const back=()=>$('ftField').onclick();
   if(k==='witness'){if(!window.referentFieldState('witness')){const s=el&&el.querySelector('span');if(s){const t=s.textContent,w=FT()?ftWhy('witness'):'';if(!w)return;s.textContent=w;setTimeout(()=>{s.textContent=t},2200)}return}
     $('ftPage').classList.remove('on','qa');try{referentField.close()}catch(e){}FTBACK=null;window.referentGo('witness');return}
   if(k==='droplet'){ftPage(referentSign.svg('droplet','#faf9f6'),'droplets','[placeholder] sundays, live with kevin.');FTBACK=back;return}
-  if(k==='stream'){const o=window.referentStreamOpen(),y=o?'':(window.referentWhy('stream')||'');ftPage(referentSign.svg('stream','#faf9f6'),'stream','A live retreat, in pairs.'+(y?'<br><br><span style="color:#6e6c69">'+y+'</span>':''),true);FTBACK=back;return}
+  if(k==='stream'){ftPage(referentSign.svg('stream','#faf9f6'),'stream','',true);referentStream.open($('ftPage'));FTBACK=back;return} /* its words, and choosing a time for it, are in stream.js */
   if(k==='qa'){ftQAPage();FTBACK=back}};
 /* Quale Academy's page (Kevin, Dec 24), a placeholder for now: its sign just before the name, on the name's line, the line under it, and coming soon. Kevin's drawn flower (quale-flower.svg) is off for now */
 function ftQAPage(){ftPage('',window.referentQAName,'<p class="ql">a training in direct experience.</p><p class="cs">coming soon</p>',true);$('ftPage').classList.add('qa');const t=$('ftPage').querySelector('.t');t.insertAdjacentHTML('afterbegin',`<svg class="tq" viewBox="-50 -50 100 100" aria-hidden="true">${referentSign.academy('#faf9f6',0,.85)}</svg>`)}

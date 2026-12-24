@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="guide-512.png">
 <style>
 /* field guide (Kevin, Dec 23): Kevin's own page, on the Mac. Its home has one sign for each thing there is to do: talks, field, stream
-   (the last two in grey until they exist). Talks are the 8 lessons; each opens the page that records it.
+   (stream is where times for the retreat are offered: guide-stream.js). Talks are the 8 lessons; each opens the page that records it.
    Recording: the cup fills while you speak and the water moves with your voice; then listen, go on, start over, or keep it for a Sunday.
    Everything is written to this computer as it is said, once a second, so a reload, a dropped connection or another take loses nothing.
    A take is only ever deleted by choosing to. Once kept, it's sent to the service, which lets it out at 8 that Sunday (guide.js).
@@ -49,10 +49,12 @@ section{position:fixed;inset:0;opacity:0;pointer-events:none;visibility:hidden;t
 <section id="rec"><canvas aria-hidden="true"></canvas><p class="top"></p><p class="time" role="timer"></p><p class="say" aria-live="polite"></p><div class="acts"></div><button class="bl">back</button><button class="br"></button></section>
 <section id="takes"></section>
 <section id="field"></section>
+<section id="stream"></section>
 <script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="voice.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="cupwater.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide-field.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
+<script>document.write('<script src="guide-stream.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 </body>
 </html>

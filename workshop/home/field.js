@@ -88,7 +88,7 @@ async function send(){if(sending)return;const w=$('#fdW'),t=w.querySelector('tex
   catch(e){w.querySelector('.say').textContent='not sent. no connection? try again.'}
   sending=false}
 
-window.referentField={
+window.referentField={id, /* stream.js votes with it too */
   open(el){page=el;el.classList.add('fd');build();unwrite();draw();pull();clearInterval(timer);timer=setInterval(()=>{if(page&&page.classList.contains('on')&&!document.hidden)pull()},POLL)},
   close(){if(!page)return;unwrite();page.classList.remove('fd');clearInterval(timer);page=null},
   busy(){const w=$('#fdW');return !!(w&&w.classList.contains('on'))}};
