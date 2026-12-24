@@ -502,9 +502,9 @@ function finish(at){
   clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;wake(false);releaseHold(1400);
   if(!J.start){J.start=key(today());J.closed=false}
   const kd=key(today()),m=at.getHours()*60+at.getMinutes();
-  (J.sits[kd]=J.sits[kd]||[]).push(m);J.ever=true;save();if(!referentTrack.playing())bell();buzz(400); /* the track rings it, if it's playing */if(!J.quick)ringUntilTouched();
+  const talk=one;one=false;const adds=!talk||countToday()<SITS;if(adds)(J.sits[kd]=J.sits[kd]||[]).push(m);J.ever=true;save();if(!referentTrack.playing())bell();buzz(400); /* the track rings it, if it's playing */if(talk){setTimeout(()=>{if(!sitting)referentTrack.stop()},2900);try{parent.referentCupSat()}catch(e){}}else if(!J.quick)ringUntilTouched(); /* before a talk the bell rings once */
   // the whole device fades to black, then the question appears
-  if(window.parent!==window){hideOne=true;render();const n=countToday(),fresh=n>lastCount;lastCount=n;const fw=J.learned===false&&n===1&&fresh;if(FT&&fresh&&n===1&&!J.ftDay3){J.ftDay3=1;save();setTimeout(()=>ftSay('3 make a day.','',5200),fw?6400:2600)} /* field test: once, after the first sit */if(fw)for(let i=0;i<SITS;i++){const s=$('s'+i);s.style.transition='none';s.style.opacity='0';void s.getBoundingClientRect();s.style.transition='opacity 1.6s ease '+(.6+i*.45)+'s';s.style.opacity='1'}setTimeout(()=>{if(fw)for(let i=0;i<SITS;i++){$('s'+i).style.transition='';$('s'+i).style.opacity=''}hideOne=false;render();if(J.closed||!fresh||n>SITS)return;const c=$('s'+(n-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';setTimeout(()=>{c.style.transition='';c.style.transform=''},1500);if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200)},fw?5200:900);return}
+  if(window.parent!==window){hideOne=adds;render();const n=countToday(),fresh=n>lastCount;lastCount=n;const fw=J.learned===false&&n===1&&fresh;if(FT&&fresh&&n===1&&!J.ftDay3){J.ftDay3=1;save();setTimeout(()=>ftSay('3 make a day.','',5200),fw?6400:2600)} /* field test: once, after the first sit */if(fw)for(let i=0;i<SITS;i++){const s=$('s'+i);s.style.transition='none';s.style.opacity='0';void s.getBoundingClientRect();s.style.transition='opacity 1.6s ease '+(.6+i*.45)+'s';s.style.opacity='1'}setTimeout(()=>{if(fw)for(let i=0;i<SITS;i++){$('s'+i).style.transition='';$('s'+i).style.opacity=''}hideOne=false;render();if(J.closed||!fresh||n>SITS)return;const c=$('s'+(n-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';setTimeout(()=>{c.style.transition='';c.style.transform=''},1500);if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200)},fw?5200:900);return}
   noteFor={k:kd,m};hideOne=true;veiled=true;
   document.body.classList.add('hush');render();
   $('veil').classList.add('on');
@@ -585,9 +585,12 @@ function beginAnim(){
 /* ---- press and hold anywhere ---- */
 let holdRaf=0,holding=false;
 const openAny=()=>{try{return window.parent!==window&&(!!parent.referentTester||!!(parent.referentAllOn&&parent.referentAllOn()))}catch(e){return false}};
+/* one sit before a talk (cup.js, Dec 24): it counts as one of today's 3; with 3 already done they still sit, and nothing is added */
+let one=false;const oneName=()=>{if(one)$('name').style.visibility='hidden';else setTimeout(()=>{if(!one)$('name').style.visibility=''},900)}; /* home's word cup stands there instead */
+window.referentOne=on=>{one=!!on;oneName();if(one)setTimeout(()=>{if(one&&!sitting&&!holding)ftSay('one sit, then the talk.','',6000)},1500);else if(!sitting)stopRing()};try{one=window.parent!==window&&!!(JSON.parse(localStorage.getItem('referent-workshop-cup'))||{}).due}catch(e){}oneName();
 function holdStart(e){
   if(e.target.closest('button')||starting||veiled)return;
-  const canBegin=!J.start, canSit=J.start&&!J.closed&&countToday()<SITS&&!paused(); /* after the 7th sit the stone rests until tomorrow (v0.61) */
+  const canBegin=!J.start, canSit=J.start&&!J.closed&&(one||countToday()<SITS)&&!paused(); /* after the 7th sit the stone rests until tomorrow (v0.61) */
   if(!sitting&&!canBegin&&!canSit)return;
   audio();noSleep(true);if(!sitting)referentTrack.prime(J.short?10e3:MINS*60e3);holding=true;const h0=performance.now(); /* the silent video starts with the touch, as iPhone requires */
   const was=sitting;
