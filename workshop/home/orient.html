@@ -215,7 +215,9 @@ const IDS=['arrive','begin','look','rest','ask','witness'];
 /* where you are in each practice's 3 versions: tiny dots under its name, finished ones filled, the one now ringed, the rest faint. Under the name and much smaller than wonder's sign, so they never read as it (Kevin, Dec 21) */
 const SK=k=>'referent-workshop-seen-'+k,sk=k=>{try{return localStorage.getItem(SK(k))}catch(e){return null}},mark=(k,v)=>{try{localStorage.setItem(SK(k),String(v==null?1:v))}catch(e){}};
 const ND=a=>a.length?'<span class="nd">'+a.map(x=>'<i class="'+x+'"></i>').join('')+'</span>':'';
-function rowDots(k){try{
+/* field test: no dots under the names (Dec 24, suggested; each name has one thing behind it, and white already says it's open). true puts them back */
+const FT_ROW_DOTS=false;
+function rowDots(k){try{if(FTO()&&!FT_ROW_DOTS)return '';
   if(k==='o')return ND([-3,-1,-2].map(i=>!dimOpen(i)?'':isNew(i)?'n':'w')); /* begin: one per lesson */
   if(k==='b'){if(!bloomOpen())return '';let so=false;try{so=!!parent.referentStreamOpen()}catch(e){}let io=false;try{io=!!parent.referentIncenseOpen()}catch(e){}return ND([['incense',io],['droplet',true],['stream',so]].map(([n,o])=>!o?'':sk(n)==null?'n':'w'))} /* bloom: incense, the sit, retreats */
   if(k==='c'||k==='d'){const o=k==='c'?carryOpen():dreamOpen(),n=k==='c'?'carry':'dream';return o&&sk(n)==null?ND(['n']):''}
