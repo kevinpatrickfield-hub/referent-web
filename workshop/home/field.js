@@ -1,7 +1,7 @@
 /* field (field test no. 1, Kevin, Dec 23-24): the group's questions and notes, behind the tuft on home. Field holds only these; the
    cup holds the talks and incense the quotes. One shared page, grouped by week, no names. Two kinds, marked beside each entry:
    ? a question, · a note. At the bottom, two plain words: "? ask a question" and ". leave a note". Either can be kept private,
-   "only kevin sees this", plain words that go grey to white. Kevin answers questions under them, signed "kevin", from the field
+   by choosing between "everyone" and "only kevin", both always shown, the chosen one white (Dec 24). Kevin answers questions under them, signed "kevin", from the field
    guide; notes never get a reply, and nothing else can be done to an entry.
    The service is referent-light's droplet (src/field.js). What leaves the phone: what's written, and this phone's random id, so
    its own private entries can be shown back to it; the service keeps only a hash of the id and never says who wrote what.
@@ -35,7 +35,7 @@ const css=document.createElement('style');css.textContent=`
 #fdW textarea::placeholder{color:#4a4845}
 #fdW .acts{position:absolute;left:30.5px;right:24px;bottom:calc(var(--sh,844px) / var(--k,1) - var(--fy,0px) / var(--k,1) - var(--kr,413px) + 6px);top:auto;display:flex;gap:22px;align-items:center;font-size:14px}
 html:not(.keys) #fdW .acts{bottom:14px}html:not(.keys) #fdW textarea{bottom:auto;height:170px}
-#fdW .acts .pv{margin-right:auto}#fdW .say{position:absolute;left:30.5px;right:24px;top:calc(var(--fy,0px) / var(--k,1) + 74px);font-size:12px;color:#8a8784;text-align:left;min-height:16px}`;
+#fdW .acts .who{margin-right:auto;display:flex;gap:16px}#fdW .say{position:absolute;left:30.5px;right:24px;top:calc(var(--fy,0px) / var(--k,1) + 74px);font-size:12px;color:#8a8784;text-align:left;min-height:16px}`;
 document.head.appendChild(css);
 
 const weekOf=at=>{try{return Math.max(1,window.referentFTWeekOf(at))}catch(e){return 1}};
@@ -53,14 +53,15 @@ function build(){
   if(!$('#fdList')){const l=document.createElement('div');l.id='fdList';page.appendChild(l)}
   if(!$('#fdBar')){const b=document.createElement('div');b.id='fdBar';b.innerHTML='<button data-k="q"><b>?</b>ask a question</button><button data-k="n"><b>.</b>leave a note</button>';page.appendChild(b);
     b.querySelectorAll('button').forEach(x=>x.onclick=e=>{e.stopPropagation();write(x.dataset.k)})}
-  if(!$('#fdW')){const w=document.createElement('div');w.id='fdW';w.innerHTML='<p class="q"></p><p class="say" aria-live="polite"></p><textarea maxlength="'+MAX+'" enterkeyhint="done"></textarea><div class="acts"><button class="pv">only kevin sees this</button><button class="cx">cancel</button><button class="ok">keep</button></div>';page.appendChild(w);
-    w.querySelector('.pv').onclick=e=>{e.stopPropagation();priv=!priv;w.querySelector('.pv').classList.toggle('on',priv)};
+  if(!$('#fdW')){const w=document.createElement('div');w.id='fdW';w.innerHTML='<p class="q"></p><p class="say" aria-live="polite"></p><textarea maxlength="'+MAX+'" enterkeyhint="done"></textarea><div class="acts"><span class="who"><button class="ev on">everyone</button><button class="pv">only kevin</button></span><button class="cx">cancel</button><button class="ok">keep</button></div>';page.appendChild(w);
+    const who=v=>{priv=v;w.querySelector('.pv').classList.toggle('on',v);w.querySelector('.ev').classList.toggle('on',!v)}; /* both shown, the chosen one white, so it never reads as a promise (Dec 24) */
+    w.querySelector('.pv').onclick=e=>{e.stopPropagation();who(true)};w.querySelector('.ev').onclick=e=>{e.stopPropagation();who(false)};
     w.querySelector('.cx').onclick=e=>{e.stopPropagation();unwrite()};
     w.querySelector('.ok').onclick=e=>{e.stopPropagation();send()};
     w.querySelector('textarea').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
     w.addEventListener('click',e=>e.stopPropagation())}}
 function write(k){kind=k;priv=false;const w=$('#fdW');w.querySelector('.q').innerHTML=k==='q'?'<b>?</b>ask a question':'<b>.</b>leave a note';w.querySelector('.say').textContent='';
-  w.querySelector('.pv').classList.remove('on');const t=w.querySelector('textarea');t.value='';t.placeholder=k==='q'?'about anything':'about anything';w.classList.add('on');page.classList.add('fdw');setTimeout(()=>t.focus(),60)}
+  w.querySelector('.pv').classList.remove('on');w.querySelector('.ev').classList.add('on');const t=w.querySelector('textarea');t.value='';t.placeholder=k==='q'?'about anything':'about anything';w.classList.add('on');page.classList.add('fdw');setTimeout(()=>t.focus(),60)}
 function unwrite(){const w=$('#fdW');if(!w)return;const t=w.querySelector('textarea');t.blur();w.classList.remove('on');page.classList.remove('fdw')}
 async function send(){if(sending)return;const w=$('#fdW'),t=w.querySelector('textarea'),text=t.value.trim();if(!text){unwrite();return}
   sending=true;w.querySelector('.say').textContent='';
