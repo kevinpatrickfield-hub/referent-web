@@ -344,7 +344,7 @@ function render(){checkpoint();
   });
   daysShown=m!=='none'&&(frames().length>0||base>0);
   /* today's windows, one small square each, filled as they're taken (Kevin, Dec 22: separate windows, not one square filling) */
-  {const tw=$('tw'),on=m==='look'||m==='rest',h=on?Array.from({length:PER},(_,k)=>'<i class="'+(k<nT?'on':'')+'"></i>').join(''):'';if(tw.dataset.h!==h){tw.dataset.h=h;tw.innerHTML=h}}
+  {const tw=$('tw'),on=(m==='look'||m==='rest')&&PER>1, /* one window a day: the big square is today (Kevin, Dec 24) */h=on?Array.from({length:PER},(_,k)=>'<i class="'+(k<nT?'on':'')+'"></i>').join(''):'';if(tw.dataset.h!==h){tw.dataset.h=h;tw.innerHTML=h}}
   if(m==='none'){sign.style.opacity=1;drawSign(hold,0)}
   else if(m==='end'){sign.style.transition='opacity .9s ease';sign.style.opacity=0;around.setAttribute('d','')}
   else{sign.style.transition='';sign.style.opacity=1;drawSquare(m==='rest',hold)}
@@ -386,7 +386,7 @@ vfDraw(0);
 function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition='';e.style.opacity=''}});parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}}
 function FADE(p){if(document.body.classList.contains('busy'))return;['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition=p>0?'none':'';e.style.opacity=p>0?String(1-p):''}});try{parent!==window&&parent.referentFade&&parent.referentFade(p)}catch(e){}} /* the hold draws the sign in as the corners fade; let go and they come back (Kevin, Dec 19) */ /* the corners fade while a practice runs (Kevin, Dec 19) */
 async function openCam(){
-  camOpen=true;BUSY(true);$('cBack').hidden=true; /* once a window opens, the only way out is to notice (Kevin, Dec 19) */
+  camOpen=true;BUSY(true);$('cBack').hidden=true;if(FT)try{parent.referentBusy(false)}catch(e){} /* field test (Kevin, Dec 24): one window a day, so until the picture is taken origin's sign stays, and leaving keeps the day */ /* once a window opens, the only way out is to notice (Kevin, Dec 19) */
   $('camMsg').textContent='';vfDraw(0);
   const VID={facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},gum=c=>navigator.mediaDevices.getUserMedia(c);
   /* camera and microphone asked for together, one prompt; the microphone is kept for the words after the photo (Kevin, Dec 21) */
@@ -410,10 +410,11 @@ function crop(){const vw=video.videoWidth,vh=video.videoHeight;if(!vw||!vh)retur
 let micKeep=null;const dropMic=()=>{if(micKeep){micKeep.getTracks().forEach(t=>t.stop());micKeep=null}};
 function closeCam(){cancelAnimationFrame(vfRaf);if(stream){const a=stream.getAudioTracks().filter(t=>t.readyState==='live');stream.getVideoTracks().forEach(t=>t.stop());micKeep=a.length?new MediaStream(a):null;stream=null}video.srcObject=null;$('cam').hidden=true;$('cam').classList.remove('on');camOpen=false}
 $('cBack').onclick=()=>{closeCam();dropMic();BUSY(false);render()};
+window.referentAway=()=>{if(camOpen&&!pending){closeCam();dropMic();camOpen=false;BUSY(false);render()}}; /* home called it back before a picture was taken: nothing kept, the day still open */
 let pending=null;
 press($('camHold'),{ms:SHOT_MS,wait:0,back:300,can:()=>camOpen&&!pending,draw:vfDraw,onHold:take});
 async function take(){
-  if(pending)return;pending=newKey();
+  if(pending)return;pending=newKey();if(FT)try{parent.referentBusy(true)}catch(e){}
   click();buzz(60);$('black').classList.add('on');
   let blob=null;const vw=video.videoWidth,vh=video.videoHeight;
   const c=crop();
@@ -598,7 +599,7 @@ $('tDev').onclick=()=>{fillRoll();J.off+=DEVELOP;save();closeTest();render()};
 $('tReset').onclick=async()=>{await clearPhotos();urls={};[...daysEl.children].forEach(d=>d.innerHTML='');J=blank();save();closeTest();$('howPage').hidden=true;$('one').hidden=true;closeCam();render()};
 $('tClose').onclick=closeTest;
 
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(stream)closeCam();dropMic()}else render()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(camOpen&&!pending){window.referentAway();return} /* left or locked before a picture: nothing kept */if(stream)closeCam();dropMic()}else render()});
 setInterval(()=>{if(!hold)render()},60000);
 
 /* the tester's 'play the sign' and 'play the opening' */
@@ -639,5 +640,6 @@ render();
  if(SIGN_STILL)['pointerdown','touchstart','mousedown'].forEach(t=>document.addEventListener(t,e=>{const a=area();if(!a||!a.contains(e.target))return;const p=e.touches?e.touches[0]:e;if(!p||!on(p))return;
    e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();if(t==='pointerdown')dim()},{capture:true,passive:false}))}
 </script>
+<script>document.write('<script src="cue.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>referentCue('1 instant')</script>
 </body>
 </html>
