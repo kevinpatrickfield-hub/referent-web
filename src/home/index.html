@@ -72,7 +72,7 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 #out svg{width:34px;height:34px;overflow:visible;opacity:.6}#out svg.arr{width:30px;height:30px;opacity:1}#out svg.own{width:30px;height:30px;opacity:.6}
 /* test settings: hold the corner name 5 s */
 #wsTag{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);top:calc(env(safe-area-inset-top,0px) + 12px);font-size:15px;letter-spacing:.04em;color:#faf9f6;pointer-events:none;z-index:5}
-#wsTag{transition:opacity .6s ease}body:has(#home.away) #wsTag{opacity:0} /* on home only: inside dream it sat on top of DONE and skip (Dec 23) */
+body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live at the bottom of origin's page (Kevin, Dec 24) */#wsTag{transition:opacity .6s ease}body:has(#home.away) #wsTag{opacity:0} /* on home only: inside dream it sat on top of DONE and skip (Dec 23) */
 #test{position:fixed;inset:0;background:#000;z-index:8;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 56px) calc(env(safe-area-inset-right,0px) + 28px) calc(env(safe-area-inset-bottom,0px) + 40px) calc(env(safe-area-inset-left,0px) + 28px);box-sizing:border-box;overscroll-behavior:contain} /* the whole screen, below the clock, and it scrolls (Dec 23) */
 #test .tIn,#test #tMoreBox,#test .tApart{display:flex;flex-direction:column;align-items:flex-start;max-width:420px}#test #tMoreBox[hidden]{display:none}#test #tMoreBox{padding-left:14px;border-left:1px solid #2a2a2a;margin:2px 0 8px}#test .tSamH{margin-top:10px}
 #test .tFTRow{display:flex;flex-wrap:wrap;align-items:center;margin-bottom:10px}#test .tFTRow #tFT{font-size:19px}#test #tMore{color:var(--grey)}
@@ -153,7 +153,7 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.34',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.35',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -486,6 +486,8 @@ $('signs').addEventListener('click',e=>{
 
 /* ---- the dev button, top left, opens the test settings ---- */
 $('dev').onclick=()=>{$('test').hidden=false;render()};
+window.referentDevLine=()=>document.body.classList.contains('nodev')?'':$('dev').textContent; /* origin shows it in the field test */
+window.referentDevOpen=()=>{$('dev').click()};
 /* one switch (Kevin, Dec 20): unlock everything = every practice open, each in a 10-second version, with complete today and next day under it */
 const dev=()=>!!(H.all&&H.tester);
 function setDev(on){H.all=on;H.tester=on;save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];
@@ -674,9 +676,15 @@ function ftTop(){if(!FT())return;const t=$('ftTop');
    piece; the top row as far above the star as the bottom row is below it. Where the top row would meet the phone's clock,
    both rows come in by the same amount, so the star stays centred. Measured on the whole screen, status bar included */
 function ftTopPlace(){try{ftLayout()}catch(e){}}
+/* the installed app on iPhone (Kevin's screenshot, Dec 24): with the translucent status bar the page draws on the whole
+   screen, but innerHeight can come up short by about the status bar's height, so "the middle" was 23 points too high.
+   In the installed app, the physical screen's height is the one to centre on */
+const ftFullH=()=>{const h=FIT?FIT.H:innerHeight,sh=screen.height,sw=screen.width;
+  return navigator.standalone&&innerWidth===Math.min(sw,sh)&&Math.max(sw,sh)>h&&Math.max(sw,sh)-h<=80?Math.max(sw,sh):h};
+window.referentFullH=ftFullH;
 function ftLayout(){const de=document.documentElement.style,r=$('ftRow'),t=$('ftTop');
   if(!FIT||!FT()){de.setProperty('--hy','0px');r.style.top='';t.style.top='';return}
-  const {k,fy,H}=FIT,c=document.querySelector('#centre svg'),cr=c&&c.getBoundingClientRect();if(!cr||!cr.height)return;
+  const {k,fy}=FIT,H=ftFullH(),c=document.querySelector('#centre svg'),cr=c&&c.getBoundingClientRect();if(!cr||!cr.height)return;
   const hy=(parseFloat(de.getPropertyValue('--hy'))||0)+H/2-(cr.top+cr.height/2-$('stage').getBoundingClientRect().top);de.setProperty('--hy',hy.toFixed(2)+'px'); /* the star's own centre, the svg's middle */
   const pr=document.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:var(--safe-t,env(safe-area-inset-top))';document.body.appendChild(pr);const safe=parseFloat(getComputedStyle(pr).paddingTop)||0;pr.remove();
   const topY=Math.max(68*k,safe+44),botY=H-topY,y0=fy+hy;
