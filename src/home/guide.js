@@ -6,9 +6,10 @@ const WORDS='referent-home-speak'; /* the words only Kevin knows, checked by the
 const DB='referent-home-talks',CUR='referent-home-talks-open',COPY=DB.split('-')[1]; /* home or workshop: each copy of the app has its own talks */
 const RATE=24000,FULL=600,LONGEST=44*60,PART=240000; /* a full cup is 10 minutes; a part is what's sent at once, 10 seconds */
 /* the lessons by number. A recording is saved, here and on the service, under its number, so a number never changes what it means.
-   ORDER is what shows: one practice a week for 8 weeks (Kevin, Dec 24). wonder is dwell now, under wonder's number; name is new, 9;
+   WEEKS is the order they show in: one stage a week for 10 weeks (Kevin, Dec 24); to change the order, only WEEKS changes. wonder is dwell
+   now, under wonder's number; name (9), droplet (10) and stream (11) are new;
    open, the old last week, only shows if something was recorded for it */
-const NAMES={1:'arrive',2:'become',3:'notice',4:'know',9:'name',5:'dwell',6:'witness',7:'flow',8:'open'},WEEKS=[1,2,3,4,9,5,6,7],OPEN=8;let ORDER=WEEKS;
+const NAMES={1:'arrive',2:'become',3:'notice',4:'know',9:'name',5:'dwell',7:'flow',10:'droplet',6:'witness',11:'stream',8:'open'},WEEKS=[1,2,3,4,9,5,7,10,6,11],OPEN=8;let ORDER=WEEKS;
 const TALK='cup'; /* the talks' sign: a cup (Kevin, Dec 23); the drop is only for live Sundays */
 const TUFT='<svg viewBox="-50 -50 100 100" aria-hidden="true"><g fill="none" stroke="#faf9f6" stroke-width="5" stroke-linecap="round"><path d="M-0.6 33C-1.6 7 0.4 -14 7.4 -34"/><path d="M-0.6 33C-4.6 9 -13.6 -10 -30.6 -16.5"/><path d="M-0.6 33C4.4 15 13.4 1 29.9 -6"/></g></svg>'; /* home's own (FT_FIELD) */
 const DRAWN={open:'bloom',dwell:'wonder'},svg=n=>n==='tuft'?TUFT:referentSign.svg(DRAWN[n]||n);
@@ -147,7 +148,7 @@ window.guideAPI={ask:(p,o)=>ask(p,o),hasWords:()=>!!words,setWords:w=>{words=w;t
 function go(p){page=p;document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id===p));if(document.activeElement)document.activeElement.blur();show()}
 const of=n=>T.filter(t=>t.lesson===n&&(t.samples||t.away)),best=n=>of(n).find(t=>t.day)||of(n).sort((a,b)=>b.made-a.made)[0];
 function home(){const n=WEEKS.filter(i=>of(i).some(t=>t.day)).length,r=WEEKS.filter(i=>of(i).length).length;
-  const x=[['incense','incense','incense','not yet',0],['talks',TALK,'cup',n?n+' of 8 set':r?r+' of 8 recorded':'',1],['field','tuft','field',reflectNote(),1]];
+  const x=[['incense','incense','incense','not yet',0],['talks',TALK,'cup',n?n+' of '+WEEKS.length+' set':r?r+' of '+WEEKS.length+' recorded':'',1],['field','tuft','field',reflectNote(),1]];
   $('#home').innerHTML=x.map(([k,g,l,m,on])=>`<button class="s" data-k="${k}"${on?'':' disabled'}><i class="sg">${svg(g)}</i>${l}<span>${m}</span></button>`).join('');fit($('#home'));
   $('#home [data-k=talks]').onclick=()=>go('talks');$('#home [data-k=field]').onclick=()=>go('field')}
 /* field: where we meet (Kevin, Dec 24). The same four as the phone's field, in its order. droplet opens the page that leads the live Sunday.
@@ -157,7 +158,7 @@ function field(){const no=window.guideStream&&guideStream.no&&guideStream.no(),x
   const h=head('tuft','field','where we meet.')+'<div class="col">'+x.map(([k,g,l,m,on])=>`<button class="f" data-k="${k}"${on?'':' disabled'}><i class="sg">${sign(g)}</i><b>${l}</b><span>${m}</span></button>`).join('')+'</div><button class="bl">back</button>',el=$('#field');
   if(el.h===h)return;el.h=h;el.innerHTML=h;fit(el); /* drawn again only when something changed, so a sign never flickers */
   $('#field .bl').onclick=()=>go('home');document.querySelectorAll('#field .f').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='droplet')location.href='speak.html';else go(k)})}
-function talks(){$('#talks').innerHTML=head(TALK,'cup')+'<div class="grid">'+ORDER.map((id,i)=>{const t=best(id),l=NAMES[id];return `<button class="t${t?' got':''}" data-n="${id}"><i class="sg">${sign(l,!!(t&&t.day))}</i>${l}<span>${id===OPEN?'':'week '+(i+1)}${!t?'':'<br>'+(t.day?(isOut(t)?'out since '+named(t.sent).replace('sunday, ',''):named(t.day).replace('sunday, ','')):'recorded · '+mmss(t.samples/RATE))}</span></button>`}).join('')+'</div><button class="bl">back</button>';fit($('#talks'));
+function talks(){$('#talks').innerHTML=head(TALK,'cup')+'<div class="grid">'+ORDER.map((id,i)=>{const t=best(id),l=NAMES[id];const w=id===OPEN?l:'week '+(i+1);return `<button class="t${t?' got':''}" data-n="${id}" aria-label="${w}, ${l}${!t?'':t.day?', '+named(t.day):', recorded'}"><i class="sg">${sign(l,!!(t&&t.day))}</i>${w}</button>`}).join('')+'</div><button class="bl">back</button>';fit($('#talks'));
   $('#talks .bl').onclick=()=>go('home');document.querySelectorAll('#talks .t').forEach(b=>b.onclick=()=>pick(+b.dataset.n))}
 function pick(n,t){lesson=n;note='';redo=null;s='rest';let o={};try{o=JSON.parse(localStorage.getItem(CUR))||{}}catch(e){}cur=t||of(n).find(x=>x.id===o[n])||best(n)||null;shown=0;['.top','.say','.acts','.time'].forEach(q=>{const e=R(q);clearTimeout(e.t);e.innerHTML='';e.dataset.h='';e.style.opacity=1});remember();go('rec');if(words)sync()}
 let sure='';

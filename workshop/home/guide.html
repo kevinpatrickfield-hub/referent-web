@@ -15,7 +15,7 @@
 <style>
 /* field guide (Kevin, Dec 23-24): Kevin's own page, on the Mac, with the same map as the phone: incense, the cup, and field. Inside field:
    reflect (questions and notes: guide-reflect.js), witness, droplet, and stream (times for the retreat: guide-stream.js).
-   incense and witness aren't built yet, so they're grey. The cup is the weekly talk: 8 practices, one a week; each opens the page that records it.
+   incense and witness aren't built yet, so they're grey. The cup is the weekly talk: 10 stages, one a week; each opens the page that records it.
    Recording: the cup fills while you speak and the water moves with your voice; then listen, go on, start over, or keep it for a Sunday.
    Everything is written to this computer as it is said, once a second, so a reload, a dropped connection or another take loses nothing.
    A take is only ever deleted by choosing to. Once kept, it's sent to the service, which lets it out at 8 that Sunday (guide.js).
@@ -44,11 +44,10 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 .col{max-width:var(--col);margin:0 auto}
 .f{display:flex;align-items:center;width:100%;height:calc(124*var(--s));text-align:left;color:var(--ink);font-size:calc(34*var(--s))}.f i{width:calc(130*var(--s));flex:none}.f svg{height:calc(84*var(--s))}.f b{font-weight:400;width:calc(300*var(--s));margin-left:calc(34*var(--s))}.f span{font-size:calc(22*var(--s));color:var(--grey)}
 .f:disabled{cursor:default;color:var(--grey)}.f:disabled svg{opacity:.45}.f:disabled span{color:var(--dim)}
-/* the cup: 8 practices, one a week, 4 over 4. grey: nothing yet; white: recorded; filled in, as on home when a practice is done: set for a Sunday */
+/* the cup: 10 stages, one a week, 5 over 5, each only its sign and its week. grey: nothing yet; white: recorded; filled in, as on home when a practice is done: set for a Sunday */
 #takes{overflow:auto;padding:max(7vh,48px) 24px 90px}#takes .list{max-width:calc(760*var(--s));margin:0 auto}
-#talks .grid{max-width:var(--col);margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);row-gap:calc(44*var(--s))}
-#talks .t{text-align:center;font-size:calc(28*var(--s));line-height:1.3;color:var(--grey)}#talks .t i{margin-bottom:calc(18*var(--s))}#talks .t svg{height:calc(100*var(--s));opacity:.5}#talks .t.got,#talks .t:hover{color:var(--ink)}#talks .t.got svg,#talks .t:hover svg{opacity:1}
-#talks .t span{display:block;font-size:calc(19*var(--s));color:var(--grey);margin-top:calc(4*var(--s));min-height:2.8em}
+#talks .grid{max-width:var(--col);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);row-gap:calc(84*var(--s))}
+#talks .t{text-align:center;font-size:calc(24*var(--s));line-height:1.3;color:var(--grey)}#talks .t i{margin-bottom:calc(24*var(--s))}#talks .t svg{height:calc(100*var(--s));opacity:.5}#talks .t.got,#talks .t:hover{color:var(--ink)}#talks .t.got svg,#talks .t:hover svg{opacity:1}
 @media(max-width:620px){#talks .grid{grid-template-columns:repeat(2,1fr)}}
 .row{display:flex;align-items:center;gap:24px;width:100%;text-align:left;border-top:1px solid var(--line);font-size:calc(24*var(--s))}.row:first-child{border-top:0}.row.set{color:var(--ink)}.row span{margin-left:auto;font-size:calc(19*var(--s));color:var(--grey);text-align:right}
 #takes .row{padding:calc(20*var(--s)) 0}#takes .row span button{padding:8px 0 8px 22px;font-size:calc(19*var(--s))}
