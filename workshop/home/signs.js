@@ -13,7 +13,8 @@ const CENTER='none'; /* notice and know collapse (Kevin, Dec 23, A): the corners
 const CORNER=(c,pts,dx,dy)=>`<path class="cp" style="--tx:${dx.toFixed(2)}px;--ty:${dy.toFixed(2)}px" d="M${pts.map(([x,y])=>x.toFixed(2)+' '+y.toFixed(2)).join('L')}" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 const SQC=(c,h,slide)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>CORNER(c,[[x*(h-20),y*h],[x*h,y*h],[x*h,y*(h-20)]],slide?-x*(h-20):0,slide?-y*(h-20):0)).join('');
 const TRA=[-90,30,150].map(q=>q*Math.PI/180),TRV=R=>TRA.map(q=>[R*Math.cos(q),6+R*Math.sin(q)]);
-const TRC=(c,R,slide)=>{const v=TRV(R),R1=20/.8660254;return v.map((p,i)=>{const pt=j=>{const q=v[j],d=Math.hypot(q[0]-p[0],q[1]-p[1]);return [p[0]+(q[0]-p[0])*20/d,p[1]+(q[1]-p[1])*20/d]};return CORNER(c,[pt((i+1)%3),p,pt((i+2)%3)],slide?-(R-R1)*Math.cos(TRA[i]):0,slide?-(R-R1)*Math.sin(TRA[i]):0)}).join('')};
+const KA=23; /* know's arms (Kevin, Dec 24: its gaps the same as notice's, on screen): 23, not 20, on the same outer triangle */
+const TRC=(c,R,slide)=>{const v=TRV(R),R1=KA/.8660254;return v.map((p,i)=>{const pt=j=>{const q=v[j],d=Math.hypot(q[0]-p[0],q[1]-p[1]);return [p[0]+(q[0]-p[0])*KA/d,p[1]+(q[1]-p[1])*KA/d]};return CORNER(c,[pt((i+1)%3),p,pt((i+2)%3)],slide?-(R-R1)*Math.cos(TRA[i]):0,slide?-(R-R1)*Math.sin(TRA[i]):0)}).join('')};
 const SQ_IN=c=>`<rect x="-5" y="-5" width="10" height="10" fill="${c}"/>`,TR_IN=c=>`<path d="M${TRV(8).map(([x,y])=>x.toFixed(2)+' '+y.toFixed(2)).join('L')}Z" fill="${c}"/>`;
 const KNOW_SHAPE='triangle'; /* know (Dec 23): 'triangle' (Kevin's), 'rest' (the long block on a line) or 'dot' (the dot on a line) */
 let uid=0;const WD=15; /* witness: half the distance between its circles' centres */
@@ -68,7 +69,7 @@ const DAY={
   arrive:(c,d)=>O(c,0,0,27)+(d?D(c,0,0,11.5):''), /* done: a small solid disc inside (Kevin, Dec 23) */
   become:(c,d)=>FT2()?PILL7(c,-33,11,14,d)+PILL7(c,-11,33,-14,d):PILL(c,-32,8,20,d)+PILL(c,-20,20,0,d)+PILL(c,-8,32,-20,d),
   notice:(c,d)=>d?SQC(c,20)+(CENTER!=='none'?SQ_IN(c):''):SQC(c,30,true)+(CENTER==='start'?SQ_IN(c):''), /* collapses: the four corners slide in and close (Kevin, Dec 23) */
-  know:(c,d)=>KNOW_SHAPE==='triangle'?(d?TRC(c,20/.8660254)+(CENTER!=='none'?TR_IN(c):''):TRC(c,37,true)+(CENTER==='start'?TR_IN(c):'')) /* collapses: the three corners slide in and close (Kevin, Dec 23) */
+  know:(c,d)=>KNOW_SHAPE==='triangle'?(d?TRC(c,KA/.8660254)+(CENTER!=='none'?TR_IN(c):''):TRC(c,37,true)+(CENTER==='start'?TR_IN(c):'')) /* collapses: the three corners slide in and close (Kevin, Dec 23) */
     :KNOW_SHAPE==='rest'?L(c,-38,16,38,16)+(d?`<rect x="-34" y="-0.5" width="68" height="16.5" rx="1" fill="${c}"/>`:`<rect x="-31.7" y="-10.7" width="63.4" height="9.4" rx="1" stroke="${c}" stroke-width="4.6" fill="none"/>`)
     :L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)),
   wonder:(c,d)=>(WONDER_ROW?[[-31,0],[0,0],[31,0]]:[[0,-20],[-24,20],[24,20]]).map(([x,y])=>d?D(c,x,y,10):OW(c,x,y,7.7,4.6)).join(''), /* three dots in a row, an ellipsis, a thought left open (Dec 23, to try); WONDER_ROW=false: the triangle of dots */
@@ -83,7 +84,7 @@ const PROG={
   arrive:(c,p)=>O(c,0,0,27)+(p>0?D(c,0,0,11.5*Math.min(1,p)):''),
   become:(c,p)=>{if(FT2()){const n=Math.round(p*2);return PILL7(c,-33,11,14,n>=1)+PILL7(c,-11,33,-14,n>=2)}const n=Math.round(p*3);return PILL(c,-32,8,20,n>=1)+PILL(c,-20,20,0,n>=2)+PILL(c,-8,32,-20,n>=3)},
   notice:(c,p)=>SQC(c,30-10*Math.min(1,p),false),
-  know:(c,p)=>TRC(c,37-(37-20/.8660254)*Math.min(1,p),false),
+  know:(c,p)=>TRC(c,37-(37-KA/.8660254)*Math.min(1,p),false),
   wonder:(c,p)=>{const q=Math.min(1,p)*3;return [-31,0,31].map((x,i)=>{const f=Math.max(0,Math.min(1,q-i));return f>=1?D(c,x,0,10):OW(c,x,0,7.7,4.6)+(f>0?D(c,x,0,10*f):'')}).join('')},
   name:(c,p)=>{p=Math.max(0,Math.min(1,p));return L(c,-32,12,32,12)+(p>=1?D(c,0,-4.5,10):OW(c,0,-4.5,7.7,4.6)+(p>0?D(c,0,-4.5,10*p):''))},
   witness:(c,p)=>`<path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" fill="#000"/>`+(p>0?D(c,0,0,EYE.pupil*Math.min(1,p)):'')};
