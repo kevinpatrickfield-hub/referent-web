@@ -45,7 +45,11 @@ const weekOf=at=>{try{return Math.max(1,window.referentFTWeekOf(at))}catch(e){re
    The school's name lives in one place: window.referentQAName (index.html) */
 const Z=.52,C='#faf9f6',sv=(w,h,q)=>`<svg width="${(w*Z).toFixed(1)}" height="${(h*Z).toFixed(1)}" viewBox="${-w/2} ${-h/2} ${w} ${h}">${q}</svg>`;
 const EYE=(()=>{const e=.82;return `<g transform="scale(${e})"><path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${C}" stroke="${C}" stroke-width="${(5/e).toFixed(2)}" stroke-linejoin="round"/><circle r="23" fill="#000"/></g>`})();
-const FLOWER=(()=>{const f=.74;return `<g transform="scale(${f})">`+[0,60,120,180,240,300].map(a=>`<path transform="rotate(${a}) translate(12.5 0)" d="M0 0L17.000 9.815A11.333 11.333 0 1 0 17.000 -9.815Z" fill="none" stroke="${C}" stroke-width="${(5/f).toFixed(2)}" stroke-linejoin="round"/>`).join('')+'</g>'})();
+/* Quale Academy's sign (Kevin, Dec 24: "a little fatter"): six petals whose gaps are origin's asterisk, drawn as in academy.js. n: petals filled, 0 to 6; here always 0 for now */
+function academySign(c,n,s){c=c||C;n=n||0;s=s||1;const w=5/s,a=2*w,L=34.64-a*.8660254,x=L*.8660254,y=L/2,T=x+12.5,f=v=>v.toFixed(2);
+  const d=`M0 0L${f(x)} ${f(y)}C${f(x+5.6)} ${f(y+3.23)} ${f(T)} ${f(y*.62)} ${f(T)} 0C${f(T)} ${f(-y*.62)} ${f(x+5.6)} ${f(-y-3.23)} ${f(x)} ${f(-y)}Z`;
+  return `<g transform="scale(${s})">`+[-60,0,60,120,180,240].map((q,i)=>`<path transform="rotate(${q}) translate(${f(a)} 0)" d="${d}" fill="${i<n?c:'none'}" stroke="${c}" stroke-width="${f(w)}" stroke-linejoin="round"/>`).join('')+'</g>'}
+const FLOWER=academySign(C,0,.74);
 /* the stream here: shorter and taller than its sign elsewhere, deeper waves, the two lines further apart (Kevin, Dec 24) */
 const STREAM=[-13,13].map(o=>{let d='';for(let i=0;i<=80;i++){const t=i/80;d+=(i?'L':'M')+(-44+88*t).toFixed(2)+' '+(o-15*Math.sin(t*2*Math.PI)).toFixed(2)}return `<path d="${d}" fill="none" stroke="${C}" stroke-width="5" stroke-linecap="round"/>`}).join('');
 const DROP=()=>{try{return window.referentSign.g('droplet',C)}catch(e){return ''}};
