@@ -18,16 +18,16 @@ let page=null,timer=0,kind='',priv=false,sending=false;
 const $=s=>page&&page.querySelector(s);
 
 const css=document.createElement('style');css.textContent=`
-#ftPage:not(.fd) #fdList,#ftPage:not(.fd) #fdBar,#ftPage:not(.fd) #fdW,#ftPage:not(.fd) #fdGo{display:none}
-#fdGo{position:absolute;left:22.5px;bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + 56px);display:flex;gap:14px}#fdGo button{background:none;border:0;padding:8px;cursor:pointer;opacity:.75}#fdGo svg{width:22px;height:22px;display:block;overflow:visible}#ftPage.fdw #fdGo{display:none}#ftPage.fd .w{display:none}#ftPage.fd #ftKeep{bottom:auto;top:calc(var(--fy,0px) / var(--k,1) * -1 + 10px);left:auto;right:6px;transform:none}
-#fdList{position:absolute;left:30.5px;right:24px;top:172px;bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + 104px);overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}#fdList::-webkit-scrollbar{display:none}
+#ftPage:not(.fd) #fdList,#ftPage:not(.fd) #fdBar,#ftPage:not(.fd) #fdW{display:none}#ftPage.fd .w{display:none}#ftPage.fd #ftKeep{bottom:auto;top:calc(var(--fy,0px) / var(--k,1) * -1 + 10px);left:auto;right:6px;transform:none}
+#fdList{position:absolute;left:30.5px;right:24px;top:calc((var(--st,0px) + 12px - var(--fy,0px)) / var(--k,1) + 98px);bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 52px);overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:left;scrollbar-width:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}#fdList::-webkit-scrollbar{display:none}
 #fdList .fw{font-size:14.8px;line-height:1.6;color:#b8b5b0;margin:0 0 30px}
+#fdList .fg{margin:-4px 0 24px}#fdList .fg button{display:flex;align-items:center;height:62px;width:100%;background:none;border:0;padding:0;font:inherit;font-size:15.7px;color:#faf9f6;text-align:left;cursor:pointer;transition:opacity .4s ease}#fdList .fg button.qa{margin-bottom:12px}#fdList .fg button.shut{opacity:.4}#fdList .fg i{width:72px;flex:none;display:flex;justify-content:center;margin:0 15px 0 -6px}#fdList .fg svg{display:block;overflow:visible}
 #fdList h4{font-size:11px;font-weight:400;letter-spacing:.06em;color:#6e6c69;margin:26px 0 12px}
 #fdList .fe{display:flex;gap:12px;margin:0 0 16px;font-size:14.8px;line-height:1.5;color:#b8b5b0}#fdList .fe .mk{flex:none;width:10px;color:#faf9f6;font-style:normal;text-align:center}
 #fdList .fe .tx{flex:1;min-width:0;overflow-wrap:anywhere}#fdList .by,#fdList .pv{display:block;font-size:11px;color:#6e6c69;margin-top:3px}
 #fdList .an{margin:8px 0 0;padding:0 0 0 12px;border-left:1px solid #3a3936;color:#faf9f6}
 #fdList .none{font-size:13px;color:#6e6c69}
-#fdBar{position:absolute;left:0;right:0;bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + 14px);display:flex;justify-content:flex-start;padding-left:30.5px;gap:30px;font-size:14.5px}#ftPage.fdw #fdBar{display:none}
+#fdBar{position:absolute;left:0;right:0;bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 6px);display:flex;justify-content:flex-start;padding-left:30.5px;gap:30px;font-size:14.5px}#ftPage.fdw #fdBar{display:none}
 #fdBar button,#fdW button{background:none;border:0;padding:10px 2px;font:inherit;color:#8a8784;cursor:pointer;transition:color .4s ease}#fdBar button:active,#fdW button:active,#fdW button.on{color:#faf9f6}
 #fdBar b{font-weight:400;color:#faf9f6;margin-right:6px}
 #fdW{position:absolute;left:0;top:calc(var(--fy,0px) / var(--k,1) * -1);width:360px;height:calc(var(--sh,844px) / var(--k,1));background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease;z-index:2}#fdW.on{opacity:1;pointer-events:auto}
@@ -40,23 +40,37 @@ html:not(.keys) #fdW .acts{bottom:14px}html:not(.keys) #fdW textarea{bottom:auto
 document.head.appendChild(css);
 
 const weekOf=at=>{try{return Math.max(1,window.referentFTWeekOf(at))}catch(e){return 1}};
+/* the line of four under field's words (Kevin, Dec 24, sketch 2): the school first, a little apart, then witness, droplets and stream,
+   each with its name. One line's thickness whatever the sign's size; the stream widest, but only a little, the eye and the flower about equal.
+   The school's name lives in one place: window.referentQAName (index.html) */
+const Z=.52,C='#faf9f6',sv=(w,h,q)=>`<svg width="${(w*Z).toFixed(1)}" height="${(h*Z).toFixed(1)}" viewBox="${-w/2} ${-h/2} ${w} ${h}">${q}</svg>`;
+const EYE=(()=>{const e=.82;return `<g transform="scale(${e})"><path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${C}" stroke="${C}" stroke-width="${(5/e).toFixed(2)}" stroke-linejoin="round"/><circle r="23" fill="#000"/></g>`})();
+/* Quale Academy's sign (Kevin, Dec 24: "a little fatter"): six petals whose gaps are origin's asterisk, drawn as in academy.js. n: petals filled, 0 to 6; here always 0 for now */
+function academySign(c,n,s){c=c||C;n=n||0;s=s||1;const w=5/s,a=2*w,L=34.64-a*.8660254,x=L*.8660254,y=L/2,T=x+12.5,f=v=>v.toFixed(2);
+  const d=`M0 0L${f(x)} ${f(y)}C${f(x+5.6)} ${f(y+3.23)} ${f(T)} ${f(y*.62)} ${f(T)} 0C${f(T)} ${f(-y*.62)} ${f(x+5.6)} ${f(-y-3.23)} ${f(x)} ${f(-y)}Z`;
+  return `<g transform="scale(${s})">`+[-60,0,60,120,180,240].map((q,i)=>`<path transform="rotate(${q}) translate(${f(a)} 0)" d="${d}" fill="${i<n?c:'none'}" stroke="${c}" stroke-width="${f(w)}" stroke-linejoin="round"/>`).join('')+'</g>'}
+const FLOWER=academySign(C,0,.74);
+/* the stream here: shorter and taller than its sign elsewhere, deeper waves, the two lines further apart (Kevin, Dec 24) */
+const STREAM=[-13,13].map(o=>{let d='';for(let i=0;i<=80;i++){const t=i/80;d+=(i?'L':'M')+(-44+88*t).toFixed(2)+' '+(o-15*Math.sin(t*2*Math.PI)).toFixed(2)}return `<path d="${d}" fill="none" stroke="${C}" stroke-width="5" stroke-linecap="round"/>`}).join('');
+const DROP=()=>{try{return window.referentSign.g('droplet',C)}catch(e){return ''}};
+function line(){const q=k=>{try{return window.referentFieldState(k)}catch(e){return true}};const n=window.referentQAName||'';
+  const R=[/* Quale Academy left field (Kevin, Dec 24: "a different thing"); its page stays, with nothing leading to it for now */['witness',sv(80,50,EYE),'witness'],['droplet',sv(50,70,DROP()),'droplets'],['stream',sv(102,64,STREAM),'stream']];
+  return '<div class="fg">'+R.map(([k,g,t])=>`<button data-k="${k}" class="${k==='qa'?'qa ':''}${q(k)?'':'shut'}"><i>${g}</i><span>${esc(t)}</span></button>`).join('')+'</div>'}
 function draw(){if(!page)return;const L=$('#fdList');if(!L)return;const keep=L.scrollTop;
   const words=(window.FT_FIELD_WORDS||[]).map(esc).join('<br>');
   const by={};S.entries.forEach(e=>{const w=weekOf(e.at);(by[w]=by[w]||[]).push(e)});
   const ws=Object.keys(by).map(Number).sort((a,b)=>a-b);
-  L.innerHTML=(words?`<p class="fw">${words}</p>`:'')+(ws.length?ws.map(w=>`<h4>week ${w}</h4>`+by[w].map(e=>`<div class="fe"><i class="mk">${e.kind==='q'?'?':'·'}</i><div class="tx">${esc(e.text)}${e.host?'<span class="by">kevin</span>':''}${e.private?'<span class="pv">only kevin sees this</span>':''}${e.answer?`<div class="an">${esc(e.answer)}<span class="by">kevin</span></div>`:''}</div></div>`).join('')).join(''):'');
+  L.innerHTML=(words?`<p class="fw">${words}</p>`:'')+line()+(ws.length?ws.map(w=>`<h4>week ${w}</h4>`+by[w].map(e=>`<div class="fe"><i class="mk">${e.kind==='q'?'?':'·'}</i><div class="tx">${esc(e.text)}${e.host?'<span class="by">kevin</span>':''}${e.private?'<span class="pv">only kevin sees this</span>':''}${e.answer?`<div class="an">${esc(e.answer)}<span class="by">kevin</span></div>`:''}</div></div>`).join('')).join(''):'');
   L.scrollTop=keep;
   const b=$('#fdBar');if(b)b.hidden=!canWrite()}
 const canWrite=()=>{try{return !!window.referentFieldCanWrite()}catch(e){return true}};
 
 async function pull(){try{const r=await fetch(SERVER+'/field?copy='+COPY+'&id='+id,{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.entries)){S.entries=j.entries;save();draw()}}catch(e){}}
 function build(){
-  if(!$('#fdList')){const l=document.createElement('div');l.id='fdList';page.appendChild(l)}
+  if(!$('#fdList')){const l=document.createElement('div');l.id='fdList';page.appendChild(l);
+    l.addEventListener('click',e=>{const b=e.target.closest('.fg button');if(!b)return;e.stopPropagation();try{window.referentFieldGo(b.dataset.k,b)}catch(_){}})}
   if(!$('#fdBar')){const b=document.createElement('div');b.id='fdBar';b.innerHTML='<button data-k="q"><b>?</b>ask a question</button><button data-k="n"><b>.</b>leave a note</button>';page.appendChild(b);
     b.querySelectorAll('button').forEach(x=>x.onclick=e=>{e.stopPropagation();write(x.dataset.k)})}
-  if(!$('#fdGo')){const g=document.createElement('div');g.id='fdGo';const S=window.referentSign;
-    g.innerHTML=[['droplet','droplets'],['stream','stream']].map(([k,n])=>`<button data-k="${k}" aria-label="${n}">${S?S.svg(k,'#faf9f6'):''}</button>`).join('');page.appendChild(g); /* droplets and stream live inside field (Kevin, Dec 24) */
-    g.querySelectorAll('button').forEach(x=>x.onclick=e=>{e.stopPropagation();try{window.referentFieldGo(x.dataset.k)}catch(_){}})}
   if(!$('#fdW')){const w=document.createElement('div');w.id='fdW';w.innerHTML='<p class="q"></p><p class="say" aria-live="polite"></p><textarea maxlength="'+MAX+'" enterkeyhint="done"></textarea><div class="acts"><span class="who"><button class="ev on">everyone</button><button class="pv">only kevin</button></span><button class="cx">cancel</button><button class="ok">keep</button></div>';page.appendChild(w);
     const who=v=>{priv=v;w.querySelector('.pv').classList.toggle('on',v);w.querySelector('.ev').classList.toggle('on',!v)}; /* both shown, the chosen one white, so it never reads as a promise (Dec 24) */
     w.querySelector('.pv').onclick=e=>{e.stopPropagation();who(true)};w.querySelector('.ev').onclick=e=>{e.stopPropagation();who(false)};
