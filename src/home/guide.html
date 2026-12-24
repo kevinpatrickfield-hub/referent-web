@@ -39,7 +39,6 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 #home{display:flex;align-items:center;justify-content:center;gap:calc(110*var(--s));padding-bottom:4vh}
 #home button.s{width:calc(260*var(--s));text-align:center;color:var(--ink);font-size:calc(36*var(--s));line-height:1.3}#home i{margin-bottom:calc(38*var(--s))}#home svg{height:calc(172*var(--s))}#home button.s span{display:block;font-size:calc(21*var(--s));color:#b8b5b0;margin-top:calc(8*var(--s));min-height:1.5em}
 #home button.s:disabled{cursor:default;color:var(--grey)}#home button.s:disabled svg{opacity:.45}#home button.s:disabled span{color:var(--dim)}
-@media(max-width:620px){#home{flex-direction:column;gap:2vh}#home svg{height:84px}#home i{margin-bottom:10px}}
 /* field: the four, each its sign, its name, and what's waiting */
 .col{max-width:var(--col);margin:0 auto}
 .f{display:flex;align-items:center;width:100%;height:calc(124*var(--s));text-align:left;color:var(--ink);font-size:calc(34*var(--s))}.f i{width:calc(130*var(--s));flex:none}.f svg{height:calc(84*var(--s))}.f b{font-weight:400;width:calc(300*var(--s));margin-left:calc(34*var(--s))}.f span{font-size:calc(22*var(--s));color:var(--grey)}
@@ -47,8 +46,7 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 /* the cup: 10 stages, one a week, 5 over 5, each only its sign and its week. grey: nothing yet; white: recorded; filled in, as on home when a practice is done: set for a Sunday */
 #takes{overflow:auto;padding:max(7vh,48px) 24px 90px}#takes .list{max-width:calc(760*var(--s));margin:0 auto}
 #talks .grid{max-width:var(--col);margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);row-gap:calc(84*var(--s))}
-#talks .t{text-align:center;font-size:calc(24*var(--s));line-height:1.3;color:var(--grey)}#talks .t i{margin-bottom:calc(24*var(--s))}#talks .t svg{height:calc(100*var(--s));opacity:.5}#talks .t.got,#talks .t:hover{color:var(--ink)}#talks .t.got svg,#talks .t:hover svg{opacity:1}
-@media(max-width:620px){#talks .grid{grid-template-columns:repeat(2,1fr)}}
+#talks .wk{text-align:center;font-size:calc(24*var(--s));line-height:1.3;color:var(--grey)}#talks .wk i{margin-bottom:calc(24*var(--s))}#talks .wk svg{height:calc(100*var(--s));opacity:.5}#talks .wk.got,#talks .wk:hover{color:var(--ink)}#talks .wk.got svg,#talks .wk:hover svg{opacity:1}
 .row{display:flex;align-items:center;gap:24px;width:100%;text-align:left;border-top:1px solid var(--line);font-size:calc(24*var(--s))}.row:first-child{border-top:0}.row.set{color:var(--ink)}.row span{margin-left:auto;font-size:calc(19*var(--s));color:var(--grey);text-align:right}
 #takes .row{padding:calc(20*var(--s)) 0}#takes .row span button{padding:8px 0 8px 22px;font-size:calc(19*var(--s))}
 /* recording */
@@ -57,8 +55,22 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 #rec .top{top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 24*var(--s));color:var(--ink)}#rec .top i{margin-bottom:calc(8*var(--s))}#rec .top svg{height:calc(76*var(--s))}#rec .time{top:var(--u);font-size:calc(42*var(--s));font-weight:300;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}#rec .say{top:calc(var(--u) + 56*var(--s));padding:0 24px}
 #rec .acts{top:calc(var(--u) + 108*var(--s));display:flex;flex-wrap:wrap;justify-content:center;padding:0 12px}#rec .acts button{padding:14px calc(26*var(--s))}
 #rec form{width:260px}#rec input{width:100%;text-align:center;padding:9px 0;border-bottom:1px solid var(--dim);outline:none;user-select:text;-webkit-user-select:text}#rec input::placeholder{color:var(--dim)}
+/* on a phone (Kevin, Dec 24): the same pages, each on one screen, with no scrolling. A list too long for the screen is dealt out in pages (guide.js, deal): swipe, or touch "1 of 3" */
+.pg{display:none}
+@media(max-width:620px){:root{--s:clamp(.5px,min(.16vw,.088dvh),.8px);--foot:calc(env(safe-area-inset-bottom,0px) + 58px);--col:100%}
+.bl,.br{font-size:16px;padding:12px 14px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}.bl{left:10px}.br{right:10px}.pg.on{display:block}
+#talks,#field,#reflect,#stream,#incense,#takes{overflow:hidden;padding:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 40*var(--s)) 24px var(--foot)}section.tall{overflow-y:auto!important}
+.hd{margin-bottom:calc(34*var(--s))}.hd svg{height:calc(96*var(--s))}.hd h1{font-size:calc(54*var(--s))}.hd p{font-size:max(17px,calc(28*var(--s)));margin-top:calc(6*var(--s))}
+#home{flex-direction:column;gap:3dvh;padding:var(--safe-t,env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)}#home svg{height:12dvh}#home i{margin-bottom:1.6dvh}#home button.s{font-size:max(20px,calc(34*var(--s)));line-height:1.25}#home button.s span{font-size:14px;margin-top:2px}
+#talks.on{display:flex;flex-direction:column}#talks .hd{width:100%;flex:none;margin-bottom:calc(16*var(--s))}#talks .grid{flex:1;min-height:0;width:100%;grid-template-columns:repeat(2,1fr);grid-auto-rows:1fr;row-gap:0}#talks .wk{font-size:max(13px,calc(23*var(--s)));display:flex;flex-direction:column;align-items:center;justify-content:center}#talks .wk i{margin-bottom:calc(14*var(--s));height:auto}#talks .wk svg{height:min(calc(84*var(--s)),7dvh)}
+.f{height:calc(126*var(--s));font-size:max(19px,calc(32*var(--s)))}.f i{width:calc(110*var(--s))}.f svg{height:calc(80*var(--s))}.f b{width:auto;flex:1;margin-left:calc(26*var(--s))}.f span{font-size:14px}
+#takes .row{flex-wrap:wrap;gap:2px 14px;font-size:17px}#takes .row span,#takes .row span button{font-size:15px}
+#rec .top svg{height:calc(72*var(--s))}#rec>p,#rec .acts{font-size:17px}#rec .time{font-size:30px}#rec .say{top:calc(var(--u) + 44px)}#rec .acts{top:calc(var(--u) + 78px)}#rec .acts button{padding:11px 16px}}
 </style>
-<script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
+<script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}
+/* the same when it's opened by itself from the Home Screen, as home's fit does: the page comes up short by the status bar, and the safe area reads as nothing */
+const safeTop=()=>{if(window.parent!==window)return;const f=Math.max(screen.width,screen.height)-innerHeight,p=document.createElement('div');p.style.cssText='position:fixed;height:env(safe-area-inset-top,0px);visibility:hidden';document.documentElement.appendChild(p);const s=p.offsetHeight;p.remove();if(!s&&navigator.standalone&&innerHeight>innerWidth&&f>0&&f<=80)document.documentElement.style.setProperty('--safe-t',f+'px');else document.documentElement.style.removeProperty('--safe-t')};safeTop();addEventListener('resize',safeTop);
+</script></head>
 <body>
 <section id="home"></section>
 <section id="talks"></section>
