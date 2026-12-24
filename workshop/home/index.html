@@ -156,7 +156,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.65',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.66',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -244,7 +244,7 @@ const ftKey=(t=new Date())=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(
 const ftNum=k=>{const [y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
 window.referentFTDay=()=>ftDay();const ftDay=()=>H.ftStart?Math.max(0,ftNum(ftKey())-ftNum(H.ftStart)):0,ftWeek=()=>Math.floor(ftDay()/7);
 const FT_CENTRE_GREY=false; /* true keeps the centre grey after field too (the 3.20 look) */
-const FT_ORDER=['arrive','begin','look','rest','name','ask','witness','flow','open']; /* origin's last two (Kevin, Dec 24): name in week 5, dwell (wonder's 7, renamed) in week 6; witness opens in field in week 7, flow in week 8 */
+const FT_ORDER=['arrive','begin','look','rest','name','ask','flow','droplet','witness','stream']; /* ten weeks, one stage each (Kevin, Dec 24): arrive, become, notice, know, name, dwell, flow, droplet, witness, stream. Reflect, incense and the cup are there from the start; stream's vote is open to everyone early */ /* origin's last two (Kevin, Dec 24): name in week 5, dwell (wonder's 7, renamed) in week 6; witness opens in field in week 7, flow in week 8 */
 {const r=window.referentResearch;if(r&&r.offer){const o=r.offer;r.offer=(...x)=>FT()?undefined:o.apply(r,x)}} /* no reflect check-ins in the field test */
 
 /* ---- the signs: drawn as on the signs sheet (v10), each scaled to the same weight of ink ---- */
@@ -665,12 +665,12 @@ function ftTitleSign(){const pg=$('ftPage'),sv=pg.querySelector('.ic svg'),t=pg.
 /* field's line of four (Kevin, Dec 24): the school, witness, droplets and stream, each opening its own page; from it, back is field.
    witness opens the practice itself, only once witness is open; the school and droplets are always there; stream is lit once it has opened, or once there are times to vote on */
 window.referentQAName='Quale Academy'; /* the school's name, not final: change it here only */
-window.referentFieldState=k=>k==='witness'?(FT()?ftLit('witness'):window.referentCanGo('witness')):k==='stream'?window.referentStreamOpen()||referentStream.offered():true;
+window.referentFieldState=k=>k==='witness'?(FT()?ftLit('witness'):window.referentCanGo('witness')):k==='droplet'?(!FT()||ftLit('droplet')):k==='stream'?(FT()&&ftLit('stream'))||window.referentStreamOpen()||referentStream.offered():true; /* stream: week 10, or earlier for anyone while there's a time to vote on */
 window.referentFieldGo=(k,el)=>{const back=()=>$('ftField').onclick();
   if(k==='witness'){if(!window.referentFieldState('witness')){const s=el&&el.querySelector('span');if(s){const t=s.textContent,w=FT()?ftWhy('witness'):'';if(!w)return;s.textContent=w;setTimeout(()=>{s.textContent=t},2200)}return}
     $('ftPage').classList.remove('on','qa');try{referentField.close()}catch(e){}FTBACK=null;window.referentGo('witness');return}
   if(k==='reflect'){ftPage(referentSign.svg('reflect','#faf9f6'),'reflect','',true,true);try{referentField.open($('ftPage'),'r')}catch(e){}FTBACK=back;return} /* reflect (Kevin, Dec 24): the group's questions and notes, and ask · note, first in field's line */
-  if(k==='droplet'){ftPage(referentSign.svg('droplet','#faf9f6'),'droplet','[placeholder] sundays, live with kevin.');FTBACK=back;return}
+  if(k==='droplet'){if(!window.referentFieldState('droplet')){const s=el&&el.querySelector('span'),w=ftWhy('droplet');if(s&&w){const t=s.textContent;s.textContent=w;setTimeout(()=>{s.textContent=t},2200)}return} /* week 8 (Dec 24) */ftPage(referentSign.svg('droplet','#faf9f6'),'droplet','[placeholder] sundays, live with kevin.');FTBACK=back;return}
   if(k==='stream'){ftPage(referentSign.svg('stream','#faf9f6'),'stream','',true);referentStream.open($('ftPage'));FTBACK=back;return} /* its words, and choosing a time for it, are in stream.js */
   if(k==='qa'){ftQAPage();FTBACK=back}};
 /* Quale Academy's page (Kevin, Dec 24), a placeholder for now: its sign just before the name, on the name's line, the line under it, and coming soon. Kevin's drawn flower (quale-flower.svg) is off for now */
