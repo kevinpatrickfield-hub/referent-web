@@ -15,6 +15,8 @@ There are no notifications, with one exception that has to be asked for: someone
 when the date is set and one on the day, and for a drop one on the day; if a date they know changes, they're told once. Choosing it sends the phone's push address, which is deleted
 once it's no longer needed. Apple's or Google's push service carries the note and can't read it.
 
+In the flow called loom you answer one question aloud at the start and again near the end, and hear both answers after. The recordings stay on your phone and are deleted once you press done, or if you leave the flow.
+
 The Light Phone version lives in a separate repository.
 
 ## Two copies: the field copy and the workshop (Dec 23)
