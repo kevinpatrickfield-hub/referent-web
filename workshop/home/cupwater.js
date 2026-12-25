@@ -8,10 +8,10 @@ window.referentCupWater=function(cv,o0){const paper=!!(o0&&o0.paper),INK=paper?'
   const CUP=new Path2D('M-32 -18.8A32 14.5 0 1 1 32 -18.8A32 14.5 0 1 1 -32 -18.8ZM-32 -18.8C-32 23.5 -26 33.2 0 33.2S32 23.5 32 -18.8');
   let W=0,H=0,D=1,z=1,y0=0,t=0,lv=0,since=0,rings=[];
   /* the sign goes round the cup (Kevin, Dec 24: "wrapping like against the cup"): drawn flat once, then laid on a column at a time, its sides
-     narrowing and lifting as the cup turns away, as the rim does. ROUND: how tightly it turns; LIFT: how far down we look on it; AT: the middle of the cup's face, between the rim's lower edge and the inside of the bottom.
+     narrowing and lifting as the cup turns away, as the rim does. ROUND: how tightly it turns; LIFT: how far down we look on it (know's and name's long flat lines need a little more to look wrapped; Kevin, Dec 24); AT: the middle of the cup's face, between the rim's lower edge and the inside of the bottom.
      About as the cup truly turns: any tighter and become's bars bend (Kevin, Dec 24) */
-  const ROUND=25,LIFT=4.5,AT=14.45,BOXW=31,BOXH=20.5,F=document.createElement('canvas');let on=0,want=0,fa=0,made=0;
-  const put=()=>{const id=++made,n=referentCupWater.NAMES[want],d=referentCupWater.DRAWN[n]||n,NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');on=want;F.width=0;
+  const ROUND=25,LIFTS={know:9.5,name:7.5},AT=14.45,BOXW=31,BOXH=20.5,F=document.createElement('canvas');let on=0,want=0,fa=0,made=0;
+  const put=()=>{const id=++made,n=referentCupWater.NAMES[want],LIFT=LIFTS[n]||4.5,d=referentCupWater.DRAWN[n]||n,NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');on=want;F.width=0;
     s.style.cssText='position:absolute;opacity:0;pointer-events:none';s.setAttribute('viewBox','-50 -50 100 100');s.innerHTML='<g>'+(n==='quale'?referentSign.academy(INK,0,.85):referentSign.day(d,INK,false)||referentSign.g(d,INK))+'</g>';
     document.body.append(s);const b=s.firstChild.getBBox();s.remove();if(!b.width)return;
     const m=3,w=b.width+2*m,h=b.height+2*m,k=Math.min(BOXW/(b.width+5),BOXH/(b.height+5)),q=z*D,big=3,im=new Image; /* q: the screen's pixels in one of the cup's units */
