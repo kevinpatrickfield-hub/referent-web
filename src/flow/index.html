@@ -149,11 +149,16 @@ html.emb #pk{font-size:calc(26px*var(--fk1,1));line-height:calc(34px*var(--fk1,1
 #gobig{transform:translateY(var(--wdy,0px)) scale(var(--ws,.3))}
 #pbox{top:var(--pt,calc(var(--st) + 14vh))!important;height:auto!important;justify-content:flex-start;pointer-events:none!important}
 body.up #pbox{opacity:1}#pline{margin-top:0}
-#pch{position:absolute;left:22px;right:22px;top:calc(var(--ny,66vh) + 84px);display:flex;flex-direction:column;align-items:center;z-index:4}#pch .sw span{padding:8px 0;margin:-4px 0}body.armed #pch{visibility:hidden}
+#pch{position:absolute;left:22px;right:22px;top:calc(var(--ny,66vh) + 84px);display:flex;flex-direction:column;align-items:center;z-index:4}#pch .sw span{padding:8px 0;margin:-4px 0}#pch{pointer-events:none}#pch span,#pch button{pointer-events:auto}body.armed #pch,body.armed #pch *{visibility:hidden!important} /* a hold beside the choices still begins */
+#nmb{font:inherit;font-size:15px;color:var(--info);background:none;border:0;padding:10px 16px;margin-top:12px;max-width:100%}
+#nms{position:fixed;inset:0;z-index:8;background:#000;display:none;flex-direction:column;align-items:center;padding:calc(var(--st) + 44px) 26px 0}#nms.on{display:flex}#nms .q{font-size:21px}
+#nmF{width:100%;max-width:280px;margin-top:14px}#nmF label{display:flex;align-items:center;gap:16px;border-bottom:1px solid #49443d}#nmF span{color:var(--info);width:16px}
+#nmF input{flex:1;min-width:0;background:none;border:0;outline:0;border-radius:0;color:var(--ink);font:inherit;font-size:19px;padding:11px 0;-webkit-user-select:text;user-select:text}
+#nms .nt{font-size:15px;color:var(--info);margin-top:14px}#nmGo{font:inherit;font-size:17px;color:var(--ink);background:none;border:0;padding:12px 24px;margin-top:4px}
 #page{touch-action:none} /* the swipe is ours */
 .ar{position:absolute;top:calc(var(--ny,66vh) - 14px);width:76px;height:64px;background:none;border:0;padding:0;z-index:5;display:flex;align-items:center;justify-content:center;cursor:pointer}.ar[hidden]{display:none}#prv{left:0}#nxt{right:0}
 .ar svg{width:13px;height:24px;overflow:visible}html.emb .ar{top:calc(var(--ny,66vh) + 17px*var(--fk1,1) - 32px)}
-#page>*{transition:opacity .16s ease}#page.turn>*:not(#go):not(#holdF){opacity:0!important}
+.gh,.gh *{pointer-events:none!important}
 #sset{display:flex;flex-direction:column;align-items:center;gap:14px;margin:6px 0 18px}#sset>*{margin-top:0}
 @media (max-height:720px){#pch{top:calc(var(--ny,66vh) + 74px)}} /* a short screen: the choices closer, clear of the corners */
 #rseq i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.21)} /* wander's walk: its name as close under the bars as wonder's names under its dots */
@@ -167,7 +172,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
   <div id="go"><div class="big" id="gobig"></div></div>
   <div id="pbox"><div id="pline"></div><div id="seq"></div><div id="total"></div></div>
   <div id="pch"><div id="sizes"></div>
-    <div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span><span data-v="3">three</span></div></div>
+    <div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span><span data-v="3">three</span></div><button id="nmb"></button></div>
   <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
   <button class="ar" id="prv" aria-label="the flow before"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M11.5 1.5L1.5 12L11.5 22.5" fill="none" stroke="#888075" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button class="ar" id="nxt" aria-label="the next flow"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M1.5 1.5L11.5 12L1.5 22.5" fill="none" stroke="#888075" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -187,6 +192,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
   <div id="rrow"></div>
   <div id="rleft"></div>
 </div>
+<div id="nms"><div class="q">who’s here?</div><div id="nmF"></div><div class="nt">A speaks first.</div><button id="nmGo">done</button></div>
 <div id="ask" class="say"><div id="askS"></div><div id="askQ" class="q"></div><div id="askW">tell each other.</div>
   <div class="vo"><svg id="askV" viewBox="-50 -25 100 50" aria-hidden="true"></svg><div id="askL"><i></i></div><div id="askH">tap when done</div></div>
   <textarea id="askT" rows="2" maxlength="200" placeholder="in a few words" aria-labelledby="askQ"></textarea>
@@ -198,7 +204,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script>
 <script>
-const VERSION='0.22';
+const VERSION='0.23';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#49443d', INK='#f6ecda';
 /* ?quick: every minute lasts a second, for testing */
@@ -384,8 +390,16 @@ function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.
 function room(){let c=chosenF();if(c<0)c=st.cur=ORDER[0];cur=c;document.body.classList.add('up');renderPage();$('pk').textContent=FLOWS[c].n;whenTxt();
   const k=ORDER.indexOf(c);$('prv').hidden=k<=0;$('nxt').hidden=k===ORDER.length-1;requestAnimationFrame(()=>seqFit())}
 /* turn to the page before or after; there's no going round, so the arrows say where the row ends */
-let turning=0,swT=0;function turn(d){const k=ORDER.indexOf(st.cur)+d;if(running||turning||k<0||k>=ORDER.length)return;
-  turning=setTimeout(()=>{st.cur=ORDER[k];save();room();countdown();requestAnimationFrame(()=>requestAnimationFrame(()=>{$('page').classList.remove('turn');turning=0}))},170);$('page').classList.add('turn')}
+/* the change is soft (Kevin, Dec 25: it felt jumpy): what's different fades out as the next fades in, and what both pages share holds still.
+   The old page is a copy laid over the new one, so quick taps never wait and never jump. Reduced motion: a plain change */
+let swT=0;const TURNS=['when','pbox','rseq','pkb','pch','pnow','prv','nxt'],still_=matchMedia('(prefers-reduced-motion: reduce)');
+function turn(d){const k=ORDER.indexOf(st.cur)+d;if(running||k<0||k>=ORDER.length)return;
+  const was=still_.matches?[]:TURNS.map($).filter(Boolean).map(e=>({e,g:e.cloneNode(true),o:+getComputedStyle(e).opacity}));
+  st.cur=ORDER[k];save();room();countdown();seqFit();
+  was.forEach(({e,g,o})=>{if(g.outerHTML===e.outerHTML)return;
+    if(e.fade)e.fade.cancel();g.classList.add('gh');g.setAttribute('aria-hidden','true');e.after(g); /* after it, so an id still finds the real one */
+    g.animate([{opacity:o},{opacity:0}],{duration:420,easing:'ease-out',fill:'forwards'}).onfinish=()=>g.remove();
+    e.fade=e.animate([{opacity:0},{opacity:0,offset:.2},{opacity:1}],{duration:800,easing:'ease-in-out'})})}
 $('prv').onclick=()=>turn(-1);$('nxt').onclick=()=>turn(1);$('pkb').onclick=()=>{if(!running)openSched()};
 {let x0=null,y0=0;$('page').addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY});
  $('page').addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(dy)){swT=Date.now();turn(dx<0?1:-1)}});$('page').addEventListener('click',e=>{if(Date.now()-swT<350)e.stopPropagation()},true); /* a swipe over the signs isn't a tap on them */$('page').addEventListener('pointercancel',()=>{x0=null})}
@@ -403,7 +417,8 @@ function renderPage(){
   [['who','tog'],['pace','day'],['wp','wp'],['mv','mv']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
   /* wave can be for three (Kevin, Dec 25), so its row says how many; the other flows say together */
-  {const w=f.n==='wave',e=$('who').children;e[1].textContent=w?'two':'together';e[2].style.display=w?'':'none'}
+  {const w=f.n==='wave',e=$('who').children;e[1].textContent=w?'two':'together';e[2].style.display=w?'':'none';
+    const b=$('nmb'),n=p.tog===3?3:2,N=[0,1,2].slice(0,n);b.style.visibility=w&&p.tog?'':'hidden';b.textContent=N.some(nameOf)?N.map(i=>nameOf(i)||'ABC'[i]).join(' · '):'add names'}
   /* together matters only where there is wonder to swap for witness */
   $('wp').style.display=f.wit?'':'none';
   $('mv').style.display=f.n==='still · moving'?'':'none'; /* still · moving: walk, stretch or tidy (Kevin, Dec 24); walk unless chosen */
@@ -536,13 +551,25 @@ function backOpen(){const K=st.back;if(!K)return;const it=K.it,A=new Audio(),url
 /* wave together, one phone between two people (Kevin, Dec 25). name: side by side, eyes closed, a word or a few aloud, then the other, back
    and forth, with no signal until it ends. receive (speak, alone): eye contact first and last, and turns between, partner A and partner B;
    a soft chime at each change. steps: [minutes, words]; to change the turns, change them here, adding up to its 30 minutes */
-const EYES='look at each other.',A_='partner A speaks. partner B receives.',B_='partner B speaks. partner A receives.';
-const TOG={name:{w:'a word or a few, back and forth. eyes closed.'},ask:{q:'what is another?',steps:[[1,EYES],[7,A_],[7,B_],[7,A_],[7,B_],[1,EYES]]}};
+const EYES='look at each other.';
+/* who's here, if they've said (Kevin, Dec 25): st.names, A first; a letter where there's none. Kept on this phone only */
+const nameOf=i=>((st.names||[])[i]||'').trim();
+const says=(i,n)=>{const L='ABC',all=[...L].slice(0,n).map((_,j)=>j),o=all.filter(j=>j!==i),who=j=>nameOf(j)||(n===2||j===i?'partner ':'')+L[j];
+  return who(i)+' speaks. '+o.map(who).join(' and ')+(o.length>1?' receive.':' receives.')};
+const turnSteps=(n,rounds,m)=>[[1,EYES],...Array.from({length:n*rounds},(_,k)=>[m,says(k%n,n)]),[1,EYES]];
 /* three people (Kevin, Dec 25): names go round the circle; receive is 3 rounds of 5 minutes each, one speaking and two receiving, 47 minutes with
    the eye contact. blocks() holds that 47 */
-const ABC=['partner A speaks. B and C receive.','partner B speaks. A and C receive.','partner C speaks. A and B receive.'];
-const TOG3={name:{w:'a word or a few, then the next person, round the circle. eyes closed.'},ask:{q:'what is another?',steps:[[1,EYES],...[...ABC,...ABC,...ABC].map(x=>[5,x]),[1,EYES]]}};
+const TOG={name:{w:'a word or a few, back and forth. eyes closed.'},ask:{q:'what is another?',get steps(){return turnSteps(2,2,7)}}};
+const TOG3={name:{w:'a word or a few, then the next person, round the circle. eyes closed.'},ask:{q:'what is another?',get steps(){return turnSteps(3,3,5)}}};
 const turnsOf=(n,lab)=>R&&R.tog&&n==='witness'&&FLOWS[R.f].n==='wave'?(R.tog===3?TOG3:TOG)[lab]:null;
+/* while stretching: who speaks first, or who still needs a letter */
+const whoNext=n=>{const free=[...'ABC'].slice(0,n).filter((_,i)=>!nameOf(i));if(!free.length)return 'next, '+nameOf(0)+' speaks first.';
+  return 'choose who is '+(n===2?'partner '+free[0]:free.join(', ').replace(/, (\w)$/,' and $1'))+', for what’s next.'};
+/* the names, on a page of their own, opened from under alone · two · three */
+function namesOpen(){const n=pick(cur).tog===3?3:2;$('nmF').innerHTML=[...'ABC'].slice(0,n).map((l,i)=>`<label><span>${l}</span><input maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="${i<n-1?'next':'done'}" value="${esc((st.names||[])[i]||'')}"></label>`).join('');
+  const f=[...$('nmF').querySelectorAll('input')];f.forEach((e,i)=>{e.oninput=()=>{(st.names=st.names||['','',''])[i]=e.value;save()};e.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();f[i+1]?f[i+1].focus():namesDone()}}});$('nms').classList.add('on')}
+function namesDone(){if(document.activeElement)document.activeElement.blur();$('nms').classList.remove('on');renderPage()}
+$('nmb').onclick=namesOpen;$('nmGo').onclick=namesDone;
 /* the row beneath: done and under way in white, the one under way underlined */
 function rowTo(i){
     $('rrow').querySelectorAll('.s').forEach((e,j)=>{e.classList.toggle('now',j===i);
@@ -637,7 +664,7 @@ const SIT={
   /* arrive: the bold ring, and a light breathing in the window */
   arrive:(q,t)=>{const b=.5-.5*Math.cos(2*Math.PI*t/10000);return `<circle r="${(6+16*b).toFixed(2)}" fill="${W}" opacity="${(.12+.3*b).toFixed(3)}"/><circle r="32" fill="none" stroke="${W}" stroke-width="5.5"/>`},
   /* become: what you're doing, by name, and a bar loading across; a walk's noticings are windows on it (Kevin, Dec 20) */
-  become:(q,t)=>`<g transform="translate(0 -22) scale(.42)">${S.day('become',W,0)}</g><text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+bar(q,SEC.k)+(R&&R.tog&&FLOWS[R.f].n==='wave'&&SEC.lab==='stretch'?`<text y="36" text-anchor="middle" font-size="5.6" fill="#a69d8f" font-family="-apple-system,Helvetica,sans-serif">${R.tog===3?'choose who is A, B and C, for what’s next.':'choose who is partner A, for what’s next.'}</text>`:''),
+  become:(q,t)=>`<g transform="translate(0 -22) scale(.42)">${S.day('become',W,0)}</g><text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+bar(q,SEC.k)+(R&&R.tog&&FLOWS[R.f].n==='wave'&&SEC.lab==='stretch'?`<text y="36" text-anchor="middle" font-size="5.6" fill="#a69d8f" font-family="-apple-system,Helvetica,sans-serif">${esc(whoNext(R.tog===3?3:2))}</text>`:''),
   /* notice: open; the bar shows the time to notice, its windows how many, each filled with a tap */
   notice:(q,t)=>`<g transform="translate(0 -24) scale(.42)">${S.day('notice',W,0)}</g><text text-anchor="middle" font-size="6.2" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${lines(prompt(),28).map((l,i)=>`<tspan x="0" y="${1+i*8}">${esc(l)}</tspan>`).join('')}</text>`+bar(q,SEC.k,30),
   /* know, name, speak and witness: each its own sign, as its own page draws it, finishing over the minutes and breathing slowly
