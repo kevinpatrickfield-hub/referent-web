@@ -8,8 +8,8 @@
 const A=()=>window.guideAPI,$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const PEN='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l1-4 8-8 3 3-8 8-4 1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 /* ask and note, as the phone's reflect draws them (field.js) */
-const ASK=referentSign.mark('ask','#0a0a0a'); /* from signs.js */
-const NOTE=referentSign.mark('note','#0a0a0a'); /* from signs.js */
+const ASK=referentSign.mark('ask','#2e2015'); /* from signs.js */
+const NOTE=referentSign.mark('note','#2e2015'); /* from signs.js */
 const CHECK='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let E=null,open=null,adding='',trouble='',busy=false;
 const css=document.createElement('style');css.textContent=`

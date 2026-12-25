@@ -6,7 +6,7 @@ const L=(c,x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stro
 const P=(c,d)=>`<path d="${d}" stroke="${c}"${A}/>`;
 const O=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}"${A}/>`;
 const D=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
-const EYE_SIDES=true,EYE={iris:23,pupil:12.5}; /* witness's eye with its sides filled, a big dark iris that thins the lids (Kevin, Dec 23) */
+const EYE_SIDES=true,EYE={iris:21.2,pupil:11.5}; /* Dec 24: the circle a little smaller (it was 23, its pupil 12.5), so the eye isn't too thin above and below it */ /* witness's eye with its sides filled, a big dark iris that thins the lids (Kevin, Dec 23) */
 const WONDER_ROW=true;
 const CENTER='none'; /* notice and know collapse (Kevin, Dec 23, A): the corners slide in and meet as a smaller closed shape, empty. 'start': a small solid centre throughout (A3); 'end': the centre appears once closed (A1) */
 /* a corner piece, two strokes of 20 meeting at a vertex; shift: how far it slides in when done (in the open sign) */
@@ -146,8 +146,11 @@ function academyShape(s){s=s||1;const small=s<.9,k=small?.9:47.5/39.7; /* g: the
   const g=9.7*k+(small?2:0); /* small: the drops stand 2 units further out (Kevin, Dec 24: "spread out the drops just a little bit") */
   return {w:s<.8?4.6:small?4.5:5,g,arm:g*22.5/11,r:10*k}}
 function academySign(c,n,s){c=c||'#faf9f6';n=n||0;const {w,g,r}=academyShape(s),q=r-w/2,a=g+w,o=g+2*r,f=v=>v.toFixed(2); /* q: the tip, middle of the line; a: the point; o: the tip's centre */
-  const x=o-q/2,y=q*.8660254,d=`M${f(a)} 0L${f(x)} ${f(y)}A${f(q)} ${f(q)} 0 1 0 ${f(x)} ${f(-y)}Z`;
-  return [-60,0,60,120,180,240].map((t,i)=>`<path transform="rotate(${t})" d="${d}" fill="${i<n?c:'none'}" stroke="${c}" stroke-width="${w}" stroke-linejoin="miter"/>`).join('')}
+  /* each petal in plain curves, already turned, with no arc and no rotate(): the flower came out wrong in Kevin's Safari, on the cup's page and on the cup (Dec 24) */
+  const k=4/3*Math.tan(Math.PI/9)*q,at=(g,s)=>[o+q*Math.cos(g)-s*k*Math.sin(g),q*Math.sin(g)+s*k*Math.cos(g)],D=80*Math.PI/180,G=[1.5,.5,-.5,-1.5].map(n=>n*D);
+  const pts=[[a,0],at(G[0],0),...[0,1,2].flatMap(n=>[at(G[n],-1),at(G[n+1],1),at(G[n+1],0)])];
+  return [-60,0,60,120,180,240].map((t,i)=>{const r=t*Math.PI/180,c0=Math.cos(r),s0=Math.sin(r),z=pts.map(([x,y])=>f(x*c0-y*s0)+' '+f(x*s0+y*c0));
+    return `<path d="M${z[0]}L${z[1]}C${z.slice(2,5).join(' ')}C${z.slice(5,8).join(' ')}C${z.slice(8,11).join(' ')}Z" fill="${i<n?c:'none'}" stroke="${c}" stroke-width="${w}" stroke-linejoin="miter"/>`}).join('')}
 /* fit(svg): a sign beside a title (Kevin, Dec 24: "very different" sizes; know shrank, name looked tiny). Every sign is drawn in the
    same 100 box, but a flat one (name, become) or a small one fills less of it. This sets the svg's view round what is actually drawn,
    so each sign looks about as big as the others: halfway between its longest side and the side of a square of the same area. A little
