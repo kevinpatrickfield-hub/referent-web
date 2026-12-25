@@ -8,10 +8,10 @@ window.referentCupWater=function(cv,o0){const paper=!!(o0&&o0.paper),INK=paper?'
   const CUP=new Path2D('M-32 -18.8A32 14.5 0 1 1 32 -18.8A32 14.5 0 1 1 -32 -18.8ZM-32 -18.8C-32 23.5 -26 33.2 0 33.2S32 23.5 32 -18.8');
   let W=0,H=0,D=1,z=1,y0=0,t=0,lv=0,since=0,rings=[];
   /* the sign goes round the cup (Kevin, Dec 24: "wrapping like against the cup"): drawn flat once, then laid on a column at a time, its sides
-     narrowing and lifting as the cup turns away, as the rim does. ROUND: how tightly it turns; LIFT: how far down we look on it; AT: how low it sits.
+     narrowing and lifting as the cup turns away, as the rim does. ROUND: how tightly it turns; LIFT: how far down we look on it (know's and name's long flat lines need a little more to look wrapped; Kevin, Dec 24); AT: the middle of the cup's face, between the rim's lower edge and the inside of the bottom.
      About as the cup truly turns: any tighter and become's bars bend (Kevin, Dec 24) */
-  const ROUND=25,LIFT=4.5,AT=16.5,BOXW=22,BOXH=14.6,F=document.createElement('canvas');let on=0,want=0,fa=0,made=0;
-  const put=()=>{const id=++made,n=referentCupWater.NAMES[want],d=referentCupWater.DRAWN[n]||n,NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');on=want;F.width=0;
+  const ROUND=25,LIFTS={know:9.5,name:7.5},AT=14.45,BOXW=31,BOXH=20.5,F=document.createElement('canvas');let on=0,want=0,fa=0,made=0;
+  const put=()=>{const id=++made,n=referentCupWater.NAMES[want],LIFT=LIFTS[n]||4.5,d=referentCupWater.DRAWN[n]||n,NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');on=want;F.width=0;
     s.style.cssText='position:absolute;opacity:0;pointer-events:none';s.setAttribute('viewBox','-50 -50 100 100');s.innerHTML='<g>'+(n==='quale'?referentSign.academy(INK,0,.85):referentSign.day(d,INK,false)||referentSign.g(d,INK))+'</g>';
     document.body.append(s);const b=s.firstChild.getBBox();s.remove();if(!b.width)return;
     const m=3,w=b.width+2*m,h=b.height+2*m,k=Math.min(BOXW/(b.width+5),BOXH/(b.height+5)),q=z*D,big=3,im=new Image; /* q: the screen's pixels in one of the cup's units */
@@ -32,7 +32,7 @@ window.referentCupWater=function(cv,o0){const paper=!!(o0&&o0.paper),INK=paper?'
         g.lineWidth=.55;for(const r of rings){g.strokeStyle=`rgba(${BG3},${(.55*r.a*(1-r.r/1.1)).toFixed(3)})`;g.beginPath();g.ellipse(0,(c-RY+RIM+RY)/2,RX*r.r,RY*r.r,0,0,7);g.stroke()}
         g.restore()}
       g.lineWidth=3.2;g.lineJoin=g.lineCap='round';g.strokeStyle=INK;g.stroke(CUP);g.restore();
-      fa+=((want?1:0)-fa)*(1-Math.exp(-dt/.35));if(fa>.004&&F.width){g.globalAlpha=fa*(1-.65*((o&&o.dim)||0));g.setTransform(1,0,0,1,0,0);g.drawImage(F,Math.round(W/2*D-F.width/2),Math.round((y0+(AT-F.up/2)*z)*D-F.height/2));g.globalAlpha=1}if(!want&&fa<.004)on=0},
+      fa+=((want?1:0)-fa)*(1-Math.exp(-dt/.35));if(fa>.004&&F.width){g.globalAlpha=fa*(1-.65*((o&&o.dim)||0));g.setTransform(1,0,0,1,0,0);g.drawImage(F,Math.round(W/2*D-F.width/2),Math.round((y0+AT*z)*D-F.height/2));g.globalAlpha=1}if(!want&&fa<.004)on=0},
     face(n){n=referentCupWater.NAMES[n]?n:0;if(n===want)return;want=n;if(n&&n!==on){fa=0;put()}}}};
-/* the lessons, by number; dwell is drawn as wonder, and open, the old last week, as bloom */
-referentCupWater.NAMES={1:'arrive',2:'become',3:'notice',4:'know',9:'name',5:'dwell',7:'flow',10:'droplet',6:'witness',11:'stream',12:'dream',13:'quale',8:'open'};referentCupWater.DRAWN={open:'bloom',dwell:'wonder'};
+/* the lessons, by number; express (it was dwell until Dec 24) is drawn as wonder, and open, the old last week, as bloom */
+referentCupWater.NAMES={1:'arrive',2:'become',3:'notice',4:'know',9:'name',5:'express',7:'flow',10:'droplet',6:'witness',11:'stream',12:'dream',13:'quale',8:'open'};referentCupWater.DRAWN={open:'bloom',express:'wonder'};

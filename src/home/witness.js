@@ -12,8 +12,8 @@ const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localh
 const K='referent-home-meet',COPY=K.split('-')[1],MIN=6e4,LONG=30*MIN,EARLY=10*MIN,POLL=30e3;
 const WAYS=['solo','voice','face'];
 const SOLO=[['gaze','gaze'],['stream','pour'],['drift','drift'],['ask1','ask'],['echo','echo'],['follow','follow']];
-const FACE=[['gazet','gaze'],['notet','name'],['sharet','dwell'],['driftt','drift'],['askt','ask'],['echot','echo'],['followt','follow']];
-const VOICE=['name','dwell','drift','ask','echo','follow'];
+const FACE=[['gazet','gaze'],['notet','name'],['sharet','express'],['driftt','drift'],['askt','ask'],['echot','echo'],['followt','follow']];
+const VOICE=['name','dwell','drift','ask','echo','follow'],SHOW=p=>p==='dwell'?'express':p; /* the service knows express by its first name, dwell (Kevin renamed it Dec 24) */
 let S={way:'voice',times:[],over:'',solo:'ask1',face:'notet'};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 let page=null,timer=0,busy=false,said='',at='',see=0,pg=0,skip=false; /* at: '' the list (or the time that's set) · 'offer'; see: the time being looked at; skip: past the one that's set, to the list */
@@ -56,7 +56,7 @@ function slide(el,words,i,gap,cb,tap){let x=i,x0=null,from=0,moved=0,last=-1;con
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
   el.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')to(x-1);else if(e.key==='ArrowRight')to(x+1);else if(e.key==='Enter'&&tap)tap(x)})}
 
-const line2=t=>`${hour(t.at)} · ${esc(t.practice)}`;
+const line2=t=>`${hour(t.at)} · ${esc(SHOW(t.practice))}`;
 function draw(force){if(!page||!page.classList.contains('wt'))return;if(window.referentBk)referentBk();const w=page.querySelector('.w'),ts=times();let h=`<div class="ways" role="tablist">${WAYS.map(k=>`<button role="tab" data-w="${k}" aria-selected="${S.way===k}"${S.way===k?' class="on"':''}>${k}</button>`).join('')}</div>`,after=null;
   if(S.way!=='voice'){h+='<div class="sl one"></div>';
     after=()=>{const L=S.way==='solo'?SOLO:FACE,way=S.way;slide(w.querySelector('.one'),L.map(x=>x[1]),Math.max(0,L.findIndex(x=>x[0]===S[way])),120,i=>{S[way]=L[i][0];save()},i=>window.referentWitnessGo(way,L[i][0]))}}
@@ -65,10 +65,10 @@ function draw(force){if(!page||!page.classList.contains('wt'))return;if(window.r
     after=()=>{const q=s=>w.querySelector('.sl.'+s),clear=()=>{if(said){said='';const e=w.querySelector('.of .gy');if(e)e.remove()}};
       slide(q('a'),days().map(d=>`<small>${d.toLocaleDateString('en-US',{weekday:'short'}).toLowerCase()}</small>${d.getDate()}`),pickd.d,72,i=>{pickd.d=i;clear()});
       slide(q('b'),Array.from({length:48},(_,i)=>{const d=new Date(2026,0,1,Math.floor(i/2),i%2*30);return hour(d)}),pickd.h,112,i=>{pickd.h=i;clear()});
-      slide(q('c'),VOICE,VOICE.indexOf(pickd.p),112,i=>{pickd.p=VOICE[i];clear()})}}
+      slide(q('c'),VOICE.map(SHOW),VOICE.indexOf(pickd.p),112,i=>{pickd.p=VOICE[i];clear()})}}
   else{const t=ts.find(x=>x.n===see&&x.mine)||(!skip&&ts.find(x=>x.set&&x.mine));
     if(t){const now=t.set&&Date.now()>t.at-EARLY;
-      h+=`<div class="in"><p class="big">${day(t.at,true)}</p><p class="hr">${hour(t.at)} – ${hour(t.at+LONG)} · ${esc(t.practice)}</p><p class="gy who">${t.set?'someone will be there.':'no one yet.'}</p>`
+      h+=`<div class="in"><p class="big">${day(t.at,true)}</p><p class="hr">${hour(t.at)} – ${hour(t.at+LONG)} · ${esc(SHOW(t.practice))}</p><p class="gy who">${t.set?'someone will be there.':'no one yet.'}</p>`
         +(now?`<button class="do" data-a="in">come in</button>`:t.set?`<a class="do" href="${SERVER}/witness/calendar.ics?copy=${COPY}&word=${encodeURIComponent(t.word||'')}" target="_blank" rel="noopener">add to your calendar</a>`:'')
         +`<button class="do gy" data-a="cant" data-n="${t.n}">${t.set?'i can’t come':'take it back'}</button><button class="do gy" data-a="list">other times</button>${said?`<p class="gy" role="status">${said}</p>`:''}</div>`}
     else{const per=innerHeight<700?4:6,ps=Math.max(1,Math.ceil(ts.length/per));pg=Math.min(pg,ps-1);
