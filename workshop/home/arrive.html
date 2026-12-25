@@ -305,6 +305,7 @@ let J=blank();
 try{const v=JSON.parse(localStorage.getItem(K));if(v)J=Object.assign(blank(),v)}catch(e){}
 /* arrive is always 7 moments of 3 minutes (Kevin, Dec 22: only know changes in length); a finished journey begins another of the same.
    J.number still counts journeys. A journey begun on the old third version (3 of 12) can't carry over, so it's set aside, whole, in J.past */
+const SR=6.1,SGAP=22.5; /* today's dots, a third bigger (Kevin, Dec 24) */
 const VER=1,SITS=3,MINS=3; /* 3 sits a day, and 3 is the most (Kevin, Dec 22; it was 7) */
 if((J.number||1)>=3&&J.start&&!J.closed&&!J.v242){J.past=(J.past||[]).concat([{start:J.start,sits:J.sits,notes:J.notes,number:J.number}]);J.start=null;J.sits={};J.notes={};J.run=null;delete J.sitT0;delete J.sitDur}
 if(!J.v242){J.v242=1;try{localStorage.setItem(K,JSON.stringify(J))}catch(e){}}
@@ -370,7 +371,7 @@ $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
   <circle id="wFill" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0" style="transform-box:fill-box;transform-origin:center"/>
   <circle id="wBreath" cx="${WX}" cy="${WY}" r="${DOTR-3}" fill="var(--ink)" opacity="0"/>
   <g id="fadeB" class="fade">${Array.from({length:SITS},(_,i)=>{ /* the day's 3 sits: a row under the circle, inside the ring of days (Kevin, Dec 23; they were spread round it) */
-    return `<circle id="s${i}" cx="${(WX+(i-(SITS-1)/2)*17).toFixed(2)}" cy="${(WY+WR+20).toFixed(2)}" r="4.6"/>`}).join('')}
+    return `<circle id="s${i}" cx="${(WX+(i-(SITS-1)/2)*SGAP).toFixed(2)}" cy="${(WY+WR+20+SR-4.6).toFixed(2)}" r="${SR}"/>`}).join('')}
   </g><circle id="sweepHalo" r="10.8" fill="var(--ink)" opacity="0"/><circle id="sweepDot" r="${DOT}" fill="var(--ink)" opacity="0"/>
   <circle id="wGrow" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" style="opacity:0;transform-box:fill-box;transform-origin:center"/>
   <circle id="wHold" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--ink)" stroke-width="11.0" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>`;
@@ -456,8 +457,8 @@ function render(){if(FT&&countToday()>0){const l=$('ftLine');if(l&&/hold (the sc
   placeBreath();if(sitting){const o=$('breathO');o.getAnimations().forEach(a=>{if(a.effect&&a.effect.target===o&&!(a instanceof CSSAnimation))a.cancel()});delete o.dataset.out;o.classList.add('on');o.classList.toggle('full',!!J.stone)}else if(!ending)breathOut();
   if(sitting&&!lineRaf)lineRun();
 
-  for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','4.6');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
-    else{d.setAttribute('r','3.7');d.setAttribute('fill','none');d.setAttribute('stroke',i===n&&J.start&&!J.closed?'var(--ink)':'var(--dim)');d.setAttribute('stroke-width','1.4')}} /* the next sit: a white rim, as today on the ring (v0.68) */
+  for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r',SR);d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
+    else{d.setAttribute('r',SR-.9);d.setAttribute('fill','none');d.setAttribute('stroke',i===n&&J.start&&!J.closed?'var(--ink)':'var(--dim)');d.setAttribute('stroke-width','1.4')}} /* the next sit: a white rim, as today on the ring (v0.68) */
   /* arrive's mark (v0.70): a dot where the window ring was; grey, white once the day is complete; it gives way to the breath during a sit, and to the colour in stone mode */
   $('winLine').style.stroke=full?'var(--ink)':'#4a4845';
   /* the new sign (Dec 23): a disc grows in the ring a little with each of the day's 3 sits, as arrive's sign on the home */
@@ -591,7 +592,7 @@ function beginAnim(){
   starting=true;buzz(250);const t0=performance.now()+400,IN=3600,P=200,C=(window.parent!==window)?(willIntro()?1:4200):9600,H=600,F=3400,W=3.2;
   const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
   const wave=(p,n,i)=>sm((p*(n+W-1)-i)/W);
-  const sdot=(d,lit,shown)=>{d.setAttribute('opacity',shown.toFixed(3));d.setAttribute('r',(3.7+.9*lit).toFixed(2));
+  const sdot=(d,lit,shown)=>{d.setAttribute('opacity',shown.toFixed(3));d.setAttribute('r',(SR*(.8+.2*lit)).toFixed(2));
     d.setAttribute('fill','var(--ink)');d.setAttribute('fill-opacity',lit.toFixed(3));
     d.setAttribute('stroke','var(--dim)');d.setAttribute('stroke-width','1.4');d.setAttribute('stroke-opacity',(1-lit).toFixed(3))};
   const f=t=>{const e=t-t0,er=e-IN-P,fe=er-C-H;

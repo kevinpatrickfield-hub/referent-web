@@ -342,7 +342,7 @@ window.finishNow=()=>{if(J.run)finishTimer();else{if(!J.start)J.start=today();co
 window.completeDay=()=>{if(!J.start)return;const l=editToday();l.forEach((x,i)=>{if(!x.t.trim())x.t='thing '+(i+1);x.d=true});J.ever=true;if(!J.set.includes(today()))J.set.push(today());save();render(true)};
 /* the new sign (Dec 23): the bars fill as the day's actions are done: the first fills the bottom bar, the second the other two */
 function nsBars(){const n=J.start?todayList().slice(0,THINGS).filter(x=>x.d).length:0,on=n>=THINGS?3:n>0?1:0;
-  if(FTB){[...document.querySelectorAll('#baseLines line')].forEach((l,k)=>{l.setAttribute('stroke',k<n?'#faf9f6':k===n&&n>0&&running===null?'#8a8784':'#4a4845');l.style.transition='stroke 1.6s ease'});return} /* the one still to do brightens a little */
+  if(FTB){[...document.querySelectorAll('#baseLines line')].forEach((l,k)=>{l.setAttribute('stroke',k<n?'#faf9f6':'#4a4845');l.style.transition='stroke 1.6s ease'});return} /* at rest a bar is gray or white: the two bars are today's two (Kevin, Dec 24) */
   [...document.querySelectorAll('#baseLines line')].forEach((l,k)=>{l.setAttribute('stroke',k<on?'#faf9f6':'#4a4845');l.style.transition='stroke 1.6s ease'})}
 function render(instant){checkpoint();nsBars();
   if(J.learned===false&&J.start&&completeAt(0)){J.learned=true;save()}
@@ -432,20 +432,16 @@ function layout(m,instant){
    body.ftb .thing.later{pointer-events:none}
    body.ftb .thing .f,body.ftb .thing svg{display:none}
    body.ftb .thing .w{inset:auto;left:50%;transform:translateX(-50%);width:min(300px,86vw);height:24px;justify-content:center;padding:0;font-size:14px;color:#8a8784;transition:color .9s ease}
-   body.ftb .thing.run .w{color:#faf9f6}body.ftb .thing.done .w{color:#5c5a57}
-   #ftMore{position:absolute;left:0;right:0;text-align:center;color:#8a8784;font-size:14px;opacity:0;transition:opacity 1.6s ease;pointer-events:none;z-index:3}#ftMore.on{opacity:1}`;
+   body.ftb .thing.run .w{color:#faf9f6}body.ftb .thing .w{transition:color .9s ease,opacity .9s ease}body.ftb .thing.done .w{opacity:0}`; /* the words are there only once a bar is chosen, until it's done (Kevin, Dec 24) */
   document.head.appendChild(st);document.body.classList.add('ftb');
-  const more=document.createElement('div');more.id='ftMore';more.textContent='one more, whenever you like';document.getElementById('stage').appendChild(more);
   window.addEventListener('resize',()=>{if(window.ftPaint)ftPaint()})}}
 /* the hold on a line draws it white from the left; the 7 minutes fill it the same way */
 function ftHold(i,p){const l=document.querySelectorAll('#lines .lit')[i];if(l){l.style.transition='';l.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p)))}}
-function ftPaint(){if(!FTB||!J.start)return;const l=todayList(),ls=[...document.querySelectorAll('#baseLines line')],fs=[...document.querySelectorAll('#ftDone line')],box=list.getBoundingClientRect(),m=mode();
+function ftPaint(){if(!FTB||!J.start)return;const l=todayList(),ls=[...document.querySelectorAll('#baseLines line')],fs=[...document.querySelectorAll('#ftDone line')],box=list.getBoundingClientRect(),z=box.width/list.offsetWidth||1; /* the stage is scaled to the phone, so what's measured on the screen goes back to the stage's own size */
   fs.forEach((f,i)=>{const x=Array.isArray(l)?l[i]:null,p=x&&x.d?1:running===i?progress():0;f.style.strokeDashoffset=String(1-p);f.style.opacity=p>0?1:0});
-  rows.forEach((r,i)=>{const g=ls[i];if(!g)return;const q=g.getBoundingClientRect(),up=i===1,b=r.b,w=r.b.querySelector('.w'),ctm=g.getScreenCTM(),h=Math.max(q.height,23.3*(ctm?ctm.a:.5))/2,cy=q.top+q.height/2-box.top; /* a line's box leaves out its width */
-    b.style.left=(q.left-box.left-12)+'px';b.style.width=(q.width+24)+'px';b.style.top=(cy-h-(up?34:8))+'px';b.style.height=(2*h+42)+'px';
-    if(w){w.style.top=up?'0':'';w.style.bottom=up?'':'0'}});
-  const n=Array.isArray(l)?l.filter(x=>x&&x.d).length:0,mo=$('ftMore');
-  if(mo&&ls[0]){const q=ls[0].getBoundingClientRect(),sb=$('stage').getBoundingClientRect();mo.style.top=(q.bottom-sb.top+64)+'px';mo.classList.toggle('on',m==='placed'&&n===1&&running===null)}}
+  rows.forEach((r,i)=>{const g=ls[i];if(!g)return;const q=g.getBoundingClientRect(),up=i===1,b=r.b,w=r.b.querySelector('.w'),ctm=g.getScreenCTM(),h=Math.max(q.height,23.3*(ctm?ctm.a:.5))/2/z,cy=(q.top+q.height/2-box.top)/z; /* a line's box leaves out its width */
+    b.style.left=((q.left-box.left)/z-12)+'px';b.style.width=(q.width/z+24)+'px';b.style.top=(cy-h-(up?34:8))+'px';b.style.height=(2*h+42)+'px';
+    if(w){w.style.top=up?'0':'';w.style.bottom=up?'':'0'}})}
 const lit=[...document.querySelectorAll('#lines .lit')];
 function litLines(p){lit.forEach((ln,k)=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p*lit.length-k)))})} /* one line at a time, rising */
 function litAll(p){lit.forEach(ln=>{ln.style.strokeDashoffset=String(1-Math.max(0,Math.min(1,p)))})}
@@ -731,6 +727,6 @@ window.demoOpening=()=>{if(beginning)return;const keep=J.start?JSON.stringify(J)
  if(SIGN_STILL)['pointerdown','touchstart','mousedown'].forEach(t=>document.addEventListener(t,e=>{const a=area();if(!a||!a.contains(e.target))return;const p=e.touches?e.touches[0]:e;if(!p||!on(p))return;
    e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();if(t==='pointerdown')dim()},{capture:true,passive:false}))}
 </script>
-<script>document.write('<script src="cue.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>referentCue('7m');referentDayLines('begin');referentTodayDots('begin',28)</script>
+<script>document.write('<script src="cue.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>referentCue('7m');referentDayLines('begin')</script>
 </body>
 </html>
