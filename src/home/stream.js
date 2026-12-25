@@ -16,14 +16,14 @@ const id=()=>window.referentField.id;
 
 const css=document.createElement('style');css.textContent=`
 #ftPage.lp.sm .w{align-self:stretch;margin-right:-4px}#ftPage.sm .w p{margin:0;text-wrap:balance}
-#ftPage.sm .w .it{font-size:19px;font-weight:300;font-style:italic;color:#faf9f6;line-height:1.35;margin:-20px 0 22px}#ftPage.sm .w .tap{margin:14px 0 6px}
-#ftPage.sm .rw{display:flex;align-items:center;width:100%;height:66px;background:none;border:0;padding:0;font:inherit;color:#8a8784;text-align:left;cursor:pointer;transition:color .4s ease}#ftPage.sm .rw.y{color:#faf9f6}
-#ftPage.sm .rw .dt{flex:1;line-height:1.4}#ftPage.sm .rw b{display:block;font-weight:400;font-size:16.5px}#ftPage.sm .rw small{font-size:13px;color:#8a8784}
-#ftPage.sm .w svg.d{flex:none;width:12px;height:15.6px;margin:0 0 0 5px}#ftPage.sm .w svg.d.me{width:17px;height:22px}#ftPage.sm .w svg.d path{fill:#77746f;stroke:#77746f;stroke-width:5;stroke-linejoin:round;transition:fill .5s ease,stroke .5s ease}
-#ftPage.sm .w svg.d.me path{fill:transparent}#ftPage.sm .w .y svg.d.me path{fill:#faf9f6;stroke:#faf9f6}#ftPage.sm .rw .no{font-size:13px;color:#8a8784;margin-right:2px}
-#ftPage.sm .gy{font-size:13px;color:#8a8784}#ftPage.sm button.gy{background:none;border:0;padding:12px 12px 12px 0;font:inherit;font-size:13px;cursor:pointer;transition:color .4s ease}#ftPage.sm button.gy.on{color:#faf9f6}#ftPage.sm .w p.gy{padding:12px 0;line-height:1.5}
-#ftPage.sm .big{font-size:23px;color:#faf9f6;line-height:1.4}#ftPage.sm .w p.big{margin:34px 0 4px}#ftPage.sm .at{font-size:16.5px;color:#faf9f6}#ftPage.sm .ds{display:flex;align-items:flex-end;margin:28px 0 0 -5px}#ftPage.sm .ds svg.d{width:17px;height:22px}
-#ftPage.sm .cal{display:inline-block;margin-top:18px;padding:10px 10px 10px 0;color:#faf9f6;text-decoration:none}
+#ftPage.sm .w .it{font-size:19px;font-weight:300;font-style:italic;color:#f6ecda;line-height:1.35;margin:-20px 0 22px}#ftPage.sm .w .tap{margin:14px 0 6px}
+#ftPage.sm .rw{display:flex;align-items:center;width:100%;height:66px;background:none;border:0;padding:0;font:inherit;color:#888075;text-align:left;cursor:pointer;transition:color .4s ease}#ftPage.sm .rw.y{color:#f6ecda}
+#ftPage.sm .rw .dt{flex:1;line-height:1.4}#ftPage.sm .rw b{display:block;font-weight:400;font-size:16.5px}#ftPage.sm .rw small{font-size:13px;color:#888075}
+#ftPage.sm .w svg.d{flex:none;width:12px;height:15.6px;margin:0 0 0 5px}#ftPage.sm .w svg.d.me{width:17px;height:22px}#ftPage.sm .w svg.d path{fill:#756e62;stroke:#756e62;stroke-width:5;stroke-linejoin:round;transition:fill .5s ease,stroke .5s ease}
+#ftPage.sm .w svg.d.me path{fill:transparent}#ftPage.sm .w .y svg.d.me path{fill:#f6ecda;stroke:#f6ecda}#ftPage.sm .rw .no{font-size:13px;color:#888075;margin-right:2px}
+#ftPage.sm .gy{font-size:13px;color:#888075}#ftPage.sm button.gy{background:none;border:0;padding:12px 12px 12px 0;font:inherit;font-size:13px;cursor:pointer;transition:color .4s ease}#ftPage.sm button.gy.on{color:#f6ecda}#ftPage.sm .w p.gy{padding:12px 0;line-height:1.5}
+#ftPage.sm .big{font-size:23px;color:#f6ecda;line-height:1.4}#ftPage.sm .w p.big{margin:34px 0 4px}#ftPage.sm .at{font-size:16.5px;color:#f6ecda}#ftPage.sm .ds{display:flex;align-items:flex-end;margin:28px 0 0 -5px}#ftPage.sm .ds svg.d{width:17px;height:22px}
+#ftPage.sm .cal{display:inline-block;margin-top:18px;padding:10px 10px 10px 0;color:#f6ecda;text-decoration:none}
 @media (max-height:700px){#ftPage.sm .rw{height:58px}#ftPage.sm .w .it{margin-bottom:16px}}`;
 document.head.appendChild(css);
 

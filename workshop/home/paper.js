@@ -24,7 +24,7 @@
     let S=[0],at=0,busy=false,mine=false;
     const show=G=>{const top=S[at],[a,z]=win(el,G),H=z-a;G.forEach(g=>{const whole=g.t>=top+a-2&&g.b<=top+z+1,big=g.b-g.t>H;g.x.style.visibility=whole||big?'':'hidden'})};
     const draw=()=>{mine=true;if(dots.parentNode!==el||el.lastChild!==dots)el.appendChild(dots);
-      const h=S.length>1?S.map((_,i)=>`<i data-i="${i}" style="display:block;width:5px;height:5px;border-radius:50%;background:${i===at?'#faf9f6':'#4a4845'};cursor:pointer"></i>`).join(''):'';
+      const h=S.length>1?S.map((_,i)=>`<i data-i="${i}" style="display:block;width:5px;height:5px;border-radius:50%;background:${i===at?'#f6ecda':'#49443d'};cursor:pointer"></i>`).join(''):'';
       if(dots.innerHTML!==h)dots.innerHTML=h;setTimeout(()=>{mine=false},0)};
     const sync=()=>{if(!el.clientHeight)return;const G=geo(el,dots);S=starts(el,G);const y=el.scrollTop;let k=0;S.forEach((s,i)=>{if(s<=y+2)k=i});at=k;
       if(Math.abs(el.scrollTop-S[at])>1)el.scrollTop=S[at];show(G);draw()};

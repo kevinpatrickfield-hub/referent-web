@@ -11,7 +11,7 @@
    hold their button. It opens with the words only
    Kevin knows, which are checked by the service, never here. */
 /* ink on paper, like the rest of the field guide (Kevin, Dec 24) */
-:root{color-scheme:light;--paper:#dccaa8;--ink:#2e2015;--grey:#604731;--dim:#7a6145;--line:#c8b38d}
+:root{color-scheme:light;--paper:#dccaa8;--ink:#6b3322;--grey:#7d4b37;--dim:#885a45;--line:#c5ac8d}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper)}[hidden]{display:none!important}
 body{color:var(--ink);font:16px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;display:flex;justify-content:center;padding:56px 24px}
 main{width:100%;max-width:920px}button,input{font:inherit;color:inherit;background:none;border:0;padding:0}button{cursor:pointer}button:disabled{opacity:.35;cursor:default}
@@ -31,7 +31,7 @@ h2{font-size:14px;font-weight:400;color:var(--grey);margin:6px 0 14px}
 /* the way back to field, where the guide's other pages have it (Kevin, Dec 24) */
 #back{position:fixed;left:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);padding:14px;font-size:clamp(16px,1.39vw,25px);color:var(--grey);text-decoration:none;z-index:2;-webkit-tap-highlight-color:transparent}#back:hover{color:var(--ink)}
 @media(max-width:620px){body{padding-top:calc(env(safe-area-inset-top,0px) + 40px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}#back{left:10px;bottom:env(safe-area-inset-bottom,0px);padding:14px;background:linear-gradient(90deg,var(--paper) 70%,rgba(220,202,168,0));padding-right:34px}}
-</style>
+::placeholder{color:var(--dim)}</style>
 </head>
 <body>
 <a id="back" href="guide.html#field">back</a>
@@ -63,7 +63,7 @@ h2{font-size:14px;font-weight:400;color:var(--grey);margin:6px 0 14px}
 /* the same address as droplet.js */
 const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8787':'https://referent-droplet.kevinpatrickfield.workers.dev';
 const $=id=>document.getElementById(id),K='referent-home-speak';
-document.querySelector('#key span').innerHTML=referentSign.svg('droplet','#2e2015');$('sg').innerHTML=referentSign.svg('droplet','#2e2015');
+document.querySelector('#key span').innerHTML=referentSign.svg('droplet','#6b3322');$('sg').innerHTML=referentSign.svg('droplet','#6b3322');
 let ws=null,st=null,off=0,cap=null,P=null,pass='',ok=false,tries=0,phase0='',wl=null;try{pass=localStorage.getItem(K)||''}catch(e){}
 const say=t=>{document.querySelector('#key .g').textContent=t},send=m=>{if(ws&&ws.readyState===1)ws.send(m instanceof ArrayBuffer?m:JSON.stringify(m))},now=()=>Date.now()+off;
 const hm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(/ ?[AP]M/,''),day=t=>new Date(t).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
@@ -91,7 +91,7 @@ async function mic(on){
 $('live').onclick=()=>mic(!cap);
 /* the water: your own voice moves it, or whoever is being heard */
 let W=null;const others=()=>st&&(st.floor&&st.floor.on||st.going&&st.going.playing);
-function water(){if(!W){W=referentWater($('pool'),()=>others()?(P?P.level():0):cap&&st&&st.session&&['share','talk','ask'].includes(phase(st.session,now()))?Math.min(1.2,cap.level()*9):0,{fall:false});W.start()}return W}
+function water(){if(!W){W=referentWater($('pool'),()=>others()?(P?P.level():0):cap&&st&&st.session&&['share','talk','ask'].includes(phase(st.session,now()))?Math.min(1.2,cap.level()*9):0,{fall:false,tint:[131,191,203]});W.start()}return W}
 const len=n=>{const l=Math.max(1,Math.round(n/24000));return Math.floor(l/60)+':'+String(l%60).padStart(2,'0')};
 $('round').onclick=()=>send({t:'round',on:!st.round});
 let sure={};const twice=(b,fn)=>{b.onclick=()=>{if(sure[b.id]){delete sure[b.id];fn()}else{sure[b.id]=1;setTimeout(()=>{delete sure[b.id];draw()},3000)}draw()}};

@@ -14,7 +14,7 @@
    should have to hold a sign), up to 15 seconds, and the other hears you live; letting go passes the turn. Nothing is
    recorded: the voice goes through the droplet service (referent-light, droplet/src/pair.js) as it's spoken and is gone.
    "3 minutes" is a short version, to try it alone on two devices. The small grey line at the bottom measures the delay. */
-:root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--dim:#5c5a57;--low:#3a3936}
+:root{color-scheme:dark;--ink:#f6ecda;--grey:#888075;--dim:#5b554d;--low:#393630}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#000}
 body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
@@ -149,12 +149,12 @@ $('close').onclick=()=>{leave();if(history.length>1)history.back();else location
 async function wake(on){try{if(on&&navigator.wakeLock){if(!wl||wl.released)wl=await navigator.wakeLock.request('screen')}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
 
 /* ---- the page ---- */
-const W='#faf9f6',G='#5c5a57';
+const W='#f6ecda',G='#5b554d';
 const t=(el,s)=>{if($(el).textContent!==s)$(el).textContent=s};
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 let eyeKey='';
 function eye(c,done,ring,rc){const k=c+done+(ring==null?'':ring.toFixed(3))+rc;if(k===eyeKey)return;eyeKey=k;
-  const r=62,len=2*Math.PI*r,ringSvg=ring==null?'':`<circle class="ring" r="${r}" stroke="#2b2a28"/><circle class="ring" r="${r}" stroke="${rc}" stroke-dasharray="${len}" stroke-dashoffset="${len*(1-ring)}" transform="rotate(-90)"/>`;
+  const r=62,len=2*Math.PI*r,ringSvg=ring==null?'':`<circle class="ring" r="${r}" stroke="#2a2823"/><circle class="ring" r="${r}" stroke="${rc}" stroke-dasharray="${len}" stroke-dashoffset="${len*(1-ring)}" transform="rotate(-90)"/>`;
   $('eye').innerHTML=`<svg viewBox="-50 -50 100 100">${ringSvg}${referentSign.day('witness',c,done)}</svg>`}
 function bells(s){if(!P||!s||!s.sitAt)return;const now=Date.now()+off;
   for(const [k,at] of [['sit',s.sitAt],['speak',s.speakAt],['end',s.endAt]])if(now>=at&&!rung[k]){rung[k]=1;if(now-at<8000)P.bell()}}
@@ -168,13 +168,13 @@ function draw(){if(!R)return;const s=R.st,o=s&&s.other,on=o&&o.name;$('close').h
   if(s.phase==='wait'||!o){eye(G,false);t('line','waiting for the other');t('sub','the word: '+R.word);t('hint','');return}
   if(s.phase==='intent'){
     if(f&&f.who==='you'){eye(W,false,ring,W);t('line','speaking');t('sub',`${on} hears you as you speak`);t('hint','let go when you’ve finished');return}
-    if(f){eye(G,false,ring,'#8a8784');t('line',`${on} is speaking`);t('sub','');t('hint','');return}
+    if(f){eye(G,false,ring,'#888075');t('line',`${on} is speaking`);t('sub','');t('hint','');return}
     if(s.turn==='you'||gone){eye(W,false);t('line',s.said===0?`${on} is here`:'your intention');t('sub',gone||'hold anywhere and say your intention');t('hint','up to 15 seconds');return}
     eye(W,false);t('line',s.said===0?`${on} is here`:`${on}’s intention`);t('sub',s.said===0?`${on} begins`:'');t('hint','');return}
   if(s.phase==='sit'){eye(W,false);t('line',now<s.sitAt?'the sit begins':'the sit, together');t('sub',gone);t('hint',R.short?mmss(s.speakAt-now):'');return}
   if(s.phase==='speak'){
     if(f&&f.who==='you'){eye(W,false,ring,W);t('line','speaking');t('sub','');t('hint','let go to pass it to '+on);return}
-    if(f){eye(G,false,ring,'#8a8784');t('line',`${on} is speaking`);t('sub','');t('hint','');return}
+    if(f){eye(G,false,ring,'#888075');t('line',`${on} is speaking`);t('sub','');t('hint','');return}
     if(s.turn==='you'||!s.turn||gone){eye(W,false);t('line','your turn');t('sub',gone||'hold anywhere to speak');t('hint','');return}
     eye(W,false);t('line',`${on}’s turn`);t('sub','');t('hint','');return}
   if(s.phase==='end'){eye(W,true);t('line','');t('sub','');t('hint','');$('close').hidden=false;holding=false}}

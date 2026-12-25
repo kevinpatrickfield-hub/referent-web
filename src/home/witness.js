@@ -22,14 +22,14 @@ const id=()=>window.referentField.id;
 const css=document.createElement('style');css.textContent=`
 #ftPage.lp.wt .w{align-self:stretch;margin:-14px -28px 0 -30.5px}#ftPage.wt .w p{margin:0}#ftPage.wt .w .in{margin:0 28px 0 30.5px}
 #ftPage.wt .w button{background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
-#ftPage.wt .ways{display:flex;gap:14px;margin:0 0 0 20.5px}#ftPage.wt .ways button{padding:10px;font-size:15.7px;color:#6e6c69;transition:color .4s ease}#ftPage.wt .ways button.on{color:#faf9f6}
-#ftPage.wt .rw{display:block;width:100%;height:62px;padding:0!important;line-height:1.4;color:#aaa7a2!important;transition:color .4s ease}#ftPage.wt .rw.y{color:#faf9f6!important}#ftPage.wt .rw b{display:block;font-weight:400;font-size:16.5px}#ftPage.wt .rw small,#ftPage.wt .gy{font-size:13px;color:#8a8784}
-#ftPage.wt .w .rows{margin-top:16px}#ftPage.wt .do{display:block;padding:11px 14px 11px 0!important;font-size:16px;color:#faf9f6!important;text-decoration:none}#ftPage.wt .do.gy{color:#8a8784!important;font-size:14.8px}#ftPage.wt .turn{padding:8px 14px 8px 0!important}
-#ftPage.wt .big{font-size:23px;color:#faf9f6;line-height:1.4;margin:36px 0 4px!important}#ftPage.wt .hr{font-size:16.5px;color:#faf9f6}#ftPage.wt .who{margin:26px 0 22px!important}
-#ftPage.wt .sl{position:relative;height:60px;width:360px;overflow:hidden;touch-action:none;cursor:grab;outline:none}#ftPage.wt .sl span{position:absolute;left:50%;top:0;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:110px;margin-left:-55px;color:#6e6c69;font-size:16px;line-height:1.25;white-space:nowrap;transition:transform .35s ease,color .35s ease}#ftPage.wt .sl.go span{transition:none}#ftPage.wt .sl span small{font-size:13px}
-#ftPage.wt .sl span.on{color:#faf9f6}
+#ftPage.wt .ways{display:flex;gap:14px;margin:0 0 0 20.5px}#ftPage.wt .ways button{padding:10px;font-size:15.7px;color:#6c665d;transition:color .4s ease}#ftPage.wt .ways button.on{color:#f6ecda}
+#ftPage.wt .rw{display:block;width:100%;height:62px;padding:0!important;line-height:1.4;color:#a79e90!important;transition:color .4s ease}#ftPage.wt .rw.y{color:#f6ecda!important}#ftPage.wt .rw b{display:block;font-weight:400;font-size:16.5px}#ftPage.wt .rw small,#ftPage.wt .gy{font-size:13px;color:#888075}
+#ftPage.wt .w .rows{margin-top:16px}#ftPage.wt .do{display:block;padding:11px 14px 11px 0!important;font-size:16px;color:#f6ecda!important;text-decoration:none}#ftPage.wt .do.gy{color:#888075!important;font-size:14.8px}#ftPage.wt .turn{padding:8px 14px 8px 0!important}
+#ftPage.wt .big{font-size:23px;color:#f6ecda;line-height:1.4;margin:36px 0 4px!important}#ftPage.wt .hr{font-size:16.5px;color:#f6ecda}#ftPage.wt .who{margin:26px 0 22px!important}
+#ftPage.wt .sl{position:relative;height:60px;width:360px;overflow:hidden;touch-action:none;cursor:grab;outline:none}#ftPage.wt .sl span{position:absolute;left:50%;top:0;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:110px;margin-left:-55px;color:#6c665d;font-size:16px;line-height:1.25;white-space:nowrap;transition:transform .35s ease,color .35s ease}#ftPage.wt .sl.go span{transition:none}#ftPage.wt .sl span small{font-size:13px}
+#ftPage.wt .sl span.on{color:#f6ecda}
 #ftPage.wt .one{position:absolute;left:0;top:calc((var(--sh,844px)*.72 - var(--fy,0px)) / var(--k,1))}
-#ftPage.wt .of{margin-top:20px}#ftPage.wt .of .sl{margin-top:22px}#ftPage.wt .of .put{display:block;margin:26px auto 0;padding:12px 24px!important;font-size:18px;color:#faf9f6}#ftPage.wt .of .gy{text-align:center}
+#ftPage.wt .of{margin-top:20px}#ftPage.wt .of .sl{margin-top:22px}#ftPage.wt .of .put{display:block;margin:26px auto 0;padding:12px 24px!important;font-size:18px;color:#f6ecda}#ftPage.wt .of .gy{text-align:center}
 @media (max-height:700px){#ftPage.wt .rw{height:54px}#ftPage.wt .of{margin-top:8px}#ftPage.wt .of .sl{margin-top:8px}#ftPage.wt .of .put{margin-top:10px}#ftPage.wt .big{margin-top:20px!important}#ftPage.wt .who{margin:14px 0 10px!important}}`;
 document.head.appendChild(css);
 

@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="field guide">
 <title>field guide</title>
 <link rel="manifest" href="guide.webmanifest">
-<link rel="icon" href="guide.svg?i=2" type="image/svg+xml">
-<link rel="apple-touch-icon" href="guide-512.png?i=2">
+<link rel="icon" href="guide.svg?i=3" type="image/svg+xml">
+<link rel="apple-touch-icon" href="guide-512.png?i=3">
 <style>
 /* field guide (Kevin, Dec 23-24): Kevin's own page, on the Mac, with the same map as the phone: incense, the cup, and field. Inside field:
    reflect (questions and notes: guide-reflect.js), witness (the times people have offered each other: guide-witness.js), droplet, and stream (times for the retreat: guide-stream.js).
@@ -21,7 +21,7 @@
    A take is only ever deleted by choosing to. Once kept, it's sent to the service, which lets it out at 6 that Sunday evening (guide.js).
    Speaking live is still speak.html, from droplet, in field. No round buttons: plain words, grey to white. Touching a sign while recording does nothing. */
 /* ink on paper (Kevin, Dec 24: "invert all the colors for the field guide so I know I'm in there"). The app stays white on black. Tan, with the family's field notes' own colors (Kevin, Dec 24). signs.js cuts witness's iris in --paper */
-:root{color-scheme:light;--paper:#dccaa8;--ink:#2e2015;--soft:#54402b;--grey:#604731;--dim:#7a6145;--edge:#a88f68;--line:#c8b38d}
+:root{color-scheme:light;--paper:#dccaa8;--ink:#6b3322;--soft:#76422f;--grey:#7d4b37;--dim:#885a45;--edge:#a47e65;--line:#c5ac8d}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--paper);overflow:hidden}[hidden]{display:none!important}
 body{color:var(--ink);font:17px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0}button{cursor:pointer;color:var(--grey);transition:color .4s ease}button:hover,button:focus-visible,button.w{color:var(--ink);outline:none}p{margin:0}
@@ -70,7 +70,7 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 #rec .top svg{height:calc(72*var(--s))}#rec>p,#rec .acts{font-size:17px}#rec .time{font-size:30px}#rec .say{top:calc(var(--u) + 44px)}#rec .acts{top:calc(var(--u) + 78px)}#rec .acts button{padding:11px 16px}}
 /* the microphone's help page (signs.js) is drawn for the app; here it's on paper too */
 .micHelp{background:var(--paper)!important;color:var(--soft)!important}.micHelp .mt,.micHelp button{color:var(--ink)!important}.micHelp button[data-w=back]{color:var(--grey)!important}
-</style>
+::placeholder{color:var(--dim)}</style>
 <script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}
 /* the same when it's opened by itself from the Home Screen, as home's fit does: the page comes up short by the status bar, and the safe area reads as nothing */
 const safeTop=()=>{if(window.parent!==window)return;const f=Math.max(screen.width,screen.height)-innerHeight,p=document.createElement('div');p.style.cssText='position:fixed;height:env(safe-area-inset-top,0px);visibility:hidden';document.documentElement.appendChild(p);const s=p.offsetHeight;p.remove();if(!s&&navigator.standalone&&innerHeight>innerWidth&&f>0&&f<=80)document.documentElement.style.setProperty('--safe-t',f+'px');else document.documentElement.style.removeProperty('--safe-t')};safeTop();addEventListener('resize',safeTop);

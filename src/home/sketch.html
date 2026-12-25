@@ -9,7 +9,7 @@
    pictured. As in every practice, the stone rests empty; a hold draws the sign in white while the corners fade, letting
    go runs it back, and once it's drawn you're in: the stone goes and the modes appear. A mode opens its steps.
    ?p=wonder (seven forms alone, from the flow thread) or ?p=witness (seven together, Kevin's names, Dec 16). */
-:root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
+:root{color-scheme:dark;--ink:#f6ecda;--grey:#888075;--info:#7e7971;--dim:#49443d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#000}
 body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -34,7 +34,7 @@ body.busy #name{opacity:0!important;pointer-events:none!important;transition:opa
 #steps .st.q i{border-style:dotted}
 #steps .st b{font-weight:400;color:var(--info);font-size:13px;margin-left:8px;font-variant-numeric:tabular-nums}
 #steps .st.q{color:var(--grey)}
-#steps .line:before{content:'';position:absolute;left:3.5px;top:16px;bottom:16px;width:1px;background:#333}
+#steps .line:before{content:'';position:absolute;left:3.5px;top:16px;bottom:16px;width:1px;background:#32302d}
 #steps .note{color:var(--info);font-size:11.5px;margin-top:8px;line-height:1.5}
 html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
 </style>
@@ -52,7 +52,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 <script>
 {
 const $=id=>document.getElementById(id),P=new URLSearchParams(location.search).get('p')==='witness'?'witness':'wonder';
-const HOLD_MS=3000,cx=350,cy=370,INK='#faf9f6';
+const HOLD_MS=3000,cx=350,cy=370,INK='#f6ecda';
 const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
 $('name').textContent=P;
 

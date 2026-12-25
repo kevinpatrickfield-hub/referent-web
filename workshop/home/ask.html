@@ -10,7 +10,7 @@
    the question and 5 minutes writing to it. Then a journey of 21 days around the stone, in 7 groups of 3: one question
    for each group, one 30-minute session a day, 3 days in a row to move to the next question. A missed day starts the
    group again. The screen is the Light Phone's, 360 x 413. */
-:root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
+:root{color-scheme:dark;--ink:#f6ecda;--grey:#888075;--info:#7e7971;--dim:#49443d}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#000}
 body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -46,7 +46,7 @@ body.sitting #list,body.sitting #dots{opacity:0;pointer-events:none}
 #miniDots i{width:9px;height:9px;border-radius:50%;background:var(--ink);opacity:0}
 #miniDots i.on{animation:dotbr 10s ease-in-out infinite}
 #how{position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:3;touch-action:none}
-#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(138,135,131,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
+#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(136,128,116,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
 body.fresh #how span{color:var(--ink)}
 body.sitting #how,body.sitting #name{opacity:0;pointer-events:none}
 #how,#name{transition:opacity .9s ease}
@@ -86,12 +86,12 @@ body.sitting #how,body.sitting #name{opacity:0;pointer-events:none}
 #report h3:first-child{margin-top:4px}
 #report .s{color:var(--info);font-size:12px;margin:2px 0}
 #again{display:block;margin:24px auto 6px;border:1px solid var(--grey);border-radius:20px;padding:10px 20px;font-size:13px;position:relative;overflow:hidden;touch-action:none}
-#again i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(250,249,246,.2)}
+#again i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(246,236,218,.2)}
 #howPage .body{flex:1;padding:22px 30px 0}
 #howPage p.plain{margin:0;color:var(--info);font-size:16px;line-height:1.5}
 #howPage .ver{color:var(--dim);font-size:10px;text-align:center;padding:0 0 10px}
 #hDots{display:flex;justify-content:center;gap:9px;height:14px;align-items:center}
-#hDots i{width:6px;height:6px;border-radius:3px;background:rgba(138,135,132,.4)}#hDots i.on{background:var(--ink)}
+#hDots i{width:6px;height:6px;border-radius:3px;background:rgba(136,128,117,.4)}#hDots i.on{background:var(--ink)}
 #hWord{position:relative;flex:1}
 #test{z-index:7;align-items:center;justify-content:center}
 #test div{display:flex;flex-direction:column;align-items:flex-start}
@@ -204,12 +204,12 @@ const ang=i=>-Math.PI/2+(i+Math.floor(i/PER)*GAPU+GAPU/2+.5)*UNIT;
 const hashA=g=>-Math.PI/2+g*(PER+GAPU)*UNIT; // between group g-1 and group g
 let ring='';
 for(let g=0;g<GROUPS;g++){const a=hashA(g),r0=RING-7,r1=RING+7;
-  ring+=`<line class="hash" x1="${(r0*Math.cos(a)).toFixed(1)}" y1="${(r0*Math.sin(a)).toFixed(1)}" x2="${(r1*Math.cos(a)).toFixed(1)}" y2="${(r1*Math.sin(a)).toFixed(1)}" stroke="#4a4845" stroke-width="1.6" stroke-linecap="round"/>`}
+  ring+=`<line class="hash" x1="${(r0*Math.cos(a)).toFixed(1)}" y1="${(r0*Math.sin(a)).toFixed(1)}" x2="${(r1*Math.cos(a)).toFixed(1)}" y2="${(r1*Math.sin(a)).toFixed(1)}" stroke="#49443d" stroke-width="1.6" stroke-linecap="round"/>`}
 for(let i=0;i<DAYS;i++){const x=(RING*Math.cos(ang(i))).toFixed(1),y=(RING*Math.sin(ang(i))).toFixed(1);
-  ring+=`<circle id="d${i}" cx="${x}" cy="${y}" r="${DOT-.8}" fill="none" stroke="#4a4845" stroke-width="1.6" opacity="0"/><circle id="g${i}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`}
+  ring+=`<circle id="d${i}" cx="${x}" cy="${y}" r="${DOT-.8}" fill="none" stroke="#49443d" stroke-width="1.6" opacity="0"/><circle id="g${i}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`}
 const TR=48,TC=2*Math.PI*TR;
 const sign=[-1,0,1].map((i,n)=>{const x=(WX+i*WR*.82).toFixed(1),y=WY.toFixed(1),rr=(WR*.25).toFixed(1);
-  return `<circle id="b${n}" cx="${x}" cy="${y}" r="${rr}" fill="#8a8784"/><circle id="w${n}" cx="${x}" cy="${y}" r="${rr}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`}).join('');
+  return `<circle id="b${n}" cx="${x}" cy="${y}" r="${rr}" fill="#888075"/><circle id="w${n}" cx="${x}" cy="${y}" r="${rr}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`}).join('');
 $('stone').innerHTML=`<g id="ringG" style="opacity:0">${ring}</g>
   <path id="stoneP" d="${SP}" transform="translate(${ox} ${oy}) scale(${k})" fill="none" stroke="var(--ink)" stroke-width="${(2/k).toFixed(2)}"/>
   <g id="sign">${sign}</g>
@@ -234,7 +234,7 @@ function drawRing(){
   $('ringG').style.opacity=J.learned&&!S?1:0;
   const n=doneCount(),cur=J.learned&&!J.closed?n:-1;
   for(let i=0;i<DAYS;i++){const d=$('d'+i),f=$('g'+i),shown=i<vis;
-    d.setAttribute('opacity',shown?1:0);d.setAttribute('stroke',i===cur&&!doneToday()&&dnum(today())>=dnum(J.start||today())?'var(--ink)':'#4a4845');
+    d.setAttribute('opacity',shown?1:0);d.setAttribute('stroke',i===cur&&!doneToday()&&dnum(today())>=dnum(J.start||today())?'var(--ink)':'#49443d');
     f.style.transform=`scale(${shown&&i<n?1:0})`}}
 function syncVis(){const t=visTarget();if(vis<0||t<vis){vis=t;drawRing();return}
   if(t>vis){const from=vis;vis=t;drawRing();for(let i=from;i<t;i++){const d=$('d'+i);d.style.transition='none';d.setAttribute('opacity',0);

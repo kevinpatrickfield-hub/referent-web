@@ -11,7 +11,7 @@ const RATE=24000,FULL=600,LONGEST=44*60,PART=240000; /* a full cup is 10 minutes
    open, the old last week, only shows if something was recorded for it */
 const NAMES=referentCupWater.NAMES,WEEKS=[1,2,3,4,9,5,7,10,6,12,11,13],OPEN=8;let ORDER=WEEKS;
 const TALK='cup'; /* the talks' sign: a cup (Kevin, Dec 23); the drop is only for live Sundays */
-const INK='#2e2015'; /* ink on paper: guide.html's --ink */
+const INK='#6b3322'; /* ink on paper: guide.html's --ink */
 const TUFT=referentSign.svg('field',INK); /* from signs.js */ /* home's own (FT_FIELD) */
 const DRAWN=referentCupWater.DRAWN,FLOWER=`<svg viewBox="-50 -50 100 100" aria-hidden="true">${referentSign.academy(INK,0,.85)}</svg>`,svg=n=>n==='tuft'?TUFT:DRAWN[n]==='quale'?FLOWER:referentSign.svg(DRAWN[n]||n,INK);
 const sign=(n,done)=>{if(DRAWN[n]==='quale')return done?FLOWER.replace(/fill="none"/g,`fill="${INK}"`):FLOWER;const d=referentSign.day(DRAWN[n]||n,INK,done);return d?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${d}</svg>`:svg(n)}; /* a lesson's sign as home draws it (Dec 24); flow and open have only one */

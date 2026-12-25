@@ -10,6 +10,7 @@
 const N=170,RAD=126,RING=140,C=84,H=1/120,HZ=2.1,TAU=Math.PI*2; /* N: how far out the water is worked out, a point a step; RAD: how far it's seen; RING: where the people are; C: how fast a ring travels, points a second; HZ: rings a second while someone speaks */
 const cl=(x,a,b)=>x<a?a:x>b?b:x,sm=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
 window.referentWater=function(cv,level,opt){
+  const TI=opt&&opt.tint||[246,236,218],C3=TI.join(','),T=TI.map(x=>x/246); /* the app's warm white; tint: what the field guide draws in, so it comes out redwood once turned over onto tan */
   const g=cv.getContext('2d'),fall=!opt||opt.fall!==false,h=new Float32Array(N),v=new Float32Array(N),src=new Float32Array(N);
   for(let i=0;i<N;i++)src[i]=Math.exp(-i*i/90);
   let W=0,Hh=0,k=1,D=1,cx=0,cy=0,off=null,og=null,im=null,R=null,shade=new Float32Array(N+2);
@@ -34,16 +35,16 @@ window.referentWater=function(cv,level,opt){
     if(hit){ /* the light: a soft spot where the drop went in, and a brighter line along the top of each ring */
       for(let i=0;i<N;i++){const f=1-sm((i-62)/(RAD-64)),c=h[i]-(h[Math.abs(i-13)]+h[Math.min(N-1,i+13)])/2,crest=c>0?Math.pow(1-Math.exp(-c/3),1.7):0,dip=c<0?Math.min(1,-c/4):0; /* c: how far it stands above the water around it */
         const near=sm((i-4)/30);shade[i]=255*cl(glow*(.7*Math.exp(-i*i/620)+(.26*Math.exp(-i*i/3400)))*(1-.6*dip*near)+f*crest*near*.9,0,.98)}
-      shade[N]=shade[N+1]=0;const d=im.data;for(let p=0,q=0;p<R.length;p++,q+=4){const r=R[p];let s=0;if(r<RAD){const i=r|0,e=r-i;s=shade[i]*(1-e)+shade[i+1]*e;if(s>.4)s+=((p*7919+(p>>3)*104729)%97)/97-.5}d[q]=s;d[q+1]=s*.996;d[q+2]=s*.984}
+      shade[N]=shade[N+1]=0;const d=im.data;for(let p=0,q=0;p<R.length;p++,q+=4){const r=R[p];let s=0;if(r<RAD){const i=r|0,e=r-i;s=shade[i]*(1-e)+shade[i+1]*e;if(s>.4)s+=((p*7919+(p>>3)*104729)%97)/97-.5}d[q]=s*T[0];d[q+1]=s*T[1];d[q+2]=s*T[2]}
       og.putImageData(im,0,0);g.imageSmoothingQuality='high';g.drawImage(off,cx-off.width/2,cy-off.height/2)}
     if(hit)for(const [n,p] of who){const v=n===talker,on=p.on||v,want=on?1:0;p.lit+=(want-p.lit)*(1-Math.exp(-dT/(want>p.lit?.18:1.6)));p.in+=((p.gone?0:1)-p.in)*(1-Math.exp(-dT/.6));
       const da=((p.to-p.a+Math.PI*3)%TAU)-Math.PI;p.a+=da*(1-Math.exp(-dT/.7));if(p.gone&&p.in<.02){who.delete(n);continue}
       const x=cx+Math.sin(p.a)*RING*k,y=cy+Math.cos(p.a)*RING*k,b=p.lit*(v?.75+.35*Math.min(1,lv):1),rr=(3.6+2.4*b)*k;
-      if(b>.03){const q=g.createRadialGradient(x,y,0,x,y,rr*4.5);q.addColorStop(0,`rgba(250,249,246,${(.42*b*p.in).toFixed(3)})`);q.addColorStop(1,'rgba(250,249,246,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,rr*4.5,0,TAU);g.fill()}
-      const c=Math.round(74+176*Math.min(1,b));g.globalAlpha=p.in;g.fillStyle=`rgb(${c},${c-1},${c-4})`;g.beginPath();g.arc(x,y,rr,0,TAU);g.fill();g.globalAlpha=1}
+      if(b>.03){const q=g.createRadialGradient(x,y,0,x,y,rr*4.5);q.addColorStop(0,`rgba(${C3},${(.42*b*p.in).toFixed(3)})`);q.addColorStop(1,`rgba(${C3},0)`);g.fillStyle=q;g.beginPath();g.arc(x,y,rr*4.5,0,TAU);g.fill()}
+      const c=Math.round(74+176*Math.min(1,b));g.globalAlpha=p.in;g.fillStyle=`rgb(${T.map(x=>Math.round(c*x)).join()})`;g.beginPath();g.arc(x,y,rr,0,TAU);g.fill();g.globalAlpha=1}
     if(!hit||sink<.12){const a=sm(t/T0),z=.46*k,st=cl(vy/(900*k),0,1),yy=hit?y+sink*vy*.55:y;g.save();
       g.beginPath();g.rect(0,0,W,cy+1.5*k);g.clip(); /* it goes in, rather than vanishing */
-      g.translate(cx,yy-13*z);g.scale(z*(1-.1*st),z*(1+.16*st));g.globalAlpha=a;g.lineWidth=5;g.lineJoin='round';g.strokeStyle='#faf9f6';g.stroke(new Path2D('M0 -29.75L-17.176 0A19.833 19.833 0 1 0 17.176 0Z'));g.restore()}}
+      g.translate(cx,yy-13*z);g.scale(z*(1-.1*st),z*(1+.16*st));g.globalAlpha=a;g.lineWidth=5;g.lineJoin='round';g.strokeStyle=`rgb(${C3})`;g.stroke(new Path2D('M0 -29.75L-17.176 0A19.833 19.833 0 1 0 17.176 0Z'));g.restore()}}
   const run=n=>{if(!raf)return;if(!cv.isConnected){raf=0;return}step((n-last)/1000);last=n;raf=requestAnimationFrame(run)};
   return {step,start(){if(raf)return;last=performance.now();raf=requestAnimationFrame(run)},stop(){cancelAnimationFrame(raf);raf=0},landed:()=>hit,
     people(list,me){const o=list.map(q=>q[0]).sort((a,b)=>a-b),z=Math.max(0,o.indexOf(me)),n=o.length;for(const [k,p] of who)if(!o.includes(k))p.gone=true;

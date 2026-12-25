@@ -123,7 +123,7 @@ html.keys #rs .rx textarea{flex:1;height:auto;min-height:0}html.keys #rs .rx:has
 #rs .rec{width:74px;height:74px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;color:var(--ink);transition:background .4s ease,color .4s ease}
 #rs .rec svg{width:30px;height:30px}
 #rs .rec.on{background:var(--ink);color:#000;animation:rsb 3s ease-in-out infinite}
-@keyframes rsb{0%,100%{box-shadow:0 0 0 0 rgba(250,249,246,.25)}50%{box-shadow:0 0 0 10px rgba(250,249,246,0)}}
+@keyframes rsb{0%,100%{box-shadow:0 0 0 0 rgba(246,236,218,.25)}50%{box-shadow:0 0 0 10px rgba(246,236,218,0)}}
 #rs .rec.has{border-color:var(--grey);color:var(--grey)}
 #rs .fl{width:200px;height:2px;background:var(--dim);margin-top:18px;overflow:hidden}#rs .fl i{display:block;height:100%;background:var(--ink);transform-origin:0 50%;transform:scaleX(0)}
 #rs .hn{font-size:12px;color:var(--dim);min-height:17px}
@@ -139,13 +139,13 @@ html.keys #rs .rx textarea{flex:1;height:auto;min-height:0}html.keys #rs .rx:has
 #rsc{position:absolute;inset:0;z-index:8;opacity:0;transition:opacity .5s ease}#rsc.on{opacity:1}
 #rsc{--q:min(58vw,calc((100vh - var(--sb,0px) - 200px)/2))}
 #rsc .fd,#rsc .pad{position:absolute;left:calc(50% - var(--q)/2);width:var(--q);height:var(--q);border-radius:3px}
-#rsc .fd{bottom:calc(var(--sb,0px) + 84px + var(--q) + 14px);box-shadow:inset 0 0 0 1px #2a2a2a}#rsc .fd.lit{box-shadow:none}
+#rsc .fd{bottom:calc(var(--sb,0px) + 84px + var(--q) + 14px);box-shadow:inset 0 0 0 1px #292825}#rsc .fd.lit{box-shadow:none}
 #rsc .pad{bottom:calc(var(--sb,0px) + 84px);background:#161616;touch-action:none}
-#rsc .pk{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:#5a5a5a;opacity:0;transition:opacity .3s ease;pointer-events:none}#rsc .pk.on{opacity:1}
+#rsc .pk{position:absolute;width:6px;height:6px;margin:-3px;border-radius:50%;background:#595550;opacity:0;transition:opacity .3s ease;pointer-events:none}#rsc .pk.on{opacity:1}
 #rsc button{position:absolute;color:var(--ink);font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 18px;transition:opacity .3s ease}#rsc button.hid{opacity:0;pointer-events:none}
 #rsc .bk{left:4px;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 8px);width:48px;display:grid;place-items:center;padding:0}#rsc .bk svg{width:12px;height:20px}
 #rsc .sk{left:4px;bottom:calc(var(--sb,0px) + 14px)}#rsc .dn{right:4px;bottom:calc(var(--sb,0px) + 14px)}
-#rs .pk{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px;border-radius:50%;border:2.5px solid #faf9f6;box-shadow:0 0 0 1px #000;opacity:0;transition:opacity .3s ease;pointer-events:none}#rs .pk.on{opacity:1}
+#rs .pk{position:absolute;left:0;top:0;width:30px;height:30px;margin:-15px;border-radius:50%;border:2.5px solid #f6ecda;box-shadow:0 0 0 1px #000;opacity:0;transition:opacity .3s ease;pointer-events:none}#rs .pk.on{opacity:1}
 #rs .sl{position:relative;height:64px;margin:40px 4px 0;touch-action:none}#rs .sl:before{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:var(--grey)}
 #rs .th{position:absolute;top:50%;width:24px;height:24px;margin:-12px;border-radius:50%;background:var(--ink);opacity:0;transition:opacity .25s ease}#rs .th.on{opacity:1}
 #rs .sd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 0}#rs .sd b{display:block;font-weight:500}#rs .sd .sm{display:block}
@@ -157,17 +157,17 @@ html.keys #rs .rx textarea{flex:1;height:auto;min-height:0}html.keys #rs .rx:has
 @keyframes rsr{50%{opacity:.25}}
 #rs .rec-row{display:grid;grid-template-columns:84px 1fr;align-items:center;margin:0 0 12px;font-size:15px}
 #rs .rec-row span:first-child{color:var(--dim)}#rs .rec-row.now span:first-child,#rs .rec-row.done span:first-child{color:var(--ink)}
-#rs .rec-row i{display:inline-block;width:7px;height:7px;border-radius:50%;border:1.3px solid #5a5855;margin:0 3px 3px 0}#rs .rec-row span:last-child{line-height:9px}
+#rs .rec-row i{display:inline-block;width:7px;height:7px;border-radius:50%;border:1.3px solid #59534b;margin:0 3px 3px 0}#rs .rec-row span:last-child{line-height:9px}
 #rs .rec-row i.f{background:var(--ink);border-color:var(--ink)}#rs .rec-row i.n{border-color:var(--ink)}
 #rs .out{position:absolute;right:0;bottom:0;width:58px;height:54px;display:grid;place-items:center;opacity:.6}#rs .out svg{width:30px;height:30px;overflow:visible}
 #rsf{position:absolute;inset:0;background:#000;z-index:6;opacity:0;pointer-events:none;transition:opacity .6s ease}#rsf.on{opacity:1;pointer-events:auto}#rsf.bare button{opacity:0;pointer-events:none}#rsf button{transition:opacity .4s ease}
 #rsf .nm{position:absolute;left:0;bottom:var(--sb,0px);height:54px;padding:0 18px;transform:scale(var(--k,1));transform-origin:0 100%;font-size:13px;color:var(--info)}
 #rsf .og{position:absolute;right:0;bottom:var(--sb,0px);width:58px;height:54px;transform:scale(var(--k,1));transform-origin:100% 100%;display:grid;place-items:center;opacity:.6}#rsf .og svg{width:30px;height:30px;overflow:visible}
 #rs .wk{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;align-items:center;gap:6px;font-size:13px;color:var(--info)}
-#rs .wk i{display:inline-block;width:8px;height:8px;border-radius:50%;border:1.3px solid #5a5855}#rs .wk i.f{background:var(--ink);border-color:var(--ink)}#rs .wk i.n{border-color:var(--ink)}
+#rs .wk i{display:inline-block;width:8px;height:8px;border-radius:50%;border:1.3px solid #59534b}#rs .wk i.f{background:var(--ink);border-color:var(--ink)}#rs .wk i.n{border-color:var(--ink)}
 #rhome{transition:opacity .5s ease;position:absolute;left:180px;top:448px;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;z-index:2;padding:10px}
 #rhome.aside{opacity:0;pointer-events:none}#rhome.off{display:none}#rhome svg{width:38px;height:38px;overflow:visible}#rhome .ds{display:flex;align-items:center}
-#rhome .ds i{display:inline-block;width:7px;height:7px;border-radius:50%;border:1.4px solid #5a5855;margin-left:6px}
+#rhome .ds i{display:inline-block;width:7px;height:7px;border-radius:50%;border:1.4px solid #59534b;margin-left:6px}
 #rhome .ds i.f{background:var(--ink);border-color:var(--ink)}#rhome .ds i.n{border-color:var(--ink)}`;
 document.head.appendChild(st);
 const box=document.createElement('section');box.id='rs';box.hidden=true;box.setAttribute('role','dialog');box.setAttribute('aria-label','research');
@@ -197,7 +197,7 @@ function close(){clearTimeout(fadeT);fld.classList.remove('on');setTimeout(()=>{
 const bar=(title,back)=>`<div class="rb">${back?`<button data-a="back" aria-label="back">${BACK}</button>`:'<span></span>'}<h2>${esc(title)}</h2><span></span></div>`;
 const SAWD=lv=>{const h=(12*lv).toFixed(2);return `M-42 ${h}L-14 -${h}L-14 ${h}L14 -${h}L14 ${h}L42 -${h}`}; /* reflect's sign: as referentSign.saw in signs.js */
 const SPKD=lv=>{const h=(12*lv).toFixed(2);let d=`M-45 ${h}`;for(let i=1;i<=5;i++){const x=-45+18*i;d+=`L${x} -${h}`+(i<5?`L${x} ${h}`:'')}return d}; /* speaking: 9 strokes, as referentSign.speak */
-const SAW=(c,lv)=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SAWD(lv==null?1:lv)}" fill="none" stroke="${c||'#faf9f6'}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const SAW=(c,lv)=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SAWD(lv==null?1:lv)}" fill="none" stroke="${c||'#f6ecda'}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 /* on a check-in, reflect's sign stays at the bottom of the screen (as on the home) and leads back to reflect's page, keeping what's done (Kevin, Dec 20: no more "later") */
 const btns=(l,r,roff)=>`<div class="nb"><button data-a="l">${l}</button><button data-a="r"${roff?` class="${roff}"`:''}>${r}</button></div>`;
 const dots=(n,i)=>n>1?`<div class="dots">${Array.from({length:n},(_,k)=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>`:'';
@@ -270,7 +270,7 @@ function journalRec(kind,back,o){o=o||{};let pBegin=null,pSound=null,heard=null,
   function draw(){const ta0=box.querySelector('textarea');if(ta0)draft=ta0.value;
     show(bar(JT[kind],true)+`<div class="rx"><p style="margin-top:4px">${esc(JP[kind])}</p>
       ${writing?`<textarea maxlength="4000" aria-label="${esc(JP[kind])}">${esc(draft)}</textarea>`
-      :`<div class="mic"><button class="saw" data-a="rec" aria-label="speak"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SPKD(lv)}" fill="none" stroke="#9a9a9a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      :`<div class="mic"><button class="saw" data-a="rec" aria-label="speak"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SPKD(lv)}" fill="none" stroke="#989288" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="fl"><i></i></div><div class="tm"></div></div>`}
       <p class="g sm note">${hm(at)}${Object.keys(today()).length?' · today: '+Object.entries(today()).map(([a,n])=>nm(a)+' '+n).join(', '):''}</p></div>
       <div class="nb lt"><button class="sw2${r?' hid':''}" data-a="l">${writing?'speak instead':'write instead'}</button><button data-a="r"${writing?'':' class="hid"'}>${writing?'KEEP':'DONE'}</button></div>`,{
@@ -425,11 +425,11 @@ function checkIn(day,cont){
     const wave=()=>{const sv=box.querySelector('.saw path');if(!sv)return;
       const speaking=r&&r.state==='recording',target=speaking?(MET?Math.min(1,MET.level()*.6):.6):r?0:.6;
       lv+=(target-lv)*(target>lv?.08:.025); /* calmer (Kevin, Dec 20): reacts less, rises gently, fades slowly */
-      sv.setAttribute('d',SPKD(lv));sv.setAttribute('stroke',speaking||(!r&&!rec.voice[q.k])?'#9a9a9a':'#5a5855');requestAnimationFrame(wave)};
+      sv.setAttribute('d',SPKD(lv));sv.setAttribute('stroke',speaking||(!r&&!rec.voice[q.k])?'#989288':'#59534b');requestAnimationFrame(wave)};
     const draw2=()=>{const has=!!rec.voice[q.k];
       show(bar(q.h||label(day),k>0)+`<div class="rx"><p style="margin-top:4px">${esc(q.t)}</p>
         ${writing?`<textarea maxlength="600" aria-label="${esc(q.t)}">${esc(rec.words[q.k]||'')}</textarea><button class="wr" data-a="speak">or speak instead</button>`
-        :`<div class="mic"><button class="saw" data-a="rec" aria-label="speak"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SPKD(lv)}" fill="none" stroke="#9a9a9a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        :`<div class="mic"><button class="saw" data-a="rec" aria-label="speak"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${SPKD(lv)}" fill="none" stroke="#989288" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <div class="fl"><i></i></div><div class="tm"></div><div class="hn"></div>
           ${has&&!r?'<div class="pr"><button data-a="play">play</button><button data-a="redo">say it again</button></div>':r?'':'<button class="wr" data-a="write">or write instead</button>'}</div>`}
         ${q.n?`<p class="g sm note">${esc(q.n)}</p>`:''}</div>`+dots(n,i)+btns('SKIP',writing?'CONTINUE':'CONTINUE WHEN READY',writing?'':'hid').replace('class="nb"','class="nb lt"'),{
@@ -624,7 +624,7 @@ function flash(t){const p=document.createElement('p');p.className='g sm';p.style
 /* ---- reflect (Kevin, Dec 20): research as its own sign, a saw wave, open from the start. Its page shows a growing
    record, one row per check-in and one circle per question, filled once answered; the button says what's next.
    On the home the sign sits at the bottom with a dot for each check-in ---- */
-const ORIGIN='<svg viewBox="-50 -50 100 100" aria-hidden="true">'+[-90,-30,30,90,150,210].map(d=>`<line x1="0" y1="0" x2="${(32*Math.cos(d*Math.PI/180)).toFixed(2)}" y2="${(32*Math.sin(d*Math.PI/180)).toFixed(2)}" stroke="#9a9a9a" stroke-width="5" stroke-linecap="round"/>`).join('')+'</svg>';
+const ORIGIN='<svg viewBox="-50 -50 100 100" aria-hidden="true">'+[-90,-30,30,90,150,210].map(d=>`<line x1="0" y1="0" x2="${(32*Math.cos(d*Math.PI/180)).toFixed(2)}" y2="${(32*Math.sin(d*Math.PI/180)).toFixed(2)}" stroke="#989288" stroke-width="5" stroke-linecap="round"/>`).join('')+'</svg>';
 const days=()=>CHECKS.filter(c=>hasS(c)||hasV(c));
 function tally(c){const r=R.c&&R.c[c]||{},n=(hasS(c)?SCALES.length:0)+(hasV(c)?QS[c].length:0);
   let f=0;if(hasS(c)&&r.scales)f+=r.scales.filter(v=>v!=null).length;
@@ -646,7 +646,7 @@ function reflect(cont,auto){cont=cont||close;paintFrame();
     const arT=`<button class="lk ar" data-a="ar">before and after witness and flow: ${R.ar?'on':'off'}</button>`;
     if(k){show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><p>${JT[k]}</p><p class="g">${esc(JP[k])}</p>
       <button data-a="r" style="margin-top:18px;font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 12px">BEGIN</button>${auto?'<button class="lk" style="margin-top:8px" data-a="later">later</button>':''}</div></div>${row}${arT}`,{...acts,later:cont,r:()=>measures(()=>journalRec(k,back),back,k)});return}
-    show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><span style="display:inline-block;width:96px;height:96px">${SAW('#9a9a9a')}</span>
+    show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><span style="display:inline-block;width:96px;height:96px">${SAW('#989288')}</span>
       <p class="g sm" style="margin-top:12px">${ONCE?(sl||ev?'next: tomorrow evening':'next: this evening'):sl==='morning'||(!sl&&!ev)?'next: this evening':'next: tomorrow morning'}${n?' · '+n+(n>1?' entries':' entry'):''}</p></div></div>${row}${arT}`,acts);return}
   const c=todo(),d=dayNow(),next=days().find(x=>!(R.c&&R.c[x]&&R.c[x].done)&&x>d);
   const wk=c>1?(c-1)/7:Math.min(WEEKS,Math.max(1,Math.ceil((d-1)/7)));
@@ -655,7 +655,7 @@ function reflect(cont,auto){cont=cont||close;paintFrame();
     show(`<div class="rx" style="top:0;bottom:56px"><div class="ctr"><p>${label(c)}</p><p class="g">${r&&r.done?gaps(c).length+' left blank':what(c)}</p>
       <button data-a="r" style="margin-top:18px;font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 12px">${go}</button></div></div>${weeks}`,{...fr,r:()=>checkIn(c,back)});return}
   const end=d>=LAST+WINDOW||!next;
-  show(`<div class="rx" style="top:0;bottom:56px"><div class="ctr"><span style="display:inline-block;width:96px;height:96px">${SAW('#9a9a9a')}</span>
+  show(`<div class="rx" style="top:0;bottom:56px"><div class="ctr"><span style="display:inline-block;width:96px;height:96px">${SAW('#989288')}</span>
     <p class="g sm" style="margin-top:12px">${end?'all 8 weeks are done. Thank you.':'next: '+label(next)+', '+fmt(R.joined+(next-1)*DAY).replace(/, \d{4}$/,'')}</p></div></div>${weeks}`,fr)}
 /* the overview, from reflect's name: what it is, the promise, and the ways out */
 function overview(back){const any=(R.c&&Object.keys(R.c).length)||(R.j&&R.j.length)||(R.col&&R.col.length)||(R.w&&R.w.length),jm=!studyOn(),lk=(a,t)=>`<button class="lk" style="padding-left:0;margin-top:0" data-a="${a}">${t}</button>`;
@@ -679,7 +679,7 @@ function paintHome(){const h=$('home');if(!h)return;let el=$('rhome');
   setTimeout(liftBar,0);
   /* reflect comes first (Kevin, Dec 20): until the opt-in is decided the sign is white and opens it; after, it shows only while taking part */
   el.classList.toggle('off',false); /* always there, so it can always be gone back to (Kevin, Dec 22) */
-  el.innerHTML=SAW(c||!R.asked?'#cfcdc8':'#6e6c69')} /* resting: a little brighter than a locked sign (Kevin, Dec 22) */ /* the sign alone, no check-in dots; lit in a soft white, not pure white (Kevin, Dec 21) */
+  el.innerHTML=SAW(c||!R.asked?'#ccc2b1':'#6c665d')} /* resting: a little brighter than a locked sign (Kevin, Dec 22) */ /* the sign alone, no check-in dots; lit in a soft white, not pure white (Kevin, Dec 21) */
 
 /* ---- developer settings → research: where things stand, and a tester that opens every research page
    (Kevin, Dec 20: "I need to be able to go through all those"). The tester runs on a copy: the real
