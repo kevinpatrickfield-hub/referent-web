@@ -157,7 +157,7 @@ function eye(c,done,ring,rc){const k=c+done+(ring==null?'':ring.toFixed(3))+rc;i
   const r=62,len=2*Math.PI*r,ringSvg=ring==null?'':`<circle class="ring" r="${r}" stroke="#2a2823"/><circle class="ring" r="${r}" stroke="${rc}" stroke-dasharray="${len}" stroke-dashoffset="${len*(1-ring)}" transform="rotate(-90)"/>`;
   $('eye').innerHTML=`<svg viewBox="-50 -50 100 100">${ringSvg}${referentSign.day('witness',c,done)}</svg>`}
 function bells(s){if(!P||!s||!s.sitAt)return;const now=Date.now()+off;
-  for(const [k,at] of [['sit',s.sitAt],['speak',s.speakAt],['end',s.endAt]])if(now>=at&&!rung[k]){rung[k]=1;if(now-at<8000)P.bell()}}
+  for(const [k,at] of [['sit',s.sitAt],['speak',s.speakAt],['end',s.endAt]])if(now>=at&&!rung[k]){rung[k]=1;if(now-at<8000)k==='speak'?P.bell():P.rings(2)}}
 function draw(){if(!R)return;const s=R.st,o=s&&s.other,on=o&&o.name;$('close').hidden=true;
   $('lag').textContent=lagLine();
   if(R.no){eye(G,false);t('line',R.no==='full'?'two people are already using this word.':'that didn’t work.');t('sub',R.no==='full'?'go back and choose another.':'go back and try again.');t('hint','');return}

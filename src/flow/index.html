@@ -374,7 +374,7 @@ function cdFill(){if(cur<0)return 0;const A=armed(),left=A?A.at-Date.now():1;
   let h=0;try{h=goHold.p}catch(e){}if(!h)big('gobig','flow',f);return f}
 let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
   const A=st.arm;
-  if(A&&!running&&A.at-Date.now()<=0){st.arm=null;save();chime();cur=A.f;
+  if(A&&!running&&A.at-Date.now()<=0){st.arm=null;save();cur=A.f;
     const p=pick(cur);R={ord:12,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
   if(cur<0||!$('page').classList.contains('on'))return;
   cdFill();const a=armed();$('count').textContent=a?mmss(a.at-Date.now()):''};tickC();cdT=setInterval(tickC,250)}
@@ -493,6 +493,7 @@ function startRun(fresh){
   cancelAnimationFrame(sitRaf);sitRaf=requestAnimationFrame(sitLoop);
   $('run').classList.remove('fade');
   show('run');runHold.reset();
+  if(fresh){const D=R.only!=null?dayOn(R.f):null;rings(D&&Object.keys(D.done).length?2:3)} /* through the day, only the first practice opens the flow */
   clearInterval(tick);tick=setInterval(()=>step(),250);step(fresh);
 }
 /* a flow with a question in it (wave; Kevin, Dec 25): answered aloud, and nothing is timed until it is. A tap ends the recording
@@ -521,6 +522,7 @@ $('askTalk').onclick=async e=>{e.stopPropagation();if(opening||REC||!R||!R.ask)r
   if(m.way==='write'){askFace('type');$('askT').focus();return}if(!st_)return;
   const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));let r;
   try{r=new MediaRecorder(st_,type?{mimeType:type}:undefined)}catch(x){r=new MediaRecorder(st_)}
+  hush(); /* no bell in the recording */
   const V=REC={r,st:st_,parts:[],t0:performance.now(),m:S.meter(st_),said:false,raf:0};r.ondataavailable=x=>{if(x.data&&x.data.size)V.parts.push(x.data)};
   r.onstop=()=>recEnd(V);r.start(500);askFace('rec');
   const draw=t=>{if(REC!==V)return;const lv=V.m.level(),el=t-V.t0;if(lv>.35)V.said=true;$('askV').innerHTML=S.speak(Math.max(.08,lv),V.said?INK:GREY);
@@ -545,7 +547,7 @@ function backOpen(){const K=st.back;if(!K)return;const it=K.it,A=new Audio(),url
   const play=i=>{n=i;if(A.src!==url[i])A.src=url[i];A.currentTime=0;const p=A.play();cancelAnimationFrame(raf);
     const f=()=>{const t=performance.now()/1000;sg(i,A.paused?.5:.45+.4*Math.abs(Math.sin(t*5.3)*Math.sin(t*2.1)),INK);raf=requestAnimationFrame(f)};f();return p&&p.catch(()=>still())}; /* one player for both, so the touch that began the first lets the second play too */
   A.onended=()=>{const i=n,nx=V.find(k=>k>i&&url[k]);cancelAnimationFrame(raf);sg(i,.5,'#7e7971');if(nx==null){still();return}tm=setTimeout(()=>play(nx),900)};
-  $('bkL').onclick=async()=>{clearInterval(ringT);if(n>=0){A.pause();still();return}const k=V.find(i=>url[i]);if(k==null){await ready;return}session('playback');$('bkL').textContent='stop';play(k)};
+  $('bkL').onclick=async()=>{clearInterval(ringT);if(n>=0){A.pause();still();return}const k=V.find(i=>url[i]);if(k==null){await ready;return}hush();session('playback');$('bkL').textContent='stop';play(k)};
   $('bkGo').onclick=()=>{$('bkGo').onclick=null;A.pause();still();clearInterval(ringT);st.back=null;save();vDel();$('cover').classList.add('on');
     setTimeout(()=>{url.forEach(u=>u&&URL.revokeObjectURL(u));$('bk').classList.remove('on');renderPage();show('page');room();$('cover').classList.remove('on')},1400)}}
 /* wave together, one phone between two people (Kevin, Dec 25). name: side by side, eyes closed, a word or a few aloud, then the other, back
@@ -579,11 +581,11 @@ function rowTo(i){
 function step(fresh){
   if(R.ask&&$('ask').classList.contains('on'))return;
   let B=plan(),now=Date.now();
-  {const j=B.findIndex((x,k)=>x.ask&&!(R.ans&&R.ans[k]));if(j>=0&&now>=B[j].a){if(lastI>=0)chime();lastI=j;rowTo(j);askOpen(j,B[j].ask);return}}
+  {const j=B.findIndex((x,k)=>x.ask&&!(R.ans&&R.ans[k]));if(j>=0&&now>=B[j].a){if(lastI>=0)rings(2);lastI=j;rowTo(j);askOpen(j,B[j].ask);return}}
   let i=B.findIndex(x=>now<x.z);
   if(isFull()){i=R.ends.length;let moved=false;while(i<B.length&&!B[i].full&&now>=B[i].z){R.ends.push(B[i].z);i++;moved=true}
     if(moved){st.run=R;save();B=plan()}
-    if(i>=B.length){prac(-1);finish(false);return}
+    if(i>=B.length){prac(-1);finish(now-R.ends[R.ends.length-1]<5000);return}
     prac(B[i].full?i:-1)}
   if(i<0){finish(now-B[B.length-1].z<5000);return}
   /* a walk with noticings: a soft chime, and notice's sign for 30 seconds, k times spread through the walk */
@@ -597,31 +599,31 @@ function step(fresh){
     if(now<mid+Math.min(30000,(s.z-s.a)/4))SEC.lab='touch grass'}}
   if(i===lastI&&pk!==lastP){if(pk>=0)chime();lastP=pk}
   if(i!==lastI){lastP=pk;
-    /* a chime as each new section begins (not when reopened long after it began) */
-    if((lastI>=0||(!fresh&&now-B[i].a<5000&&i>0))&&!(window.referentTrack&&referentTrack.playing()))chime();
+    /* two bells as each new section begins (not when reopened long after it began) */
+    if((lastI>=0||(!fresh&&now-B[i].a<5000&&i>0))&&!(window.referentTrack&&referentTrack.playing()))rings(2);
     lastI=i;
     rowTo(i);
   }
 }
 function finish(ring){
   if(R&&asking()){const b=FLOWS[R.f].b,js=b.map((x,j)=>j).filter(j=>b[j][2]&&b[j][2].ask),it=js.map((j,k)=>({j,w:k?'at the end':'at the start',ms:R.voice&&R.voice[j]||0,note:R.note&&R.note[j]||''})).filter(x=>x.ms||x.note);if(it.length)st.back={q:b[js[0]][2].ask,it}}
-  clearInterval(tick);running=false;wake(false);prac(-1);
+  clearInterval(tick);running=false;wake(false);prac(-1);let whole=true;
   if(R&&R.only!=null){const D=dayOn(R.f);if(D){D.done[R.only]=Date.now();
-    if(nextJ(D,blocks(FLOWS[R.f],D.size,D.tog).b.length)<0)st.whole=(st.whole||0)+1}} /* a flow through the day is whole when its last practice is done */
+    whole=nextJ(D,blocks(FLOWS[R.f],D.size,D.tog).b.length)<0;if(whole)st.whole=(st.whole||0)+1}} /* a flow through the day is whole when its last practice is done */
   else if(R)st.whole=(st.whole||0)+1; /* complete flows, counted (Dec 22): one opens bloom and carry. A flow stopped early isn't counted */
   st.run=null;save();
   $('rrow').querySelectorAll('.s').forEach(e=>e.classList.remove('now'));
   $('run').classList.add('fade');setTimeout(()=>cancelAnimationFrame(sitRaf),1500);
-  if(ring){bell();bell(1.8);
-    /* rings again every 3 seconds, for up to a minute, until the screen is touched (as arrive does) */
-    let k=0;clearInterval(ringT);ringT=setInterval(()=>{if(++k>18||QUICK){clearInterval(ringT);return}bell()},3000)}
+  if(ring){const n=whole?3:2;rings(n);
+    /* the same bells again every 10 seconds, for up to a minute, until the screen is touched (as arrive does): far enough apart that they can be counted */
+    let k=0;clearInterval(ringT);ringT=setInterval(()=>{if(++k>5||QUICK){clearInterval(ringT);return}rings(n)},10000)}
   if(st.back){backOpen();const q=()=>{clearInterval(ringT);document.removeEventListener('pointerdown',q,true)};document.addEventListener('pointerdown',q,true);return} /* a touch quiets the bell; done leaves */
   const back=()=>{clearInterval(ringT);document.removeEventListener('pointerdown',back,true);
     $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');room();$('cover').classList.remove('on')},1400)};
   setTimeout(()=>document.addEventListener('pointerdown',back,true),800);
 }
 /* holding the big sign during a flow unwinds it and ends the flow, unrung */
-function stop(){if(R&&(R.ask||R.voice)){recStop(true);vDel()}prac(-1);try{referentTrack.stop()}catch(e){}clearInterval(tick);setTimeout(()=>cancelAnimationFrame(sitRaf),1500);running=false;wake(false);st.run=null;save();
+function stop(){hush();if(R&&(R.ask||R.voice)){recStop(true);vDel()}prac(-1);try{referentTrack.stop()}catch(e){}clearInterval(tick);setTimeout(()=>cancelAnimationFrame(sitRaf),1500);running=false;wake(false);st.run=null;save();
   $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');room();$('cover').classList.remove('on')},1400)}
 
 const goHold=holdOn($('holdF'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(()=>{goHold.reset();if(chosenF()<0)return;cur=chosenF();begin()},500)},6000); /* slow, 6 s: beginning a flow is meant (Kevin, Dec 21) */
@@ -647,11 +649,11 @@ function prac(j){
 const breakMs=()=>{try{const B=plan(),i=R.ends.length,n=B[i+1];return n&&!n.full?n.m*MIN:0}catch(e){return 0}};
 window.referentFlowMsg=m=>{if(!R||!isFull())return;const i=R.ends.length;
   if(m.touch){audio();try{const ms=breakMs();if(ms)referentTrack.prime(ms);referentTrack.stop()}catch(e){}}  /* the hold in the practice is a touch: the break's track is readied on it, as iPhone requires */
-  if(m.begin){R.pa=R.pa&&R.pj===i?R.pa:Date.now();R.pj=i;st.run=R;save();try{referentTrack.stop()}catch(e){}}
+  if(m.begin){hush();R.pa=R.pa&&R.pj===i?R.pa:Date.now();R.pj=i;st.run=R;save();try{referentTrack.stop()}catch(e){}}
   if(m.step!=null){R.pj=i;R.pstep=m.step;st.run=R;save()}
   if(m.done){R.ends.push(Date.now());R.pa=null;R.pj=null;R.pstep=0;st.run=R;save();
-    const B=plan();if(B[i+1]&&!B[i+1].full){try{referentTrack.start()}catch(e){}}  /* the break's bell is in a playing track, so it rings with the screen locked */
-    prac(-1);lastI=-1;step()}};
+    prac(-1);lastI=-1;step(); /* rings the change, or the end */
+    const B=R?plan():[];if(B[i+1]&&!B[i+1].full){try{referentTrack.start()}catch(e){}}}};  /* the break's bells are in a playing track, so they ring with the screen locked */
 document.addEventListener('pointerdown',()=>{try{if(referentTrack.playing()&&R&&isFull()){const B=plan();if(B[R.ends.length]&&B[R.ends.length].full)referentTrack.stop()}}catch(e){}},true);
 /* ---- the practice itself, as it looks in the app (Kevin, Dec 20): each section draws its own sit, animated; white
    fills in over the section's minutes, the way the hold drew it ---- */
@@ -737,14 +739,22 @@ $('name').onclick=()=>{if(running)return;if(EMBED&&($('list').classList.contains
 let ac=null,wl=null;
 function session(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
 function audio(){session('playback');try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+/* how many (Kevin, Dec 25): 2 begin and end a practice, 1, the softer chime, marks a switch inside it. A flow opens and closes with 3, and
+   between its practices 2 ring once, the end of one being the start of the next */
+/* every bell goes through one bus, so hush() can quiet the ones ringing and the ones still to come: before a recording starts, or when a practice is left.
+   bellAt: when the last of them is struck */
+let bus=null,bellAt=0;const GAP_S=1.8,BUS=()=>{if(!bus){bus=ac.createGain();bus.connect(ac.destination)}return bus};
+function hush(){if(!bus)return;const b=bus;bus=null;bellAt=0;try{b.gain.setTargetAtTime(0,ac.currentTime,.07);setTimeout(()=>b.disconnect(),900)}catch(e){}}
+function rings(n){if(Date.now()<bellAt)hush(); /* a quick tap onward: the new bells take over, so they never run into 4 */
+  for(let i=0;i<n;i++)bell(i*GAP_S);bellAt=Date.now()+(n-1)*GAP_S*1000}
 function bell(at){if(!ac)return;try{ac.resume();const n=ac.currentTime+(at||0);[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
-  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
-function chime(){if(!ac)return;try{ac.resume();const n=ac.currentTime;[[1176,.16,1.6],[2352,.04,2.6]].forEach(([f,a,d])=>{
+  o.connect(g).connect(BUS());o.start(n);o.stop(n+4.6)})}catch(e){}}
+function chime(){if(!ac)return;try{ac.resume();const n=ac.currentTime;bellAt=Date.now();[[1176,.16,1.6],[2352,.04,2.6]].forEach(([f,a,d])=>{
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+2.4/d);
-  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+2.5)})}catch(e){}}
+  o.connect(g).connect(BUS());o.start(n);o.stop(n+2.5)})}catch(e){}}
 const NOSLEEP='data:video/mp4;base64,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';
 let nsv=null;
 function noSleep(on){try{
