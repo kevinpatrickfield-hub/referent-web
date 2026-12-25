@@ -164,7 +164,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.04',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.05',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -295,7 +295,7 @@ const bare=g=>referentSign.svg(SN[g]); /* every sign at one stroke weight, from 
 const cpOf=id=>{const j=read('referent-home-'+id);return j?(j.cp||0):0};
 /* no stages (Kevin, Dec 22): 21 full days of a practice open the next. Anything open before stays open: what each rule
    said under 7 days is kept once, in H.kept, and from then on whatever has opened is kept there too, so nothing closes */
-const RKEY=()=>FT()?'referent-home-ft-rest':'referent-home-rest',RNEED=(j,d)=>FT()?20:j.from12&&d<j.from12?20:12; /* field test: know's own storage, one sit of 20 minutes (Kevin, Dec 23; as in rest.html) */
+const RKEY=()=>FT()?'referent-home-ft-rest':'referent-home-rest',RNEED=(j,d)=>FT()?12:j.from12&&d<j.from12?20:12; /* field test: know's own storage, one sit of 12 minutes (Kevin, Dec 25; it was 20, and a day done at 20 still counts; as in rest.html) */
 const LKEY=()=>FT()?'referent-home-ft-look':'referent-home-look'; /* field test: notice's own storage, one window a day (Kevin, Dec 24) */
 const restFull=()=>{const j=read(RKEY());return j?Object.keys(j.m||{}).filter(d=>j.m[d]>=RNEED(j,d)).length:0}; /* know: 12 minutes a day, 20 before the change (as in rest.html) */
 const was7={
@@ -437,7 +437,7 @@ const ftFull={arrive:()=>{const j=read(AKEY());return j?arrTotal(j):0},begin:bec
 window.referentFTDays=id=>FT()&&ftFull[id]?{n:Math.min(FT_DAYS[id],ftFull[id]()),of:FT_DAYS[id]}:null; /* 'for 7 days' on the about pages */
 /* two marks under a practice (Kevin, Dec 24): dots under its sign, how many today (arrive 3; none for once a day; become has its two bars instead); lines at the bottom, the days.
    The whole line in words is only on its about page: how long, how often, for how many days */
-const FT_LINE={arrive:'3m, 3 times a day',begin:'7m, 2 times a day',look:'1 instant, once daily',rest:'20m, once daily',name:'20m, once daily',ask:'30m, once daily'};
+const FT_LINE={arrive:'3m, 3 times a day',begin:'7m, 2 times a day',look:'1 instant, once daily',rest:'12m, once daily',name:'20m, once daily',ask:'30m, once daily'};
 window.referentFTLine=id=>FT_LINE[id]&&FT_DAYS[id]?FT_LINE[id]+', for '+FT_DAYS[id]+' days':'';
 window.referentDone=()=>APPS.map(a=>!!complete[a.id]()||FT()&&!!ftFull[a.id]&&ftFull[a.id]()>=FT_DAYS[a.id]); /* notice's 7 are in rule21 */
 /* done today (Dec 22): each practice's own day, in its own storage (with its test offset) */
@@ -536,7 +536,7 @@ window.referentDevLine=()=>document.body.classList.contains('nodev')?'':$('dev')
 window.referentDevOpen=()=>{$('dev').click()};
 /* one switch (Kevin, Dec 20): unlock everything = every practice open, each in a 10-second version, with complete today and next day under it */
 const dev=()=>!!(H.all&&H.tester);
-function setDev(on){H.all=on;H.tester=on;const was=FT();if(on)ftOn(true);if(FT()!==was)setTimeout(()=>{ftFresh();drawSigns();ftLabel();ftCupLoad();render()});save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];
+function setDev(on){if(on&&H.first){delete H.first;H.opened=1;firstCls();window.referentHome();setTimeout(()=>{ftFresh();render()})} /* unlocked during the first opening: that's over, so home is there to go to (Dec 25) */H.all=on;H.tester=on;const was=FT();if(on)ftOn(true);if(FT()!==was)setTimeout(()=>{ftFresh();drawSigns();ftLabel();ftCupLoad();render()});save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];
   const o=frames.orient;if(o)try{o.contentWindow.render()}catch(e){}render()}
 $('tDev').onclick=()=>setDev(!dev());
 /* all open, real time (Kevin, Dec 22: to go through the practices himself, one a day): every practice, flow and open unlocked,

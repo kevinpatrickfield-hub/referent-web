@@ -1,5 +1,5 @@
 /* cue.js: one small grey time cue at the bottom centre of a practice, on the line of its name (bottom left) and origin's
-   sign (bottom right): 3m, 7m, 1 instant, 20m, 30m (Kevin, Dec 24: "they don't need it anywhere else"). It shows and hides
+   sign (bottom right): 3m, 7m, 1 instant, 12m, 20m, 30m (Kevin, Dec 24: "they don't need it anywhere else"). It shows and hides
    with the corner name, so it's gone once the practice begins.  referentCue(text or function) */
 (()=>{let el=null,src=null;
   const tick=()=>{const n=document.getElementById('name');if(!el||!n)return;const D=document.documentElement,t=D.classList.contains('dl')&&!D.classList.contains('f1')?'':typeof src==='function'?src():src; /* the field test: only the very first arrive says its time; after that it's on the about page (Kevin, Dec 24) */if(el.textContent!==t)el.textContent=t||'';

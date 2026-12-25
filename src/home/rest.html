@@ -84,10 +84,10 @@ const EMB=window.parent!==window,TESTER=EMB&&!!parent.referentTester;
 function fit(){const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))}
 fit();addEventListener('resize',fit);
 const $=id=>document.getElementById(id);
-/* field test no. 1 (Kevin, Dec 23): know is one unbroken sit of 20 minutes a day, in its own storage so the everyday journey is
+/* field test no. 1 (Kevin, Dec 23): know is one unbroken sit of 12 minutes a day (20 until Dec 25; a day done at 20 still counts), in its own storage so the everyday journey is
    untouched. Change KNOW_FT to try other lengths (sits:2 makes it twice a day; then a lone sit is kept in J.part if the second is missed) */
 const FT=(()=>{try{return window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){return false}})();
-const KNOW_FT={min:20,sits:1};
+const KNOW_FT={min:12,sits:1};
 const K=FT?'referent-home-ft-rest':'referent-home-rest',MINS=[5,10,15,20,30,45,60],HOLD_MS=3000,SHORT_MS=10e3;
 /* the journey (Kevin, Dec 16): 3 checkpoints of 7 days in a row, two sits a day: 10, then 20, then 30 minutes.
    A missed day starts the current 7 again, keeping the checkpoints passed. After the 3rd, the minutes are yours.
@@ -302,6 +302,6 @@ lessonSync(false);
 render();
 }
 </script>
-<script>document.write('<script src="cue.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>referentCue(()=>{try{return parent.referentFT&&parent.referentFT()?'20m':'12m'}catch(e){return '20m'}});referentDayLines('rest')</script>
+<script>document.write('<script src="cue.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>referentCue('12m');referentDayLines('rest')</script>
 </body>
 </html>
