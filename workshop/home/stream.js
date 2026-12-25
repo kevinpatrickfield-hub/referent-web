@@ -67,6 +67,8 @@ window.referentStream={
   open(el){page=el;el.classList.add('sm');said='';el.querySelector('.w').dataset.h='';draw();
     if(!el.dataset.sm){el.dataset.sm=1;el.querySelector('.w').addEventListener('click',e=>{if(!el.classList.contains('sm'))return;const b=e.target.closest('button');if(!b)return;e.stopPropagation();b.dataset.n?vote(+b.dataset.n):b.dataset.a?note():none()})}
     pull();clearInterval(timer);timer=setInterval(()=>{if(!shown()){clearInterval(timer);return}if(!document.hidden)pull()},POLL)},
-  offered:()=>!!times().length,peek:pull};
+  offered:()=>!!times().length,peek:pull,
+  /* the line under its name in field: {t, w: a vote not yet given} */
+  when(){const c=chosen(),ts=times();if(!c)return ts.length?{t:'vote for the date',w:!S.none&&!ts.some(t=>t.mine)}:null;return {t:c.at<=Date.now()?'now':(new Date(c.at).toDateString()===new Date().toDateString()?'today':day(c.at,true))+', '+hour(c.at)}}};
 pull();
 })();
