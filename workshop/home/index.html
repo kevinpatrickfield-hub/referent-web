@@ -164,7 +164,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.97',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.98',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -617,7 +617,7 @@ $('tDrop').onclick=()=>{$('test').hidden=true;referentDroplet.tryDrop()};
 $('tDreamOpen').onclick=()=>{H.kept=H.kept||{};H.kept.dream=1;save();$('tDreamOpen').textContent='dream is open';try{const o=frames.orient;o&&o.contentWindow.render()}catch(e){}}; /* if dream closed on a phone that had it (Dec 22): open it again, and it stays open */
 /* what opens a grey thing (Kevin, Dec 22): a tap on any grey name says, in one line, what opens it. Each line is built
    from the same checks that do the opening, so they can't disagree; '' when it's open */
-const NAMEOF={arrive:'arrive',begin:'become',look:'notice',rest:'know',name:'name',ask:'express',witness:'witness'};
+const NAMEOF={arrive:'arrive',begin:'become',look:'notice',rest:'know',name:'name',ask:'speak',witness:'witness'};
 window.referentWhy=id=>{if(FT())return ftWhy(id);try{window.referentOpenInOrder();{const g=id==='arrive'?'':id==='witness'?'witness':(APPS.find(x=>x.id===id)||{}).after||id;if(waits.has(g))return 'Opens tomorrow.'}
   /* the practice as the verb, counting down (Kevin, Dec 22: "Arrive for 6 more days to open.") */
   const left=(V,n,total,one,many,first)=>{const r=Math.max(1,total-n);return n<=0?(first||`${V} for ${total} ${total===1?one:many} to open.`):`${V} ${V==='Complete'?'':'for '}${r} more ${r===1?one:many} to open.`.replace('  ',' ')};

@@ -12,8 +12,8 @@ const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localh
 const K='referent-workshop-meet',COPY=K.split('-')[1],MIN=6e4,LONG=30*MIN,EARLY=10*MIN,POLL=30e3;
 const WAYS=['solo','voice','face'];
 const SOLO=[['gaze','gaze'],['stream','pour'],['drift','drift'],['ask1','ask'],['echo','echo'],['follow','follow']];
-const FACE=[['gazet','gaze'],['notet','name'],['sharet','express'],['driftt','drift'],['askt','ask'],['echot','echo'],['followt','follow']];
-const VOICE=['name','dwell','drift','ask','echo','follow'],SHOW=p=>p==='dwell'?'express':p; /* the service knows express by its first name, dwell (Kevin renamed it Dec 24) */
+const FACE=[['gazet','gaze'],['notet','name'],['sharet','speak'],['driftt','drift'],['askt','ask'],['echot','echo'],['followt','follow']];
+const VOICE=['name','dwell','drift','ask','echo','follow'],SHOW=p=>p==='dwell'?'speak':p; /* the service knows speak by its first name, dwell (Kevin renamed it Dec 24) */
 let S={way:'voice',times:[],over:'',solo:'ask1',face:'notet'};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 let page=null,timer=0,busy=false,said='',at='',see=0,pg=0,skip=false; /* at: '' the list (or the time that's set) · 'offer'; see: the time being looked at; skip: past the one that's set, to the list */

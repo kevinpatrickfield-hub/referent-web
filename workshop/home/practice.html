@@ -155,7 +155,7 @@ const ASK=[["who would I most like to sit across a table from tonight, and why t
 const Q24=["what is something far away?", "what are you doing right now?", "what is something near?", "what are you holding?", "what do you hear?", "who is on your mind?", "what is moving?", "what do you want right now?", "what is still?", "what are you carrying today?", "what is touching you?", "what do you feel in your body?", "where is your breath?", "what are you afraid of?", "what are you feeling?", "who do you love?", "what are you thinking?", "what do you call yourself?", "what notices the thinking?", "what is left without your name?", "what is here before any thought?", "who is asking?", "what is this?", "who am I?"],Q12=["what is something far away?", "what are you doing right now?", "what do you hear?", "who is on your mind?", "what is still?", "what are you carrying today?", "where is your breath?", "what are you afraid of?", "what notices the thinking?", "what is left without your name?", "what is this?", "who am I?"];
 /* four patterns (share, echo, drift, feel) and three distinct practices (gaze, the stream, labeling); the 36 questions wait */
 const DEFAULTS=[
-  P('share','express','what is this?','',3,[S('respond',5),S('listen',5)]),
+  P('share','speak','what is this?','',3,[S('respond',5),S('listen',5)]),
   Object.assign(P('echo','echo','what is this?','',3,[S('respond',3),S('listen',3),S('reflect',2),S('listen',2),S('reflect',1),S('listen',1)]),{rp:0}),
   Object.assign(P('drift','drift',"what\u2019s on your mind?",'free associate',3,[S('respond',3),S('listen',3),S('quiet',3)],1),{pre:1,skip:true}),
   P('gaze','gaze','','',1,[S('quiet',12)]), /* 12 minutes (Kevin, Dec 23; it was 7) */
@@ -164,13 +164,13 @@ const DEFAULTS=[
   Object.assign(P('ask3','ask · set 3','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[2]}),
   P('stream','pour','','',3,[S('respond',7),S('quiet',3)]), /* no gap: pour runs on time alone and the microphone never opens, so 'nothing is recorded' holds (Kevin, Dec 22) */
   P('note','name',SIX,'',1,[S('note',20),S('listen',5),S('quiet',5)]),
-  P('dwell1','express','what is this?','',3,[S('respond',5),S('listen',5)]), /* dwell, in origin (Kevin, Dec 24): one question, three times: 5 minutes speaking, then the 5 played back once and deleted; what's left of the 5 is quiet. 30 minutes */
+  P('dwell1','speak','what is this?','',3,[S('respond',5),S('listen',5)]), /* dwell, in origin (Kevin, Dec 24): one question, three times: 5 minutes speaking, then the 5 played back once and deleted; what's left of the 5 is quiet. 30 minutes */
   P('name','name',SIX,'',1,[S('note',15),S('listen',3),S('quiet',2)]), /* name, in origin (Kevin, Dec 24): 20 minutes in all, as know's sit: 15 naming what comes up, a word at a time; 3 to see the words once; 2 of quiet */
-  P('sharew','express, written','what is this?','',3,[S('quiet',5),S('write',7)]),
-  Object.assign(P('sharev','express, with video','what is this?','',3,[S('respond',5),S('listen',5)]),{video:true}),
+  P('sharew','speak, written','what is this?','',3,[S('quiet',5),S('write',7)]),
+  Object.assign(P('sharev','speak, with video','what is this?','',3,[S('respond',5),S('listen',5)]),{video:true}),
   /* witness: together; A and B show whose turn it is */
   P('follow','follow, alone','','',1,[S('respond',30)]), /* witness, solo (Dec 24): its steps are in FT_LEN */
-  P('sharet','express, together','what is this?','',3,[S('a',5),S('b',5)]),
+  P('sharet','speak, together','what is this?','',3,[S('a',5),S('b',5)]),
   Object.assign(P('echot','echo, together','what matters most to you right now?','',2,[S('b',3),S('a',2),S('b',1),S('a',3),S('b',2),S('a',1)]),{rp:0}),
   P('driftt','drift, together',"what\u2019s on your mind?",'free associate',4,[S('a',3),S('quiet',1),S('b',3),S('quiet',1)]),
   P('followt','follow, together','what\u2019s here?','what\u2019s under that?',1,[S('a',4),S('b',2),S('a',4),S('b',2),S('a',4),S('b',4),S('a',2),S('b',4),S('a',2),S('b',4)]),
@@ -191,7 +191,7 @@ list.forEach(p=>{if(p.id==='stream')p.gap=0;if(p.id==='ask1')p.sound=1});
 ['ask1','askt'].forEach(id=>{const i=list.findIndex(p=>p.id===id),d=DEFAULTS.find(x=>x.id===id);if(i>=0&&!list[i].open)list[i]=clone(d)}); /* the 24 replace the 36 (Kevin, Dec 21) */  
 /* the new names reach a saved list, unless you renamed it yourself (Kevin, Dec 20): share is dwell, the stream is pour (follow stays follow, together), labeling and note are name */
 {const OLD={share:'share',stream:'the stream',note:'labeling',sharew:'share, written',sharev:'share, with video',sharet:'share, together',notet:'note, together'};
- list.forEach(p=>{if(OLD[p.id]&&p.name===OLD[p.id]){const d=DEFAULTS.find(x=>x.id===p.id);if(d)p.name=d.name}if(/^dwell(,|$)/.test(p.name)){const d=DEFAULTS.find(x=>x.id===p.id);if(d)p.name=d.name}})}  /* new presets reach a saved list */
+ list.forEach(p=>{if(OLD[p.id]&&p.name===OLD[p.id]){const d=DEFAULTS.find(x=>x.id===p.id);if(d)p.name=d.name}if(/^(dwell|express)(,|$)/.test(p.name)){const d=DEFAULTS.find(x=>x.id===p.id);if(d)p.name=d.name}})}  /* new presets reach a saved list */
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({list}))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -491,7 +491,7 @@ const FT_LEN={
   gaze:{rounds:3,steps:GAZE},gazet:{rounds:3,steps:GAZE}}; /* gaze here is witness's; dwell's stays 12 (ftLen) */
 const ftLen=p=>{let ft=false;try{ft=!FLOW&&window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}if(NOW_P==='witness')ft=!FLOW;return ft&&FT_LEN[p.id]&&(p.id!=='gaze'||NOW_P==='witness')?Object.assign({},p,clone(FT_LEN[p.id])):p};
 const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean).map(vx).map(ftLen);
-const NAMES={dwell1:'express',name:'name',gaze:'gaze',note:'name',stream:'pour',share:'express',echo:'echo',drift:'drift',ask1:'ask',follow:'follow'}; /* together, pour is follow: the listener asks what's under that (Kevin, Dec 20) */ /* Kevin, Dec 20: share is dwell, labeling is name */
+const NAMES={dwell1:'speak',name:'name',gaze:'gaze',note:'name',stream:'pour',share:'speak',echo:'echo',drift:'drift',ask1:'ask',follow:'follow'}; /* together, pour is follow: the listener asks what's under that (Kevin, Dec 20) */ /* Kevin, Dec 20: share is dwell, labeling is name */
 const NM=p=>NAMES[p.id]||NAMES[(NOW_P==='witness'?p.id.replace(/t$/,''):p.id).replace(/^ask$/,'ask1')]||String(p.name).replace(/, together$/,'');
 const NOTE={gaze:'a mirror'};const noteOf=p=>NOTE[p.id]||(NOW_P!=='witness'&&VER===2?'a real mirror':''); /* wonder's second version: each of the 7 in front of a real mirror (Kevin, Dec 21) */ /* a practice that needs something says so, briefly, by its time (Kevin, Dec 20) */
 const fm=p=>NOW_P==='witness'?noteOf(p):(p.sound?p.rounds+' questions':fmt(total(p))+'m')+(noteOf(p)?' · '+noteOf(p):'');
@@ -600,7 +600,7 @@ addEventListener('keydown',e=>{if(!document.body.classList.contains('picking'))r
    const st=()=>{if(!on)return;const f=Math.min(1,(performance.now()-t0)/HOLD);last=f;sDraw(f);FADE(f);if(f>=1){on=false;BUSY(true);$('stoneS').style.opacity=0;setTimeout(begin,900);return}raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)});
  const up=()=>{if(!on)return;on=false;cancelAnimationFrame(raf);const from=last,s0=performance.now();const bk=()=>{const q=Math.min(1,(performance.now()-s0)/400),f=from*(1-q);sDraw(f);FADE(f);if(q<1)requestAnimationFrame(bk)};requestAnimationFrame(bk)};
  ['pointerup','pointercancel','pointerleave'].forEach(v=>el.addEventListener(v,up));el.addEventListener('contextmenu',e=>e.preventDefault())}
-$('name').textContent=FLOW?'dissolve':NOW_P==='wonder'?'express':NOW_P; /* wonder is express in origin; it was dwell for a day (Kevin, Dec 24). Its ids and what's saved keep their old names */
+$('name').textContent=FLOW?'dissolve':NOW_P==='wonder'?'speak':NOW_P; /* wonder is speak in origin; it was dwell, then express, for a day each (Kevin, Dec 24). Its ids and what's saved keep their old names */
 if(!FLOW)nextVer();cur=chosenP()||PRAC()[0];room();sDraw(0);
 window.sketchEnter=()=>{};
 /* home's witness page (witness.js) says which practice, and whether alone or face to face; the room opens on it, ready to hold */

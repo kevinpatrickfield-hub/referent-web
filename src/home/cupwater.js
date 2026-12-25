@@ -35,5 +35,5 @@ window.referentCupWater=function(cv,o0){const paper=!!(o0&&o0.paper),INK=paper?'
       g.lineWidth=3.2;g.lineJoin=g.lineCap='round';g.strokeStyle=INK;g.stroke(CUP);g.restore();
       fa+=((want?1:0)-fa)*(1-Math.exp(-dt/.35));if(fa>.004&&F.length){g.save();g.translate(W/2,y0+AT*z);g.scale(z,z);g.globalAlpha=fa*(1-.65*((o&&o.dim)||0));for(const l of F){if(l.fill!=='none'){g.fillStyle=l.fill;g.fill(l.p)}if(l.stroke!=='none'){g.strokeStyle=l.stroke;g.lineWidth=l.w;g.lineCap=l.cap;g.lineJoin=l.join;g.stroke(l.p)}}g.restore()}if(!want&&fa<.004)on=0},
     face(n){n=referentCupWater.NAMES[n]?n:0;if(n===want)return;want=n;if(n&&n!==on){fa=0;put()}}}};
-/* the lessons, by number; express (it was dwell until Dec 24) is drawn as wonder, and open, the old last week, as bloom */
-referentCupWater.NAMES={1:'arrive',2:'become',3:'notice',4:'know',9:'name',5:'express',7:'flow',10:'droplet',6:'witness',11:'stream',12:'dream',13:'quale',8:'open'};referentCupWater.DRAWN={open:'bloom',express:'wonder'};
+/* the lessons, by number; speak (dwell, then express, until Dec 24) is drawn as wonder, and open, the old last week, as bloom */
+referentCupWater.NAMES={1:'arrive',2:'become',3:'notice',4:'know',9:'name',5:'speak',7:'flow',10:'droplet',6:'witness',11:'stream',12:'dream',13:'quale',8:'open'};referentCupWater.DRAWN={open:'bloom',speak:'wonder'};

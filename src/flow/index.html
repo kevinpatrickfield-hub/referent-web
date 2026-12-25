@@ -160,7 +160,7 @@ body.picking #pch{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}
   <div id="go"><div class="big" id="gobig"></div></div>
   <div id="pbox"><div id="pline"></div><div id="seq"></div><div id="total"></div></div>
   <div id="pch"><div id="sizes"></div>
-    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="wm"><span data-m="speak">speak</span><span data-m="write">write</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">express</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="mv"><span data-v="0">walk</span><span data-v="1">stretch</span><span data-v="2">tidy</span></div><div class="sw" id="qq"><span class="on"></span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div></div>
+    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="wm"><span data-m="speak">speak</span><span data-m="write">write</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">speak</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="mv"><span data-v="0">walk</span><span data-v="1">stretch</span><span data-v="2">tidy</span></div><div class="sw" id="qq"><span class="on"></span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div></div>
   <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
   <div id="nmrow"></div>
   <div id="rseq"></div>
@@ -259,9 +259,9 @@ function blocks(f,size,tog){
   return {b,br};
 }
 /* what a block is, for the schedule: a practice by its name (wonder by which of its 7), a become between sits by what you do */
-const WN7=['gaze','name','pour','drift','ask','express','echo','gaze'];
-const FULL_ID={gaze:'gaze',name:'note',pour:'stream',drift:'drift',ask:'ask1',express:'share',echo:'echo'}; /* wonder's practices by the names the flow shows */
-const WIT7=['gaze','name','express','echo','drift','ask','follow']; /* witness's seven, as its picker names them */
+const WN7=['gaze','name','pour','drift','ask','speak','echo','gaze'];
+const FULL_ID={gaze:'gaze',name:'note',pour:'stream',drift:'drift',ask:'ask1',speak:'share',echo:'echo'}; /* wonder's practices by the names the flow shows */
+const WIT7=['gaze','name','speak','echo','drift','ask','follow']; /* witness's seven, as its picker names them */
 const MOVES=['walk','stretch','tidy'];
 function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
   if(f.wit&&x[0]==='witness')return WIT7[pick(FLOWS.indexOf(f)).wp||0];
@@ -294,8 +294,8 @@ let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
  if([r,d].some(x=>was(x,'clear')&&x.ord===6)){FLOWS[4].b=FLOWS[4].b.slice(1);FLOWS[4].wn=['pour','pour','pour','gaze']}
  if([r,d].some(x=>was(x,'wander'))){const W=FLOWS.find(x=>x.n==='wander');W.b=rep(3,[['notice',3,{k:1}],['become',7]]);delete W.wn;delete W.bn;delete W.lay}}/* begun before the grids were made symmetric (Dec 24): finishes as it began */ /* begun before the noticing was added (Dec 24): finishes without it */
 {const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&r.ord===3){f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',7]];f.full=0}}
-{const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&r.ord===2){f.full=0;f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',7]];f.wn=['gaze','name','express','echo','drift','ask','pour','gaze']}}
-{const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&!r.ord){f.full=0;f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',30],['become',5],['wonder',7]];f.wn=['gaze','express','echo','drift','ask','pour','name','gaze']}}
+{const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&r.ord===2){f.full=0;f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',7]];f.wn=['gaze','name','speak','echo','drift','ask','pour','gaze']}}
+{const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&!r.ord){f.full=0;f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',30],['become',5],['wonder',7]];f.wn=['gaze','speak','echo','drift','ask','pour','name','gaze']}}
 st.pick=st.pick||{};           /* per flow: size, together, timeless */
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 const pick=i=>{const p=(st.pick[i]=st.pick[i]||{size:0,tog:0,tl:0});if(p.day==null)p.day=0;return p};
@@ -563,7 +563,7 @@ const SIT={
 };
 /* the 7 root questions, as wonder and witness have them (Kevin, Dec 21); gaze, name and pour ask nothing */
 const SEVEN=['what is this?','who am I?','who is in control?','what is life?','what is another?','where am I from?','what do I desire?'];
-const ROOTW={express:'what is this?',echo:'who am I?',drift:'what is life?'},ROOTT={express:'what is another?',echo:'what do I desire?',drift:'who is in control?',follow:'where am I from?'};
+const ROOTW={speak:'what is this?',echo:'who am I?',drift:'what is life?'},ROOTT={speak:'what is another?',echo:'what do I desire?',drift:'who is in control?',follow:'where am I from?'};
 function qNow(){if(!SEC||!R)return '';const l=SEC.lab||SEC.n;if(['gaze','name','pour'].includes(l))return '';
   if(R.q!=null&&R.q>=0)return SEVEN[R.q];const t=SEC.n==='witness';return (t?ROOTT:ROOTW)[l]||'what is this?'}
 const qText=()=>{const q=qNow();return q?`<text y="47" text-anchor="middle" font-size="5" font-style="italic" fill="#8a8784" font-family="-apple-system,Helvetica,sans-serif">${esc(q)}</text>`:''};
