@@ -3,7 +3,7 @@
    leaving partway keeps your place. A talk begins with one arrive (Kevin, Dec 24): the first touch opens arrive for one sit, and after its bell the talk
    begins by itself. Going on after a rest doesn't ask again. The waiting talk's own sign is on the front of the cup. Once heard to the end, the cup empties, says when the next talk opens, and the talk is kept
    under it as week 1 talk, to hear again (Kevin, Dec 24); going back to one asks for no arrive. Talks that weren't heard wait in the cup, the oldest first.
-   A droplet's talk, once Kevin puts it in the cup, is under it too, for everyone, as droplet no.1 talk (Kevin, Dec 25); it never fills the cup.
+   A droplet's talk, once Kevin puts it in the cup, is under it too, for everyone, as drop no.1 talk (Kevin, Dec 25); it never fills the cup.
    What leaves the phone: only the asking for the talk. No one is told who has heard it.
    For home: referentCup.state() 'full' or 'empty', next() when the next comes out (or null), open(), busy(), and the event 'referent-cup' when any of it changes.
    Saved here (referent-home-cup): which talks were heard, which one is waiting on its sit (due) or has had it (sat), the place in one partly heard, and the last list the service gave. */
@@ -40,7 +40,7 @@ const when=at=>{const d=new Date(at);return d.toLocaleDateString('en-US',{weekda
 /* the heard ones, by week, counted from the first talk's Sunday; past 3, only week 4, in rows, so 12 fit */
 const wk=E.querySelector('.wk'),week=t=>Math.round((Date.parse(t.day)-Date.parse(S.talks[0].day))/6048e5)+1;
 function weeks(){const h=cur||hold?[]:S.talks.filter(t=>S.heard[t.take]).concat(S.drops||[]);wk.classList.toggle('on',!!h.length);if(!h.length)return;const k=h.map(t=>t.take).join();if(wk.dataset.k===k)return;wk.dataset.k=k;const m=h.length>3;
-  wk.classList.toggle('m',m);wk.style.gridTemplateColumns=`repeat(${h.length>9?4:m?3:1},auto)`;wk.innerHTML='';h.forEach(t=>{const b=document.createElement('button');b.textContent=t.drop?(m?'droplet '+t.no:'droplet no.'+t.no+' talk'):'week '+week(t)+(m?'':' talk');b.setAttribute('aria-label',t.drop?'hear the talk from droplet no.'+t.no:'hear week '+week(t)+' talk again');b.onclick=e=>{e.stopPropagation();if(cur||hold)return;over=false;play(t);weeks()};wk.append(b)})}
+  wk.classList.toggle('m',m);wk.style.gridTemplateColumns=`repeat(${h.length>9?4:m?3:1},auto)`;wk.innerHTML='';h.forEach(t=>{const b=document.createElement('button');b.textContent=t.drop?(m?'drop '+t.no:'drop no.'+t.no+' talk'):'week '+week(t)+(m?'':' talk');b.setAttribute('aria-label',t.drop?'hear the talk from drop no.'+t.no:'hear week '+week(t)+' talk again');b.onclick=e=>{e.stopPropagation();if(cur||hold)return;over=false;play(t);weeks()};wk.append(b)})}
 function look(end){const t=waiting(),n=next();weeks();if(end&&t){line('');return}line(!t?(n?'next talk will open\n'+when(n):failed&&!S.talks.length?'can’t reach it right now':S.talks.length?'':'the next one isn’t set yet'):S.at[t.take]?'touch anywhere to go on':'touch anywhere to listen')}
 const left=()=>{if(over)return 0;const t=cur?cur.t:waiting();return t?1-Math.min(1,(cur?place():S.at[t.take]||0)/t.samples):0};
 function frame(n){if(!shown())return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000||0);last=n;level+=(left()-level)*(1-Math.exp(-dt/.6));dim*=Math.exp(-dt/.5);const t=over?null:cur?cur.t:waiting();C.face(t?t.lesson:0);C.draw(level<.002?0:level,cur&&cur.on?cur.P.level():0,dt,{dim})}

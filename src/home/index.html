@@ -127,8 +127,8 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
         <button id="tGather" hidden>gather</button> <!-- the old circle gather, off the menu (Kevin, Dec 22) -->
         <button id="tPhoto"></button>
         <button id="tTalk"></button>
-        <button id="tInvite">droplets: I was invited</button>
-        <button id="tDrop">try droplets, with your voice</button>
+        <button id="tInvite">drops: I was invited</button>
+        <button id="tDrop">try drops, with your voice</button>
         <button id="tPair">witness for two</button>
         <button id="tDreamOpen">open dream</button>
         <span class="nm tSamH">sample gallery</span><span><button class="tSam" data-c="7">7 s</button> <button class="tSam" data-c="10">10 s</button> <button class="tSam" data-c="20">20 s</button></span>
@@ -166,7 +166,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.12',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.15',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -612,7 +612,7 @@ window.referentCupOpen=()=>{if(H.all)return true;return keptOr('cup',window.refe
 window.referentBloomToday=k=>k==='droplet'&&referentDroplet.today(); /* what in bloom is done today (incense adds its own) */
 window.referentTalk=()=>referentDroplet.page();window.referentTalkWhen=()=>referentDroplet.when(); /* bloom's page: its droplet, and when the next one is */
 /* a rehearsal (Dec 22): a short droplet Kevin starts from speak.html; only phones with this switch on can see it, and it doesn't count */
-{const lab=()=>{$('tTalk').textContent='droplets rehearsal: '+(referentDroplet.rehearsal()?'on':'off')};lab();$('tTalk').onclick=()=>{referentDroplet.rehearse(!referentDroplet.rehearsal());lab()}}
+{const lab=()=>{$('tTalk').textContent='drops rehearsal: '+(referentDroplet.rehearsal()?'on':'off')};lab();$('tTalk').onclick=()=>{referentDroplet.rehearse(!referentDroplet.rehearsal());lab()}}
 $('tInvite').onclick=()=>{$('test').hidden=true;referentDroplet.invited()};
 $('tPair').onclick=()=>{location.href='pair.html'}; /* witness for two (Dec 23): two phones, a shared word, live voices while held */
 $('tDrop').onclick=()=>{$('test').hidden=true;referentDroplet.tryDrop()};
@@ -628,7 +628,7 @@ window.referentWhy=id=>{if(FT())return ftWhy(id);try{window.referentOpenInOrder(
   if(id==='bloom')return window.referentBloomOpen()?'':left('Arrive',arrD(),BLOOM.arriveDays,'day','days');
   if(id==='droplet')return window.referentDropletOpen()?'':incenseIn()?left('Incense',poemsRead(),OPENS.dropletPoems,'day','days') /* "a few words", not poems (Kevin, Dec 23); one a day, so a count of days */:left('Arrive',arrD(),OPENS.dropletArrive,'day','days');
   if(id==='incense')return window.referentIncenseOpen()?'':incenseIn()?left('Arrive',arrD(),OPENS.incenseArrive,'day','days'):'Coming soon.';
-  if(id==='cup')return window.referentCupOpen()?'':times('Complete',dropletsDone(),OPENS.cupDroplets,OPENS.cupDroplets===1?'Complete a droplet to open.':`Complete ${OPENS.cupDroplets} droplets to open.`,'droplet','droplets');
+  if(id==='cup')return window.referentCupOpen()?'':times('Complete',dropletsDone(),OPENS.cupDroplets,OPENS.cupDroplets===1?'Complete a drop to open.':`Complete ${OPENS.cupDroplets} drops to open.`,'drop','drops');
   if(id==='carry')return window.referentCarryOpen()?'':times('Wonder',wonN(),7,'Wonder all 7 ways to open.','way','ways');
   if(id==='stream')return window.referentStreamOpen()?'':times('Flow',flowsWhole(),OPENS.streamFlows,OPENS.streamFlows===1?'Flow once to open.':`Flow ${OPENS.streamFlows} times to open.`,'time','times');
   if(id==='dream')return window.referentDreamOpen()?'':times('Flow',flowsWhole(),OPENS.dreamFlows,OPENS.dreamFlows===1?'Flow once to open.':`Flow ${OPENS.dreamFlows} times to open.`,'time','times');
@@ -726,7 +726,7 @@ window.referentFieldGo=(k,el)=>{const back=()=>FROMO?toOrigin():$('ftField').onc
   if(k==='witness'){if(!window.referentFieldState('witness')){const s=el&&el.querySelector('span');if(s){const t=s.textContent,w=FT()?ftWhy('witness'):'';if(!w)return;s.textContent=w;setTimeout(()=>{s.textContent=t},2200)}return}
     ftPage(referentSign.svg('witness','#f6ecda'),'witness','',true);referentWitness.open($('ftPage'));const out=()=>{if(referentWitness.back()){FTBACK=out;referentBk()}else back()};out.word=()=>referentWitness.deep()?'witness':FROMO?'origin':'field';FTBACK=out;return} /* solo · voice · face, and voice's times: witness.js */
   if(k==='reflect'){ftPage(referentSign.svg('reflect','#f6ecda'),'reflect','',true);try{referentField.open($('ftPage'),'r')}catch(e){}FTBACK=back;return} /* reflect (Kevin, Dec 24): the group's questions and notes, and ask · note, first in field's line */
-  if(k==='droplet'){ftPage(referentSign.svg('droplet','#f6ecda'),'droplet','',true);referentDrop.open($('ftPage'));FTBACK=back;return} /* its two doors, and the droplet itself: drop.js */
+  if(k==='droplet'){ftPage(referentSign.svg('droplet','#f6ecda'),'drop','',true);referentDrop.open($('ftPage'));FTBACK=back;return} /* its two doors, and the droplet itself: drop.js */
   if(k==='stream'){ftPage(referentSign.svg('stream','#f6ecda'),'stream','',true);referentStream.open($('ftPage'));FTBACK=back;return} /* its words, and choosing a time for it, are in stream.js */
   if(k==='qa'){ftQAPage();FTBACK=back}};
 /* Quale Academy's page (Kevin, Dec 24), a placeholder for now: its sign just before the name, on the name's line, the line under it, and coming soon. Kevin's drawn flower (quale-flower.svg) is off for now */
