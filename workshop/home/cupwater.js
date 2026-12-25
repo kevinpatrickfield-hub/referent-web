@@ -8,8 +8,8 @@ window.referentCupWater=function(cv,o0){const paper=!!(o0&&o0.paper),INK=paper?'
   const CUP=new Path2D('M-32 -18.8A32 14.5 0 1 1 32 -18.8A32 14.5 0 1 1 -32 -18.8ZM-32 -18.8C-32 23.5 -26 33.2 0 33.2S32 23.5 32 -18.8');
   let W=0,H=0,D=1,z=1,y0=0,t=0,lv=0,since=0,rings=[];
   const F=document.createElementNS('http://www.w3.org/2000/svg','svg');F.setAttribute('viewBox','-32 -32 64 64');F.setAttribute('aria-hidden','true');F.style.cssText='position:absolute;pointer-events:none;overflow:visible;opacity:0';cv.after(F);let on=0,want=0,fa=0;
-  /* every sign fits the same small space on the front, under the rim */
-  const put=()=>{const n=referentCupWater.NAMES[want],d=referentCupWater.DRAWN[n]||n;F.innerHTML='<g>'+(n==='quale'?referentSign.academy(INK,0,.85):referentSign.day(d,INK,false)||referentSign.g(d,INK))+'</g>';const b=F.firstChild.getBBox();if(!b.width)return;const k=Math.min(27/(b.width+5),18/(b.height+5));F.firstChild.setAttribute('transform',`translate(0 14) scale(${k.toFixed(4)}) translate(${(-b.x-b.width/2).toFixed(2)} ${(-b.y-b.height/2).toFixed(2)})`);on=want};
+  /* every sign fits the same small space on the front, under the rim: a maker's mark, well under half what it was (Kevin, Dec 24) */
+  const put=()=>{const n=referentCupWater.NAMES[want],d=referentCupWater.DRAWN[n]||n;F.innerHTML='<g>'+(n==='quale'?referentSign.academy(INK,0,.85):referentSign.day(d,INK,false)||referentSign.g(d,INK))+'</g>';const b=F.firstChild.getBBox();if(!b.width)return;const k=Math.min(11.5/(b.width+5),7.7/(b.height+5));F.firstChild.setAttribute('transform',`translate(0 14) scale(${k.toFixed(4)}) translate(${(-b.x-b.width/2).toFixed(2)} ${(-b.y-b.height/2).toFixed(2)})`);on=want};
   const size=()=>{W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=H*D;z=Math.min(H*.3,280,W*.46)/66;y0=H*.4;F.style.width=F.style.height=64*z+'px';F.style.left=W/2-32*z+'px';F.style.top=y0-32*z+'px'};addEventListener('resize',size);size();
   return {size,on:(x,y)=>Math.abs(x-W/2)<z*38&&Math.abs(y-y0)<z*40,
     draw(share,voice,dt,o){t+=dt;lv+=(voice-lv)*(1-Math.exp(-dt/(voice>lv?.05:.22)));

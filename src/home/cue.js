@@ -24,13 +24,3 @@ window.referentDayLines=id=>{let ok=null;try{ok=parent!==window&&parent.referent
       requestAnimationFrame(()=>[...el.children].forEach((i,j)=>{i.style.background=j<d.n?'#faf9f6':'#4a4845'}))}
     el.style.opacity=c.dataset.o||'0';if(c.style.top)el.style.top=(parseFloat(c.style.top)-72)+'px'};
   setInterval(tick,250);tick()};
-
-/* how many today, as arrive's dots: a small row right under the sign (Kevin, Dec 24). A done one is white, the next has a white rim.
-   referentTodayDots(practice's id, how far below the middle), on the 360 × 413 page, so it scales with the sign */
-window.referentTodayDots=(id,y)=>{const get=()=>{try{return parent!==window&&parent.referentFTToday?parent.referentFTToday(id):null}catch(e){return null}};if(!get())return;
-  const el=document.createElement('div');el.id='tdots';el.setAttribute('role','img');el.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translateY('+y+'px);display:flex;gap:5.8px;pointer-events:none;z-index:2;transition:opacity .8s ease';
-  (document.getElementById('stage')||document.body).appendChild(el);let was='';
-  const tick=()=>{const d=get();if(!d)return;const o=document.body.classList.contains('busy')?'0':'1';if(el.style.opacity!==o)el.style.opacity=o;const k=d.n+'/'+d.of;if(k===was)return;was=k;el.setAttribute('aria-label',d.n+' of '+d.of+' today');
-    while(el.children.length<d.of){const i=document.createElement('i');i.style.cssText='box-sizing:border-box;width:6.6px;height:6.6px;border-radius:50%;border:1px solid #4a4845;transition:background 1.4s ease,border-color 1.4s ease';el.appendChild(i)}
-    [...el.children].forEach((i,j)=>{i.style.background=j<d.n?'#faf9f6':'transparent';i.style.borderColor=j<=d.n?'#faf9f6':'#4a4845'})};
-  setInterval(tick,250);tick()};

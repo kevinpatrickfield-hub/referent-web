@@ -1,7 +1,8 @@
 /* the cup (Kevin, Dec 23): the weekly talk. Kevin records it in the field guide and it comes out on its Sunday, at 6 in the evening (referent-light, droplet/src/talks.js).
-   Full: a talk is waiting. Touch anywhere but the cup and it plays, once; the water goes down as it does, and moves with the voice. Touch again to rest;
+   Full: a talk is waiting. Touch anywhere but the cup and it plays; the water goes down as it does, and moves with the voice. Touch again to rest;
    leaving partway keeps your place. A talk begins with one arrive (Kevin, Dec 24): the first touch opens arrive for one sit, and after its bell the talk
-   begins by itself. Going on after a rest doesn't ask again. The waiting talk's own sign is on the front of the cup. Once heard, the cup is empty until the next. Talks that weren't heard wait, the oldest first.
+   begins by itself. Going on after a rest doesn't ask again. The waiting talk's own sign is on the front of the cup. Once heard to the end, the cup empties, says when the next talk opens, and the talk is kept
+   under it as week 1 talk, to hear again (Kevin, Dec 24); going back to one asks for no arrive. Talks that weren't heard wait in the cup, the oldest first.
    What leaves the phone: only the asking for the talk. No one is told who has heard it.
    For home: referentCup.state() 'full' or 'empty', next() when the next comes out (or null), open(), busy(), and the event 'referent-cup' when any of it changes.
    Saved here (referent-home-cup): which talks were heard, which one is waiting on its sit (due) or has had it (sat), the place in one partly heard, and the last list the service gave. */
@@ -23,21 +24,28 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll();if
 
 /* ---- the page ---- */
 const E=document.createElement('section');E.id='cup';E.setAttribute('aria-label','cup');
-E.innerHTML=`<canvas aria-hidden="true"></canvas><p class="ln" aria-live="polite"></p><span class="nm">cup</span><button class="ast" aria-label="back">${referentSign.svg('origin','#9a9a9a')}</button>`;
+E.innerHTML=`<canvas aria-hidden="true"></canvas><p class="ln" aria-live="polite"></p><div class="wk"></div><button class="nm" aria-label="about the cup">cup</button><button class="ast" aria-label="back">${referentSign.svg('origin','#9a9a9a')}</button>`;
 const css=document.createElement('style');css.textContent=`#cup{position:fixed;left:0;right:0;top:0;height:var(--sh,100%);z-index:30;background:#000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s ease,visibility 0s .6s;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #cup.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .6s ease}#cup canvas{position:absolute;left:0;top:var(--dn,0px);width:100%;height:100%}
 #cup .ln{position:absolute;left:30px;right:30px;top:calc(66% + var(--dn,0px));margin:0;text-align:center;font-size:16px;line-height:1.5;color:#918e8a;transition:opacity .6s ease}
-#cup .nm{position:absolute;left:0;bottom:var(--sb,0px);height:54px;padding-left:14px;display:flex;align-items:center;transform:scale(var(--k,1));transform-origin:0 100%;font-size:12px;color:#8a8784}
+#cup .ln{white-space:pre-line}#cup .wk{position:absolute;left:24px;right:24px;bottom:calc(var(--sb,0px) + 58px);display:grid;justify-content:center;justify-items:center;opacity:0;pointer-events:none;transition:opacity .6s ease}#cup .wk.on{opacity:1;pointer-events:auto}#cup .wk button{background:none;border:0;padding:0 12px;min-height:40px;font:inherit;font-size:16px;color:#faf9f6;cursor:pointer;white-space:nowrap}#cup .wk.m button{min-height:32px;font-size:14.5px;padding:0 6px;min-width:62px}
+@media(max-height:700px){#cup .ln{top:calc(62% + var(--dn,0px));font-size:15px}#cup .wk button{min-height:34px}#cup .wk.m button{min-height:28px}}
+#cup .nm{background:none;border:0;padding:0 14px;cursor:pointer;font-family:inherit;position:absolute;left:0;bottom:var(--sb,0px);height:54px;display:flex;align-items:center;transform:scale(var(--k,1));transform-origin:0 100%;font-size:12px;color:#8a8784}
 #cup .ast{position:absolute;right:0;bottom:var(--sb,0px);width:58px;height:54px;padding:0;display:flex;align-items:center;justify-content:center;transform:scale(var(--k,1));transform-origin:100% 100%;background:none;border:0;cursor:pointer}#cup .ast svg{display:block;width:30px;height:30px;overflow:visible} /* the corners stand exactly where home's do (#bk, #out), so nothing shifts between arrive and the cup */`;
 const ln=E.querySelector('.ln');let C=null,raf=0,last=0,level=0,dim=0,lt=0;
 const shown=()=>E.classList.contains('on');
 function line(x){if(ln.dataset.t===x)return;ln.dataset.t=x;clearTimeout(lt);if(!ln.textContent){ln.textContent=x;ln.style.opacity=1;return}ln.style.opacity=0;lt=setTimeout(()=>{ln.textContent=x;ln.style.opacity=1},600)}
-const when=at=>{const d=new Date(at);if(d.toDateString()===new Date(now()).toDateString())return d.toLocaleTimeString('en-US',{hour:'numeric',minute:d.getMinutes()?'2-digit':undefined}).toLowerCase().replace(/\s/g,'');const far=at-now()>6*864e5;return d.toLocaleDateString('en-US',far?{weekday:'long',month:'long',day:'numeric'}:{weekday:'long'}).toLowerCase()};
-function look(end){const t=waiting(),n=next();line(end||!t?(n?'until '+when(n):failed&&!S.talks.length?'can’t reach it right now':end?'':'the next one isn’t set yet'):S.at[t.take]?'touch anywhere to go on':'touch anywhere to listen. it plays once.')}
+const when=at=>{const d=new Date(at);return d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:d.getMinutes()?'2-digit':undefined}).toLowerCase().replace(/\s/g,'')}; /* always the date and the time (Kevin, Dec 24) */
+/* the heard ones, by week, counted from the first talk's Sunday; past 3, only week 4, in rows, so 12 fit */
+const wk=E.querySelector('.wk'),week=t=>Math.round((Date.parse(t.day)-Date.parse(S.talks[0].day))/6048e5)+1;
+function weeks(){const h=cur||hold?[]:S.talks.filter(t=>S.heard[t.take]);wk.classList.toggle('on',!!h.length);if(!h.length)return;const k=h.map(t=>t.take).join();if(wk.dataset.k===k)return;wk.dataset.k=k;const m=h.length>3;
+  wk.classList.toggle('m',m);wk.style.gridTemplateColumns=`repeat(${h.length>9?4:m?3:1},auto)`;wk.innerHTML='';h.forEach(t=>{const b=document.createElement('button');b.textContent='week '+week(t)+(m?'':' talk');b.setAttribute('aria-label','hear week '+week(t)+' talk again');b.onclick=e=>{e.stopPropagation();if(cur||hold)return;over=false;play(t);weeks()};wk.append(b)})}
+function look(end){const t=waiting(),n=next();weeks();if(end&&t){line('');return}line(!t?(n?'next talk will open\n'+when(n):failed&&!S.talks.length?'can’t reach it right now':S.talks.length?'':'the next one isn’t set yet'):S.at[t.take]?'touch anywhere to go on':'touch anywhere to listen')}
 const left=()=>{if(over)return 0;const t=cur?cur.t:waiting();return t?1-Math.min(1,(cur?place():S.at[t.take]||0)/t.samples):0};
 function frame(n){if(!shown())return;raf=requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000||0);last=n;level+=(left()-level)*(1-Math.exp(-dt/.6));dim*=Math.exp(-dt/.5);const t=over?null:cur?cur.t:waiting();C.face(t?t.lesson:0);C.draw(level<.002?0:level,cur&&cur.on?cur.P.level():0,dt,{dim})}
 function open(){if(shown())return;if(!C)C=referentCupWater(E.querySelector('canvas'));C.size();over=false;level=left();ln.textContent='';ln.dataset.t='';if(!hold)look();E.classList.add('on');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);poll()}
 function close(){stop();drop();E.classList.remove('on');tell()}
+E.querySelector('.nm').onclick=e=>{e.stopPropagation();if(hold)return;window.referentLesson('cup');setTimeout(close,700)}; /* its about page, as every practice's word opens its own */
 E.querySelector('.ast').onclick=e=>{e.stopPropagation();close()};
 E.onclick=e=>{if(C.on(e.clientX,e.clientY)){dim=1;return}if(cur)cur.on?rest():go();else if(!over&&!hold&&waiting())begin(waiting())}; /* the cup is never the button: touching it only dims it */
 
@@ -59,7 +67,7 @@ function go(){cur.on=true;cur.P.ctx.resume();wake(true);line('')}
 function rest(){cur.on=false;cur.P.ctx.suspend();wake(false);keep();line('touch anywhere to go on')}
 function stop(){if(!cur)return;keep();const c=cur;cur=null;clearInterval(c.timer);c.P.close();wake(false)}
 function play(t){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} /* so it's heard with the phone on silent */
-  const from=Math.max(0,Math.floor((S.at[t.take]||0)-(S.at[t.take]?2*RATE:0))),c=cur={t,from,fed:from,P:ready||referentVoice.player(),on:true,ticks:0,dry:0,still:0};ready=null;wake(true);line('');let getting=false; /* a couple of seconds again, after a pause */
+  const from=Math.max(0,Math.floor((S.at[t.take]||0)-(S.at[t.take]?2*RATE:0))),c=cur={t,from,fed:from,P:ready||referentVoice.player(),on:true,ticks:0,dry:0,still:0};ready=null;wake(true);line('');weeks();let getting=false; /* a couple of seconds again, after a pause */
   c.timer=setInterval(async()=>{if(cur!==c)return;if(++c.ticks%10===0)keep();
     if(c.on&&c.P.ctx.state!=='running'){if(++c.still>8){c.still=0;rest()}return}c.still=0; /* a call, or the phone put the sound away */
     const a=c.P.ahead();if(c.fed>=t.samples){if(a<.05)end(c);return}
@@ -68,7 +76,8 @@ function play(t){try{if(navigator.audioSession)navigator.audioSession.type='play
     try{const r=await fetch(SERVER+'/talks/hear/'+t.take+'/'+n+'?'+ZONE,{cache:'no-store'});if(r.status===404){if(cur===c){S.talks=S.talks.filter(x=>x!==t);stop();delete S.at[t.take];save();poll()}return}if(!r.ok)throw r;
       const b=new Uint8Array(await r.arrayBuffer()).subarray(c.fed-n*PART);if(cur!==c)return;if(!b.length)throw r;for(let i=0;i<b.length;i+=RATE)c.P.push(b.subarray(i,i+RATE),.25);c.fed+=b.length}
     catch(e){await new Promise(z=>setTimeout(z,1500))}finally{getting=false}},200)}
-function end(c){over=true;S.heard[c.t.take]=1;delete S.at[c.t.take];delete S.sat[c.t.take];save();stop();tell();look(true);poll()}
+function end(c){over=true;S.heard[c.t.take]=1;delete S.at[c.t.take];delete S.sat[c.t.take];save();stop();tell();look(true);poll();
+  if(waiting())setTimeout(()=>{if(!over||cur||!shown())return;over=false;look()},4000)} /* another one waiting: the cup stands empty a moment, then fills with it */
 
 document.head.append(css);document.body.append(E);poll();
 window.referentCup={state,next,open,close,sat,back,leave,due:()=>!!S.due,busy:()=>shown(),reset(){stop();drop();S={heard:{},at:{},sat:{},due:null,talks:S.talks,next:S.next};save();tell()}};

@@ -9,6 +9,7 @@ const css=document.createElement('style');css.textContent=`#cd{position:absolute
 #cd svg.c{position:absolute;overflow:visible;transform:rotate(-90deg)}#cd .p{transition:stroke-dashoffset 2.4s cubic-bezier(.4,0,.3,1),stroke 1.2s ease}
 #cd .t{position:absolute;left:0;right:0;top:calc(var(--st,0px) + var(--dn,0px) + 28px + 44px*var(--k,1));text-align:center;font-size:calc(29.5px*var(--k,1));line-height:1.2;color:${INK};transition:opacity .9s ease;white-space:nowrap}
 #cd .t svg{width:calc(44px*var(--k,1));height:calc(44px*var(--k,1));margin:0 calc(6px*var(--k,1)) 0 0;vertical-align:calc(-6px*var(--k,1));overflow:visible}
+#cd .t .no{font-size:.75em;color:#8a8784}
 #cd .w{position:absolute;left:0;right:0;bottom:calc(var(--sb,0px) + 19px*var(--k,1));text-align:center;font-size:calc(14px*var(--k,1));line-height:1.2;color:#8a8784;transition:opacity .9s ease}#cd.shut .t,#cd.shut .w{opacity:0}`;document.head.append(css);
 let E=null,O=null,shown=null,closing=false,pre=0;
 const el=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
@@ -17,7 +18,7 @@ const n=(x,w)=>x+' '+w+(x===1?'':'s');
 function words(l){if(l>=2*DAY&&l<WEEK)return n(Math.floor(l/DAY),'day');if(l<HOUR)return n(Math.max(1,Math.floor(l/MIN)),'minute');if(l<2*DAY)return n(Math.floor(l/HOUR),'hour');
   return new Date(Date.now()+l+12*HOUR).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}).toLowerCase()}
 async function build(){E=document.createElement('section');E.id='cd';E.innerHTML='<div class="t"></div><svg class="c" aria-hidden="true"></svg><div class="w" aria-live="polite"></div>';
-  E.querySelector('.t').innerHTML=O.field+'field test no.1';O.stage.append(E);E.onclick=()=>{if(pre)step()};draw();await place()}
+  E.querySelector('.t').innerHTML=O.field+'field <span class="no">test no.1</span>';O.stage.append(E);E.onclick=()=>{if(pre)step()};draw();await place()}
 /* arrive's circle, where its own page draws it */
 async function place(){const f=O.arrive();await f.ready;if(!E)return;let r=null;
   for(let i=0;i<60;i++){try{const c=f.contentDocument.getElementById('winLine'),m=c.getScreenCTM(),b=f.getBoundingClientRect(),s=O.stage.getBoundingClientRect(),q=+c.getAttribute('r'),w=+c.getAttribute('stroke-width');if(m&&m.a>0&&b.width){r={x:m.e+b.left-s.left,y:m.f+b.top-s.top,r:q*m.a,w:w*m.a};break}}catch(e){}await new Promise(z=>setTimeout(z,50))}
