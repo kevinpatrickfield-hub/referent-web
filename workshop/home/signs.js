@@ -101,7 +101,17 @@ const PROG={
    A sit sets the phone's audio to 'playback', so its bell rings in silent mode. On iPhone that setting belongs to the whole
    app, not to one page, and while it holds, the microphone is refused (InvalidStateError) until the app is closed. So it is
    set for speaking first. The next sit sets 'playback' again for itself */
-function mic(what){const as=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}},ask=()=>navigator.mediaDevices.getUserMedia(what||{audio:true});
+/* one page asks for all of them (Kevin, Dec 24: "much more seamless"). iPhone remembers a yes only for the page that asked, only until the app is closed, and only
+   for some minutes once the microphone is off. Each practice is a page of its own inside home, so each one asked again. Now home does the asking and hands
+   the microphone over. It's still closed as soon as a page is done with it, and home closes it itself if that page goes away first */
+const LIVE=new Set();let asking=0;const sess=(w,t)=>{try{if(w.navigator.audioSession)w.navigator.audioSession.type=t}catch(e){}};
+window.referentMicHost=async(what,frames)=>{asking++;let st;try{st=await navigator.mediaDevices.getUserMedia(what)}finally{asking--}
+  if(frames.length){LIVE.add(st);const T=setInterval(()=>{const all=st.getTracks();if(frames.some(f=>!f.isConnected))all.forEach(t=>t.stop());
+    if(all.every(t=>t.readyState==='ended')){clearInterval(T);LIVE.delete(st);if(!LIVE.size&&!asking)sess(window,'playback')}},500)} /* and the bell rings on silent again */
+  return st};
+function host(){let w=window;const frames=[];try{while(w.parent!==w&&w.parent.referentMicHost){frames.push(w.frameElement);w=w.parent}}catch(e){}return {w,frames}}
+async function media(what){const h=host(),st=await h.w.referentMicHost(what,h.frames);if(h.w!==window)window.addEventListener('pagehide',()=>st.getTracks().forEach(t=>t.stop()),{once:true});return st}
+function mic(what){const h=host(),as=t=>{sess(window,t);if(h.w!==window)sess(h.w,t)},ask=()=>media(what||{audio:true});
   as('play-and-record');return ask().catch(e=>{if(!e||e.name!=='InvalidStateError')throw e;as('auto');return ask()})}
 /* micOr(o): mic(), with a way out of every problem (Kevin, Dec 23: nobody should feel trapped when recording fails). Every page that records
    uses it. If the microphone doesn't open, a page says what's wrong in plain words, with "try again", "write instead" where writing is possible, and a
@@ -157,5 +167,5 @@ function fitSign(svg,fill){try{if(svg.querySelector('[data-s=name]')&&svg.closes
    today, they dim first and light again */
 const count=(c,f,done)=>[-31,0,31].map((x,i)=>{const a=Math.max(0,Math.min(1,(f-.04-i*.32)/.09)),b=done?Math.max(a,1-f/.04):a,o=(.27+.73*b).toFixed(3);
   return `<g opacity="${o}">${done?D(c,x,0,10):OW(c,x,0,7.7,4.6)}</g>`+(done||!a?'':`<g opacity="${a.toFixed(3)}">${D(c,x,0,10)}</g>`)}).join('');
-window.referentSign={FIELD,count,mark:(n,c)=>`<svg viewBox="-20 -26 40 52" aria-hidden="true">${G[n]?G[n](c||'#faf9f6'):''}</svg>`, /* ask and note in their own small box */fit:fitSign,academy:(c,n,s)=>academySign(c||'#faf9f6',n||0,s||.74),meter,mic,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#faf9f6',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
+window.referentSign={FIELD,count,mark:(n,c)=>`<svg viewBox="-20 -26 40 52" aria-hidden="true">${G[n]?G[n](c||'#faf9f6'):''}</svg>`, /* ask and note in their own small box */fit:fitSign,academy:(c,n,s)=>academySign(c||'#faf9f6',n||0,s||.74),meter,mic,media,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#faf9f6',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
 })();

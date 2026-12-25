@@ -26,7 +26,8 @@
 body{color:var(--ink);font:17px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0}button{cursor:pointer;color:var(--grey);transition:color .4s ease}button:hover,button:focus-visible,button.w{color:var(--ink);outline:none}p{margin:0}
 svg{display:block;overflow:visible}
-section{position:fixed;inset:0;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .6s ease,visibility 0s .6s}section.on{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .8s ease .25s}
+/* one page has gone before the next comes (Kevin, Dec 24: the cup "shrinks everything"): two pages of signs of different sizes, half seen at once, looked like one shrinking into the other */
+section{position:fixed;inset:0;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .4s ease-in-out,visibility 0s .4s}section.on{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .5s ease-in-out .42s,visibility 0s .42s}
 /* sized for a laptop (Kevin, Dec 24: to see it clearly): --s follows the window, so everything grows and shrinks together; everything sits on the middle line */
 :root{--s:clamp(.72px,min(.1112vh,.0694vw),1.25px)}
 .bl,.br{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);padding:14px;font-size:calc(20*var(--s))}.bl{left:18px}.br{right:18px}

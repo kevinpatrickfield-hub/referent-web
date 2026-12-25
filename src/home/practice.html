@@ -366,7 +366,7 @@ $('beginBtn').addEventListener('click',()=>{unlock();begin()});
 const devQuick=()=>{if(FLOW&&QS_.has('quick'))return true;try{const T=top;return T!==window&&!!T.referentTester&&!!(T.referentAllOn&&T.referentAllOn())}catch(e){return false}}; /* top: inside a flow, the app is two frames up */
 async function begin(){
   gapS=+cur.gap||0;seq=flatten(cur);idx=FLOW?Math.min(FROM,seq.length-1):0;toFlow({begin:1});startStep.first=true;startStep.n=0;running=true;buildDial();$('run').classList.add('on');
-  WR=writing(cur);writes=[];$('wt').value='';noMic=false;if(!WR&&seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound)))){if(!await micOn(true))noMic=true;else micOff()}
+  WR=writing(cur);writes=[];$('wt').value='';noMic=false;if(!WR&&seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound)))){if(!await micOn(true))noMic=true;else if(!needsMic(seq[idx]))micOff()} /* already open for a first step that needs it: not opened twice */
   if(running){startStep();requestAnimationFrame(frame)}}
 const needsMic=s=>(WR&&s.kind!=='gaze')?false:s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec||gapS>0||!!cur.sound));
 function showQ(r){const q=cur.qs?cur.qs[Math.min(r,cur.qs.length-1)]:(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').classList.toggle('long',q.length>40);$('q').classList.toggle('xlong',q.length>85);$('q').classList.toggle('xxlong',q.length>130)}

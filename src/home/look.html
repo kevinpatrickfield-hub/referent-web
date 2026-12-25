@@ -390,7 +390,7 @@ function FADE(p){if(document.body.classList.contains('busy'))return;['name','how
 async function openCam(){
   camOpen=true;BUSY(true);$('cBack').hidden=true;if(FT)try{parent.referentBusy(false)}catch(e){} /* field test (Kevin, Dec 24): one window a day, so until the picture is taken origin's sign stays, and leaving keeps the day */ /* once a window opens, the only way out is to notice (Kevin, Dec 19) */
   $('camMsg').textContent='';vfDraw(0);
-  const VID={facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},gum=c=>navigator.mediaDevices.getUserMedia(c);
+  const VID={facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},gum=c=>window.referentSign?referentSign.media(c):navigator.mediaDevices.getUserMedia(c);
   /* camera and microphone asked for together, one prompt; the microphone is kept for the words after the photo (Kevin, Dec 21) */
   const got=DARK?Promise.resolve(null):navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?(voiceOK()?referentSign.mic({video:VID,audio:true}):gum({video:VID,audio:false})).catch(()=>gum({video:VID,audio:false})).then(s=>s,()=>null):Promise.resolve(null);
   // locked in: the stone fades and the corners grow out into the window (Kevin, Dec 19)
