@@ -8,8 +8,10 @@ const RATE=24000,FULL=600,LONGEST=44*60,PART=240000; /* a full cup is 10 minutes
 /* the lessons by number. A recording is saved, here and on the service, under its number, so a number never changes what it means.
    WEEKS is the order they show in: one stage a week for 12 weeks (Kevin, Dec 24); to change the order, only WEEKS changes. wonder is dwell
    now, under wonder's number; name (9), droplet (10), stream (11), dream (12) and taste (13, the closing talk; quale until Dec 24) are new;
+   witness has two weeks (Kevin, Dec 25), a talk for each: receive (6; one speaks, the other receives in silence), then echo (14). Droplet left the lessons: it's its own thing, every
+   other Sunday. If something was recorded under 10, it still shows, last;
    open, the old last week, only shows if something was recorded for it */
-const NAMES=referentCupWater.NAMES,WEEKS=[1,2,3,4,9,5,7,10,6,12,11,13],OPEN=8;let ORDER=WEEKS;
+const NAMES=referentCupWater.NAMES,WEEKS=[1,2,3,4,9,5,7,6,14,12,11,13],OLD=[10,8];let ORDER=WEEKS;
 const TALK='cup'; /* the talks' sign: a cup (Kevin, Dec 23); the drop is only for live Sundays */
 const INK='#6b3322'; /* ink on paper: guide.html's --ink */
 const TUFT=referentSign.svg('field',INK); /* from signs.js */ /* home's own (FT_FIELD) */
@@ -144,7 +146,7 @@ function line(){if(page!=='rec')return;let x='';const t=cur;
   else if(t.day)x=isOut(t)?'it’s out, since '+named(t.sent):t.sent===t.day?named(t.day):named(t.day)+(trouble==='words'?'':trouble==='away'?'<br>it’s safe here, and goes when the service can be reached.':' · on its way'+(pct&&!t.sent?', '+pct+'%':''));
   set(R('.say'),x)}
 function setTop(){const e=R('.top'),l=NAMES[lesson];C.face(lesson);if(e.dataset.h===l)return;e.dataset.h=l;e.textContent=l;e.style.opacity=1} /* its sign is on the cup, and only there (Kevin, Dec 24) */
-function show(){ORDER=of(OPEN).length?WEEKS.concat(OPEN):WEEKS;if(page==='home')home();if(page==='field')field();if(page==='reflect'&&window.guideReflect)guideReflect.draw();if(page==='stream'&&window.guideStream)guideStream.draw();if(page==='droplet'&&window.guideDroplet)guideDroplet.draw();if(page==='witness'&&window.guideWitness)guideWitness.draw();if(page==='incense'&&window.guideIncense)guideIncense.draw();if(page==='talks')talks();if(page==='takes')takes();if(page!=='rec')return;const t=cur,need=t&&trouble==='words'&&(t.day!==t.sent||t.back),out=t&&isOut(t);
+function show(){ORDER=WEEKS.concat(OLD.filter(i=>of(i).length));if(page==='home')home();if(page==='field')field();if(page==='reflect'&&window.guideReflect)guideReflect.draw();if(page==='stream'&&window.guideStream)guideStream.draw();if(page==='droplet'&&window.guideDroplet)guideDroplet.draw();if(page==='witness'&&window.guideWitness)guideWitness.draw();if(page==='incense'&&window.guideIncense)guideIncense.draw();if(page==='talks')talks();if(page==='takes')takes();if(page!=='rec')return;const t=cur,need=t&&trouble==='words'&&(t.day!==t.sent||t.back),out=t&&isOut(t);
   setTop(t);line();
   set(R('.acts'),s==='rec'?'':s==='play'?B('stop','stop'):!t?'':need?`<form><input type="password" autocomplete="current-password" placeholder="${tried?'those aren’t the words':'your words'}" aria-label="your words"></form>`:t.back?'':
     t.day?(B('listen','listen')+(out?'':B('day','another sunday'))+B('redo','record it again')+B('back','take it back')):B('go','go on')+B('listen','listen')+B('over','start over')+B('keep','keep it for a sunday',1));
@@ -175,7 +177,7 @@ function field(){const no=window.guideStream&&guideStream.no&&guideStream.no(),d
   const h=head('tuft','field','where we meet.')+'<div class="col">'+x.map(([k,g,l,m,on])=>`<button class="f" data-k="${k}"${on?'':' disabled'}><i class="sg">${sign(g)}</i><b>${l}</b><span>${m}</span></button>`).join('')+'</div><button class="bl">back</button>',el=$('#field');
   if(el.h===h)return;el.h=h;el.innerHTML=h;fit(el); /* drawn again only when something changed, so a sign never flickers */
   $('#field .bl').onclick=()=>go('home');document.querySelectorAll('#field .f').forEach(b=>b.onclick=()=>go(b.dataset.k))}
-function talks(){$('#talks').innerHTML=head(TALK,'cup')+'<div class="grid">'+ORDER.map((id,i)=>{const t=best(id),l=NAMES[id];const w=id===OPEN?l:'week '+(i+1);return `<button class="wk${t?' got':''}" data-n="${id}" aria-label="${w}, ${l}${!t?'':t.day?', '+named(t.day):', recorded'}"><i class="sg">${sign(l,!!(t&&t.day))}</i>${w}</button>`}).join('')+'</div><button class="bl">back</button>';fit($('#talks'));
+function talks(){$('#talks').innerHTML=head(TALK,'cup')+'<div class="grid">'+ORDER.map((id,i)=>{const t=best(id),l=NAMES[id];const w=OLD.includes(id)?l:'week '+(i+1);return `<button class="wk${t?' got':''}" data-n="${id}" aria-label="${w}, ${l}${!t?'':t.day?', '+named(t.day):', recorded'}"><i class="sg">${sign(l,!!(t&&t.day))}</i>${w}</button>`}).join('')+'</div><button class="bl">back</button>';fit($('#talks'));
   $('#talks .bl').onclick=()=>go('home');document.querySelectorAll('#talks .wk').forEach(b=>b.onclick=()=>pick(+b.dataset.n))}
 function pick(n,t){lesson=n;note='';redo=null;s='rest';let o={};try{o=JSON.parse(localStorage.getItem(CUR))||{}}catch(e){}cur=t||of(n).find(x=>x.id===o[n])||best(n)||null;shown=0;['.top','.say','.acts','.time'].forEach(q=>{const e=R(q);clearTimeout(e.t);e.innerHTML='';e.dataset.h='';e.style.opacity=1});remember();go('rec');if(words)sync()}
 let sure='';
