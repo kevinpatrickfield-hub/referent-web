@@ -14,7 +14,7 @@
 <style>
 /* referent · begin, the iPhone version of the Light Phone tool (light-list). Keep the two in step:
    VERSION here, versionName in light-list's tool/lighttool.toml. */
-:root{color-scheme:dark;--bg:#000;--ink:#f6ecda;--grey:#888075;--info:#7e7971;--dim:#49443d;--row:92px}
+:root{color-scheme:dark;--bg:#000;--ink:#f4dfba;--grey:#8e7f69;--info:#847866;--dim:#4c4437;--row:92px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#000}
 body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -45,18 +45,18 @@ html.dl #openDays,html.dl #rowLines{visibility:hidden} /* the field test counts 
 /* today's 5, alone in the middle: 40 tall, 14 apart, 24 from the sides */
 #list{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;z-index:3}
 .thing{position:relative;height:40px;font-size:14px;border:1.5px solid var(--grey);touch-action:none;border-radius:4px;text-align:left;transition:opacity .6s ease,border-color .6s ease}
-.thing.blank{border-color:rgba(136,128,117,.45)}
+.thing.blank{border-color:rgba(142,127,105,.45)}
 /* written but not yet set: dashed, the words grey, until the screen is held */
 .thing.draft{border-style:dashed;color:var(--grey)}
-.thing.later{border-style:dotted;border-color:rgba(136,128,117,.55);pointer-events:none}.thing.later .w{visibility:hidden} /* still to come today: dotted, empty, waiting (Kevin, Dec 21) */
+.thing.later{border-style:dotted;border-color:rgba(142,127,105,.55);pointer-events:none}.thing.later .w{visibility:hidden} /* still to come today: dotted, empty, waiting (Kevin, Dec 21) */
 .thing .w{position:absolute;inset:0;display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thing .w span{overflow:hidden;text-overflow:ellipsis}
 /* the fill: a dark grey (a little brighter than before, so you can see where it's at), rounded like the bar */
-.thing .f{position:absolute;inset:-1.5px;border-radius:4px;background:#3b3833;color:#888075;clip-path:inset(0 100% 0 0 round 4px);transition:clip-path .5s linear}
+.thing .f{position:absolute;inset:-1.5px;border-radius:4px;background:#3e382e;color:#8e7f69;clip-path:inset(0 100% 0 0 round 4px);transition:clip-path .5s linear}
 .thing .f .w{inset:1.5px}
 .thing.run .f{color:var(--ink)}
 .thing.done .f{clip-path:inset(0 0 0 0 round 4px)}
-.thing.done{border-color:#3b3833}
+.thing.done{border-color:#3e382e}
 /* the hold: the grey outline itself turns white from the left, or drains from the right */
 .thing svg{position:absolute;left:-1.5px;top:-1.5px;width:calc(100% + 3px);height:calc(100% + 3px);pointer-events:none;overflow:visible;clip-path:inset(0 100% 0 0)}
 .thing svg rect{fill:none;stroke:var(--ink);stroke-width:2}
@@ -65,9 +65,9 @@ html.dl #openDays,html.dl #rowLines{visibility:hidden} /* the field test counts 
 #name,#how{z-index:7!important}
 /* the corners: ? bottom left, the name bottom right */
 #how{position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:3;touch-action:none}
-#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(136,128,116,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
+#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(142,127,104,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
 body.fresh #how span{color:var(--ink)}
-#write .ex{margin:10px 20px 0;color:#686259;font-size:13px;line-height:1.5;transition:opacity .4s ease}#write .ex.off{opacity:0}
+#write .ex{margin:10px 20px 0;color:#6d6250;font-size:13px;line-height:1.5;transition:opacity .4s ease}#write .ex.off{opacity:0}
 #name{position:absolute;bottom:0;right:2px;padding:12px 12px;z-index:3;color:var(--info);font-size:12px;transition:opacity .9s ease}
 #name.hide span{opacity:0}
 #name span{transition:opacity .9s ease}
@@ -96,7 +96,7 @@ body.fresh #how span{color:var(--ink)}
 #grid{display:block;margin:0 auto 18px;width:min(350px,100%);height:auto}
 .poem{margin:40px 0 30px}.poem p{font-size:17px;line-height:1.55;color:var(--ink);margin:0}.rday{margin-top:18px}.rday .d{color:var(--info);font-size:13px}.rday div{font-size:16px;margin-top:2px}
 #again{display:block;margin:34px auto 10px;border:1px solid var(--grey);border-radius:22px;padding:12px 22px;font-size:14px;position:relative;overflow:hidden}
-#again i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(246,236,218,.2)}
+#again i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(244,223,186,.2)}
 #hint{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.97);display:flex;align-items:center;justify-content:center;padding:32px;text-align:center}
 .hbox{max-width:300px}.hbox p{margin:0 0 22px;font-size:19px;line-height:1.5}.hbox b{font-weight:500}
 .hbox .sub{color:var(--grey);font-size:16px}.hbox .ok{color:var(--dim);font-size:13px;margin:10px 0 0}
@@ -112,7 +112,7 @@ body.fresh #how span{color:var(--ink)}
 html.in #stage{outline:none}
 #howBody{overflow:hidden;display:flex;flex-direction:column;justify-content:center}
 #hDots{display:flex;justify-content:center;gap:9px;height:14px;align-items:center}
-#hDots i{width:6px;height:6px;border-radius:3px;background:rgba(136,128,117,.4)}#hDots i.on{background:var(--ink)}
+#hDots i{width:6px;height:6px;border-radius:3px;background:rgba(142,127,105,.4)}#hDots i.on{background:var(--ink)}
 /* the hold that begins another journey fills the rounded shape itself */
 #again i{border-radius:22px}
 body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease} /* during a practice the corners go; its sign is the only one on screen (Kevin, Dec 19) */
@@ -126,10 +126,10 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 <main id="stage" aria-label="referent · become">
   <div id="stoneBox">
     <svg id="stone" viewBox="-6 0 712 960" aria-hidden="true">
-      <g transform="translate(370 480) scale(2.5) translate(-350 -370)"><circle id="light" cx="350" cy="370" r="96" fill="#f6ecda"/>
+      <g transform="translate(370 480) scale(2.5) translate(-350 -370)"><circle id="light" cx="350" cy="370" r="96" fill="#f4dfba"/>
       <g id="lines" stroke-width="19.4" stroke-linecap="round">
-        <g id="baseLines"><line x1="210" y1="440" x2="396.7" y2="440" stroke="#49443d"/><line x1="256.7" y1="370" x2="443.3" y2="370" stroke="#49443d"/><line x1="303.3" y1="300" x2="490" y2="300" stroke="#49443d"/></g>
-        <line class="lit" x1="210" y1="440" x2="396.7" y2="440" stroke="#f6ecda" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/><line class="lit" x1="256.7" y1="370" x2="443.3" y2="370" stroke="#f6ecda" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/><line class="lit" x1="303.3" y1="300" x2="490" y2="300" stroke="#f6ecda" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/> <!-- become: 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20); the hold draws them from the bottom up -->
+        <g id="baseLines"><line x1="210" y1="440" x2="396.7" y2="440" stroke="#4c4437"/><line x1="256.7" y1="370" x2="443.3" y2="370" stroke="#4c4437"/><line x1="303.3" y1="300" x2="490" y2="300" stroke="#4c4437"/></g>
+        <line class="lit" x1="210" y1="440" x2="396.7" y2="440" stroke="#f4dfba" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/><line class="lit" x1="256.7" y1="370" x2="443.3" y2="370" stroke="#f4dfba" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/><line class="lit" x1="303.3" y1="300" x2="490" y2="300" stroke="#f4dfba" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/> <!-- become: 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20); the hold draws them from the bottom up -->
       </g>
     </svg>
   </div>
@@ -144,14 +144,14 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 </main>
 
 <section id="write" class="page" hidden>
-  <div class="bar"><button id="wBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#f6ecda" stroke-width="1.8"/></svg></button><div class="t" id="wTitle"></div><span></span></div>
+  <div class="bar"><button id="wBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#f4dfba" stroke-width="1.8"/></svg></button><div class="t" id="wTitle"></div><span></span></div>
   <input id="wIn" maxlength="60" autocomplete="off" autocorrect="on" autocapitalize="none" enterkeyhint="next" aria-label="one simple thing">
   <div class="ex" id="wEx"></div>
   <button class="go" id="wGo">NEXT</button>
 </section>
 
 <section id="howPage" class="page framed" hidden>
-  <div class="bar"><button id="hBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#f6ecda" stroke-width="1.8"/></svg></button><span></span><span></span></div>
+  <div class="bar"><button id="hBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#f4dfba" stroke-width="1.8"/></svg></button><span></span><span></span></div>
   <div class="howbody" id="howBody" style="position:relative"></div>
   <div class="hdots" id="hDots"></div>
   <div class="ver" id="ver"></div>
@@ -342,8 +342,8 @@ window.finishNow=()=>{if(J.run)finishTimer();else{if(!J.start)J.start=today();co
 window.completeDay=()=>{if(!J.start)return;const l=editToday();l.forEach((x,i)=>{if(!x.t.trim())x.t='thing '+(i+1);x.d=true});J.ever=true;if(!J.set.includes(today()))J.set.push(today());save();render(true)};
 /* the new sign (Dec 23): the bars fill as the day's actions are done: the first fills the bottom bar, the second the other two */
 function nsBars(){const n=J.start?todayList().slice(0,THINGS).filter(x=>x.d).length:0,on=n>=THINGS?3:n>0?1:0;
-  if(FTB){[...document.querySelectorAll('#baseLines line')].forEach((l,k)=>{l.setAttribute('stroke',k<n?'#f6ecda':'#49443d');l.style.transition='stroke 1.6s ease'});return} /* at rest a bar is gray or white: the two bars are today's two (Kevin, Dec 24) */
-  [...document.querySelectorAll('#baseLines line')].forEach((l,k)=>{l.setAttribute('stroke',k<on?'#f6ecda':'#49443d');l.style.transition='stroke 1.6s ease'})}
+  if(FTB){[...document.querySelectorAll('#baseLines line')].forEach((l,k)=>{l.setAttribute('stroke',k<n?'#f4dfba':'#4c4437');l.style.transition='stroke 1.6s ease'});return} /* at rest a bar is gray or white: the two bars are today's two (Kevin, Dec 24) */
+  [...document.querySelectorAll('#baseLines line')].forEach((l,k)=>{l.setAttribute('stroke',k<on?'#f4dfba':'#4c4437');l.style.transition='stroke 1.6s ease'})}
 function render(instant){checkpoint();nsBars();
   if(J.learned===false&&J.start&&completeAt(0)){J.learned=true;save()}
   syncVis(instant);
@@ -424,15 +424,15 @@ function layout(m,instant){
   /* hollow, and each fills white once its thing is done today (Kevin, Dec 24), as home's sign does over the day: a black line inside
      each grey one leaves its outline, and a white one over it marks it done */
   const NS='http://www.w3.org/2000/svg',mk=(id,c,w)=>{const g=document.createElementNS(NS,'g');g.id=id;G.forEach(q=>{const l=document.createElementNS(NS,'line');set(l,G.indexOf(q));l.setAttribute('stroke',c);if(w)l.setAttribute('stroke-width',w);g.appendChild(l)});return g};
-  const bl=document.getElementById('baseLines');bl.after(mk('ftHollow','#000',4));document.getElementById('ftHollow').after(mk('ftDone','#f6ecda'));
+  const bl=document.getElementById('baseLines');bl.after(mk('ftHollow','#000',4));document.getElementById('ftHollow').after(mk('ftDone','#f4dfba'));
   [...document.querySelectorAll('#ftDone line')].forEach(l=>{l.setAttribute('pathLength','1');l.setAttribute('stroke-dasharray','1');l.style.strokeDashoffset='1';l.style.transition='stroke-dashoffset .5s linear'});
   /* the words sit with their lines: the first (lower) line's below it, the second's above; the line fills white over its 7 minutes */
   const st=document.createElement('style');st.textContent=`body.ftb #list{inset:0;transform:none;display:block;pointer-events:none!important}
    body.ftb .thing{position:absolute;border:0;background:none;height:auto;pointer-events:auto;border-radius:0}
    body.ftb .thing.later{pointer-events:none}
    body.ftb .thing .f,body.ftb .thing svg{display:none}
-   body.ftb .thing .w{inset:auto;left:50%;transform:translateX(-50%);width:min(300px,86vw);height:24px;justify-content:center;padding:0;font-size:14px;color:#888075;transition:color .9s ease}
-   body.ftb .thing.run .w{color:#f6ecda}body.ftb .thing .w{transition:color .9s ease,opacity .9s ease}body.ftb .thing.done .w{opacity:0}`; /* the words are there only once a bar is chosen, until it's done (Kevin, Dec 24) */
+   body.ftb .thing .w{inset:auto;left:50%;transform:translateX(-50%);width:min(300px,86vw);height:24px;justify-content:center;padding:0;font-size:14px;color:#8e7f69;transition:color .9s ease}
+   body.ftb .thing.run .w{color:#f4dfba}body.ftb .thing .w{transition:color .9s ease,opacity .9s ease}body.ftb .thing.done .w{opacity:0}`; /* the words are there only once a bar is chosen, until it's done (Kevin, Dec 24) */
   document.head.appendChild(st);document.body.classList.add('ftb');
   window.addEventListener('resize',()=>{if(window.ftPaint)ftPaint()})}}
 /* the hold on a line draws it white from the left; the 7 minutes fill it the same way */
@@ -636,7 +636,7 @@ function openReview(){
   const g=$('grid');g.setAttribute('viewBox','0 0 '+DAYS*25+' '+THINGS*25);let s='';
   for(let d=0;d<DAYS;d++)for(let k=0;k<THINGS;k++){
     const l=J.lists[dateAt(d)],on=l&&l[k]&&l[k].d,cx=12.5+d*25,cy=12.5+k*25;
-    s+=on?'<circle cx="'+cx+'" cy="'+cy+'" r="7.5" fill="#f6ecda"/>':'<circle cx="'+cx+'" cy="'+cy+'" r="6.9" fill="none" stroke="#59534c" stroke-width="1.2"/>';
+    s+=on?'<circle cx="'+cx+'" cy="'+cy+'" r="7.5" fill="#f4dfba"/>':'<circle cx="'+cx+'" cy="'+cy+'" r="6.9" fill="none" stroke="#5d5344" stroke-width="1.2"/>';
   }
   g.innerHTML=s;
   const fmt=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{month:'short',day:'numeric'})};

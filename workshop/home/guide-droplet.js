@@ -49,7 +49,7 @@ async function put(){if(sending){again=true;return}sending=true;edited=false;
 /* ---- the page ---- */
 const NAME={enter:'enter',arrive:'arrive',talk:'talk',reflect:'reflect',ret:'return'};
 /* each sign as it is before it's done; return, whose doorway is white on black in the app, in ink on paper here */
-const sign=n=>n==='ret'?A().svg(n).replace(/#f6ecda|#8a8477/g,'var(--ink)').replace(/#000/g,'var(--paper)'):A().sign(n);
+const sign=n=>n==='ret'?A().svg(n).replace(/#f4dfba|#90836b/g,'var(--ink)').replace(/#000/g,'var(--paper)'):A().sign(n);
 const arrows=(k,l,a,b)=>`<div class="ad"><button data-m="${k}" data-d="-1" aria-label="${k==='day'?'the week before':'less'}"${a?'':' disabled'}>‹</button><b>${l}</b><button data-m="${k}" data-d="1" aria-label="${k==='day'?'the week after':'more'}"${b?'':' disabled'}>›</button></div>`;
 const len=k=>k==='practice'?P.length:P[k],room=(k,d)=>{const v=len(k)+d,[a,b]=LIMITS[k];return v>=a&&v<=b&&total()+d<=HOUR};
 function chosen(){if(!on)return '';const n=on==='practice'?P.practice:NAME[on],h=`<h2>${n}</h2>`;

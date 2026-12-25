@@ -12,7 +12,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 /* flow v0.1: the practices one after another, as one sit. Its own app first, to join the main app later. */
-:root{--ink:#f6ecda;--info:#7e7971;--dim:#49443d;--sb:env(safe-area-inset-bottom,0px);--st:var(--safe-t,env(safe-area-inset-top,0px))}
+:root{--ink:#f4dfba;--info:#847866;--dim:#4c4437;--sb:env(safe-area-inset-bottom,0px);--st:var(--safe-t,env(safe-area-inset-top,0px))}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;color:var(--ink);overflow:hidden;font:17px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 svg{display:block;overflow:visible}
@@ -37,7 +37,7 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #list .ln{margin-left:auto;color:var(--info);font-size:14px}
 #list .sq{display:flex;gap:12px;margin-top:12px;flex-wrap:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
 #list .sq svg{width:26px;height:26px;flex:none}
-#compose{margin-top:30px;color:#393733;font-size:15px;text-align:center}
+#compose{margin-top:30px;color:#3c372e;font-size:15px;text-align:center}
 
 /* one flow */
 /* flow's page (Kevin, Dec 25: "just pages", so nothing moves or changes when it's touched): each flow is a still page, with an arrow to
@@ -82,10 +82,10 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #pick.on{opacity:1;pointer-events:auto}
 #pick .q{font-size:15px;color:var(--info);margin-bottom:26px}
 #wheels{position:relative;display:flex;gap:6px;height:180px}
-#wheels::before{content:"";position:absolute;left:-10px;right:-10px;top:60px;height:60px;border-top:1px solid #252422;border-bottom:1px solid #252422;pointer-events:none}
+#wheels::before{content:"";position:absolute;left:-10px;right:-10px;top:60px;height:60px;border-top:1px solid #27241f;border-bottom:1px solid #27241f;pointer-events:none}
 .wh{width:76px;height:180px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
 .wh::-webkit-scrollbar{display:none}
-.wh div{height:60px;line-height:60px;text-align:center;font-size:30px;color:#54514b;scroll-snap-align:center;font-variant-numeric:tabular-nums;transition:color .2s}
+.wh div{height:60px;line-height:60px;text-align:center;font-size:30px;color:#585143;scroll-snap-align:center;font-variant-numeric:tabular-nums;transition:color .2s}
 .wh div.on{color:var(--ink)}.wh .pad{scroll-snap-align:none}
 #ap div{font-size:20px}
 #pbtn{display:flex;gap:44px;margin-top:34px;font-size:16px}
@@ -122,10 +122,10 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 .say.on{opacity:1;pointer-events:auto}html.keys .say{padding-bottom:calc(var(--kb,0px) + 14px)}
 #askS svg{width:104px;height:104px;display:block;margin-bottom:38px}html.keys #askS{display:none}
 .say .q{font-size:22px;line-height:1.35;text-align:center;color:var(--ink)}
-#askT{width:100%;max-width:320px;margin-top:26px;background:none;border:0;border-bottom:1px solid #49443d;border-radius:0;outline:0;resize:none;color:var(--ink);font:inherit;font-size:19px;line-height:1.4;text-align:center;padding:6px 0;-webkit-user-select:text;user-select:text}#askT::placeholder{color:var(--dim)}
+#askT{width:100%;max-width:320px;margin-top:26px;background:none;border:0;border-bottom:1px solid #4c4437;border-radius:0;outline:0;resize:none;color:var(--ink);font:inherit;font-size:19px;line-height:1.4;text-align:center;padding:6px 0;-webkit-user-select:text;user-select:text}#askT::placeholder{color:var(--dim)}
 /* the three faces of the question: asked (talk), recording (.rec), and writing (.type), only if the microphone can't be used */
 .vo,#askT,#askGo,#askW{display:none}#ask.tog #askW,#ask.tog #askGo{display:block}#ask.tog #askTalk,#ask.tog.last #askNo{display:none}#askW{font-size:17px;color:var(--info);margin-top:12px}#ask.rec .vo{display:block}#ask.rec .bt,#ask.rec #askS{display:none}#ask.type #askT,#ask.type #askGo{display:block}#ask.type #askTalk{display:none}
-.vo{width:100%;max-width:300px;text-align:center}#askV{width:150px;height:75px;margin:44px auto 0;display:block;overflow:visible}#askL{height:1px;background:#2d2b26;margin:44px 0 20px}#askL i{display:block;height:1px;width:0;background:var(--ink)}#askH{font-size:17px;color:var(--info)}
+.vo{width:100%;max-width:300px;text-align:center}#askV{width:150px;height:75px;margin:44px auto 0;display:block;overflow:visible}#askL{height:1px;background:#2f2b22;margin:44px 0 20px}#askL i{display:block;height:1px;width:0;background:var(--ink)}#askH{font-size:17px;color:var(--info)}
 #bk.txt #bkL{display:none}#bkA{margin-top:34px;display:flex;flex-direction:column;gap:30px;align-items:center;width:100%}.an{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--info);font-size:15px;font-variant-numeric:tabular-nums}.an svg{width:110px;height:44px;overflow:visible}.an .tx{max-width:320px;font-size:19px;line-height:1.5;font-style:italic;text-align:center;color:var(--ink);overflow-wrap:anywhere;white-space:pre-line}
 .say .bt{display:flex;gap:44px;margin-top:30px}.say .bt button{font:inherit;font-size:17px;background:none;border:0;color:var(--info);padding:12px 10px}.say .bt .w{color:var(--ink)}
 #cover{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.4s ease;z-index:9}
@@ -154,7 +154,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 #nmb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;font-size:15px;color:var(--info);background:none;border:0;padding:8px 16px;margin-top:2px;max-width:100%}
 #many,#nmb{transition:opacity .4s ease}#many.no,#nmb.no{opacity:0;pointer-events:none!important}#many.no *{pointer-events:none!important}
 #nms{position:fixed;inset:0;z-index:8;background:#000;display:none;flex-direction:column;align-items:center;padding:calc(var(--st) + 44px) 26px 0}#nms.on{display:flex}#nms .q{font-size:21px}
-#nmF{width:100%;max-width:280px;margin-top:14px}#nmF label{display:flex;align-items:center;gap:16px;border-bottom:1px solid #49443d}#nmF span{color:var(--info);width:16px}
+#nmF{width:100%;max-width:280px;margin-top:14px}#nmF label{display:flex;align-items:center;gap:16px;border-bottom:1px solid #4c4437}#nmF span{color:var(--info);width:16px}
 #nmF input{flex:1;min-width:0;background:none;border:0;outline:0;border-radius:0;color:var(--ink);font:inherit;font-size:19px;padding:11px 0;-webkit-user-select:text;user-select:text}
 #nmF.four input{padding:7px 0}#nmF.four~.nt{display:none}
 #nms .nt{font-size:15px;color:var(--info);margin-top:14px}#nmGo{font:inherit;font-size:17px;color:var(--ink);background:none;border:0;padding:12px 24px;margin-top:4px}
@@ -177,8 +177,8 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
   <div id="pch"><div id="sizes"></div>
     <div class="sw" id="who"><span data-v="0">solo</span><span data-v="1">together</span></div><div class="sw" id="many"></div><button id="nmb"></button></div>
   <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
-  <button class="ar" id="prv" aria-label="the flow before"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M11.5 1.5L1.5 12L11.5 22.5" fill="none" stroke="#888075" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <button class="ar" id="nxt" aria-label="the next flow"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M1.5 1.5L11.5 12L1.5 22.5" fill="none" stroke="#888075" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="ar" id="prv" aria-label="the flow before"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M11.5 1.5L1.5 12L11.5 22.5" fill="none" stroke="#8e7f69" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="ar" id="nxt" aria-label="the next flow"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M1.5 1.5L11.5 12L1.5 22.5" fill="none" stroke="#8e7f69" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div id="rseq"></div>
   <div id="pnow"><div id="pbegin"></div><div id="count"></div></div>
 </div>
@@ -209,7 +209,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <script>
 const VERSION='0.25';
 const $=id=>document.getElementById(id);
-const S=window.referentSign, GREY='#49443d', INK='#f6ecda';
+const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
 const DEVQ=(()=>{try{return parent!==window&&!!parent.referentTester&&!!(parent.referentAllOn&&parent.referentAllOn())}catch(e){return false}})(); /* unlocked in the app: a flow in seconds */
 const QUICK=/[?&]quick\b/.test(location.search)||DEVQ, MIN=DEVQ?150:QUICK?1000:60000;
@@ -348,7 +348,7 @@ function show(id){['list','page','sched','run'].forEach(v=>$(v).classList.toggle
 function renderList(){
   $('list').innerHTML=ORDER.map(i=>[FLOWS[i],i]).map(([f,i])=>{const {b}=blocks(f,f.sizes?pick(i).size:0,pick(i).tog),L=labels(f,b);
     return `<div class="it" data-i="${i}"><div class="hd"><span class="nm">${f.n}</span><span class="ln">${len(total(b))}</span></div>
-    <div class="sq">${b.map((x,j)=>sv(signOf(x[0],L[j]),'#888075')).join('')}</div></div>`}).join('')+
+    <div class="sq">${b.map((x,j)=>sv(signOf(x[0],L[j]),'#8e7f69')).join('')}</div></div>`}).join('')+
     `<div id="compose">compose</div>`;
   $('list').querySelectorAll('.it').forEach(e=>e.onclick=()=>openFlow(+e.dataset.i));
 }
@@ -387,8 +387,8 @@ const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]&&(!FLOWS[st.cur].hide|
 function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.size:p.size,D?D.tog:p.tog);
   if(D){const left=Math.max(0,DAY-(Date.now()-D.t0)),h=Math.floor(left/3600e3),m=Math.floor(left/60e3)%60,n=b.filter((x,j)=>D.done[j]).length;
     $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
-    {const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),D.done[j]?INK:'#59534b')}<i${signOf(x[0],lb[j])==='name'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
-  $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),'#888075')}<i${signOf(x[0],lb[j])==='name'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
+    {const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),D.done[j]?INK:'#5d5343')}<i${signOf(x[0],lb[j])==='name'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
+  $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),'#8e7f69')}<i${signOf(x[0],lb[j])==='name'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
 /* the page as it stands: the chosen flow, the first if none was ever chosen */
 function room(){let c=chosenF();if(c<0)c=st.cur=ORDER[0];cur=c;document.body.classList.add('up');renderPage();$('pk').textContent=FLOWS[c].n;whenTxt();
   const k=ORDER.indexOf(c);$('prv').hidden=k<=0;$('nxt').hidden=k===ORDER.length-1;requestAnimationFrame(()=>seqFit())}
@@ -413,7 +413,7 @@ function renderPage(){
     $('sizes').querySelectorAll('span').forEach(e=>e.onclick=()=>{p.size=+e.dataset.v;save();renderPage()})}
   /* a long flow (as one, whole day) wraps in smaller signs */
   $('seq').classList.toggle('many',b.length>12);
-  {const L=labels(f,b);$('seq').innerHTML=runs(b.map((x,j)=>[signOf(x[0],L[j]),...x.slice(1)])).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k&&x[0]!=='notice'?`<span class="k">${sv('notice','#7e7971')}×${x[2].k}</span>`:''}${x[0]==='notice'&&x[2]&&x[2].k>1?`<span class="k">×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */}
+  {const L=labels(f,b);$('seq').innerHTML=runs(b.map((x,j)=>[signOf(x[0],L[j]),...x.slice(1)])).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k&&x[0]!=='notice'?`<span class="k">${sv('notice','#847866')}×${x[2].k}</span>`:''}${x[0]==='notice'&&x[2]&&x[2].k>1?`<span class="k">×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */}
   $('total').textContent=len(total(b));$('pline').textContent=f.t||'';
   if(pick(cur).wp==null)pick(cur).wp=0;
   if(p.mv==null)p.mv=0;
@@ -549,13 +549,13 @@ $('askNo').onclick=e=>{e.stopPropagation();if(!R||!R.ask)return;$('askT').blur()
 function backOpen(){const K=st.back;if(!K)return;const it=K.it,A=new Audio(),url=[];let raf=0,tm=0,n=-1;
   $('bkQ').textContent=K.q;$('bkA').innerHTML=it.map(x=>`<div class="an"><span class="wn">${x.w}</span>${x.ms?`<svg viewBox="-50 -25 100 50" aria-hidden="true"></svg><span class="ln">${mmss(x.ms)}</span>`:`<span class="tx">${esc(x.note)}</span>`}</div>`).join('');
   const E=[...$('bkA').children],V=it.map((x,i)=>i).filter(i=>it[i].ms),sg=(i,lv,c)=>{const v=E[i].querySelector('svg');if(v)v.innerHTML=S.speak(lv,c)};
-  const still=()=>{cancelAnimationFrame(raf);clearTimeout(tm);n=-1;V.forEach(i=>sg(i,.5,'#7e7971'));$('bkL').textContent='listen'};
+  const still=()=>{cancelAnimationFrame(raf);clearTimeout(tm);n=-1;V.forEach(i=>sg(i,.5,'#847866'));$('bkL').textContent='listen'};
   $('bk').classList.toggle('txt',!V.length);still();$('bk').classList.add('on');
   const ready=Promise.all(V.map(async i=>{const b=await vGet(it[i].j);if(!b){it[i].gone=1;E[i].style.display='none';return}const h=window.referentTrim?await referentTrim(b):null;url[i]=h?h.url:URL.createObjectURL(b);if(h)E[i].querySelector('.ln').textContent=mmss(h.ms)}))
     .then(()=>{const k=V.find(i=>url[i]);if(k==null)$('bk').classList.add('txt');else A.src=url[k]});
   const play=i=>{n=i;if(A.src!==url[i])A.src=url[i];A.currentTime=0;const p=A.play();cancelAnimationFrame(raf);
     const f=()=>{const t=performance.now()/1000;sg(i,A.paused?.5:.45+.4*Math.abs(Math.sin(t*5.3)*Math.sin(t*2.1)),INK);raf=requestAnimationFrame(f)};f();return p&&p.catch(()=>still())}; /* one player for both, so the touch that began the first lets the second play too */
-  A.onended=()=>{const i=n,nx=V.find(k=>k>i&&url[k]);cancelAnimationFrame(raf);sg(i,.5,'#7e7971');if(nx==null){still();return}tm=setTimeout(()=>play(nx),900)};
+  A.onended=()=>{const i=n,nx=V.find(k=>k>i&&url[k]);cancelAnimationFrame(raf);sg(i,.5,'#847866');if(nx==null){still();return}tm=setTimeout(()=>play(nx),900)};
   $('bkL').onclick=async()=>{clearInterval(ringT);if(n>=0){A.pause();still();return}const k=V.find(i=>url[i]);if(k==null){await ready;return}hush();session('playback');$('bkL').textContent='stop';play(k)};
   $('bkGo').onclick=()=>{$('bkGo').onclick=null;A.pause();still();clearInterval(ringT);st.back=null;save();vDel();$('cover').classList.add('on');
     setTimeout(()=>{url.forEach(u=>u&&URL.revokeObjectURL(u));$('bk').classList.remove('on');renderPage();show('page');room();$('cover').classList.remove('on')},1400)}}
@@ -685,7 +685,7 @@ const W=INK,G=GREY,cl=v=>Math.max(0,Math.min(1,v));
 const lines=(t,n)=>t.split(' ').reduce((a,w)=>{const l=a[a.length-1];if(l&&(l+' '+w).length<=n)a[a.length-1]=l+' '+w;else a.push(w);return a},[]);
 const own=(n,q,t)=>`<g opacity="${(.86+.14*Math.cos(2*Math.PI*t/10000)).toFixed(3)}">${S.prog(n,W,q)}</g>`;
 /* under a break: who speaks next, and once it's over, that it waits */
-function breakWords(){const L=[];if(R&&R.tog&&FLOWS[R.f].n==='wave'&&SEC.lab==='stretch')L.push([whoNext(people(R.tog)),'#a69d8f']);
+function breakWords(){const L=[];if(R&&R.tog&&FLOWS[R.f].n==='wave'&&SEC.lab==='stretch')L.push([whoNext(people(R.tog)),'#ad9c81']);
   if(SEC.wait)L.push([/^(wander|touch grass)$/.test(SEC.lab)?'tap when you’re ready.':'tap when you’re seated.',W]);
   return L.map(([x,c],i)=>`<text y="${36+i*9}" text-anchor="middle" font-size="5.6" fill="${c}" font-family="-apple-system,Helvetica,sans-serif">${esc(x)}</text>`).join('')}
 const SIT={
@@ -702,14 +702,14 @@ const SIT={
   witness:(q,t)=>{const T=turnsOf('witness',SEC.lab);if(!T)return own('witness',q,t)+qText();
     const F='text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif"',L=(SEC.say||T.w).split(/(?<=\.) /).flatMap(x=>lines(x,33)),y=T.q?31:22;
     return `<g transform="translate(0 -20) scale(.78)">${own('witness',q,t)}</g>`+(T.q?`<text y="20" ${F} font-size="6.4" font-style="italic" fill="${W}">${esc(qNow())}</text>`:'')+
-      `<text ${F} font-size="5.6" fill="${SEC.change?W:'#a69d8f'}">${L.map((l,i)=>`<tspan x="0" y="${y+i*7.6}">${esc(l)}</tspan>`).join('')}</text>`}
+      `<text ${F} font-size="5.6" fill="${SEC.change?W:'#ad9c81'}">${L.map((l,i)=>`<tspan x="0" y="${y+i*7.6}">${esc(l)}</tspan>`).join('')}</text>`}
 };
 /* the 7 root questions, as wonder and witness have them (Kevin, Dec 21); gaze, name and pour ask nothing */
 const SEVEN=['what is this?','who am I?','who is in control?','what is life?','what is another?','where am I from?','what do I desire?'];
 const ROOTW={speak:'what is this?',echo:'who am I?',drift:'what is life?'},ROOTT={speak:'what is another?',echo:'what do I desire?',drift:'who is in control?',follow:'where am I from?'};
 function qNow(){if(!SEC||!R)return '';const l=SEC.lab||SEC.n;if(['gaze','name','pour'].includes(l))return '';
   if(R.q!=null&&R.q>=0)return SEVEN[R.q];const t=SEC.n==='witness',T=turnsOf(SEC.n,l);if(T&&T.q)return T.q;return (t?ROOTT:ROOTW)[l]||'what is this?'}
-const qText=()=>{const q=qNow();return q?`<text y="47" text-anchor="middle" font-size="5" font-style="italic" fill="#888075" font-family="-apple-system,Helvetica,sans-serif">${esc(q)}</text>`:''};
+const qText=()=>{const q=qNow();return q?`<text y="47" text-anchor="middle" font-size="5" font-style="italic" fill="#8e7f69" font-family="-apple-system,Helvetica,sans-serif">${esc(q)}</text>`:''};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* a prompt for each noticing, as notice is now heard, not photographed (Kevin, Dec 20): it moves on with each tap */
 const PROMPTS=['find something you wouldn\'t have noticed if you hadn\'t looked for it.']; /* one prompt, every time (Kevin, Dec 22) */
@@ -748,7 +748,7 @@ $('pset').onclick=()=>{let h=whIdx('hh')+1;const m=whIdx('mm')*5,pm=whIdx('ap')=
 $('pclr').onclick=()=>{const p=pick(cur);delete p.start;delete p.at;after()}; /* it shared an id with the page's own line, so now did nothing (Dec 25) */
 
 /* ---- corners ---- */
-$('out').innerHTML=S.svg('origin','#989288');
+$('out').innerHTML=S.svg('origin','#9f917a');
 const EMBED=window.parent!==window;
 /* inside the app's frame, iPhone gives the frame no safe areas: take the app's own, so the corners clear the home bar */
 if(EMBED)try{const pd=parent.document,pr=pd.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';

@@ -20,7 +20,7 @@ window.referentDayLines=id=>{let ok=null;try{ok=parent!==window&&parent.referent
   document.documentElement.appendChild(el);let was='';
   const tick=()=>{const c=document.getElementById('cue');let d=null;try{d=parent.referentFTDays(id)}catch(e){}if(!c||!d){el.style.opacity='0';return}
     const k=d.n+'/'+d.of;if(k!==was){was=k;el.setAttribute('aria-label',d.n+' of '+d.of+' days');
-      while(el.children.length>d.of)el.lastChild.remove();while(el.children.length<d.of){const i=document.createElement('i');i.style.cssText='width:28px;height:3px;border-radius:2px;background:#49443d;transition:background 1.6s ease';el.appendChild(i)}
-      requestAnimationFrame(()=>[...el.children].forEach((i,j)=>{i.style.background=j<d.n?'#f6ecda':'#49443d'}))}
+      while(el.children.length>d.of)el.lastChild.remove();while(el.children.length<d.of){const i=document.createElement('i');i.style.cssText='width:28px;height:3px;border-radius:2px;background:#4c4437;transition:background 1.6s ease';el.appendChild(i)}
+      requestAnimationFrame(()=>[...el.children].forEach((i,j)=>{i.style.background=j<d.n?'#f4dfba':'#4c4437'}))}
     el.style.opacity=c.dataset.o||'0';if(c.style.top)el.style.top=(parseFloat(c.style.top)-72)+'px'};
   setInterval(tick,250);tick()};

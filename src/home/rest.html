@@ -9,7 +9,7 @@
    it draws white, then breaks open into a tick a minute of the day's total, the rest of today set; circle to change it,
    lift to begin (Kevin, Dec 21). The dot shrinks over the sit; a bell ends it. Holding during a sit ends it early.
    The screen is the Light Phone's, 360 x 413. */
-:root{color-scheme:dark;--ink:#f6ecda;--grey:#888075;--info:#7e7971;--dim:#49443d}
+:root{color-scheme:dark;--ink:#f4dfba;--grey:#8e7f69;--info:#847866;--dim:#4c4437}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#000}
 body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -19,10 +19,10 @@ html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
 /* the stone where the others have it: 128 px wide, its centre at y 180 */
 #stone{position:absolute;left:50%;top:90px;width:139px;margin-left:-69.5px;overflow:visible}
 #holdArea{position:absolute;left:0;right:0;top:0;bottom:46px;z-index:2;touch-action:none}
-#dayBar{position:absolute;left:90px;right:90px;top:300px;height:4px;border-radius:2px;background:#33302a;z-index:3;opacity:0;transition:opacity .6s ease;pointer-events:none;overflow:hidden}#dayBar.on{opacity:1}
-#dayBar i{position:absolute;top:0;bottom:0;left:0;width:0}#dayBar .d{background:#f6ecda;z-index:2;transition:width 1.6s ease}#dayBar .s{background:#888075}
-#keepP{position:absolute;left:0;right:0;top:300px;z-index:5;display:flex;justify-content:center;gap:28px}#keepP button{background:none;border:0;color:#f6ecda;font:inherit;font-size:15px;padding:10px}#keepP #kUndo{color:#7e7971}
-#nobell{position:absolute;left:0;right:0;top:70px;z-index:3;text-align:center;opacity:0;transition:opacity 1.2s ease;pointer-events:none;color:var(--dim,#49443d)}#nobell.on{opacity:1;transition:opacity .4s ease}
+#dayBar{position:absolute;left:90px;right:90px;top:300px;height:4px;border-radius:2px;background:#353026;z-index:3;opacity:0;transition:opacity .6s ease;pointer-events:none;overflow:hidden}#dayBar.on{opacity:1}
+#dayBar i{position:absolute;top:0;bottom:0;left:0;width:0}#dayBar .d{background:#f4dfba;z-index:2;transition:width 1.6s ease}#dayBar .s{background:#8e7f69}
+#keepP{position:absolute;left:0;right:0;top:300px;z-index:5;display:flex;justify-content:center;gap:28px}#keepP button{background:none;border:0;color:#f4dfba;font:inherit;font-size:15px;padding:10px}#keepP #kUndo{color:#847866}
+#nobell{position:absolute;left:0;right:0;top:70px;z-index:3;text-align:center;opacity:0;transition:opacity 1.2s ease;pointer-events:none;color:var(--dim,#4c4437)}#nobell.on{opacity:1;transition:opacity .4s ease}
 #pick{position:absolute;left:0;right:0;top:70px;z-index:3;text-align:center;opacity:0;transition:opacity .4s ease;pointer-events:none}#pick.on{opacity:1}
 #pick b{display:block;font-weight:400;font-size:56px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}#pick span{display:block;font-size:13px;color:var(--grey);margin-top:6px}#pick small{display:block;font-size:12px;color:var(--info);margin-top:14px}
 #mins{position:absolute;left:50%;top:290px;width:120px;margin-left:-60px;height:44px;z-index:3;color:var(--grey);font-size:17px;text-align:center;font-variant-numeric:tabular-nums;transition:opacity .9s ease}
@@ -37,10 +37,10 @@ body.sit #mins,body.sit #name{opacity:0;pointer-events:none}
 .bar{height:40px;flex:none}
 .back{position:absolute;left:0;top:0;width:52px;height:52px;display:grid;place-items:center;z-index:2}
 .howbody{flex:1;overflow:hidden;position:relative;padding:10px 24px 12px;display:flex;flex-direction:column;justify-content:center}
-#hDots{display:flex;justify-content:center;gap:9px;height:14px;align-items:center;margin-bottom:30px}#hDots i{width:6px;height:6px;border-radius:3px;background:rgba(136,128,117,.4)}#hDots i.on{background:var(--ink)}
+#hDots{display:flex;justify-content:center;gap:9px;height:14px;align-items:center;margin-bottom:30px}#hDots i{width:6px;height:6px;border-radius:3px;background:rgba(142,127,105,.4)}#hDots i.on{background:var(--ink)}
 .plain{color:var(--info);font-size:15px;line-height:1.5;margin:0 0 18px}.plain.undo{font-size:12px;opacity:.75;margin:0}
 #how{position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:4;touch-action:none}
-#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(136,128,116,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
+#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(142,127,104,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
 body.fresh #how span{color:var(--ink)}
 body.sit #how,body.sit #week{opacity:0;pointer-events:none}
 /* this week's 7 days, under the minutes: white when both sits are done, today with a white rim; they come after the first sit */
@@ -74,7 +74,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
   <div id="short" hidden>short sits</div>
 </main>
 <section id="howPage" class="page framed" hidden>
-  <div class="bar"><button class="back" id="hBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#f6ecda" stroke-width="1.8"/></svg></button></div>
+  <div class="bar"><button class="back" id="hBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#f4dfba" stroke-width="1.8"/></svg></button></div>
   <div class="howbody" id="howBody"></div>
   <div id="hDots"></div>
 </section>
@@ -132,7 +132,7 @@ const cx=350,cy=370,HR=200,HC=2*Math.PI*HR,PC=2*Math.PI*112;
    with the rest of today set; keep your thumb down and circle to change it (at least 5); lift to begin. During the sit
    the centre dot shrinks; the ring keeps the day. A day partly done stays open, its ticks showing; a full day closes
    into 4 white arcs. */
-const WH='#f6ecda',DIMC='#49443d',NOTC='#33302a',SELC='#888075',RR=112;
+const WH='#f4dfba',DIMC='#4c4437',NOTC='#353026',SELC='#8e7f69',RR=112;
 const TN=()=>free()?60:TOTAL(),doneT=()=>free()?0:Math.min(TN(),J.m[today()]||0);
 let OPEN=0,SELN=0,CHOOSE=false,openRaf=0;
 function tickGeom(){const n=TN(),per=n/4,t=OPEN,w0=17.5,w1=n<=20?17.5:n<=40?11:7,w=w0+(w1-w0)*t,cap=(w/2)/RR*180/Math.PI,
@@ -152,10 +152,10 @@ function openTo(v,ms,done){cancelAnimationFrame(openRaf);const a=OPEN,t0=perform
 $('stone').innerHTML=`<defs><mask id="kArcs" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000"><g id="kMaskG" fill="none" stroke="#fff" stroke-linecap="round"></g></mask></defs>
   <g transform="translate(350 480) scale(2.5) translate(-350 -370)"><g id="signAll">
     <g id="kRing" fill="none" stroke-linecap="round" style="transition:opacity .5s"></g>
-    <g id="cG" opacity="0" style="transition:opacity .4s"><circle cx="${cx}" cy="${cy}" r="${RR}" fill="none" stroke="#33302a" stroke-width="8"/><path id="cArc" fill="none" stroke="#f6ecda" stroke-width="14" stroke-linecap="round"/></g>
-    <circle id="hRing" mask="url(#kArcs)" cx="${cx}" cy="${cy}" r="${RR}" fill="none" stroke="#f6ecda" stroke-width="20" transform="rotate(-90 ${cx} ${cy})" stroke-dasharray="0 ${PC}"/>
+    <g id="cG" opacity="0" style="transition:opacity .4s"><circle cx="${cx}" cy="${cy}" r="${RR}" fill="none" stroke="#353026" stroke-width="8"/><path id="cArc" fill="none" stroke="#f4dfba" stroke-width="14" stroke-linecap="round"/></g>
+    <circle id="hRing" mask="url(#kArcs)" cx="${cx}" cy="${cy}" r="${RR}" fill="none" stroke="#f4dfba" stroke-width="20" transform="rotate(-90 ${cx} ${cy})" stroke-dasharray="0 ${PC}"/>
     <circle id="kDot" cx="${cx}" cy="${cy}" r="42" fill="${DIMC}"/>
-    <circle id="hDot" cx="${cx}" cy="${cy}" r="42" fill="#f6ecda" opacity="0"/>
+    <circle id="hDot" cx="${cx}" cy="${cy}" r="42" fill="#f4dfba" opacity="0"/>
     <text id="kNum" x="${cx}" y="${cy+13}" font-size="36" font-family="-apple-system,Helvetica,sans-serif" text-anchor="middle" fill="#000" opacity="0"></text></g></g>
 `;
 OPEN=restOpen();drawRing();
@@ -163,7 +163,7 @@ OPEN=restOpen();drawRing();
    slowly and close into the triangle, which stays white once the day is done. The old ring and dot are hidden */
 const NEWSIGN=true;
 if(NEWSIGN){['kRing','cG','hRing','kDot','hDot','kNum'].forEach(id=>{$(id).style.display='none'});$('signAll').insertAdjacentHTML('beforeend',`<g id="nSign" transform="translate(${cx} ${cy}) scale(5.0)"></g>`)}
-const NS=(p,lit)=>{if(!NEWSIGN)return;const g=$('nSign');g.innerHTML=referentSign.prog('know','#f6ecda',p);g.setAttribute('opacity',(.27+.73*cl(lit)).toFixed(3))};
+const NS=(p,lit)=>{if(!NEWSIGN)return;const g=$('nSign');g.innerHTML=referentSign.prog('know','#f4dfba',p);g.setAttribute('opacity',(.27+.73*cl(lit)).toFixed(3))};
 const nsRest=()=>{const d=doneT()>=TN()&&!free();NS(d?1:0,d?1:0)};
 const cl=v=>Math.max(0,Math.min(1,v));
 /* the hold draws the sign white: the ring round from the top, the centre filling (Kevin, Dec 19). Let go and it goes back */
@@ -183,7 +183,7 @@ const setProg=p=>{p=cl(p);NS(p,1);const t=R?(Date.now()-R.t0)%BREATH/BREATH:0,b=
 window.__sign={fill:p=>signFill(p),prog:p=>setProg(p)}; /* for the screenshot tests */
 /* a flash of the whole ring: the start and the end are seen even when no bell can be heard */
 function flash(){const c=$('cG');const f=document.createElementNS('http://www.w3.org/2000/svg','circle');f.setAttribute('cx',cx);f.setAttribute('cy',cy);f.setAttribute('r',RR);
-  f.setAttribute('fill','none');f.setAttribute('stroke','#f6ecda');f.setAttribute('stroke-width','10');f.style.transition='opacity 1.6s ease';c.parentNode.insertBefore(f,c.nextSibling);
+  f.setAttribute('fill','none');f.setAttribute('stroke','#f4dfba');f.setAttribute('stroke-width','10');f.style.transition='opacity 1.6s ease';c.parentNode.insertBefore(f,c.nextSibling);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.opacity='0'}));setTimeout(()=>f.remove(),1800)}
 const sitShow=on=>{$('kNum').setAttribute('opacity','0');
   if(on){$('hRing').setAttribute('stroke-dasharray','0 '+PC);$('kDot').setAttribute('opacity','0');$('kRing').style.opacity=0;$('cArc').setAttribute('d','');$('cG').setAttribute('opacity','1');flash()}

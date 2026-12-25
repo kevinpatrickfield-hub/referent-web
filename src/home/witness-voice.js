@@ -22,12 +22,12 @@ const PRACTICE={
 const LEVEL={you:1,other:.36,none:.16},FADE=8000;
 
 const css=document.createElement('style');css.textContent=`
-#wv{position:fixed;inset:0;z-index:60;background:#000;color:#f6ecda;opacity:0;transition:opacity .7s ease;text-align:center;touch-action:manipulation}#wv.on{opacity:1}
+#wv{position:fixed;inset:0;z-index:60;background:#000;color:#f4dfba;opacity:0;transition:opacity .7s ease;text-align:center;touch-action:manipulation}#wv.on{opacity:1}
 #wv .eye{position:absolute;left:50%;top:36%;width:150px;height:150px;margin:-75px 0 0 -75px;transition:opacity 1.6s ease}#wv .eye svg{width:100%;height:100%;overflow:visible}
-#wv p{position:absolute;left:34px;right:34px;margin:0;transition:opacity .8s ease,color .8s ease}#wv .q{top:calc(36% + 104px);font-size:21px;line-height:1.4;text-wrap:balance}#wv .n{top:calc(36% - 118px);font-size:15px;color:#888075}
-#wv input{position:absolute;left:50%;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 130px);width:240px;margin-left:-120px;font:inherit;font-size:19px;color:#f6ecda;text-align:center;background:none;border:0;border-bottom:1px solid #393630;border-radius:0;padding:8px 0;outline:0;-webkit-user-select:text;user-select:text}
-#wv input::placeholder{color:#6c665d}#wv button{position:absolute;background:none;border:0;font:inherit;color:#f6ecda;cursor:pointer;padding:14px 26px;left:50%;transform:translateX(-50%);white-space:nowrap}
-#wv .go{top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 200px);font-size:18px}#wv .go:disabled{color:#49443d}#wv .x{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--sb,0px)) + 26px);font-size:15px;color:#888075}`;
+#wv p{position:absolute;left:34px;right:34px;margin:0;transition:opacity .8s ease,color .8s ease}#wv .q{top:calc(36% + 104px);font-size:21px;line-height:1.4;text-wrap:balance}#wv .n{top:calc(36% - 118px);font-size:15px;color:#8e7f69}
+#wv input{position:absolute;left:50%;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 130px);width:240px;margin-left:-120px;font:inherit;font-size:19px;color:#f4dfba;text-align:center;background:none;border:0;border-bottom:1px solid #3c362b;border-radius:0;padding:8px 0;outline:0;-webkit-user-select:text;user-select:text}
+#wv input::placeholder{color:#716654}#wv button{position:absolute;background:none;border:0;font:inherit;color:#f4dfba;cursor:pointer;padding:14px 26px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#wv .go{top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 200px);font-size:18px}#wv .go:disabled{color:#4c4437}#wv .x{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--sb,0px)) + 26px);font-size:15px;color:#8e7f69}`;
 document.head.appendChild(css);
 
 let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
@@ -74,7 +74,7 @@ function hear(d){const me=R;
 /* whose turn it is by the service's word, and where in the steps we are by the shared clock */
 const turn=()=>{const s=R&&R.st;return s&&s.phase==='turns'&&!R.lost?s.who:null};
 function left(){const s=R.st;let t=Date.now()+R.off-s.sitAt;const all=R.steps.reduce((a,x)=>a+x[1],0),per=(s.endAt-s.sitAt)/all;for(const x of R.steps){t-=x[1]*per;if(t<0)return -t}return 0}
-function look(done){const k=String(done);if(R.look===k)return;R.look=k;$('.eye').innerHTML=`<svg viewBox="-50 -50 100 100">${referentSign.day('witness','#f6ecda',done)}</svg>`}
+function look(done){const k=String(done);if(R.look===k)return;R.look=k;$('.eye').innerHTML=`<svg viewBox="-50 -50 100 100">${referentSign.day('witness','#f4dfba',done)}</svg>`}
 const put=(q,x)=>{const e=$(q);if(e.textContent!==x)e.textContent=x};
 function draw(){const me=R;if(!me||!$('.eye'))return;const s=me.st,o=s&&s.other,name=o?o.name:'';let lv=LEVEL.none,q='',n='';
   if(me.full)q='two people are already here.';
@@ -87,7 +87,7 @@ function draw(){const me=R;if(!me||!$('.eye'))return;const s=me.st,o=s&&s.other,
       if(me.rung.k!==k){if(k===0||me.rung.k==null)(k===0&&me.P.rings(2));else chime();me.rung.k=k}
       n=w==='you'?'you':w==='other'?name:''}
     if(o&&!o.here)n=name+' has dropped. waiting.'}
-  $('.eye').style.opacity=lv;put('.q',q);put('.n',n);$('.q').style.color=turn()==='you'||!s||s.phase!=='turns'?'#f6ecda':'#888075'}
+  $('.eye').style.opacity=lv;put('.q',q);put('.n',n);$('.q').style.color=turn()==='you'||!s||s.phase!=='turns'?'#f4dfba':'#8e7f69'}
 function chime(){try{const c=R.P.ctx,n=c.currentTime;[[1176,.16,1.6],[2352,.04,2.6]].forEach(([f,a,d])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+2.4/d);o.connect(g).connect(c.destination);o.start(n);o.stop(n+2.5)})}catch(e){}} /* the practices' chime */
 function leave(){const me=R;if(!me)return;R=null;clearInterval(me.ping);clearInterval(me.draw);try{me.ws&&me.ws.close()}catch(e){}if(me.mic)me.mic.stop();if(me.P){const P=me.P;setTimeout(()=>P.close(),me.rung.end?6000:0)}wake(false);
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}

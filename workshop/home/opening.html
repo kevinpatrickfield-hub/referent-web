@@ -20,7 +20,7 @@ canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block}
    figure settles as home. Then the app takes over: the home screen is underneath, in the same place, and origin's first
    lesson opens. Behind a test setting until Kevin has tried it */
 const cv=document.getElementById('c'),g=cv.getContext('2d');
-const INK='#f6ecda',DIM='#49443d',GREY='#888075';
+const INK='#f4dfba',DIM='#4c4437',GREY='#8e7f69';
 let W=0,H=0,K=1,OX=0,OY=0,DPR=1;
 function fit(){DPR=Math.min(3,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
   let F=null;try{F=parent!==window&&parent.referentFit&&parent.referentFit()}catch(e){}
@@ -80,7 +80,7 @@ function frame(st){
   if(tb<0){gr=26*ez(st.p*HOLD/IN);ga=1;core=0}
   else{const b=ez((HOLD+tb)/IN),k=ez((tb-TL.shrink[0])/(TL.shrink[1]-TL.shrink[0]));
     gr=26*b*(1-k)+DOT*k;ga=1;core=sm(TL.shrink[1]-.3,TL.shrink[1],tb);if(core>=1)gr=0}
-  if(gr>0&&ga>0){const q=g.createRadialGradient(CX,CY,0,CX,CY,gr);q.addColorStop(0,`rgba(246,236,218,${ga})`);q.addColorStop(Math.max(0,1-2.4/gr),`rgba(246,236,218,${ga})`);q.addColorStop(1,'rgba(246,236,218,0)');g.fillStyle=q;g.beginPath();g.arc(CX,CY,gr,0,7);g.fill()}
+  if(gr>0&&ga>0){const q=g.createRadialGradient(CX,CY,0,CX,CY,gr);q.addColorStop(0,`rgba(244,223,186,${ga})`);q.addColorStop(Math.max(0,1-2.4/gr),`rgba(244,223,186,${ga})`);q.addColorStop(1,'rgba(244,223,186,0)');g.fillStyle=q;g.beginPath();g.arc(CX,CY,gr,0,7);g.fill()}
   if(tb<0)return;
   axes(tb,core);
 }
@@ -125,7 +125,7 @@ function rod(p1,p2,w1,w2,grey,al){
   g.beginPath();g.moveTo(p1[0]+nx*a,p1[1]+ny*a);g.lineTo(p2[0]+nx*c,p2[1]+ny*c);g.arc(p2[0],p2[1],c,an,an+Math.PI,true);
   g.lineTo(p1[0]-nx*a,p1[1]-ny*a);g.arc(p1[0],p1[1],a,an+Math.PI,an,true);g.closePath();
   g.globalAlpha=al;g.fillStyle=col(grey);g.fill();g.globalAlpha=1}
-function col(k){const m=(a,b)=>Math.round(a+(b-a)*k);return `rgb(${m(246,73)},${m(236,68)},${m(218,61)})`}
+function col(k){const m=(a,b)=>Math.round(a+(b-a)*k);return `rgb(${m(244,76)},${m(223,68)},${m(186,55)})`}
 
 /* ---- the bell, as the hold completes ---- */
 let AC=null;

@@ -10,7 +10,7 @@
    3 s to begin. The inner circle fills white over the sit while the day's ring steps back to grey; a bell, and the
    day's ring shows its minutes in white. A day that meets 60 counts toward 40 hours; a day that falls short counts
    for nothing. The screen is the Light Phone's, 360 x 413. */
-:root{color-scheme:dark;--ink:#f6ecda;--info:#7e7971;--dim:#49443d;--track:#252320}
+:root{color-scheme:dark;--ink:#f4dfba;--info:#847866;--dim:#4c4437;--track:#27231d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#000}
 body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
@@ -30,12 +30,12 @@ body.sit #total,body.sit #name{opacity:0}
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
 <div id="stage">
   <svg id="dial" viewBox="-150 -150 300 300" aria-label="the day's ring, and this sit">
-    <circle id="dayT" r="128" fill="none" stroke="#252320" stroke-width="7"/>
-    <path id="dayA" fill="none" stroke="#f6ecda" stroke-width="7" stroke-linecap="round"/>
-    <circle id="sitT" r="104" fill="none" stroke="#252320" stroke-width="3"/>
-    <path id="sitA" fill="none" stroke="#7e7971" stroke-width="3" stroke-linecap="round"/>
-    <circle id="fill" r="0" fill="#f6ecda"/>
-    <path id="hold" fill="none" stroke="#f6ecda" stroke-width="3" stroke-linecap="round"/>
+    <circle id="dayT" r="128" fill="none" stroke="#27231d" stroke-width="7"/>
+    <path id="dayA" fill="none" stroke="#f4dfba" stroke-width="7" stroke-linecap="round"/>
+    <circle id="sitT" r="104" fill="none" stroke="#27231d" stroke-width="3"/>
+    <path id="sitA" fill="none" stroke="#847866" stroke-width="3" stroke-linecap="round"/>
+    <circle id="fill" r="0" fill="#f4dfba"/>
+    <path id="hold" fill="none" stroke="#f4dfba" stroke-width="3" stroke-linecap="round"/>
   </svg>
   <div id="n"></div>
   <div id="total"></div>
@@ -58,7 +58,7 @@ const dayMin=()=>J.days[today()]||0;
 const metDays=()=>Object.values(J.days).filter(m=>m>=GOAL).length;
 function paint(){
   const sitting=!!J.run;document.body.classList.toggle('sit',sitting);
-  $('dayA').setAttribute('d',arc(128,Math.min(1,dayMin()/GOAL)));$('dayA').setAttribute('stroke',sitting?'#49443d':'#f6ecda');
+  $('dayA').setAttribute('d',arc(128,Math.min(1,dayMin()/GOAL)));$('dayA').setAttribute('stroke',sitting?'#4c4437':'#f4dfba');
   $('sitA').setAttribute('d',sitting?'':arc(104,J.sit/MAXS));
   $('n').innerHTML=J.sit+'<small>minutes</small>';
   const m=metDays();$('total').textContent=m?m+' of '+GOAL_DAYS+' hours':'';
