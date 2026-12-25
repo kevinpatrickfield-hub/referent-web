@@ -246,7 +246,7 @@ function begin(){on=true;document.body.classList.add('incOn');if(!raf)raf=reques
 /* An offering to the group (Kevin, Dec 23-24): a piece of paper on the table, grey until the day's words have gone, then white. Touch it and it comes up and rests; touch it again and write.
    With the keyboard closed, hold the screen: the paper folds for as long as you hold, and after HOLD it goes into the bowl by itself and catches fire. Let go early and it unfolds. Touch beside the paper and it goes back on the table, and its words stay on it for as many days as it takes.
    Once it's burned the table is empty, and a new sheet comes WAIT days later (Kevin: 3 or 5). The only words are at the foot of the paper (Kevin, Dec 24). The fire is the only color in the app (Kevin).
-   What was written goes to the service and waits there for Kevin's yes; a day later or more it may be the day's piece, for everyone */
+   What was written goes to the service, which gives it a day of its own, 3 days on or later (Kevin, Dec 25: no yes needed). Unless Kevin holds it back, it's that day's piece, for everyone */
 const WAIT=5,HOLD=3000,ASK='offer something to the group',BURN='tap and hold to offer to the group',since=()=>{const o=get('-offered');return o==null||o===''||fday()<+o?1e9:fday()-o},offered=()=>since()<WAIT,words=()=>get('-say')||'';
 const PW=.172,LIE={x:-.415,z:1.12,a:-.2},lerp=(p,q,k)=>p.map((v,i)=>v+(q[i]-v)*k);
 /* where the page is, in the drawing's units */
