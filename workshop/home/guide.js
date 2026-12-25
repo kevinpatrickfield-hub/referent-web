@@ -167,7 +167,7 @@ function go(p){page=p;AT[p]=0;document.querySelectorAll('section').forEach(x=>x.
 const of=n=>T.filter(t=>t.lesson===n&&(t.samples||t.away)),best=n=>of(n).find(t=>t.day)||of(n).sort((a,b)=>b.made-a.made)[0];
 function home(){const n=WEEKS.filter(i=>of(i).some(t=>t.day)).length,r=WEEKS.filter(i=>of(i).length).length;
   const x=[['incense','incense','incense',incenseNote(),1],['talks',TALK,'cup',n?n+' of '+WEEKS.length+' set':r?r+' of '+WEEKS.length+' recorded':'',1],['field','tuft','field',reflectNote(),1]];
-  $('#home').innerHTML=x.map(([k,g,l,m,on])=>`<button class="s" data-k="${k}"${on?'':' disabled'}><i class="sg">${svg(g)}</i>${l}<span>${m}</span></button>`).join('');fit($('#home'));
+  $('#home').innerHTML=x.map(([k,g,l,m,on])=>`<button class="s" data-k="${k}" aria-label="${m?l+', '+m:l}"${on?'':' disabled'}><i class="sg">${svg(g)}</i><span>${m}</span></button>`).join('');fit($('#home')); /* one row, the signs alone, standing on the same line (Kevin, Dec 25); each page says its name */
   $('#home [data-k=incense]').onclick=()=>go('incense');$('#home [data-k=talks]').onclick=()=>go('talks');$('#home [data-k=field]').onclick=()=>go('field')}
 /* field: where we meet (Kevin, Dec 24). The same four as the phone's field, in its order. droplet opens the page that leads the live Sunday.
    DROPLET: which droplet is next; it doesn't count by itself yet, as stream's does */

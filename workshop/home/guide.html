@@ -40,6 +40,7 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 /* home */
 #home{display:flex;align-items:center;justify-content:center;gap:calc(110*var(--s));padding-bottom:4vh}
 #home button.s{width:calc(260*var(--s));text-align:center;color:var(--ink);font-size:calc(36*var(--s));line-height:1.3}#home i{margin-bottom:calc(38*var(--s))}#home svg{height:calc(172*var(--s))}#home button.s span{display:block;font-size:calc(21*var(--s));color:var(--soft);margin-top:calc(8*var(--s));min-height:1.5em}
+#home [data-k=talks] svg{transform:translateY(8.7%)}#home [data-k=field] svg{transform:translateY(7.6%)} /* the cup and the field stand on the incense's line */
 #home button.s:disabled{cursor:default;color:var(--grey)}#home button.s:disabled svg{opacity:.45}#home button.s:disabled span{color:var(--dim)}
 /* field: the four, each its sign, its name, and what's waiting */
 .col{max-width:var(--col);margin:0 auto}
@@ -63,7 +64,7 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 .bl,.br{font-size:16px;padding:12px 14px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}.bl{left:10px}.br{right:10px}.pg.on{display:block}
 #talks,#field,#reflect,#stream,#witness,#incense,#takes{overflow:hidden;padding:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 40*var(--s) + 2.4dvh) 24px var(--foot)}section.tall{overflow-y:auto!important}
 .hd{margin-bottom:calc(34*var(--s))}.hd svg{height:calc(96*var(--s))}.hd h1{font-size:calc(54*var(--s))}.hd p{font-size:max(17px,calc(28*var(--s)));margin-top:calc(6*var(--s))}
-#home{flex-direction:column;gap:3dvh;padding:var(--safe-t,env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)}#home svg{height:12dvh}#home i{margin-bottom:1.6dvh}#home button.s{font-size:max(20px,calc(34*var(--s)));line-height:1.25}#home button.s span{font-size:14px;margin-top:2px}
+#home{gap:0;padding:var(--safe-t,env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)}#home svg{height:min(92px,24vw)}#home i{margin-bottom:12px}#home button.s{width:30vw;max-width:118px}#home button.s span{font-size:13px;line-height:1.35;margin-top:0;min-height:2.7em}
 #talks.on{display:flex;flex-direction:column}#talks .hd{width:100%;flex:none;margin-bottom:calc(16*var(--s))}#talks .grid{flex:1;min-height:0;width:100%;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;row-gap:0}#talks .wk{font-size:max(13px,calc(23*var(--s)));display:flex;flex-direction:column;align-items:center;justify-content:center}#talks .wk i{margin-bottom:calc(14*var(--s));height:auto}#talks .wk svg{height:min(calc(84*var(--s)),7dvh)}
 .f{height:calc(126*var(--s));font-size:max(19px,calc(32*var(--s)))}.f i{width:calc(110*var(--s))}.f svg{height:calc(80*var(--s))}.f b{width:auto;flex:1;margin-left:calc(26*var(--s))}.f span{font-size:14px}
 #takes .row{flex-wrap:wrap;gap:2px 14px;font-size:17px}#takes .row span,#takes .row span button{font-size:15px}
