@@ -7,7 +7,7 @@
    Kevin can also speak to one person, whom no one else hears; for as long as Kevin speaks, and REPLY seconds after
    (the ring round the dot runs out), holding the screen, anywhere, is their answer, only to Kevin; a touch shorter than PRESS is a tap, and opens no microphone. None of that is kept.
    After: for a day, those who were there can hear reflect again. Kevin's talk goes into the cup (cup.js) when Kevin puts it there.
-   What leaves the phone: a random id made for this alone, your first name, which only Kevin sees, whether you said you're coming, a tap when you make one, and what you choose to record.
+   What leaves the phone: a random id made for this alone, your first name, which only Kevin sees, whether you said you're coming, the phone's push address if you ask for a note on the day (notes.js), a tap when you make one, and what you choose to record.
    Saved here: your first name (referent-home-pair, shared with witness by voice); and (referent-home-drop) the id, and the last times the service gave, to show when offline.
    For home: referentDrop.open(page) fills #ftPage. */
 (function(){
@@ -24,7 +24,7 @@ const css=document.createElement('style');css.textContent=`
 #ftPage.lp.dp .w{align-self:stretch;margin-right:-2.5px;text-align:center;position:relative}#ftPage.dp .w p{margin:0}
 #ftPage.dp .dy{font-size:18px;color:${INK};margin:34px 0 64px!important}#ftPage.dp .two{display:flex;justify-content:center;gap:44px}#ftPage.dp .two span{display:block;font-size:15px;color:#b5ac9c;text-align:center}
 #ftPage.lp.dp .two svg{display:block;width:104px;height:104px;margin:0 0 12px}#ftPage.dp .two span{width:64px}#ftPage.lp.dp .two svg{margin-left:-20px}
-#ftPage.dp .w button{display:inline-block;margin-top:40px;padding:14px 24px;font:inherit;font-size:17px;color:#888075;transition:color .4s ease}#ftPage.dp .w button.on{color:${INK}}
+#ftPage.dp .w button{display:inline-block;margin-top:40px;padding:14px 24px;font:inherit;font-size:17px;color:#888075;transition:color .4s ease}#ftPage.dp .w button.on{color:${INK}}#ftPage.dp .w button.nt{display:block;margin:6px auto 0;padding:12px 20px;font-size:13px}
 #ftPage.dp .ag{margin-top:26px!important}#ftPage.dp .ag button{margin:0;padding:12px 20px;color:${INK}}#ftPage.dp .ag small,#ftPage.dp .sm{display:block;font-size:13px;color:#888075}
 @media (max-height:700px){#ftPage.dp .dy{margin:6px 0 52px!important}#ftPage.dp .w button{margin-top:20px}#ftPage.dp .ag{margin-top:8px!important}#ftPage.dp .ag button{margin:0}}
 #dl{position:fixed;inset:0;z-index:60;background:#000;color:${INK};opacity:0;transition:opacity .7s ease;text-align:center;touch-action:none;-webkit-user-select:none;user-select:none}#dl.on{opacity:1}
@@ -43,15 +43,18 @@ const shown=()=>page&&page.classList.contains('on')&&page.classList.contains('dp
 /* ---- before ---- */
 function draw(){if(!page||!page.classList.contains('dp'))return;const w=page.querySelector('.w'),n=S.next&&(S.next.on||S.next.end>now())?S.next:null,a=S.again&&S.again.until>now()?S.again:null;{const t=page.querySelector('.t'),x=n&&n.no?'droplet no.'+n.no:'droplet',l=t.lastChild;if(l&&l.nodeType===3&&l.data!==x)l.data=x}
   const h=(n?`<p class="dy">${day(n.at)}</p><div class="two"><span>${referentSign.svg('enter',INK)}${hour(n.at)}</span><span>${referentSign.svg('ret',INK)}${hour(n.end)}</span></div>`
-      +(n.open?'<button class="on" data-a="enter">enter</button>':n.on?'<button disabled>the door has closed</button>':`<button data-a="coming" class="${n.coming?'on':''}" aria-pressed="${!!n.coming}">i’m coming</button>`)
+      +(n.open?'<button class="on" data-a="enter">enter</button>':n.on?'<button disabled>the door has closed</button>':`<button data-a="coming" class="${n.coming?'on':''}" aria-pressed="${!!n.coming}">i’m coming</button>`+(n.coming&&(n.note||n.at-36e5>now()&&referentNotes.can())?`<button data-a="note" class="nt${n.note?' on':''}" aria-pressed="${!!n.note}">${n.note?'you’ll get ':''}a note on the day${n.note?'.':'?'}</button>`:''))
     :a?'':'<p class="dy">the next one isn’t set yet.</p>')+(said?`<p class="sm" role="status">${said}</p>`:'')
     +(a?`<p class="ag"><button data-a="again">hear reflect again</button><small>until ${new Date(a.until).toDateString()===new Date(now()).toDateString()?'today':'tomorrow'}, ${hour(a.until)}</small></p>`:'');
   if(w.dataset.h===h&&w.firstChild)return;w.dataset.h=h;w.innerHTML=h}
 async function pull(){try{const r=await fetch(SERVER+'/live?copy='+COPY+'&id='+S.id+(unlocked()?'&try=1':''),{cache:'no-store'});if(!r.ok)return;const j=await r.json();off=j.now-Date.now();if(busy)return;S.next=j.next;S.again=j.again;save();draw();
     clearTimeout(soon);const l=j.next&&!j.next.on?j.next.at-now():0;if(l>0&&l<POLL)soon=setTimeout(()=>shown()&&pull(),l+400)}catch(e){}} /* the door opens on time */
 let busy=false;
-async function coming(){const n=S.next;if(!n||busy)return;busy=true;said='';n.coming=!n.coming;draw();let ok=false;try{const r=await fetch(SERVER+'/live/coming',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({n:n.n,id:S.id,on:n.coming})});ok=r.ok}catch(e){}
-  busy=false;if(ok)save();else{n.coming=!n.coming;said='not kept. no connection? try again.'}draw()}
+async function coming(){const n=S.next;if(!n||busy)return;busy=true;said='';n.coming=!n.coming;const had=n.note;if(!n.coming)n.note=false;draw();let ok=false;try{const r=await fetch(SERVER+'/live/coming',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({n:n.n,id:S.id,on:n.coming})});ok=r.ok}catch(e){}
+  busy=false;if(ok)save();else{n.coming=!n.coming;n.note=had;said='not kept. no connection? try again.'}draw()}
+
+/* the note on the day, on or off */
+async function note(){const n=S.next;if(!n||busy)return;busy=true;said='';const on=!n.note,p=referentNotes[on?'ask':'stop']('drop',S.id);n.note=on;draw();const w=await p;busy=false;if(w){n.note=!on;said=w}else save();draw()}
 
 /* ---- the whole screen ---- */
 const $=q=>R.el.querySelector(q),put=(q,x)=>{const e=$(q);if(e&&e.textContent!==x)e.textContent=x};
@@ -136,7 +139,7 @@ async function again(){if(R||!S.again)return;const n=S.again.n,me=screen('reflec
   catch(e){if(R===me){me.over=true;put('.n','can’t reach it right now.')}}}
 
 window.referentDrop={open(el){page=el;el.classList.add('dp');said='';el.querySelector('.w').dataset.h='';draw();
-    if(!el.dataset.dp){el.dataset.dp=1;el.querySelector('.w').addEventListener('click',e=>{if(!el.classList.contains('dp'))return;const b=e.target.closest('[data-a]');if(!b)return;e.stopPropagation();({enter,coming,again})[b.dataset.a]()})}
+    if(!el.dataset.dp){el.dataset.dp=1;el.querySelector('.w').addEventListener('click',e=>{if(!el.classList.contains('dp'))return;const b=e.target.closest('[data-a]');if(!b)return;e.stopPropagation();({enter,coming,again,note})[b.dataset.a]()})}
     pull();clearInterval(timer);timer=setInterval(()=>{if(!shown()){clearInterval(timer);return}if(!document.hidden&&!R)pull()},POLL)},
   busy:()=>!!R};
 })();

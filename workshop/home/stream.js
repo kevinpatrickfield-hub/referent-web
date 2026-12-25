@@ -1,16 +1,17 @@
 /* stream (Kevin, Dec 24): choosing a time for the live retreat, on stream's page, from field. Kevin offers 4-hour times on the field
-   guide (guide-stream.js); you tap every one you could come to, and can change it until Kevin chooses. Each droplet is someone who can
+   guide (guide-stream.js); you tap every one you could come to, and can change it until Kevin chooses. After that you can still say you can't come after all, or that you can (Kevin, Dec 25). Each droplet is someone who can
    come, yours the bigger one, white once you can. No names, for Kevin too. Then only the chosen time shows. With nothing offered, only the words.
    It's numbered, like field test no.1 (Kevin, Dec 24): stream no.1, then no.2 once the first has happened; the service counts.
    Voting is for everyone, whether or not stream has opened for them. Times are shown in the phone's own time zone.
    The service is referent-light's droplet (src/stream.js). What leaves the phone: which times you tapped, and field's random id
    (referent-home-field-id), so your own can be shown back to you; the service keeps only a hash of it.
+   Someone who can come is asked if they'd like the notes (notes.js).
    Saved here: the last page the service gave (referent-home-stream), to show when offline.
    For home: referentStream.open(page) fills #ftPage; offered(): whether there is anything to vote on, or a time chosen. */
 (function(){
 const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8787':'https://referent-droplet.kevinpatrickfield.workers.dev';
-const K='referent-workshop-stream',COPY=K.split('-')[1],LONG=4*36e5,POLL=60e3,MANY=7; /* past MANY others, a number instead of droplets */
-let S={no:0,times:[],none:false,chosen:null};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const K='referent-workshop-stream',COPY=K.split('-')[1],LONG=4*36e5,LEAD=2*36e5 /* the note on the day goes this long before, as the service has it */,POLL=60e3,MANY=7; /* past MANY others, a number instead of droplets */
+let S={no:0,times:[],none:false,chosen:null,note:false};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
 let page=null,timer=0,busy=0,said='',line=Promise.resolve();
 const id=()=>window.referentField.id;
 
@@ -21,7 +22,7 @@ const css=document.createElement('style');css.textContent=`
 #ftPage.sm .rw .dt{flex:1;line-height:1.4}#ftPage.sm .rw b{display:block;font-weight:400;font-size:16.5px}#ftPage.sm .rw small{font-size:13px;color:#888075}
 #ftPage.sm .w svg.d{flex:none;width:12px;height:15.6px;margin:0 0 0 5px}#ftPage.sm .w svg.d.me{width:17px;height:22px}#ftPage.sm .w svg.d path{fill:#756e62;stroke:#756e62;stroke-width:5;stroke-linejoin:round;transition:fill .5s ease,stroke .5s ease}
 #ftPage.sm .w svg.d.me path{fill:transparent}#ftPage.sm .w .y svg.d.me path{fill:#f6ecda;stroke:#f6ecda}#ftPage.sm .rw .no{font-size:13px;color:#888075;margin-right:2px}
-#ftPage.sm .gy{font-size:13px;color:#888075}#ftPage.sm button.gy{background:none;border:0;padding:12px 12px 12px 0;font:inherit;font-size:13px;cursor:pointer;transition:color .4s ease}#ftPage.sm button.gy.on{color:#f6ecda}#ftPage.sm .w p.gy{padding:12px 0;line-height:1.5}
+#ftPage.sm .gy{font-size:13px;color:#888075}#ftPage.sm button.gy{display:block;text-align:left;background:none;border:0;padding:12px 12px 12px 0;font:inherit;font-size:13px;cursor:pointer;transition:color .4s ease}#ftPage.sm button.gy.on{color:#f6ecda}#ftPage.sm .w p.gy{padding:12px 0;line-height:1.5}
 #ftPage.sm .big{font-size:23px;color:#f6ecda;line-height:1.4}#ftPage.sm .w p.big{margin:34px 0 4px}#ftPage.sm .at{font-size:16.5px;color:#f6ecda}#ftPage.sm .ds{display:flex;align-items:flex-end;margin:28px 0 0 -5px}#ftPage.sm .ds svg.d{width:17px;height:22px}
 #ftPage.sm .cal{display:inline-block;margin-top:18px;padding:10px 10px 10px 0;color:#f6ecda;text-decoration:none}
 @media (max-height:700px){#ftPage.sm .rw{height:58px}#ftPage.sm .w .it{margin-bottom:16px}}`;
@@ -34,33 +35,37 @@ const day=(t,long)=>{const d=new Date(t),w=d.toLocaleDateString('en-US',{weekday
 const times=()=>S.times.filter(t=>t.at+LONG>Date.now()),chosen=()=>times().find(t=>t.n===S.chosen);
 const shown=()=>page&&page.classList.contains('on')&&page.classList.contains('sm');
 
+const ask=(w,ok)=>S.note||ok&&referentNotes.can()?`<button class="gy nt${S.note?' on':''}" data-a="note" aria-pressed="${!!S.note}">${S.note?'you’ll get ':''}a note ${w}${S.note?'.':'?'}</button>`:'';
 /* the words are Kevin's (Dec 24) */
 const HEAD='<p class="it">a live retreat. 4 hours.</p><p>we’ll flow together through all the stages of practice.</p>';
 function draw(){if(!page||!page.classList.contains('sm'))return;name();const w=page.querySelector('.w'),c=chosen(),ts=times();let h=HEAD;
   if(c){const others=c.count-(c.mine?1:0);
     h+=`<p class="big">${day(c.at,true)}</p><p class="at">${span(c.at)}</p>`+(c.count?`<div class="ds${c.mine?' y':''}">${c.mine?drop(1):''}${others>MANY?'':drop().repeat(others)}</div><p class="gy">${c.count} can come${c.mine?', with you':''}.</p>`:'')
-      +`<a class="cal" href="${SERVER}/stream/calendar.ics?copy=${COPY}" target="_blank" rel="noopener">add to your calendar</a>`}
+      +`<a class="cal" href="${SERVER}/stream/calendar.ics?copy=${COPY}" target="_blank" rel="noopener">add to your calendar</a>`+(c.mine?ask('on the day',c.at-LEAD>Date.now()):'')+(c.at>Date.now()?`<button class="gy" data-n="${c.n}">${c.mine?'i can’t come after all':'i can come'}</button>`:'')+(said?`<p class="gy" role="status">${said}</p>`:'')}
   else if(ts.length){const any=ts.some(t=>t.mine);
     h+='<p class="tap">tap every time you could come.</p>'+ts.map(t=>{const o=t.count-(t.mine?1:0);return `<button class="rw${t.mine?' y':''}" data-n="${t.n}" aria-pressed="${!!t.mine}"><span class="dt"><b>${day(t.at)}</b><small>${span(t.at)}</small></span>${o>MANY?`<span class="no">${o}</span>`+drop():drop().repeat(o)}${drop(1)}</button>`}).join('')
-      +(said?`<p class="gy" role="status">${said}</p>`:any?'<p class="gy">change it any time until kevin chooses.</p>':`<button class="gy no${S.none?' on':''}" aria-pressed="${!!S.none}">none of these work</button>`)}
+      +(any?ask('when it’s set, and on the day',true):'')+(said?`<p class="gy" role="status">${said}</p>`:any?'<p class="gy">change it any time until kevin chooses.</p>':`<button class="gy no${S.none?' on':''}" aria-pressed="${!!S.none}">none of these work</button>`)}
   if(w.dataset.h===h&&w.querySelector('.it'))return;const f=document.activeElement&&w.contains(document.activeElement)&&document.activeElement.dataset.n;w.dataset.h=h;w.innerHTML=h;
   if(f){const b=w.querySelector('[data-n="'+f+'"]');if(b)b.focus({preventScroll:true})}}
 
 /* the title: the words after its sign; plain stream until the service has said which it is */
 function name(){const t=page.querySelector('.t'),x=S.no?'stream no.'+S.no:'stream',l=t.lastChild;if(l&&l.nodeType===3&&l.data!==x)l.data=x}
-function take(j){if(!j||!Array.isArray(j.times))return;S={no:j.no||0,times:j.times,none:!!j.none,chosen:j.chosen==null?null:j.chosen};try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-async function pull(){if(busy)return;try{const r=await fetch(SERVER+'/stream?copy='+COPY+'&id='+id(),{cache:'no-store'});if(!r.ok||busy)return;const j=await r.json();if(busy)return;take(j);draw()}catch(e){}}
+function take(j){if(!j||!Array.isArray(j.times))return;S={no:j.no||0,times:j.times,none:!!j.none,chosen:j.chosen==null?null:j.chosen,note:!!j.note};try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+async function pull(){if(busy||asking)return;try{const r=await fetch(SERVER+'/stream?copy='+COPY+'&id='+id(),{cache:'no-store'});if(!r.ok||busy||asking)return;const j=await r.json();if(busy||asking)return;take(j);draw()}catch(e){}}
 /* a tap shows at once, then goes to the service, one after another; what the service says is what stays */
 function send(path,b){busy++;said='';draw();
   line=line.then(async()=>{let j=null;try{const r=await fetch(SERVER+'/stream/'+path+'?copy='+COPY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:id(),...b})});j=await r.json()}catch(e){}
     busy--;const got=j&&Array.isArray(j.times);if(!got)said='not kept. no connection? try again.';
-    if(!busy){if(got)take(j);else{try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}pull()}draw()}else if(got)try{localStorage.setItem(K,JSON.stringify({no:j.no||0,times:j.times,none:!!j.none,chosen:j.chosen}))}catch(e){}})}
-function vote(n){const t=S.times.find(x=>x.n===n);if(!t)return;t.mine=!t.mine;t.count+=t.mine?1:-1;if(t.mine)S.none=false;send('vote',{n,on:t.mine})}
-function none(){S.none=!S.none;send('none',{on:S.none})}
+    if(!busy){if(got)take(j);else{try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}pull()}draw()}else if(got)try{localStorage.setItem(K,JSON.stringify({no:j.no||0,times:j.times,none:!!j.none,chosen:j.chosen,note:!!j.note}))}catch(e){}})}
+function vote(n){const t=S.times.find(x=>x.n===n);if(!t)return;t.mine=!t.mine;t.count+=t.mine?1:-1;if(t.mine)S.none=false;const c=chosen();if(!(c?c.mine:S.times.some(x=>x.mine)))S.note=false;send('vote',{n,on:t.mine})}
+function none(){S.none=!S.none;S.note=false;send('none',{on:S.none})}
+
+/* the notes, on or off. It waits its turn, after any vote on its way */
+let asking=false;async function note(){if(asking)return;asking=true;said='';const on=!S.note,p=on?referentNotes.ask('stream',id(),line):line.then(()=>referentNotes.stop('stream',id()));S.note=on;draw();const w=await p;asking=false;if(w){S.note=!on;said=w}else{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}draw()}
 
 window.referentStream={
   open(el){page=el;el.classList.add('sm');said='';el.querySelector('.w').dataset.h='';draw();
-    if(!el.dataset.sm){el.dataset.sm=1;el.querySelector('.w').addEventListener('click',e=>{if(!el.classList.contains('sm'))return;const b=e.target.closest('button');if(!b)return;e.stopPropagation();b.dataset.n?vote(+b.dataset.n):none()})}
+    if(!el.dataset.sm){el.dataset.sm=1;el.querySelector('.w').addEventListener('click',e=>{if(!el.classList.contains('sm'))return;const b=e.target.closest('button');if(!b)return;e.stopPropagation();b.dataset.n?vote(+b.dataset.n):b.dataset.a?note():none()})}
     pull();clearInterval(timer);timer=setInterval(()=>{if(!shown()){clearInterval(timer);return}if(!document.hidden)pull()},POLL)},
   offered:()=>!!times().length,peek:pull};
 pull();

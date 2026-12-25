@@ -158,6 +158,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="droplet.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="field.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- field's questions and notes -->
 <script>document.write('<script src="countdown.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the days before the field test begins -->
+<script>document.write('<script src="notes.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the notes for stream and droplet, for those who ask -->
 <script>document.write('<script src="drop.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- a droplet: its two doors, in field, and the droplet itself (Dec 25) -->
 <script>document.write('<script src="stream.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- stream: choosing a time -->
 <script>document.write('<script src="witness.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- witness: solo, voice, face, and offering times for voice -->
@@ -165,7 +166,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.11',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.12',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -730,6 +731,8 @@ window.referentFieldGo=(k,el)=>{const back=()=>FROMO?toOrigin():$('ftField').onc
   if(k==='qa'){ftQAPage();FTBACK=back}};
 /* Quale Academy's page (Kevin, Dec 24), a placeholder for now: its sign just before the name, on the name's line, the line under it, and coming soon. Kevin's drawn flower (quale-flower.svg) is off for now */
 function ftQAPage(){ftPage('',window.referentQAName,'<p class="ql">a training in direct experience.</p><p class="cs">coming soon...</p>',true);$('ftPage').classList.add('qa');const t=$('ftPage').querySelector('.t');t.insertAdjacentHTML('afterbegin',`<svg class="tq" viewBox="-50 -50 100 100" aria-hidden="true">${referentSign.academy('#f6ecda',0,.85)}</svg>`)}
+/* a note was touched (notes.js): to its page, unless something is under way */
+window.referentNoteGo=k=>{if(opening||firstOn()||H.open||referentDrop.busy()||referentField.busy())return;FROMO=false;window.referentFieldGo(k==='drop'?'droplet':'stream')};
 var FTBACK=null;
 $('ftField').onclick=()=>{if(!FT())return;FROMO=false;FTBACK=null;if(!H.ftField){H.ftField=1;save()}ftPage(ftFieldSvg(),'field test no.1',FT_FIELD_WORDS.join('<br>'),true,true);{const pg=$('ftPage'),sv=pg.querySelector('.ic svg'),t=pg.querySelector('.t');if(t){const g=t.querySelector('svg');t.innerHTML='field <span class="no">test no.1</span>';if(g)t.prepend(g)}; /* field is the page, as big as every page's name; which test it is, a little smaller (Kevin, Dec 24) */if(sv&&t){sv.classList.add('tg');t.prepend(sv)}}try{referentField.open($('ftPage'))}catch(e){}};
 /* field: the week an entry was written in, counted from the test's first day */
