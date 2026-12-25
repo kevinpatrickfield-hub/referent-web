@@ -166,7 +166,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.22',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.24',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -564,7 +564,7 @@ const resetAll=async dreams=>{
   Object.values(frames).forEach(f=>f.remove());for(const k in frames)delete frames[k];
   const mine=['referent-workshop','referent-workshop-flow-1','referent-workshop-timer-','referent-workshop-gather-'].concat(dreams?['referent-workshop-dream-']:[]);
   try{Object.keys(localStorage).filter(k=>mine.some(p=>k.startsWith(p))&&(dreams||!k.startsWith('referent-workshop-dream-'))).forEach(k=>localStorage.removeItem(k))}catch(e){}
-  for(const n of ['referent-workshop-look','referent-workshop-ft-look','referent-workshop-gather-letters'].concat(dreams?['referent-workshop-dream']:[]))try{indexedDB.deleteDatabase(n)}catch(e){}
+  for(const n of ['referent-workshop-look','referent-workshop-ft-look','referent-workshop-gather-letters','referent-workshop-flow-1-voice'].concat(dreams?['referent-workshop-dream']:[]))try{indexedDB.deleteDatabase(n)}catch(e){}
   H={all:false,tester:false,m377:1};ftOn();if(H.ft)H.first=1;save();referentResearch.reset();ftFresh();drawSigns();ftLabel();$('tResetAsk').hidden=true;$('tReset').hidden=false;$('test').hidden=true;if(firstOn()){delete H.open;opening=false;$('ftPage').classList.remove('on');render();firstGo();return}window.referentHome()};
 $('tResetYes').onclick=()=>resetAll(false);$('tResetDreams').onclick=()=>resetAll(true);
 $('tMore').onclick=()=>{const b=$('tMoreBox');b.hidden=!b.hidden;$('tMore').setAttribute('aria-expanded',String(!b.hidden));$('tMore').textContent=b.hidden?'more settings':'fewer settings'};
