@@ -9,8 +9,8 @@ window.referentCupWater=function(cv,o0){const paper=!!(o0&&o0.paper),INK=paper?'
   let W=0,H=0,D=1,z=1,y0=0,t=0,lv=0,since=0,rings=[];
   /* the sign goes round the cup (Kevin, Dec 24: "wrapping like against the cup"): drawn flat once, then laid on a column at a time, its sides
      narrowing and lifting as the cup turns away, as the rim does. ROUND: how tightly it turns; LIFT: how far down we look on it; AT: how low it sits.
-     A little tighter than the cup truly is, or so small a sign would look flat */
-  const ROUND=15,LIFT=7.5,AT=17.5,BOXW=16,BOXH=10.6,F=document.createElement('canvas');let on=0,want=0,fa=0,made=0;
+     About as the cup truly turns: any tighter and become's bars bend (Kevin, Dec 24) */
+  const ROUND=25,LIFT=4.5,AT=16.5,BOXW=22,BOXH=14.6,F=document.createElement('canvas');let on=0,want=0,fa=0,made=0;
   const put=()=>{const id=++made,n=referentCupWater.NAMES[want],d=referentCupWater.DRAWN[n]||n,NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');on=want;F.width=0;
     s.style.cssText='position:absolute;opacity:0;pointer-events:none';s.setAttribute('viewBox','-50 -50 100 100');s.innerHTML='<g>'+(n==='quale'?referentSign.academy(INK,0,.85):referentSign.day(d,INK,false)||referentSign.g(d,INK))+'</g>';
     document.body.append(s);const b=s.firstChild.getBBox();s.remove();if(!b.width)return;
