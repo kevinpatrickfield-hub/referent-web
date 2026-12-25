@@ -21,12 +21,13 @@ const unlocked=()=>{try{return !!window.referentAllOn&&window.referentAllOn()}ca
 let page=null,timer=0,soon=0,off=0,said='',R=null; /* R: what's on the whole screen now */
 
 const css=document.createElement('style');css.textContent=`
-#ftPage.lp.dp .w{align-self:stretch;margin-right:-2.5px;text-align:center;position:relative}#ftPage.dp .w p{margin:0}
-#ftPage.dp .dy{font-size:18px;color:${INK};margin:34px 0 64px!important}#ftPage.dp .two{display:flex;justify-content:center;gap:44px}#ftPage.dp .two span{display:block;font-size:15px;color:#b5ac9c;text-align:center}
+#ftPage.lp.dp .t,#ftPage.lp.dp .w{position:relative;top:var(--dd,0px)}#ftPage.lp.dp .t{align-self:stretch;margin-right:2.5px;margin-bottom:0;text-align:center;font-size:18px}#ftPage.lp.dp .t svg{display:block;width:112px;height:112px;margin:0 auto 18px} /* the drop stands above its two doors, its name and number under it, all on one line down the middle (Kevin, Dec 25) */
+#ftPage.lp.dp .w{align-self:stretch;margin-right:2.5px;text-align:center}#ftPage.dp .w p{margin:0}
+#ftPage.dp .dy{font-size:18px;color:#888075;margin:4px 0 60px!important}#ftPage.dp .two{display:flex;justify-content:center;gap:44px}#ftPage.dp .two span{display:block;font-size:15px;color:#b5ac9c;text-align:center}
 #ftPage.lp.dp .two svg{display:block;width:104px;height:104px;margin:0 0 12px}#ftPage.dp .two span{width:64px}#ftPage.lp.dp .two svg{margin-left:-20px}
 #ftPage.dp .w button{display:inline-block;margin-top:40px;padding:14px 24px;font:inherit;font-size:17px;color:#888075;transition:color .4s ease}#ftPage.dp .w button.on{color:${INK}}#ftPage.dp .w button.nt{display:block;margin:6px auto 0;padding:12px 20px;font-size:13px}
 #ftPage.dp .ag{margin-top:26px!important}#ftPage.dp .ag button{margin:0;padding:12px 20px;color:${INK}}#ftPage.dp .ag small,#ftPage.dp .sm{display:block;font-size:13px;color:#888075}
-@media (max-height:700px){#ftPage.dp .dy{margin:6px 0 52px!important}#ftPage.dp .w button{margin-top:20px}#ftPage.dp .ag{margin-top:8px!important}#ftPage.dp .ag button{margin:0}}
+@media (max-height:700px){#ftPage.lp.dp .t svg{width:92px;height:92px;margin-bottom:10px}#ftPage.dp .dy{margin:2px 0 52px!important}#ftPage.dp .w button{margin-top:20px}#ftPage.dp .ag{margin-top:8px!important}#ftPage.dp .ag button{margin:0}}
 #dl{position:fixed;inset:0;z-index:60;background:#000;color:${INK};opacity:0;transition:opacity .7s ease;text-align:center;touch-action:none;-webkit-user-select:none;user-select:none}#dl.on{opacity:1}
 #dl .sg{position:absolute;left:50%;top:40%;width:130px;height:130px;margin:-65px 0 0 -65px;transition:opacity .9s ease}#dl .sg svg{width:100%;height:100%;overflow:visible}
 #dl .sg.sm{scale:.74}#dl .ring{position:absolute;left:50%;top:40%;width:0;height:0;opacity:0;transition:opacity 1.4s ease}#dl .ring.on{opacity:1}#dl .ring i{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:${INK};opacity:.2;transition:opacity .7s ease}#dl .ring i.l::after{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid ${INK};animation:dlRip 1.6s ease-out both}@keyframes dlRip{from{transform:scale(1);opacity:.8}to{transform:scale(4.2);opacity:0}}#dl .ring i.me{width:17px;height:17px;margin:-8.5px}#dl .ring i.l{opacity:1}
@@ -43,10 +44,15 @@ const shown=()=>page&&page.classList.contains('on')&&page.classList.contains('dp
 /* ---- before ---- */
 function draw(){if(!page||!page.classList.contains('dp'))return;const w=page.querySelector('.w'),n=S.next&&(S.next.on||S.next.end>now())?S.next:null,a=S.again&&S.again.until>now()?S.again:null;{const t=page.querySelector('.t'),x=n&&n.no?'drop no.'+n.no:'drop',l=t.lastChild;if(l&&l.nodeType===3&&l.data!==x)l.data=x}
   const h=(n?`<p class="dy">${day(n.at)}</p><div class="two"><span>${referentSign.svg('enter',INK)}${hour(n.at)}</span><span>${referentSign.svg('ret',INK)}${hour(n.end)}</span></div>`
-      +(n.open?'<button class="on" data-a="enter">enter</button>':n.on?'<button disabled>the door has closed</button>':`<button data-a="coming" class="${n.coming?'on':''}" aria-pressed="${!!n.coming}">i’m coming</button>`+(n.coming&&(n.note||n.at-36e5>now()&&referentNotes.can())?`<button data-a="note" class="nt${n.note?' on':''}" aria-pressed="${!!n.note}">${n.note?'you’ll get ':''}a note on the day${n.note?'.':'?'}</button>`:''))
+      +(n.open?'<button class="on" data-a="enter">enter</button>':n.on?'<button disabled>the door has closed</button>':`<button data-a="coming" class="${n.coming?'on':''}" aria-pressed="${!!n.coming}">i’ll be there</button>`+(n.coming&&(n.note||n.at-36e5>now()&&referentNotes.can())?`<button data-a="note" class="nt${n.note?' on':''}" aria-pressed="${!!n.note}">${n.note?'you’ll get ':''}a note on the day${n.note?'.':'?'}</button>`:''))
     :a?'':'<p class="dy">the next one isn’t set yet.</p>')+(said?`<p class="sm" role="status">${said}</p>`:'')
     +(a?`<p class="ag"><button data-a="again">hear reflect again</button><small>until ${new Date(a.until).toDateString()===new Date(now()).toDateString()?'today':'tomorrow'}, ${hour(a.until)}</small></p>`:'');
-  if(w.dataset.h===h&&w.firstChild)return;w.dataset.h=h;w.innerHTML=h}
+  if(w.dataset.h===h&&w.firstChild)return;w.dataset.h=h;w.innerHTML=h;place()}
+/* from the drop to its first button, in the middle of the screen (Kevin, Dec 25). What comes under that button doesn't move it, unless there's no room */
+function place(){if(!page||!page.classList.contains('dp'))return;const g=page.querySelector('.t svg path'),w=page.querySelector('.w'),b=w.querySelector('button')||w.lastElementChild;if(!g||!b)return;
+  const H=innerHeight,k=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k'))||1,at=parseFloat(page.style.getPropertyValue('--dd'))||0,top=g.getBoundingClientRect().top,end=b.getBoundingClientRect().bottom-(b.tagName==='BUTTON'?14*k:0),low=w.lastElementChild.getBoundingClientRect().bottom;
+  const d=Math.min((H-top-end)/2,H-18*k-low);page.style.setProperty('--dd',Math.max(0,at+d/k).toFixed(1)+'px')}
+addEventListener('resize',()=>place());
 async function pull(){try{const r=await fetch(SERVER+'/live?copy='+COPY+'&id='+S.id+(unlocked()?'&try=1':''),{cache:'no-store'});if(!r.ok)return;const j=await r.json();off=j.now-Date.now();if(busy)return;S.next=j.next;S.again=j.again;save();draw();
     clearTimeout(soon);const l=j.next&&!j.next.on?j.next.at-now():0;if(l>0&&l<POLL)soon=setTimeout(()=>shown()&&pull(),l+400)}catch(e){}} /* the door opens on time */
 let busy=false;
