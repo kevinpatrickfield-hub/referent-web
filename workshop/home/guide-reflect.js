@@ -37,13 +37,13 @@ function entry(e){const q=e.kind==='q',ed=open===e.n;
     :e.answer?`<div class="an"><div><em>${esc(e.answer)}</em>${e.held&&!e.private?`<span class="by">only they see the answer<button class="sh" data-share="${e.n}">share</button></span>`:''}</div><button class="pen" data-p="${e.n}" aria-label="change the answer">${PEN}</button></div>`:'';
   return `<div class="e${q&&!e.answer?' wait':''}"><i class="mk">${q?ASK:PERIOD}</i><div class="tx">${esc(e.text)}${e.host?'<span class="by">kevin</span>':''}${e.private?'<span class="by">only you</span>':''}${ans}</div>${q&&!e.answer&&!ed?`<button class="pen" data-p="${e.n}" aria-label="answer">${PEN}</button>`:''}</div>`}
 function draw(){const el=$('#reflect');if(!el)return;const top=A().head('reflect','reflect');
-  if(trouble==='words'||!A().hasWords()){el.innerHTML=top+'<form class="wd"><input type="password" autocomplete="current-password" placeholder="your words" aria-label="your words"></form><button class="bl">back</button>';
+  if(trouble==='words'||!A().hasWords()){el.innerHTML=top+'<form class="wd"><input type="password" autocomplete="current-password" placeholder="your words" aria-label="your words"></form><button class="bl">field</button>';
     el.querySelector('form').onsubmit=ev=>{ev.preventDefault();const w=ev.target.elements[0].value.trim();if(!w)return;A().setWords(w);trouble='';load()};bind(el);A().fit(el);return}
   const keep=el.scrollTop,by={},order=[];(E||[]).forEach(e=>{const k=wk(e.at);if(!by[k]){by[k]=[];order.push(k)}by[k].push(e)});
   el.innerHTML=top+'<div class="list">'+(E==null?'':order.length?order.map(k=>`<h4>${k}</h4>`+by[k].map(entry).join('')).join(''):'<p class="none">nothing yet</p>')
     +(adding?`<h4>${adding==='q'?'? ask a question':'. leave a note'}</h4><form class="ln" data-add="${adding}"><textarea rows="2" maxlength="400"></textarea><button type="button" class="sm" data-x="cancel">cancel</button><button class="ok" aria-label="keep">${CHECK}</button></form>`:'')
     +(trouble==='away'?'<p class="say">the service can’t be reached. try again in a moment.</p>':'')+'</div>'
-    +(adding||open!=null?'':'<div class="add"><button data-k="q" aria-label="ask a question">'+ASK+'ask</button><button data-k="n" aria-label="leave a note">'+NOTE+'note</button></div>')+'<button class="bl">back</button>';
+    +(adding||open!=null?'':'<div class="add"><button data-k="q" aria-label="ask a question">'+ASK+'ask</button><button data-k="n" aria-label="leave a note">'+NOTE+'note</button></div>')+'<button class="bl">field</button>';
   el.scrollTop=keep;bind(el);A().fit(el);const f=el.querySelector('form.ln textarea');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}
 function bind(el){el.querySelector('.bl').onclick=()=>{open=null;adding='';A().go('field')};
   el.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>post('/field/share',{n:+b.dataset.share})); /* an answer given while its question was private stays between the two until this */

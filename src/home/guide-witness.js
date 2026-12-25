@@ -14,7 +14,7 @@ const named=t=>{const d=new Date(t);return (d.toLocaleDateString('en-US',{weekda
 function got(j){if(j&&Array.isArray(j.times)){S=j;trouble=''}else trouble='away'}
 async function load(){last=Date.now();try{got(await A().ask('/witness/all'))}catch(e){trouble=e&&e.words?'words':'away'}draw();A().home()}
 async function remove(n){if(busy)return;busy=true;try{got(await A().ask('/witness/remove',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({n})}))}catch(e){trouble=e&&e.words?'words':'away'}busy=false;sure=0;draw();A().home()}
-function draw(){const el=$('#witness');if(!el||(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))return;const top=A().head('witness','witness'),back='<button class="bl">back</button>';
+function draw(){const el=$('#witness');if(!el||(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))return;const top=A().head('witness','witness'),back='<button class="bl">field</button>';
   const words=trouble==='words'||!A().hasWords();
   el.innerHTML=top+(words?'<form class="wd"><input type="password" autocomplete="current-password" placeholder="your words" aria-label="your words"></form>'
     :'<div class="list">'+(S?S.times:[]).map(t=>`<div class="tm${t.set?' w':''}"><b>${named(t.at)}</b><span>${hour(t.at)}</span><span>${t.practice==='dwell'?'receive':t.practice}</span>${t.set?'':`<button data-r="${t.n}">${sure===t.n?'press again to take it away':'take away'}</button>`}</div>`).join('')

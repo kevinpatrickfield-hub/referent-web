@@ -41,7 +41,7 @@ async function add(){if(busy||!W||!W.text.trim())return;busy=true;const w=W;w.sa
   busy=false;draw();A().home()}
 const form=()=>`<form class="ln"><textarea rows="2" maxlength="300" aria-label="your line">${esc(W.text)}</textarea><div class="to"><label><input type="date" value="${W.day||free()}" min="${plus(S.today,2)}" max="${plus(S.today,400)}" aria-label="the day it burns" required></label><button type="button" data-x>cancel</button><button class="ok" aria-label="keep it for that day">${CHECK}</button></div>${W.say?`<p class="say" role="status">${W.say}</p>`:''}</form>`;
 const row=(l,c,x)=>`<div class="ln ${c}"><p>${esc(l.text)}</p><span>${x}</span></div>`,B=(what,n,t)=>`<button data-w="${what}" data-n="${n}">${t}</button>`;
-function draw(){const el=$('#incense');if(!el)return;const top=A().head('incense','incense'),back='<button class="bl">back</button>',keep=el.scrollTop;
+function draw(){const el=$('#incense');if(!el)return;const top=A().head('incense','incense'),back='<button class="bl">home</button>',keep=el.scrollTop;
   if(trouble==='words'||!A().hasWords()){if(el.querySelector('form.wd')&&trouble!=='words')return;el.innerHTML=top+'<form class="wd"><input type="password" autocomplete="current-password" placeholder="your words" aria-label="your words"></form>'+back;
     el.querySelector('form').onsubmit=e=>{e.preventDefault();const w=e.target.elements[0].value.trim();if(!w)return;A().setWords(w);trouble='';load()};el.querySelector('.bl').onclick=()=>A().go('home');A().fit(el);return}
   const L=S?S.lines:[],is=f=>L.filter(f),yes=is(l=>l.state==='yes').sort((a,b)=>a.day<b.day?-1:1),next=yes.filter(l=>l.day>=S.today),burned=yes.filter(l=>l.day<S.today).reverse(),gone=is(l=>l.state==='gone').reverse();

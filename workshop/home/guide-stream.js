@@ -28,7 +28,7 @@ async function post(path,b){if(busy)return false;busy=true;why='';let ok=false;t
     if(j.ok){got(j);ok=true}else if(j.why)why={past:'that time has passed.',enough:'that’s as many as can be offered at once.'}[j.why]||'that didn’t work. try again.';else await A().ask('/stream/all').then(got)}catch(e){fail(e)}
   busy=false;sure=0;draw(1);A().home();return ok}
 function draw(force){const el=$('#stream');if(!el)return;if(!force&&el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return; /* never while a time is being typed */
-  const top=A().head('stream','stream'+(S&&S.no?' no.'+S.no:'')),back='<button class="bl">back</button>',keep=el.scrollTop;
+  const top=A().head('stream','stream'+(S&&S.no?' no.'+S.no:'')),back='<button class="bl">field</button>',keep=el.scrollTop;
   if(trouble==='words'||!A().hasWords()){el.innerHTML=top+'<form class="wd"><input type="password" autocomplete="current-password" placeholder="your words" aria-label="your words"></form>'+back;
     el.querySelector('form').onsubmit=e=>{e.preventDefault();const w=e.target.elements[0].value.trim();if(!w)return;A().setWords(w);trouble='';document.activeElement.blur();load()};bind(el);A().fit(el);return}
   const c=S&&S.chosen,ts=S?S.times:[],best=Math.max(1,...ts.map(t=>t.count));
