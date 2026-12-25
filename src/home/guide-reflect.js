@@ -3,6 +3,7 @@
    (for a private question, only for the one who asked), "cancel" closes it. The pen beside an answer reopens it with its words;
    "take back" removes it, and the question waits again. Answers are in italics, and Kevin's own entries are signed "kevin"; everyone else's are
    unsigned, and private ones say "only you", with no way to know who wrote them. Kevin can also ask or note, from the bottom.
+   Whoever wrote an entry can remove it; if that happens while Kevin is answering, the page says so (Dec 25).
    Needs guide.js (window.guideAPI) for the words and the service. */
 {
 const A=()=>window.guideAPI,$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -31,7 +32,7 @@ document.head.appendChild(css);
 const monday=t=>{const d=new Date(t);d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d}; /* weeks run Monday to Sunday (Dec 24) */
 const wk=t=>'week of '+monday(t).toLocaleDateString('en-US',{month:'long',day:'numeric'}).toLowerCase();
 async function load(){try{const j=await A().ask('/field/all');E=j.entries||[];trouble=''}catch(e){trouble=e&&e.words?'words':'away'}draw();A().home()}
-async function post(path,body){if(busy)return;busy=true;try{const j=await A().ask(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(j.entries)E=j.entries;open=null;adding='';trouble=''}catch(e){trouble=e&&e.words?'words':'away'}busy=false;draw();A().home()}
+async function post(path,body){if(busy)return;busy=true;try{const j=await A().ask(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});open=null;adding='';trouble='';if(j.entries)E=j.entries;else if(j.ok===false&&body.n){E=E.filter(e=>e.n!==body.n);trouble='gone'}}catch(e){trouble=e&&e.words?'words':'away'}busy=false;draw();A().home()}
 function entry(e){const q=e.kind==='q',ed=open===e.n;
   const ans=ed?`<form class="ln" data-n="${e.n}"><textarea rows="2" maxlength="1200" placeholder="answer">${esc(e.answer)}</textarea>${e.answer?'<button type="button" class="sm" data-x="back">take back</button>':''}<button type="button" class="sm" data-x="cancel">cancel</button><button class="ok" aria-label="add the answer">${CHECK}</button></form>`
     :e.answer?`<div class="an"><div><em>${esc(e.answer)}</em>${e.held&&!e.private?`<span class="by">only they see the answer<button class="sh" data-share="${e.n}">share</button></span>`:''}</div><button class="pen" data-p="${e.n}" aria-label="change the answer">${PEN}</button></div>`:'';
@@ -42,7 +43,7 @@ function draw(){const el=$('#reflect');if(!el)return;const top=A().head('reflect
   const keep=el.scrollTop,by={},order=[];(E||[]).forEach(e=>{const k=wk(e.at);if(!by[k]){by[k]=[];order.push(k)}by[k].push(e)});
   el.innerHTML=top+'<div class="list">'+(E==null?'':order.length?order.map(k=>`<h4>${k}</h4>`+by[k].map(entry).join('')).join(''):'<p class="none">nothing yet</p>')
     +(adding?`<h4>${adding==='q'?'? ask a question':'. leave a note'}</h4><form class="ln" data-add="${adding}"><textarea rows="2" maxlength="400"></textarea><button type="button" class="sm" data-x="cancel">cancel</button><button class="ok" aria-label="keep">${CHECK}</button></form>`:'')
-    +(trouble==='away'?'<p class="say">the service can’t be reached. try again in a moment.</p>':'')+'</div>'
+    +(trouble==='gone'?'<p class="say">whoever wrote that has removed it.</p>':'')+(trouble==='away'?'<p class="say">the service can’t be reached. try again in a moment.</p>':'')+'</div>'
     +(adding||open!=null?'':'<div class="add"><button data-k="q" aria-label="ask a question">'+ASK+'ask</button><button data-k="n" aria-label="leave a note">'+NOTE+'note</button></div>')+'<button class="bl">back</button>';
   el.scrollTop=keep;bind(el);A().fit(el);const f=el.querySelector('form.ln textarea');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}
 function bind(el){el.querySelector('.bl').onclick=()=>{open=null;adding='';A().go('field')};
