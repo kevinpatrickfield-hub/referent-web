@@ -1,6 +1,7 @@
 /* field guide · droplet (Kevin, Dec 25): putting the next droplet together from the signs. Enter, arrive, the talk, one practice, reflect, return.
    Touch a sign for its name and its length. Arrive is always 3 minutes; the practice is the one thing that changes. Under an hour, always.
    Until it's kept for its day only Kevin sees it; once kept, people see when it starts and when it ends, and nothing more. It can change until people enter.
+   Leading it is the live page (guide-live.js), reached from here once it's kept; try a short one makes one of a few minutes, which only phones unlocked for testing can see.
    Bottom right: the droplets that have been. For a week, the talk can go into the cup, with the answers Kevin chooses; only Kevin's own voice is there.
    Times are this computer's own. The service is referent-light's droplet (src/live.js), which has the last word on the lengths. */
 {
@@ -17,9 +18,9 @@ const css=document.createElement('style');css.textContent=`
 #droplet .wo{width:min(100%,calc(560*var(--s)));text-align:center;padding:calc(8*var(--s)) 2px;border-bottom:1px solid var(--dim);outline:none;user-select:text;-webkit-user-select:text}#droplet .wo:focus{border-color:var(--ink)}
 #droplet .kp{max-width:var(--col);margin:calc(24*var(--s)) auto 0;padding-top:calc(22*var(--s));border-top:1px solid var(--line);text-align:center}#droplet .kp .ad b{min-width:calc(330*var(--s))}#droplet .kp>button{padding:calc(12*var(--s)) 20px;font-size:calc(25*var(--s))}#droplet .say{color:var(--grey);font-size:calc(20*var(--s));margin-top:calc(6*var(--s))}
 #droplet .rw{display:flex;align-items:center;min-height:calc(76*var(--s));border-top:1px solid var(--line);font-size:calc(22*var(--s));color:var(--grey)}#droplet .rw b{font-weight:400;color:var(--ink);width:calc(330*var(--s))}#droplet .rw span{flex:1}#droplet .rw button{padding:12px 0 12px 24px;font-size:inherit}
-#droplet .rw.off b{color:var(--grey)}#droplet .put{display:block;margin:calc(28*var(--s)) auto 0;padding:12px 20px;font-size:calc(25*var(--s))}
+#droplet .br.two{right:calc(18px + 90*var(--s))}#droplet .rw.off b{color:var(--grey)}#droplet .put{display:block;margin:calc(28*var(--s)) auto 0;padding:12px 20px;font-size:calc(25*var(--s))}
 #droplet form.wd{max-width:calc(400*var(--s));margin:6vh auto 0}#droplet form.wd input{width:100%;text-align:center;padding:9px 0;border-bottom:1px solid var(--dim);outline:none;user-select:text;-webkit-user-select:text}
-@media(max-width:620px){#droplet .hd{margin-bottom:12px}#droplet .all{font-size:17px}#droplet .row6{grid-template-columns:repeat(3,1fr);row-gap:4px}#droplet .st{font-size:15px}#droplet .st i{width:76px;height:min(76px,10dvh);margin-bottom:2px;border-radius:12px}#droplet .st svg{height:min(50px,7dvh)}
+@media(max-width:620px){#droplet .br.two{right:80px}#droplet .hd{margin-bottom:12px}#droplet .all{font-size:17px}#droplet .row6{grid-template-columns:repeat(3,1fr);row-gap:4px}#droplet .st{font-size:15px}#droplet .st i{width:76px;height:min(76px,10dvh);margin-bottom:2px;border-radius:12px}#droplet .st svg{height:min(50px,7dvh)}
 #droplet .ch{margin-top:10px;min-height:0;height:min(158px,23dvh);font-size:16px}#droplet .ch h2{font-size:18px}#droplet .ad{font-size:19px}#droplet .ad b{min-width:92px}#droplet .ad button{width:48px;height:40px;font-size:26px}#droplet .pr{gap:6px;margin:0}#droplet .pr button{padding:4px 12px}#droplet .pr svg{height:28px}#droplet .wo{padding:4px 2px;font-size:16px}
 #droplet .kp{margin-top:8px;padding-top:6px}#droplet .kp .ad b{min-width:190px}#droplet .kp>button{font-size:17px;padding:7px 18px}#droplet .say{font-size:14px;margin-top:2px}#droplet .rw{font-size:15px;flex-wrap:wrap;min-height:56px}#droplet .rw b{width:auto;flex:1}#droplet .rw span{flex:none}#droplet .put{font-size:17px;margin-top:14px}}`;
 document.head.appendChild(css);
@@ -56,8 +57,8 @@ function chosen(){const n=on==='practice'?P.practice:NAME[on],h=`<h2>${n}</h2>`;
   return h+arrows(on,P[on]+'m',room(on,-1),room(on,1))+(on==='talk'?'<p class="say">live. it goes on when you do.</p>':'<p class="say">they record a question or a note, and you answer.</p>')}
 function plan(){const x=[['enter','enter',hour(at)],['arrive','arrive',ARRIVE+'m'],['talk','cup',P.talk+'m'],['practice',P.practice,P.length+'m'],['reflect','reflect',P.reflect+'m'],['ret','ret',hour(end())]],b=begun();
   return '<div class="row6">'+x.map(([k,g,l])=>`<button class="st${k===on&&!b?' on':''}" data-s="${k}" aria-label="${k==='practice'?P.practice:NAME[k]}, ${l}"${b||k==='ret'?' disabled':''}><i class="sg${g==='enter'||g==='ret'?' door':''}">${sign(g)}</i>${l}</button>`).join('')+'</div>'
-    +(b?'<div class="ch"><h2>it has begun.</h2></div>':`<div class="ch">${chosen()}</div><div class="kp">`+arrows('day',named(at),move(at,-7)>Date.now(),1)
-    +(set?`<p class="say">kept. people see ${hour(at)} and ${hour(end())}, and nothing more.</p><button data-k="0">take it back</button>`:`<button data-k="1" class="w">keep it for this day</button><p class="say">only you can see it.</p>`)
+    +(b?'<div class="ch"><h2>it has begun.</h2><button class="put w" data-l="1">go to it</button></div>':`<div class="ch">${chosen()}</div><div class="kp">`+arrows('day',named(at),move(at,-7)>Date.now(),1)
+    +(set?`<p class="say">kept. people see ${hour(at)} and ${hour(end())}, and nothing more.</p><button data-l="1" class="w">the live page</button><button data-k="0">take it back</button>`:`<button data-k="1" class="w">keep it for this day</button><p class="say">only you can see it.</p>`)
     +`${why?`<p class="say" role="status">${why}</p>`:''}${trouble==='away'?'<p class="say" role="status">the service can’t be reached. it goes when it can.</p>':''}</div>`)}
 function log(){const p=S?S.past:[];if(!p.length)return '';return '<div class="list">'+p.map(d=>`<div class="rw"><b>droplet no.${d.no}</b><span>${short(d.at)}, ${d.came} came</span>${d.talk?`<button data-o="${d.n}">${d.cup?'in the cup':'choose for the cup'}</button>`:d.cup?'in the cup':''}</div>`).join('')+'</div>'}
 /* one that has been: the talk, and each answer, in or out */
@@ -68,11 +69,12 @@ function draw(){const el=$('#droplet');if(!el||(document.activeElement&&el.conta
   const back='<button class="bl">back</button>',no=S?' no.'+(S.next&&S.next.no||S.no):'',d=pick&&S&&S.past.find(x=>x.n===pick);
   if(trouble==='words'||!A().hasWords()){el.dataset.h='';el.innerHTML=A().head('droplet','droplet')+'<form class="wd"><input type="password" autocomplete="current-password" placeholder="your words" aria-label="your words"></form>'+back;
     el.querySelector('form').onsubmit=e=>{e.preventDefault();const w=e.target.elements[0].value.trim();if(!w)return;A().setWords(w);trouble='';document.activeElement.blur();load()};el.querySelector('.bl').onclick=leave;A().fit(el);return}
-  const h=d?A().head('droplet','droplet no.'+d.no)+choose(d)+back:A().head('droplet',past?'droplets':'droplet'+no).replace(/<\/div>$/,past?'</div>':`<span class="all">${total()}m</span></div>`)+(past?log():plan()+(S&&S.past.length?'<button class="br">before</button>':''))+back;
+  const h=d?A().head('droplet','droplet no.'+d.no)+choose(d)+back:A().head('droplet',past?'droplets':'droplet'+no).replace(/<\/div>$/,past?'</div>':`<span class="all">${total()}m</span></div>`)+(past?log():plan()+`<button class="br${S&&S.past.length?' two':''}" data-t="1">${S&&S.trying?'go to the short one':'try a short one'}</button>`+(S&&S.past.length?'<button class="br" data-b="1">before</button>':''))+back;
   if(el.dataset.h===h)return;const f=document.activeElement&&el.contains(document.activeElement)?Object.entries(document.activeElement.dataset).map(([k,v])=>`[data-${k}="${v}"]`).join(''):'',top=el.scrollTop;
   el.dataset.h=h;el.innerHTML=h;bind(el,d);A().fit(el);el.scrollTop=top;if(f){const b=el.querySelector(f);if(b&&!b.disabled)b.focus({preventScroll:true})}}
 function leave(){why='';stop();if(pick){pick=null;draw();return}if(past){past=false;draw();return}A().go('field')}
-function bind(el,d){const each=(q,fn)=>el.querySelectorAll(q).forEach(b=>b.onclick=()=>fn(b.dataset,b));el.querySelector('.bl').onclick=leave;const be=el.querySelector('.br:not(.pg)');if(be)be.onclick=()=>{past=true;draw()};
+function bind(el,d){const each=(q,fn)=>el.querySelectorAll(q).forEach(b=>b.onclick=()=>fn(b.dataset,b));el.querySelector('.bl').onclick=leave;each('[data-b]',()=>{past=true;draw()});each('[data-l]',()=>S.next&&guideLive.open(S.next.n));
+  each('[data-t]',async()=>{try{if(!S||!S.trying){const j=await send('try',{plan:P});if(!j.ok)throw 0;got(j)}guideLive.open(S.trying.n)}catch(e){why='that didn’t work. try again.';draw()}});
   each('[data-s]',x=>{on=x.s;draw()});
   each('[data-m]',x=>{const v=+x.d,k=x.m;if(k==='day')at=move(at,7*v);else if(k==='time')at=move(at,0,15*v);else if(k==='practice')P.length+=v;else P[k]+=v;change()});
   each('[data-p]',x=>{P.practice=x.p;change()});each('[data-k]',x=>{set=x.k==='1';change(true)});
@@ -89,6 +91,6 @@ async function listen(d,seg){stop();const me=hear={seg,P:referentVoice.player()}
     while(hear===me&&me.P.ahead()>.05)await new Promise(z=>setTimeout(z,100))}catch(e){why='can’t reach it right now.'}
   if(hear===me)stop()}
 let last=0,asked=false;
-window.guideDroplet={no:()=>S&&(S.next&&S.next.no||S.no),back:leave,note(){return S&&S.next&&S.next.state!=='draft'?(S.next.on?'now':short(S.next.at)+', '+hour(S.next.at)):''},
+window.guideDroplet={no:()=>S&&(S.next&&S.next.no||S.no),back:leave,load,choose(n){pick=n;past=false;keep=[];load()},note(){return S&&S.next&&S.next.state!=='draft'?(S.next.on?'now':short(S.next.at)+', '+hour(S.next.at)):''},
   draw(){draw();if(A().hasWords()&&!sending&&!edited&&Date.now()-last>3000){last=Date.now();load()}},peek(){if(A().hasWords()&&!S&&!asked){asked=true;load()}}};
 }

@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="guide-512.png?i=3">
 <style>
 /* field guide (Kevin, Dec 23-24): Kevin's own page, on the Mac, with the same map as the phone: incense, the cup, and field. Inside field:
-   reflect (questions and notes: guide-reflect.js), witness (the times people have offered each other: guide-witness.js), droplet (putting the next one together: guide-droplet.js), and stream (times for the retreat: guide-stream.js).
+   reflect (questions and notes: guide-reflect.js), witness (the times people have offered each other: guide-witness.js), droplet (putting the next one together: guide-droplet.js; leading it: guide-live.js), and stream (times for the retreat: guide-stream.js).
    incense is what the group has offered to burn, each line waiting for a yes (guide-incense.js). The cup is the weekly talk: 10 stages, one a week; each opens the page that records it.
    Recording: the cup fills while you speak and the water moves with your voice; then listen, go on, start over, or keep it for a Sunday.
    Everything is written to this computer as it is said, once a second, so a reload, a dropped connection or another take loses nothing.
@@ -85,6 +85,7 @@ const safeTop=()=>{if(window.parent!==window)return;const f=Math.max(screen.widt
 <section id="reflect"></section>
 <section id="stream"></section>
 <section id="droplet"></section>
+<section id="live"></section>
 <section id="witness"></section>
 <section id="incense"></section>
 <script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
@@ -93,6 +94,7 @@ const safeTop=()=>{if(window.parent!==window)return;const f=Math.max(screen.widt
 <script>document.write('<script src="guide-reflect.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide-stream.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide-droplet.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
+<script>document.write('<script src="guide-live.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide-witness.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide-incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>

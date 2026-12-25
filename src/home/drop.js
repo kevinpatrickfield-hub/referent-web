@@ -3,14 +3,16 @@
    During: one sign at a time, full screen: enter, arrive, the cup while Kevin talks, one practice, reflect, return. A bell at each. Nothing has to be
    touched; hold the screen, anywhere, while listening, and your place in the circle is lit for everyone (Kevin, Dec 23).
    In reflect, everyone can record a question or a note at once, up to 45 seconds, without a name; Kevin plays one, everyone hears it, and Kevin answers.
+   Kevin can also speak to one person, whom no one else hears; they can hold the button to answer, only to Kevin. None of that is kept.
    After: for a day, those who were there can hear reflect again. Kevin's talk goes into the cup (cup.js) when Kevin puts it there.
-   What leaves the phone: a random id made for this alone, whether you said you're coming, whether you're holding, and what you choose to record.
-   Saved here (referent-home-drop): the id, and the last times the service gave, to show when offline.
+   What leaves the phone: a random id made for this alone, your first name, which only Kevin sees, whether you said you're coming, whether you're holding, and what you choose to record.
+   Saved here: your first name (referent-home-pair, shared with witness by voice); and (referent-home-drop) the id, and the last times the service gave, to show when offline.
    For home: referentDrop.open(page) fills #ftPage. */
 (function(){
 const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8787':'https://referent-droplet.kevinpatrickfield.workers.dev';
 const K='referent-home-drop',COPY=K.split('-')[1],RATE=24000,LONGEST=45,INK='#f6ecda',POLL=30e3;
 let S={id:'',next:null,again:null};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const PAIR='referent-home-pair',pair=()=>{try{return JSON.parse(localStorage.getItem(PAIR))||{}}catch(e){return {}}};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 if(!S.id){S.id=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');save()}
 const unlocked=()=>{try{return !!window.referentAllOn&&window.referentAllOn()}catch(e){return false}}; /* unlocked for testing: it can see a short one Kevin is trying */
@@ -29,7 +31,8 @@ const css=document.createElement('style');css.textContent=`
 #dl p{position:absolute;left:34px;right:34px;margin:0;pointer-events:none;transition:opacity .7s ease}#dl .q{top:calc(40% + 172px);font-size:20px;line-height:1.45;text-wrap:balance}#dl .n{top:calc(40% + 240px);font-size:15px;color:#888075;line-height:1.5;text-wrap:balance}
 #dl button{position:absolute;background:none;border:0;font:inherit;color:${INK};cursor:pointer}#dl .x{left:50%;transform:translateX(-50%);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--sb,0px)) + 22px);padding:14px 26px;font-size:15px;color:#888075}
 #dl .ways{position:absolute;left:0;right:0;top:calc(40% - 60px);display:none;justify-content:center;gap:52px}#dl.ask .ways{display:flex}#dl.ask .sg{opacity:0!important}#dl .ways button{position:static;width:92px;padding:12px 0;font-size:15px;color:#b5ac9c}#dl .ways svg{display:block;width:62px;height:80px;margin:0 auto 14px;overflow:visible}
-#dl .rec{position:absolute;left:50%;top:40%;width:170px;height:170px;margin:-85px;display:none;transform:rotate(-90deg)}#dl.rec .rec{display:block}#dl .rec circle{fill:none;stroke-width:2.4}`;
+#dl .an{display:none;left:50%;margin-left:-41px;width:82px;height:82px;border:1.5px solid #888075;border-radius:50%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--sb,0px)) + 92px);touch-action:none;transition:background .25s ease}#dl.one .an{display:block}#dl .an.on{background:${INK}}
+#dl input{position:absolute;left:50%;top:32%;width:240px;margin-left:-120px;font:inherit;font-size:19px;color:${INK};text-align:center;background:none;border:0;border-bottom:1px solid #393630;border-radius:0;padding:8px 0;outline:0;-webkit-user-select:text;user-select:text}#dl input::placeholder{color:#6c665d}#dl .go{left:50%;transform:translateX(-50%);top:calc(32% + 62px);padding:14px 26px;font-size:18px}#dl .go:disabled{color:#49443d}#dl .hint{top:calc(32% + 136px);font-size:14px;color:#888075}#dl .rec{position:absolute;left:50%;top:40%;width:170px;height:170px;margin:-85px;display:none;transform:rotate(-90deg)}#dl.rec .rec{display:block}#dl .rec circle{fill:none;stroke-width:2.4}`;
 document.head.appendChild(css);
 
 const hour=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase().replace(/\s/g,'');
@@ -52,30 +55,35 @@ async function coming(){const n=S.next;if(!n||busy)return;busy=true;said='';n.co
 /* ---- the whole screen ---- */
 const $=q=>R.el.querySelector(q),put=(q,x)=>{const e=$(q);if(e&&e.textContent!==x)e.textContent=x};
 function screen(label){const el=document.createElement('div');el.id='dl';el.setAttribute('role','dialog');el.setAttribute('aria-label',label);
-  el.innerHTML='<div class="ring" aria-hidden="true"></div><div class="sg"></div><svg class="rec" viewBox="-85 -85 170 170" aria-hidden="true"><circle r="80" stroke="#322e2a"/><circle class="p" r="80" stroke="#f6ecda" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg><div class="ways"></div><p class="q" aria-live="polite"></p><p class="n"></p><button class="x">leave</button>';
+  el.innerHTML='<div class="ring" aria-hidden="true"></div><div class="sg"></div><svg class="rec" viewBox="-85 -85 170 170" aria-hidden="true"><circle r="80" stroke="#322e2a"/><circle class="p" r="80" stroke="#f6ecda" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/></svg><div class="ways"></div><p class="q" aria-live="polite"></p><p class="n"></p><button class="an" aria-label="hold to answer"></button><button class="x">leave</button>';
   document.body.appendChild(el);R={el,P:referentVoice.player(),look:''};try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   $('.x').onclick=e=>{e.stopPropagation();leave()};void el.offsetWidth;el.classList.add('on');wake(true);return R}
-function look(n){if(R.look===n)return;R.look=n;$('.sg').classList.toggle('sm',/^(enter|ret|mq|mn)$/.test(n));$('.sg').innerHTML=!n?'':n==='mq'||n==='mn'?referentSign.mark(n==='mq'?'ask':'note',INK):referentSign.svg(n,INK);if(n==='know'||n==='notice'||n==='become'||n==='name')$('.sg').innerHTML=`<svg viewBox="-50 -50 100 100">${referentSign.day(n,INK,false)}</svg>`}
-function leave(){const me=R;if(!me)return;R=null;clearInterval(me.ping);clearInterval(me.draw);if(me.take){me.take.stop();me.take=null}me.gone=true;try{me.ws&&me.ws.close()}catch(e){}setTimeout(()=>me.P.close(),me.over?4500:0);wake(false);
+function look(n){if(R.look===n)return;R.look=n;$('.sg').classList.toggle('sm',/^(enter|ret|mq|mn)$/.test(n));$('.sg').innerHTML=!n?'':n==='one'?`<svg viewBox="-50 -50 100 100"><circle r="17" fill="${INK}"/></svg>`:n==='mq'||n==='mn'?referentSign.mark(n==='mq'?'ask':'note',INK):referentSign.svg(n,INK);if(n==='know'||n==='notice'||n==='become'||n==='name')$('.sg').innerHTML=`<svg viewBox="-50 -50 100 100">${referentSign.day(n,INK,false)}</svg>`}
+function leave(){const me=R;if(!me)return;R=null;clearInterval(me.ping);clearInterval(me.draw);if(me.take){me.take.stop();me.take=null}if(me.an)me.an.stop();me.gone=true;try{me.ws&&me.ws.close()}catch(e){}setTimeout(()=>me.P.close(),me.over?4500:0);wake(false);
   me.el.classList.remove('on');me.el.style.pointerEvents='none';setTimeout(()=>me.el.remove(),700);pull()}
 let wl=null;async function wake(on){try{if(on&&navigator.wakeLock){if(!wl||wl.released)wl=await navigator.wakeLock.request('screen')}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hold(false);return}if(shown())pull();const me=R;if(!me)return;wake(true);if(me.P.ctx.resume&&!me.rest)me.P.ctx.resume();if(me.ws&&me.ws.readyState>1&&!me.over)join()});
 
 /* ---- during ---- */
-function enter(){if(R||!S.next)return;const me=screen('droplet');me.n=S.next.n;me.tries=0;me.step=-1;me.ping=setInterval(()=>tell({t:'ping',at:Date.now()}),5000);me.draw=setInterval(live,120);
-  me.el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(me.P.ctx.resume)me.P.ctx.resume();if(me.take){finish();return}hold(true)});['pointerup','pointercancel','pointerleave'].forEach(k=>me.el.addEventListener(k,()=>hold(false)));me.el.addEventListener('contextmenu',e=>e.preventDefault());join()}
+function enter(){if(R||!S.next)return;const me=screen('droplet');if(pair().name){come(me);return}
+  const box=document.createElement('div');box.innerHTML='<input maxlength="24" autocomplete="given-name" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="your first name" aria-label="your first name"><button class="go" disabled>come in</button><p class="hint">only kevin sees it.</p>';me.el.append(box);put('.x','back'); /* once: it's kept on this phone */
+  const i=box.querySelector('input'),g=box.querySelector('.go');i.oninput=()=>{g.disabled=!i.value.trim()};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!g.disabled)g.click()}};
+  g.onclick=()=>{const p=pair();p.name=i.value.trim().replace(/\s+/g,' ').slice(0,24);try{localStorage.setItem(PAIR,JSON.stringify(p))}catch(e){}me.name=p.name;i.blur();box.remove();put('.x','leave');if(me.P.ctx.resume)me.P.ctx.resume();come(me)};i.focus()}
+function come(me){me.name=me.name||pair().name;me.n=S.next.n;me.tries=0;me.step=-1;me.ping=setInterval(()=>tell({t:'ping',at:Date.now()}),5000);me.draw=setInterval(live,120);
+  me.el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(me.P.ctx.resume)me.P.ctx.resume();if(me.take){finish();return}hold(true)});['pointerup','pointercancel','pointerleave'].forEach(k=>me.el.addEventListener(k,()=>hold(false)));me.el.addEventListener('contextmenu',e=>e.preventDefault());
+  const an=$('.an');an.addEventListener('pointerdown',e=>{e.preventDefault();answer(true)});['pointerup','pointercancel','pointerleave'].forEach(k=>an.addEventListener(k,()=>answer(false)));join()}
 const tell=o=>{const w=R&&R.ws;if(w&&w.readyState===1)w.send(JSON.stringify(o))};
 const LISTEN=k=>k==='enter'||k==='talk'||k==='answer';
 function hold(on){const me=R;if(!me||!me.n||!!me.held===on)return;if(on&&!(me.st&&LISTEN(me.st.k)))return;me.held=on;tell({t:'hold',on})}
-function join(){const me=R;if(!me)return;const w=me.ws=new WebSocket(SERVER.replace(/^http/,'ws')+'/live/room?n='+me.n+'&id='+S.id);w.binaryType='arraybuffer';
+function join(){const me=R;if(!me)return;const w=me.ws=new WebSocket(SERVER.replace(/^http/,'ws')+'/live/room?n='+me.n+'&id='+S.id+'&name='+encodeURIComponent(me.name||''));w.binaryType='arraybuffer';
   w.onopen=()=>{me.tries=0;me.held=false};w.onmessage=e=>{if(R===me&&me.ws===w)hear(e.data)};
-  w.onclose=()=>{if(R!==me||me.ws!==w||me.over)return;me.lost=true;if(me.take)finish(true);me.tries++;setTimeout(()=>{if(R===me&&me.ws===w)join()},Math.min(6000,500*me.tries))}}
+  w.onclose=()=>{if(R!==me||me.ws!==w||me.over)return;me.lost=true;if(me.take)finish(true);if(me.an){me.an.stop();me.an=null}me.tries++;setTimeout(()=>{if(R===me&&me.ws===w)join()},Math.min(6000,500*me.tries))}}
 const sound=(P,b,lead)=>{for(let i=0;i<b.length;i+=RATE)P.push(b.subarray(i,i+RATE),lead)};
 function hear(d){const me=R;if(d instanceof ArrayBuffer){const b=new Uint8Array(d);if(me.st&&me.st.playing)sound(me.P,b,.2);else me.P.push(b);return}
   let m;try{m=JSON.parse(d)}catch(e){return}
   if(m.t==='pong')off=m.now-(m.at+Date.now())/2;
   if(m.t==='lights'){me.li=m;ring()}
-  if(m.t==='state'){me.lost=false;off=m.now-Date.now();const was=me.st;me.st=m;if(was&&was.i!==m.i){if(!(m.k==='answer'||was.k==='answer'&&m.k==='ask'))me.P.bell();if(m.k!=='ask'&&me.take)finish()}if(!LISTEN(m.k))hold(false);live()}
+  if(m.t==='state'){me.lost=false;off=m.now-Date.now();const was=me.st;me.st=m;if(was&&was.i!==m.i){if(!(m.k==='answer'||was.k==='answer'&&m.k==='ask'))me.P.bell();if(m.k!=='ask'&&me.take)finish()}if(!LISTEN(m.k))hold(false);if(!m.to)answer(false);live()}
   if(m.t==='over')end();
   if(m.t==='no'){me.over=true;me.why={closed:'the door has closed.',full:'it’s full.',early:'the door isn’t open yet.'}[m.why]||'it’s over.';live()}}
 function end(){const me=R;if(me.take){me.take.stop();me.take=null}me.over=true;me.P.bell();clearInterval(me.ping);live();wake(false)}
@@ -90,9 +98,10 @@ function live(){const me=R;if(!me||!me.n)return;const s=me.st,c=me.el.classList;
     else if(s.k==='ask'){ask=!me.take;sign='reflect';if(me.take){q='touch anywhere when you’re done.'}else{q=me.denied||(s.sent?'yours is in.':'');n=(s.sent?'say it again, if you like.':'up to 45 seconds. no name goes with it,\nand everyone here may hear it.')+(left<60e3?'\n'+Math.ceil(left/1000)+' seconds left':'')}}
     else if(s.k==='answer'){sign=s.playing?(s.playing.kind==='n'?'mn':'mq'):'reflect';if(s.playing&&s.playing.you)n='they’re hearing yours.'}
     else{sign=s.k;q=s.words}
-    if(me.held)me.knew=true;dots=LISTEN(s.k);
+    if(s.to&&!me.take){sign='one';ask=false;q='kevin, only to you';n=me.an?'only kevin hears you.':me.said||'hold the circle to answer.'}
+    if(me.held)me.knew=true;dots=LISTEN(s.k)&&!s.to;
     if(dots&&s.k!=='enter')lv=.5+.5*Math.min(1,me.P.level()*1.3)} /* the sign brightens with the voice */
-  c.toggle('ask',ask);c.toggle('rec',!!me.take);if(ask&&!$('.ways').firstChild)ways();$('.ring').classList.toggle('on',dots);look(sign);$('.sg').style.opacity=lv;$('.sg').style.transition=dots?'opacity .15s linear':'';
+  c.toggle('ask',ask);c.toggle('rec',!!me.take);c.toggle('one',!!(s&&s.to&&!me.take&&!me.over&&!me.lost));$('.an').classList.toggle('on',!!me.an);if(ask&&!$('.ways').firstChild)ways();$('.ring').classList.toggle('on',dots);look(sign);$('.sg').style.opacity=lv;$('.sg').style.transition=dots?'opacity .15s linear':'';
   put('.q',q);$('.n').style.whiteSpace='pre-line';put('.n',n);
   if(me.take){const t=me.take.len/RATE;$('.rec .p').style.strokeDashoffset=1-Math.min(1,t/LONGEST);if(t>=LONGEST)finish()}}
 
@@ -105,6 +114,14 @@ async function speak(kind){const me=R;if(!me||me.take||me.opening||!me.st||me.st
   try{c=await referentVoice.capture(m.st,b=>{const w=me.ws;if(me.take!==k||!w||w.readyState!==1)return;k.len+=b.length;w.send(b.buffer)})}catch(e){off_();back();tell({t:'drop'});me.denied='the microphone didn’t start. try again.';live();return}
   if(R!==me||me.st.k!=='ask'){k.stop();return}me.take=k;live()}
 function finish(lost){const me=R,k=me&&me.take;if(!k)return;me.take=null;k.stop();if(!lost)tell({t:'done'});live()}
+
+/* an answer to Kevin alone, while the circle is held. The first time, the phone asks for the microphone, and by then the finger may be up */
+async function answer(on){const me=R;if(!me)return;me.down=on;if(!on){if(me.an){const a=me.an;me.an=null;a.stop();tell({t:'reply',on:false});live()}return}
+  if(me.an||me.opening||!me.st||!me.st.to)return;me.opening=true;me.said='';const back=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}};try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+  const m=await referentSign.micOr({back:'not now'}).catch(()=>({}));me.opening=false;if(!m.st){back();return}
+  const off_=()=>{m.st.getTracks().forEach(t=>t.stop());back()};if(R!==me||!me.down||!me.st.to){off_();if(R===me){me.said='now hold, and speak.';live()}return}
+  let c;try{c=await referentVoice.capture(m.st,b=>{const w=me.ws;if(me.an===a&&w&&w.readyState===1)w.send(b.buffer)})}catch(e){off_();return}
+  const a={stop(){c.stop();back()}};if(R!==me||!me.down||!me.st.to){a.stop();return}tell({t:'reply',on:true});me.an=a;live()}
 
 /* ---- afterwards: reflect, as it was heard ---- */
 async function again(){if(R||!S.again)return;const n=S.again.n,me=screen('reflect, again');look('reflect');put('.x','close');const get=async p=>{const r=await fetch(SERVER+'/live/'+p+'&n='+n+'&id='+S.id,{cache:'no-store'});if(!r.ok)throw r;return r};
