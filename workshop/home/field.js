@@ -68,9 +68,7 @@ function draw(){if(!page)return;const L=$('#fdList');if(!L)return;const keep=L.s
   if(mode==='r'){let n=0;S.entries.forEach(e=>{const w=weekOf(e.at);if(e.answer&&S.seen[e.n]!==e.answered){if(w<W)openW.add(w);S.seen[e.n]=e.answered;n=1}});if(n)save()} /* a week with an answer this phone hasn't seen opens by itself */
   if(mode==='f'){L.innerHTML=sub+(words?`<div class="fws">${words}</div>`:'')+line();L.scrollTop=keep;return}
   L.innerHTML='<div class="frTop"></div>' /* kept for the check-in, which may sit here with its switch (Kevin, Dec 24); empty until that's settled */+(ws.length?ws.map(w=>{const past=w<W,on=!past||openW.has(w);return (past?`<button class="wkl" data-wk="${w}" aria-expanded="${on}">week ${w}</button>`:`<h4>week ${w}</h4>`)+(on?by[w].map(card).join(''):'')}).join(''):'<p class="none">nothing here yet.</p>');
-  L.scrollTop=keep;
-  const b=$('#fdBar');if(b)b.hidden=!canWrite()}
-const canWrite=()=>{try{return !!window.referentFieldCanWrite()}catch(e){return true}};
+  L.scrollTop=keep;}
 
 async function pull(){try{const r=await fetch(SERVER+'/field?copy='+COPY+'&id='+id,{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.entries)){S.entries=j.entries;save();draw()}}catch(e){}}
 function build(){
@@ -86,8 +84,8 @@ function build(){
     w.querySelector('textarea').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
     w.addEventListener('click',e=>e.stopPropagation())}}
 function write(k){kind=k;priv=false;const w=$('#fdW');w.querySelector('.q').innerHTML=k==='q'?'<b>?</b>ask a question':'<b>.</b>leave a note';w.querySelector('.say').textContent='';
-  w.querySelector('.pv').classList.remove('on');w.querySelector('.ev').classList.add('on');const t=w.querySelector('textarea');t.value='';t.placeholder=k==='q'?'about anything':'about anything';w.classList.add('on');page.classList.add('fdw');setTimeout(()=>t.focus(),60)}
-function unwrite(){const w=$('#fdW');if(!w)return;const t=w.querySelector('textarea');t.blur();w.classList.remove('on');page.classList.remove('fdw')}
+  w.querySelector('.pv').classList.remove('on');w.querySelector('.ev').classList.add('on');const t=w.querySelector('textarea');t.value='';t.placeholder=k==='q'?'about anything':'about anything';w.classList.add('on');page.classList.add('fdw');document.body.classList.add('fdwr');setTimeout(()=>t.focus(),60)}
+function unwrite(){const w=$('#fdW');if(!w)return;const t=w.querySelector('textarea');t.blur();w.classList.remove('on');page.classList.remove('fdw');document.body.classList.remove('fdwr')}
 async function send(){if(sending)return;const w=$('#fdW'),t=w.querySelector('textarea'),text=t.value.trim();if(!text){unwrite();return}
   sending=true;w.querySelector('.say').textContent='';
   try{const r=await fetch(SERVER+'/field/add?copy='+COPY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,kind,text,private:priv})});

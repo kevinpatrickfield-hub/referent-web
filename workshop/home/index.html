@@ -70,7 +70,7 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 #out{position:absolute;right:0;bottom:var(--sb,0px);width:58px;height:54px;z-index:3;transform:scale(var(--k,1));transform-origin:100% 100%;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s ease}
 #out.on{opacity:1;pointer-events:auto;z-index:7}#out::after{content:"";position:absolute;top:-22px;left:-30px;right:0;bottom:calc(-1 * var(--sb,0px) / var(--k,1))} /* the touch reaches well past the asterisk and right into the corner (Kevin, Dec 24: "hard to push") */
 /* two ways out (Kevin, Dec 24): bottom right, origin, always goes all the way home; bottom left, a small grey word names the room you came from, and goes there */
-#bk{position:absolute;left:0;bottom:var(--sb,0px);height:54px;padding:0 24px 0 30.5px;z-index:7;transform:scale(var(--k,1));transform-origin:0 100%;background:none;border:0;font:inherit;font-size:13.5px;color:#888075;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s ease}#bk.on{opacity:1;pointer-events:auto;transition:opacity .45s ease .55s}#bk.in{padding-left:14px;font-size:12px}#ftPage.fdw~#bk,#out.busy~#bk{opacity:0;pointer-events:none}
+#bk{position:absolute;left:0;bottom:var(--sb,0px);height:54px;padding:0 24px 0 30.5px;z-index:7;transform:scale(var(--k,1));transform-origin:0 100%;background:none;border:0;font:inherit;font-size:13.5px;color:#888075;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s ease}#bk.on{opacity:1;pointer-events:auto;transition:opacity .45s ease .55s}#bk.in{padding-left:14px;font-size:12px}body.fdwr #out.on{opacity:0;pointer-events:none;transition:opacity .3s ease} /* while writing, keep sits where the asterisk is */#ftPage.fdw~#bk,#out.busy~#bk{opacity:0;pointer-events:none}
 #out.on{transition:opacity .45s ease .55s}#out:not(.on){transition:opacity .3s ease} /* the way out fades in only once the page before has gone, so corner signs never blend (Kevin, Dec 20) */
 #hname{position:absolute;left:14px;bottom:14px;color:var(--info);font-size:12px;pointer-events:none}
 #out svg{width:34px;height:34px;overflow:visible;opacity:.6}#out svg.arr{width:30px;height:30px;opacity:1}#out svg.own{width:30px;height:30px;opacity:.6}
@@ -164,7 +164,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.03',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.04',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -731,9 +731,8 @@ window.referentFieldGo=(k,el)=>{const back=()=>FROMO?toOrigin():$('ftField').onc
 function ftQAPage(){ftPage('',window.referentQAName,'<p class="ql">a training in direct experience.</p><p class="cs">coming soon...</p>',true);$('ftPage').classList.add('qa');const t=$('ftPage').querySelector('.t');t.insertAdjacentHTML('afterbegin',`<svg class="tq" viewBox="-50 -50 100 100" aria-hidden="true">${referentSign.academy('#f6ecda',0,.85)}</svg>`)}
 var FTBACK=null;
 $('ftField').onclick=()=>{if(!FT())return;FROMO=false;FTBACK=null;if(!H.ftField){H.ftField=1;save()}ftPage(ftFieldSvg(),'field test no.1',FT_FIELD_WORDS.join('<br>'),true,true);{const pg=$('ftPage'),sv=pg.querySelector('.ic svg'),t=pg.querySelector('.t');if(t){const g=t.querySelector('svg');t.innerHTML='field <span class="no">test no.1</span>';if(g)t.prepend(g)}; /* field is the page, as big as every page's name; which test it is, a little smaller (Kevin, Dec 24) */if(sv&&t){sv.classList.add('tg');t.prepend(sv)}}try{referentField.open($('ftPage'))}catch(e){}};
-/* field: the week an entry was written in, counted from the test's first day; and whether this phone may write yet (once the first talk is heard; Dec 23) */
+/* field: the week an entry was written in, counted from the test's first day */
 window.referentFTWeekOf=at=>H.ftStart?Math.floor((ftNum(ftKey(new Date(at)))-ftNum(H.ftStart))/7)+1:1;
-window.referentFieldCanWrite=()=>{if(H.all)return true;if(Object.keys(H.ftHeard||{}).length)return true;const c=read('referent-workshop-cup');return !!(c&&c.heard&&Object.keys(c.heard).length)};
 $('ftInc').onclick=()=>{if(!FT()||!ftIncOpen()||!window.referentIncenseFT)return;const s=ftIncState();if(s==='ready'||s==='burning')referentIncenseFT.start()}; /* once a day; spent, it does nothing until tomorrow */
 $('ftCup').onclick=()=>{if(!FT()||!ftCupOpen())return;
   if(window.referentCup&&referentCup.open){try{referentCup.open();return}catch(e){}}
