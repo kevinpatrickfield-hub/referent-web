@@ -51,6 +51,9 @@ html.in #how{bottom:0;left:2px;padding:8px 12px}html.in #how span{width:22px;hei
 body.fresh #how span{color:var(--ink)}
 /* the name, bottom right across from the ?: on the start screen and once the day is complete; a tap hides it, a tap on the corner brings it back */
 html.dl #fadeA,html.dl #sweepHalo,html.dl #sweepDot{visibility:hidden} /* the field test counts the days in small lines at the bottom (cue.js) */
+/* the first open: f1 before the sit is done, only the circle, 3m and how to begin; f2 the dot, the day's 3 under it and tap to begin */
+html.f1 #fadeB,html.fe #fadeB{opacity:0!important;transition:none!important}html.f2 #fadeB{opacity:1!important;transition:opacity 1.6s ease!important}
+html.f1 #name,html.f2 #name{clip-path:inset(50%);pointer-events:none!important}html.f1 #dlines,html.f2 #dlines{opacity:0!important}html.f2 #cue,html.fe #cue{opacity:0!important}html.f2 #winLine,html.f2 #nsDisc,html.fe #winLine,html.fe #nsDisc{opacity:0!important;transition:none!important}
 #name{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px;padding:18px 14px;z-index:3}
 #name span{color:rgba(138,135,131,.85);font-size:13px;letter-spacing:.02em;transition:opacity .9s ease}
 #name.off span{opacity:0}
@@ -81,6 +84,7 @@ html.dl #fadeA,html.dl #sweepHalo,html.dl #sweepDot{visibility:hidden} /* the fi
    jitter; a composited layer drawn at full size and scaled down moves smoothly. At its fullest it stops short of the circle,
    with a black gap as wide as the circle's line all round (Kevin, Dec 22) */
 #breathO{position:absolute;pointer-events:none;opacity:0;z-index:1}
+#sitO{position:absolute;pointer-events:none;opacity:0;transition:opacity 1.2s ease;z-index:1}#sitO.on{opacity:1}
 #breathO.on{animation:brin 2.5s ease-out both}
 #breathO i{position:absolute;inset:0;border-radius:50%;background:var(--ink);will-change:transform,opacity;transform:scale(.3);opacity:.12;backface-visibility:hidden}
 #breathO.on i{animation:br 10s ease-in-out infinite}
@@ -89,7 +93,7 @@ html.dl #fadeA,html.dl #sweepHalo,html.dl #sweepDot{visibility:hidden} /* the fi
 <main id="home" class="screen" aria-label="Press and hold to sit">
   <div id="stoneWrap">
     <svg id="stone" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
-    <div id="breathO" aria-hidden="true"><i></i></div>
+    <div id="breathO" aria-hidden="true"><i></i></div><canvas id="sitO" aria-hidden="true"></canvas>
     
   </div>
 </main>
@@ -339,8 +343,8 @@ const howStage=()=>!anySit()&&!(J.prevFull>0)?0:referentArriveStage(J); /* 0 bef
 function howText(){const p=$('paneHow');if(!p)return;const t=howLine();p.innerHTML='<p class="plain">'+t+'</p>';if(J.seenHow&&J.howAt!==undefined)document.body.classList.toggle('fresh',J.howAt!==howStage())}
 const paused=()=>false&&(()=>{try{return parent!==window&&(J.cp||0)>=1&&(J.number||1)<=1&&!!parent.referentSevenAll&&!parent.referentSevenAll()}catch(e){return false}})() /* practices keep going after their first 7 full days (Kevin, Dec 22); the rest while the others opened is off */; /* the first 7 days done, the practice rests until all the 7-day series are through; then the 21 days open (Kevin, Dec 20) */window.referentPaused=paused;
 function checkpoint(){if(!(window.parent!==window)||!J.start||J.closed)return;const r=referentRebase({start:J.start,today:key(today()),maps:[J.sits,J.notes],complete:d=>(J.sits[d]||[]).length>=need(d)});let ch=false;if(r.moved){J.start=r.start;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(ch)save()}
-window.finishNow=()=>{if(sitting)finish(new Date());else{if(!J.start)J.start=key(today());completeDay()}}; /* the workshop's finish now */
-window.completeDay=()=>{if(!J.start)return;const d=key(today());J.sits[d]=Array.from({length:SITS},(_,i)=>Date.now()-i*1000);save();render()};
+window.finishNow=()=>{if(ending)return;if(sitting)finish(new Date());else{if(!J.start)J.start=key(today());completeDay()}}; /* the workshop's finish now */
+window.completeDay=()=>{if(!J.start)return;const d=key(today());J.sits[d]=Array.from({length:SITS},(_,i)=>Date.now()-i*1000);save();if(FIRST()===1){J.ever=true;save();firstEnd()}render()};
 /* in the app nothing ends at 21: days add up to 49 and on, and there's no report asking to begin again (Kevin, Dec 22).
    A journey closed before this opens again, with everything in it kept. */
 function checkEnd(){checkpoint();if(window.parent!==window){if(J.closed){J.closed=false;save()}return}if(!J.start||J.closed)return;const i=dayIdx();if(i>=DAYS||(i===DAYS-1&&countAt(DAYS-1)>=need(keyAt(DAYS-1)))){J.closed=true;save()}}
@@ -369,16 +373,21 @@ $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
     return `<circle id="s${i}" cx="${(WX+(i-(SITS-1)/2)*17).toFixed(2)}" cy="${(WY+WR+20).toFixed(2)}" r="4.6"/>`}).join('')}
   </g><circle id="sweepHalo" r="10.8" fill="var(--ink)" opacity="0"/><circle id="sweepDot" r="${DOT}" fill="var(--ink)" opacity="0"/>
   <circle id="wGrow" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" style="opacity:0;transform-box:fill-box;transform-origin:center"/>
-  <circle id="wHold" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--ink)" stroke-width="11.0" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>
-  <circle id="sitLine" cx="0" cy="0" r="${RING}" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="${2*Math.PI*RING}" stroke-dashoffset="${2*Math.PI*RING}" transform="rotate(-90)" style="opacity:0;transition:opacity 1.2s ease"/>`;
+  <circle id="wHold" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="var(--ink)" stroke-width="11.0" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}" transform="rotate(-90 ${WX} ${WY})"/>`;
 layoutRing(ringN());
 /* the sit's time: a very thin line fills in around the outside over the 3 minutes, so it's clear how long it takes (Kevin, Dec 21) */
 function tick(){if(!sitting)return;const p=Math.min(1,(Date.now()-t0)/dur);if(p>=1)finish(new Date(t0))}
-/* the sit's line runs as one smooth animation over the whole sit (Dec 22): stepping it every quarter second read as shaky on iPhone,
-   which doesn't ease changes to an SVG attribute */
-let lineAnim=null;
-function lineRun(){const C=2*Math.PI*RING,l=$('sitLine'),e=Math.min(dur,Date.now()-t0);if(lineAnim)lineAnim.cancel();
-  lineAnim=l.animate([{strokeDashoffset:C*(1-e/dur)},{strokeDashoffset:0}],{duration:Math.max(1,dur-e),easing:'linear',fill:'forwards'})}
+/* the time, close round the outside of the ring (Kevin, Dec 24; it was far out, a hairline, and jerky). It was an svg dash offset: iPhone redraws
+   the whole svg on the page's own thread for that, and a hairline's square end, moving about 5 pixels a second, shows every pixel it crosses.
+   Now it's its own small canvas, drawn every frame from the clock at the screen's own resolution, thicker, with a round end */
+const LINE=DOTR+5.5+8.5,LINEW=4;let lineRaf=0;
+function placeLine(){const o=$('sitO'),w=$('stoneWrap'),s=$('stone').getBoundingClientRect(),b=w.getBoundingClientRect();if(!s.width||!w.offsetWidth)return null;
+  const z=b.width/w.offsetWidth,u=s.width/400,R=LINE+LINEW,k=u/z,px=Math.ceil(2*R*u*Math.min(3,devicePixelRatio||1));
+  Object.assign(o.style,{left:((s.left-b.left)/z+200*k+(WX-R)*k)+'px',top:((s.top-b.top)/z+s.height/z/2+(WY-R)*k)+'px',width:2*R*k+'px',height:2*R*k+'px'});if(o.width!==px)o.width=o.height=px;return px/(2*R)}
+function lineRun(){cancelAnimationFrame(lineRaf);const o=$('sitO'),g=o.getContext('2d');let q=placeLine();o.classList.add('on');
+  const f=()=>{if(!sitting){o.classList.remove('on');lineRaf=0;return}if(!q)q=placeLine();if(q){const p=Math.min(1,Math.max(0,(Date.now()-t0)/dur)),R=LINE+LINEW;g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,2*R,2*R);
+      g.strokeStyle='#faf9f6';g.lineWidth=LINEW;g.lineCap='round';g.beginPath();g.arc(R,R,LINE,-Math.PI/2,-Math.PI/2+2*Math.PI*p);if(p>0)g.stroke()}lineRaf=requestAnimationFrame(f)};f()}
+addEventListener('resize',()=>{if(sitting)lineRun()});
 /* the breath leaves gently: from wherever it is, it fades out, then stops */
 function breathOut(){const o=$('breathO');if(!o.classList.contains('on')||o.dataset.out)return;o.dataset.out=1;const a=o.animate([{opacity:getComputedStyle(o).opacity},{opacity:0}],{duration:1400,easing:'ease',fill:'forwards'});
   a.onfinish=()=>{o.classList.remove('on','full');delete o.dataset.out;requestAnimationFrame(()=>a.cancel())}}
@@ -430,11 +439,12 @@ function cycleWindow(done){const w=$('wFill'),seq=[...COLS,'var(--ink)'];let i=0
 const setFill=v=>$('wFill').setAttribute('opacity',v);
 
 /* ---- state ---- */
+let ending=0; /* the first sit's end: 1 while the circle shrinks, 2 the dot */
 let sitting=false,t0=0,dur=0,timer=null,wl=null,ac=null,noteFor=null,lastCount=countToday();
 
 /* stone mode: under "2 · Pause", the 7 sit colours in order, as a key (like the journal cover) */
 $('key7').innerHTML=[...COLS,'var(--ink)'].map(c=>`<i style="background:${c}"></i>`).join('');
-function render(){if(FT&&countToday()>0){const l=$('ftLine');if(l&&/hold the screen/.test(l.innerHTML))l.classList.remove('on')} /* the invitation never outlasts the first sit */
+function render(){if(FT&&countToday()>0){const l=$('ftLine');if(l&&/hold (the screen|to begin)/.test(l.innerHTML))l.classList.remove('on')} /* the invitation never outlasts the first sit */
   document.body.classList.toggle('stone',!!J.stone);
   document.body.classList.toggle('fresh',!J.start&&!J.seenHow);
   checkEnd();
@@ -443,15 +453,15 @@ function render(){if(FT&&countToday()>0){const l=$('ftLine');if(l&&/hold the scr
   paintRing(false);
   setFill(0);paintWindow(n,0);
   $('fadeB').style.display=J.stone?'none':'';
-  placeBreath();if(sitting){const o=$('breathO');o.getAnimations().forEach(a=>{if(a.effect&&a.effect.target===o&&!(a instanceof CSSAnimation))a.cancel()});delete o.dataset.out;o.classList.add('on');o.classList.toggle('full',!!J.stone)}else breathOut();
-  {const l=$('sitLine');l.style.opacity=sitting?1:0;if(sitting&&!lineAnim)lineRun();if(!sitting&&lineAnim)setTimeout(()=>{if(!sitting&&lineAnim){lineAnim.cancel();lineAnim=null}},1300)} /* its fade (1.2 s) stays: clearing the transition had made it pop in and out */
+  placeBreath();if(sitting){const o=$('breathO');o.getAnimations().forEach(a=>{if(a.effect&&a.effect.target===o&&!(a instanceof CSSAnimation))a.cancel()});delete o.dataset.out;o.classList.add('on');o.classList.toggle('full',!!J.stone)}else if(!ending)breathOut();
+  if(sitting&&!lineRaf)lineRun();
 
   for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r','4.6');d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
     else{d.setAttribute('r','3.7');d.setAttribute('fill','none');d.setAttribute('stroke',i===n&&J.start&&!J.closed?'var(--ink)':'var(--dim)');d.setAttribute('stroke-width','1.4')}} /* the next sit: a white rim, as today on the ring (v0.68) */
   /* arrive's mark (v0.70): a dot where the window ring was; grey, white once the day is complete; it gives way to the breath during a sit, and to the colour in stone mode */
   $('winLine').style.stroke=full?'var(--ink)':'#4a4845';
   /* the new sign (Dec 23): a disc grows in the ring a little with each of the day's 3 sits, as arrive's sign on the home */
-  {const d=$('nsDisc');d.setAttribute('r',(DOTR*11.5/27*Math.min(1,countToday()/SITS)).toFixed(2));d.style.fill=full?'var(--ink)':'#4a4845';d.style.opacity=sitting||J.stone?0:1}
+  {const d=$('nsDisc');d.setAttribute('r',full?(DOTR*11.5/27).toFixed(2):0) /* nothing in the middle until the day is full (Kevin, Dec 24: the faint gray dot goes) */;d.style.fill=full?'var(--ink)':'#4a4845';d.style.opacity=sitting||J.stone?0:1}
 $('winLine').style.opacity=sitting||J.stone?0:1; /* the sign rests grey in the stone, so you know where you are; the hold draws it white (Kevin, Dec 20) */
   if(!starting){const pre=!J.start?'0':'1';for(let i=0;i<RN;i++){const h=window.parent!==window&&i>=vis;$('d'+i).setAttribute('opacity',h?'0':pre);if(h){$('g'+i).setAttribute('opacity','0');$('t'+i).setAttribute('opacity','0')}}const sp=window.parent!==window&&J.learned===false&&!anySit()?'0':pre;for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',sp)}
   $('quick').hidden=!(J.quick&&J.start&&!sitting&&!J.closed);
@@ -490,10 +500,27 @@ function ringUntilTouched(){stopRing();let n=0;ringT=setInterval(()=>{if(documen
 ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,stopRing,true));
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
+/* ---- the first sit of all (home's H.first): three bells, and with each the circle shrinks a step into the centre, to a dot as wide as home's
+   lines. The first line fills, and a tap anywhere opens the dot into home (opening.html) ---- */
+const FIRST=()=>{try{return FT&&parent.referentFirst?parent.referentFirst():0}catch(e){return 0}};
+const F1=c=>{const d=document.documentElement.classList;['f1','fe','f2'].forEach(k=>d.toggle(k,k===c))};
+if(FIRST()===1)F1('f1');
+function ringThree(){stopRing();let n=0;ringT=setInterval(()=>{if(++n>2){clearInterval(ringT);ringT=0;if(!sitting)referentTrack.stop();return}if(!referentTrack.playing())bell();buzz(300)},3000)}
+const dotScale=()=>{let r=3;try{r=parent.referentDotR()}catch(e){}const w=$('breathO').getBoundingClientRect().width;return w?Math.min(1,2*r/w):.06};
+function firstEnd(){ending=1;F1('fe');document.documentElement.classList.add('f1');placeBreath();const o=$('breathO'),i=o.firstElementChild,cs=getComputedStyle(i),m=cs.transform&&cs.transform!=='none'?new DOMMatrix(cs.transform).a:.3;
+  let s=o.classList.contains('on')?m:1,op=o.classList.contains('on')?+cs.opacity:0;
+  o.style.animation='none';o.style.opacity=1;i.style.animation='none';
+  const step=to=>{i.animate([{transform:`scale(${s})`,opacity:op},{transform:`scale(${to})`,opacity:1}],{duration:2200,easing:'cubic-bezier(.4,0,.2,1)'});i.style.transform=`scale(${to})`;i.style.opacity=1;s=to;op=1};
+  step(.68);setTimeout(()=>step(.36),3000);setTimeout(()=>step(dotScale()),6000);setTimeout(firstDot,8300)}
+function firstDot(){ending=2;F1('f2');try{parent.referentFirstDot()}catch(e){}placeBreath();const o=$('breathO'),i=o.firstElementChild;o.style.animation='none';o.style.opacity=1;i.style.animation='none';i.style.opacity=1;i.style.transform=`scale(${dotScale()})`;if(!gone){const c=$('s0');c.style.transformBox='fill-box';c.style.transformOrigin='center';c.animate([{transform:'scale(0)'},{transform:'scale(1)'}],{duration:1400,delay:1200,fill:'backwards',easing:'cubic-bezier(.3,.6,.3,1)'})}setTimeout(()=>ftSay('tap to begin','',0),1600)}
+addEventListener('resize',()=>{if(ending===2)firstDot()});
+let gone=false;document.addEventListener('pointerup',()=>{if(ending!==2||gone)return;gone=true;setTimeout(()=>{gone=false},4000);stopRing();const l=$('ftLine');l.classList.remove('on');const r=$('breathO').firstElementChild.getBoundingClientRect(),b=frameElement.getBoundingClientRect();
+  try{parent.referentFirstOpen({x:b.left+r.left+r.width/2,y:b.top+r.top+r.height/2,r:r.width/2})}catch(e){}});
+
 /* ---- the sit ---- */
 function beginSit(){
   
-  sitting=true;t0=Date.now();dur=J.short?10e3:MINS*60e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);referentTrack.start();if(FT){bell();if(!J.ever){if(ftSaid)ftSay('','no bell? turn up your volume.',9000);else ftSay('sit for 3 minutes.','no bell? turn up your volume.',9000)}} /* a bell to begin (Kevin, Dec 23) */buzz(120);render();lineRun();if(J.stone)setHold(0);
+  sitting=true;t0=Date.now();dur=J.short?10e3:MINS*60e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);referentTrack.start();if(FT){bell();if(!J.ever&&!FIRST()){if(ftSaid)ftSay('','no bell? turn up your volume.',9000);else ftSay('sit for 3 minutes.','no bell? turn up your volume.',9000)}} /* a bell to begin (Kevin, Dec 23) */buzz(120);render();if(J.stone)setHold(0);
   timer=setInterval(tick,250);tick();
 }
 function ftSay(a,b,ms){const l=$('ftLine');if(!l)return;l.innerHTML=a+(b?'<small>'+b+'</small>':'');l.classList.add('on');clearTimeout(ftSay.t);if(ms!==0)ftSay.t=setTimeout(()=>l.classList.remove('on'),ms||4200)}
@@ -502,9 +529,9 @@ function finish(at){
   clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;wake(false);releaseHold(1400);
   if(!J.start){J.start=key(today());J.closed=false}
   const kd=key(today()),m=at.getHours()*60+at.getMinutes();
-  const talk=one;one=false;const adds=!talk||countToday()<SITS;if(adds)(J.sits[kd]=J.sits[kd]||[]).push(m);J.ever=true;save();if(!referentTrack.playing())bell();buzz(400); /* the track rings it, if it's playing */if(talk){setTimeout(()=>{if(!sitting)referentTrack.stop()},2900);try{parent.referentCupSat()}catch(e){}}else if(!J.quick)ringUntilTouched(); /* before a talk the bell rings once */
+  const talk=one;one=false;const adds=!talk||countToday()<SITS;if(adds)(J.sits[kd]=J.sits[kd]||[]).push(m);J.ever=true;save();if(!referentTrack.playing())bell();buzz(400);const fs=FIRST();if(fs===1)firstEnd(); /* the track rings it, if it's playing */if(talk){setTimeout(()=>{if(!sitting)referentTrack.stop()},2900);try{parent.referentCupSat()}catch(e){}}else if(fs===1)ringThree();else if(!J.quick)ringUntilTouched(); /* before a talk the bell rings once */
   // the whole device fades to black, then the question appears
-  if(window.parent!==window){hideOne=adds;render();const n=countToday(),fresh=n>lastCount;lastCount=n;const fw=J.learned===false&&n===1&&fresh;if(FT&&fresh&&n===1&&!J.ftDay3){J.ftDay3=1;save();setTimeout(()=>ftSay('3 make a day.','',5200),fw?6400:2600)} /* field test: once, after the first sit */if(fw)for(let i=0;i<SITS;i++){const s=$('s'+i);s.style.transition='none';s.style.opacity='0';void s.getBoundingClientRect();s.style.transition='opacity 1.6s ease '+(.6+i*.45)+'s';s.style.opacity='1'}setTimeout(()=>{if(fw)for(let i=0;i<SITS;i++){$('s'+i).style.transition='';$('s'+i).style.opacity=''}hideOne=false;render();if(J.closed||!fresh||n>SITS)return;const c=$('s'+(n-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';setTimeout(()=>{c.style.transition='';c.style.transform=''},1500);if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200)},fw?5200:900);return}
+  if(window.parent!==window){hideOne=adds;render();const n=countToday(),fresh=n>lastCount;lastCount=n;const fw=J.learned===false&&n===1&&fresh;if(fw)for(let i=0;i<SITS;i++){const s=$('s'+i);s.style.transition='none';s.style.opacity='0';void s.getBoundingClientRect();s.style.transition='opacity 1.6s ease '+(.6+i*.45)+'s';s.style.opacity='1'}setTimeout(()=>{if(fw)for(let i=0;i<SITS;i++){$('s'+i).style.transition='';$('s'+i).style.opacity=''}hideOne=false;render();if(J.closed||!fresh||n>SITS)return;const c=$('s'+(n-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';setTimeout(()=>{c.style.transition='';c.style.transform=''},1500);if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200)},fw?5200:900);return}
   noteFor={k:kd,m};hideOne=true;veiled=true;
   document.body.classList.add('hush');render();
   $('veil').classList.add('on');
@@ -589,7 +616,7 @@ const openAny=()=>{try{return window.parent!==window&&(!!parent.referentTester||
 let one=false;const oneName=()=>{if(one)$('name').style.visibility='hidden';else setTimeout(()=>{if(!one)$('name').style.visibility=''},900)}; /* home's word cup stands there instead */
 window.referentOne=on=>{one=!!on;oneName();if(one)setTimeout(()=>{if(one&&!sitting&&!holding)ftSay('one sit, then the talk.','',6000)},1500);else if(!sitting)stopRing()};try{one=window.parent!==window&&!!(JSON.parse(localStorage.getItem('referent-home-cup'))||{}).due}catch(e){}oneName();
 function holdStart(e){
-  if(e.target.closest('button')||starting||veiled)return;
+  if(e.target.closest('button')||starting||veiled||ending)return;
   const canBegin=!J.start, canSit=J.start&&!J.closed&&(one||countToday()<SITS)&&!paused(); /* after the 7th sit the stone rests until tomorrow (v0.61) */
   if(!sitting&&!canBegin&&!canSit)return;
   audio();noSleep(true);if(!sitting)referentTrack.prime(J.short?10e3:MINS*60e3);holding=true;const h0=performance.now(); /* the silent video starts with the touch, as iPhone requires */
@@ -727,11 +754,11 @@ referentWord($('paneWord'),'ma');
 window.referentHowNow=()=>({stage:howStage(),text:[howLine()],tips:['Interrupted? Hold it again to stop. That one won\'t count.']});
 function lessonSync(full){if(window.parent===window)return;let v=null;try{v=localStorage.getItem('referent-home-seen-arrive')}catch(e){}
   if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full)firstSeen()}else if(full)render()}
-window.referentShown=()=>{lessonSync(true);ftInvite(5000)};
+window.referentShown=()=>{lessonSync(true);if(FIRST()===2||FIRST()===1&&J.ever&&!sitting&&!ending)firstDot();else ftInvite(FIRST()?1500:5000)};
 /* field test: before the first sit, "hold the screen" fades in 5 s after arrive opens (Kevin, Dec 23), and at once after a tap
    or a hold let go early (the circle itself does nothing, so a tap there lands here too). It stays until a hold begins */
 let ftT=0,ftDown=0,ftSaid=false; /* ftSaid: the length has been told before the hold (Kevin, Dec 23: tell them how long before they start) */
-function ftInvite(ms){clearTimeout(ftT);if(!FT||J.ever||sitting||starting)return;ftT=setTimeout(()=>{if(!J.ever&&!sitting&&!starting&&!holding)ftSay('hold the screen to sit.','',0);ftSaid=true},ms)}
+function ftInvite(ms){clearTimeout(ftT);if(!FT||J.ever||sitting||starting)return;ftT=setTimeout(()=>{if(!J.ever&&!sitting&&!starting&&!holding)ftSay(FIRST()?'Make sure your volume is up.<br>Tap and hold to begin.':'hold the screen to sit.','',0);ftSaid=true},ms)}
 addEventListener('pointerdown',e=>{ftDown=Date.now();if(FT&&!J.ever&&!e.target.closest('button')){clearTimeout(ftT);const l=$('ftLine');if(l)l.classList.remove('on')}},true);
 addEventListener('pointerup',e=>{if(FT&&!J.ever&&!sitting&&!starting&&!e.target.closest('button')&&Date.now()-ftDown<HOLD)ftInvite(400)},true);
 lessonSync(false);
@@ -744,7 +771,7 @@ render();
 /* the sign itself does nothing (Kevin, Dec 23): nobody has to hold a particular thing, so a press works anywhere on the screen but the sign.
    A touch on the sign only dims it for a moment, so it doesn't look broken. SIGN_STILL=false: the sign works like the rest of the screen */
 {const SIGN_STILL=true,PAD=12,area=()=>document.querySelector('#home'),sign=()=>['#winLine','#nsDisc'].map(s=>document.querySelector(s)).filter(Boolean);
- const on=e=>sign().some(el=>{const r=el.getBoundingClientRect();if(r.width<1&&r.height<1)return false;return e.clientX>r.left-PAD&&e.clientX<r.right+PAD&&e.clientY>r.top-PAD&&e.clientY<r.bottom+PAD});
+ const on=e=>sign().some(el=>{if(document.documentElement.classList.contains('f2'))return false;const r=el.getBoundingClientRect();if(r.width<1&&r.height<1)return false;return e.clientX>r.left-PAD&&e.clientX<r.right+PAD&&e.clientY>r.top-PAD&&e.clientY<r.bottom+PAD});
  const dim=()=>sign().forEach(el=>{if(!el.animate)return;const o=+getComputedStyle(el).opacity;if(!(o>0))return;el.animate([{opacity:o},{opacity:o*.4},{opacity:o}],{duration:700,easing:'ease-in-out'})});
  if(SIGN_STILL)['pointerdown','touchstart','mousedown'].forEach(t=>document.addEventListener(t,e=>{const a=area();if(!a||!a.contains(e.target))return;const p=e.touches?e.touches[0]:e;if(!p||!on(p))return;
    e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();if(t==='pointerdown')dim()},{capture:true,passive:false}))}

@@ -35,7 +35,7 @@ body{display:flex;align-items:flex-start;justify-content:center;padding-bottom:v
 #ftPage.on{opacity:1;pointer-events:auto}#ftKeep{position:absolute;z-index:1;left:50%;transform:translateX(-50%);bottom:auto!important;right:auto!important;top:calc((var(--sh,844px) - var(--fy,0px) - var(--sb,0px)) / var(--k,1) - 46px)!important;white-space:nowrap;font-size:11px;color:#4a4845;padding:10px 14px} /* keeping one's days, if the phone changes (Dec 23) */#ftPage svg{width:60px;height:60px;overflow:visible;margin-bottom:26px}#ftPage .t{font-size:19px;color:var(--ink);margin-bottom:12px}#ftPage .w{font-size:15px;line-height:1.5;color:var(--grey)}
 /* field's pages laid out like a practice's page (Kevin, Dec 24): the sign above, the name under it, left-aligned, same sizes and places (orient's .lp, in 360 space) */
 #ftPage.lp.fd{padding-top:0}#ftPage.lp.fd .ic{margin-top:calc((var(--st,0px) + var(--dn,0px) + 28px - var(--fy,0px)) / var(--k,1))}#ftPage.lp.fd .ic{display:none}#ftPage.lp.fd .t{margin-top:calc((var(--st,0px) + var(--dn,0px) + 28px - var(--fy,0px)) / var(--k,1) + 44px)}#ftPage.lp .t svg.tg{display:inline-block;width:44px;height:44px;margin:0 10px 0 -9px;vertical-align:-7.5px;overflow:visible} /* the grass grows from the line the title rests on, just before it, a little taller than the letters (Kevin, Dec 24) */ /* field, with its line of four, starts just under the clock so it all fits (sketch 2) */
-#ftPage.qa .ic{display:none}#ftPage.lp.qa .t{margin-top:calc((var(--st,0px) + var(--dn,0px) + 28px - var(--fy,0px)) / var(--k,1) + 44px)}#ftPage .t svg.tq{display:inline-block;width:52px;height:52px;margin:0 10px 0 -5px;vertical-align:-14px;overflow:visible}#ftPage.qa .w .ql{margin:0;color:#b8b5b0}#ftPage.qa .w .cs{margin:40px 0 0;color:#8a8784} /* Quale Academy's page: its sign before the name, as the grass before field's (Kevin, Dec 24) */
+#ftPage.qa .ic{display:none}#ftPage.lp.qa .t{margin-top:calc((var(--st,0px) + var(--dn,0px) + 28px - var(--fy,0px)) / var(--k,1) + 44px)}#ftPage .t svg.tq{display:inline-block;width:52px;height:52px;margin:0 10px 0 -5px;vertical-align:-14px;overflow:visible}#ftPage.qa .w .ql{margin:0;color:#b8b5b0}#ftPage.qa .w .cs{margin:16px 0 0;color:#8a8784;font-style:italic} /* Quale Academy's page: its sign before the name, as the grass before field's (Kevin, Dec 24) */
 #ftPage.lp .ic{display:none}#ftPage.lp.lp{padding-top:0}#ftPage.lp .t{margin-top:calc((var(--st,0px) + var(--dn,0px) + 28px - var(--fy,0px)) / var(--k,1) + 44px)!important} /* every titled page starts at the same height, its sign on the title's line (Dec 24) */#ftPage.lp{align-items:flex-start;justify-content:flex-start;text-align:left;padding:44.5px 28px 0 30.5px}#ftPage.lp svg{width:58px;height:58px;margin:5.5px 0 11px 5.5px}#ftPage.lp .t{font-size:29.5px;line-height:1.2;font-weight:400;margin:0 0 26px}#ftPage.lp .w{font-size:14.8px;line-height:1.6;color:#b8b5b0}#ftRow button.dim{cursor:default}
 #ftCup svg{width:50px;height:50px;margin:-21.35px 0 0 -25px}#ftCup svg path[stroke]{stroke-width:5.4px} /* the cup a little smaller and lighter, beside the grass (Dec 23); set down 3.65 so its bottom rests on the same line as incense and field (Kevin, Dec 24) */
 body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the droplet: the cup is the talk now */ /* reflect's wave isn't on the field test's home */
@@ -95,6 +95,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
 .hbox{max-width:300px}.hbox p{margin:0 0 22px;font-size:19px;line-height:1.5}.hbox b{font-weight:500}
 .hbox .sub{color:var(--grey);font-size:16px}.hbox .ok{color:var(--dim);font-size:13px;margin:10px 0 0}
 .shr{width:17px;height:21px;vertical-align:-3px;margin:0 2px}
+body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-events:none!important}body.presprout #ftRow{visibility:hidden} /* the first open: only arrive; no home and no way there until it opens (Kevin, Dec 24) */
 #out.busy{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease}
 </style>
 <style>html.boot body{opacity:0}html.reveal body{transition:opacity .7s ease}</style>
@@ -163,7 +164,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.83',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.86',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -242,7 +243,7 @@ let H={all:false,tester:false}; // a fresh install starts as a real user (for Ty
 /* the workshop is the field test (Kevin, Dec 24): a fresh copy starts in it, and unlocking everything turns it on, so home shows all of it, the top and bottom rows too.
    A workshop already unlocked without it gets it once */
 const WORKSHOP=COPYNAME==='workshop',ftOn=open=>{if(!WORKSHOP)return;H.ft=true;if(open)H.ftField=1; /* origin opens too */if(!H.ftStart){const d=new Date(),p=n=>String(n).padStart(2,'0');H.ftStart=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}};
-try{const v=JSON.parse(localStorage.getItem(K));if(v){H=Object.assign(H,v);if(H.all&&!H.m377)ftOn(true)}else ftOn();H.m377=1}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(K));if(v){H=Object.assign(H,v);if(H.all&&!H.m377)ftOn(true)}else{ftOn();if(H.ft)H.first=1}H.m377=1}catch(e){}
 /* once: a tester who had everything lit keeps it lit (light all on); turning that off is the middle ground */
 if(!H.m49){H.m49=1;if(H.tester)H.all=true;try{localStorage.setItem(K,JSON.stringify(H))}catch(e){}}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(H))}catch(e){}};
@@ -433,7 +434,12 @@ const first=()=>!H.all&&!FT()&&seenOf('arrive')==null; /* the field test goes st
    how-to has changed since its lesson was last read, and the asterisk in orient shows which */
 const anyNew=()=>APPS.some(a=>{if(a.id==='witness'||!lit(a))return false;const h=window.referentHow(a.id),st=h?h.stage:0,v=seenOf(a.id);return v==null||+v!==st})||(lit(APPS[2])&&seenOf('referent')==null); /* the 2 ways of knowing is notice's second page now */
 const ftFull={arrive:()=>{const j=read(AKEY());return j?arrTotal(j):0},begin:becomeDays,look:()=>{const j=read(LKEY());return j?(j.galBase||0)+new Set(Object.keys(j.shots||{}).map(k=>k.slice(0,10))).size:0},rest:restFull,name:()=>nameDays(),ask:()=>askDays()}; /* full days, in the field test */
-window.referentFTDays=id=>FT()&&ftFull[id]?{n:Math.min(FT_DAYS[id],ftFull[id]()),of:FT_DAYS[id]}:null; /* the small lines on each start page (cue.js), and 'for 7 days' on the about pages */
+window.referentFTDays=id=>FT()&&ftFull[id]?{n:Math.min(FT_DAYS[id],ftFull[id]()),of:FT_DAYS[id]}:null; /* 'for 7 days' on the about pages */
+/* two marks under a practice (Kevin, Dec 24): dots under its sign, how many today (arrive 3, become 2; none for once a day); lines at the bottom, the days.
+   The whole line in words is only on its about page: how long, how often, for how many days */
+window.referentFTToday=id=>{if(!FT())return null;if(id==='begin'){const j=read('referent-home-begin')||{},l=(j.lists||{})[dk(j.off)];return {n:Math.min(2,Array.isArray(l)?l.filter(x=>x&&x.d).length:0),of:2}}return null};
+const FT_LINE={arrive:'3m, 3 times a day',begin:'7m, 2 times a day',look:'1 instant, once daily',rest:'20m, once daily',name:'20m, once daily',ask:'30m, once daily'};
+window.referentFTLine=id=>FT_LINE[id]&&FT_DAYS[id]?FT_LINE[id]+', for '+FT_DAYS[id]+' days':'';
 window.referentDone=()=>APPS.map(a=>!!complete[a.id]()||FT()&&!!ftFull[a.id]&&ftFull[a.id]()>=FT_DAYS[a.id]); /* notice's 7 are in rule21 */
 /* done today (Dec 22): each practice's own day, in its own storage (with its test offset) */
 const dk=off=>{const t=new Date();t.setDate(t.getDate()+(off||0));return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
@@ -512,7 +518,7 @@ window.referentBk=()=>queueMicrotask(bk);
 $('bk').onclick=()=>H.open==='arrive'&&(cupT||cupDue())?(clearTimeout(cupT),cupT=0,cupBack()):window.referentHome();
 window.referentBusy=on=>{if(!on&&H.open==='dream')night.told(); /* dream mode: the telling is over */$('out').classList.toggle('busy',!!on);$('out').style.opacity='';$('out').style.transition=''};
 window.referentFade=p=>{const o=$('out');if(o.classList.contains('busy'))return;o.style.transition=p>0?'none':'';o.style.opacity=p>0?String(1-p):''}; /* a practice's hold: its sign leaves the corner as the hold draws in, and comes back if you let go (Kevin, Dec 19) */ /* a practice running: its sign leaves the corner (Kevin, Dec 19) */
-window.referentHome=()=>{if(H.open==='arrive'&&(cupT||cupDue())){clearTimeout(cupT);cupT=0;try{frames.arrive.contentWindow.referentOne(false)}catch(e){}referentCup.leave()} /* origin goes all the way home, from the sit before a talk too; the word cup, bottom left, goes back to the cup */if(H.open==='witness'&&WITFROM){WITFROM=false;const f=frames.witness;if(f){try{f.contentWindow.referentAway&&f.contentWindow.referentAway()}catch(e){}f.classList.remove('on')}$('out').classList.remove('busy');delete H.open;save();render();window.referentFieldGo('witness');return} /* a practice opened from witness's page goes back to it */if(FTBACK&&$('ftPage').classList.contains('on')){const b=FTBACK;FTBACK=null;b();return}FTBACK=null; /* droplets' or stream's page goes back to field */const was=H.open;$('ftPage').classList.remove('on');try{referentField.close()}catch(e){}setTimeout(()=>{!FT()&&window.referentResearch&&referentResearch.around&&referentResearch.around(was,'after')},700); /* reflect: a colour after witness and flow (Dec 22) */$('out').classList.remove('busy');$('out').classList.remove('on');Object.values(frames).forEach(f=>{if(f.classList.contains('on'))try{f.contentWindow.referentAway&&f.contentWindow.referentAway()}catch(e){}f.classList.remove('on')});setTimeout(()=>{$('home').classList.remove('away');!FT()&&window.referentResearch&&referentResearch.offer()},650);setTimeout(()=>{const o=frames.orient;if(o&&!o.classList.contains('on'))try{o.contentWindow.referentTop()}catch(e){}},900); /* origin goes back to its list while hidden (Dec 21) */
+window.referentHome=()=>{if(firstOn()){if(H.first===2&&!$('opening'))firstOpen(null);return}if(H.open==='arrive'&&(cupT||cupDue())){clearTimeout(cupT);cupT=0;try{frames.arrive.contentWindow.referentOne(false)}catch(e){}referentCup.leave()} /* origin goes all the way home, from the sit before a talk too; the word cup, bottom left, goes back to the cup */if(H.open==='witness'&&WITFROM){WITFROM=false;const f=frames.witness;if(f){try{f.contentWindow.referentAway&&f.contentWindow.referentAway()}catch(e){}f.classList.remove('on')}$('out').classList.remove('busy');delete H.open;save();render();window.referentFieldGo('witness');return} /* a practice opened from witness's page goes back to it */if(FTBACK&&$('ftPage').classList.contains('on')){const b=FTBACK;FTBACK=null;b();return}FTBACK=null; /* droplets' or stream's page goes back to field */const was=H.open;$('ftPage').classList.remove('on');try{referentField.close()}catch(e){}setTimeout(()=>{!FT()&&window.referentResearch&&referentResearch.around&&referentResearch.around(was,'after')},700); /* reflect: a colour after witness and flow (Dec 22) */$('out').classList.remove('busy');$('out').classList.remove('on');Object.values(frames).forEach(f=>{if(f.classList.contains('on'))try{f.contentWindow.referentAway&&f.contentWindow.referentAway()}catch(e){}f.classList.remove('on')});setTimeout(()=>{$('home').classList.remove('away');!FT()&&window.referentResearch&&referentResearch.offer()},650);setTimeout(()=>{const o=frames.orient;if(o&&!o.classList.contains('on'))try{o.contentWindow.referentTop()}catch(e){}},900); /* origin goes back to its list while hidden (Dec 21) */
   if(H.walk&&H.open){const a=APPS.find(x=>x.id===H.open);if(a&&!passed[a.id]())pass7(a.id)} /* test: leaving a practice counts as its 7 days (Kevin, Dec 19) */
   document.querySelectorAll('.nm.on').forEach(n=>n.classList.remove('on'));delete H.open;save();render();referentBk()};
 $('centre').addEventListener('click',()=>{if(!asked())return;if(FT()&&!H.ftField&&!H.all)return; /* field first, unless everything is unlocked (Kevin, Dec 24) */open(ORIENT)}); /* origin waits until reflect has been decided: reflect is the first thing (Kevin, Dec 22) */
@@ -558,7 +564,7 @@ const resetAll=async dreams=>{
   const mine=['referent-home','referent-flow-1','referent-timer-','referent-gather-'].concat(dreams?['referent-dream-']:[]);
   try{Object.keys(localStorage).filter(k=>mine.some(p=>k.startsWith(p))&&(dreams||!k.startsWith('referent-dream-'))).forEach(k=>localStorage.removeItem(k))}catch(e){}
   for(const n of ['referent-home-look','referent-home-ft-look','referent-gather-letters'].concat(dreams?['referent-dream']:[]))try{indexedDB.deleteDatabase(n)}catch(e){}
-  H={all:false,tester:false,m377:1};ftOn();save();referentResearch.reset();ftFresh();drawSigns();ftLabel();$('tResetAsk').hidden=true;$('tReset').hidden=false;$('test').hidden=true;window.referentHome()};
+  H={all:false,tester:false,m377:1};ftOn();if(H.ft)H.first=1;save();referentResearch.reset();ftFresh();drawSigns();ftLabel();$('tResetAsk').hidden=true;$('tReset').hidden=false;$('test').hidden=true;if(firstOn()){delete H.open;opening=false;$('ftPage').classList.remove('on');render();firstGo();return}window.referentHome()};
 $('tResetYes').onclick=()=>resetAll(false);$('tResetDreams').onclick=()=>resetAll(true);
 $('tMore').onclick=()=>{const b=$('tMoreBox');b.hidden=!b.hidden;$('tMore').setAttribute('aria-expanded',String(!b.hidden));$('tMore').textContent=b.hidden?'more settings':'fewer settings'};
 $('tKeep').onclick=()=>{$('tClose').click();$('ftKeep').click()};
@@ -656,7 +662,21 @@ function opLabel(){$('tOpening').textContent='opening on first open: '+(H.openin
 function playOpening(){if($('opening'))return;const f=document.createElement('iframe');f.id='opening';f.title='referent · opening';
   f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:8;opacity:1;transition:opacity 1.8s ease';
   f.src='opening.html?v='+VERSION;document.body.appendChild(f)}
-window.referentOpened=()=>{H.opened=1;save();const f=$('opening');if(!f)return;f.style.opacity=0;
+/* ---- the first open (Kevin, Dec 24): on a new phone, or after everything is reset, the app is only arrive: its circle, 3m, and how to begin.
+   When the 3 minutes end the bell rings three times and the circle shrinks a step with each, to a dot; a tap opens the dot into the lines, and home.
+   H.first: 1 before that sit is done, 2 while the dot waits, gone once home has opened. Phones already in use never get it ---- */
+const firstOn=()=>FT()&&!H.all&&!!H.first;
+function firstCls(){document.body.classList.toggle('f1',firstOn())}
+window.referentFirst=()=>firstOn()?H.first:0;
+window.referentFirstDot=()=>{if(H.first){H.first=2;save()}};
+window.referentDotR=()=>{const s=$('centre').querySelector('svg').getBoundingClientRect();return s.width/320*AW/2}; /* the dot is as wide as home's lines */
+function firstGo(){firstCls();if(!firstOn()||ftIn()>0||H.open)return;H.ftField=1;save();opening=false;open(APPS[0])}
+let OPFROM=null;window.referentOpenFrom=()=>OPFROM; /* where the dot is: opening.html starts from it */
+function firstOpen(at){OPFROM=at||{};playOpening();const f=$('opening');f.style.transition='opacity .5s ease';f.style.opacity=0;f.addEventListener('load',()=>requestAnimationFrame(()=>f.style.opacity=1))}
+window.referentFirstOpen=firstOpen;
+window.referentOpened=()=>{H.opened=1;save();const f=$('opening');if(!f)return;
+  if(OPFROM){OPFROM=null;delete H.first;save();firstCls();const h=$('home');h.style.transition='none';window.referentHome();h.classList.remove('away');Object.values(frames).forEach(x=>{x.style.transition='none';x.classList.remove('on');setTimeout(()=>x.style.transition='',100)});h.getBoundingClientRect();h.style.transition='';f.style.transition='opacity 1.8s ease'} /* home comes in underneath, exactly where the drawing ends */
+  f.style.opacity=0;
   setTimeout(()=>{f.remove();opening=false;if(FT()){render();return}if(!asked()){window.referentResearch&&referentResearch.offer();return} /* reflect first: after the opening, home with only reflect's wave lit (Kevin, Dec 22) */firstNext=true;open(ORIENT)},2600)}; /* home shows through, in the same place; then origin's first lesson */
 /* ---- field test no. 1: home's row, its pages, the sprout, and the switch (Dec 23) ---- */
 /* field's opening words (Kevin, Dec 23); one line each, '' for a gap. The second line is still being settled */
@@ -677,13 +697,13 @@ function ftRender(){try{document.body.classList.toggle('ft',FT());if(!FT())retur
     $('ftInc').innerHTML=ftIncState()==='ash'?FT_ASH:referentSign.svg('incense','#faf9f6');
     $('ftCup').innerHTML=referentSign.svg(cs==='empty'?'cupEmpty':'cup','#faf9f6');
     if(!$('ftField').firstChild)$('ftField').innerHTML=ftFieldSvg()}
-  $('ftInc').classList.toggle('dim',!ic);$('ftCup').classList.toggle('dim',!co);try{ftTop()}catch(e){}
-  if(ftIn()>0&&!H.all)return;if(!H.ftSprout&&!$('opening')&&!H.ftWait&&!H.open&&!window.referentCountdown.on())ftSprout()}catch(e){}}
+  document.body.classList.toggle('presprout',FT()&&!H.ftSprout&&!H.all);$('ftInc').classList.toggle('dim',!ic);$('ftCup').classList.toggle('dim',!co);try{ftTop()}catch(e){}
+  if(ftIn()>0&&!H.all)return;if(!H.ftSprout&&!firstOn()&&!$('opening')&&!H.ftWait&&!H.open&&!window.referentCountdown.on())ftSprout()}catch(e){}}
 /* before the first Monday: the countdown, over everything (countdown.js). ftWait: this phone has waited, so on the Monday it goes straight into arrive */
 function ftCount(){if(!FT())return;const n=H.all?0:ftIn();if(n>0&&!H.ftWait){H.ftWait=1;save()}referentCountdown.check(n,!!H.ftWait&&n<=0&&!H.all)}
 referentCountdown.set({stage:$('stage'),field:ftFieldSvg(),arrive:()=>make(APPS[0]),check:()=>render(),begin:()=>{if(H.ftWait){delete H.ftWait;H.ftField=1;save()}render();open(APPS[0])}});
 /* the sprout, once: incense and the cup fade in grey, then field grows in white, blade by blade. The centre stays grey */
-function ftSprout(){H.ftSprout=1;save();const r=$('ftRow');
+function ftSprout(){H.ftSprout=1;save();document.body.classList.remove('presprout');const r=$('ftRow');
   r.querySelectorAll('#ftInc svg,#ftCup svg').forEach((el,i)=>el.animate([{opacity:0},{opacity:.22}],{duration:1400,delay:300+i*500,fill:'backwards',easing:'ease-in-out'}));
   r.querySelectorAll('#ftField path.bl').forEach((el,i)=>{const [t,d]=FT_BLADES[i];el.animate([{strokeDasharray:'1 1',strokeDashoffset:1},{strokeDasharray:'1 1',strokeDashoffset:0}],{duration:d*1000,delay:1600+t*1000,fill:'backwards',easing:'ease-out'})})}
 /* a page of the row: placeholder words for now (field's questions and notes need the server) */
@@ -705,7 +725,7 @@ window.referentFieldGo=(k,el)=>{const back=()=>$('ftField').onclick();
   if(k==='stream'){ftPage(referentSign.svg('stream','#faf9f6'),'stream','',true);referentStream.open($('ftPage'));FTBACK=back;return} /* its words, and choosing a time for it, are in stream.js */
   if(k==='qa'){ftQAPage();FTBACK=back}};
 /* Quale Academy's page (Kevin, Dec 24), a placeholder for now: its sign just before the name, on the name's line, the line under it, and coming soon. Kevin's drawn flower (quale-flower.svg) is off for now */
-function ftQAPage(){ftPage('',window.referentQAName,'<p class="ql">a training in direct experience.</p><p class="cs">coming soon</p>',true);$('ftPage').classList.add('qa');const t=$('ftPage').querySelector('.t');t.insertAdjacentHTML('afterbegin',`<svg class="tq" viewBox="-50 -50 100 100" aria-hidden="true">${referentSign.academy('#faf9f6',0,.85)}</svg>`)}
+function ftQAPage(){ftPage('',window.referentQAName,'<p class="ql">a training in direct experience.</p><p class="cs">coming soon...</p>',true);$('ftPage').classList.add('qa');const t=$('ftPage').querySelector('.t');t.insertAdjacentHTML('afterbegin',`<svg class="tq" viewBox="-50 -50 100 100" aria-hidden="true">${referentSign.academy('#faf9f6',0,.85)}</svg>`)}
 var FTBACK=null;
 $('ftField').onclick=()=>{if(!FT())return;FTBACK=null;if(!H.ftField){H.ftField=1;save()}ftPage(ftFieldSvg(),'field test no.1',FT_FIELD_WORDS.join('<br>'),true,true);{const pg=$('ftPage'),sv=pg.querySelector('.ic svg'),t=pg.querySelector('.t');if(sv&&t){sv.classList.add('tg');t.prepend(sv)}}try{referentField.open($('ftPage'))}catch(e){}};
 /* field: the week an entry was written in, counted from the test's first day; and whether this phone may write yet (once the first talk is heard; Dec 23) */
@@ -771,13 +791,13 @@ function ftLabel(){$('tFT').textContent='field test: '+(FT()?'on, day '+(ftDay()
 const ftFresh=()=>{Object.values(frames).forEach(f=>f.remove());for(const k in frames)delete frames[k];ftDrawn=''}; /* the practices load again, so arrive reads the right journey */
 $('tFT').onclick=()=>{H.ft=!H.ft;if(H.ft&&!H.ftStart)H.ftStart=ftKey();save();ftFresh();drawSigns();ftLabel();ftCupLoad();render()};
 $('tFTNext').onclick=()=>{const t=new Date(ftNum(H.ftStart)*864e5);t.setUTCDate(t.getUTCDate()-1);H.ftStart=t.toISOString().slice(0,10);H.ftTest=1;save();ftFresh();ftLabel();render()}; /* one day on: the start moves a day back */
-$('tFTAgain').onclick=()=>{['ftStart','ftField','ftSprout','ftHeard','ftWait'].forEach(k=>delete H[k]);H.ftStart=ftKey();H.ftTest=1;save();try{localStorage.removeItem('referent-home-ft-arrive')}catch(e){}ftFresh();ftLabel();render()}; /* the field test only: the workshop's own progress is untouched */
+$('tFTAgain').onclick=()=>{['ftStart','ftField','ftSprout','ftHeard','ftWait'].forEach(k=>delete H[k]);H.ftStart=ftKey();H.ftTest=1;H.first=1;save();try{localStorage.removeItem('referent-home-ft-arrive')}catch(e){}ftFresh();ftLabel();$('test').hidden=true;delete H.open;opening=false;render();firstGo()}; /* the field test only: the workshop's own progress is untouched */
 $('tFTCount').onclick=()=>{$('test').hidden=true;window.referentHome();setTimeout(()=>referentCountdown.preview(),700)}; /* to see it: a touch goes a step on; nothing is saved */
 ftLabel();ftCupLoad();if(FT()&&!H.open)try{referentIncenseFT.resume()}catch(e){}
 $('tOpening').onclick=()=>{H.opening=!H.opening;if(H.opening)delete H.opened;save();opLabel()};
 $('tPlayOpening').onclick=()=>{$('test').hidden=true;window.referentHome();setTimeout(playOpening,700)};
 opLabel();
-{const go=()=>{if(H.opening&&!H.opened&&!H.open)playOpening()};const hn=$('hint');if(hn.hidden)go();else{const was=hn.onclick;hn.onclick=e=>{was&&was(e);go()}}}
+{const go=()=>{if(H.opening&&!H.opened&&!H.open&&!firstOn())playOpening()};const hn=$('hint');if(hn.hidden)go();else{const was=hn.onclick;hn.onclick=e=>{was&&was(e);go()}}}
 
 /* ---- first visit: in Safari, how to add referent to the home screen; at home, the bell ---- */
 {
@@ -790,7 +810,7 @@ opLabel();
   if(ios&&!standalone&&!referentDroplet.guest()){ /* a guest joins right here in Safari: the invitation wouldn't follow them to the home screen */
     h.innerHTML='<div class="hbox"><p>Tap '+SHARE+' Share, then <b>Add to Home Screen</b>, and open referent from there.</p><p class="ok">tap to close</p></div>';
     h.hidden=false;
-  }else if(standalone&&!seenVol){
+  }else if(standalone&&!seenVol&&!firstOn()){
     h.innerHTML='<div class="hbox">'+VOL+'<p class="ok">tap to begin</p></div>';
     h.hidden=false;
   }
@@ -834,7 +854,7 @@ function bar(){
 }
 
 /* opened again with a practice open (a sit running, say): go straight back into it */
-render();
+render();if(firstOn()&&ftIn()<=0){H.ftField=1;H.open='arrive';save()}firstCls();
 referentDroplet.start({open:()=>(window.referentDropletOpen||window.referentBloomOpen)(), /* home's droplet appears when bloom's does */
   free:()=>!H.open&&$('test').hidden&&$('hint').hidden&&!$('opening')&&!($('rs')&&!$('rs').hidden)&&!night.busy(),
   left:()=>{if(!H.open)setTimeout(()=>referentResearch.offer('open'),900)}}); /* a check-in held back for the droplet comes after it */

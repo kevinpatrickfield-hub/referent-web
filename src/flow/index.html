@@ -139,11 +139,11 @@ html.emb #pk{font-size:calc(26px*var(--fk1,1));line-height:calc(34px*var(--fk1,1
 #rseq{top:auto;bottom:calc(100% - var(--ny,66vh) + 27px);flex-direction:column;align-items:center;gap:6px}
 #rseq i{font-size:12px;line-height:14px;height:14px;color:var(--info);white-space:nowrap}#rseq i:not(:empty){margin-top:calc(var(--sz,40px) * -.34)} /* the name tucked right under wonder's dots, so they read as one (Kevin, Dec 24) */#rseq .rw.nm-0 i{display:none}#rseq{bottom:calc(100% - var(--ny,66vh) + 32px)}#rseq .rw{display:grid;grid-template-columns:repeat(var(--cols,1),var(--sz,40px));column-gap:var(--gap,16px);justify-content:center}#rseq svg,#rseq.many svg{width:var(--sz,40px);height:var(--sz,40px)}
 #pnow{top:calc(var(--ny,66vh) + 84px)!important}
-/* B (Kevin, Dec 24): once a flow is shown, the wave rises and shrinks to a small sign above it, plainly, and stays there;
+/* the wave simply stands at the top, always, a bit bigger than it was (Kevin, Dec 24: no rising, no fading);
    the line beneath it, then the flow's signs as large as the room between the line and the name allows; the choices
    below the name and its length, while picking */
-body.up #go{opacity:1!important;transition:none}
-#gobig{transition:transform .9s cubic-bezier(.45,0,.2,1)}body.up #gobig{transform:translateY(var(--wdy,0px)) scale(var(--ws,.3))}
+#go{opacity:1!important;transition:none}
+#gobig{transform:translateY(var(--wdy,0px)) scale(var(--ws,.3))}
 #pbox{top:var(--pt,calc(var(--st) + 14vh))!important;height:auto!important;justify-content:flex-start;pointer-events:none!important}
 body.up #pbox{opacity:1;transition:opacity .4s ease .4s}#pline{margin-top:0}
 #pch{position:absolute;left:22px;right:22px;top:calc(var(--ny,66vh) + 84px);display:flex;flex-direction:column;align-items:center;opacity:0;pointer-events:none;transition:opacity .35s ease;z-index:4}
@@ -204,7 +204,7 @@ const FLOWS=[
   {n:'tide',hide:1,t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',9,{k:3}],['know',10]])},
   {n:'touch grass',hide:1,t:'the ground was here the whole time.',b:[['know',5],['become',20,{touch:1}],['know',5]]}, /* in place of wander (Kevin, Dec 22): 20 minutes outside, phone in your pocket, shoes off if you can; one soft bell halfway, and the words say touch grass (Kevin, Dec 22). Same place and three blocks as wander, so a saved or half-done wander carries on as this */
   {n:'clear',lay:[[1],[0,1,2],[0,1,2],[0,1,2],[1]],t:'muddy water, left still, becomes clear.',b:[['wonder',12],...rep(3,[['become',7],['know',10],['wonder',10]]),['wonder',12]],wn:['gaze','pour','pour','pour','gaze']}, /* gaze first and last, so it is symmetric: gaze, then become, know, pour three times, then gaze; the gazes centred above and below the pours' middle (Kevin, Dec 24) */ /* was settle (Kevin, Dec 24): become, know, pour, three times, then gaze; pour one round (speak 7, quiet 3) */ /* the Zen shape: sits with walking between; stretches with tea */
-  {n:'dissolve',arr:1,lay:[[2],[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4]],t:'seven ways to wonder, until the one who wonders is gone.',full:1,b:[['arrive',3],['wonder',12],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',29],['become',5],['wonder',24],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',12]]}, /* gaze 12 minutes, first and last (Kevin, Dec 23; it was 7) */ /* one arrive first, then straight into gaze (Kevin, Dec 24: what he meant all along; it had become a noticing); its circle centred above; wonder and become in turn, gaze first and last: three rows of five, an even checkerboard */ /* all 7 of wonder's practices in wonder's own order: gaze, name, pour, drift, ask, dwell, echo, then gaze again; become between (Kevin, Dec 22).
+  {n:'dissolve',lay:[[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4]],t:'seven ways to wonder, until the one who wonders is gone.',full:1,b:[['wonder',12],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',29],['become',5],['wonder',24],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',12]]}, /* gaze 12 minutes, first and last (Kevin, Dec 23; it was 7) */ /* no arrive (Kevin, Dec 24, evening): straight into gaze; wonder and become in turn, gaze first and last: three rows of five, an even checkerboard */ /* all 7 of wonder's practices in wonder's own order: gaze, name, pour, drift, ask, dwell, echo, then gaze again; become between (Kevin, Dec 22).
    full: each wonder runs the real practice, at its own length (ask's 24 is a guess: it has no timer), and the flow waits for it */
   {n:'labyrinth',hide:1,t:'one way, three times, deeper each time.',wit:true, /* was focus (Kevin, Dec 22) */b:[['witness',20],['become',7],['witness',20],['become',7],['witness',20]]}, /* three witnesses, two becomes between; the only choice is which (Kevin, Dec 21) */
   {n:'retreat',hide:1,t:'the day itself becomes the practice.',sizes:[ /* off the list (Kevin, Dec 22): kept here so a saved retreat still reads */
@@ -237,8 +237,8 @@ function seqLay(z){const r=$('rseq');r.style.setProperty('--sz',z+'px');r.style.
   {const rw=[...r.children];const m=Math.max(...rw.map(e=>e.offsetHeight));rw.forEach(e=>e.style.minHeight=m+'px')}} /* every row as tall as the tallest, so the signs fall on an even beat: clear's two gazes sit as far from the pours above as below */
 function waveUp(){const g=$('gobig'),pb=$('pbox');if(!g)return;const r=g.getBoundingClientRect(),cs=getComputedStyle(g).transform;
   if(!r.height)return;let h0=r.height,c0=r.top+r.height/2;if(cs&&cs!=='none'){const m=new DOMMatrix(cs);h0=r.height/m.a;c0=r.top+r.height/2-m.f}
-  const st=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st'))||0,sz=Math.min(72,innerWidth*.17),k=sz/h0,
-    cy=Math.max(st+20,innerHeight*.03)+sz/2; /* the small wave, near the top */
+  const st=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st'))||0,sz=Math.min(104,innerWidth*.245,innerHeight*.14),k=sz/h0,
+    cy=Math.max(st+20,innerHeight*.03)+sz/2; /* the wave, near the top */
   g.style.setProperty('--ws',k.toFixed(3));g.style.setProperty('--wdy',(cy-c0).toFixed(1)+'px');
   document.documentElement.style.setProperty('--pt',(cy+sz*.35+14).toFixed(1)+'px')}
 function seqFit(){const r=$('rseq'),pb=$('pbox');waveUp();r.style.translate='';if(!SEQ||!SEQ.rows.length)return;
@@ -289,7 +289,7 @@ let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
 /* a dissolve begun before an order change (Dec 22, twice) finishes in the order it began */
 {const r=st.run,d=st.day,L=FLOWS[0],old=x=>x&&x.f===0&&(x.ord||0)<6;if(old(r)||old(d))L.arr=0;const was=x=>x&&x.f===4&&(x.ord||0)<6;if(was(r)||was(d)){FLOWS[4].b=rep(3,[['know',25]],[['become',5]]);delete FLOWS[4].wn}} /* a loom begun before arrive joined it (Dec 24) finishes as it began */
 {const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&r.ord===4&&f.b[0][0]==='notice')f.b=f.b.slice(1)}
-{const r=st.run,d=st.day,was=(x,n)=>x&&FLOWS[x.f]&&FLOWS[x.f].n===n&&(x.ord===5||x.ord===6);{const D=FLOWS[5],old=x=>x&&FLOWS[x.f]===D&&(x.ord||0)<8;if(old(r)||old(d)){D.b=D.b.slice(1);D.arr=0;D.lay=[[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4]]}
+{const r=st.run,d=st.day,was=(x,n)=>x&&FLOWS[x.f]&&FLOWS[x.f].n===n&&(x.ord===5||x.ord===6);{const D=FLOWS[5],old=x=>x&&FLOWS[x.f]===D&&x.ord===8;if(old(r)||old(d)){D.b=[['arrive',3],...D.b];D.arr=1;D.lay=[[2],[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4]]} /* begun while arrive opened it: finishes as it began */
  if(was(r,'dissolve')||was(d,'dissolve')){D.b.unshift(['notice',3,{k:1}]);D.lay=[[0],[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4]]}}
  if([r,d].some(x=>was(x,'clear')&&x.ord===6)){FLOWS[4].b=FLOWS[4].b.slice(1);FLOWS[4].wn=['pour','pour','pour','gaze']}
  if([r,d].some(x=>was(x,'wander'))){const W=FLOWS.find(x=>x.n==='wander');W.b=rep(3,[['notice',3,{k:1}],['become',7]]);delete W.wn;delete W.bn;delete W.lay}}/* begun before the grids were made symmetric (Dec 24): finishes as it began */ /* begun before the noticing was added (Dec 24): finishes without it */
@@ -343,7 +343,7 @@ function cdFill(){if(cur<0)return 0;const A=armed(),left=A?A.at-Date.now():1;
 let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
   const A=st.arm;
   if(A&&!running&&A.at-Date.now()<=0){st.arm=null;save();chime();cur=A.f;
-    const p=pick(cur);R={ord:8,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
+    const p=pick(cur);R={ord:9,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
   if(cur<0||!$('page').classList.contains('on'))return;
   cdFill();const a=armed();$('count').textContent=a?mmss(a.at-Date.now()):''};tickC();cdT=setInterval(tickC,250)}
 function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
@@ -444,9 +444,9 @@ function begin(){
   const p=pick(cur);
   if(armed()){st.arm=null;save();renderPage();return}
   if(p.day){let D=dayOn(cur);const n=blocks(FLOWS[cur],p.size,p.tog).b.length;
-    if(!D){D=st.day={ord:8,f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
-    const j=nextJ(D,n);if(j<0)return;R={ord:8,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
-  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:8,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q};st.run=R;save();
+    if(!D){D=st.day={ord:9,f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
+    const j=nextJ(D,n);if(j<0)return;R={ord:9,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
+  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:9,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q};st.run=R;save();
   startRun(true);
 }
 function startRun(fresh){
