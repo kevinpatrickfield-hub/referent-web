@@ -12,6 +12,7 @@ const SHAPES=[
   ['note',/<circle cy="13" r="9"/],
   ['academy (the petals)',/34\.64-a/],
   ['the wave (flow, stream)',/-36\+72\*t/],
+  ['wonder, speak (the three circles)',/\[\[0,-20\],\[-24,20\],\[24,20\]\]/],
   ['know (the corners)',/\.8660254\)?\s*;?\s*return v\.map/],
 ];
 let bad=0;

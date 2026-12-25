@@ -183,7 +183,7 @@ body.picking #pch{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/sittrack.js"></script>
 <script>
-const VERSION='0.16';
+const VERSION='0.17';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#49443d', INK='#f6ecda';
 /* ?quick: every minute lasts a second, for testing */
@@ -285,6 +285,10 @@ const len=m=>m<60?m+'m':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'');
 const clock=t=>{const d=new Date(t);let h=d.getHours()%12||12;return h+':'+String(d.getMinutes()).padStart(2,'0')};
 const sv=(n,c)=>S.day&&S.day(n,c,0)?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${S.day(n,c,0)}</svg>`:S.svg(n,c); /* home's own signs, as origin draws them (Kevin, Dec 24: the old ones looked closed and plain) */
 
+/* the sign a block wears (Kevin, Dec 25): name is a practice of its own now, so where wonder's part is name it wears name's sign,
+   not the three circles, which are speak's. Everything that draws a block asks here, and the shapes come from signs.js */
+const signOf=(n,lab)=>n==='wonder'&&lab==='name'?'name':n;
+
 /* ---- saved state ---- */
 const KEY='referent-flow-1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
@@ -314,16 +318,16 @@ function show(id){['list','page','sched','run'].forEach(v=>$(v).classList.toggle
   $('name').textContent=id==='list'||id==='page'?'flow':id==='sched'?FLOWS[cur].n:'';}
 
 function renderList(){
-  $('list').innerHTML=ORDER.map(i=>[FLOWS[i],i]).map(([f,i])=>{const {b}=blocks(f,f.sizes?pick(i).size:0,pick(i).tog);
+  $('list').innerHTML=ORDER.map(i=>[FLOWS[i],i]).map(([f,i])=>{const {b}=blocks(f,f.sizes?pick(i).size:0,pick(i).tog),L=labels(f,b);
     return `<div class="it" data-i="${i}"><div class="hd"><span class="nm">${f.n}</span><span class="ln">${len(total(b))}</span></div>
-    <div class="sq">${b.map(x=>sv(x[0],'#888075')).join('')}</div></div>`}).join('')+
+    <div class="sq">${b.map((x,j)=>sv(signOf(x[0],L[j]),'#888075')).join('')}</div></div>`}).join('')+
     `<div id="compose">compose</div>`;
   $('list').querySelectorAll('.it').forEach(e=>e.onclick=()=>openFlow(+e.dataset.i));
 }
 function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L=shown(f,b,labels(f,b));
   $('sname').innerHTML='<b>‹</b>'+esc(f.n+(f.sizes?' · '+f.sizes[p.size].n:''));
   const st=startAt(p)||Date.now();
-  let t=st;$('srows').innerHTML=b.map((x,i)=>{const h=`<div class="sr${x[0]==='become'&&L[i]!=='become'?' br':''}"><span class="tm">${clock(t)}</span>${sv(x[0],INK)}<span class="w">${L[i]}</span><span class="d">${x[1]}m</span></div>`;t+=x[1]*60000;return h}).join('')+
+  let t=st;$('srows').innerHTML=b.map((x,i)=>{const h=`<div class="sr${x[0]==='become'&&L[i]!=='become'?' br':''}"><span class="tm">${clock(t)}</span>${sv(signOf(x[0],L[i]),INK)}<span class="w">${L[i]}</span><span class="d">${x[1]}m</span></div>`;t+=x[1]*60000;return h}).join('')+
     `<div class="sr end"><span class="tm">${clock(t)}</span><span class="w">the end</span></div>`;
   show('sched')}
 $('seq').onclick=openSched;$('rseq').onclick=()=>{if(cur>=0)openSched()}; /* the signs open the schedule (Kevin, Dec 20: the page was crowded) */
@@ -355,8 +359,8 @@ const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]&&(!FLOWS[st.cur].hide|
 function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.size:p.size,D?D.tog:p.tog);
   if(D){const left=Math.max(0,DAY-(Date.now()-D.t0)),h=Math.floor(left/3600e3),m=Math.floor(left/60e3)%60,n=b.filter((x,j)=>D.done[j]).length;
     $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
-    {const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(x[0],D.done[j]?INK:'#59534b')}<i${x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
-  $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(x[0],'#888075')}<i${x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
+    {const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),D.done[j]?INK:'#59534b')}<i${x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
+  $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),'#888075')}<i${x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
 function room(){const c=chosenF();document.body.classList.remove('picking');document.body.classList.toggle('up',c>=0);requestAnimationFrame(()=>seqFit());
   if(c>=0){cur=c;renderPage();$('pk').textContent=FLOWS[c].n;under(c)}
   else{$('pk').textContent='select one';$('pkm').textContent='';$('rseq').innerHTML=''}
@@ -379,7 +383,7 @@ function renderPage(){
     $('sizes').querySelectorAll('span').forEach(e=>e.onclick=()=>{p.size=+e.dataset.v;save();renderPage()})}
   /* a long flow (as one, whole day) wraps in smaller signs */
   $('seq').classList.toggle('many',b.length>12);
-  $('seq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k&&x[0]!=='notice'?`<span class="k">${sv('notice','#7e7971')}×${x[2].k}</span>`:''}${x[0]==='notice'&&x[2]&&x[2].k>1?`<span class="k">×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */
+  {const L=labels(f,b);$('seq').innerHTML=runs(b.map((x,j)=>[signOf(x[0],L[j]),...x.slice(1)])).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k&&x[0]!=='notice'?`<span class="k">${sv('notice','#7e7971')}×${x[2].k}</span>`:''}${x[0]==='notice'&&x[2]&&x[2].k>1?`<span class="k">×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */}
   $('total').textContent=len(total(b));$('pline').textContent=f.t||'';
   if(pick(cur).wp==null)pick(cur).wp=0;
   if(p.mv==null)p.mv=0;
@@ -454,7 +458,7 @@ function begin(){
 function startRun(fresh){
   running=true;wake(true);lastI=-1;
   const B=plan();
-  $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(x.n,GREY)}<i></i></div>`).join('')+`<span class="end">${isFull()?'about ':''}${clock(B[B.length-1].z)}</span>`; /* the end time at the end of the row (Kevin, Dec 20) */
+  $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(signOf(x.n,x.lab),GREY)}<i></i></div>`).join('')+`<span class="end">${isFull()?'about ':''}${clock(B[B.length-1].z)}</span>`; /* the end time at the end of the row (Kevin, Dec 20) */
   cancelAnimationFrame(sitRaf);sitRaf=requestAnimationFrame(sitLoop);
   $('run').classList.remove('fade');
   show('run');runHold.reset();
@@ -535,33 +539,20 @@ document.addEventListener('pointerdown',()=>{try{if(referentTrack.playing()&&R&&
 /* ---- the practice itself, as it looks in the app (Kevin, Dec 20): each section draws its own sit, animated; white
    fills in over the section's minutes, the way the hold drew it ---- */
 let SEC=null,sitRaf=0;
-const W=INK,G=GREY,cl=v=>Math.max(0,Math.min(1,v)),eio=q=>q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;
-const pie=(id,q)=>{const a=q*2*Math.PI,R=80,x=(R*Math.sin(a)).toFixed(2),y=(-R*Math.cos(a)).toFixed(2);
-  return `<clipPath id="${id}"><path d="${q<=0?'':q>=1?'M-80 -80H80V80H-80Z':`M0 0L0 ${-R}A${R} ${R} 0 ${q>.5?1:0} 1 ${x} ${y}Z`}"/></clipPath>`};
-function cornersRun(h,arm,q){if(q<=0)return'';const L=q*8*h,V=[[-h,-h+arm],[-h,-h],[h,-h],[h,h],[-h,h],[-h,-h+arm]],full=[[0,arm],[2*h-arm,2*h]],vis=[[[0,arm]],full,full,full,[[0,arm]]];
-  let d='',s0=0;for(let k=0;k<5;k++){const a=V[k],b=V[k+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),P=t=>(a[0]+(b[0]-a[0])*t/len).toFixed(2)+' '+(a[1]+(b[1]-a[1])*t/len).toFixed(2);
-    for(const [u,v] of vis[k]){const e=Math.min(v,L-s0);if(e>u)d+='M'+P(u)+'L'+P(e)}s0+=len}return d}
+const W=INK,G=GREY,cl=v=>Math.max(0,Math.min(1,v));
+const own=(n,q,t)=>`<g opacity="${(.86+.14*Math.cos(2*Math.PI*t/10000)).toFixed(3)}">${S.prog(n,W,q)}</g>`;
 const SIT={
   /* arrive: the bold ring, and a light breathing in the window */
   arrive:(q,t)=>{const b=.5-.5*Math.cos(2*Math.PI*t/10000);return `<circle r="${(6+16*b).toFixed(2)}" fill="${W}" opacity="${(.12+.3*b).toFixed(3)}"/><circle r="32" fill="none" stroke="${W}" stroke-width="5.5"/>`},
-  /* become (old): the 3 lines, drawn white one after another */
-  become0:(q,t)=>{const L=[[-36,18,12,18],[-24,0,24,0],[-12,-18,36,-18]];return L.map(([x1,y1,x2,y2],i)=>{const u=cl(q*3-i);
-    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${G}" stroke-width="5" stroke-linecap="round"/>`+(u>0?`<line x1="${x1}" y1="${y1}" x2="${(x1+(x2-x1)*u).toFixed(2)}" y2="${y2}" stroke="${W}" stroke-width="5" stroke-linecap="round"/>`:'')}).join('')},
-  /* notice (old): the corners, white running round them */
-  notice0:(q,t)=>S.g('notice',G)+`<path d="${cornersRun(30,20,q)}" stroke="${W}" stroke-width="5" stroke-linecap="round" fill="none"/>`,
   /* become: what you're doing, by name, and a bar loading across; a walk's noticings are windows on it (Kevin, Dec 20) */
-  become:(q,t)=>`<g transform="translate(0 -22) scale(.42)">${S.g('become',W)}</g><text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+bar(q,SEC.k),
+  become:(q,t)=>`<g transform="translate(0 -22) scale(.42)">${S.day('become',W,0)}</g><text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+bar(q,SEC.k),
   /* notice: open; the bar shows the time to notice, its windows how many, each filled with a tap */
-  notice:(q,t)=>`<g transform="translate(0 -24) scale(.42)">${S.g('notice',W)}</g><text y="7" text-anchor="middle" font-size="7.5" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(prompt())}</text>`+bar(q,SEC.k,24),
-  /* know: as in the app, the ring opens out large; white fills round it over the minutes; faint circles close in to the centre */
-  know:(q,t)=>{const o=eio(cl(t/2600)),r=32+12*o,dot=1-cl(t/5000);let rip='';
-    for(let i=0;i<3;i++){const u=(t-2600-i*6000)/18000,k=((u%1)+1)%1,s=Math.sin(Math.PI*k);if(u>0)rip+=`<circle r="${(r*.92*(1-eio(k))).toFixed(2)}" fill="none" stroke="${W}" stroke-width=".35" opacity="${(.42*s*s).toFixed(3)}"/>`}
-    const dash=`stroke-dasharray="${(2*Math.PI*r/4*.7558).toFixed(2)} ${(2*Math.PI*r/4*.2442).toFixed(2)}" transform="rotate(-79)"`;
-    return `<defs>${pie('kq',q)}</defs>${rip}<circle r="${r.toFixed(2)}" fill="none" stroke="${G}" stroke-width="5" stroke-linecap="round" ${dash}/><g clip-path="url(#kq)"><circle r="${r.toFixed(2)}" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" ${dash}/></g>`+(dot>0?`<circle r="${(12*(1-.7*(1-dot))).toFixed(2)}" fill="${W}" opacity="${dot.toFixed(3)}"/>`:'')},
-  /* wonder: the 3 dots, each breathing in turn; they turn white one by one over the minutes */
-  wonder:(q,t)=>[[0,-20],[-24,20],[24,20]].map(([x,y],i)=>{const b=.5-.5*Math.cos(2*Math.PI*(t/9000-i/3));return `<circle cx="${x}" cy="${y}" r="${(7+2.2*b).toFixed(2)}" fill="${q*3>i+1?W:q*3>i?W:G}" opacity="${q*3>i?(.6+.4*b).toFixed(3):(.75+.25*b).toFixed(3)}"/>`}).join('')+qText(),
-  /* witness: two rings drawn one after the other over the minutes, as its hold draws them */
-  witness:(q,t)=>(()=>{const h=Math.sqrt(24*24-225).toFixed(2),f=`M0 -${h}A24 24 0 0 1 0 ${h}A24 24 0 0 1 0 -${h}Z`;return `<path d="${f}" fill="${G}"/><path d="${f}" fill="${W}" opacity="${cl(q*4-3).toFixed(3)}"/>`})()+[-15,15].map((x,i)=>{const u=cl(q*2-i),C=2*Math.PI*24;return `<circle cx="${x}" r="24" fill="none" stroke="${G}" stroke-width="5"/><circle cx="${x}" r="24" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" transform="rotate(-90 ${x} 0)" stroke-dasharray="${(C*u).toFixed(2)} ${C.toFixed(2)}" opacity="${u>0?1:0}"/>`}).join('')+qText()
+  notice:(q,t)=>`<g transform="translate(0 -24) scale(.42)">${S.day('notice',W,0)}</g><text y="7" text-anchor="middle" font-size="7.5" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(prompt())}</text>`+bar(q,SEC.k,24),
+  /* know, name, speak and witness: each its own sign, as its own page draws it, finishing over the minutes and breathing slowly
+     (Dec 25; know was a broken ring, wonder a triangle of dots and witness two rings, their signs before Dec 23) */
+  know:(q,t)=>own('know',q,t),
+  wonder:(q,t)=>own(signOf('wonder',SEC.lab),q,t)+qText(),
+  witness:(q,t)=>own('witness',q,t)+qText()
 };
 /* the 7 root questions, as wonder and witness have them (Kevin, Dec 21); gaze, name and pour ask nothing */
 const SEVEN=['what is this?','who am I?','who is in control?','what is life?','what is another?','where am I from?','what do I desire?'];
