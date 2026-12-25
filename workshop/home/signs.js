@@ -37,7 +37,7 @@ const G={
   know:c=>KNOW_SHAPE==='triangle'?`<g transform="translate(0 -6)">${DAY.know(c,true)}</g>`:KNOW_SHAPE==='rest'?`<g transform="translate(0 -9)">${DAY.know(c,true)}</g>`:L(c,-38,10,38,10)+D(c,0,-10,11), /* know's sign everywhere follows the rest (Dec 23) */ /* the dot lifted a little off the line (Kevin, Dec 22) */ /* K-c, the dot resting on a line (Kevin, Dec 22) */
   wonder:c=>WONDER_ROW?D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7):D(c,0,-20,7)+D(c,-24,20,7)+D(c,24,20,7), /* to try (Kevin, Dec 21): 3 dots as a triangle, point up, the triangle of reference before its lines */ wonderRow:c=>D(c,-31,0,7)+D(c,0,0,7)+D(c,31,0,7), /* a little wider, nearer witness's width (Kevin, Dec 20) */
   witness:c=>DAY.witness(c,false), /* the eye everywhere (Dec 24): the two rings are gone */
-  name:c=>NM(L(c,-NL,NY,NL,NY)+OW(c,0,-NY,NR,5)), /* name (Kevin, Dec 24): a dot over a line, centred, the size of dwell's dots */
+  name:c=>NM(L(c,-NL,NH,NL,NH)+OW(c,0,NC,NR,5)), /* name (Kevin, Dec 24): a dot over a line, centred, the size of dwell's dots */
   flow:c=>P(c,WAVE),
   reflect:(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);return P(c,`M-42 ${h}L-14 -${h}L-14 ${h}L14 -${h}L14 ${h}L42 -${h}`)}, /* a saw wave, 5 strokes (Kevin, Dec 20); also the one sign for speaking: its height follows the voice, lv 0 (flat) to 1 (the sign) to 1.25 (loud) */
   carry:c=>`<g transform="rotate(14)">${P(c,'M-34 -5.0A34 14 0 1 1 34 -5.0A34 14 0 1 1 -34 -5.0ZM-34 -5.0V5.0A34 14 0 0 0 34 5.0V-5.0')}</g>`,
@@ -72,7 +72,7 @@ const SPEAK=(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);let d=`M-45 ${h}`;f
 const PILL=(c,x,X,y,f)=>{const h=6;return `<rect x="${x-h}" y="${y-h}" width="${X-x+2*h}" height="${2*h}" rx="${h}" `+(f?`fill="${c}" stroke="${c}" stroke-width="4"/>`:`stroke="${c}" stroke-width="4" fill="none"/>`)};
 /* name (Kevin, Dec 24, "name 2"): with the word set at 36, a line 80 long whose middle is 7 under the word's baseline, a ring of radius 11
    whose centre is 21 above the line, a stroke of 3.8, and 17 between the line's end and the word. Here at a stroke of 5 (x 5/3.8) */
-const NQ=.8,NK=5/3.8*NQ,NL=KR*.8660254, /* the line as wide as know's triangle, tip to tip (Kevin, Dec 24) */NY=10.5*NK,NR=11*NK, /* NQ: drawn at .8 of Kevin's proportions, so beside the other signs it's a little bigger than before, not much; beside a title the line is thinned to keep them */NM=x=>`<g data-s="name">${x}</g>`;
+const NQ=.8,NK=5/3.8*NQ,NL=KR*.8660254, /* the line as wide as know's triangle, tip to tip (Kevin, Dec 24) */NH=24,NR=19,NC=NR-NH,/* the line's depth, the ring's radius and its centre (Kevin, Dec 24: "name still needs to be bigger": the ring was 11.6): the ring and the line stand evenly round the middle, with a clear gap between */ /* NQ: drawn at .8 of Kevin's proportions, so beside the other signs it's a little bigger than before, not much; beside a title the line is thinned to keep them */NM=x=>`<g data-s="name">${x}</g>`;
 const OW=(c,x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
 const DAY={
   arrive:(c,d)=>O(c,0,0,27)+(d?D(c,0,0,11.5):''), /* done: a small solid disc inside (Kevin, Dec 23) */
@@ -82,7 +82,7 @@ const DAY={
     :KNOW_SHAPE==='rest'?L(c,-38,16,38,16)+(d?`<rect x="-34" y="-0.5" width="68" height="16.5" rx="1" fill="${c}"/>`:`<rect x="-31.7" y="-10.7" width="63.4" height="9.4" rx="1" stroke="${c}" stroke-width="4.6" fill="none"/>`)
     :L(c,-38,16,38,16)+(d?D(c,0,-3.5,12):OW(c,0,-20,9.5,4.6)),
   wonder:(c,d)=>(WONDER_ROW?[[-31,0],[0,0],[31,0]]:[[0,-20],[-24,20],[24,20]]).map(([x,y])=>d?D(c,x,y,10):OW(c,x,y,7.7,4.6)).join(''), /* three dots in a row, an ellipsis, a thought left open (Dec 23, to try); WONDER_ROW=false: the triangle of dots */
-  name:(c,d)=>NM(L(c,-NL,NY,NL,NY)+(d?D(c,0,-NY,NR+2.5):OW(c,0,-NY,NR,5))), /* name: open, solid once done today */
+  name:(c,d)=>NM(L(c,-NL,NH,NL,NH)+(d?D(c,0,NC,NR+2.5):OW(c,0,NC,NR,5))), /* name: open, solid once done today */
   incense:(c,d)=>d?`<path d="M-15 33C-9 33 -6 24.5 0 24.5C6 24.5 9 33 15 33Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`:G.incense(c), /* done: a little ash; smoke only while it burns */
   /* witness, an eye (Kevin, Dec 23, B): the sides always filled, the iris an empty dark circle, and a solid pupil once done. EYE_SIDES=false: the open-sided eye with a hollow iris */
   witness:(c,d)=>{const E='M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z';return EYE_SIDES?`<path d="${E}" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" style="fill:var(--paper,#000)"/>`+(d?D(c,0,0,EYE.pupil):''):P(c,E)+OW(c,0,0,21.75,4.6)+(d?D(c,0,0,10.5):'')}};
@@ -95,7 +95,7 @@ const PROG={
   notice:(c,p)=>SQC(c,30-10*Math.min(1,p),false),
   know:(c,p)=>TRC(c,KR-(KR-KA/.8660254)*Math.min(1,p),false),
   wonder:(c,p)=>{const q=Math.min(1,p)*3;return [-31,0,31].map((x,i)=>{const f=Math.max(0,Math.min(1,q-i));return f>=1?D(c,x,0,10):OW(c,x,0,7.7,4.6) /* each ring fills only when its round is done (Kevin, Dec 24) */}).join('')},
-  name:(c,p)=>{p=Math.max(0,Math.min(1,p));return NM(L(c,-NL,NY,NL,NY)+(p>=1?D(c,0,-NY,NR+2.5):OW(c,0,-NY,NR,5)+(p>0?D(c,0,-NY,(NR+2.5)*p):'')))},
+  name:(c,p)=>{p=Math.max(0,Math.min(1,p));return NM(L(c,-NL,NH,NL,NH)+(p>=1?D(c,0,NC,NR+2.5):OW(c,0,NC,NR,5)+(p>0?D(c,0,NC,(NR+2.5)*p):'')))},
   witness:(c,p)=>`<path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" style="fill:var(--paper,#000)"/>`+(p>0?D(c,0,0,EYE.pupil*Math.min(1,p)):'')};
 /* mic(what): opens the microphone (Dec 23); a page that records asks through here rather than calling getUserMedia itself.
    A sit sets the phone's audio to 'playback', so its bell rings in silent mode. On iPhone that setting belongs to the whole
@@ -143,7 +143,7 @@ function academySign(c,n,s){c=c||'#faf9f6';n=n||0;const {w,g,r}=academyShape(s),
    so each sign looks about as big as the others: halfway between its longest side and the side of a square of the same area. A little
    heavier or lighter line comes with it, kept within bounds */
 function fitName(svg){svg.querySelectorAll('[stroke-width]').forEach(e=>e.setAttribute('stroke-width',(5*NQ).toFixed(2)));const t=svg.closest('h1,h2,h3,.pw,.t,.nm,button')||svg.parentElement,fs=parseFloat(getComputedStyle(t).fontSize)||32,u=fs/36/NK,kw=1; /* u: px per unit */
-  const top=-NY-NR-2.5,bot=NY-7*NK,X=NL+2.5,box=svg.closest('i')||svg;
+  const top=NC-NR-2.5,bot=NH-7*NK,X=NL+2.5,box=svg.closest('i')||svg;
   svg.setAttribute('viewBox',`${(-X).toFixed(2)} ${top.toFixed(2)} ${(2*X).toFixed(2)} ${(bot-top).toFixed(2)}`);
   [box,svg].forEach(e=>{e.style.setProperty('width',(2*X*u).toFixed(1)+'px','important');e.style.setProperty('height',((bot-top)*u).toFixed(1)+'px','important')});
   svg.style.setProperty('overflow','visible');box.style.setProperty('overflow','visible','important');box.style.setProperty('align-self','baseline','important');box.style.setProperty('vertical-align','baseline','important');
