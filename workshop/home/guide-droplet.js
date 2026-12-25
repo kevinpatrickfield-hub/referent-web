@@ -62,7 +62,7 @@ function plan(){const x=[['enter','enter',hour(at)],['arrive','arrive',ARRIVE+'m
     +(b?'<div class="ch"><h2>it has begun.</h2><button class="put w" data-l="1">go to it</button></div>':`<div class="ch">${chosen()}</div><div class="kp">`+arrows('day',named(at),move(at,-7)>Date.now(),1)
     +(set?`<p class="say">kept. people see ${hour(at)} and ${hour(end())}, and nothing more.</p><button data-l="1" class="w">the live page</button><button data-k="0">take it back</button>`:`<button data-k="1" class="w">keep it for this day</button><p class="say">only you can see it.</p>`)
     +`${why?`<p class="say" role="status">${why}</p>`:''}${trouble==='away'?'<p class="say" role="status">the service can’t be reached. it goes when it can.</p>':''}</div>`)}
-function log(){const p=S?S.past:[];if(!p.length)return '';return '<div class="list">'+p.map(d=>`<div class="rw"><b>drop no.${d.no}</b><span>${short(d.at)}, ${d.came} came</span>${d.talk?`<button data-o="${d.n}">${d.cup?'in the cup':'choose for the cup'}</button>`:d.cup?'in the cup':''}</div>`).join('')+'</div>'}
+function log(){const p=S?S.past:[];if(!p.length)return '';return '<div class="list">'+p.map(d=>`<div class="rw"><b>drop no.${d.no}</b><span>${short(d.at)}, ${d.came} came</span>${d.talk?`<button data-o="${d.n}">${d.cup?'in the cup':'choose for the cup'}</button>`:d.cup?`in the cup<button data-q="${d.n}">${hear&&hear.seg==='q'+d.n?'stop':'listen'}</button>`:''}</div>`).join('')+'</div>'+(why?`<p class="say" role="status" style="text-align:center">${why}</p>`:'')}
 /* one that has been: the talk, and each answer, in or out */
 function choose(d){const b=s=>`<button data-h="${s}">${hear&&hear.seg===s?'stop':'listen'}</button>`;
   return `<div class="list"><div class="rw"><b>the talk</b><span>${mmss(d.talk)}</span>${b('t')}</div>`+d.answers.map((x,i)=>`<div class="rw${keep.includes(x.a)?'':' off'}"><b>your answer to ${x.kind==='n'?'a note':'a question'}</b><span>${mmss(x.len)}</span>${b('a'+x.a)}<button data-i="${x.a}" aria-pressed="${keep.includes(x.a)}">${keep.includes(x.a)?'leave it out':'add it'}</button></div>`).join('')
@@ -82,14 +82,17 @@ function bind(el,d){const each=(q,fn)=>el.querySelectorAll(q).forEach(b=>b.oncli
   each('[data-p]',x=>{P.practice=x.p;change()});each('[data-k]',x=>{set=x.k==='1';change(true)});
   each('[data-o]',x=>{pick=+x.o;const p=S.past.find(y=>y.n===pick);keep=p.cup?p.cup.slice():[];why='';draw()});
   each('[data-i]',x=>{const a=+x.i;keep=keep.includes(a)?keep.filter(y=>y!==a):keep.concat(a);draw()});each('[data-h]:not(section)',x=>hear&&hear.seg===x.h?stop():listen(d,x.h));
+  each('[data-q]',x=>hear&&hear.seg==='q'+x.q?stop():listen(S.past.find(y=>y.n===+x.q),'q'+x.q));
   each('[data-c]',async x=>{stop();try{const j=await send(x.c==='1'?'cup':'uncup',{n:d.n,keep});if(j.ok){got(j);pick=null;why=''}else why='it isn’t here any more.'}catch(e){fail(e);why='the service can’t be reached. try again in a moment.'}draw()});
   const w=el.querySelector('.wo');if(w){w.oninput=()=>{P.words=w.value;edited=true;clearTimeout(late);late=setTimeout(put,900)};w.onblur=()=>setTimeout(draw,0);w.onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){e.stopPropagation();w.blur()}}}}
 
 /* ---- hearing it before choosing ---- */
 function stop(){if(hear){hear.P.close();hear=null;draw()}}
-async function listen(d,seg){stop();const me=hear={seg,P:referentVoice.player()};draw();
-  try{for(let i=0;;i++){while(hear===me&&me.P.ahead()>15)await new Promise(z=>setTimeout(z,200));if(hear!==me)return;
-      const r=await fetch(A().server+'/live/mine?n='+d.n+'&seg='+seg+'&i='+i,{cache:'no-store',headers:A().auth()});if(r.status===404)break;if(!r.ok)throw r;const b=new Uint8Array(await r.arrayBuffer());for(let k=0;k<b.length;k+=RATE)me.P.push(b.subarray(k,k+RATE),.15)}
+/* after its week the talk is only what went into the cup, and that stays to be heard here (seg: q and its number), even once it has left people's cups */
+async function listen(d,seg){why='';stop();const me=hear={seg,P:referentVoice.player()};draw();
+  try{let kept='';if(seg[0]==='q'){const t=((await A().ask('/talks/out')).drops||[]).find(x=>x.at===d.at);if(!t)throw 0;kept='/live/hear/'+t.take+'/'}
+    for(let i=0;;i++){while(hear===me&&me.P.ahead()>15)await new Promise(z=>setTimeout(z,200));if(hear!==me)return;
+      const r=await fetch(A().server+(kept?kept+i:'/live/mine?n='+d.n+'&seg='+seg+'&i='+i),{cache:'no-store',headers:A().auth()});if(r.status===404)break;if(!r.ok)throw r;const b=new Uint8Array(await r.arrayBuffer());for(let k=0;k<b.length;k+=RATE)me.P.push(b.subarray(k,k+RATE),.15)}
     while(hear===me&&me.P.ahead()>.05)await new Promise(z=>setTimeout(z,100))}catch(e){why='can’t reach it right now.'}
   if(hear===me)stop()}
 let last=0,asked=false;
