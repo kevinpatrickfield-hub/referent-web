@@ -124,14 +124,14 @@ body.picking #pnow{opacity:0}
 #rleft{margin-top:26px;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;min-height:28px;letter-spacing:.04em}
 #run .bigwrap{transition:opacity 1.2s ease}
 #run.fade .bigwrap{opacity:0}
-/* loom's question, and its answer at the end: what goes with the writing stays above the keys (--kb, from home) */
+/* wave's question, and its answer at the end: what goes with the writing stays above the keys (--kb, from home) */
 .say{position:fixed;inset:0;background:#000;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 24px) 34px calc(var(--sb) + 40px);opacity:0;pointer-events:none;transition:opacity 1.2s ease}
 .say.on{opacity:1;pointer-events:auto}html.keys .say{padding-bottom:calc(var(--kb,0px) + 14px)}
 #askS svg{width:104px;height:104px;display:block;margin-bottom:38px}html.keys #askS{display:none}
 .say .q{font-size:22px;line-height:1.35;text-align:center;color:var(--ink)}
 #askT{width:100%;max-width:320px;margin-top:26px;background:none;border:0;border-bottom:1px solid #49443d;border-radius:0;outline:0;resize:none;color:var(--ink);font:inherit;font-size:19px;line-height:1.4;text-align:center;padding:6px 0;-webkit-user-select:text;user-select:text}#askT::placeholder{color:var(--dim)}
 /* the three faces of the question: asked (talk), recording (.rec), and writing (.type), only if the microphone can't be used */
-.vo,#askT,#askGo{display:none}#ask.rec .vo{display:block}#ask.rec .bt,#ask.rec #askS{display:none}#ask.type #askT,#ask.type #askGo{display:block}#ask.type #askTalk{display:none}
+.vo,#askT,#askGo,#askW{display:none}#ask.tog #askW,#ask.tog #askGo{display:block}#ask.tog #askTalk,#ask.tog.last #askNo{display:none}#askW{font-size:17px;color:var(--info);margin-top:12px}#ask.rec .vo{display:block}#ask.rec .bt,#ask.rec #askS{display:none}#ask.type #askT,#ask.type #askGo{display:block}#ask.type #askTalk{display:none}
 .vo{width:100%;max-width:300px;text-align:center}#askV{width:150px;height:75px;margin:44px auto 0;display:block;overflow:visible}#askL{height:1px;background:#2d2b26;margin:44px 0 20px}#askL i{display:block;height:1px;width:0;background:var(--ink)}#askH{font-size:17px;color:var(--info)}
 #bk.txt #bkL{display:none}#bkA{margin-top:34px;display:flex;flex-direction:column;gap:30px;align-items:center;width:100%}.an{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--info);font-size:15px;font-variant-numeric:tabular-nums}.an svg{width:110px;height:44px;overflow:visible}.an .tx{max-width:320px;font-size:19px;line-height:1.5;font-style:italic;text-align:center;color:var(--ink);overflow-wrap:anywhere;white-space:pre-line}
 .say .bt{display:flex;gap:44px;margin-top:30px}.say .bt button{font:inherit;font-size:17px;background:none;border:0;color:var(--info);padding:12px 10px}.say .bt .w{color:var(--ink)}
@@ -140,7 +140,7 @@ body.picking #pnow{opacity:0}
 
 /* bigger, on the whole screen (Kevin, Dec 24: "the symbols are way too small on this page, so are the words"). The signs
    are 40 wide, smaller only when a long flow needs it to stay on one line (--n: how many) */
-#pline{font-size:19px;max-width:340px;margin-top:6px}
+#pline{white-space:pre-line;font-size:19px;max-width:340px;margin-top:6px}
 #sizes,.sw{font-size:17px;gap:24px}
 #nmrow span{font-size:28px;line-height:36px;top:-16px}
 #pk{font-size:28px;line-height:36px;height:36px}#pkm{font-size:18px;margin-top:6px;height:24px}
@@ -189,7 +189,7 @@ body.picking #pch{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}
   <div id="rrow"></div>
   <div id="rleft"></div>
 </div>
-<div id="ask" class="say"><div id="askS"></div><div id="askQ" class="q"></div>
+<div id="ask" class="say"><div id="askS"></div><div id="askQ" class="q"></div><div id="askW">tell each other.</div>
   <div class="vo"><svg id="askV" viewBox="-50 -25 100 50" aria-hidden="true"></svg><div id="askL"><i></i></div><div id="askH">tap when done</div></div>
   <textarea id="askT" rows="2" maxlength="200" placeholder="in a few words" aria-labelledby="askQ"></textarea>
   <div class="bt"><button id="askNo">not now</button><button id="askTalk" class="w">talk</button><button id="askGo" class="w">go on</button></div></div>
@@ -200,7 +200,7 @@ body.picking #pch{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script>
 <script>
-const VERSION='0.18';
+const VERSION='0.20';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#49443d', INK='#f6ecda';
 /* ?quick: every minute lasts a second, for testing */
@@ -216,7 +216,7 @@ const rep=(n,a,join)=>{let r=[];for(let i=0;i<n;i++){r=r.concat(a);if(join&&i<n-
 /* the 7 (Kevin, Dec 20). A third item {k:n} on a become: n noticings along the way, each prompted by a soft chime,
    notice's sign shown for 30 seconds, then back to the walk */
 const FLOWS=[
-  {n:'loom',arr:1,t:'five threads, one cloth.',lay:[[0,1,2,3,4,5]],b:[['notice',0,{ask:'where are you now?'}],['wonder',20],['become',7],['wonder',30],['notice',0,{ask:'where are you now?'}],['arrive',3]],wn:['name','ask']}, /* an hour (Kevin, Dec 25, "a before and after"): notice asks where are you now?, answered aloud, with no photo; name; stretching; speak; notice asks again; arrive; and then both answers are heard, the first and the last. A question waits for its answer, and the clock waits with it. Still five threads: notice's passes twice. The second wonder is ask, the core question. It was arrive, become 21, notice 12, know 20, speak 30 */
+  {n:'wave',arr:1,t:'rising, breaking, or falling.\nalways water.',lay:[[0,1,2],[0,1,2],[0,1,2]],b:[['arrive',3],['notice',0,{ask:'where are you now?'}],['know',12],['become',7,{lab:'tea'}],['wonder',20],['become',7,{lab:'stretch'}],['wonder',30],['notice',0,{ask:'where are you now?'}],['arrive',3]],wn:['name','ask']}, /* loom until 4.27 (Kevin, Dec 25: "all of them just splashing"). All six practices, with arrive first and last: arrive; notice asks where are you now?, answered aloud, with no photo; know, in silence; tea; name; stretching; speak; notice asks again; arrive; and then both answers are heard, the first and the last. A question waits for its answer, and the clock waits with it. The second wonder is ask, the core question. Loom was arrive, become 21, notice 12, know 20, speak 30, then for a few hours this without the first arrive, know and tea */
   {n:'still · moving',hide:1,t:'stillness gives rise to movement; movement returns to stillness.',b:rep(3,[['become',7],['know',5]])},
   {n:'tide',hide:1,t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',9,{k:3}],['know',10]])},
   {n:'touch grass',hide:1,t:'the ground was here the whole time.',b:[['know',5],['become',20,{touch:1}],['know',5]]}, /* in place of wander (Kevin, Dec 22): 20 minutes outside, phone in your pocket, shoes off if you can; one soft bell halfway, and the words say touch grass (Kevin, Dec 22). Same place and three blocks as wander, so a saved or half-done wander carries on as this */
@@ -231,10 +231,10 @@ const FLOWS=[
   {n:'wander',t:'',bn:'wander',lay:[[0,1,2],[0,1,2],[0,1,2],[1]],b:[...rep(3,[['wonder',5],['become',10],['notice',3,{k:3}]]),['know',10]],wn:['name','name','name']} /* (Kevin, Dec 24) name, become, notice, three times, then know: the become a 10-minute walk, or wandering through your own home, called wander; notice three things each time. name 5 and know 10 are first guesses */ /* new (Kevin, Dec 24): notice and become, outside, to get you out. A first version: notice, then a walk, three times, 30 minutes; no line yet */
 ];
 /* the seven, in Kevin's order (Dec 22): each done once, dissolve last. Places in FLOWS stay as they were, so what's saved still points right */
-const ORDER=[0,8,4,5]; /* the workshop's four (Kevin, Dec 24): loom, wander, clear (was settle), dissolve. still · moving, tide, touch grass and labyrinth are hidden (hide:1), kept so they come back easily, and one already begun still finishes */
+const ORDER=[0,8,4,5]; /* the workshop's four (Kevin, Dec 24): wave (was loom), wander, clear (was settle), dissolve. still · moving, tide, touch grass and labyrinth are hidden (hide:1), kept so they come back easily, and one already begun still finishes */
 const stepF=(i,d)=>{let k=ORDER.indexOf(i);if(k<0)k=0;return ORDER[((k+d)%ORDER.length+ORDER.length)%ORDER.length]};
 /* a flow's blocks, and where its groups break (for as one) */
-/* the practices in rows, at loom's size (Kevin, Dec 24: "way too small"): a long flow breaks into rows, its own (rows:[...])
+/* the practices in rows, at wave's size (Kevin, Dec 24: "way too small"): a long flow breaks into rows, its own (rows:[...])
    or up to 7 a row, stacked upward from above the name. The line and alone · together above make room; only if even that
    can't fit do the signs get smaller, never below 28 */
 /* the practices on a grid (Kevin, Dec 24: "as if they're on a grid", so the units of a flow show). Each kind of practice
@@ -265,13 +265,13 @@ function seqFit(){const r=$('rseq'),pb=$('pbox');waveUp();r.style.translate='';i
     r.style.setProperty('--gap',g+'px');r.style.setProperty('--rg',Math.round(z*.18)+'px');seqLay(z);zz=z;if(r.offsetHeight<=room)break}
   r.style.translate='0 '+(-Math.max(0,(room-r.offsetHeight)/2)).toFixed(1)+'px'} /* the signs in the middle of their room */
 
-const cellName=(x,lab)=>((x[0]==='wonder'||x[0]==='witness')&&lab&&lab!==x[0])||(x[0]==='become'&&(lab==='wander'||lab==='stretch'))?esc(lab):''; /* which wonder it is, in small letters under the dots (Kevin, Dec 24: a name, not a new sign); other signs get none */
+const cellName=(x,lab)=>((x[0]==='wonder'||x[0]==='witness')&&lab&&lab!==x[0])||(x[0]==='become'&&(lab==='wander'||x[2]&&x[2].lab))?esc(lab):''; /* which wonder it is, in small letters under the dots (Kevin, Dec 24: a name, not a new sign); other signs get none */
 addEventListener('resize',()=>requestAnimationFrame(()=>seqFit()));
 function blocks(f,size,tog){
   let b,br=[];
   if(f.sizes){b=[];f.sizes[size].g.forEach(g=>{b=b.concat(g);br.push(b.length)});br.pop()}else b=f.b;
   /* no arrive in flow: know carries the sitting; arrive stays the practice of remembering through the day (Kevin, Dec 20) */
-  if(!f.arr)b=b.filter(x=>x[0]!=='arrive'); /* loom keeps it (Kevin, Dec 24) */
+  if(!f.arr)b=b.filter(x=>x[0]!=='arrive'); /* wave keeps it (Kevin, Dec 24) */
   if(tog)b=b.map(x=>x[0]==='wonder'?['witness',x[1]]:x);
   return {b,br};
 }
@@ -280,17 +280,17 @@ const WN7=['gaze','name','pour','drift','ask','speak','echo','gaze'];
 const FULL_ID={gaze:'gaze',name:'note',pour:'stream',drift:'drift',ask:'ask1',speak:'share',echo:'echo'}; /* wonder's practices by the names the flow shows */
 const WIT7=['gaze','name','speak','echo','drift','ask','follow']; /* witness's seven, as its picker names them */
 const MOVES=['walk','stretch','tidy'];
-/* loom's three circles are speak to the reader (Kevin, Dec 25); underneath, its practice keeps the name it has always had */
-const shown=(f,b,L)=>L.map((l,i)=>f.n==='loom'&&(b[i][0]==='wonder'||b[i][0]==='witness')&&l==='ask'?'speak':l);
+/* wave's three circles are speak to the reader (Kevin, Dec 25); underneath, its practice keeps the name it has always had */
+const shown=(f,b,L)=>L.map((l,i)=>f.n==='wave'&&(b[i][0]==='wonder'||b[i][0]==='witness')&&l==='ask'?(b[i][0]==='witness'?'receive':'speak'):l); /* together it's receive, as in witness */
 function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
   if(f.wit&&x[0]==='witness')return WIT7[pick(FLOWS.indexOf(f)).wp||0];
-  if(x[0]==='wonder'||x[0]==='witness')return f.wn&&f.n!=='dissolve'?f.wn[w++]:f.n==='dissolve'?(f.wn||WN7)[w++]:f.n==='loom'?'ask':x[0];
+  if(x[0]==='wonder'||x[0]==='witness')return f.wn&&f.n!=='dissolve'?f.wn[w++]:f.n==='dissolve'?(f.wn||WN7)[w++]:f.n==='wave'?'ask':x[0];
   if(x[0]!=='become')return x[0];
   if(f.bn)return f.bn;
   if(x[2]&&x[2].touch)return 'outside';
   if(x[2]&&x[2].k)return 'walk';
   if(f.n==='still · moving')return MOVES[pick(FLOWS.indexOf(f)).mv||0]; /* what the moving is, chosen before it begins, the same all three times (Kevin, Dec 24) */
-  if(f.n==='loom')return x[1]===7?'stretch':'become';
+  if(f.n==='wave')return x[2]&&x[2].lab||'become';
   if(x[1]>=60)return 'lunch';
   if(f.n==='retreat')return (k++)%2?'walk':'tea';
   if(f.n==='dissolve')return (k++)%2?'tea':'walk';
@@ -309,6 +309,8 @@ const signOf=(n,lab)=>n==='wonder'&&lab==='name'?'name':n;
 /* ---- saved state ---- */
 const KEY='referent-workshop-flow-1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
+/* a wave begun before know and tea joined it (Dec 25) finishes as it began */
+if([st.run,st.day&&Date.now()-st.day.t0<864e5?st.day:null].some(x=>x&&x.f===0&&x.ord===10)){const L=FLOWS[0];L.b=[['notice',0,{ask:'where are you now?'}],['wonder',20],['become',7,{lab:'stretch'}],['wonder',30],['notice',0,{ask:'where are you now?'}],['arrive',3]];L.lay=[[0,1,2,3,4,5]]}
 /* a loom begun before it became an hour (Dec 25) finishes as it began */
 if([st.run,st.day&&Date.now()-st.day.t0<864e5?st.day:null].some(x=>x&&x.f===0&&(x.ord||0)<10)){const L=FLOWS[0];L.b=[['arrive',3],['become',21],['notice',12,{k:3}],['know',20],['wonder',30]];delete L.wn;delete L.lay}
 /* a dissolve begun before an order change (Dec 22, twice) finishes in the order it began */
@@ -368,7 +370,7 @@ function cdFill(){if(cur<0)return 0;const A=armed(),left=A?A.at-Date.now():1;
 let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
   const A=st.arm;
   if(A&&!running&&A.at-Date.now()<=0){st.arm=null;save();chime();cur=A.f;
-    const p=pick(cur);R={ord:10,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
+    const p=pick(cur);R={ord:11,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
   if(cur<0||!$('page').classList.contains('on'))return;
   cdFill();const a=armed();$('count').textContent=a?mmss(a.at-Date.now()):''};tickC();cdT=setInterval(tickC,250)}
 function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
@@ -469,9 +471,9 @@ function begin(){
   const p=pick(cur);
   if(armed()){st.arm=null;save();renderPage();return}
   if(p.day){let D=dayOn(cur);const n=blocks(FLOWS[cur],p.size,p.tog).b.length;
-    if(!D){D=st.day={ord:10,f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
-    const j=nextJ(D,n);if(j<0)return;R={ord:10,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
-  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:10,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q};st.run=R;save();
+    if(!D){D=st.day={ord:11,f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
+    const j=nextJ(D,n);if(j<0)return;R={ord:11,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
+  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:11,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q};st.run=R;save();
   startRun(true);
 }
 function startRun(fresh){
@@ -484,21 +486,24 @@ function startRun(fresh){
   show('run');runHold.reset();
   clearInterval(tick);tick=setInterval(()=>step(),250);step(fresh);
 }
-/* a flow with a question in it (loom; Kevin, Dec 25): answered aloud, and nothing is timed until it is. A tap ends the recording
+/* a flow with a question in it (wave; Kevin, Dec 25): answered aloud, and nothing is timed until it is. A tap ends the recording
    and begins the next practice, with a chime; the timed ones begin by themselves. R.ask: the open question's place in the flow, plus 1;
    R.ans: when each was answered; R.voice and R.note: how long each recording is, or what was written instead. The recordings stay on
-   the phone, outside the page so a reload keeps them, and are deleted once the end's done is pressed, or if the flow is left */
+   the phone, outside the page so a reload keeps them, and are deleted once the end's done is pressed, or if the flow is left.
+   Together (Kevin, Dec 25: "you would just tell each other how you're doing"), it's a short conversation: nothing is recorded, the microphone
+   is never asked for, go on is pressed when both are ready, and there's nothing to hear at the end */
 const asking=()=>FLOWS[R.f].b.some(x=>x[2]&&x[2].ask);
 const VMAX=180000; /* 3 minutes at most */
 const VB={}; /* also here, in case the phone won't store it */
 const vdb=f=>new Promise((ok,no)=>{const r=indexedDB.open('referent-workshop-flow-1-voice',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onerror=()=>no(r.error);
   r.onsuccess=()=>{const d=r.result,t=d.transaction('v','readwrite'),q=f(t.objectStore('v'));t.oncomplete=()=>{d.close();ok(q.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}}});
+/* stored under loom's name, as before 4.27, so a recording already made is still found */
 const vPut=(j,b)=>{VB[j]=b;return vdb(s=>s.put(b,'loom'+j)).catch(()=>{})},vGet=async j=>VB[j]||await vdb(s=>s.get('loom'+j)).catch(()=>null)||null,vDel=()=>{for(const k in VB)delete VB[k];return vdb(s=>s.clear()).catch(()=>{})};
 let REC=null; /* the recording under way */
-const askFace=m=>{$('ask').classList.remove('rec','type');if(m)$('ask').classList.add(m)};
+const askFace=m=>{$('ask').classList.remove('rec','type','tog','last');if(m)$('ask').classList.add(m)};
 const first=()=>R.ask===1;
-function askOpen(j,q){R.ask=j+1;st.run=R;save();const n=R.note&&R.note[j]||'';askFace(n?'type':'');$('askS').innerHTML=sv('notice',INK);$('askQ').textContent=q;$('askT').value=n;
-  $('askNo').textContent=first()?'not now':'skip';$('ask').classList.add('on')} /* at the start, not now leaves; near the end, skip goes on to arrive, so the hour is never lost */
+function askOpen(j,q){R.ask=j+1;st.run=R;save();const n=R.note&&R.note[j]||'';askFace(R.tog?'tog':n?'type':'');$('ask').classList.toggle('last',!first());$('askS').innerHTML=sv('notice',INK);$('askQ').textContent=q;$('askT').value=n;
+  $('askNo').textContent=first()?'not now':'skip';$('ask').classList.add('on')} /* a question that opens a flow: not now leaves. Later on, skip goes to the next practice, so nothing already done is lost */
 function askDone(){if(!R||!R.ask)return;audio();wake(true);const j=R.ask-1,now=Date.now();if(!j)R.t0=now;(R.ans=R.ans||{})[j]=now;R.ask=0;st.run=R;save();
   const B=plan();$('rrow').querySelector('.end').textContent=clock(B[B.length-1].z);lastI=j;step();$('ask').classList.remove('on')}
 let opening=false;
@@ -517,7 +522,7 @@ async function recEnd(V){if(V.ended)return;V.ended=true;if(REC===V){REC=null;V.m
   if(b.size&&(V.said||V.ms>3000)){const j=R.ask-1;(R.voice=R.voice||{})[j]=Math.round(V.ms);if(R.note)delete R.note[j];vPut(j,b)}askDone()}
 $('ask').addEventListener('click',()=>{if(REC&&performance.now()-REC.t0>700){audio();recStop()}}); /* anywhere; a double tap on talk doesn't end it */
 $('askT').oninput=()=>{if(!R||!R.ask)return;(R.note=R.note||{})[R.ask-1]=$('askT').value;st.run=R;save()};
-$('askGo').onclick=e=>{e.stopPropagation();if(!R||!R.ask)return;$('askT').blur();(R.note=R.note||{})[R.ask-1]=$('askT').value.trim();askDone()};
+$('askGo').onclick=e=>{e.stopPropagation();if(!R||!R.ask)return;$('askT').blur();if(!R.tog)(R.note=R.note||{})[R.ask-1]=$('askT').value.trim();askDone()};
 $('askNo').onclick=e=>{e.stopPropagation();if(!R||!R.ask)return;$('askT').blur();if(!first()){if(R.note)delete R.note[R.ask-1];askDone();return}stop();$('ask').classList.remove('on')};
 /* the end: both answers, the first and then the last, one after the other. iPhone plays sound only after a touch, so listen begins it.
    st.back keeps them waiting if the app was closed before they were heard */
@@ -534,6 +539,12 @@ function backOpen(){const K=st.back;if(!K)return;const it=K.it,A=new Audio(),url
   $('bkL').onclick=async()=>{clearInterval(ringT);if(n>=0){A.pause();still();return}const k=V.find(i=>url[i]);if(k==null){await ready;return}session('playback');$('bkL').textContent='stop';play(k)};
   $('bkGo').onclick=()=>{$('bkGo').onclick=null;A.pause();still();clearInterval(ringT);st.back=null;save();vDel();$('cover').classList.add('on');
     setTimeout(()=>{url.forEach(u=>u&&URL.revokeObjectURL(u));$('bk').classList.remove('on');renderPage();show('page');room();$('cover').classList.remove('on')},1400)}}
+/* wave together, one phone between two people (Kevin, Dec 25). name: side by side, eyes closed, a word or a few aloud, then the other, back
+   and forth, with no signal until it ends. receive (speak, alone): eye contact first and last, and turns between, partner A and partner B;
+   a soft chime at each change. steps: [minutes, words]; to change the turns, change them here, adding up to its 30 minutes */
+const EYES='look at each other.',A_='partner A speaks. partner B receives.',B_='partner B speaks. partner A receives.';
+const TOG={name:{w:'a word or a few, back and forth. eyes closed.'},ask:{q:'what is another?',steps:[[1,EYES],[7,A_],[7,B_],[7,A_],[7,B_],[1,EYES]]}};
+const turnsOf=(n,lab)=>R&&R.tog&&n==='witness'&&FLOWS[R.f].n==='wave'?TOG[lab]:null;
 /* the row beneath: done and under way in white, the one under way underlined */
 function rowTo(i){
     $('rrow').querySelectorAll('.s').forEach((e,j)=>{e.classList.toggle('now',j===i);
@@ -553,6 +564,9 @@ function step(fresh){
   /* a walk with noticings: a soft chime, and notice's sign for 30 seconds, k times spread through the walk */
   const s=B[i],pk=-1; /* the walk's noticings are windows on its bar now, not prompts (Kevin, Dec 20) */
   SEC={n:s.n,a:s.a,z:s.z,i,k:s.n==='notice'?(s.k||1):s.k,lab:s.lab};
+  {const T=turnsOf(s.n,s.lab);if(T&&T.steps){let k=0,a=s.a;while(k<T.steps.length-1&&now>=a+T.steps[k][0]*MIN)a+=T.steps[k++][0]*MIN;
+    const late=now-a,key=i+':'+k;SEC.say=T.steps[k][1];SEC.change=k>0&&late<Math.min(15000,T.steps[k][0]*MIN/3); /* a new turn's words are white at first, then grey */
+    if(k>0&&R.turn!==key){R.turn=key;st.run=R;save();if(late<5000)chime()}}}
   /* touch grass: one soft bell halfway; for a while the words say touch grass */
   if(s.touch){const mid=s.a+(s.z-s.a)/2,key=(R.only!=null?R.only:i)+':'+R.t0;if(now>=mid){R.touched=R.touched||{};if(!R.touched[key]){R.touched[key]=1;st.run=R;save();if(now-mid<5000)chime()}
     if(now<mid+Math.min(30000,(s.z-s.a)/4))SEC.lab='touch grass'}}
@@ -625,20 +639,23 @@ const SIT={
   /* arrive: the bold ring, and a light breathing in the window */
   arrive:(q,t)=>{const b=.5-.5*Math.cos(2*Math.PI*t/10000);return `<circle r="${(6+16*b).toFixed(2)}" fill="${W}" opacity="${(.12+.3*b).toFixed(3)}"/><circle r="32" fill="none" stroke="${W}" stroke-width="5.5"/>`},
   /* become: what you're doing, by name, and a bar loading across; a walk's noticings are windows on it (Kevin, Dec 20) */
-  become:(q,t)=>`<g transform="translate(0 -22) scale(.42)">${S.day('become',W,0)}</g><text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+bar(q,SEC.k),
+  become:(q,t)=>`<g transform="translate(0 -22) scale(.42)">${S.day('become',W,0)}</g><text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+bar(q,SEC.k)+(R&&R.tog&&FLOWS[R.f].n==='wave'&&SEC.lab==='stretch'?`<text y="36" text-anchor="middle" font-size="5.6" fill="#a69d8f" font-family="-apple-system,Helvetica,sans-serif">choose who is partner A, for what’s next.</text>`:''),
   /* notice: open; the bar shows the time to notice, its windows how many, each filled with a tap */
   notice:(q,t)=>`<g transform="translate(0 -24) scale(.42)">${S.day('notice',W,0)}</g><text text-anchor="middle" font-size="6.2" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${lines(prompt(),28).map((l,i)=>`<tspan x="0" y="${1+i*8}">${esc(l)}</tspan>`).join('')}</text>`+bar(q,SEC.k,30),
   /* know, name, speak and witness: each its own sign, as its own page draws it, finishing over the minutes and breathing slowly
      (Dec 25; know was a broken ring, wonder a triangle of dots and witness two rings, their signs before Dec 23) */
   know:(q,t)=>own('know',q,t),
   wonder:(q,t)=>own(signOf('wonder',SEC.lab),q,t)+qText(),
-  witness:(q,t)=>own('witness',q,t)+qText()
+  witness:(q,t)=>{const T=turnsOf('witness',SEC.lab);if(!T)return own('witness',q,t)+qText();
+    const F='text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif"',L=(SEC.say||T.w).split(/(?<=\.) /).flatMap(x=>lines(x,33)),y=T.q?31:22;
+    return `<g transform="translate(0 -20) scale(.78)">${own('witness',q,t)}</g>`+(T.q?`<text y="20" ${F} font-size="6.4" font-style="italic" fill="${W}">${esc(qNow())}</text>`:'')+
+      `<text ${F} font-size="5.6" fill="${SEC.change?W:'#a69d8f'}">${L.map((l,i)=>`<tspan x="0" y="${y+i*7.6}">${esc(l)}</tspan>`).join('')}</text>`}
 };
 /* the 7 root questions, as wonder and witness have them (Kevin, Dec 21); gaze, name and pour ask nothing */
 const SEVEN=['what is this?','who am I?','who is in control?','what is life?','what is another?','where am I from?','what do I desire?'];
 const ROOTW={speak:'what is this?',echo:'who am I?',drift:'what is life?'},ROOTT={speak:'what is another?',echo:'what do I desire?',drift:'who is in control?',follow:'where am I from?'};
 function qNow(){if(!SEC||!R)return '';const l=SEC.lab||SEC.n;if(['gaze','name','pour'].includes(l))return '';
-  if(R.q!=null&&R.q>=0)return SEVEN[R.q];const t=SEC.n==='witness';return (t?ROOTT:ROOTW)[l]||'what is this?'}
+  if(R.q!=null&&R.q>=0)return SEVEN[R.q];const t=SEC.n==='witness',T=turnsOf(SEC.n,l);if(T&&T.q)return T.q;return (t?ROOTT:ROOTW)[l]||'what is this?'}
 const qText=()=>{const q=qNow();return q?`<text y="47" text-anchor="middle" font-size="5" font-style="italic" fill="#888075" font-family="-apple-system,Helvetica,sans-serif">${esc(q)}</text>`:''};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* a prompt for each noticing, as notice is now heard, not photographed (Kevin, Dec 20): it moves on with each tap */
