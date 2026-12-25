@@ -21,7 +21,7 @@
 window.referentNight=function(app){
 const INTENT=['When I’m dreaming,','I will know I’m dreaming.'],HOW='Say your intention 3 times out loud:'; /* the intention, in its two lines, and the small line above it (Kevin, Dec 24; it was 'am i dreaming?'): change the words here. They come up while you hold at bedtime, above the eye, clear of the hand, and stay inside until the eye closes */
 const HOLD=3000,NIGHT=19,MORNING=5,NOON=12,LEFT=90000; /* the hold; the hours: night, morning, and when the morning is over; and how long an open eye waits at night before it closes by itself */
-const SAY={day:`opens at ${NIGHT-12}pm.`,bed:'tap and hold right before going to bed.',wake:'tap and hold upon waking.'}; /* Kevin's words, Dec 24: on the about card, under the eye on dream's page, and under the closed eye in the morning */
+const SAY={day:`opens at ${NIGHT-12}pm.`,bed:'tap and hold right before going to bed.',wake:'tap and hold upon waking.',about:'Tap and hold upon waking to record your dream. Come back later to unravel it.'}; /* Kevin's words, Dec 24: on the about card, under the eye on dream's page, and under the closed eye in the morning */
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)},ez=t=>.5-.5*Math.cos(Math.PI*cl(t));
 const centre=document.getElementById('centre'),stage=document.getElementById('stage');
 const st=document.createElement('style');st.textContent=`

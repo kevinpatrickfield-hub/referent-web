@@ -43,7 +43,13 @@ const KF=1/s23; // 3D length per unit of home's drawn length
 let U=170/320;const AR=28,AG=12,AW=11,DW=8,AL=4*AR+3*AG,TK=.24;
 /* the six signs, on the ends of the axes as on home: +x notice, -x know, +y wonder, -y witness, +z arrive, -z become */
 const SIGNS=[[[0,0,1],'arrive',0],[[0,0,-1],'become',1],[[1,0,0],'notice',2],[[-1,0,0],'know',3],[[0,1,0],'wonder',4],[[0,-1,0],'witness',5]];
-const IMG={};SIGNS.forEach(([,n])=>{const s=referentSign.svg(n,INK).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"');
+/* the signs as home has them now (in the field test name and dwell stand on two of the ends, and all sit a little closer in): each end takes home's own nearest sign */
+const HOMES={};function homeSigns(){try{const D=parent.document,ct=D.getElementById('centre').querySelector('svg').getBoundingClientRect(),cx=ct.left+ct.width/2,cy=ct.top+ct.height/2,ss=parent.referentSigns();
+  [...D.querySelectorAll('.sign')].forEach((b,i)=>{const e=b.querySelector('svg');if(!e)return;const r=e.getBoundingClientRect(),x=r.left+r.width/2-cx,y=r.top+r.height/2-cy;
+    let best=null,bd=9;SIGNS.forEach(([v,n])=>{const q=[0,1].map(j=>RF[j][0]*v[0]+RF[j][1]*v[1]+RF[j][2]*v[2]),d=Math.hypot(q[0]/Math.hypot(...q)-x/Math.hypot(x,y),q[1]/Math.hypot(...q)-y/Math.hypot(x,y));if(d<bd){bd=d;best=n}});
+    HOMES[best]={svg:ss[i],r:Math.hypot(x,y)/K,s:r.width/K,lit:!b.classList.contains('dim')&&!b.classList.contains('empty')?1:0}})}catch(e){}}
+homeSigns();addEventListener('resize',()=>setTimeout(homeSigns,60));
+const IMG={};SIGNS.forEach(([,n])=>{let s=referentSign.svg(n,INK);{const h=HOMES[n];if(h)s=h.svg}s=s.replace(/<svg[^>]*?viewBox="([^"]+)"[^>]*>/,'<svg viewBox="$1">').replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"');
   const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);IMG[n]=im});
 
 /* the point: where it begins, before the hold (Kevin, Dec 21: the stone appears once, in "what is this?") */
@@ -63,6 +69,7 @@ function fromHome(){try{const c=parent.document.getElementById('centre'),sv=c&&c
 fromHome();addEventListener('resize',()=>setTimeout(fromHome,60));
 
 function frame(st){
+  if(F0&&st.mode==='run'&&st.tb<=TL.shrink[1]){dotIn(st.tb);return}
   g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
   g.setTransform(DPR*K,0,0,DPR*K,DPR*OX,DPR*OY);
   const tb=st.mode==='run'?st.tb:-1;
@@ -81,9 +88,12 @@ function frame(st){
 /* the words in a circle round the stone, as they might run round the edge of the puck */
 /* the waiting stone has no words (Kevin, Dec 21: no words is best) */
 function ring(){}
+/* the dot on its way from arrive to home's centre */
+function dotIn(tb){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);const k=sm(T0,TL.shrink[1],tb),x=OX+CX*K,y=OY+CY*K,r=DOT*K,a=F0.x!=null?F0:{x,y,r:r*sm(T0,TL.shrink[1],tb)};
+  g.fillStyle=INK;g.beginPath();g.arc(a.x+(x-a.x)*k,a.y+(y-a.y)*k,a.r+(r-a.r)*k,0,7);g.fill()}
 /* which signs are open on home: the same lit state home shows (its locked signs are dim) */
 const HID={arrive:'arrive',become:'begin',notice:'look',know:'rest',wonder:'ask',witness:'witness'},LIT={};
-function readLit(){SIGNS.forEach(([,n])=>{let on=0;try{const b=parent.document.querySelector('.sign[data-id="'+HID[n]+'"]');on=b&&!b.classList.contains('dim')&&!b.classList.contains('empty')?1:0}catch(e){}LIT[n]=on})}
+function readLit(){SIGNS.forEach(([,n])=>{let on=0;try{const b=parent.document.querySelector('.sign[data-id="'+HID[n]+'"]');on=b&&!b.classList.contains('dim')&&!b.classList.contains('empty')?1:0}catch(e){}LIT[n]=HOMES[n]?HOMES[n].lit:on})}
 readLit();
 function axes(tb,core){
   const k=sm(TL.tilt,TL.spin,tb),wob=Math.sin(Math.PI*sm(TL.tilt,TL.spin,tb));
@@ -107,7 +117,7 @@ function axes(tb,core){
     rod(p1,p2,w(s.a),w(s.b),s.c,s.al)});
   if(tb<TL.grow[0][1]+.1&&core>0){g.globalAlpha=core;g.fillStyle=INK;g.beginPath();g.arc(CX,CY,DOT,0,7);g.fill();g.globalAlpha=1}
   SIGNS.forEach(([e,n,i])=>{const a=sm(TL.spin,TL.spin+1.4,tb)*(.22+.78*open*LIT[n]);if(a<=0)return; /* all six come in grey together with the lines; the ones open on home then fade white */
-    const v=ap(R,e),q=P(v,AL*134/(AL*U*KF*s23)*(U/(170/320)));g.globalAlpha=a;g.drawImage(IMG[n],q[0]-34.5,q[1]-34.5,69,69);g.globalAlpha=1});
+    const v=ap(R,e),h=HOMES[n],z=h?h.s:69,q=P(v,h?h.r/(s23*KF*U):AL*134/(AL*U*KF*s23)*(U/(170/320)));g.globalAlpha=a;g.drawImage(IMG[n],q[0]-z/2,q[1]-z/2,z,z);g.globalAlpha=1});
 }
 function rod(p1,p2,w1,w2,grey,al){
   const L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);if(L<.01){g.globalAlpha=al;g.fillStyle=col(grey);g.beginPath();g.arc(p1[0],p1[1],Math.max(w1,w2)/2,0,7);g.fill();g.globalAlpha=1;return}
@@ -129,6 +139,9 @@ let mode='rest',p=0,down=false,t0=0,last=performance.now(),told=false;
 function press(e){e.preventDefault();if(mode!=='rest')return;down=true;try{if(AC&&AC.state==='suspended')AC.resume();else if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
 function lift(){down=false}
 cv.addEventListener('pointerdown',press);addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
+/* the first open (Kevin, Dec 24): no hold here. It starts from arrive's dot, wherever that is on the screen, which goes to the centre and becomes the lines */
+const F0=(()=>{try{return parent!==window&&parent.referentOpenFrom&&parent.referentOpenFrom()}catch(e){return null}})(),T0=TL.shrink[1]-1.8;
+if(F0){mode='run';t0=last+T0*-1000+700}
 let auto=null; // for testing: window.__at(seconds) draws one frame of the whole sequence, hold included
 window.__at=s=>{auto=s;draw(performance.now())};
 function draw(now){
