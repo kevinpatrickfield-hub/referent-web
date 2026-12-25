@@ -8,12 +8,12 @@
    (the ring round the dot runs out), holding the screen, anywhere, is their answer, only to Kevin; a touch shorter than PRESS is a tap, and opens no microphone. None of that is kept.
    After: for a day, those who were there can hear reflect again. Kevin's talk goes into the cup (cup.js) when Kevin puts it there.
    What leaves the phone: a random id made for this alone, your first name, which only Kevin sees, whether you said you're coming, the phone's push address if you ask for a note on the day (notes.js), a tap when you make one, and what you choose to record.
-   Saved here: your first name (referent-home-pair, shared with witness by voice); and (referent-home-drop) the id, and the last times the service gave, to show when offline.
+   Saved here: your first name (referent-home-pair, shared with witness by voice); and (referent-home-drop) the id, the last times the service gave, to show when offline, and when the ones you heard the talk in began.
    For home: referentDrop.open(page) fills #ftPage. */
 (function(){
 const SERVER=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8787':'https://referent-droplet.kevinpatrickfield.workers.dev';
 const K='referent-workshop-drop',COPY=K.split('-')[1],RATE=24000,LONGEST=45,PRESS=350,LIT=1700,REST=3000 /* a tap's ripple, and the least time between two */,REPLY=20e3 /* as live.js has it */,INK='#f6ecda',POLL=30e3;
-let S={id:'',next:null,again:null};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+let S={id:'',next:null,again:null,been:[]};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
 const PAIR='referent-workshop-pair',pair=()=>{try{return JSON.parse(localStorage.getItem(PAIR))||{}}catch(e){return {}}};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 if(!S.id){S.id=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');save()}
@@ -79,7 +79,7 @@ function enter(){if(R||!S.next)return;const me=screen('drop');if(pair().name){co
   const box=document.createElement('div');box.innerHTML='<input maxlength="24" autocomplete="given-name" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="your first name" aria-label="your first name"><button class="go" disabled>come in</button><p class="hint">only kevin sees it.</p>';me.el.append(box);put('.x','back'); /* once: it's kept on this phone */
   const i=box.querySelector('input'),g=box.querySelector('.go');i.oninput=()=>{g.disabled=!i.value.trim()};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!g.disabled)g.click()}};
   g.onclick=()=>{const p=pair();p.name=i.value.trim().replace(/\s+/g,' ').slice(0,24);try{localStorage.setItem(PAIR,JSON.stringify(p))}catch(e){}me.name=p.name;i.blur();box.remove();put('.x','leave');if(me.P.ctx.resume)me.P.ctx.resume();come(me)};i.focus()}
-function come(me){me.name=me.name||pair().name;me.n=S.next.n;me.tries=0;me.step=-1;me.ping=setInterval(()=>tell({t:'ping',at:Date.now()}),5000);me.draw=setInterval(live,120);
+function come(me){me.name=me.name||pair().name;me.n=S.next.n;me.at=S.next.at;me.tries=0;me.step=-1;me.ping=setInterval(()=>tell({t:'ping',at:Date.now()}),5000);me.draw=setInterval(live,120);
   me.el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(me.P.ctx.resume)me.P.ctx.resume();if(me.take){finish();return}const p=me.press={at:Date.now(),to:!!(me.st&&me.st.to)};if(p.to&&!me.over)p.t=setTimeout(()=>{if(R===me&&me.press===p&&me.st.to&&!me.over)answer(true)},PRESS)});
   ['pointerup','pointercancel','pointerleave'].forEach(k=>me.el.addEventListener(k,()=>{const p=me.press;me.press=null;if(p){clearTimeout(p.t);if(k==='pointerup'&&(!p.to||Date.now()-p.at<PRESS))tap()}answer(false)}));me.el.addEventListener('contextmenu',e=>e.preventDefault());join()}
 const tell=o=>{const w=R&&R.ws;if(w&&w.readyState===1)w.send(JSON.stringify(o))};
@@ -94,7 +94,7 @@ function hear(d){const me=R;if(d instanceof ArrayBuffer){const b=new Uint8Array(
   let m;try{m=JSON.parse(d)}catch(e){return}
   if(m.t==='pong')off=m.now-(m.at+Date.now())/2;
   if(m.t==='lights'){me.li=m;ring()}
-  if(m.t==='state'){me.lost=false;off=m.now-Date.now();const was=me.st;me.st=m;if(was&&was.i!==m.i){if(!(m.k==='answer'||was.k==='answer'&&m.k==='ask'))me.P.bell();if(m.k!=='ask'&&me.take)finish()}if(!m.to)answer(false);live()}
+  if(m.t==='state'){me.lost=false;off=m.now-Date.now();const was=me.st;me.st=m;if(was&&was.k==='talk'&&m.k!=='talk'&&!S.been.includes(me.at)){S.been.push(me.at);save()}if(was&&was.i!==m.i){if(!(m.k==='answer'||was.k==='answer'&&m.k==='ask'))me.P.bell();if(m.k!=='ask'&&me.take)finish()}if(!m.to)answer(false);live()}
   if(m.t==='over')end();
   if(m.t==='no'){me.over=true;me.why={closed:'the door has closed.',full:'it’s full.',early:'the door isn’t open yet.'}[m.why]||'it’s over.';live()}}
 function end(){const me=R;if(me.take){me.take.stop();me.take=null}me.over=true;me.P.bell();clearInterval(me.ping);live();wake(false)}
@@ -147,7 +147,7 @@ async function again(){if(R||!S.again)return;const n=S.again.n,me=screen('reflec
 window.referentDrop={open(el){page=el;el.classList.add('dp');said='';el.querySelector('.w').dataset.h='';draw();
     if(!el.dataset.dp){el.dataset.dp=1;el.querySelector('.w').addEventListener('click',e=>{if(!el.classList.contains('dp'))return;const b=e.target.closest('[data-a]');if(!b)return;e.stopPropagation();({enter,coming,again,note})[b.dataset.a]()})}
     pull();clearInterval(timer);timer=setInterval(()=>{if(!shown()){clearInterval(timer);return}if(!document.hidden&&!R)pull()},POLL)},
-  busy:()=>!!R,peek:pull,
+  busy:()=>!!R,peek:pull,been:at=>S.been.includes(at), /* here to the end of the talk, in the one that began then: for the cup */
   /* the line under its name in field: when the next one is */
   when(){const n=S.next;return !n||!(n.on||n.end>now())?null:{t:n.on?'now':'next: '+day(n.at)+', '+hour(n.at).replace(':00','')}}};
 })();
