@@ -289,7 +289,7 @@ const TEXT={
     tips:['Tap the question to choose another of the 7. One of you chooses for both.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.']}, /* Kevin, Dec 20 */
 };
 const DSAY=k=>{try{return parent.referentDreamMode.say[k]}catch(e){return ''}},CAP=t=>t.charAt(0).toUpperCase()+t.slice(1); /* dream's words are in night.js, once */
-function how(i){if(i==='d')return {stage:1,text:[CAP(DSAY('bed')),CAP(DSAY('wake'))],tips:[]};if(LESSONS[i]&&LESSONS[i][0]==='flow')return {stage:1,text:['Tap to choose a flow, then hold the screen to begin.'],tips:FLOWTIPS}; /* flow's lesson like the others (Kevin, Dec 21) */const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
+function how(i){if(i==='d')return {stage:1,text:[CAP(DSAY('bed')),DSAY('about')],tips:[]};if(LESSONS[i]&&LESSONS[i][0]==='flow')return {stage:1,text:['Tap to choose a flow, then hold the screen to begin.'],tips:FLOWTIPS}; /* flow's lesson like the others (Kevin, Dec 21) */const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
   const stage=h?h.stage:0,T=TEXT[id];let st=T.st;
   if(typeof st==='function'){const m=h&&h.text&&String(h.text[0]).match(/‘([^’]+)’/);st=st(m?m[1]:null)}
   const t=st[Math.min(stage,st.length-1)];return {stage,text:Array.isArray(t)?t:[t],tips:typeof T.tips==='function'?T.tips(stage):T.tips}}
@@ -397,6 +397,9 @@ const ONE={
  name:{text:[],bar:LINE1([['name',15],['listen',3],['rest',2]],[['name',15,'Drop in. When something arises, tap and name it in a few words. Drop in again.'],['listen',3,'Listen back. Remain open. Feel.'],['rest',2,'Rest.']]),n:'once a day',
   tips:['Notice if what arises is one of these: <span class="nw">planning · remembering · hearing · feeling</span>','For example: \u201cremembering the lake.\u201d']},
  get ask(){return DW1()?{text:[],bar:LINE1([0,1,2].flatMap(()=>[['answer',5],['listen',5]]),[['answer',5,'Pose the question. Speak, and express what arises in response.'],['listen',5,'Listen back. Remain open. Feel.']]),n:'once a day',tips:['A soft bell marks each change.']}:null}};
+ /* what dream is for, on its page (Kevin, Dec 24); the other practices' are kept for the talks. The last line is true: the recording stays in this
+    phone's storage, the words are written by a model on the phone, and nothing in dream sends anything out. If that ever changes, the line goes */
+Object.defineProperty(ONE,'dream',{get:()=>({text:['Dream is designed to help you remember your dreams, make them more vivid, and explore your unconscious.',CAP(DSAY('bed')),DSAY('about')],n:'Nothing leaves the app.'})});
 const NUM=id=>{try{return parent.referentFTDays(id).of}catch(e){return 0}};
 function onePage(){const o=ONE[cur.id]||{text:cur.how.text,tips:cur.how.tips},d=NUM(cur.id);
   return '<div class="pg how lp one"><h3 class="pw"><i class="tsg">'+cur.sign+'</i>'+cur.name+'</h3><p class="ph">'+(PHRASE[cur.id]||'')+'</p>'+o.text.map(x=>'<p>'+x+'</p>').join('')+(o.bar||'')
@@ -411,7 +414,7 @@ const WHATIS={
  ask:['Dwell is designed to help you realize non-separation.','There is no difference between inside and outside.'],
  witness:['Witness is designed to help you realize non-separation.','There is no difference between self and other.'],
  flow:['Flow is designed to occasion peak experiences.','It is not about wellness.','It is about awakening.'],
- dream:['Dream is designed to help you access your unconscious.','It is not a journal.','It is a doorway.'],
+ dream:['Dream is designed to increase the vividness of your dreams, to help you remember them, and to help you explore them.','Dream is designed to help you explore your unconscious.','It is not a journal.','It is a doorway.'],
  carry:['Carry is designed to take this with you, without your phone.','It is not a gadget.','It is a reminder you can hold.']};
 window.referentWhatIs=WHATIS;
 const SUB={0:-3,1:-2,2:-1,3:-2,5:-2};let CURI=null,PARENT=null;
@@ -599,7 +602,7 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('out').onclick=()=>{if(EMB)parent.referentHome()};
 $('back').onclick=e=>{e.stopPropagation();if(EMB)parent.referentHome()};
 /* bottom left, the page's own name steps back one level: origin home, begin to the list, a lesson to where it opened from (Kevin, Dec 20) */
-$('name').onclick=e=>{e.stopPropagation();if($('bloomP').classList.contains('on')){if(BPK){const P=$('bpage');P.classList.toggle('how');return}closeBloom();return}if($('carry').classList.contains('on')){closeCarry();return}if($('lesson').classList.contains('on')){if(cur&&cur.id!=='referent'&&cur.id!=='dims'&&cur.id!=='what')LV='top';$('lesson').classList.remove('on');render();corner();return}if(LV==='orient'){LV='top';render();corner();return}if(EMB)parent.referentHome()}; /* the asterisk steps back to referent; the stone goes home (Kevin, Dec 19) */
+$('name').onclick=e=>{e.stopPropagation();if($('bloomP').classList.contains('on')){if(BPK){const P=$('bpage');P.classList.toggle('how');return}closeBloom();return}if($('carry').classList.contains('on')){closeCarry();return}if($('lesson').classList.contains('on')){if(FTO()&&EMB&&cur&&cur.id!=='referent'){parent.referentHome();return} /* an about page's corner says origin, and origin goes all the way home (Kevin, Dec 24) */if(cur&&cur.id!=='referent'&&cur.id!=='dims'&&cur.id!=='what')LV='top';$('lesson').classList.remove('on');render();corner();return}if(LV==='orient'){LV='top';render();corner();return}if(EMB)parent.referentHome()}; /* the asterisk steps back to referent; the stone goes home (Kevin, Dec 19) */
 window.referentFirst=()=>{LV='top';render();corner();showLesson(0)}; /* after the opening: arrive's lesson, the only thing open on day one (Dec 22) */
 render();corner();addEventListener('focus',render);
 }
