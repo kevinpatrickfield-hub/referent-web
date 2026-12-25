@@ -2,7 +2,8 @@
    cup holds the talks and incense the quotes. One shared page, grouped by week, no names. Two kinds, marked beside each entry:
    ? a question, · a note. At the bottom, two plain words: "? ask a question" and ". leave a note". Either can be kept private,
    by choosing between "everyone" and "only kevin", both always shown, the chosen one white (Dec 24). Kevin answers questions under them, in italics, from the field
-   guide; notes never get a reply. Your own can be switched between everyone and only kevin at any time, and nothing else can be done to an entry.
+   guide; notes never get a reply. Your own can be switched between everyone and only kevin at any time, or removed (Kevin, Dec 25): "remove", then a second touch in
+   the same place, which says so when Kevin's answer goes with it. It's deleted from the service, and from other phones when they next load.
    The service is referent-light's droplet (src/field.js). What leaves the phone: what's written, and this phone's random id, so
    its own private entries can be shown back to it; the service keeps only a hash of the id and never says who wrote what.
    Saved here: the id (referent-home-field-id) and the last page the service gave (referent-home-field), to show when offline.
@@ -25,7 +26,7 @@ const css=document.createElement('style');css.textContent=`
 #fdList .fg{margin:-4px 0 24px}#fdList .fg button{display:flex;align-items:center;height:92px;width:100%;background:none;border:0;padding:0;font:inherit;font-size:15.7px;color:#f6ecda;text-align:left;cursor:pointer;transition:opacity .4s ease}#fdList .fg button.qa{margin-bottom:12px}#fdList .fg button.shut{opacity:.4}#fdList .fg i{width:72px;flex:none;display:flex;justify-content:center;margin:0 15px 0 -6px}#fdList .fg svg{display:block;overflow:visible}#fdList .fg small{display:block;font-size:13px;line-height:1.4;margin-top:3px;color:#888075;white-space:nowrap}#fdList .fg small.ask{color:#f6ecda}
 #fdList h4{font-size:11px;font-weight:400;letter-spacing:.06em;color:#6c665d;margin:26px 0 12px}
 #fdList .fe{display:flex;gap:12px;margin:0 0 16px;font-size:14.8px;line-height:1.5;color:#b5ac9c}#fdList .fe .mk{flex:none;width:.85em;height:1.12em;margin:.13em 1px 0 0}#fdList .fe .mk svg{display:block;width:100%!important;height:100%!important;margin:0!important;overflow:visible} /* a note's period and a question's mark, drawn, so they're told apart at a glance (Kevin, Dec 25) */
-#fdList .fe .tx{flex:1;min-width:0;overflow-wrap:anywhere}#ftPage.fr #fdList .fe{background:#141312;border-radius:14px;padding:13px 16px 13px 14px;margin:0 0 10px;color:#e2d7c4}#ftPage.fr #fdList .fe .an{border-left:0;padding-left:20px;margin-top:8px;color:#f6ecda;font-style:italic;font-weight:300}#ftPage.fr #fdList .fe{position:relative}#ftPage.fr #fdList .fe.my{padding-top:32px}#fdList .to{position:absolute;top:0;right:0;padding:9px 16px 11px 28px;background:none;border:0;font:inherit;font-size:11.5px;line-height:1.4;color:#888075;cursor:pointer}#fdList .wkl{display:block;width:100%;text-align:left;background:none;border:0;font:inherit;font-size:11px;letter-spacing:.06em;color:#888075;padding:14px 0;cursor:pointer} /* each question with its answer on one card, a darker grey, off-white words (Kevin, Dec 24) */#fdList .by,#fdList .pv{display:block;font-size:11px;color:#6c665d;margin-top:3px}
+#fdList .fe .tx{flex:1;min-width:0;overflow-wrap:anywhere}#ftPage.fr #fdList .fe{background:#141312;border-radius:14px;padding:13px 16px 13px 14px;margin:0 0 10px;color:#e2d7c4}#ftPage.fr #fdList .fe .an{border-left:0;padding-left:20px;margin-top:8px;color:#f6ecda;font-style:italic;font-weight:300}#ftPage.fr #fdList .fe{position:relative}#ftPage.fr #fdList .fe.my{padding-top:32px}#fdList .to{position:absolute;top:0;right:0;padding:9px 16px 11px 28px;background:none;border:0;font:inherit;font-size:11.5px;line-height:1.4;color:#888075;cursor:pointer}#fdList .to.rm{right:auto;left:0;padding:9px 28px 11px 14px}#fdList .to.rm.sure{color:#f6ecda}#fdList .fe{transition:opacity .4s ease}#fdList .fe.going{opacity:.4;pointer-events:none}#fdList .wkl{display:block;width:100%;text-align:left;background:none;border:0;font:inherit;font-size:11px;letter-spacing:.06em;color:#888075;padding:14px 0;cursor:pointer} /* each question with its answer on one card, a darker grey, off-white words (Kevin, Dec 24) */#fdList .by,#fdList .pv{display:block;font-size:11px;color:#6c665d;margin-top:3px}
 #fdList .an{margin:8px 0 0;padding:0 0 0 12px;border-left:1px solid #393630;color:#f6ecda}
 #fdList .none{font-size:13px;color:#6c665d}
 #ftPage.fd:not(.fr) #fdBar{display:none!important}#ftPage.fd:not(.fr) #fdList{bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 6px)}#ftPage.fr #fdList{bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 152px)!important;top:calc((var(--st,0px) + var(--dn,0px) + 28px - var(--fy,0px)) / var(--k,1) + 104px)} /* field holds the line of four; reflect holds the entries and ask · note (Kevin, Dec 24) */
@@ -59,12 +60,22 @@ function line(){const q=k=>{try{return window.referentFieldState(k)}catch(e){ret
 /* one entry on its card. Your own says who sees it, in the corner, and a touch on that changes it; everyone else's is always for everyone, so it says nothing.
    Kevin's answer is under it, further in, in italics (Kevin, Dec 24) */
 const openW=new Set();
+let sure=0,sureAt=0,sureT=0,going=0; /* the entry whose remove was touched once, and the one being removed */
 /* the note's dot is larger than on its button, for its size here: as wide as the question mark is */
 const MK=k=>k==='q'?window.referentSign.mark('ask'):window.referentSign.period();
-function card(e){return `<div class="fe${e.mine?' my':''}"><i class="mk">${MK(e.kind)}</i><div class="tx">${esc(e.text)}${e.host?'<span class="by">kevin</span>':''}${e.answer?`<div class="an">${esc(e.answer)}</div>`:''}${e.held&&!e.private?'<span class="pv">only you see the answer</span>':''}</div>${e.mine?`<button class="to" data-n="${e.n}" aria-label="who sees this: ${e.private?'only kevin':'everyone'}. change it">${e.no?'not changed':e.private?'only kevin':'everyone'}</button>`:''}</div>`}
+function card(e){const s=sure===e.n;return `<div class="fe${e.mine?' my':''}${going===e.n?' going':''}"><i class="mk">${MK(e.kind)}</i><div class="tx">${esc(e.text)}${e.host?'<span class="by">kevin</span>':''}${e.answer?`<div class="an">${esc(e.answer)}</div>`:''}${e.held&&!e.private?'<span class="pv">only you see the answer</span>':''}</div>${e.mine?`<button class="to rm${s?' sure':''}" data-rm="${e.n}"${s?'':` aria-label="remove this ${e.kind==='q'?'question':'note'}"`}>${e.gone?'not removed':s?(e.answer?'touch again to remove it and kevin’s answer':'touch again to remove'):'remove'}</button>`:''}${e.mine&&!s?`<button class="to" data-n="${e.n}" aria-label="who sees this: ${e.private?'only kevin':'everyone'}. change it">${e.no?'not changed':e.private?'only kevin':'everyone'}</button>`:''}</div>`}
 async function turn(n){const e=S.entries.find(x=>x.n===n);if(!e||sending)return;sending=true;e.private=!e.private;delete e.no;draw();let ok=false;
   try{ok=(await fetch(SERVER+'/field/private?copy='+COPY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,n,private:e.private})})).ok}catch(_){}
   sending=false;if(ok){await pull();return}e.private=!e.private;e.no=1;draw();setTimeout(()=>{delete e.no;draw()},2200)}
+/* remove: the first touch asks, the second does it. A quick double tap counts as one */
+async function remove(n){const e=S.entries.find(x=>x.n===n);if(!e||sending)return;const t=Date.now();clearTimeout(sureT);
+  if(sure!==n){sure=n;sureAt=t;delete e.gone;draw();sureT=setTimeout(()=>{sure=0;draw()},4000);return}
+  if(t-sureAt<500){sureT=setTimeout(()=>{sure=0;draw()},4000);return}
+  sure=0;going=n;sending=true;draw();let ok=false;
+  try{const r=await fetch(SERVER+'/field/mine/remove?copy='+COPY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,n})});ok=r.ok||r.status===404}catch(_){} /* 404: already gone */
+  sending=false;going=0;
+  if(ok){asked++;S.entries=S.entries.filter(x=>x.n!==n);delete S.seen[n];save();draw();pull();return}
+  const c=S.entries.find(x=>x.n===n);if(c){c.gone=1;draw();setTimeout(()=>{delete c.gone;draw()},2200)}}
 function draw(){if(!page)return;const L=$('#fdList');if(!L)return;const keep=L.scrollTop;
   const words=(window.FT_FIELD_WORDS||[]).map(esc).join('<br>').split('<br><br>').map(x=>`<p class="fw">${x}</p>`).join(''),sub=window.FT_FIELD_SUB?`<p class="fsub">${esc(window.FT_FIELD_SUB)}</p>`:'';
   const by={};S.entries.forEach(e=>{const w=weekOf(e.at);(by[w]=by[w]||[]).push(e)});
@@ -74,10 +85,11 @@ function draw(){if(!page)return;const L=$('#fdList');if(!L)return;const keep=L.s
   L.innerHTML='<div class="frTop"></div>' /* kept for the check-in, which may sit here with its switch (Kevin, Dec 24); empty until that's settled */+(ws.length?ws.map(w=>{const past=w<W,on=!past||openW.has(w);return (past?`<button class="wkl" data-wk="${w}" aria-expanded="${on}">week ${w}</button>`:`<h4>week ${w}</h4>`)+(on?by[w].map(card).join(''):'')}).join(''):'<p class="none">nothing here yet.</p>');
   L.scrollTop=keep;}
 
-async function pull(){try{const r=await fetch(SERVER+'/field?copy='+COPY+'&id='+id,{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j&&Array.isArray(j.entries)){S.entries=j.entries;save();draw()}}catch(e){}}
+let asked=0; /* only the newest answer counts: one asked for before a removal would bring the entry back */
+async function pull(){const a=++asked;try{const r=await fetch(SERVER+'/field?copy='+COPY+'&id='+id,{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(a===asked&&j&&Array.isArray(j.entries)){S.entries=j.entries;save();draw()}}catch(e){}}
 function build(){
   if(!$('#fdList')){const l=document.createElement('div');l.id='fdList';page.appendChild(l);
-    l.addEventListener('click',e=>{const c=e.target.closest('.wkl,.to');if(c){e.stopPropagation();if(c.dataset.n)turn(+c.dataset.n);else{const w=+c.dataset.wk;openW.has(w)?openW.delete(w):openW.add(w);draw()}return}const b=e.target.closest('.fg button');if(!b)return;e.stopPropagation();try{window.referentFieldGo(b.dataset.k,b)}catch(_){}})}
+    l.addEventListener('click',e=>{const c=e.target.closest('.wkl,.to');if(c){e.stopPropagation();if(c.dataset.rm)remove(+c.dataset.rm);else if(c.dataset.n)turn(+c.dataset.n);else{const w=+c.dataset.wk;openW.has(w)?openW.delete(w):openW.add(w);draw()}return}const b=e.target.closest('.fg button');if(!b)return;e.stopPropagation();try{window.referentFieldGo(b.dataset.k,b)}catch(_){}})}
   if(!$('#fdBar')){const b=document.createElement('div');b.id='fdBar';b.innerHTML='<button data-k="q" aria-label="ask a question"><i>'+window.referentSign.mark('ask')+'</i><span>ask</span></button><button data-k="n" aria-label="leave a note"><i>'+window.referentSign.mark('note')+'</i><span>note</span></button>' /* drawn as signs, the size of field's, one word under each (Kevin, Dec 24: "much bigger") */;page.appendChild(b);
     b.querySelectorAll('button').forEach(x=>x.onclick=e=>{e.stopPropagation();write(x.dataset.k)})}
   if(!$('#fdW')){const w=document.createElement('div');w.id='fdW';w.innerHTML='<p class="q"></p><p class="say" aria-live="polite"></p><textarea maxlength="'+MAX+'" enterkeyhint="done"></textarea><div class="acts"><span class="who"><button class="ev on">everyone</button><button class="pv">only kevin</button></span><button class="cx">cancel</button><button class="ok">keep</button></div>';page.appendChild(w);
@@ -98,7 +110,7 @@ async function send(){if(sending)return;const w=$('#fdW'),t=w.querySelector('tex
   sending=false}
 
 window.referentField={id, /* stream.js votes with it too */
-  open(el,m){page=el;mode=m==='r'?'r':'f';openW.clear();el.classList.add('fd');el.classList.toggle('fr',mode==='r');build();unwrite();draw();pull();if(mode==='f')[window.referentStream,window.referentDrop].forEach(x=>{try{x.peek().then(()=>{if(page&&mode==='f')draw()})}catch(e){}});clearInterval(timer);timer=setInterval(()=>{if(page&&page.classList.contains('on')&&!document.hidden)pull()},POLL)},
+  open(el,m){page=el;mode=m==='r'?'r':'f';openW.clear();clearTimeout(sureT);sure=0;el.classList.add('fd');el.classList.toggle('fr',mode==='r');build();unwrite();draw();pull();if(mode==='f')[window.referentStream,window.referentDrop].forEach(x=>{try{x.peek().then(()=>{if(page&&mode==='f')draw()})}catch(e){}});clearInterval(timer);timer=setInterval(()=>{if(page&&page.classList.contains('on')&&!document.hidden)pull()},POLL)},
   close(){if(!page)return;unwrite();page.classList.remove('fd','fr');clearInterval(timer);page=null},
   busy(){const w=$('#fdW');return !!(w&&w.classList.contains('on'))}};
 })();
