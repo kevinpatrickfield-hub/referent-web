@@ -8,7 +8,7 @@ const RATE=24000,FULL=600,LONGEST=44*60,PART=240000; /* a full cup is 10 minutes
 /* the lessons by number. A recording is saved, here and on the service, under its number, so a number never changes what it means.
    WEEKS is the order they show in: one stage a week for 12 weeks (Kevin, Dec 24); to change the order, only WEEKS changes. wonder is dwell
    now, under wonder's number; name (9), droplet (10), stream (11), dream (12) and taste (13, the closing talk; quale until Dec 24) are new;
-   witness has two weeks (Kevin, Dec 25), a talk for each: 6, speak with a partner, then echo (14). Droplet left the lessons: it's its own thing, every
+   witness has two weeks (Kevin, Dec 25), a talk for each: receive (6; one speaks, the other receives in silence), then echo (14). Droplet left the lessons: it's its own thing, every
    other Sunday. If something was recorded under 10, it still shows, last;
    open, the old last week, only shows if something was recorded for it */
 const NAMES=referentCupWater.NAMES,WEEKS=[1,2,3,4,9,5,7,6,14,12,11,13],OLD=[10,8];let ORDER=WEEKS;

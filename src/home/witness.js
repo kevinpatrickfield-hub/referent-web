@@ -15,7 +15,7 @@ const K='referent-home-meet',COPY=K.split('-')[1],MIN=6e4,LONG=30*MIN,EARLY=10*M
 const WAYS=['solo','voice','face'];
 const SOLO=[['gaze','gaze'],['stream','pour'],['drift','drift'],['ask1','ask'],['echo','echo'],['follow','follow']];
 const FACE=[['gazet','gaze'],['notet','name'],['sharet','speak'],['driftt','drift'],['askt','ask'],['echot','echo'],['followt','follow']];
-const VOICE=['name','dwell','drift','ask','echo','follow'],SHOW=p=>p==='dwell'?'speak':p,ONE=true,FTW=[['dwell',6],['echo',14]]; /* FTW: each week's practice, and the number of its talk; one that has opened stays open */ /* the service knows speak by its first name, dwell (Kevin renamed it Dec 24) */
+const VOICE=['name','dwell','drift','ask','echo','follow'],SHOW=p=>p==='dwell'?'receive':p,ONE=true,FTW=[['dwell',6,'one speaks, the other receives in silence.<br>then you change places.'],['echo',14,'one speaks, the other says back<br>what they heard, plainly.']]; /* FTW: each week's practice, the number of its talk, and its line; one that has opened stays open */ /* the service knows speak by its first name, dwell (Kevin renamed it Dec 24); with someone it's receive, and speak is only the practice done alone (Kevin, Dec 25) */
 let S={way:'voice',times:[],over:'',solo:'ask1',face:'notet'};try{S=Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const one=()=>{try{return ONE&&window.referentFT()}catch(e){return false}},week=()=>window.referentAllOn()?FTW.length:Math.max(1,Math.min(FTW.length,Math.floor(window.referentFTDay()/7)-6)),mine=()=>one()?FTW.slice(0,week()).map(x=>x[0]):VOICE,way=()=>one()?'voice':S.way; /* week: 1 in the eighth, 2 from the ninth */
@@ -32,7 +32,7 @@ const css=document.createElement('style');css.textContent=`
 #ftPage.wt .sl{position:relative;height:60px;width:360px;overflow:hidden;touch-action:none;cursor:grab;outline:none}#ftPage.wt .sl span{position:absolute;left:50%;top:0;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:110px;margin-left:-55px;color:#6c665d;font-size:16px;line-height:1.25;white-space:nowrap;transition:transform .35s ease,color .35s ease}#ftPage.wt .sl.go span{transition:none}#ftPage.wt .sl span small{font-size:13px}
 #ftPage.wt .sl span.on{color:#f6ecda}
 #ftPage.wt .one{position:absolute;left:0;top:calc((var(--sh,844px)*.72 - var(--fy,0px)) / var(--k,1))}
-#ftPage.wt .now .big{margin-top:0!important}#ftPage.wt .now .do{margin-top:10px}#ftPage.wt .now+.rows{margin-top:30px}#ftPage.wt .no{padding:0 0 8px}#ftPage.wt .of{margin-top:20px}#ftPage.wt .of .sl{margin-top:22px}#ftPage.wt .of .put{display:block;margin:26px auto 0;padding:12px 24px!important;font-size:18px;color:#f6ecda}#ftPage.wt .of .gy{text-align:center}
+#ftPage.wt .now .big{margin-top:0!important}#ftPage.wt .now .gy{line-height:1.55}#ftPage.wt .now .do{margin-top:10px}#ftPage.wt .now+.rows{margin-top:30px}#ftPage.wt .no{padding:0 0 8px}#ftPage.wt .of{margin-top:20px}#ftPage.wt .of .sl{margin-top:22px}#ftPage.wt .of .put{display:block;margin:26px auto 0;padding:12px 24px!important;font-size:18px;color:#f6ecda}#ftPage.wt .of .gy{text-align:center}
 @media (max-height:700px){#ftPage.wt .rw{height:54px}#ftPage.wt .of{margin-top:8px}#ftPage.wt .of .sl{margin-top:8px}#ftPage.wt .of .put{margin-top:10px}#ftPage.wt .big{margin-top:20px!important}#ftPage.wt .now+.rows{margin-top:14px}#ftPage.wt .who{margin:14px 0 10px!important}}`;
 document.head.appendChild(css);
 
@@ -76,7 +76,7 @@ function draw(force){if(!page||!page.classList.contains('wt'))return;if(window.r
         +(now?`<button class="do" data-a="in">come in</button>`:t.set?`<a class="do" href="${SERVER}/witness/calendar.ics?copy=${COPY}&word=${encodeURIComponent(t.word||'')}" target="_blank" rel="noopener">add to your calendar</a>`:'')
         +`<button class="do gy" data-a="cant" data-n="${t.n}">${t.set?'i can’t come':'take it back'}</button><button class="do gy" data-a="list">other times</button>${said?`<p class="gy" role="status">${said}</p>`:''}</div>`}
     else{const per=PER(),ps=Math.max(1,Math.ceil(ts.length/per));pg=Math.min(pg,ps-1);
-      if(one()){const [p,l]=FTW[week()-1];h+=`<div class="in now"><p class="big">${SHOW(p)}, with a partner</p><p class="gy">30 minutes, by voice.</p>${window.referentCup&&referentCup.has(l)?'<button class="do" data-a="intro">kevin’s introduction</button>':''}</div>`}
+      if(one()){const [p,l,x]=FTW[week()-1];h+=`<div class="in now"><p class="big">${SHOW(p)}</p><p class="gy">${x}<br>30 minutes, by voice.</p>${window.referentCup&&referentCup.has(l)?'<button class="do" data-a="intro">kevin’s introduction</button>':''}</div>`}
       h+=`<div class="in rows">`+(one()&&!ts.length?'<p class="gy no">no one has offered a time yet.</p>':'')+ts.slice(pg*per,pg*per+per).map(t=>`<button class="rw${t.mine?' y':''}" data-n="${t.n}"><b>${day(t.at)}</b><small>${line2(t)}</small></button>`).join('')
         +(ps>1?`<button class="gy turn" data-a="turn">${pg+1} of ${ps}</button>`:'')+(said?`<p class="gy" role="status">${said}</p>`:'')+'<button class="do" data-a="offer">offer a time</button></div>'}}
   if(!force&&w.dataset.h===h&&w.querySelector('.ways'))return;w.dataset.h=h;w.innerHTML=h;if(after)after()}

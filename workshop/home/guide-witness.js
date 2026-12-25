@@ -17,7 +17,7 @@ async function remove(n){if(busy)return;busy=true;try{got(await A().ask('/witnes
 function draw(){const el=$('#witness');if(!el||(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))return;const top=A().head('witness','witness'),back='<button class="bl">back</button>';
   const words=trouble==='words'||!A().hasWords();
   el.innerHTML=top+(words?'<form class="wd"><input type="password" autocomplete="current-password" placeholder="your words" aria-label="your words"></form>'
-    :'<div class="list">'+(S?S.times:[]).map(t=>`<div class="tm${t.set?' w':''}"><b>${named(t.at)}</b><span>${hour(t.at)}</span><span>${t.practice==='dwell'?'speak':t.practice}</span>${t.set?'':`<button data-r="${t.n}">${sure===t.n?'press again to take it away':'take away'}</button>`}</div>`).join('')
+    :'<div class="list">'+(S?S.times:[]).map(t=>`<div class="tm${t.set?' w':''}"><b>${named(t.at)}</b><span>${hour(t.at)}</span><span>${t.practice==='dwell'?'receive':t.practice}</span>${t.set?'':`<button data-r="${t.n}">${sure===t.n?'press again to take it away':'take away'}</button>`}</div>`).join('')
       +(trouble?'<p class="say">the service can’t be reached. try again in a moment.</p>':S&&!S.times.length?'<p class="say">no times yet.</p>':'')+'</div>')+back;
   el.querySelector('.bl').onclick=()=>{sure=0;A().go('field')};
   if(words)el.querySelector('form').onsubmit=e=>{e.preventDefault();const w=e.target.elements[0].value.trim();if(!w)return;A().setWords(w);trouble='';document.activeElement.blur();load()};
