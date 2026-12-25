@@ -164,7 +164,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='3.95',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='3.94',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -329,7 +329,7 @@ const openedOn=id=>{H.openOn=H.openOn||{};H.openOn[id]=today()}; /* the day each
 const waits=new Set();let noGate=0;
 const mayOpen=id=>{if(noGate)return true;const o=H.openOn||{},t=today();if(Object.keys(o).some(k=>k!==id&&o[k]===t)){waits.add(id);return false}return true};
 const kept=id=>{if(H.kept&&H.kept[id])return true;if(!rule7[id]())return false;if(!mayOpen(id))return false;H.kept=H.kept||{};H.kept[id]=1;openedOn(id);try{save()}catch(e){}return true};
-window.referentDwellOne=true; /* express (dwell) is one practice, its 3 questions in practice.html (Kevin, Dec 24). false brings wonder's 7 back into dwell */
+window.referentDwellOne=true; /* dwell is one question, "what is this?" (Kevin, Dec 24, to try). false brings wonder's 7 back into dwell */
 const askDays=()=>{const j=read('referent-workshop-ask');return j?Object.keys(j.days||{}).length:0};
 const nameDays=()=>{const j=read('referent-workshop-name');return j?Object.keys(j.days||{}).length:0}; /* name: the days it was done (Dec 24) */
 const askKept=()=>{const j=read('referent-workshop-ask');return !!j&&Object.keys(j).some(k=>/^done/.test(k)&&Object.keys(j[k]||{}).length>0)}; /* dwell is wonder: anyone who has done one of wonder's practices keeps it open (Dec 24) */
