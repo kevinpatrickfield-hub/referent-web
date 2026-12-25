@@ -40,24 +40,17 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #compose{margin-top:30px;color:#393733;font-size:15px;text-align:center}
 
 /* one flow */
-/* flow's page, as wonder's (Kevin, Dec 21): the sign to hold, the chosen flow beneath it; a tap on the name opens the picker,
-   where the flows sit in a row to swipe or tap through, each with its line, its signs and its length */
+/* flow's page (Kevin, Dec 25: "just pages", so nothing moves or changes when it's touched): each flow is a still page, with an arrow to
+   the one before and the one after; a swipe turns it too. On it: the line, the signs, the name, its length, and alone or together.
+   The finer choices are on the schedule, which the signs or the length open */
 #page{overflow:hidden}
-#holdF{position:absolute;inset:0;z-index:1}body.picking #holdF{display:none} /* hold anywhere to begin (Kevin, Dec 21) */
+#holdF{position:absolute;inset:0;z-index:1}/* hold anywhere to begin (Kevin, Dec 21) */
 #go{position:absolute;left:0;right:0;top:calc(var(--st) + 16vh);display:flex;justify-content:center;transition:opacity .4s ease .4s;pointer-events:none}
-body.picking #go{opacity:0;pointer-events:none;transition:opacity .35s ease}
 #pbox{position:absolute;left:22px;right:22px;top:calc(var(--st) + 9vh);height:calc(46vh - var(--st));display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s ease}
-body.picking #pbox{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}
 #pkb{position:absolute;left:0;right:0;top:var(--ny,66vh);height:70px;background:none;border:0;color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;cursor:pointer;z-index:3}
 #pk{font-size:20px;line-height:28px;height:28px;transition:opacity .3s}#pkm{color:var(--info);font-size:14px;margin-top:4px;height:20px}
-body.picking #pk{opacity:0} /* the length and the signs stay where they are while picking; only the name becomes the row (Kevin, Dec 21) */
 #pbox #seq,#pbox #total{display:none}
-#nmrow{position:absolute;left:50%;top:var(--ny,66vh);height:30px;z-index:4}
-#nmrow span{position:absolute;top:-12px;padding:12px 14px 22px;line-height:28px;transform:translateX(-50%);white-space:nowrap;font-size:20px;color:var(--ink);transition:left .35s ease,color .35s ease;cursor:pointer}
-#nmrow span.nb{color:var(--info)}#nmrow span.far{color:#393733}
-body:not(.picking) #nmrow{opacity:0;pointer-events:none;transition:opacity .3s}body.picking #nmrow{opacity:1;transition:opacity .4s ease .4s}
 #pnow{position:absolute;left:0;right:0;top:calc(var(--ny,66vh) + 66px);display:flex;flex-direction:column;align-items:center}
-body.picking #pnow{opacity:0}
 /* the chosen flow's signs, small, under its name (Kevin, Dec 21: the page looked empty) */
 #rseq{position:absolute;left:24px;right:24px;top:calc(var(--ny,66vh) - 58px);display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;transition:opacity .35s}
 #rseq .b{display:flex;flex-direction:column;align-items:center;gap:2px}#rseq svg{width:24px;height:24px}#rseq i{font-style:normal;font-size:10px;color:var(--info);height:12px}
@@ -142,7 +135,6 @@ body.picking #pnow{opacity:0}
    are 40 wide, smaller only when a long flow needs it to stay on one line (--n: how many) */
 #pline{white-space:pre-line;font-size:19px;max-width:340px;margin-top:6px}
 #sizes,.sw{font-size:17px;gap:24px}
-#nmrow span{font-size:28px;line-height:36px;top:-16px}
 #pk{font-size:28px;line-height:36px;height:36px}#pkm{font-size:18px;margin-top:6px;height:24px}
 html.emb #pk{font-size:calc(26px*var(--fk1,1));line-height:calc(34px*var(--fk1,1));height:calc(34px*var(--fk1,1))}html.emb #pkm{font-size:calc(17px*var(--fk1,1));margin-top:calc(6px*var(--fk1,1));height:calc(22px*var(--fk1,1))}
 #rseq{top:calc(var(--ny,66vh) - 84px);gap:10px 16px;left:12px;right:12px}#rseq svg{width:min(40px,calc((100vw - 24px - (var(--n,1) - 1) * 16px) / var(--n,1)));height:min(40px,calc((100vw - 24px - (var(--n,1) - 1) * 16px) / var(--n,1)))}#rseq i{font-size:12px;height:14px}
@@ -152,16 +144,20 @@ html.emb #pk{font-size:calc(26px*var(--fk1,1));line-height:calc(34px*var(--fk1,1
 #pnow{top:calc(var(--ny,66vh) + 84px)!important}
 /* the wave simply stands at the top, always, a bit bigger than it was (Kevin, Dec 24: no rising, no fading);
    the line beneath it, then the flow's signs as large as the room between the line and the name allows; the choices
-   below the name and its length, while picking */
+   below the name and its length */
 #go{opacity:1!important;transition:none}
 #gobig{transform:translateY(var(--wdy,0px)) scale(var(--ws,.3))}
 #pbox{top:var(--pt,calc(var(--st) + 14vh))!important;height:auto!important;justify-content:flex-start;pointer-events:none!important}
-body.up #pbox{opacity:1;transition:opacity .4s ease .4s}#pline{margin-top:0}
-#pch{position:absolute;left:22px;right:22px;top:calc(var(--ny,66vh) + 84px);display:flex;flex-direction:column;align-items:center;opacity:0;pointer-events:none;transition:opacity .35s ease;z-index:4}
-body.picking #pch{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}#pch #sws{margin-top:0}
-#wm span{color:var(--dim)}#wm span.on{color:var(--info);border-bottom-color:transparent} /* speak · write: quieter, a second line */
-@media (max-height:720px){#pch{top:calc(var(--ny,66vh) + 74px)}#pch #sws{gap:0}} /* a short screen: the choices closer, clear of the corners */
+body.up #pbox{opacity:1}#pline{margin-top:0}
+#pch{position:absolute;left:22px;right:22px;top:calc(var(--ny,66vh) + 84px);display:flex;flex-direction:column;align-items:center;z-index:4}#pch .sw span{padding:8px 0;margin:-4px 0}body.armed #pch{visibility:hidden}
+#page{touch-action:none} /* the swipe is ours */
+.ar{position:absolute;top:calc(var(--ny,66vh) - 14px);width:76px;height:64px;background:none;border:0;padding:0;z-index:5;display:flex;align-items:center;justify-content:center;cursor:pointer}.ar[hidden]{display:none}#prv{left:0}#nxt{right:0}
+.ar svg{width:13px;height:24px;overflow:visible}html.emb .ar{top:calc(var(--ny,66vh) + 17px*var(--fk1,1) - 32px)}
+#page>*{transition:opacity .16s ease}#page.turn>*:not(#go):not(#holdF){opacity:0!important}
+#sset{display:flex;flex-direction:column;align-items:center;gap:14px;margin:6px 0 18px}#sset>*{margin-top:0}
+@media (max-height:720px){#pch{top:calc(var(--ny,66vh) + 74px)}} /* a short screen: the choices closer, clear of the corners */
 #rseq i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.21)} /* wander's walk: its name as close under the bars as wonder's names under its dots */
+#rseq i.nm:not(:empty),#rseq .rw:has(i.nm) i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.1)} /* name's sign ends in a line, lower than wonder's dots, so its word sits lower, clear of it (Kevin, Dec 25), and a become beside it keeps level */
 #rseq .rw{column-gap:var(--gap,16px)}#rseq{gap:var(--rg,6px)}
 </style><script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
 <body>
@@ -171,19 +167,21 @@ body.picking #pch{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}
   <div id="go"><div class="big" id="gobig"></div></div>
   <div id="pbox"><div id="pline"></div><div id="seq"></div><div id="total"></div></div>
   <div id="pch"><div id="sizes"></div>
-    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="wm"><span data-m="speak">aloud</span><span data-m="write">written</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">speak</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="mv"><span data-v="0">walk</span><span data-v="1">stretch</span><span data-v="2">tidy</span></div><div class="sw" id="qq"><span class="on"></span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div></div>
+    <div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div></div>
   <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
-  <div id="nmrow"></div>
+  <button class="ar" id="prv" aria-label="the flow before"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M11.5 1.5L1.5 12L11.5 22.5" fill="none" stroke="#888075" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="ar" id="nxt" aria-label="the next flow"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M1.5 1.5L11.5 12L1.5 22.5" fill="none" stroke="#888075" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div id="rseq"></div>
   <div id="pnow"><div id="pbegin"></div><div id="count"></div></div>
 </div>
 <div id="sched" class="view">
   <div id="shead"><span id="sname"></span></div>
+  <div id="sset"><div class="sw" id="wm"><span data-m="speak">aloud</span><span data-m="write">written</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">speak</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="mv"><span data-v="0">walk</span><span data-v="1">stretch</span><span data-v="2">tidy</span></div><div class="sw" id="qq"><span class="on"></span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div>
   <div id="srows"></div>
 </div>
 <div id="when" class="when"></div>
 <div id="pick"><div class="q">starts</div><div id="wheels"><div class="wh" id="hh"></div><div class="wh" id="mm"></div><div class="wh" id="ap"></div></div>
-  <div id="pbtn"><span id="pnow">now</span><span id="pset">set</span></div></div>
+  <div id="pbtn"><span id="pclr">now</span><span id="pset">set</span></div></div>
 <div id="run" class="view">
   <div class="bigwrap"><div id="rbig"><svg id="rsit" viewBox="-50 -50 100 100"></svg></div></div>
   <div id="rrow"></div>
@@ -200,7 +198,7 @@ body.picking #pch{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script>
 <script>
-const VERSION='0.20';
+const VERSION='0.21';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#49443d', INK='#f6ecda';
 /* ?quick: every minute lasts a second, for testing */
@@ -228,11 +226,10 @@ const FLOWS=[
     {n:'short',g:[RW(10,7,30),[...AN,['know',10]]]},
     {n:'half day',g:[RW(20,15,40),SH(21,20),SH(21,20)]},
     {n:'whole day',g:[RW(10,7,40),SH(7,10),SH(7,10),[['become',60]],RW(10,7,40),SH(7,10),SH(7,10),[...AN,['know',20]]]}]},
-  {n:'wander',t:'',bn:'wander',lay:[[0,1,2],[0,1,2],[0,1,2],[1]],b:[...rep(3,[['wonder',5],['become',10],['notice',3,{k:3}]]),['know',10]],wn:['name','name','name']} /* (Kevin, Dec 24) name, become, notice, three times, then know: the become a 10-minute walk, or wandering through your own home, called wander; notice three things each time. name 5 and know 10 are first guesses */ /* new (Kevin, Dec 24): notice and become, outside, to get you out. A first version: notice, then a walk, three times, 30 minutes; no line yet */
+  {n:'wander',t:'',bn:'wander',lay:[[0,1,2]],b:[['wonder',5],['become',10],['notice',3,{k:3}]],wn:['name']} /* one row since Dec 25 (Kevin: just the 3 practices in a row); before, three times over and then know. */ /* (Kevin, Dec 24) name, become, notice, three times, then know: the become a 10-minute walk, or wandering through your own home, called wander; notice three things each time. name 5 and know 10 are first guesses */ /* new (Kevin, Dec 24): notice and become, outside, to get you out. A first version: notice, then a walk, three times, 30 minutes; no line yet */
 ];
 /* the seven, in Kevin's order (Dec 22): each done once, dissolve last. Places in FLOWS stay as they were, so what's saved still points right */
 const ORDER=[0,8,4,5]; /* the workshop's four (Kevin, Dec 24): wave (was loom), wander, clear (was settle), dissolve. still · moving, tide, touch grass and labyrinth are hidden (hide:1), kept so they come back easily, and one already begun still finishes */
-const stepF=(i,d)=>{let k=ORDER.indexOf(i);if(k<0)k=0;return ORDER[((k+d)%ORDER.length+ORDER.length)%ORDER.length]};
 /* a flow's blocks, and where its groups break (for as one) */
 /* the practices in rows, at wave's size (Kevin, Dec 24: "way too small"): a long flow breaks into rows, its own (rows:[...])
    or up to 7 a row, stacked upward from above the name. The line and alone · together above make room; only if even that
@@ -250,7 +247,7 @@ function seqGrid(f,b,cells){let rows=[],cols;
   return {rows,cols}}
 function seqRows(f,b,cells){SEQ=seqGrid(f,b,cells);seqLay(40);seqFit()}
 function seqLay(z){const r=$('rseq');r.style.setProperty('--sz',z+'px');r.style.setProperty('--cols',SEQ.cols);
-  r.innerHTML=SEQ.rows.map(row=>`<div class="rw${row.some(([q,c])=>/<i>[^<]/.test(c))?'':' nm-0'}">${row.map(([q,c])=>c.replace('<div class="b"',`<div class="b" style="grid-column:${q+1}"`)).join('')}</div>`).join('');
+  r.innerHTML=SEQ.rows.map(row=>`<div class="rw${row.some(([q,c])=>/<i[^>]*>[^<]/.test(c))?'':' nm-0'}">${row.map(([q,c])=>c.replace('<div class="b"',`<div class="b" style="grid-column:${q+1}"`)).join('')}</div>`).join('');
   {const rw=[...r.children];const m=Math.max(...rw.map(e=>e.offsetHeight));rw.forEach(e=>e.style.minHeight=m+'px')}} /* every row as tall as the tallest, so the signs fall on an even beat: clear's two gazes sit as far from the pours above as below */
 function waveUp(){const g=$('gobig'),pb=$('pbox');if(!g)return;const r=g.getBoundingClientRect(),cs=getComputedStyle(g).transform;
   if(!r.height)return;let h0=r.height,c0=r.top+r.height/2;if(cs&&cs!=='none'){const m=new DOMMatrix(cs);h0=r.height/m.a;c0=r.top+r.height/2-m.f}
@@ -316,6 +313,7 @@ if([st.run,st.day&&Date.now()-st.day.t0<864e5?st.day:null].some(x=>x&&x.f===0&&(
 /* a dissolve begun before an order change (Dec 22, twice) finishes in the order it began */
 {const r=st.run,d=st.day,L=FLOWS[0],old=x=>x&&x.f===0&&(x.ord||0)<6;if(old(r)||old(d))L.arr=0;const was=x=>x&&x.f===4&&(x.ord||0)<6;if(was(r)||was(d)){FLOWS[4].b=rep(3,[['know',25]],[['become',5]]);delete FLOWS[4].wn}} /* a loom begun before arrive joined it (Dec 24) finishes as it began */
 {const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&r.ord===4&&f.b[0][0]==='notice')f.b=f.b.slice(1)}
+if([st.run,st.day].some(x=>x&&x.f===8&&x.ord>=7&&x.ord<12)){const W=FLOWS[8];W.b=[...rep(3,[['wonder',5],['become',10],['notice',3,{k:3}]]),['know',10]];W.lay=[[0,1,2],[0,1,2],[0,1,2],[1]];W.wn=['name','name','name']} /* a wander begun while it went round three times (Dec 25) finishes as it began */
 {const r=st.run,d=st.day,was=(x,n)=>x&&FLOWS[x.f]&&FLOWS[x.f].n===n&&(x.ord===5||x.ord===6);{const D=FLOWS[5],old=x=>x&&FLOWS[x.f]===D&&x.ord===8;if(old(r)||old(d)){D.b=[['arrive',3],...D.b];D.arr=1;D.lay=[[2],[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4]]} /* begun while arrive opened it: finishes as it began */
  if(was(r,'dissolve')||was(d,'dissolve')){D.b.unshift(['notice',3,{k:1}]);D.lay=[[0],[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4]]}}
  if([r,d].some(x=>was(x,'clear')&&x.ord===6)){FLOWS[4].b=FLOWS[4].b.slice(1);FLOWS[4].wn=['pour','pour','pour','gaze']}
@@ -354,8 +352,9 @@ function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L
 $('seq').onclick=openSched;$('rseq').onclick=()=>{if(cur>=0)openSched()}; /* the signs open the schedule (Kevin, Dec 20: the page was crowded) */
 $('sname').onclick=()=>{renderPage();show('page');countdown()}; /* back to the flow's page (Kevin, Dec 20: no way back) */
 /* a set start time: the flow's page counts down to it, and a chime rings when it's time; nothing is sent (Kevin, Dec 20) */
-const startAt=p=>{if(!p.start)return 0;const [h,m]=p.start.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);
-  if(d.getTime()<Date.now()-60e3)d.setDate(d.getDate()+1);return d.getTime()}; /* the next 4:20, today or tomorrow */
+/* a start is for one time only, kept as that moment (p.at). Once it has passed it's let go, and the flow starts now again: it used to
+   roll on to the same time tomorrow, so a hold only began a long wait (Dec 25) */
+const startAt=p=>{if(p.start&&!(p.at>Date.now()-60e3)){delete p.start;delete p.at;save()}return p.start?p.at:0};
 /* the 15 minutes before: the wave fills white, left to right, so the time coming is seen; a countdown beneath,
    always (Kevin, Dec 20: no timeless mode) */
 const LEAD=15*60e3;
@@ -370,33 +369,26 @@ function cdFill(){if(cur<0)return 0;const A=armed(),left=A?A.at-Date.now():1;
 let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
   const A=st.arm;
   if(A&&!running&&A.at-Date.now()<=0){st.arm=null;save();chime();cur=A.f;
-    const p=pick(cur);R={ord:11,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
+    const p=pick(cur);R={ord:12,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
   if(cur<0||!$('page').classList.contains('on'))return;
   cdFill();const a=armed();$('count').textContent=a?mmss(a.at-Date.now()):''};tickC();cdT=setInterval(tickC,250)}
 function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
 /* the chosen flow, and the picker */
-let pi=0,swiped=false;
 const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]&&(!FLOWS[st.cur].hide||dayOn(st.cur)||(st.run&&st.run.f===st.cur))?st.cur:-1;
 function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.size:p.size,D?D.tog:p.tog);
   if(D){const left=Math.max(0,DAY-(Date.now()-D.t0)),h=Math.floor(left/3600e3),m=Math.floor(left/60e3)%60,n=b.filter((x,j)=>D.done[j]).length;
     $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
-    {const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),D.done[j]?INK:'#59534b')}<i${x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
-  $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),'#888075')}<i${x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
-function room(){const c=chosenF();document.body.classList.remove('picking');document.body.classList.toggle('up',c>=0);requestAnimationFrame(()=>seqFit());
-  if(c>=0){cur=c;renderPage();$('pk').textContent=FLOWS[c].n;under(c)}
-  else{$('pk').textContent='select one';$('pkm').textContent='';$('rseq').innerHTML=''}
-  $('when').style.display=c>=0?'':'none'}
-function pickF(i){pi=ORDER.includes(i)?i:ORDER[0];cur=pi;renderPage();under(pi);const k0=ORDER.indexOf(pi);
-  $('nmrow').innerHTML=ORDER.map((j,k)=>`<span data-j="${j}" class="${j===pi?'on':Math.abs(k-k0)===1?'nb':'far'}" style="left:${(k-k0)*130}px">${esc(FLOWS[j].n)}</span>`).join('');
-  $('when').style.display='none'}
-function openPickF(){const c=chosenF();pickF(c>=0?c:0);document.body.classList.add('picking','up');requestAnimationFrame(()=>seqFit())}
-function chooseF(){st.cur=pi;save();room();countdown()}
-$('pkb').addEventListener('click',e=>{if(running)return;if(!document.body.classList.contains('picking')){openPickF();return}
-  const dx=e.clientX-innerWidth/2;if(Math.abs(dx)>65){pickF(stepF(pi,dx>0?1:-1));return}chooseF()});
-$('nmrow').addEventListener('click',e=>{const s=e.target.closest('span');if(!s||swiped)return;e.stopPropagation();const j=+s.dataset.j;if(j===pi)chooseF();else pickF(j)});
-{let x0=null,y0=0;$('page').addEventListener('pointerdown',e=>{if(!document.body.classList.contains('picking'))return;x0=e.clientX;y0=e.clientY;swiped=false});
- const end=e=>{if(x0==null)return;const dx=e.clientX-x0;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(e.clientY-y0)){swiped=true;pickF(stepF(pi,dx<0?1:-1));setTimeout(()=>{swiped=false},350)}x0=null};
- $('page').addEventListener('pointerup',end);$('page').addEventListener('pointercancel',end)}
+    {const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),D.done[j]?INK:'#59534b')}<i${signOf(x[0],lb[j])==='name'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
+  $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),'#888075')}<i${signOf(x[0],lb[j])==='name'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
+/* the page as it stands: the chosen flow, the first if none was ever chosen */
+function room(){let c=chosenF();if(c<0)c=st.cur=ORDER[0];cur=c;document.body.classList.add('up');renderPage();$('pk').textContent=FLOWS[c].n;whenTxt();
+  const k=ORDER.indexOf(c);$('prv').hidden=k<=0;$('nxt').hidden=k===ORDER.length-1;requestAnimationFrame(()=>seqFit())}
+/* turn to the page before or after; there's no going round, so the arrows say where the row ends */
+let turning=0,swT=0;function turn(d){const k=ORDER.indexOf(st.cur)+d;if(running||turning||k<0||k>=ORDER.length)return;
+  turning=setTimeout(()=>{st.cur=ORDER[k];save();room();countdown();requestAnimationFrame(()=>requestAnimationFrame(()=>{$('page').classList.remove('turn');turning=0}))},170);$('page').classList.add('turn')}
+$('prv').onclick=()=>turn(-1);$('nxt').onclick=()=>turn(1);$('pkb').onclick=()=>{if(!running)openSched()};
+{let x0=null,y0=0;$('page').addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY});
+ $('page').addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(dy)){swT=Date.now();turn(dx<0?1:-1)}});$('page').addEventListener('click',e=>{if(Date.now()-swT<350)e.stopPropagation()},true); /* a swipe over the signs isn't a tap on them */$('page').addEventListener('pointercancel',()=>{x0=null})}
 function renderPage(){
   const f=FLOWS[cur],p=pick(cur),{b,br}=blocks(f,p.size,p.tog);
     $('sizes').style.display=f.sizes?'':'none';
@@ -422,10 +414,10 @@ function renderPage(){
   {const lb=labels(f,b),can=!!f.full&&!p.tog&&b.some((x,j)=>x[0]==='wonder'&&lb[j]&&lb[j]!=='gaze'&&FULL_ID[lb[j]]);let w=false;try{w=localStorage.getItem('referent-wonder-mode')==='write'}catch(e){}
    $('wm').style.display=can?'':'none';$('wm').querySelectorAll('span').forEach(e=>{e.classList.toggle('on',(e.dataset.m==='write')===w);e.onclick=()=>{try{localStorage.setItem('referent-wonder-mode',e.dataset.m)}catch(_){}renderPage()}})}
   $('who').style.visibility=f.sizes||f.b.some(x=>x[0]==='wonder')?'':'hidden';
-  const A=armed();$('pbegin').textContent=A?'begins '+clock(A.at):p.start?'begins '+clock(startAt(p)):'';
+  const A=armed();$('pbegin').textContent=A?'begins '+clock(A.at):'';document.body.classList.toggle('armed',!!A); /* the start itself is said once, top right */
   big('gobig','flow',0); /* the page's own sign to hold, flow's wave, not the first practice's (Kevin, Dec 20) */
   if(typeof cdFill==='function')cdFill();
-  if(typeof under==='function'&&(chosenF()>=0||document.body.classList.contains('picking')))under(cur);
+  if(typeof under==='function')under(cur);
 }
 
 /* a big sign: the grey sign, with a white copy revealed from the centre by a circle of radius p */
@@ -471,9 +463,9 @@ function begin(){
   const p=pick(cur);
   if(armed()){st.arm=null;save();renderPage();return}
   if(p.day){let D=dayOn(cur);const n=blocks(FLOWS[cur],p.size,p.tog).b.length;
-    if(!D){D=st.day={ord:11,f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
-    const j=nextJ(D,n);if(j<0)return;R={ord:11,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
-  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:11,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q};st.run=R;save();
+    if(!D){D=st.day={ord:12,f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
+    const j=nextJ(D,n);if(j<0)return;R={ord:12,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
+  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:12,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q};st.run=R;save();
   startRun(true);
 }
 function startRun(fresh){
@@ -599,7 +591,7 @@ function finish(ring){
 function stop(){if(R&&(R.ask||R.voice)){recStop(true);vDel()}prac(-1);try{referentTrack.stop()}catch(e){}clearInterval(tick);setTimeout(()=>cancelAnimationFrame(sitRaf),1500);running=false;wake(false);st.run=null;save();
   $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');room();$('cover').classList.remove('on')},1400)}
 
-const goHold=holdOn($('holdF'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(()=>{goHold.reset();if(chosenF()<0||document.body.classList.contains('picking'))return;cur=chosenF();begin()},500)},6000); /* slow, 6 s: beginning a flow is meant (Kevin, Dec 21) */
+const goHold=holdOn($('holdF'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(()=>{goHold.reset();if(chosenF()<0)return;cur=chosenF();begin()},500)},6000); /* slow, 6 s: beginning a flow is meant (Kevin, Dec 21) */
 /* during a flow the sign is already white: the hold runs it back to grey */
 const runHold=(()=>{let raf=0,dir=0,p=0,last=0;const el=$('rbig');
   const draw=()=>{el.style.opacity=String(1-.85*p)}; /* holding fades the practice; let go and it comes back */
@@ -676,7 +668,7 @@ function sitLoop(){if(SEC&&!PF){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC
 const buzzT=()=>{try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}};
 
 /* ---- the start, and its picker ---- */
-function whenTxt(){const p=pick(cur),A=armed();$('when').innerHTML='starts<b>'+(A?clock(A.at):p.start?clock(startAt(p)):'now')+'</b>'}
+function whenTxt(){const p=pick(cur),A=armed();$('when').innerHTML='starts<b>'+(A?clock(A.at):startAt(p)?clock(p.at):'now')+'</b>'}
 const fill=(id,vals)=>{$(id).innerHTML='<div class="pad"></div>'+vals.map(v=>`<div>${v}</div>`).join('')+'<div class="pad"></div>'};
 fill('hh',[1,2,3,4,5,6,7,8,9,10,11,12]);fill('mm',Array.from({length:12},(_,i)=>String(i*5).padStart(2,'0')));fill('ap',['am','pm']);
 const whIdx=id=>Math.round($(id).scrollTop/60);
@@ -691,8 +683,8 @@ function openPick(){if(armed())return; /* armed: hold the wave to let it go firs
 $('when').onclick=openPick;
 const after=()=>{$('pick').classList.remove('on');save();if($('sched').classList.contains('on'))openSched();else renderPage();whenTxt()};
 $('pset').onclick=()=>{let h=whIdx('hh')+1;const m=whIdx('mm')*5,pm=whIdx('ap')===1;h=h%12+(pm?12:0);
-  pick(cur).start=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');after()};
-$('pnow').onclick=()=>{delete pick(cur).start;after()};
+  const p=pick(cur),d=new Date();d.setHours(h,m,0,0);if(d.getTime()<Date.now()-60e3)d.setDate(d.getDate()+1);p.start=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');p.at=d.getTime();after()}; /* the next 4:20, today or tomorrow */
+$('pclr').onclick=()=>{const p=pick(cur);delete p.start;delete p.at;after()}; /* it shared an id with the page's own line, so now did nothing (Dec 25) */
 
 /* ---- corners ---- */
 $('out').innerHTML=S.svg('origin','#989288');
