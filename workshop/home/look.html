@@ -117,6 +117,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 </style>
 <script>document.write('<script src="words.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
+<script>document.write('<script src="trim.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
 <body>
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
@@ -516,12 +517,14 @@ function galsDraw(m){const g=(J.gals||[]).map((x,i)=>x?i:-1).filter(i=>i>=0),el=
 $('gals').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const G=J.gals[+b.dataset.g];if(!G||G.seen||!G.keys||G.pos>=G.keys.length||!galOpen(+b.dataset.g))return;SHOW=G;SHOW.wait=1;openOne(G.pos||0,true)});
 /* a window of a gallery has played: it's deleted, and the gallery carries on from the next */
 async function passOne(i){const G=SHOW;if(!G||!G.wait)return;const k=G.keys[i],x=k&&G.shots[k];if(i+1>(G.pos||0))G.pos=i+1;
-  if(x){for(const id of [x.id,x.voice&&x.voice.id])if(id){try{await delPhoto(id)}catch(e){}if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}}delete G.shots[k]}
+  if(x){for(const id of [x.id,x.voice&&x.voice.id])if(id){try{await delPhoto(id)}catch(e){}if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}if(heard[id])URL.revokeObjectURL(heard[id].url);delete heard[id]}delete G.shots[k]}
   if(G.pos>=G.keys.length){const at=J.gals.indexOf(G);if(at>=0)J.gals[at]={seen:1}}save()}
 
 /* ---- the end: "develop", and everything comes up at once, then the showing plays ---- */
 let urls={};
 async function url(id){if(!id)return null;if(urls[id])return urls[id];const b=await get(id);return urls[id]=b?URL.createObjectURL(b):null}
+/* what's played of a voice: the quiet at the ends skipped, long pauses shortened (trim.js); the recording itself is never changed */
+const heard={};async function hear(v){if(!v||!window.referentTrim)return null;if(v.id in heard)return heard[v.id];const b=await get(v.id);return heard[v.id]=b?await referentTrim(b):null}
 function develop(){J.revealed=true;save();reveal=false;$('dev').innerHTML='';render();setTimeout(()=>openOne(0,true),1400)}
 async function showPhotos(slow){
   reveal=false;const ds=[...daysEl.children];
@@ -545,16 +548,16 @@ function closeOne(){quiet();playing=false;oSeq++;$('one').hidden=true;$('oStage'
 async function openOne(i,play){quiet();const seq=++oSeq;playing=!!play;paused1=false;const st=$('oStage');
   if(!$('one').hidden){st.classList.add('out');await new Promise(r=>setTimeout(r,600));if(seq!==oSeq)return}
   oneAt=i;const s=slideShot(i),p=$('oPic');p.innerHTML='';
-  const u=s?await url(s.id):null;if(seq!==oSeq)return;
+  const u=s?await url(s.id):null,hd=s?await hear(s.voice):null;if(seq!==oSeq)return;
   if(u){const im=new Image();im.src=u;im.alt='';p.appendChild(im)}else{const g=document.createElement('div');g.className='gap';p.appendChild(g)}
   $('oDate').textContent=(slideAt(i)?fmtDate(slideAt(i)):'')+(s?' · '+fmtTime(s.t):'');
   $('oNote').textContent=s?s.note:'';
   const v=$('oVoice'),has=!!(s&&s.voice&&window.referentSign);
-  if(has){v.hidden=false;v.innerHTML='<svg viewBox="-50 -25 100 50">'+referentSign.speak(.5,'#7e7971')+'</svg><span>'+mmss(s.voice.ms)+'</span>'}else v.hidden=true;
+  if(has){v.hidden=false;v.innerHTML='<svg viewBox="-50 -25 100 50">'+referentSign.speak(.5,'#7e7971')+'</svg><span>'+mmss(hd?hd.ms:s.voice.ms)+'</span>'}else v.hidden=true;
   $('one').hidden=false;requestAnimationFrame(()=>st.classList.remove('out'));
   if(playing)setTimeout(()=>{if(seq===oSeq)playOne(seq)},700)}
 async function playOne(seq){const s=slideShot(oneAt);
-  if(s&&s.voice){const u=await url(s.voice.id);if(seq!==oSeq)return;
+  if(s&&s.voice){const hd=await hear(s.voice),u=hd?hd.url:await url(s.voice.id);if(seq!==oSeq)return;
     if(u){oAudio=new Audio(u);const sv=$('oVoice').querySelector('svg');
       const step=()=>{if(!oAudio||oAudio.paused)return;const t=performance.now()/1000;sv.innerHTML=referentSign.speak(.45+.4*Math.abs(Math.sin(t*5.3)*Math.sin(t*2.1)),'#f6ecda');oRaf=requestAnimationFrame(step)};
       oAudio.onplay=()=>{cancelAnimationFrame(oRaf);oRaf=requestAnimationFrame(step)};
