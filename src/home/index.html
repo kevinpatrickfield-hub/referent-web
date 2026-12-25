@@ -165,7 +165,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.09',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.10',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -259,7 +259,7 @@ const ftKey=(t=new Date())=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(
 const ftNum=k=>{const [y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
 window.referentFTDay=()=>ftDay();const ftDay=()=>H.ftStart?Math.max(0,ftNum(ftKey())-ftNum(H.ftStart)):0,ftWeek=()=>Math.floor(ftDay()/7),ftIn=()=>{if(!FT()||!H.ftStart)return 0;const [y,m,d]=H.ftStart.split('-').map(Number);return new Date(y,m-1,d)-Date.now()}; /* ftIn: until it begins, in ms: midnight on this phone's own clock */
 const FT_CENTRE_GREY=false; /* true keeps the centre grey after field too (the 3.20 look) */
-const FT_ORDER=['arrive','begin','look','rest','name','ask','flow','droplet','witness','dream','stream','quale']; /* twelve weeks, one stage each (Kevin, Dec 24): arrive, become, notice, know, name, dwell, flow, droplet, witness, dream, stream, quale. Whatever has opened stays open, so there's always time to catch up. Reflect, incense and the cup are there from the start; stream's vote is open to everyone early. Quale's week has the closing talk and no new practice */
+const FT_ORDER=['arrive','begin','look','rest','name','ask','flow','witness','witness','dream','stream','quale']; /* twelve weeks (Kevin, Dec 24): arrive, become, notice, know, name, speak, flow, witness for two weeks (speak with a partner, then echo; Dec 25), dream, stream, quale. Whatever has opened stays open, so there's always time to catch up. Reflect, incense, the cup and droplets are there from the start (droplet was week 8 until Dec 25); stream's vote is open to everyone early. Quale's week has the closing talk and no new practice */
 /* the first Monday of the field test, the same for everyone: 'YYYY-MM-DD', a Monday. '' until Kevin chooses it: each phone then counts from its own first open.
    Before it, a countdown (countdown.js). A phone that had already begun by itself keeps its own start */
 const FT_MONDAY='';
@@ -714,7 +714,7 @@ function ftTitleSign(){const pg=$('ftPage'),sv=pg.querySelector('.ic svg'),t=pg.
 /* field's line of four (Kevin, Dec 24): the school, witness, droplets and stream, each opening its own page; from it, back is field.
    witness opens the practice itself, only once witness is open; the school and droplets are always there; stream is lit once it has opened, or once there are times to vote on */
 window.referentQAName='Quale Academy'; /* the school's name, not final: change it here only */
-window.referentFieldState=k=>k==='witness'?(FT()?ftLit('witness'):window.referentCanGo('witness')):k==='droplet'?(!FT()||ftLit('droplet')):k==='stream'?(FT()&&ftLit('stream'))||window.referentStreamOpen()||referentStream.offered():true; /* stream: its week, or earlier for anyone while there's a time to vote on */
+window.referentFieldState=k=>k==='witness'?(FT()?ftLit('witness'):window.referentCanGo('witness')):k==='stream'?(FT()&&ftLit('stream'))||window.referentStreamOpen()||referentStream.offered():true; /* stream: its week, or earlier for anyone while there's a time to vote on */
 /* witness.js: one of its practices, on this phone */
 let WITFROM=false;window.referentWitnessGo=(way,id)=>{if(opening||!window.referentCanGo('witness'))return;const f=make(WITNESSP);f.ready.then(()=>{try{f.contentWindow.referentWitness(way,id);f.contentDocument.getElementById('name').style.visibility='hidden'}catch(e){}});FTBACK=null;WITFROM=true;referentBk();$('ftPage').classList.remove('on');window.referentGo('witness')};
 /* origin's list opens every stage (Kevin, Dec 24). Those that live in field, and the last week's, are home's own pages: origin fades out, the page comes, and its corner word leads back to origin */
@@ -725,7 +725,7 @@ window.referentFieldGo=(k,el)=>{const back=()=>FROMO?toOrigin():$('ftField').onc
   if(k==='witness'){if(!window.referentFieldState('witness')){const s=el&&el.querySelector('span');if(s){const t=s.textContent,w=FT()?ftWhy('witness'):'';if(!w)return;s.textContent=w;setTimeout(()=>{s.textContent=t},2200)}return}
     ftPage(referentSign.svg('witness','#f6ecda'),'witness','',true);referentWitness.open($('ftPage'));const out=()=>{if(referentWitness.back()){FTBACK=out;referentBk()}else back()};out.word=()=>referentWitness.deep()?'witness':FROMO?'origin':'field';FTBACK=out;return} /* solo · voice · face, and voice's times: witness.js */
   if(k==='reflect'){ftPage(referentSign.svg('reflect','#f6ecda'),'reflect','',true);try{referentField.open($('ftPage'),'r')}catch(e){}FTBACK=back;return} /* reflect (Kevin, Dec 24): the group's questions and notes, and ask · note, first in field's line */
-  if(k==='droplet'){if(!window.referentFieldState('droplet')){const s=el&&el.querySelector('span'),w=ftWhy('droplet');if(s&&w){const t=s.textContent;s.textContent=w;setTimeout(()=>{s.textContent=t},2200)}return} /* week 8 (Dec 24) */ftPage(referentSign.svg('droplet','#f6ecda'),'droplet','',true);referentDrop.open($('ftPage'));FTBACK=back;return} /* its two doors, and the droplet itself: drop.js */
+  if(k==='droplet'){ftPage(referentSign.svg('droplet','#f6ecda'),'droplet','',true);referentDrop.open($('ftPage'));FTBACK=back;return} /* its two doors, and the droplet itself: drop.js */
   if(k==='stream'){ftPage(referentSign.svg('stream','#f6ecda'),'stream','',true);referentStream.open($('ftPage'));FTBACK=back;return} /* its words, and choosing a time for it, are in stream.js */
   if(k==='qa'){ftQAPage();FTBACK=back}};
 /* Quale Academy's page (Kevin, Dec 24), a placeholder for now: its sign just before the name, on the name's line, the line under it, and coming soon. Kevin's drawn flower (quale-flower.svg) is off for now */

@@ -81,6 +81,9 @@ function end(c){over=true;S.heard[c.t.take]=1;delete S.at[c.t.take];delete S.sat
   if(waiting())setTimeout(()=>{if(!over||cur||!shown())return;over=false;look()},4000)} /* another one waiting: the cup stands empty a moment, then fills with it */
 
 document.head.append(css);document.body.append(E);poll();
-window.referentCup={state,next,open,close,sat,back,leave,due:()=>!!S.due,busy:()=>shown(),reset(){stop();drop();S={heard:{},at:{},sat:{},due:null,talks:S.talks,next:S.next};save();tell()}};
+/* a lesson's own talk, once it's out: for witness's page. The one waiting is heard as ever, after an arrive; any other plays at once */
+const talk=l=>S.talks.filter(t=>t.lesson===l).pop();
+function hear(l){const t=talk(l);if(!t||cur||hold)return;open();if(t!==waiting()){over=false;play(t);weeks()}}
+window.referentCup={state,next,has:l=>!!talk(l),hear,open,close,sat,back,leave,due:()=>!!S.due,busy:()=>shown(),reset(){stop();drop();S={heard:{},at:{},sat:{},due:null,talks:S.talks,next:S.next};save();tell()}};
 if(new URLSearchParams(location.search).has('cup'))open(); /* to try it before home has its cup: home/?cup */
 })();
