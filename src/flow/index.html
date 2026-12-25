@@ -157,7 +157,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 #sset{display:flex;flex-direction:column;align-items:center;gap:14px;margin:6px 0 18px}#sset>*{margin-top:0}
 @media (max-height:720px){#pch{top:calc(var(--ny,66vh) + 74px)}} /* a short screen: the choices closer, clear of the corners */
 #rseq i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.21)} /* wander's walk: its name as close under the bars as wonder's names under its dots */
-#rseq i.nm:not(:empty),#rseq .rw:has(i.nm) i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.1)} /* name's sign ends in a line, lower than wonder's dots, so its word sits lower, clear of it (Kevin, Dec 25), and a become beside it keeps level */
+#rseq i.nm:not(:empty),#rseq .rw:has(i.nm) i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.1)} /* name's sign ends in a line, lower than wonder's dots, so its word sits lower, clear of it (Kevin, Dec 25), and a become beside it keeps level; together, the same under the eye */
 #rseq .rw{column-gap:var(--gap,16px)}#rseq{gap:var(--rg,6px)}
 </style><script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
 <body>
@@ -167,7 +167,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
   <div id="go"><div class="big" id="gobig"></div></div>
   <div id="pbox"><div id="pline"></div><div id="seq"></div><div id="total"></div></div>
   <div id="pch"><div id="sizes"></div>
-    <div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div></div>
+    <div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span><span data-v="3">three</span></div></div>
   <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
   <button class="ar" id="prv" aria-label="the flow before"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M11.5 1.5L1.5 12L11.5 22.5" fill="none" stroke="#888075" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button class="ar" id="nxt" aria-label="the next flow"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M1.5 1.5L11.5 12L1.5 22.5" fill="none" stroke="#888075" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -198,7 +198,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script>
 <script>
-const VERSION='0.21';
+const VERSION='0.22';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#49443d', INK='#f6ecda';
 /* ?quick: every minute lasts a second, for testing */
@@ -269,7 +269,7 @@ function blocks(f,size,tog){
   if(f.sizes){b=[];f.sizes[size].g.forEach(g=>{b=b.concat(g);br.push(b.length)});br.pop()}else b=f.b;
   /* no arrive in flow: know carries the sitting; arrive stays the practice of remembering through the day (Kevin, Dec 20) */
   if(!f.arr)b=b.filter(x=>x[0]!=='arrive'); /* wave keeps it (Kevin, Dec 24) */
-  if(tog)b=b.map(x=>x[0]==='wonder'?['witness',x[1]]:x);
+  if(tog)b=b.map(x=>x[0]==='wonder'?['witness',tog===3&&f.n==='wave'&&x[1]===30?47:x[1]]:x); /* three people (tog 3, wave only): receive is longer, for nine turns of 5 */
   return {b,br};
 }
 /* what a block is, for the schedule: a practice by its name (wonder by which of its 7), a become between sits by what you do */
@@ -378,8 +378,8 @@ const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]&&(!FLOWS[st.cur].hide|
 function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.size:p.size,D?D.tog:p.tog);
   if(D){const left=Math.max(0,DAY-(Date.now()-D.t0)),h=Math.floor(left/3600e3),m=Math.floor(left/60e3)%60,n=b.filter((x,j)=>D.done[j]).length;
     $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
-    {const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),D.done[j]?INK:'#59534b')}<i${signOf(x[0],lb[j])==='name'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
-  $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),'#888075')}<i${signOf(x[0],lb[j])==='name'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
+    {const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),D.done[j]?INK:'#59534b')}<i${signOf(x[0],lb[j])==='name'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
+  $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),'#888075')}<i${signOf(x[0],lb[j])==='name'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
 /* the page as it stands: the chosen flow, the first if none was ever chosen */
 function room(){let c=chosenF();if(c<0)c=st.cur=ORDER[0];cur=c;document.body.classList.add('up');renderPage();$('pk').textContent=FLOWS[c].n;whenTxt();
   const k=ORDER.indexOf(c);$('prv').hidden=k<=0;$('nxt').hidden=k===ORDER.length-1;requestAnimationFrame(()=>seqFit())}
@@ -402,6 +402,8 @@ function renderPage(){
   if(p.mv==null)p.mv=0;
   [['who','tog'],['pace','day'],['wp','wp'],['mv','mv']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
+  /* wave can be for three (Kevin, Dec 25), so its row says how many; the other flows say together */
+  {const w=f.n==='wave',e=$('who').children;e[1].textContent=w?'two':'together';e[2].style.display=w?'':'none'}
   /* together matters only where there is wonder to swap for witness */
   $('wp').style.display=f.wit?'':'none';
   $('mv').style.display=f.n==='still · moving'?'':'none'; /* still · moving: walk, stretch or tidy (Kevin, Dec 24); walk unless chosen */
@@ -536,7 +538,11 @@ function backOpen(){const K=st.back;if(!K)return;const it=K.it,A=new Audio(),url
    a soft chime at each change. steps: [minutes, words]; to change the turns, change them here, adding up to its 30 minutes */
 const EYES='look at each other.',A_='partner A speaks. partner B receives.',B_='partner B speaks. partner A receives.';
 const TOG={name:{w:'a word or a few, back and forth. eyes closed.'},ask:{q:'what is another?',steps:[[1,EYES],[7,A_],[7,B_],[7,A_],[7,B_],[1,EYES]]}};
-const turnsOf=(n,lab)=>R&&R.tog&&n==='witness'&&FLOWS[R.f].n==='wave'?TOG[lab]:null;
+/* three people (Kevin, Dec 25): names go round the circle; receive is 3 rounds of 5 minutes each, one speaking and two receiving, 47 minutes with
+   the eye contact. blocks() holds that 47 */
+const ABC=['partner A speaks. B and C receive.','partner B speaks. A and C receive.','partner C speaks. A and B receive.'];
+const TOG3={name:{w:'a word or a few, then the next person, round the circle. eyes closed.'},ask:{q:'what is another?',steps:[[1,EYES],...[...ABC,...ABC,...ABC].map(x=>[5,x]),[1,EYES]]}};
+const turnsOf=(n,lab)=>R&&R.tog&&n==='witness'&&FLOWS[R.f].n==='wave'?(R.tog===3?TOG3:TOG)[lab]:null;
 /* the row beneath: done and under way in white, the one under way underlined */
 function rowTo(i){
     $('rrow').querySelectorAll('.s').forEach((e,j)=>{e.classList.toggle('now',j===i);
@@ -631,7 +637,7 @@ const SIT={
   /* arrive: the bold ring, and a light breathing in the window */
   arrive:(q,t)=>{const b=.5-.5*Math.cos(2*Math.PI*t/10000);return `<circle r="${(6+16*b).toFixed(2)}" fill="${W}" opacity="${(.12+.3*b).toFixed(3)}"/><circle r="32" fill="none" stroke="${W}" stroke-width="5.5"/>`},
   /* become: what you're doing, by name, and a bar loading across; a walk's noticings are windows on it (Kevin, Dec 20) */
-  become:(q,t)=>`<g transform="translate(0 -22) scale(.42)">${S.day('become',W,0)}</g><text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+bar(q,SEC.k)+(R&&R.tog&&FLOWS[R.f].n==='wave'&&SEC.lab==='stretch'?`<text y="36" text-anchor="middle" font-size="5.6" fill="#a69d8f" font-family="-apple-system,Helvetica,sans-serif">choose who is partner A, for what’s next.</text>`:''),
+  become:(q,t)=>`<g transform="translate(0 -22) scale(.42)">${S.day('become',W,0)}</g><text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+bar(q,SEC.k)+(R&&R.tog&&FLOWS[R.f].n==='wave'&&SEC.lab==='stretch'?`<text y="36" text-anchor="middle" font-size="5.6" fill="#a69d8f" font-family="-apple-system,Helvetica,sans-serif">${R.tog===3?'choose who is A, B and C, for what’s next.':'choose who is partner A, for what’s next.'}</text>`:''),
   /* notice: open; the bar shows the time to notice, its windows how many, each filled with a tap */
   notice:(q,t)=>`<g transform="translate(0 -24) scale(.42)">${S.day('notice',W,0)}</g><text text-anchor="middle" font-size="6.2" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${lines(prompt(),28).map((l,i)=>`<tspan x="0" y="${1+i*8}">${esc(l)}</tspan>`).join('')}</text>`+bar(q,SEC.k,30),
   /* know, name, speak and witness: each its own sign, as its own page draws it, finishing over the minutes and breathing slowly
