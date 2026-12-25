@@ -184,5 +184,5 @@ function takes(){const a=of(lesson).sort((x,y)=>y.made-x.made);$('#takes').inner
   document.querySelectorAll('#takes [data-x]').forEach(b=>b.onclick=async()=>{const t=T.find(x=>x.id===b.dataset.x);if(sure!==t.id){sure=t.id;takes();setTimeout(()=>{if(sure===t.id){sure='';if(page==='takes')takes()}},3000);return}sure='';await remove(t);remember();of(lesson).length?takes():go('rec')})}
 
 (async()=>{try{db=await open();T=(await tx('readonly',a=>a.getAll())).filter(t=>t.samples)}catch(e){lost=true}
-  go(location.hash==='#field'?'field':'home');if(location.hash)history.replaceState(null,'',location.pathname+location.search);requestAnimationFrame(frame); /* #field: back from droplet's page */if(words||pending().length)sync()})();
+  const on=words&&window.guideLive&&guideLive.left();if(on)guideLive.open(on,true);else go(location.hash==='#field'?'field':'home');if(location.hash)history.replaceState(null,'',location.pathname+location.search);requestAnimationFrame(frame); /* #field: back from droplet's page */if(words||pending().length)sync()})();
 }

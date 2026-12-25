@@ -7,7 +7,7 @@
 {
 const $=s=>document.querySelector(s),A=()=>window.guideAPI,HOUR=60,ENTER=5,ARRIVE=3,RATE=24000,PART=240000,MIN=6e4;
 const LIMITS={talk:[3,30],practice:[3,60],reflect:[8,40]},PRACTICES=['know','become','notice','name'];
-let S=null,P={talk:10,practice:'know',length:10,words:'',reflect:12},at=0,set=false,on='practice',trouble='',why='',late=0,sending=false,again=false,edited=false,pick=null,past=false,keep=[],hear=null;
+let ending=0,soon=0,S=null,P={talk:10,practice:'know',length:10,words:'',reflect:12},at=0,set=false,on='practice',trouble='',why='',late=0,sending=false,again=false,edited=false,pick=null,past=false,keep=[],hear=null;
 const css=document.createElement('style');css.textContent=`
 #droplet{padding-bottom:calc(60*var(--s))}#droplet .list{max-width:var(--col);margin:0 auto}#droplet .all{margin-left:auto;font-size:calc(24*var(--s));color:var(--grey)}
 #droplet .row6{max-width:var(--col);margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}#droplet .st{display:flex;flex-direction:column;align-items:center;font-size:calc(22*var(--s));color:var(--grey);line-height:1.3}
@@ -18,9 +18,9 @@ const css=document.createElement('style');css.textContent=`
 #droplet .wo{width:min(100%,calc(560*var(--s)));text-align:center;padding:calc(8*var(--s)) 2px;border-bottom:1px solid var(--dim);outline:none;user-select:text;-webkit-user-select:text}#droplet .wo:focus{border-color:var(--ink)}
 #droplet .kp{max-width:var(--col);margin:calc(24*var(--s)) auto 0;padding-top:calc(22*var(--s));border-top:1px solid var(--line);text-align:center}#droplet .kp .ad b{min-width:calc(330*var(--s))}#droplet .kp>button{padding:calc(12*var(--s)) 20px;font-size:calc(25*var(--s))}#droplet .say{color:var(--grey);font-size:calc(20*var(--s));margin-top:calc(6*var(--s))}
 #droplet .rw{display:flex;align-items:center;min-height:calc(76*var(--s));border-top:1px solid var(--line);font-size:calc(22*var(--s));color:var(--grey)}#droplet .rw b{font-weight:400;color:var(--ink);width:calc(330*var(--s))}#droplet .rw span{flex:1}#droplet .rw button{padding:12px 0 12px 24px;font-size:inherit}
-#droplet .br.two{right:calc(18px + 90*var(--s))}#droplet .rw.off b{color:var(--grey)}#droplet .put{display:block;margin:calc(28*var(--s)) auto 0;padding:12px 20px;font-size:calc(25*var(--s))}
+#droplet .br.go{display:flex;padding:0 14px 0 0}#droplet .br.go>*{padding:14px 0 14px calc(26*var(--s));font-size:inherit}#droplet .br.two{right:calc(18px + 90*var(--s))}#droplet .rw.off b{color:var(--grey)}#droplet .put{display:block;margin:calc(28*var(--s)) auto 0;padding:12px 20px;font-size:calc(25*var(--s))}
 #droplet form.wd{max-width:calc(400*var(--s));margin:6vh auto 0}#droplet form.wd input{width:100%;text-align:center;padding:9px 0;border-bottom:1px solid var(--dim);outline:none;user-select:text;-webkit-user-select:text}
-@media(max-width:620px){#droplet .br.two{right:80px}#droplet .hd{margin-bottom:12px}#droplet .all{font-size:17px}#droplet .row6{grid-template-columns:repeat(3,1fr);row-gap:4px}#droplet .st{font-size:15px}#droplet .st i{width:76px;height:min(76px,10dvh);margin-bottom:2px;border-radius:12px}#droplet .st svg{height:min(50px,7dvh)}
+@media(max-width:620px){#droplet .br.two{right:80px}#droplet .br.go span{display:none}#droplet .br.go>*{padding:12px 0 12px 22px}#droplet .hd{margin-bottom:12px}#droplet .all{font-size:17px}#droplet .row6{grid-template-columns:repeat(3,1fr);row-gap:4px}#droplet .st{font-size:15px}#droplet .st i{width:76px;height:min(76px,10dvh);margin-bottom:2px;border-radius:12px}#droplet .st svg{height:min(50px,7dvh)}
 #droplet .ch{margin-top:10px;min-height:0;height:min(158px,23dvh);font-size:16px}#droplet .ch h2{font-size:18px}#droplet .ad{font-size:19px}#droplet .ad b{min-width:92px}#droplet .ad button{width:48px;height:40px;font-size:26px}#droplet .pr{gap:6px;margin:0}#droplet .pr button{padding:4px 12px}#droplet .pr svg{height:28px}#droplet .wo{padding:4px 2px;font-size:16px}
 #droplet .kp{margin-top:8px;padding-top:6px}#droplet .kp .ad b{min-width:190px}#droplet .kp>button{font-size:17px;padding:7px 18px}#droplet .say{font-size:14px;margin-top:2px}#droplet .rw{font-size:15px;flex-wrap:wrap;min-height:56px}#droplet .rw b{width:auto;flex:1}#droplet .rw span{flex:none}#droplet .put{font-size:17px;margin-top:14px}}`;
 document.head.appendChild(css);
@@ -34,7 +34,9 @@ const move=(t,days,mins)=>{const d=new Date(t);d.setDate(d.getDate()+days);d.set
 const begun=()=>!!(S&&S.next&&S.next.on);
 
 /* ---- the service: a change goes a moment after it's made, and what's on the page is never taken back while one is on its way ---- */
-function got(j){if(!j||!Array.isArray(j.past)){trouble='away';return}S=j;trouble='';if(j.next&&!edited&&!sending){P={...j.next.plan};at=j.next.at;set=j.next.state!=='draft'}if(!j.next&&!edited&&!sending)set=false}
+/* one that ends, or begins, shows here by itself */
+function look(j){clearTimeout(soon);const t=j.next&&j.next.state==='set'?j.next.at-Date.now():1/0,w=j.trying||(j.next&&j.next.on)?4000:t<36e5?Math.max(1000,t+800):0;if(w)soon=setTimeout(()=>{if(document.querySelector('#droplet.on'))sending||edited?look(j):load()},w)}
+function got(j){if(!j||!Array.isArray(j.past)){trouble='away';return}S=j;trouble='';look(j);if(j.next&&!edited&&!sending){P={...j.next.plan};at=j.next.at;set=j.next.state!=='draft'}if(!j.next&&!edited&&!sending)set=false}
 const fail=e=>{trouble=e&&e.words?'words':'away'};
 async function load(){try{got(await A().ask('/live/all'))}catch(e){fail(e)}draw();A().home()}
 const send=(path,b)=>A().ask('/live/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
@@ -69,11 +71,11 @@ function draw(){const el=$('#droplet');if(!el||(document.activeElement&&el.conta
   const back='<button class="bl">back</button>',no=S?' no.'+(S.next&&S.next.no||S.no):'',d=pick&&S&&S.past.find(x=>x.n===pick);
   if(trouble==='words'||!A().hasWords()){el.dataset.h='';el.innerHTML=A().head('droplet','droplet')+'<form class="wd"><input type="password" autocomplete="current-password" placeholder="your words" aria-label="your words"></form>'+back;
     el.querySelector('form').onsubmit=e=>{e.preventDefault();const w=e.target.elements[0].value.trim();if(!w)return;A().setWords(w);trouble='';document.activeElement.blur();load()};el.querySelector('.bl').onclick=leave;A().fit(el);return}
-  const h=d?A().head('droplet','droplet no.'+d.no)+choose(d)+back:A().head('droplet',past?'droplets':'droplet'+no).replace(/<\/div>$/,past?'</div>':`<span class="all">${total()}m</span></div>`)+(past?log():plan()+`<button class="br${S&&S.past.length?' two':''}" data-t="1">${S&&S.trying?'go to the short one':'try a short one'}</button>`+(S&&S.past.length?'<button class="br" data-b="1">before</button>':''))+back;
+  const h=d?A().head('droplet','droplet no.'+d.no)+choose(d)+back:A().head('droplet',past?'droplets':'droplet'+no).replace(/<\/div>$/,past?'</div>':`<span class="all">${total()}m</span></div>`)+(past?log():plan()+(S&&S.trying?`<div class="br go"><span>a short one is going</span><button data-t="1" class="w">go back to it</button><button data-e="1">${Date.now()-ending<3000?'touch again to end it':'end it'}</button></div>`:`<button class="br${S&&S.past.length?' two':''}" data-t="1">try a short one</button>`)+(S&&S.past.length&&!S.trying?'<button class="br" data-b="1">before</button>':''))+back;
   if(el.dataset.h===h)return;const f=document.activeElement&&el.contains(document.activeElement)?Object.entries(document.activeElement.dataset).map(([k,v])=>`[data-${k}="${v}"]`).join(''):'',top=el.scrollTop;
   el.dataset.h=h;el.innerHTML=h;bind(el,d);A().fit(el);el.scrollTop=top;if(f){const b=el.querySelector(f);if(b&&!b.disabled)b.focus({preventScroll:true})}}
 function leave(){why='';stop();if(pick){pick=null;draw();return}if(past){past=false;draw();return}A().go('field')}
-function bind(el,d){const each=(q,fn)=>el.querySelectorAll(q).forEach(b=>b.onclick=()=>fn(b.dataset,b));el.querySelector('.bl').onclick=leave;each('[data-b]',()=>{past=true;draw()});each('[data-l]',()=>S.next&&guideLive.open(S.next.n));
+function bind(el,d){const each=(q,fn)=>el.querySelectorAll(q).forEach(b=>b.onclick=()=>fn(b.dataset,b));el.querySelector('.bl').onclick=leave;each('[data-e]',async()=>{if(Date.now()-ending>3000){ending=Date.now();draw();setTimeout(draw,3100);return}ending=0;if(!await guideLive.end(S.trying.n))why='it couldn’t be ended. try again.';load()});each('[data-b]',()=>{past=true;draw()});each('[data-l]',()=>S.next&&guideLive.open(S.next.n));
   each('[data-t]',async()=>{try{if(!S||!S.trying){const j=await send('try',{plan:P});if(!j.ok)throw 0;got(j)}guideLive.open(S.trying.n)}catch(e){why='that didn’t work. try again.';draw()}});
   each('[data-s]',x=>{on=x.s;draw()});
   each('[data-m]',x=>{const v=+x.d,k=x.m;if(k==='day')at=move(at,7*v);else if(k==='time')at=move(at,0,15*v);else if(k==='practice')P.length+=v;else P[k]+=v;change()});
