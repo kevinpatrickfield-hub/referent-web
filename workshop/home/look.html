@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .day.taken{background:var(--dim);border-color:var(--dim)}
 .day.today{border-color:var(--ink)}
 .day .part{position:absolute;left:0;right:0;bottom:0;background:var(--dim);transition:height .9s ease} /* today's windows so far, filling its square from below */
-#gals{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:3}#gals button{width:9px;height:9px;padding:0;background:var(--ink);opacity:.85}#gals button.shut{background:#49443d;opacity:1}#gals button.dark{background:none;border:1.3px solid var(--ink)}#gals button.seen{background:none;border:1.3px solid #49443d;opacity:1;pointer-events:none}#gals button.wait{width:12px;height:12px} /* a gallery complete: a small white square for each, under the days; a tap plays it again (Kevin, Dec 21) */
+#gals{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:3}#gals button{width:9px;height:9px;padding:0;background:var(--ink);opacity:.85}#gals button.shut{background:#49443d;opacity:1}#gals button.dark{background:none;border:1.3px solid var(--ink)}#gals button.seen{background:none;border:1.3px solid #49443d;opacity:1;pointer-events:none}#gals button.wait{width:12px;height:12px;position:relative}#gals button.wait::after{content:"";position:absolute;inset:-16px -3.5px}#gals button.wait:only-child::after{inset:-16px} /* easier to hit; side by side, each keeps to its own half of the gap */ /* a gallery complete: a small white square for each, under the days; a tap plays it again (Kevin, Dec 21) */
 #keep{position:absolute;inset:0;background:#000;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;opacity:0;transition:opacity .9s ease}#keep.on{opacity:1}#keep p{margin:0;color:var(--info);font-size:15px;font-style:italic}#keep .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:330px}#keep .row button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px;color:var(--info);font-size:11px}#keep .row i{display:block;width:34px;height:34px;border:1.5px solid var(--grey);background:var(--dim)}#keep .row button:active i{border-color:var(--ink)}
 .day img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:0;transition:opacity 1.4s ease}
 .day img.in{opacity:1}
@@ -75,14 +75,20 @@ body.fresh #how span{color:var(--ink)}
 /* the photo, then a few spoken words on the same page (Kevin, Dec 21) */
 #nStage{z-index:1}#nPic{position:absolute;left:90px;top:104.5px;width:180px;height:180px;background:#292723;overflow:hidden}#nPic img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity 1.4s ease}#nPic img.gone{opacity:0}
 #nArt{position:absolute;inset:0;width:360px;height:413px;pointer-events:none}
-#nQ{position:absolute;left:0;right:0;top:296px;margin:0;text-align:center;font-size:16px;font-style:italic;color:var(--info);transition:opacity .6s}
-#nLine{position:absolute;left:40px;right:40px;top:330px;height:1px;background:#2d2b26;transition:opacity .6s}#nLine i{display:block;height:1px;width:0;background:var(--ink)}
-#nSpeak{position:absolute;left:180px;top:352px;width:76px;height:38px;transform:translate(-50%,-50%);overflow:visible;transition:all .8s ease}
-#nLen{position:absolute;left:0;right:0;top:372px;margin:0;text-align:center;font-size:12px;color:var(--info);opacity:0;transition:opacity .6s}
-#nHint{position:absolute;left:0;right:0;top:372px;margin:0;text-align:center;font-size:12px;color:#49443d;transition:opacity .6s}
-#notice.kept #nSpeak{top:330px;width:32px;height:16px}#notice.kept #nLen{opacity:1;top:346px}#notice.kept #nQ,#notice.kept #nLine,#notice.kept #nHint,#notice.kept #nMode{opacity:0;pointer-events:none}
-/* talk is the way, in white; type is there to tap, in grey (Kevin, Dec 21) */
-#nMode{position:absolute;left:0;right:0;top:386px;display:flex;justify-content:center;gap:26px;font-size:13px;transition:opacity .6s}#nMode span{padding:6px 8px;color:var(--info)}#nMode .on{color:var(--ink)}
+/* one thing at a time (Kevin, Dec 25: "too crowded", "hard to know what you're choosing"): the question in the window and the choices wide
+   apart under it; once talk is chosen they clear away, and the voice is in the window, with its line and "tap when done" (.rec) */
+#nQ{position:absolute;left:0;right:0;top:183px;margin:0;text-align:center;font-size:16px;font-style:italic;color:var(--info);transition:opacity .6s}
+#nLine{position:absolute;left:40px;right:40px;top:318px;height:1px;background:#2d2b26;opacity:0;transition:opacity .6s}#nLine i{display:block;height:1px;width:0;background:var(--ink)}
+#nSpeak{position:absolute;left:180px;top:194.5px;width:100px;height:50px;transform:translate(-50%,-50%);overflow:visible;opacity:0;transition:all .8s ease}
+#nLen{position:absolute;left:0;right:0;top:208px;margin:0;text-align:center;font-size:12px;color:var(--info);opacity:0;transition:opacity .6s}
+#nHint{position:absolute;left:0;right:0;top:336px;margin:0;text-align:center;font-size:15px;color:#b5ac9c;opacity:0;transition:opacity .6s}
+#notice.rec #nLine,#notice.rec #nHint,#notice.rec #nSpeak{opacity:1}#notice.rec #nQ{opacity:0}
+#notice.pic #nQ{top:290px}#notice.pic #nSpeak{top:300px;width:50px;height:25px} /* the test setting that keeps the photo up: the words under it */
+#notice.kept #nSpeak{opacity:1;width:32px;height:16px}#notice.kept #nLen{opacity:1}#notice.pic.kept #nLen{top:310px}#notice.kept #nQ,#notice.kept #nLine,#notice.kept #nHint,#notice.kept #nMode{opacity:0;pointer-events:none}
+/* talk and type stand equal, neither lit as if already chosen; a tap on the word itself is the choice (Kevin, Dec 25) */
+#nMode{position:absolute;left:50px;right:50px;top:308px;display:flex;font-size:21px;transition:opacity .6s}#nMode button{flex:1;height:76px;color:#b5ac9c;transition:color .2s ease}#nMode button:active{color:var(--ink)}
+#nMode:has(#nSkipV:not([hidden])){left:15px;right:15px} /* room for skip, if it comes back (SKIP) */
+#notice.rec #nMode{pointer-events:none}#notice.rec #nMode button{opacity:0}#notice.rec #nMode #nSkipV{position:absolute;left:50%;top:50px;width:130px;height:46px;transform:translateX(-50%);font-size:15px;opacity:1;pointer-events:auto}
 #notice .btns{display:flex;justify-content:space-between;margin:18px 24px 0}
 #notice .btns button{padding:12px 4px;font-size:15px;letter-spacing:.06em}
 
@@ -111,6 +117,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 </style>
 <script>document.write('<script src="words.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
+<script>document.write('<script src="trim.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
 <body>
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
@@ -146,7 +153,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
     <svg id="nSpeak" viewBox="-50 -25 100 50" aria-hidden="true"></svg>
     <p id="nLen"></p>
     <p id="nHint"></p>
-    <div id="nMode"><span class="on">talk</span><span id="nType">type</span><span id="nSkipV">skip</span></div>
+    <div id="nMode"><button id="nTalk">talk</button><button id="nType">type</button><button id="nSkipV" hidden>skip</button></div>
   </div>
   <p class="ask" hidden>say what is here.</p>
   <textarea id="nIn" maxlength="200" rows="3" autocomplete="off" autocapitalize="none" aria-label="a short note"></textarea>
@@ -412,7 +419,8 @@ function crop(){const vw=video.videoWidth,vh=video.videoHeight;if(!vw||!vh)retur
 let micKeep=null;const dropMic=()=>{if(micKeep){micKeep.getTracks().forEach(t=>t.stop());micKeep=null}};
 function closeCam(){cancelAnimationFrame(vfRaf);if(stream){const a=stream.getAudioTracks().filter(t=>t.readyState==='live');stream.getVideoTracks().forEach(t=>t.stop());micKeep=a.length?new MediaStream(a):null;stream=null}video.srcObject=null;$('cam').hidden=true;$('cam').classList.remove('on');camOpen=false}
 $('cBack').onclick=()=>{closeCam();dropMic();BUSY(false);render()};
-window.referentAway=()=>{if(camOpen&&!pending){closeCam();dropMic();camOpen=false;BUSY(false);render()}}; /* home called it back before a picture was taken: nothing kept, the day still open */
+window.referentAway=()=>{if(pending&&!$('notice').hidden){const h=document.querySelector('.micHelp');if(h)h.remove();closeNotice(true);return} /* leaving by origin's sign after the picture: it's kept, with anything typed (Dec 25) */
+  if(camOpen&&!pending){closeCam();dropMic();camOpen=false;BUSY(false);render()}}; /* home called it back before a picture was taken: nothing kept, the day still open */
 let pending=null;
 press($('camHold'),{ms:SHOT_MS,wait:0,back:300,can:()=>camOpen&&!pending,draw:vfDraw,onHold:take});
 async function take(){
@@ -432,9 +440,9 @@ async function take(){
 }
 
 /* ---- the note: KEEP keeps the words; SKIP leaves none ---- */
-function openNotice(){$('nIn').value='';$('nIn').placeholder='write what is here.'; /* with no microphone the typing page showed nothing at all */$('notice').classList.remove('out','kept','voice');$('notice').hidden=false;
+function openNotice(){$('nIn').value='';$('nIn').placeholder='write what is here.'; /* with no microphone the typing page showed nothing at all */$('notice').classList.remove('out','kept','voice','rec');$('notice').hidden=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>$('notice').classList.add('on')));
-  if(voiceOK())openVoice();else{$('nStage').hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),400)}}
+  if(voiceOK())openVoice();else{HOMESIGN(true);$('nStage').hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),400)}}
 function closeNotice(keep){vWait=false;dropMic();
   const d=pending;pending=null;stopVoice(true);
   if(d&&J.shots[d]&&keep&&!$('nIn').hidden)J.shots[d].note=$('nIn').value.trim().replace(/\s+/g,' ').slice(0,NOTE_MAX);
@@ -451,30 +459,31 @@ const mmss=ms=>{const t=Math.max(1,Math.round(ms/1000));return Math.floor(t/60)+
 /* after the photo (Kevin, Dec 22): the window goes black and the words ask 'say what is here.'; you look up at the thing
    itself, and nothing records until a tap. The photo isn't seen again until the gallery. A test switch keeps it on
    screen while speaking (referent-dev-photo), to compare. TAP_TO_SPEAK off would record straight away, as before */
+const SKIP=false; /* no skip (Kevin, Dec 25): talk or type. Someone with nothing to say leaves by origin's sign, and the picture is kept. true puts it back */
+const HOMESIGN=on=>{try{parent!==window&&parent.referentBusy&&parent.referentBusy(!on)}catch(e){}};
 const TAP_TO_SPEAK=true,photoStays=()=>{try{return localStorage.getItem('referent-dev-photo')==='1'}catch(e){return false}};
-let vWait=false;
-async function openVoice(){
+let vWait=false;$('nSkipV').hidden=!SKIP;
+async function openVoice(){vEnding=false; /* it stayed on after talking once, so type and skip did nothing at the next picture (Dec 25) */HOMESIGN(true);
   const sh=J.shots[pending],st=$('nStage');st.hidden=false;$('nIn').hidden=true;
   const pic=$('nPic');pic.innerHTML='';const u=sh&&sh.id&&photoStays()?await url(sh.id):null;if(u){const im=new Image();im.src=u;im.alt='';pic.appendChild(im)}
-  pic.style.background=u?'':'#000';
-  if(TAP_TO_SPEAK){drawCorners($('nC'),180,194.5,89,24,'#49443d',2.5);$('nLine').firstChild.style.width='0';$('nLen').textContent='';$('nSpeak').innerHTML=referentSign.speak(.08,'#49443d');
-    $('nHint').textContent='tap to begin';vWait=true;return}
+  pic.style.background=u?'':'#000';$('notice').classList.toggle('pic',!!u);
+  if(TAP_TO_SPEAK){drawCorners($('nC'),180,194.5,89,24,'#49443d',2.5);$('nLine').firstChild.style.width='0';$('nLen').textContent='';$('nSpeak').innerHTML='';$('nHint').textContent='';vWait=true;return}
   startVoice()}
-async function startVoice(){vWait=false;const st=$('nStage');
+async function startVoice(){vWait=false;const st=$('nStage'),me=pending;$('notice').classList.add('rec');
   drawCorners($('nC'),180,194.5,89,24,'#f6ecda',2.5);$('nLine').firstChild.style.width='0';$('nLen').textContent='';
   $('nSpeak').innerHTML=referentSign.speak(.08,'#49443d');
-  const n=J.voiceN||0;$('nHint').textContent=n<3?'tap when done':'';
+  $('nHint').textContent='tap when done';
   vSpoke=false;vEnding=false;vChunks=[];
   if(micKeep&&micKeep.getAudioTracks().some(t=>t.readyState==='live')){vStream=micKeep;micKeep=null}
-  else{const m=await referentSign.micOr({write:'write instead',back:'leave it without words'});vStream=m.st||null;if(m.way==='back'){closeNotice(false);return}}
+  else{const m=await referentSign.micOr({write:'write instead',back:'leave it without words'});if(!me||pending!==me){m.st&&m.st.getTracks().forEach(t=>t.stop());return} /* left while the microphone was opening */vStream=m.st||null;if(m.way==='back'){closeNotice(false);return}}
   if(!vStream||!pending){if(!pending)return;st.hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),100);return} /* no microphone: type instead */
   const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
   try{vRec=new MediaRecorder(vStream,type?{mimeType:type}:undefined)}catch(e){vRec=new MediaRecorder(vStream)}
   vRec.ondataavailable=e=>{if(e.data&&e.data.size)vChunks.push(e.data)};
   vRec.onstop=()=>{const f=vDone;vDone=null;f&&f()};
-  vRec.start(500);vMeter=referentSign.meter(vStream);vT0=performance.now();vQuiet=vT0;
+  vRec.start(500);HOMESIGN(false);vMeter=referentSign.meter(vStream);vT0=performance.now();vQuiet=vT0;
   const tick=t=>{if(!vRec)return;const lv=vMeter.level(),el=t-vT0;
-    if(lv>.35){if(!vSpoke){vSpoke=true;$('nHint').textContent=(J.voiceN||0)<3?'tap when done':''}vQuiet=t}
+    if(lv>.35){if(!vSpoke)vSpoke=true;vQuiet=t}
     $('nSpeak').innerHTML=referentSign.speak(Math.max(.08,lv),vSpoke?'#f6ecda':'#49443d');
     $('nLine').firstChild.style.width=(100*Math.min(1,el/VOICE_MAX)).toFixed(2)+'%';
     if(el>=VOICE_MAX||(vSpoke&&t-vQuiet>QUIET_END)){endVoice();return}
@@ -489,13 +498,14 @@ function endVoice(){if(vEnding||!vRec)return;vEnding=true;const said=vSpoke,ms=p
   vDone=async()=>{const blob=new Blob(vChunks,{type:(vChunks[0]&&vChunks[0].type)||'audio/mp4'});const sh=d&&J.shots[d];
     if(sh&&blob.size){const id=(sh.id||(today()+'-'+Date.now()))+'-v';try{await put(id,blob);sh.voice={id,ms:Math.round(ms)}}catch(e){}}
     J.voiceN=(J.voiceN||0)+1;save();
-    $('nLen').textContent=mmss(ms);$('nSpeak').innerHTML=referentSign.speak(.5,'#7e7971');drawCorners($('nC'),180,194.5,89,24,'#49443d',2.5);$('notice').classList.add('kept');
+    $('nLen').textContent=mmss(ms);$('nSpeak').innerHTML=referentSign.speak(.5,'#7e7971');drawCorners($('nC'),180,194.5,89,24,'#49443d',2.5);$('notice').classList.remove('rec');$('notice').classList.add('kept');
     setTimeout(()=>{if(pending===d)closeNotice(false)},1800)};
   cancelAnimationFrame(vRaf);if(vMeter){vMeter.close();vMeter=null}
   try{vRec.stop()}catch(e){const f=vDone;vDone=null;f&&f()}vRec=null;if(vStream){vStream.getTracks().forEach(t=>t.stop());vStream=null}}
 $('nSkipV').addEventListener('click',e=>{e.stopPropagation();if(vEnding)return;vWait=false;stopVoice(true);closeNotice(false)});
+$('nTalk').addEventListener('click',e=>{e.stopPropagation();if(vWait)startVoice()});
 $('nType').addEventListener('click',e=>{e.stopPropagation();if(vEnding)return;vWait=false;stopVoice(true);$('nStage').hidden=true;const t=$('nIn');t.placeholder='write what is here.';t.hidden=false;t.focus()});
-document.addEventListener('click',e=>{if($('notice').hidden||$('nStage').hidden||$('notice').classList.contains('kept')||e.target.closest('#nMode'))return;if(vWait){startVoice();return}if(vRec)endVoice();else if(pending&&!vStream)closeNotice(false)});
+document.addEventListener('click',e=>{if($('notice').hidden||$('nStage').hidden||$('notice').classList.contains('kept')||e.target.closest('#nMode'))return;if(vRec&&performance.now()-vT0>700)endVoice()}); /* only the words choose; a double tap on talk doesn't end it */
 $('nKeep').hidden=true;$('nSkip').hidden=true; /* just the words and enter (Kevin, Dec 19) */$('nKeep').onclick=()=>closeNotice(true);
 $('nSkip').onclick=()=>closeNotice(false);
 $('nIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();closeNotice(true)}});
@@ -507,12 +517,14 @@ function galsDraw(m){const g=(J.gals||[]).map((x,i)=>x?i:-1).filter(i=>i>=0),el=
 $('gals').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const G=J.gals[+b.dataset.g];if(!G||G.seen||!G.keys||G.pos>=G.keys.length||!galOpen(+b.dataset.g))return;SHOW=G;SHOW.wait=1;openOne(G.pos||0,true)});
 /* a window of a gallery has played: it's deleted, and the gallery carries on from the next */
 async function passOne(i){const G=SHOW;if(!G||!G.wait)return;const k=G.keys[i],x=k&&G.shots[k];if(i+1>(G.pos||0))G.pos=i+1;
-  if(x){for(const id of [x.id,x.voice&&x.voice.id])if(id){try{await delPhoto(id)}catch(e){}if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}}delete G.shots[k]}
+  if(x){for(const id of [x.id,x.voice&&x.voice.id])if(id){try{await delPhoto(id)}catch(e){}if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}if(heard[id])URL.revokeObjectURL(heard[id].url);delete heard[id]}delete G.shots[k]}
   if(G.pos>=G.keys.length){const at=J.gals.indexOf(G);if(at>=0)J.gals[at]={seen:1}}save()}
 
 /* ---- the end: "develop", and everything comes up at once, then the showing plays ---- */
 let urls={};
 async function url(id){if(!id)return null;if(urls[id])return urls[id];const b=await get(id);return urls[id]=b?URL.createObjectURL(b):null}
+/* what's played of a voice: the quiet at the ends skipped, long pauses shortened (trim.js); the recording itself is never changed */
+const heard={};async function hear(v){if(!v||!window.referentTrim)return null;if(v.id in heard)return heard[v.id];const b=await get(v.id);return heard[v.id]=b?await referentTrim(b):null}
 function develop(){J.revealed=true;save();reveal=false;$('dev').innerHTML='';render();setTimeout(()=>openOne(0,true),1400)}
 async function showPhotos(slow){
   reveal=false;const ds=[...daysEl.children];
@@ -536,16 +548,16 @@ function closeOne(){quiet();playing=false;oSeq++;$('one').hidden=true;$('oStage'
 async function openOne(i,play){quiet();const seq=++oSeq;playing=!!play;paused1=false;const st=$('oStage');
   if(!$('one').hidden){st.classList.add('out');await new Promise(r=>setTimeout(r,600));if(seq!==oSeq)return}
   oneAt=i;const s=slideShot(i),p=$('oPic');p.innerHTML='';
-  const u=s?await url(s.id):null;if(seq!==oSeq)return;
+  const u=s?await url(s.id):null,hd=s?await hear(s.voice):null;if(seq!==oSeq)return;
   if(u){const im=new Image();im.src=u;im.alt='';p.appendChild(im)}else{const g=document.createElement('div');g.className='gap';p.appendChild(g)}
   $('oDate').textContent=(slideAt(i)?fmtDate(slideAt(i)):'')+(s?' · '+fmtTime(s.t):'');
   $('oNote').textContent=s?s.note:'';
   const v=$('oVoice'),has=!!(s&&s.voice&&window.referentSign);
-  if(has){v.hidden=false;v.innerHTML='<svg viewBox="-50 -25 100 50">'+referentSign.speak(.5,'#7e7971')+'</svg><span>'+mmss(s.voice.ms)+'</span>'}else v.hidden=true;
+  if(has){v.hidden=false;v.innerHTML='<svg viewBox="-50 -25 100 50">'+referentSign.speak(.5,'#7e7971')+'</svg><span>'+mmss(hd?hd.ms:s.voice.ms)+'</span>'}else v.hidden=true;
   $('one').hidden=false;requestAnimationFrame(()=>st.classList.remove('out'));
   if(playing)setTimeout(()=>{if(seq===oSeq)playOne(seq)},700)}
 async function playOne(seq){const s=slideShot(oneAt);
-  if(s&&s.voice){const u=await url(s.voice.id);if(seq!==oSeq)return;
+  if(s&&s.voice){const hd=await hear(s.voice),u=hd?hd.url:await url(s.voice.id);if(seq!==oSeq)return;
     if(u){oAudio=new Audio(u);const sv=$('oVoice').querySelector('svg');
       const step=()=>{if(!oAudio||oAudio.paused)return;const t=performance.now()/1000;sv.innerHTML=referentSign.speak(.45+.4*Math.abs(Math.sin(t*5.3)*Math.sin(t*2.1)),'#f6ecda');oRaf=requestAnimationFrame(step)};
       oAudio.onplay=()=>{cancelAnimationFrame(oRaf);oRaf=requestAnimationFrame(step)};
@@ -572,7 +584,7 @@ press($('again'),{ms:AGAIN_MS,wait:0,back:300,draw:p=>{againP=p;drawCorners($('a
 /* ---- the name goes home; the ? opens the pages ---- */
 /* the words never take you out; only the symbol does (Kevin, Dec 19) */
 const HOW=[['1 · Look','Each day, press and hold the screen, and the camera opens. Hold again: as the corners close in, the photo is taken.'],
-  ['2 · Notice','Then say what is here, in a few words, or skip.'],
+  ['2 · Notice','Then say what is here, in a few words.'],
   ['3 · Let it go',FT?'You won\'t see the photos. After 7 full days, they make a gallery.':'You won\'t see the photos. Every 7 full days make a gallery, and after 21 days all 3 open.'],
   ['4 · Watch','Play a gallery when you like. It plays through once, with what you said, and each window is deleted as it passes.']];
 const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, one meeting.</p><p><b>unseen</b> — so you look at the world, not the picture.</p><p><b>3 days</b> — long enough to forget, and see again.</p></div>';

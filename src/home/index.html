@@ -131,6 +131,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
         <button id="tDrop">try drops, with your voice</button>
         <button id="tPair">witness for two</button>
         <button id="tDreamOpen">open dream</button>
+        <button id="tDreamNight"></button>
         <span class="nm tSamH">sample gallery</span><span><button class="tSam" data-c="7">7 s</button> <button class="tSam" data-c="10">10 s</button> <button class="tSam" data-c="20">20 s</button></span>
         <div id="tVers"></div>
       </div>
@@ -166,7 +167,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.21',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.28',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -564,7 +565,7 @@ const resetAll=async dreams=>{
   Object.values(frames).forEach(f=>f.remove());for(const k in frames)delete frames[k];
   const mine=['referent-home','referent-flow-1','referent-timer-','referent-gather-'].concat(dreams?['referent-dream-']:[]);
   try{Object.keys(localStorage).filter(k=>mine.some(p=>k.startsWith(p))&&(dreams||!k.startsWith('referent-dream-'))).forEach(k=>localStorage.removeItem(k))}catch(e){}
-  for(const n of ['referent-home-look','referent-home-ft-look','referent-gather-letters'].concat(dreams?['referent-dream']:[]))try{indexedDB.deleteDatabase(n)}catch(e){}
+  for(const n of ['referent-home-look','referent-home-ft-look','referent-gather-letters','referent-flow-1-voice'].concat(dreams?['referent-dream']:[]))try{indexedDB.deleteDatabase(n)}catch(e){}
   H={all:false,tester:false,m377:1};ftOn();if(H.ft)H.first=1;save();referentResearch.reset();ftFresh();drawSigns();ftLabel();$('tResetAsk').hidden=true;$('tReset').hidden=false;$('test').hidden=true;if(firstOn()){delete H.open;opening=false;$('ftPage').classList.remove('on');render();firstGo();return}window.referentHome()};
 $('tResetYes').onclick=()=>resetAll(false);$('tResetDreams').onclick=()=>resetAll(true);
 $('tMore').onclick=()=>{const b=$('tMoreBox');b.hidden=!b.hidden;$('tMore').setAttribute('aria-expanded',String(!b.hidden));$('tMore').textContent=b.hidden?'more settings':'fewer settings'};
@@ -580,7 +581,7 @@ const night=referentNight({H:()=>H,save,dev,ready:asked,open:()=>window.referent
   hide:()=>{if(frames.dream)frames.dream.classList.remove('on');$('out').classList.remove('on');delete H.open;save();render()},
   fallback:()=>{opening=false;open(DREAMP)},
   home:()=>{render();referentResearch.offer('open')}});
-window.referentDreamMode=night; /* dream's about card and its own page: the words, the closed eye and the hold (Dec 24) */
+window.referentDreamMode=night; /* the words of the night, for dream's about card and its book */
 const intoDream=fn=>{window.referentGo('dream');make(DREAMP).ready.then(()=>{const w=frames.dream&&frames.dream.contentWindow;try{w&&w[fn]&&w[fn]()}catch(e){}})};
 /* dream opens last, with flow and carry (Dec 22: too much at once before then). Whoever already uses it keeps it: dream mode was ever switched on here, or a dream is saved. Dream's storage is only read */
 /* ---- bloom (Kevin, Dec 22). arriveDays: full days of arrive that open it (one). The live Sunday, droplet, is droplet.js ---- */
@@ -616,6 +617,7 @@ window.referentTalk=()=>referentDroplet.page();window.referentTalkWhen=()=>refer
 $('tInvite').onclick=()=>{$('test').hidden=true;referentDroplet.invited()};
 $('tPair').onclick=()=>{location.href='pair.html'}; /* witness for two (Dec 23): two phones, a shared word, live voices while held */
 $('tDrop').onclick=()=>{$('test').hidden=true;referentDroplet.tryDrop()};
+{const b=$('tDreamNight'),say=()=>{b.textContent=night.force()?'dream: it’s night now':'dream: night from 7pm'};say();b.onclick=()=>{night.force(!night.force());say()}} /* to try the hold at the center by day; back to the clock when the app is next opened */
 $('tDreamOpen').onclick=()=>{H.kept=H.kept||{};H.kept.dream=1;save();$('tDreamOpen').textContent='dream is open';try{const o=frames.orient;o&&o.contentWindow.render()}catch(e){}}; /* if dream closed on a phone that had it (Dec 22): open it again, and it stays open */
 /* what opens a grey thing (Kevin, Dec 22): a tap on any grey name says, in one line, what opens it. Each line is built
    from the same checks that do the opening, so they can't disagree; '' when it's open */
@@ -759,7 +761,6 @@ function ftCupLoad(){if(!FT()||window.referentCup||$('cupjs'))return;const a=doc
 const FT_FLOW_SCALE=1.15; /* flow's wave: today's sine, a little larger, wider and taller together */
 const ftFlowSvg=()=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><g transform="scale(${FT_FLOW_SCALE})">${referentSign.g('flow','#f6ecda').replace(/stroke-width="5"/g,`stroke-width="${(5/FT_FLOW_SCALE).toFixed(3)}"`)}</g></svg>`; /* flow from signs.js, a little larger, the same line */
 function ftDreamOpen(){return FT()&&(ftDay()>=FT_DREAM_DAY||((read('referent-dream-1')||{}).dreams||[]).some(d=>!d.pretend&&!d.test))} /* or once a dream has been kept: nothing closes */
-const ftDreamRests=()=>!H.all&&night.when()==='day'; /* open, but grey from noon until 7pm; a touch does nothing until it's white again (Kevin, Dec 25) */
 const ftTopState={
   dream:()=>H.all||ftDreamOpen()?'':ftWhy('dream'),
   quale:()=>ftLit('quale')?'':ftWhy('quale'), /* the flower stays closed until the last week */
@@ -768,7 +769,7 @@ const ftTopState={
 let ftTopDrawn=false;
 function ftTop(){if(!FT())return;const t=$('ftTop');
   if(!ftTopDrawn){ftTopDrawn=true;$('ftDream').innerHTML=referentSign.svg('dream','#f6ecda')+'<span class="nm"></span>';$('ftFlow').innerHTML=ftFlowSvg()+'<span class="nm"></span>';$('ftQA').innerHTML=`<svg viewBox="-50 -50 100 100" aria-hidden="true">${referentSign.academy('#f6ecda',0,.74)}</svg><span class="nm"></span>`} /* the top row (Kevin, Dec 24): dream, flow in the middle, Quale Academy on the right, each above one of the bottom row */
-  [['ftDream','dream'],['ftFlow','flow']] /* droplets moved into field (Kevin, Dec 24): the top row is dream and flow */.concat([['ftQA','quale']]).forEach(([id,n])=>$(id).classList.toggle('dim',!!ftTopState[n]()||n==='dream'&&ftDreamRests()));
+  [['ftDream','dream'],['ftFlow','flow']] /* droplets moved into field (Kevin, Dec 24): the top row is dream and flow */.concat([['ftQA','quale']]).forEach(([id,n])=>$(id).classList.toggle('dim',!!ftTopState[n]()));
   ftTopPlace()}
 /* the field test's home (Kevin, Dec 24): the star near the middle of the screen, a little below (dn, Dec 24), the seven moved down together as one
    piece; the top row as far above the star as the bottom row is below it. Where the top row would meet the phone's clock,
@@ -789,7 +790,7 @@ function ftLayout(){const de=document.documentElement.style,r=$('ftRow'),t=$('ft
   r.style.top=((botY-y0)/k).toFixed(2)+'px';t.style.top=((topY-y0)/k).toFixed(2)+'px'}
 window.addEventListener('resize',()=>{if(FT()){ftTop();referentCountdown.place()}});
 /* only what's white on home answers a touch (Kevin, Dec 25); the weeks are on origin's list */
-{$('ftDream').onclick=()=>{if(ftTopState.dream()||ftDreamRests())return;if(night.first()){night.read();window.referentLesson('dream')}else window.referentGo('dream')}; /* its about card first, until one whole night has been done (Kevin, Dec 24: "so they have to encounter that") */
+{$('ftDream').onclick=()=>{if(ftTopState.dream())return;if(night.first()){night.read();window.referentLesson('dream')}else window.referentGo('dream')}; /* the dream book, at any hour, its sign always the closed eye (Kevin, Dec 25); its about card the first time (Kevin, Dec 24: "so they have to encounter that") */
  $('ftFlow').onclick=()=>{if(ftTopState.flow())return;window.referentGo('flow')};
  $('ftQA').onclick=()=>{if(ftTopState.quale())return;FTBACK=null;FROMO=false;ftQAPage()}}
 const ftWhy=id=>{const w=FT_ORDER.indexOf(id);if(w<0||ftLit(id)||(id==='ask'&&askKept()))return '';if(id==='arrive')return '';const n=w*7-ftDay();return n===1?'opens tomorrow':n<=7?'opens '+new Date(Date.now()+n*864e5).toLocaleDateString('en-US',{weekday:'long'}).toLowerCase():'week '+(w+1)}; /* grey, under a practice not yet open ("opens monday", then "week 5") */

@@ -13,15 +13,15 @@
    "not yet", under the intention, goes back home with no night recorded. In the morning, origin's sign, bottom right, goes to origin when there's no dream to tell.
    A tap on origin opens its lessons at any hour, as always, and by day a hold does nothing, so a sit or an evening reflect is never in its way.
 
-   Dream's own page (Dec 24) is a second way in, with the closed eye and one line under it, saying what the hour is for: it opens at 7pm; at night, hold and
-   the lid lifts and you go in to the intention; until noon, hold and you tell a dream, for a morning after a night the eye was never closed.
+   This is the only way in and out (Kevin, Dec 25). Dream's sign on home, always the closed eye, is the dream book, at any hour: there you read, interpret, and tell a dream
+   after a night the eye was never closed. The book says how to hold origin.
 
    What it keeps is one key in the home's own storage, H.dm = {on, shut, wake, whole, read}: whole, once a night closed at bedtime has been opened by telling
-   its dream; read, once dream's about card has been opened from home. Until both, dream's sign on home opens the card first. It never writes dream's storage: dream's own page does that */
+   its dream; read, once dream's about card has been opened from home: the first touch of dream's sign opens the card, and every one after it the book. It never writes dream's storage: dream does that */
 window.referentNight=function(app){
 const INTENT=['I will wake up','inside my dream.'],HOW='Say your intention 3 times out loud:'; /* the intention, in its two lines, and the small line above it (Kevin, Dec 24: waking in the dream tonight, and in this one; before it, 'when I’m dreaming, I will know I’m dreaming' and 'am i dreaming?'): change the words here. They come up while you hold at bedtime, above the eye, clear of the hand, and stay inside until the eye closes */
-const HOLD=3000,NIGHT=19,MORNING=5,NOON=12,LEFT=90000; /* the hold; the hours: night, morning, and when the morning is over; and how long an open eye waits at night before it closes by itself */
-const SAY={day:`opens at ${NIGHT-12}pm.`,bed:'tap and hold right before going to bed.',wake:'tap and hold upon waking.',about:'Tap and hold upon waking to record your dream. Come back later to unravel it.'}; /* Kevin's words, Dec 24: on the about card, under the eye on dream's page, and under the closed eye in the morning */
+const HOLD=3000,NIGHT=19,MORNING=5,LEFT=90000; /* the hold; the hours: night and morning; and how long an open eye waits at night before it closes by itself */
+const SAY={bed:`From ${NIGHT-12}pm, tap and hold the center of home for 7 seconds, right before going to bed.`,wake:'tap and hold upon waking.',about:'Tap and hold upon waking to record your dream. Come back later to unravel it.'}; /* Kevin's words, Dec 24 and 25: on the about card and in the book, and under the closed eye in the morning. The 7 seconds are ENTER, below */
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)},ez=t=>.5-.5*Math.cos(Math.PI*cl(t));
 const centre=document.getElementById('centre'),stage=document.getElementById('stage');
 const st=document.createElement('style');st.textContent=`
@@ -46,8 +46,8 @@ words.innerHTML=ask.innerHTML=`<small>${HOW}</small>${INTENT.join('<br>')}`;hint
 const dm=()=>app.H().dm||{};
 const set=o=>{app.H().dm=Object.assign({},dm(),o);app.save()};
 const may=()=>app.ready()&&app.open(); /* dream has opened */
-/* what the hour is for: bed (unlocked in the test settings, at any hour), wake or day */
-const when=()=>{const h=new Date().getHours();return h>=NIGHT||h<MORNING||app.dev()?'bed':h<NOON?'wake':'day'},late=()=>when()==='bed';
+/* bedtime, by the clock alone: having everything unlocked doesn't open the night by day (Kevin, Dec 25). To try it at another hour, the test settings can say it's night, until the app is next opened */
+let force=false;const late=()=>{const h=new Date().getHours();return force||h>=NIGHT||h<MORNING};
 /* closed at night, it stays closed until it's opened. A night it was never closed leaves the morning as it is. on 0: switched off, back when there was a switch */
 const closed=()=>{const m=dm();return m.on!==0&&(m.shut||0)>(m.wake||0)};
 
@@ -123,7 +123,7 @@ const faint=k=>{if(k==null){around.forEach(([e])=>{e.style.opacity=e.style.trans
 
 /* ---- the four movements, in seconds ---- */
 const OPEN=3.5,REST=1.2,ZOOM=5,OPENED=OPEN+REST+ZOOM;
-const WHOLE=2.8,DRAW=3.2,ENTER=WHOLE+DRAW,DUSK=ENTER+5.4,WORDS=ENTER+4.8,CLOSED=12; /* ENTER: how long origin is held to go in. From there it carries you */
+const WHOLE=3.3,DRAW=3.7,ENTER=WHOLE+DRAW,DUSK=ENTER+5.4,WORDS=ENTER+4.8,CLOSED=12; /* ENTER: how long origin is held to go in, 7 seconds (Kevin, Dec 25). From there it carries you */
 const morningAt=t=>{const u=t-OPEN-REST;if(t<OPEN)eye(t/OPEN,t/OPEN);else eye(1,1,Math.exp(Math.log(IN)*Math.pow(sm(0,ZOOM,u),2)),LIFT*sm(-REST,ZOOM*.6,u))};
 const enterAt=t=>{if(t<WHOLE)whole(t/WHOLE);else if(t<ENTER)gather((t-WHOLE)/DRAW);else{const a=Math.log(POINT/(IR*E)),e=sm(0,5,t-ENTER);iris(Math.exp(a+(Math.log(IN)-a)*e*e),ez((t-ENTER)/1.6))}};
 const closeAt=t=>{const e=1-sm(1,6.5,t);eye(1-ez((t-7.6)/3.5),1-sm(9.8,12,t),Math.exp(Math.log(IN)*e*e),0,sm(4.6,6.6,t))};
@@ -139,10 +139,10 @@ let notH=0;function notYet(on){clearTimeout(notH);not.classList.toggle('on',on);
 const intend=on=>ask.classList.toggle('on',on);
 
 /* a press that grows while held and draws back when let go: draw(p) each frame, done() at the end, undone() if let go */
-function press(draw,done,undone,hold=HOLD,w=window){const me=++run;let up=false,p=0,t=0,last=performance.now();
+function press(draw,done,undone,hold=HOLD){const me=++run;let up=false,p=0,t=0,last=performance.now();
   /* only lifting the finger lets go: iPhone can cancel a long press (pointercancel) with the finger still down, and the hold carries on. Leaving the app lets go too */
-  const ev=['pointerup','touchend'],away=()=>{if(document.hidden)lift()},lift=()=>{up=true;ev.forEach(e=>w.removeEventListener(e,lift));document.removeEventListener('visibilitychange',away)};
-  ev.forEach(e=>w.addEventListener(e,lift)); /* w: the page the finger is on, home or dream's own */document.addEventListener('visibilitychange',away);
+  const ev=['pointerup','touchend'],away=()=>{if(document.hidden)lift()},lift=()=>{up=true;ev.forEach(e=>removeEventListener(e,lift));document.removeEventListener('visibilitychange',away)};
+  ev.forEach(e=>addEventListener(e,lift));document.addEventListener('visibilitychange',away);
   const step=n=>{if(me!==run)return;const d=Math.min(50,n-last);last=n;t+=d;
     if(up)p=Math.max(0,p-d/(hold*.45));else if(t>250)p=Math.min(1,p+d/hold); /* the first quarter second is still, so a tap stays a tap */
     draw(p);if(p>=1){done();return}if(up&&p<=0){undone();return}requestAnimationFrame(step)};requestAnimationFrame(step)}
@@ -158,24 +158,12 @@ centre.addEventListener('pointerdown',()=>{held=false;if(!canHold())return;state
     if(held){faint(1-ez(t/WHOLE));paint(()=>enterAt(t));intend(t>WHOLE*.6)}document.body.classList.toggle('nighting',t>.24)},
    ()=>night(),()=>{state='off';cover(false);if(quiet&&!held)centre.click();quiet=false;held=false},ENTER*1000)});
 centre.addEventListener('click',e=>{if(held){held=false;e.stopImmediatePropagation();e.preventDefault()}},true); /* letting go of a hold isn't a tap: the lessons stay shut */
-async function night(eyeUp){state='dusk';cover(true);corner(false);intend(false);
-  if(eyeUp)await play((OPENED-OPEN)*1000,p=>{const t=mix(OPEN,OPENED,p);paint(()=>morningAt(t));if(t>=OPENED-.6)words.classList.add('on')}); /* from dream's page: through the pupil, as in the morning */
-  else await play((DUSK-ENTER)*1000,p=>{const t=mix(ENTER,DUSK,p);paint(()=>enterAt(t));if(t>=WORDS)words.classList.add('on')});
+async function night(){state='dusk';cover(true);corner(false);intend(false);
+  await play((DUSK-ENTER)*1000,p=>{const t=mix(ENTER,DUSK,p);paint(()=>enterAt(t));if(t>=WORDS)words.classList.add('on')});
   state='night';paint(rim);notYet(true);clearTimeout(idle);idle=setTimeout(()=>{if(state==='night')closing(0)},LEFT)}
 /* back out of the pupil, and the lid closes. The second hold is its first 3 seconds, at the same pace, so letting go takes you back in */
 function closing(t0){state='closing';clearTimeout(idle);words.classList.remove('on');corner(false);words.style.transition=words.style.opacity='';play((CLOSED-t0)*1000,p=>paint(()=>closeAt(t0+p*(CLOSED-t0)))).then(shut)}
 function shut(){clearTimeout(idle);run++;hurry=null;state='shut';cover(true);words.style.transition=words.style.opacity='';words.classList.remove('on');paint(()=>eye(0,0));corner(false);set({on:1,shut:Date.now()});app.load().then(w=>{try{w.dreamSlept&&w.dreamSlept()}catch(e){}})}
-
-/* ---- dream's own page ---- the eye is drawn by the page, from here, so it's the same eye in the same place when the hold takes it over */
-const onPage=on=>{try{app.frame().document.body.classList.toggle('held',on)}catch(e){}};
-function hold(w){const m=when();if(state!=='off'||m==='day'||!may()||app.H().open!=='dream')return;state='hold';fit();let on=false;
-  press(p=>{if(p>0&&!on){on=true;paint(()=>eye(0,0));box.style.background='none';box.hidden=false;document.body.classList.add('nighting');onPage(true);app.load()}
-    if(on){paint(()=>morningAt(p*OPEN));if(m==='bed')intend(p>.1)}},
-   ()=>{cover(true);app.hide();setTimeout(()=>onPage(false),900);if(m==='bed')night(true);else tell(OPEN)},
-   ()=>{state='off';onPage(false);cover(false);hm.classList.add('away')},m==='bed'?ENTER*1000:OPEN*1000,w)}
-/* the closed eye as an svg, and where it goes on the screen */
-function closedEye(){if(state==='off')fit();const b=stage.getBoundingClientRect(),ln=(a,z)=>`M${a[0]*E} ${-a[1]*E}L${z[0]*E} ${-z[1]*E}`,q=LID.map(p=>[p[0]*E,-p[1]*E]);
-  return {x:b.left+CX,y:b.top+CY,s:S,below:UNDER*S,font:lineSize(),svg:`<path d="M${q[0]}C${q[1]} ${q[2]} ${q[3]}${LASH.map(l=>ln(l[0],l[1])).join('')}" stroke="${ink(0)}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`}}
 
 /* ---- morning ---- */
 function morning(){run++;state='shut';fit();cover(true);paint(()=>eye(0,0));words.classList.remove('on');corner(true);app.load();if(!dm().whole)say(true)} /* until a whole night has been done, the closed eye says how it opens without being touched */
@@ -183,7 +171,7 @@ async function tell(t0=0){state='moving';corner(false);say(false);set(closed()?{
   let w=app.frame();try{w&&w.audio&&w.audio()}catch(e){} /* the sound is opened by the touch itself */
   w=await app.load();try{w.dreamWoke&&w.dreamWoke()}catch(e){}
   if(!w||typeof w.openTell!=='function'){cover(false);state='off';app.fallback();return}
-  ownEye(false);inside(w);w.openTell();await heard(w); /* it's recording from here; where the phone asks for the microphone, it asks before you go in */
+  inside(w);w.openTell();await heard(w); /* it's recording from here; where the phone asks for the microphone, it asks before you go in */
   const arrive=()=>{hurry=null;state='telling';app.show();paint(rim);cv.style.opacity=typing(w)?0:'';box.style.transition='background-color .8s ease';box.style.backgroundColor='transparent';box.style.pointerEvents='none'};
   const go=play((OPENED-t0)*1000,p=>paint(()=>morningAt(mix(t0,OPENED,p))));
   hurry=()=>{run++;hurry=null;cv.style.opacity=0;setTimeout(arrive,400)};
@@ -196,11 +184,9 @@ function inside(w){try{const d=w.document;let s=d.getElementById('pupil');if(!s)
   const b='body.pupil:not(.typing) ',at=(y,x='')=>`{position:fixed;left:0;right:0;top:${(CY+y*S).toFixed(1)}px;margin:0 auto;transform:translateY(-50%);${x}}`;
   s.textContent=b+'#speak'+at(-14,`width:${(160*S).toFixed(1)}px`)+b+'#tellQ'+at(54,'padding:0')+b+'#recT'+at(88,'text-align:center')+b+'#tellAlt{margin-top:auto}';d.body.classList.add('pupil')}catch(e){}}
 const leave=()=>{try{app.frame().document.body.classList.remove('pupil')}catch(e){}};
-/* dream's own page has an eye too, a little higher, and its corners: out of sight while ours hands over to the telling and back, so there's only ever one */
-function ownEye(on){try{['home','logB','name'].forEach(i=>{const e=app.frame().document.getElementById(i);if(e)e.style.visibility=on?'':'hidden'})}catch(e){}}
 /* the dream is told (or left): everything but the rim goes, then the day begins */
 function told(){if(state!=='telling')return;state='moving';cv.style.opacity='';box.style.backgroundColor='#000';box.style.pointerEvents='';
-  setTimeout(()=>{app.hide();ownEye(true);leave();hm.classList.add('away');day()},850)}
+  setTimeout(()=>{app.hide();leave();try{app.frame().referentShown()}catch(e){}hm.classList.add('away');day()},850)}
 /* the rim closes to the point; origin's lines grow out of it, turn and lock, and home comes up in their place */
 async function day(){const T=3.2+LOCKED-GROW;const go=play(T*1000,p=>{const t=p*T;paint(()=>t<3.2?rimIn(ez(t/3)):lines(GROW+t-3.2))});hurry=settle;await go;settle()}
 async function settle(){hurry=null;state='moving';hm.classList.remove('away');document.body.classList.remove('nighting');
@@ -227,8 +213,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==
 /* as the app opens or comes back: the closed eye first, if it's closed and nothing else is going on */
 function wake(){if(state==='off'&&may()&&closed()&&app.free())morning();return state!=='off'}
 
-return {wake,told,words:INTENT.join(' '),say:SAY,when,hold,closedEye,
-  first:()=>!(dm().whole&&dm().read),read:()=>set({read:1}), /* dream's about card comes first */
+return {wake,told,words:INTENT.join(' '),say:SAY,force:on=>on==null?force:(force=on),telling:()=>state==='telling'||state==='moving',
+  first:()=>!dm().read,read:()=>set({read:1}), /* dream's about card comes first, once */
   up:()=>state!=='off'&&state!=='telling', /* the eye is on the screen */
   busy:()=>state!=='off'&&state!=='shut'}; /* no update may load now: a hold, a movement, or a dream being told */
 };

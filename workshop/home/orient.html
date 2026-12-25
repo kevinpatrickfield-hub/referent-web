@@ -246,7 +246,7 @@ function VDOTS(i){const id=IDS[i];if(!id||id!=='ask')return ''; /* no versions n
 /* the six in a phrase each, in pairs: be / do, open / focus, yourself / another (Kevin, Dec 18) */
 /* each practice's pair: the practice stands where the two meet (Kevin, Dec 19) */
 const PAIR={arrive:['dreaming','waking'],begin:['birth','death'],look:['light','shadow'],rest:['right','wrong'],name:['thinking','feeling'],ask:['inside','outside'],witness:['me','you']};
-const PHRASE={get dream(){return DSAY('day').replace(/\.$/,'')},flow:'weave the practices',arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'rest your mind',name:'label what is arising',get ask(){return DW1()?'what is this?':'find your self'},witness:'find another'};
+const PHRASE={dream:'&nbsp;',flow:'weave the practices',arrive:'be for one moment',begin:'do one thing',look:'open your senses',rest:'rest your mind',name:'label what is arising',get ask(){return DW1()?'what is this?':'find your self'},witness:'find another'};
 const FIRST={
   arrive:{stage:0,text:['Hold the screen, then be still.'],tips:['Interrupted? Hold it again to stop. That moment won\'t count.']},
   begin:{stage:0,text:['Type an action. Hold it to begin. Then give it your undivided attention.','for example: chop wood · carry water · drink tea · take a walk · cloud gaze · stargaze'],tips:['Interrupted? Hold it again to start it over.']},
@@ -289,8 +289,8 @@ const TEXT={
   witness:{st:['Sit with someone. Tap to choose one of the 7 practices. Then hold the screen to begin together.',['Sit with someone. Tap to choose one of the 7 practices. Then hold the screen to begin together.','Do all 7 together, on any days.']],
     tips:['Tap the question to choose another of the 7. One of you chooses for both.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.']}, /* Kevin, Dec 20 */
 };
-const DSAY=k=>{try{return parent.referentDreamMode.say[k]}catch(e){return ''}},CAP=t=>t.charAt(0).toUpperCase()+t.slice(1); /* dream's words are in night.js, once */
-function how(i){if(i==='k')return {stage:1,text:['A talk waits here every Sunday at&nbsp;6pm.','Tap the screen. Arrive once, then&nbsp;listen.','Hear it again until the next one comes. One you miss waits for&nbsp;you.'],tips:['Headphones help.']};if(i==='d')return {stage:1,text:[CAP(DSAY('bed')),DSAY('about')],tips:[]};if(LESSONS[i]&&LESSONS[i][0]==='flow')return {stage:1,text:['Tap to choose a flow, then hold the screen to begin.'],tips:FLOWTIPS}; /* flow's lesson like the others (Kevin, Dec 21) */const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
+const DSAY=k=>{try{return parent.referentDreamMode.say[k]}catch(e){return ''}}; /* dream's words are in night.js, once */
+function how(i){if(i==='k')return {stage:1,text:['A talk waits here every Sunday at&nbsp;6pm.','Tap the screen. Arrive once, then&nbsp;listen.','Hear it again until the next one comes. One you miss waits for&nbsp;you.'],tips:['Headphones help.']};if(i==='d')return {stage:1,text:[DSAY('bed'),DSAY('about')],tips:[]};if(LESSONS[i]&&LESSONS[i][0]==='flow')return {stage:1,text:['Tap to choose a flow, then hold the screen to begin.'],tips:FLOWTIPS}; /* flow's lesson like the others (Kevin, Dec 21) */const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
   const stage=h?h.stage:0,T=TEXT[id];let st=T.st;
   if(typeof st==='function'){const m=h&&h.text&&String(h.text[0]).match(/‘([^’]+)’/);st=st(m?m[1]:null)}
   const t=st[Math.min(stage,st.length-1)];return {stage,text:Array.isArray(t)?t:[t],tips:typeof T.tips==='function'?T.tips(stage):T.tips}}
@@ -405,7 +405,7 @@ const ONE={
  get ask(){return DW1()?{text:[],bar:LINE1([0,1,2].flatMap(()=>[['answer',5],['listen',5]]),[['answer',5,'Pose the question. Speak, and express what arises in response.'],['listen',5,'Listen back. Remain open. Feel.']]),tips:['A soft bell marks each change.']}:null}};
  /* what dream is for, on its page (Kevin, Dec 24); the other practices' are kept for the talks. The last line is true: the recording stays in this
     phone's storage, the words are written by a model on the phone, and nothing in dream sends anything out. If that ever changes, the line goes */
-Object.defineProperty(ONE,'dream',{get:()=>({text:['Dream is designed to help you remember your dreams, make them more vivid, and explore your unconscious.',CAP(DSAY('bed')),DSAY('about')],n:'Nothing leaves the app.'})});
+Object.defineProperty(ONE,'dream',{get:()=>({text:['Dream is designed to help you remember your dreams, make them more vivid, and explore your unconscious.',DSAY('bed'),DSAY('about')],n:'Nothing leaves the app.'})});
 const NUM=id=>{try{return parent.referentFTLine(id)||''}catch(e){return ''}}; /* 3m, 3 times a day, for 7 days (home) */
 function onePage(){const o=ONE[cur.id]||{text:cur.how.text,tips:cur.how.tips},d=NUM(cur.id);
   return '<div class="pg how lp one"><h3 class="pw"><i class="tsg">'+cur.sign+'</i>'+cur.name+'</h3>'+(PHRASE[cur.id]||cur.id!=='cup'?'<p class="ph">'+(PHRASE[cur.id]||'')+'</p>':'<p class="ph" style="height:8px;margin:0"></p>')+o.text.map(x=>'<p>'+x+'</p>').join('')+(o.bar||'')

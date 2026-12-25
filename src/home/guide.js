@@ -159,6 +159,7 @@ addEventListener('keydown',e=>{if(document.querySelector('.micHelp')||/^(BUTTON|
 function remember(){try{const o=JSON.parse(localStorage.getItem(CUR))||{};o[lesson]=cur?cur.id:'';localStorage.setItem(CUR,JSON.stringify(o))}catch(e){}}
 
 /* ---- the pages ---- */
+/* the word at the bottom left says where it goes (Kevin, Dec 25: home, not back): home, the guide's first page; field, cup or drop, the page this one came from */
 /* reflect's questions and notes live in guide-reflect.js; it reaches the words and the service through this */
 const incenseNote=()=>{const g=window.guideIncense;if(!g)return '';g.peek();return g.note()};
 const witnessNote=()=>{const g=window.guideWitness;if(!g)return '';g.peek();return g.note()};
@@ -174,14 +175,14 @@ function home(){const n=WEEKS.filter(i=>of(i).some(t=>t.day)).length,r=WEEKS.fil
   $('#home [data-k=incense]').onclick=()=>go('incense');$('#home [data-k=talks]').onclick=()=>go('talks');$('#home [data-k=field]').onclick=()=>go('field')}
 /* field: where we meet (Kevin, Dec 24). The same four as the phone's field, in its order. droplet and stream are numbered; the service counts */
 function field(){const no=window.guideStream&&guideStream.no&&guideStream.no(),dn=window.guideDroplet&&guideDroplet.no(),x=[['reflect','reflect','reflect',reflectNote(),1],['witness','witness','witness',witnessNote(),1],['droplet','droplet','drop'+(dn?' no.'+dn:''),dropletNote(),1],['stream','stream','stream'+(no?' no.'+no:''),streamNote(),1]];
-  const h=head('tuft','field','where we meet.')+'<div class="col">'+x.map(([k,g,l,m,on])=>`<button class="f" data-k="${k}"${on?'':' disabled'}><i class="sg">${sign(g)}</i><b>${l}</b><span>${m}</span></button>`).join('')+'</div><button class="bl">back</button>',el=$('#field');
+  const h=head('tuft','field','where we meet.')+'<div class="col">'+x.map(([k,g,l,m,on])=>`<button class="f" data-k="${k}"${on?'':' disabled'}><i class="sg">${sign(g)}</i><b>${l}</b><span>${m}</span></button>`).join('')+'</div><button class="bl">home</button>',el=$('#field');
   if(el.h===h)return;el.h=h;el.innerHTML=h;fit(el); /* drawn again only when something changed, so a sign never flickers */
   $('#field .bl').onclick=()=>go('home');document.querySelectorAll('#field .f').forEach(b=>b.onclick=()=>go(b.dataset.k))}
-function talks(){$('#talks').innerHTML=head(TALK,'cup')+'<div class="grid">'+ORDER.map((id,i)=>{const t=best(id),l=NAMES[id];const w=OLD.includes(id)?l:'week '+(i+1);return `<button class="wk${t?' got':''}" data-n="${id}" aria-label="${w}, ${l}${!t?'':t.day?', '+named(t.day):', recorded'}"><i class="sg">${sign(l,!!(t&&t.day))}</i>${w}</button>`}).join('')+'</div><button class="bl">back</button>';fit($('#talks'));
+function talks(){$('#talks').innerHTML=head(TALK,'cup')+'<div class="grid">'+ORDER.map((id,i)=>{const t=best(id),l=NAMES[id];const w=OLD.includes(id)?l:'week '+(i+1);return `<button class="wk${t?' got':''}" data-n="${id}" aria-label="${w}, ${l}${!t?'':t.day?', '+named(t.day):', recorded'}"><i class="sg">${sign(l,!!(t&&t.day))}</i>${w}</button>`}).join('')+'</div><button class="bl">home</button>';fit($('#talks'));
   $('#talks .bl').onclick=()=>go('home');document.querySelectorAll('#talks .wk').forEach(b=>b.onclick=()=>pick(+b.dataset.n))}
 function pick(n,t){lesson=n;note='';redo=null;s='rest';let o={};try{o=JSON.parse(localStorage.getItem(CUR))||{}}catch(e){}cur=t||of(n).find(x=>x.id===o[n])||best(n)||null;shown=0;['.top','.say','.acts','.time'].forEach(q=>{const e=R(q);clearTimeout(e.t);e.innerHTML='';e.dataset.h='';e.style.opacity=1});remember();go('rec');if(words)sync()}
 let sure='';
-function takes(){const a=of(lesson).sort((x,y)=>y.made-x.made);$('#takes').innerHTML='<div class="list">'+a.map(t=>`<div class="row${t.day?' set':''}"><button data-t="${t.id}">${t.made?when(t.made):'on another computer'} · ${mmss(t.samples/RATE)}</button><span>${t.day?named(t.day):t.back||t.sent?'':`<button data-x="${t.id}">${sure===t.id?'press again to delete it':'delete'}</button>`}</span></div>`).join('')+'</div><button class="bl">back</button>';
+function takes(){const a=of(lesson).sort((x,y)=>y.made-x.made);$('#takes').innerHTML='<div class="list">'+a.map(t=>`<div class="row${t.day?' set':''}"><button data-t="${t.id}">${t.made?when(t.made):'on another computer'} · ${mmss(t.samples/RATE)}</button><span>${t.day?named(t.day):t.back||t.sent?'':`<button data-x="${t.id}">${sure===t.id?'press again to delete it':'delete'}</button>`}</span></div>`).join('')+'</div><button class="bl">'+NAMES[lesson]+'</button>';
   deal($('#takes'));$('#takes .bl').onclick=()=>go('rec');document.querySelectorAll('#takes [data-t]').forEach(b=>b.onclick=()=>pick(lesson,T.find(t=>t.id===b.dataset.t)));
   document.querySelectorAll('#takes [data-x]').forEach(b=>b.onclick=async()=>{const t=T.find(x=>x.id===b.dataset.x);if(sure!==t.id){sure=t.id;takes();setTimeout(()=>{if(sure===t.id){sure='';if(page==='takes')takes()}},3000);return}sure='';await remove(t);remember();of(lesson).length?takes():go('rec')})}
 
