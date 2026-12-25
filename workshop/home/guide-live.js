@@ -3,7 +3,7 @@
    Hold a dot and only that person hears you; they can answer, only to you. A dot ripples once, and fades, when its person taps their phone: "I'm here", and nothing more.
    Top left, what's happening now; top right, what comes next: a touch goes on when it's yours to say. The quiet parts go on by themselves.
    If this page is reloaded while a droplet is on, it comes back here by itself (referent-home-live, in this tab only), and a touch lets the sound start.
-   A short one can be ended from here at any moment.
+   A short one can be ended from here at any moment, and its door stays open until you go on.
    In reflect the questions and notes wait below, without names: touch one and everyone hears it, then answer.
    Bottom left, when it's due to end, and plainly how late it's running. The service (referent-light, droplet/src/live.js) keeps the time. */
 {
@@ -71,7 +71,7 @@ function tick(){if(!L||!document.querySelector('#live'))return;if(!$('.mid'))she
   if(s.state==='over'){put('.now','');put('.nx','');put('.asks','');put('.ret','');put('.br','');$('.ci').hidden=true;put('.say','it’s over.');put('.sub',s.short?'a short one isn’t kept.':'go back to choose what goes in the cup.');return}
   const t=now(),live=s.state==='on',st=live?s.steps[s.step]:null,nx=live?s.steps[s.step+1]:s.steps[0],mine=live&&(s.wait||s.short);
   const left=live?s.until-t:s.at-t;
-  put('.now',`now<i class="sg">${live?sign(shown(st.k)):A().svg('droplet')}</i><b>${live?mins(left):left>36e5?'at '+hour(s.at):mins(left).replace(' left','')}</b>`);
+  put('.now',`now<i class="sg">${live?sign(shown(st.k)):A().svg('droplet')}</i><b>${live&&s.short&&st.k==='enter'?'open':live?mins(left):left>36e5?'at '+hour(s.at):mins(left).replace(' left','')}</b>`);
   const next=nx?shown(nx.k):'ret';put('.nx',`next<i class="sg">${sign(next)}</i>${!live?'by itself':mine?Date.now()-L.sure<3000?'touch again to end it':nx?'touch to go on':'touch to end':'by itself'}`);$('.nx').disabled=!mine;$('.nx').classList.toggle('go',!!mine);
   const end=live?s.end+Math.max(0,t-Math.max(s.now,s.until)):s.planned,late=end-s.planned,rest=end-t;$('.ret').classList.toggle('late',late>=6e4);put('.ret',`return ${hour(end)}<small>${late>=6e4?plain(late)+' late':live&&rest<5*6e4?'in '+few(Math.max(1,Math.ceil(rest/6e4)),'minute'):'on time'}</small>`);
   put('.br',live&&s.short?Date.now()-L.stop<3000?'touch again to end it':'end it':'');

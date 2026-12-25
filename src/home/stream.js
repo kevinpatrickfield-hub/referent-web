@@ -35,16 +35,17 @@ const day=(t,long)=>{const d=new Date(t),w=d.toLocaleDateString('en-US',{weekday
 const times=()=>S.times.filter(t=>t.at+LONG>Date.now()),chosen=()=>times().find(t=>t.n===S.chosen);
 const shown=()=>page&&page.classList.contains('on')&&page.classList.contains('sm');
 
-const ask=(w,ok)=>S.note||ok&&referentNotes.can()?`<button class="gy nt${S.note?' on':''}" data-a="note" aria-pressed="${!!S.note}">${S.note?'you’ll get ':''}a note ${w}${S.note?'.':'?'}</button>`:'';
+/* once the date is set it's "receive a reminder", as on drop's page (Kevin, Dec 25); before that, a note says when it's set too */
+const ask=(day,ok)=>{const got=referentNotes.on(S.note);return got||ok&&referentNotes.can()?`<button class="gy nt${got?' on':''}" data-a="note" aria-pressed="${got}">${asking?'one moment':day?got?'you’ll receive a reminder.':'receive a reminder':got?'you’ll get a note when it’s set, and a reminder.':'a note when it’s set, and a reminder?'}</button>`:''};
 /* the words are Kevin's (Dec 24) */
 const HEAD='<p class="it">a live retreat. 4 hours.</p><p>we’ll flow together through all the stages of practice.</p>';
 function draw(){if(!page||!page.classList.contains('sm'))return;name();const w=page.querySelector('.w'),c=chosen(),ts=times();let h=HEAD;
   if(c){const others=c.count-(c.mine?1:0);
     h+=`<p class="big">${day(c.at,true)}</p><p class="at">${span(c.at)}</p>`+(c.count?`<div class="ds${c.mine?' y':''}">${c.mine?drop(1):''}${others>MANY?'':drop().repeat(others)}</div><p class="gy">${c.count} can come${c.mine?', with you':''}.</p>`:'')
-      +`<a class="cal" href="${SERVER}/stream/calendar.ics?copy=${COPY}" target="_blank" rel="noopener">add to your calendar</a>`+(c.mine?ask('on the day',c.at-LEAD>Date.now()):'')+(c.at>Date.now()?`<button class="gy" data-n="${c.n}">${c.mine?'i can’t come after all':'i can come'}</button>`:'')+(said?`<p class="gy" role="status">${said}</p>`:'')}
+      +`<a class="cal" href="${SERVER}/stream/calendar.ics?copy=${COPY}" target="_blank" rel="noopener">add to your calendar</a>`+(c.mine?ask(true,c.at-LEAD>Date.now()):'')+(c.at>Date.now()?`<button class="gy" data-n="${c.n}">${c.mine?'i can’t come after all':'i can come'}</button>`:'')+(said?`<p class="gy" role="status">${said}</p>`:'')}
   else if(ts.length){const any=ts.some(t=>t.mine);
     h+='<p class="tap">tap every time you could come.</p>'+ts.map(t=>{const o=t.count-(t.mine?1:0);return `<button class="rw${t.mine?' y':''}" data-n="${t.n}" aria-pressed="${!!t.mine}"><span class="dt"><b>${day(t.at)}</b><small>${span(t.at)}</small></span>${o>MANY?`<span class="no">${o}</span>`+drop():drop().repeat(o)}${drop(1)}</button>`}).join('')
-      +(any?ask('when it’s set, and on the day',true):'')+(said?`<p class="gy" role="status">${said}</p>`:any?'<p class="gy">change it any time until kevin chooses.</p>':`<button class="gy no${S.none?' on':''}" aria-pressed="${!!S.none}">none of these work</button>`)}
+      +(any?ask(false,true):'')+(said?`<p class="gy" role="status">${said}</p>`:any?'<p class="gy">change it any time until kevin chooses.</p>':`<button class="gy no${S.none?' on':''}" aria-pressed="${!!S.none}">none of these work</button>`)}
   if(w.dataset.h===h&&w.querySelector('.it'))return;const f=document.activeElement&&w.contains(document.activeElement)&&document.activeElement.dataset.n;w.dataset.h=h;w.innerHTML=h;
   if(f){const b=w.querySelector('[data-n="'+f+'"]');if(b)b.focus({preventScroll:true})}}
 
@@ -61,8 +62,9 @@ function vote(n){const t=S.times.find(x=>x.n===n);if(!t)return;t.mine=!t.mine;t.
 function none(){S.none=!S.none;S.note=false;send('none',{on:S.none})}
 
 /* the notes, on or off. It waits its turn, after any vote on its way */
-let asking=false;async function note(){if(asking)return;asking=true;said='';const on=!S.note,p=on?referentNotes.ask('stream',id(),line):line.then(()=>referentNotes.stop('stream',id()));S.note=on;draw();const w=await p;asking=false;if(w){S.note=!on;said=w}else{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}draw()}
+let asking=false;async function note(){if(asking){referentNotes.anew();return}asking=true;said='';const on=!referentNotes.on(S.note),p=on?referentNotes.ask('stream',id(),line):line.then(()=>referentNotes.stop('stream',id()));if(!on)S.note=false;draw();const w=await p;asking=false;S.note=w?!on:on;if(w)said=w;else{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}draw()}
 
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&shown()&&!asking&&!busy&&said){said='';draw()}}); /* back from the phone's settings, perhaps */
 window.referentStream={
   open(el){page=el;el.classList.add('sm');said='';el.querySelector('.w').dataset.h='';draw();
     if(!el.dataset.sm){el.dataset.sm=1;el.querySelector('.w').addEventListener('click',e=>{if(!el.classList.contains('sm'))return;const b=e.target.closest('button');if(!b)return;e.stopPropagation();b.dataset.n?vote(+b.dataset.n):b.dataset.a?note():none()})}
