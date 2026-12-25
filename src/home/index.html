@@ -70,7 +70,7 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 #out{position:absolute;right:0;bottom:var(--sb,0px);width:58px;height:54px;z-index:3;transform:scale(var(--k,1));transform-origin:100% 100%;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s ease}
 #out.on{opacity:1;pointer-events:auto;z-index:7}#out::after{content:"";position:absolute;top:-22px;left:-30px;right:0;bottom:calc(-1 * var(--sb,0px) / var(--k,1))} /* the touch reaches well past the asterisk and right into the corner (Kevin, Dec 24: "hard to push") */
 /* two ways out (Kevin, Dec 24): bottom right, origin, always goes all the way home; bottom left, a small grey word names the room you came from, and goes there */
-#bk{position:absolute;left:0;bottom:var(--sb,0px);height:54px;padding:0 24px 0 30.5px;z-index:7;transform:scale(var(--k,1));transform-origin:0 100%;background:none;border:0;font:inherit;font-size:13.5px;color:#888075;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s ease}#bk.on{opacity:1;pointer-events:auto;transition:opacity .45s ease .55s}#bk.in{padding-left:14px;font-size:12px}#ftPage.fdw~#bk,#out.busy~#bk{opacity:0;pointer-events:none}
+#bk{position:absolute;left:0;bottom:var(--sb,0px);height:54px;padding:0 24px 0 30.5px;z-index:7;transform:scale(var(--k,1));transform-origin:0 100%;background:none;border:0;font:inherit;font-size:13.5px;color:#888075;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .3s ease}#bk.on{opacity:1;pointer-events:auto;transition:opacity .45s ease .55s}#bk.in{padding-left:14px;font-size:12px}body.fdwr #out.on{opacity:0;pointer-events:none;transition:opacity .3s ease} /* while writing, keep sits where the asterisk is */#ftPage.fdw~#bk,#out.busy~#bk{opacity:0;pointer-events:none}
 #out.on{transition:opacity .45s ease .55s}#out:not(.on){transition:opacity .3s ease} /* the way out fades in only once the page before has gone, so corner signs never blend (Kevin, Dec 20) */
 #hname{position:absolute;left:14px;bottom:14px;color:var(--info);font-size:12px;pointer-events:none}
 #out svg{width:34px;height:34px;overflow:visible;opacity:.6}#out svg.arr{width:30px;height:30px;opacity:1}#out svg.own{width:30px;height:30px;opacity:.6}
@@ -164,7 +164,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.03',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.05',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -295,7 +295,7 @@ const bare=g=>referentSign.svg(SN[g]); /* every sign at one stroke weight, from 
 const cpOf=id=>{const j=read('referent-home-'+id);return j?(j.cp||0):0};
 /* no stages (Kevin, Dec 22): 21 full days of a practice open the next. Anything open before stays open: what each rule
    said under 7 days is kept once, in H.kept, and from then on whatever has opened is kept there too, so nothing closes */
-const RKEY=()=>FT()?'referent-home-ft-rest':'referent-home-rest',RNEED=(j,d)=>FT()?20:j.from12&&d<j.from12?20:12; /* field test: know's own storage, one sit of 20 minutes (Kevin, Dec 23; as in rest.html) */
+const RKEY=()=>FT()?'referent-home-ft-rest':'referent-home-rest',RNEED=(j,d)=>FT()?12:j.from12&&d<j.from12?20:12; /* field test: know's own storage, one sit of 12 minutes (Kevin, Dec 25; it was 20, and a day done at 20 still counts; as in rest.html) */
 const LKEY=()=>FT()?'referent-home-ft-look':'referent-home-look'; /* field test: notice's own storage, one window a day (Kevin, Dec 24) */
 const restFull=()=>{const j=read(RKEY());return j?Object.keys(j.m||{}).filter(d=>j.m[d]>=RNEED(j,d)).length:0}; /* know: 12 minutes a day, 20 before the change (as in rest.html) */
 const was7={
@@ -437,7 +437,7 @@ const ftFull={arrive:()=>{const j=read(AKEY());return j?arrTotal(j):0},begin:bec
 window.referentFTDays=id=>FT()&&ftFull[id]?{n:Math.min(FT_DAYS[id],ftFull[id]()),of:FT_DAYS[id]}:null; /* 'for 7 days' on the about pages */
 /* two marks under a practice (Kevin, Dec 24): dots under its sign, how many today (arrive 3; none for once a day; become has its two bars instead); lines at the bottom, the days.
    The whole line in words is only on its about page: how long, how often, for how many days */
-const FT_LINE={arrive:'3m, 3 times a day',begin:'7m, 2 times a day',look:'1 instant, once daily',rest:'20m, once daily',name:'20m, once daily',ask:'30m, once daily'};
+const FT_LINE={arrive:'3m, 3 times a day',begin:'7m, 2 times a day',look:'1 instant, once daily',rest:'12m, once daily',name:'20m, once daily',ask:'30m, once daily'};
 window.referentFTLine=id=>FT_LINE[id]&&FT_DAYS[id]?FT_LINE[id]+', for '+FT_DAYS[id]+' days':'';
 window.referentDone=()=>APPS.map(a=>!!complete[a.id]()||FT()&&!!ftFull[a.id]&&ftFull[a.id]()>=FT_DAYS[a.id]); /* notice's 7 are in rule21 */
 /* done today (Dec 22): each practice's own day, in its own storage (with its test offset) */
@@ -536,7 +536,7 @@ window.referentDevLine=()=>document.body.classList.contains('nodev')?'':$('dev')
 window.referentDevOpen=()=>{$('dev').click()};
 /* one switch (Kevin, Dec 20): unlock everything = every practice open, each in a 10-second version, with complete today and next day under it */
 const dev=()=>!!(H.all&&H.tester);
-function setDev(on){H.all=on;H.tester=on;const was=FT();if(on)ftOn(true);if(FT()!==was)setTimeout(()=>{ftFresh();drawSigns();ftLabel();ftCupLoad();render()});save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];
+function setDev(on){if(on&&H.first){delete H.first;H.opened=1;firstCls();window.referentHome();setTimeout(()=>{ftFresh();render()})} /* unlocked during the first opening: that's over, so home is there to go to (Dec 25) */H.all=on;H.tester=on;const was=FT();if(on)ftOn(true);if(FT()!==was)setTimeout(()=>{ftFresh();drawSigns();ftLabel();ftCupLoad();render()});save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];
   const o=frames.orient;if(o)try{o.contentWindow.render()}catch(e){}render()}
 $('tDev').onclick=()=>setDev(!dev());
 /* all open, real time (Kevin, Dec 22: to go through the practices himself, one a day): every practice, flow and open unlocked,
@@ -731,9 +731,8 @@ window.referentFieldGo=(k,el)=>{const back=()=>FROMO?toOrigin():$('ftField').onc
 function ftQAPage(){ftPage('',window.referentQAName,'<p class="ql">a training in direct experience.</p><p class="cs">coming soon...</p>',true);$('ftPage').classList.add('qa');const t=$('ftPage').querySelector('.t');t.insertAdjacentHTML('afterbegin',`<svg class="tq" viewBox="-50 -50 100 100" aria-hidden="true">${referentSign.academy('#f6ecda',0,.85)}</svg>`)}
 var FTBACK=null;
 $('ftField').onclick=()=>{if(!FT())return;FROMO=false;FTBACK=null;if(!H.ftField){H.ftField=1;save()}ftPage(ftFieldSvg(),'field test no.1',FT_FIELD_WORDS.join('<br>'),true,true);{const pg=$('ftPage'),sv=pg.querySelector('.ic svg'),t=pg.querySelector('.t');if(t){const g=t.querySelector('svg');t.innerHTML='field <span class="no">test no.1</span>';if(g)t.prepend(g)}; /* field is the page, as big as every page's name; which test it is, a little smaller (Kevin, Dec 24) */if(sv&&t){sv.classList.add('tg');t.prepend(sv)}}try{referentField.open($('ftPage'))}catch(e){}};
-/* field: the week an entry was written in, counted from the test's first day; and whether this phone may write yet (once the first talk is heard; Dec 23) */
+/* field: the week an entry was written in, counted from the test's first day */
 window.referentFTWeekOf=at=>H.ftStart?Math.floor((ftNum(ftKey(new Date(at)))-ftNum(H.ftStart))/7)+1:1;
-window.referentFieldCanWrite=()=>{if(H.all)return true;if(Object.keys(H.ftHeard||{}).length)return true;const c=read('referent-home-cup');return !!(c&&c.heard&&Object.keys(c.heard).length)};
 $('ftInc').onclick=()=>{if(!FT()||!ftIncOpen()||!window.referentIncenseFT)return;const s=ftIncState();if(s==='ready'||s==='burning')referentIncenseFT.start()}; /* once a day; spent, it does nothing until tomorrow */
 $('ftCup').onclick=()=>{if(!FT()||!ftCupOpen())return;
   if(window.referentCup&&referentCup.open){try{referentCup.open();return}catch(e){}}
