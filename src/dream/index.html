@@ -226,7 +226,7 @@ body.bare #lineIn{opacity:.15}
       <p><b>4 · Gather</b> The dream returns with your words beneath it.</p>
     </div>
     <div class="pg">
-      <p><b>At night</b> Speak your intention to become lucid 3 times, using the question: <i>am I dreaming?</i> Press and hold, and the eye closes until morning.</p>
+      <p><b>At night</b> Speak your intention to become lucid 3 times: <i>When I’m dreaming, I will know I’m dreaming.</i> Press and hold, and the eye closes until morning.</p>
       <p>You interpret your own dreams.</p>
     </div>
   </div>
@@ -254,12 +254,12 @@ body.bare #lineIn{opacity:.15}
 <script src="lexicon.js"></script>
 <script src="../home/signs.js"></script>
 <script>
-const VERSION='0.25';
+const VERSION='0.26';
 const EMB=window.parent!==window;if(EMB)document.documentElement.classList.add('emb');
 const $=id=>document.getElementById(id);
 const KEY='referent-dream-1',DREAMS=21,HOLD=3000,BEGIN_HOLD=6000,TEST_HOLD_MS=15000;
 const MAX_N=5,MAX_V=2,MAX_ALL=8,PASSES=3,FEW=4,N_SEC=20,V_SEC=10,BARE_SEC=3;
-const INTENTS=['am i dreaming?']; /* v0.14 (Kevin, Dec 22): the intention to become lucid */
+const INTENTS=['When I’m dreaming, I will know I’m dreaming.']; /* the intention to become lucid (Kevin, Dec 24). In referent it's home/night.js's */
 let J;try{J=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!J||typeof J!=='object')J={};
 J.dreams=J.dreams||[];J.nights=J.nights||{};
