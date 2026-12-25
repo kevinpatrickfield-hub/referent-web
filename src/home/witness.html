@@ -11,7 +11,7 @@
    other. Three kinds of set: the 36 questions (Aron et al., 1997) as three sittings of 12, open dyads, and your own
    question (timer and bell only). Each sitting opens and closes with a minute of looking at each other.
    Nothing is written or kept except which sets are done. The screen is the Light Phone's, 360 x 413. */
-:root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845}
+:root{color-scheme:dark;--ink:#f6ecda;--grey:#888075;--info:#7e7971;--dim:#49443d}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#000}
 body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -27,7 +27,7 @@ html:not(.in) #stage{outline:1px solid #161616;outline-offset:2px}
 body[data-at="home"] #stone,body[data-at="fresh"] #stone{width:122px;margin-left:-61px;top:92px}
 body[data-at="still"] #stone{width:118px;margin-left:-59px;top:92px}
 body[data-at="turn"] #stone{width:62px;margin-left:-31px;top:46px}
-#shadow{position:absolute;left:50%;top:258px;width:78px;height:14px;margin-left:-39px;border-radius:50%;background:radial-gradient(closest-side,rgba(138,135,132,.42),rgba(138,135,132,0));pointer-events:none;transition:opacity 1s ease;opacity:0}
+#shadow{position:absolute;left:50%;top:258px;width:78px;height:14px;margin-left:-39px;border-radius:50%;background:radial-gradient(closest-side,rgba(136,128,117,.42),rgba(136,128,117,0));pointer-events:none;transition:opacity 1s ease;opacity:0}
 #signG{transition:opacity 1.2s ease}
 #pL,#pR{transition:opacity .25s linear}
 /* the seven signs around the stone: grey, white once done; a tap chooses one (a small dot beneath) */
@@ -47,7 +47,7 @@ body:not([data-at="home"]) #list,body:not([data-at="home"]) #dots{opacity:0;poin
 .set{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;display:grid;place-items:center;color:var(--grey);pointer-events:auto;transition:color .5s ease}
 .set svg{width:28px;height:28px;overflow:visible}
 .set.done{color:var(--ink)}
-.set.off{color:#3e3c3a}
+.set.off{color:#3d3933}
 .set .mk{position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ink);opacity:0;transition:opacity .4s ease}
 .set.on .mk{opacity:1}
 /* the question */
@@ -63,7 +63,7 @@ body:not([data-at="home"]) #list,body:not([data-at="home"]) #dots{opacity:0;poin
 #holdArea{position:absolute;left:0;right:0;top:0;bottom:46px;z-index:2;touch-action:none}
 body[data-at="home"] #holdArea{top:0;bottom:46px}
 #how{display:none!important;position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:3;touch-action:none}
-#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(138,135,131,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
+#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(136,128,116,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
 body.unseen #how span{color:var(--ink)}
 #name{position:absolute;bottom:0;right:2px;padding:12px;z-index:3;color:var(--info);font-size:12px}
 #name.hide span{opacity:0}
@@ -147,7 +147,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
   <section id="q36" class="page" hidden>
     <div class="bar"><button id="q36Back" aria-label="Back"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><span class="t" id="q36Title"></span><span></span></div>
     <div id="qList"></div>
-    <div id="qIntro" hidden><svg viewBox="-6 -75 138 78" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-label="two chairs facing each other"><path d="M0.0 -30.0 L32.4 -30.0 L41.4 -34.8 L9.0 -34.8ZM117.0 -30.0 L84.6 -30.0 L93.6 -34.8 L126.0 -34.8Z" fill="#3a3a3a" stroke="#3a3a3a"/><path d="M0.0 0.0 L0.0 -30.0 L-2.7 -67.5M32.4 -30.0 L32.4 0.0M9.0 -4.8 L9.0 -34.8 L6.3 -72.3M41.4 -34.8 L41.4 -4.8M-2.6 -63.0 L6.4 -67.8M-1.1 -43.5 L7.9 -48.3M117.0 0.0 L117.0 -30.0 L119.7 -67.5M84.6 -30.0 L84.6 0.0M126.0 -4.8 L126.0 -34.8 L128.7 -72.3M93.6 -34.8 L93.6 -4.8M119.6 -63.0 L128.6 -67.8M118.1 -43.5 L127.1 -48.3"/></svg><h3>the 36 questions</h3><p>3 sets of 12 questions, asked in turn. You begin and end by looking at each other for 4 minutes, with a short break between sets.</p><div class="len">about an hour</div></div>
+    <div id="qIntro" hidden><svg viewBox="-6 -75 138 78" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-label="two chairs facing each other"><path d="M0.0 -30.0 L32.4 -30.0 L41.4 -34.8 L9.0 -34.8ZM117.0 -30.0 L84.6 -30.0 L93.6 -34.8 L126.0 -34.8Z" fill="#393733" stroke="#393733"/><path d="M0.0 0.0 L0.0 -30.0 L-2.7 -67.5M32.4 -30.0 L32.4 0.0M9.0 -4.8 L9.0 -34.8 L6.3 -72.3M41.4 -34.8 L41.4 -4.8M-2.6 -63.0 L6.4 -67.8M-1.1 -43.5 L7.9 -48.3M117.0 0.0 L117.0 -30.0 L119.7 -67.5M84.6 -30.0 L84.6 0.0M126.0 -4.8 L126.0 -34.8 L128.7 -72.3M93.6 -34.8 L93.6 -4.8M119.6 -63.0 L128.6 -67.8M118.1 -43.5 L127.1 -48.3"/></svg><h3>the 36 questions</h3><p>3 sets of 12 questions, asked in turn. You begin and end by looking at each other for 4 minutes, with a short break between sets.</p><div class="len">about an hour</div></div>
     <button id="qBegin" hidden>begin</button>
     <div id="qRun" hidden><div class="who" id="qWho"></div><div class="big" id="qBig"></div><div class="clock" id="qClock"></div></div>
   </section>
@@ -236,13 +236,13 @@ const rings=(k,C,bg,id)=>{const r=120*k,o=68*k,y=Math.sqrt(r*r-o*o),c=40*k,ring=
 const HR=150,HC=2*Math.PI*HR;
 const RK=1; // witness's sign: two woven rings (Kevin, Dec 15: back from ( ) )
 const paren=(id,col,side)=>`<path id="${id}" d="M${cx+side*32} ${cy-122}A170 170 0 0 ${side<0?0:1} ${cx+side*32} ${cy+122}" fill="none" stroke="${col}" stroke-width="${WW+5}" stroke-linecap="round"${id?' opacity="0"':''}/>`;
-$('stone').innerHTML=`<path d="${STONE}" fill="none" stroke="#faf9f6" stroke-width="11"/>
+$('stone').innerHTML=`<path d="${STONE}" fill="none" stroke="#f6ecda" stroke-width="11"/>
   <defs><mask id="wm" maskUnits="userSpaceOnUse" x="-30" y="-20" width="760" height="990">
     <circle id="pL" cx="${cx-68*RK}" cy="${cy}" r="${120*RK}" fill="none" stroke="#fff" stroke-width="40" opacity="0"/>
     <circle id="pR" cx="${cx+68*RK}" cy="${cy}" r="${120*RK}" fill="none" stroke="#fff" stroke-width="40" opacity="0"/></mask></defs>
-  <g id="signG"><g>${rings(RK,'#4a4845','#000','g')}</g><g mask="url(#wm)">${rings(RK,'#faf9f6','#000','w')}</g></g>
+  <g id="signG"><g>${rings(RK,'#49443d','#000','g')}</g><g mask="url(#wm)">${rings(RK,'#f6ecda','#000','w')}</g></g>
   <g id="breathG"></g>
-  <circle id="hold" cx="${cx}" cy="${cy}" r="${HR}" fill="none" stroke="#faf9f6" stroke-width="22" stroke-dasharray="${HC}" stroke-dashoffset="${HC}" transform="rotate(-90 ${cx} ${cy})"/>`;
+  <circle id="hold" cx="${cx}" cy="${cy}" r="${HR}" fill="none" stroke="#f6ecda" stroke-width="22" stroke-dasharray="${HC}" stroke-dashoffset="${HC}" transform="rotate(-90 ${cx} ${cy})"/>`;
 /* witness's sign: two woven rings, dark grey. A hold lights them white, one ring and then the other */
 const LIT=1; // the sign glows from the start: no start page, each practice opens from the wheel (Kevin, Dec 16)
 const signFill=p=>{p=Math.max(p,LIT);$('pL').setAttribute('opacity',String(Math.max(0,Math.min(1,p*2))));$('pR').setAttribute('opacity',String(Math.max(0,Math.min(1,p*2-1))))};
@@ -307,7 +307,7 @@ async function wake(on){BUSY(on);try{
 /* ---- a sitting ---- */
 let R=null,timer=0,raf=0; // R: {set, phase, turn, qi, flip, t0, dur, rang}
 function at(where){document.body.dataset.at=where}
-function breath(on){$('breathG').innerHTML=on?`<circle class="breath" cx="${cx}" cy="${cy}" r="112" fill="#faf9f6"/>`:''}
+function breath(on){$('breathG').innerHTML=on?`<circle class="breath" cx="${cx}" cy="${cy}" r="112" fill="#f6ecda"/>`:''}
 function run(ms,done,drain){clearInterval(timer);cancelAnimationFrame(raf);R.t0=Date.now();R.dur=ms;
   if(drain){const step=()=>{if(!R)return;setHold(1-(Date.now()-R.t0)/R.dur,8);raf=requestAnimationFrame(step)};step()}
   timer=setInterval(()=>{if(R&&Date.now()-R.t0>=R.dur){clearInterval(timer);cancelAnimationFrame(raf);done()}},250)}

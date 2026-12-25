@@ -4,13 +4,13 @@
    home says when: check(left, seen), left in ms until the Monday begins on this phone's own clock (0 or less: it has begun); begin() opens arrive.
    window.referentCountdown: check() on every render, on() while it shows, preview() from test settings: a touch goes a step on, nothing is saved */
 (function(){
-const NS='http://www.w3.org/2000/svg',GREY='#4a4845',INK='#faf9f6',MIN=6e4,HOUR=60*MIN,DAY=24*HOUR,WEEK=7*DAY;
+const NS='http://www.w3.org/2000/svg',GREY='#49443d',INK='#f6ecda',MIN=6e4,HOUR=60*MIN,DAY=24*HOUR,WEEK=7*DAY;
 const css=document.createElement('style');css.textContent=`#cd{position:absolute;inset:0;z-index:7;background:#000;opacity:0;pointer-events:none;transition:opacity .9s ease}#cd.on{opacity:1;pointer-events:auto}
 #cd svg.c{position:absolute;overflow:visible;transform:rotate(-90deg)}#cd .p{transition:stroke-dashoffset 2.4s cubic-bezier(.4,0,.3,1),stroke 1.2s ease}
 #cd .t{position:absolute;left:0;right:0;top:calc(var(--st,0px) + var(--dn,0px) + 28px + 44px*var(--k,1));text-align:center;font-size:calc(29.5px*var(--k,1));line-height:1.2;color:${INK};transition:opacity .9s ease;white-space:nowrap}
 #cd .t svg{width:calc(44px*var(--k,1));height:calc(44px*var(--k,1));margin:0 calc(6px*var(--k,1)) 0 0;vertical-align:calc(-6px*var(--k,1));overflow:visible}
-#cd .t .no{font-size:.75em;color:#8a8784}
-#cd .w{position:absolute;left:0;right:0;bottom:calc(var(--sb,0px) + 19px*var(--k,1));text-align:center;font-size:calc(14px*var(--k,1));line-height:1.2;color:#8a8784;transition:opacity .9s ease}#cd.shut .t,#cd.shut .w{opacity:0}`;document.head.append(css);
+#cd .t .no{font-size:.75em;color:#888075}
+#cd .w{position:absolute;left:0;right:0;bottom:calc(var(--sb,0px) + 19px*var(--k,1));text-align:center;font-size:calc(14px*var(--k,1));line-height:1.2;color:#888075;transition:opacity .9s ease}#cd.shut .t,#cd.shut .w{opacity:0}`;document.head.append(css);
 let E=null,O=null,shown=null,closing=false,pre=0;
 const el=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
 /* how long is left, in as few words as there are: a date, then days, and under 2 days the hours, then the last hour's minutes (Kevin, Dec 24: "under 2 days, you get 47 hours") */
@@ -24,7 +24,7 @@ async function place(){const f=O.arrive();await f.ready;if(!E)return;let r=null;
   for(let i=0;i<60;i++){try{const c=f.contentDocument.getElementById('winLine'),m=c.getScreenCTM(),b=f.getBoundingClientRect(),s=O.stage.getBoundingClientRect(),q=+c.getAttribute('r'),w=+c.getAttribute('stroke-width');if(m&&m.a>0&&b.width){r={x:m.e+b.left-s.left,y:m.f+b.top-s.top,r:q*m.a,w:w*m.a};break}}catch(e){}await new Promise(z=>setTimeout(z,50))}
   if(!r||!E)return;const g=E.querySelector('.c'),R=r.r+r.w,a={cx:R,cy:R,r:r.r,fill:'none','stroke-width':r.w},old=g.querySelector('.p'),C=2*Math.PI*r.r;
   Object.assign(g.style,{left:(r.x-R)+'px',top:(r.y-R)+'px',width:2*R+'px',height:2*R+'px'});g.dataset.c=C;
-  g.replaceChildren(el('circle',{...a,stroke:'#2c2b29'}),el('circle',{...a,class:'p',stroke:INK,'stroke-linecap':'round','stroke-dasharray':C,'stroke-dashoffset':C}));if(old){const n=g.querySelector('.p');n.style.transition='none';draw();n.getBoundingClientRect();n.style.transition=''}else draw()}
+  g.replaceChildren(el('circle',{...a,stroke:'#2b2924'}),el('circle',{...a,class:'p',stroke:INK,'stroke-linecap':'round','stroke-dasharray':C,'stroke-dashoffset':C}));if(old){const n=g.querySelector('.p');n.style.transition='none';draw();n.getBoundingClientRect();n.style.transition=''}else draw()}
 function draw(){if(!E||shown==null)return;const p=E.querySelector('.p');if(p){const s=Math.max(0,Math.min(1,1-shown/WEEK)),C=+p.parentNode.dataset.c;p.style.opacity=s>0?1:0;p.style.strokeDashoffset=(C*(1-s)).toFixed(2)}if(shown>0)E.querySelector('.w').textContent=words(shown)}
 async function show(d){if(!O)return;shown=d;if(!E){const at=build();if(!pre)E.style.transition='none';E.getBoundingClientRect();E.classList.add('on');E.getBoundingClientRect();E.style.transition='';await at}draw()} /* at launch it's simply there: home never shows through it */
 /* the circle closes, turns the grey arrive rests in, and arrive is there */

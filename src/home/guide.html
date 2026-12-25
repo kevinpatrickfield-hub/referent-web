@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="en" style="background:#f4f2ec">
+<html lang="en" style="background:#dccaa8">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f4f2ec">
+<meta name="theme-color" content="#dccaa8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="field guide">
 <title>field guide</title>
 <link rel="manifest" href="guide.webmanifest">
-<link rel="icon" href="guide.svg?i=2" type="image/svg+xml">
-<link rel="apple-touch-icon" href="guide-512.png?i=2">
+<link rel="icon" href="guide.svg?i=3" type="image/svg+xml">
+<link rel="apple-touch-icon" href="guide-512.png?i=3">
 <style>
 /* field guide (Kevin, Dec 23-24): Kevin's own page, on the Mac, with the same map as the phone: incense, the cup, and field. Inside field:
    reflect (questions and notes: guide-reflect.js), witness (the times people have offered each other: guide-witness.js), droplet, and stream (times for the retreat: guide-stream.js).
@@ -20,13 +20,14 @@
    Everything is written to this computer as it is said, once a second, so a reload, a dropped connection or another take loses nothing.
    A take is only ever deleted by choosing to. Once kept, it's sent to the service, which lets it out at 6 that Sunday evening (guide.js).
    Speaking live is still speak.html, from droplet, in field. No round buttons: plain words, grey to white. Touching a sign while recording does nothing. */
-/* ink on paper (Kevin, Dec 24: "invert all the colors for the field guide so I know I'm in there"). The app stays white on black. signs.js cuts witness's iris in --paper */
-:root{color-scheme:light;--paper:#f4f2ec;--ink:#0a0a0a;--soft:#45423f;--grey:#66635f;--dim:#8a8680;--edge:#b5b1a9;--line:#dcd8cf}
+/* ink on paper (Kevin, Dec 24: "invert all the colors for the field guide so I know I'm in there"). The app stays white on black. Tan, with the family's field notes' own colors (Kevin, Dec 24). signs.js cuts witness's iris in --paper */
+:root{color-scheme:light;--paper:#dccaa8;--ink:#6b3322;--soft:#76422f;--grey:#7d4b37;--dim:#885a45;--edge:#a47e65;--line:#c5ac8d}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--paper);overflow:hidden}[hidden]{display:none!important}
 body{color:var(--ink);font:17px/1.5 -apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0}button{cursor:pointer;color:var(--grey);transition:color .4s ease}button:hover,button:focus-visible,button.w{color:var(--ink);outline:none}p{margin:0}
 svg{display:block;overflow:visible}
-section{position:fixed;inset:0;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .6s ease,visibility 0s .6s}section.on{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .8s ease .25s}
+/* one page has gone before the next comes (Kevin, Dec 24: the cup "shrinks everything"): two pages of signs of different sizes, half seen at once, looked like one shrinking into the other */
+section{position:fixed;inset:0;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .4s ease-in-out,visibility 0s .4s}section.on{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .5s ease-in-out .42s,visibility 0s .42s}
 /* sized for a laptop (Kevin, Dec 24: to see it clearly): --s follows the window, so everything grows and shrinks together; everything sits on the middle line */
 :root{--s:clamp(.72px,min(.1112vh,.0694vw),1.25px)}
 .bl,.br{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);padding:14px;font-size:calc(20*var(--s))}.bl{left:18px}.br{right:18px}
@@ -69,7 +70,7 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 #rec .top svg{height:calc(72*var(--s))}#rec>p,#rec .acts{font-size:17px}#rec .time{font-size:30px}#rec .say{top:calc(var(--u) + 44px)}#rec .acts{top:calc(var(--u) + 78px)}#rec .acts button{padding:11px 16px}}
 /* the microphone's help page (signs.js) is drawn for the app; here it's on paper too */
 .micHelp{background:var(--paper)!important;color:var(--soft)!important}.micHelp .mt,.micHelp button{color:var(--ink)!important}.micHelp button[data-w=back]{color:var(--grey)!important}
-</style>
+::placeholder{color:var(--dim)}</style>
 <script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}
 /* the same when it's opened by itself from the Home Screen, as home's fit does: the page comes up short by the status bar, and the safe area reads as nothing */
 const safeTop=()=>{if(window.parent!==window)return;const f=Math.max(screen.width,screen.height)-innerHeight,p=document.createElement('div');p.style.cssText='position:fixed;height:env(safe-area-inset-top,0px);visibility:hidden';document.documentElement.appendChild(p);const s=p.offsetHeight;p.remove();if(!s&&navigator.standalone&&innerHeight>innerWidth&&f>0&&f<=80)document.documentElement.style.setProperty('--safe-t',f+'px');else document.documentElement.style.removeProperty('--safe-t')};safeTop();addEventListener('resize',safeTop);

@@ -6,7 +6,7 @@ const L=(c,x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stro
 const P=(c,d)=>`<path d="${d}" stroke="${c}"${A}/>`;
 const O=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}"${A}/>`;
 const D=(c,x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
-const EYE_SIDES=true,EYE={iris:23,pupil:12.5}; /* witness's eye with its sides filled, a big dark iris that thins the lids (Kevin, Dec 23) */
+const EYE_SIDES=true,EYE={iris:21.2,pupil:11.5}; /* Dec 24: the circle a little smaller (it was 23, its pupil 12.5), so the eye isn't too thin above and below it */ /* witness's eye with its sides filled, a big dark iris that thins the lids (Kevin, Dec 23) */
 const WONDER_ROW=true;
 const CENTER='none'; /* notice and know collapse (Kevin, Dec 23, A): the corners slide in and meet as a smaller closed shape, empty. 'start': a small solid centre throughout (A3); 'end': the centre appears once closed (A1) */
 /* a corner piece, two strokes of 20 meeting at a vertex; shift: how far it slides in when done (in the open sign) */
@@ -51,7 +51,7 @@ const G={
   incenseLit:c=>P(c,'M-0.00 -32.80L0.39 -31.98L0.80 -31.16L1.23 -30.34L1.66 -29.52L2.10 -28.70L2.54 -27.88L2.98 -27.06L3.42 -26.24L3.85 -25.42L4.27 -24.60L4.68 -23.78L5.08 -22.96L5.44 -22.14L5.79 -21.32L6.11 -20.50L6.40 -19.68L6.65 -18.86L6.86 -18.04L7.04 -17.22L7.17 -16.40L7.27 -15.58L7.31 -14.76L7.31 -13.94L7.25 -13.12L7.15 -12.30L6.99 -11.48L6.79 -10.66L6.54 -9.84L6.22 -9.02L5.87 -8.20L5.46 -7.38L5.01 -6.56L4.52 -5.74L3.98 -4.92L3.39 -4.10L2.77 -3.28L2.12 -2.46L1.44 -1.64L0.73 -0.82L-0.00 -0.00L-0.75 0.82L-1.51 1.64L-2.28 2.46L-3.05 3.28L-3.82 4.10L-4.59 4.92L-5.34 5.74L-6.08 6.56L-6.78 7.38L-7.46 8.20L-8.11 9.02L-8.72 9.84L-9.29 10.66L-9.81 11.48L-10.27 12.30L-10.68 13.12L-11.04 13.94L-11.32 14.76L-11.54 15.58L-11.68 16.40L-11.76 17.22L-11.77 18.04L-11.69 18.86L-11.55 19.68L-11.32 20.50L-11.01 21.32L-10.64 22.14L-10.18 22.96L-9.66 23.78L-9.06 24.60L-8.40 25.42L-7.67 26.24L-6.87 27.06L-6.02 27.88L-5.12 28.70L-4.17 29.52L-3.17 30.34L-2.15 31.16L-1.08 31.98L-0.00 32.80'), /* lit: one line of smoke, rising (Kevin, Dec 22); for when a note is lit, not built yet */
   field:c=>FIELD.map(d=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`).join(''), /* field: three blades from one root */
   enter:c=>`<g transform="translate(0 -28.5) scale(1.75)"><path d="M-22 36V-14A22 22 0 0 1 22 -14V36Z" fill="none" stroke="${c}" stroke-width="2.1" stroke-linejoin="round"/>`+[[-19.5,25.4,39],[-9.75,15.95,29.25],[0,6.5,19.5],[9.75,-2.95,9.75]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="8.15" fill="${c}"/>`).join('')+'</g>', /* enter (Kevin, Dec 24, from a drawing of his of an opening): a doorway with solid stairs rising to the right, a thin gap round the staircase and between the steps; 1.75 times the size, standing on the others' ground line */
-  ret:()=>`<g transform="translate(0 -28.5) scale(1.75)"><path d="M-22 36V-14A22 22 0 0 1 22 -14V36Z" fill="#faf9f6" stroke="#8c8b86" stroke-width="2.1" stroke-linejoin="round"/>`+[[25.4,39],[15.95,29.25],[6.5,19.5],[-2.95,9.75]].map(([y,w])=>`<rect x="-19.5" y="${y}" width="${w}" height="8.15" fill="#000"/>`).join('')+'</g>', /* return (Kevin, Dec 24, "white on the inside"): ends a droplet; enter's outline filled white with a gray line, black stairs going down to the right. Two-tone with fixed colours, so it never takes the colour it's given */
+  ret:()=>`<g transform="translate(0 -28.5) scale(1.75)"><path d="M-22 36V-14A22 22 0 0 1 22 -14V36Z" fill="#f6ecda" stroke="#8a8477" stroke-width="2.1" stroke-linejoin="round"/>`+[[25.4,39],[15.95,29.25],[6.5,19.5],[-2.95,9.75]].map(([y,w])=>`<rect x="-19.5" y="${y}" width="${w}" height="8.15" fill="#000"/>`).join('')+'</g>', /* return (Kevin, Dec 24, "white on the inside"): ends a droplet; enter's outline filled white with a gray line, black stairs going down to the right. Two-tone with fixed colours, so it never takes the colour it's given */
   ask:c=>`<path d="M-11 -11C-11 -19 -5 -23 1 -23C8 -23 12 -18 12 -12C12 -5 6 -3 2 1C0 3 0 5 0 8" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cy="19" r="3.6" fill="${c}"/>`, /* reflect's ask */
   note:c=>`<circle cy="13" r="9" fill="${c}"/>`, /* reflect's note */
   dream:c=>P(c,'M-36 -6C-22 14 22 14 36 -6')+L(c,-24.48,5.6,-28.68,16.6)+L(c,-8.64,10.4,-10.04,21.4)+L(c,8.64,10.4,10.04,21.4)+L(c,24.48,5.6,28.68,16.6),
@@ -72,7 +72,7 @@ const SPEAK=(c,lv)=>{const h=(12*(lv==null?1:lv)).toFixed(2);let d=`M-45 ${h}`;f
 const PILL=(c,x,X,y,f)=>{const h=6;return `<rect x="${x-h}" y="${y-h}" width="${X-x+2*h}" height="${2*h}" rx="${h}" `+(f?`fill="${c}" stroke="${c}" stroke-width="4"/>`:`stroke="${c}" stroke-width="4" fill="none"/>`)};
 /* name (Kevin, Dec 24, "name 2"): with the word set at 36, a line 80 long whose middle is 7 under the word's baseline, a ring of radius 11
    whose centre is 21 above the line, a stroke of 3.8, and 17 between the line's end and the word. Here at a stroke of 5 (x 5/3.8) */
-const NQ=.8,NK=5/3.8*NQ,NL=KR*.8660254, /* the line as wide as know's triangle, tip to tip (Kevin, Dec 24) */NH=24,NR=19,NC=NR-NH,/* the line's depth, the ring's radius and its centre (Kevin, Dec 24: "name still needs to be bigger": the ring was 11.6): the ring and the line stand evenly round the middle, with a clear gap between */ /* NQ: drawn at .8 of Kevin's proportions, so beside the other signs it's a little bigger than before, not much; beside a title the line is thinned to keep them */NM=x=>`<g data-s="name">${x}</g>`;
+const NQ=.8,NK=5/3.8*NQ,NL=KR*.8660254, /* the line as wide as know's triangle, tip to tip (Kevin, Dec 24) */NH=20.5,NR=15,NC=NR-NH,/* the line's depth, the ring's radius and its centre (Kevin, Dec 24: "name still needs to be bigger": the ring was 11.6): the ring and the line stand evenly round the middle, with a clear gap between */ /* NQ: drawn at .8 of Kevin's proportions, so beside the other signs it's a little bigger than before, not much; beside a title the line is thinned to keep them */NM=x=>`<g data-s="name">${x}</g>`;
 const OW=(c,x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
 const DAY={
   arrive:(c,d)=>O(c,0,0,27)+(d?D(c,0,0,11.5):''), /* done: a small solid disc inside (Kevin, Dec 23) */
@@ -101,7 +101,17 @@ const PROG={
    A sit sets the phone's audio to 'playback', so its bell rings in silent mode. On iPhone that setting belongs to the whole
    app, not to one page, and while it holds, the microphone is refused (InvalidStateError) until the app is closed. So it is
    set for speaking first. The next sit sets 'playback' again for itself */
-function mic(what){const as=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}},ask=()=>navigator.mediaDevices.getUserMedia(what||{audio:true});
+/* one page asks for all of them (Kevin, Dec 24: "much more seamless"). iPhone remembers a yes only for the page that asked, only until the app is closed, and only
+   for some minutes once the microphone is off. Each practice is a page of its own inside home, so each one asked again. Now home does the asking and hands
+   the microphone over. It's still closed as soon as a page is done with it, and home closes it itself if that page goes away first */
+const LIVE=new Set();let asking=0;const sess=(w,t)=>{try{if(w.navigator.audioSession)w.navigator.audioSession.type=t}catch(e){}};
+window.referentMicHost=async(what,frames)=>{asking++;let st;try{st=await navigator.mediaDevices.getUserMedia(what)}finally{asking--}
+  if(frames.length){LIVE.add(st);const T=setInterval(()=>{const all=st.getTracks();if(frames.some(f=>!f.isConnected))all.forEach(t=>t.stop());
+    if(all.every(t=>t.readyState==='ended')){clearInterval(T);LIVE.delete(st);if(!LIVE.size&&!asking)sess(window,'playback')}},500)} /* and the bell rings on silent again */
+  return st};
+function host(){let w=window;const frames=[];try{while(w.parent!==w&&w.parent.referentMicHost){frames.push(w.frameElement);w=w.parent}}catch(e){}return {w,frames}}
+async function media(what){const h=host(),st=await h.w.referentMicHost(what,h.frames);if(h.w!==window)window.addEventListener('pagehide',()=>st.getTracks().forEach(t=>t.stop()),{once:true});return st}
+function mic(what){const h=host(),as=t=>{sess(window,t);if(h.w!==window)sess(h.w,t)},ask=()=>media(what||{audio:true});
   as('play-and-record');return ask().catch(e=>{if(!e||e.name!=='InvalidStateError')throw e;as('auto');return ask()})}
 /* micOr(o): mic(), with a way out of every problem (Kevin, Dec 23: nobody should feel trapped when recording fails). Every page that records
    uses it. If the microphone doesn't open, a page says what's wrong in plain words, with "try again", "write instead" where writing is possible, and a
@@ -117,10 +127,10 @@ function micHelp(e,o,times){return new Promise(ok=>{const n=e&&e.name||'',off=n=
   const t=off?'The microphone is off for referent.':none?'This phone can’t record here.':busy?'Something else is using the microphone.':'The microphone didn’t start.';
   const steps=off?STEPS:busy?['It may be a call or another app. Close it there, then try again.']:none?[]:times>1?['Close referent fully, open it again, and it should work. Nothing you’ve kept is lost.']:['This can happen after a sound has played. Trying again resets it.'];
   const d=document.createElement('div');d.className='micHelp';d.setAttribute('role','dialog');d.setAttribute('aria-label',t);
-  d.style.cssText='position:fixed;inset:0;z-index:60;background:#000;color:#a9a6a1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 24px) 34px calc(env(safe-area-inset-bottom,0px) + 24px);font-size:16px;line-height:1.5;opacity:0;transition:opacity .4s ease;box-sizing:border-box';
+  d.style.cssText='position:fixed;inset:0;z-index:60;background:#000;color:#a69d8f;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 24px) 34px calc(env(safe-area-inset-bottom,0px) + 24px);font-size:16px;line-height:1.5;opacity:0;transition:opacity .4s ease;box-sizing:border-box';
   const b=(w,l,c)=>l?`<button data-w="${w}" style="font:inherit;font-size:16px;color:${c};background:none;border:0;padding:13px 20px">${l}</button>`:'';
-  d.innerHTML=`<div style="max-width:330px;width:100%"><p class="mt" style="margin:0 0 20px;color:#faf9f6;font-size:19px;line-height:1.4;text-align:center">${t}</p>${steps.length>1?'<ol style="margin:0;padding:0 0 0 22px;text-align:left">'+steps.map(x=>`<li style="margin:0 0 12px;padding-left:4px">${x}</li>`).join('')+'</ol>':steps.map(x=>`<p style="margin:0;text-align:center">${x}</p>`).join('')}</div>
-    <div style="display:flex;flex-direction:column;align-items:center;margin-top:30px">${none?'':b('again','try again','#faf9f6')}${b('write',o.write,none?'#faf9f6':'#a9a6a1')}${b('back',o.back||'go back','#8a8783')}</div>`;
+  d.innerHTML=`<div style="max-width:330px;width:100%"><p class="mt" style="margin:0 0 20px;color:#f6ecda;font-size:19px;line-height:1.4;text-align:center">${t}</p>${steps.length>1?'<ol style="margin:0;padding:0 0 0 22px;text-align:left">'+steps.map(x=>`<li style="margin:0 0 12px;padding-left:4px">${x}</li>`).join('')+'</ol>':steps.map(x=>`<p style="margin:0;text-align:center">${x}</p>`).join('')}</div>
+    <div style="display:flex;flex-direction:column;align-items:center;margin-top:30px">${none?'':b('again','try again','#f6ecda')}${b('write',o.write,none?'#f6ecda':'#a69d8f')}${b('back',o.back||'go back','#888074')}</div>`;
   /* touches here are only for this page */['pointerdown','pointerup','click','touchstart','touchend'].forEach(v=>d.addEventListener(v,x=>x.stopPropagation()));
   const seen=()=>{if(document.hidden||!off)return;try{navigator.permissions.query({name:'microphone'}).then(q=>{if(q.state==='granted'&&d.isConnected){d.querySelector('.mt').textContent='The microphone is on now.';const l=d.querySelector('ol');if(l)l.remove();d.querySelector('[data-w="again"]').textContent='go on'}},()=>{})}catch(x){}};
   document.addEventListener('visibilitychange',seen);
@@ -135,9 +145,12 @@ async function micOr(o){o=o||{};let times=0,r;
 function academyShape(s){s=s||1;const small=s<.9,k=small?.9:47.5/39.7; /* g: the gap; arm: to the centre of its round end; r: a drop's round tip, outside; w: the line */
   const g=9.7*k+(small?2:0); /* small: the drops stand 2 units further out (Kevin, Dec 24: "spread out the drops just a little bit") */
   return {w:s<.8?4.6:small?4.5:5,g,arm:g*22.5/11,r:10*k}}
-function academySign(c,n,s){c=c||'#faf9f6';n=n||0;const {w,g,r}=academyShape(s),q=r-w/2,a=g+w,o=g+2*r,f=v=>v.toFixed(2); /* q: the tip, middle of the line; a: the point; o: the tip's centre */
-  const x=o-q/2,y=q*.8660254,d=`M${f(a)} 0L${f(x)} ${f(y)}A${f(q)} ${f(q)} 0 1 0 ${f(x)} ${f(-y)}Z`;
-  return [-60,0,60,120,180,240].map((t,i)=>`<path transform="rotate(${t})" d="${d}" fill="${i<n?c:'none'}" stroke="${c}" stroke-width="${w}" stroke-linejoin="miter"/>`).join('')}
+function academySign(c,n,s){c=c||'#f6ecda';n=n||0;const {w,g,r}=academyShape(s),q=r-w/2,a=g+w,o=g+2*r,f=v=>v.toFixed(2); /* q: the tip, middle of the line; a: the point; o: the tip's centre */
+  /* each petal in plain curves, already turned, with no arc and no rotate(): the flower came out wrong in Kevin's Safari, on the cup's page and on the cup (Dec 24) */
+  const k=4/3*Math.tan(Math.PI/9)*q,at=(g,s)=>[o+q*Math.cos(g)-s*k*Math.sin(g),q*Math.sin(g)+s*k*Math.cos(g)],D=80*Math.PI/180,G=[1.5,.5,-.5,-1.5].map(n=>n*D);
+  const pts=[[a,0],at(G[0],0),...[0,1,2].flatMap(n=>[at(G[n],-1),at(G[n+1],1),at(G[n+1],0)])];
+  return [-60,0,60,120,180,240].map((t,i)=>{const r=t*Math.PI/180,c0=Math.cos(r),s0=Math.sin(r),z=pts.map(([x,y])=>f(x*c0-y*s0)+' '+f(x*s0+y*c0));
+    return `<path d="M${z[0]}L${z[1]}C${z.slice(2,5).join(' ')}C${z.slice(5,8).join(' ')}C${z.slice(8,11).join(' ')}Z" fill="${i<n?c:'none'}" stroke="${c}" stroke-width="${w}" stroke-linejoin="miter"/>`}).join('')}
 /* fit(svg): a sign beside a title (Kevin, Dec 24: "very different" sizes; know shrank, name looked tiny). Every sign is drawn in the
    same 100 box, but a flat one (name, become) or a small one fills less of it. This sets the svg's view round what is actually drawn,
    so each sign looks about as big as the others: halfway between its longest side and the side of a square of the same area. A little
@@ -157,5 +170,5 @@ function fitSign(svg,fill){try{if(svg.querySelector('[data-s=name]')&&svg.closes
    today, they dim first and light again */
 const count=(c,f,done)=>[-31,0,31].map((x,i)=>{const a=Math.max(0,Math.min(1,(f-.04-i*.32)/.09)),b=done?Math.max(a,1-f/.04):a,o=(.27+.73*b).toFixed(3);
   return `<g opacity="${o}">${done?D(c,x,0,10):OW(c,x,0,7.7,4.6)}</g>`+(done||!a?'':`<g opacity="${a.toFixed(3)}">${D(c,x,0,10)}</g>`)}).join('');
-window.referentSign={FIELD,count,mark:(n,c)=>`<svg viewBox="-20 -26 40 52" aria-hidden="true">${G[n]?G[n](c||'#faf9f6'):''}</svg>`, /* ask and note in their own small box */fit:fitSign,academy:(c,n,s)=>academySign(c||'#faf9f6',n||0,s||.74),meter,mic,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#faf9f6',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#faf9f6',!!d):'',saw:(lv,c)=>G.reflect(c||'#faf9f6',lv),speak:(lv,c)=>SPEAK(c||'#faf9f6',lv),g:(n,c,bg)=>G[n]?G[n](c||'#faf9f6',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#faf9f6',bg):''}</svg>`,names:Object.keys(G),SW};
+window.referentSign={FIELD,count,mark:(n,c)=>`<svg viewBox="-20 -26 40 52" aria-hidden="true">${G[n]?G[n](c||'#f6ecda'):''}</svg>`, /* ask and note in their own small box */fit:fitSign,academy:(c,n,s)=>academySign(c||'#f6ecda',n||0,s||.74),meter,mic,media,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#f6ecda',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#f6ecda',!!d):'',saw:(lv,c)=>G.reflect(c||'#f6ecda',lv),speak:(lv,c)=>SPEAK(c||'#f6ecda',lv),g:(n,c,bg)=>G[n]?G[n](c||'#f6ecda',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#f6ecda',bg):''}</svg>`,names:Object.keys(G),SW};
 })();

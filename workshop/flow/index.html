@@ -12,7 +12,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 /* flow v0.1: the practices one after another, as one sit. Its own app first, to join the main app later. */
-:root{--ink:#faf9f6;--info:#808080;--dim:#4a4845;--sb:env(safe-area-inset-bottom,0px);--st:var(--safe-t,env(safe-area-inset-top,0px))}
+:root{--ink:#f6ecda;--info:#7e7971;--dim:#49443d;--sb:env(safe-area-inset-bottom,0px);--st:var(--safe-t,env(safe-area-inset-top,0px))}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;color:var(--ink);overflow:hidden;font:17px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 svg{display:block;overflow:visible}
@@ -37,7 +37,7 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #list .ln{margin-left:auto;color:var(--info);font-size:14px}
 #list .sq{display:flex;gap:12px;margin-top:12px;flex-wrap:nowrap;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent)}
 #list .sq svg{width:26px;height:26px;flex:none}
-#compose{margin-top:30px;color:#3a3a3a;font-size:15px;text-align:center}
+#compose{margin-top:30px;color:#393733;font-size:15px;text-align:center}
 
 /* one flow */
 /* flow's page, as wonder's (Kevin, Dec 21): the sign to hold, the chosen flow beneath it; a tap on the name opens the picker,
@@ -54,7 +54,7 @@ body.picking #pk{opacity:0} /* the length and the signs stay where they are whil
 #pbox #seq,#pbox #total{display:none}
 #nmrow{position:absolute;left:50%;top:var(--ny,66vh);height:30px;z-index:4}
 #nmrow span{position:absolute;top:-12px;padding:12px 14px 22px;line-height:28px;transform:translateX(-50%);white-space:nowrap;font-size:20px;color:var(--ink);transition:left .35s ease,color .35s ease;cursor:pointer}
-#nmrow span.nb{color:var(--info)}#nmrow span.far{color:#3a3a3a}
+#nmrow span.nb{color:var(--info)}#nmrow span.far{color:#393733}
 body:not(.picking) #nmrow{opacity:0;pointer-events:none;transition:opacity .3s}body.picking #nmrow{opacity:1;transition:opacity .4s ease .4s}
 #pnow{position:absolute;left:0;right:0;top:calc(var(--ny,66vh) + 66px);display:flex;flex-direction:column;align-items:center}
 body.picking #pnow{opacity:0}
@@ -89,10 +89,10 @@ body.picking #pnow{opacity:0}
 #pick.on{opacity:1;pointer-events:auto}
 #pick .q{font-size:15px;color:var(--info);margin-bottom:26px}
 #wheels{position:relative;display:flex;gap:6px;height:180px}
-#wheels::before{content:"";position:absolute;left:-10px;right:-10px;top:60px;height:60px;border-top:1px solid #262626;border-bottom:1px solid #262626;pointer-events:none}
+#wheels::before{content:"";position:absolute;left:-10px;right:-10px;top:60px;height:60px;border-top:1px solid #252422;border-bottom:1px solid #252422;pointer-events:none}
 .wh{width:76px;height:180px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
 .wh::-webkit-scrollbar{display:none}
-.wh div{height:60px;line-height:60px;text-align:center;font-size:30px;color:#555;scroll-snap-align:center;font-variant-numeric:tabular-nums;transition:color .2s}
+.wh div{height:60px;line-height:60px;text-align:center;font-size:30px;color:#54514b;scroll-snap-align:center;font-variant-numeric:tabular-nums;transition:color .2s}
 .wh div.on{color:var(--ink)}.wh .pad{scroll-snap-align:none}
 #ap div{font-size:20px}
 #pbtn{display:flex;gap:44px;margin-top:34px;font-size:16px}
@@ -160,7 +160,7 @@ body.picking #pch{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}
   <div id="go"><div class="big" id="gobig"></div></div>
   <div id="pbox"><div id="pline"></div><div id="seq"></div><div id="total"></div></div>
   <div id="pch"><div id="sizes"></div>
-    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="wm"><span data-m="speak">speak</span><span data-m="write">write</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">express</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="mv"><span data-v="0">walk</span><span data-v="1">stretch</span><span data-v="2">tidy</span></div><div class="sw" id="qq"><span class="on"></span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div></div>
+    <div id="sws"><div class="sw" id="who"><span data-v="0">alone</span><span data-v="1">together</span></div><div class="sw" id="wm"><span data-m="speak">aloud</span><span data-m="write">written</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">speak</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="mv"><span data-v="0">walk</span><span data-v="1">stretch</span><span data-v="2">tidy</span></div><div class="sw" id="qq"><span class="on"></span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div></div>
   <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
   <div id="nmrow"></div>
   <div id="rseq"></div>
@@ -185,7 +185,7 @@ body.picking #pch{opacity:1;pointer-events:auto;transition:opacity .4s ease .4s}
 <script>
 const VERSION='0.16';
 const $=id=>document.getElementById(id);
-const S=window.referentSign, GREY='#4a4845', INK='#faf9f6';
+const S=window.referentSign, GREY='#49443d', INK='#f6ecda';
 /* ?quick: every minute lasts a second, for testing */
 const DEVQ=(()=>{try{return parent!==window&&!!parent.referentTester&&!!(parent.referentAllOn&&parent.referentAllOn())}catch(e){return false}})(); /* unlocked in the app: a flow in seconds */
 const QUICK=/[?&]quick\b/.test(location.search)||DEVQ, MIN=DEVQ?150:QUICK?1000:60000;
@@ -259,9 +259,9 @@ function blocks(f,size,tog){
   return {b,br};
 }
 /* what a block is, for the schedule: a practice by its name (wonder by which of its 7), a become between sits by what you do */
-const WN7=['gaze','name','pour','drift','ask','express','echo','gaze'];
-const FULL_ID={gaze:'gaze',name:'note',pour:'stream',drift:'drift',ask:'ask1',express:'share',echo:'echo'}; /* wonder's practices by the names the flow shows */
-const WIT7=['gaze','name','express','echo','drift','ask','follow']; /* witness's seven, as its picker names them */
+const WN7=['gaze','name','pour','drift','ask','speak','echo','gaze'];
+const FULL_ID={gaze:'gaze',name:'note',pour:'stream',drift:'drift',ask:'ask1',speak:'share',echo:'echo'}; /* wonder's practices by the names the flow shows */
+const WIT7=['gaze','name','speak','echo','drift','ask','follow']; /* witness's seven, as its picker names them */
 const MOVES=['walk','stretch','tidy'];
 function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
   if(f.wit&&x[0]==='witness')return WIT7[pick(FLOWS.indexOf(f)).wp||0];
@@ -294,8 +294,8 @@ let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
  if([r,d].some(x=>was(x,'clear')&&x.ord===6)){FLOWS[4].b=FLOWS[4].b.slice(1);FLOWS[4].wn=['pour','pour','pour','gaze']}
  if([r,d].some(x=>was(x,'wander'))){const W=FLOWS.find(x=>x.n==='wander');W.b=rep(3,[['notice',3,{k:1}],['become',7]]);delete W.wn;delete W.bn;delete W.lay}}/* begun before the grids were made symmetric (Dec 24): finishes as it began */ /* begun before the noticing was added (Dec 24): finishes without it */
 {const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&r.ord===3){f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',7]];f.full=0}}
-{const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&r.ord===2){f.full=0;f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',7]];f.wn=['gaze','name','express','echo','drift','ask','pour','gaze']}}
-{const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&!r.ord){f.full=0;f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',30],['become',5],['wonder',7]];f.wn=['gaze','express','echo','drift','ask','pour','name','gaze']}}
+{const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&r.ord===2){f.full=0;f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',7]];f.wn=['gaze','name','speak','echo','drift','ask','pour','gaze']}}
+{const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&!r.ord){f.full=0;f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',30],['become',5],['wonder',7]];f.wn=['gaze','speak','echo','drift','ask','pour','name','gaze']}}
 st.pick=st.pick||{};           /* per flow: size, together, timeless */
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 const pick=i=>{const p=(st.pick[i]=st.pick[i]||{size:0,tog:0,tl:0});if(p.day==null)p.day=0;return p};
@@ -314,7 +314,7 @@ function show(id){['list','page','sched','run'].forEach(v=>$(v).classList.toggle
 function renderList(){
   $('list').innerHTML=ORDER.map(i=>[FLOWS[i],i]).map(([f,i])=>{const {b}=blocks(f,f.sizes?pick(i).size:0,pick(i).tog);
     return `<div class="it" data-i="${i}"><div class="hd"><span class="nm">${f.n}</span><span class="ln">${len(total(b))}</span></div>
-    <div class="sq">${b.map(x=>sv(x[0],'#8a8784')).join('')}</div></div>`}).join('')+
+    <div class="sq">${b.map(x=>sv(x[0],'#888075')).join('')}</div></div>`}).join('')+
     `<div id="compose">compose</div>`;
   $('list').querySelectorAll('.it').forEach(e=>e.onclick=()=>openFlow(+e.dataset.i));
 }
@@ -353,8 +353,8 @@ const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]&&(!FLOWS[st.cur].hide|
 function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.size:p.size,D?D.tog:p.tog);
   if(D){const left=Math.max(0,DAY-(Date.now()-D.t0)),h=Math.floor(left/3600e3),m=Math.floor(left/60e3)%60,n=b.filter((x,j)=>D.done[j]).length;
     $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
-    {const lb=labels(FLOWS[i],b);seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(x[0],D.done[j]?INK:'#5a5855')}<i${x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
-  $('pkm').textContent=len(total(b));{const lb=labels(FLOWS[i],b);seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(x[0],'#8a8784')}<i${x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
+    {const lb=labels(FLOWS[i],b);seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(x[0],D.done[j]?INK:'#59534b')}<i${x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
+  $('pkm').textContent=len(total(b));{const lb=labels(FLOWS[i],b);seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(x[0],'#888075')}<i${x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
 function room(){const c=chosenF();document.body.classList.remove('picking');document.body.classList.toggle('up',c>=0);requestAnimationFrame(()=>seqFit());
   if(c>=0){cur=c;renderPage();$('pk').textContent=FLOWS[c].n;under(c)}
   else{$('pk').textContent='select one';$('pkm').textContent='';$('rseq').innerHTML=''}
@@ -377,7 +377,7 @@ function renderPage(){
     $('sizes').querySelectorAll('span').forEach(e=>e.onclick=()=>{p.size=+e.dataset.v;save();renderPage()})}
   /* a long flow (as one, whole day) wraps in smaller signs */
   $('seq').classList.toggle('many',b.length>12);
-  $('seq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k&&x[0]!=='notice'?`<span class="k">${sv('notice','#808080')}×${x[2].k}</span>`:''}${x[0]==='notice'&&x[2]&&x[2].k>1?`<span class="k">×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */
+  $('seq').innerHTML=runs(b).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k&&x[0]!=='notice'?`<span class="k">${sv('notice','#7e7971')}×${x[2].k}</span>`:''}${x[0]==='notice'&&x[2]&&x[2].k>1?`<span class="k">×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */
   $('total').textContent=len(total(b));$('pline').textContent=f.t||'';
   if(pick(cur).wp==null)pick(cur).wp=0;
   if(p.mv==null)p.mv=0;
@@ -563,10 +563,10 @@ const SIT={
 };
 /* the 7 root questions, as wonder and witness have them (Kevin, Dec 21); gaze, name and pour ask nothing */
 const SEVEN=['what is this?','who am I?','who is in control?','what is life?','what is another?','where am I from?','what do I desire?'];
-const ROOTW={express:'what is this?',echo:'who am I?',drift:'what is life?'},ROOTT={express:'what is another?',echo:'what do I desire?',drift:'who is in control?',follow:'where am I from?'};
+const ROOTW={speak:'what is this?',echo:'who am I?',drift:'what is life?'},ROOTT={speak:'what is another?',echo:'what do I desire?',drift:'who is in control?',follow:'where am I from?'};
 function qNow(){if(!SEC||!R)return '';const l=SEC.lab||SEC.n;if(['gaze','name','pour'].includes(l))return '';
   if(R.q!=null&&R.q>=0)return SEVEN[R.q];const t=SEC.n==='witness';return (t?ROOTT:ROOTW)[l]||'what is this?'}
-const qText=()=>{const q=qNow();return q?`<text y="47" text-anchor="middle" font-size="5" font-style="italic" fill="#8a8784" font-family="-apple-system,Helvetica,sans-serif">${esc(q)}</text>`:''};
+const qText=()=>{const q=qNow();return q?`<text y="47" text-anchor="middle" font-size="5" font-style="italic" fill="#888075" font-family="-apple-system,Helvetica,sans-serif">${esc(q)}</text>`:''};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* a prompt for each noticing, as notice is now heard, not photographed (Kevin, Dec 20): it moves on with each tap */
 const PROMPTS=['find something you wouldn\'t have noticed if you hadn\'t looked for it.']; /* one prompt, every time (Kevin, Dec 22) */
@@ -605,7 +605,7 @@ $('pset').onclick=()=>{let h=whIdx('hh')+1;const m=whIdx('mm')*5,pm=whIdx('ap')=
 $('pnow').onclick=()=>{delete pick(cur).start;after()};
 
 /* ---- corners ---- */
-$('out').innerHTML=S.svg('origin','#9a9a9a');
+$('out').innerHTML=S.svg('origin','#989288');
 const EMBED=window.parent!==window;
 /* inside the app's frame, iPhone gives the frame no safe areas: take the app's own, so the corners clear the home bar */
 if(EMBED)try{const pd=parent.document,pr=pd.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';

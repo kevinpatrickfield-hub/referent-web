@@ -7,14 +7,14 @@ const DB='referent-home-talks',CUR='referent-home-talks-open',COPY=DB.split('-')
 const RATE=24000,FULL=600,LONGEST=44*60,PART=240000; /* a full cup is 10 minutes; a part is what's sent at once, 10 seconds */
 /* the lessons by number. A recording is saved, here and on the service, under its number, so a number never changes what it means.
    WEEKS is the order they show in: one stage a week for 12 weeks (Kevin, Dec 24); to change the order, only WEEKS changes. wonder is dwell
-   now, under wonder's number; name (9), droplet (10), stream (11), dream (12) and quale (13, the closing talk) are new;
+   now, under wonder's number; name (9), droplet (10), stream (11), dream (12) and taste (13, the closing talk; quale until Dec 24) are new;
    open, the old last week, only shows if something was recorded for it */
 const NAMES=referentCupWater.NAMES,WEEKS=[1,2,3,4,9,5,7,10,6,12,11,13],OPEN=8;let ORDER=WEEKS;
 const TALK='cup'; /* the talks' sign: a cup (Kevin, Dec 23); the drop is only for live Sundays */
-const INK='#0a0a0a'; /* ink on paper: guide.html's --ink */
+const INK='#6b3322'; /* ink on paper: guide.html's --ink */
 const TUFT=referentSign.svg('field',INK); /* from signs.js */ /* home's own (FT_FIELD) */
-const DRAWN=referentCupWater.DRAWN,FLOWER=`<svg viewBox="-50 -50 100 100" aria-hidden="true">${referentSign.academy(INK,0,.85)}</svg>`,svg=n=>n==='tuft'?TUFT:n==='quale'?FLOWER:referentSign.svg(DRAWN[n]||n,INK);
-const sign=(n,done)=>{if(n==='quale')return done?FLOWER.replace(/fill="none"/g,`fill="${INK}"`):FLOWER;const d=referentSign.day(DRAWN[n]||n,INK,done);return d?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${d}</svg>`:svg(n)}; /* a lesson's sign as home draws it (Dec 24); flow and open have only one */
+const DRAWN=referentCupWater.DRAWN,FLOWER=`<svg viewBox="-50 -50 100 100" aria-hidden="true">${referentSign.academy(INK,0,.85)}</svg>`,svg=n=>n==='tuft'?TUFT:DRAWN[n]==='quale'?FLOWER:referentSign.svg(DRAWN[n]||n,INK);
+const sign=(n,done)=>{if(DRAWN[n]==='quale')return done?FLOWER.replace(/fill="none"/g,`fill="${INK}"`):FLOWER;const d=referentSign.day(DRAWN[n]||n,INK,done);return d?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${d}</svg>`:svg(n)}; /* a lesson's sign as home draws it (Dec 24); flow and open have only one */
 /* every sign is sized by how big it looks, not by its box (signs.js, fit), so a wide low one like name is never smaller than the rest */
 const fit=el=>{el.querySelectorAll('i.sg>svg').forEach(x=>referentSign.fit(x));deal(el)};
 /* on a phone nothing scrolls (Kevin, Dec 24): a list longer than the screen is dealt out in pages, whole lines only, turned by a swipe or by touching "1 of 3" at the bottom right.

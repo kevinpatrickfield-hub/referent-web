@@ -10,7 +10,7 @@
    whoever wants to holds to join; at zero it begins for everyone who joined. Anyone can hold an offer to suggest
    another time; the offerer can accept it. Offers show as light, never sound. Before and after, letters: each speaks once, then hears the others.
    This is the one-phone prototype: no server; tap a dot in the circle to be that person. */
-:root{color-scheme:dark;--ink:#faf9f6;--grey:#8a8784;--info:#808080;--dim:#4a4845;--line:#2a2927}
+:root{color-scheme:dark;--ink:#f6ecda;--grey:#888075;--info:#7e7971;--dim:#49443d;--line:#292723}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#000}
 body{color:var(--ink);font:15px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -61,14 +61,14 @@ html.emb #stage{left:0;top:0;transform:none}
   <div id="hint"></div>
   <button id="name">gather</button>
   <section class="sheet" id="offer" hidden>
-    <button class="back" data-close aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#faf9f6" stroke-width="1.8"/></svg></button>
+    <button class="back" data-close aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#f6ecda" stroke-width="1.8"/></svg></button>
     <div class="row"><button class="pick" id="oWhat"></button><small>what</small></div>
     <div class="row"><button class="pick soft" id="oWhen"></button><small>when</small></div>
     <div class="row"><input id="oWhere" maxlength="40" placeholder="where (if you like)"></div>
     <button class="hold" id="oGo"><span>hold to offer</span><b></b></button>
   </section>
   <section class="sheet" id="seen" hidden>
-    <button class="back" data-close aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#faf9f6" stroke-width="1.8"/></svg></button>
+    <button class="back" data-close aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#f6ecda" stroke-width="1.8"/></svg></button>
     <div class="row"><div class="pick" id="sWhat"></div><small id="sBy"></small></div>
     <div class="row"><div class="pick soft" id="sWhen"></div><small id="sWhere"></small></div>
     <div class="who" id="sWho"></div>
@@ -78,9 +78,9 @@ html.emb #stage{left:0;top:0;transform:none}
   </section>
   <section class="sheet letters" id="letters" hidden>
     <div id="lQ"></div>
-    <div id="lC" aria-label="hold to speak"><svg viewBox="-80 -80 160 160"><g id="lG"><circle r="62" fill="none" stroke="#2a2927" stroke-width="3"/>
-      <circle id="lP" r="62" fill="none" stroke="#faf9f6" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="0 1" transform="rotate(-90)"/>
-      <circle id="lD" r="9" fill="#4a4845"/><text id="lN" y="6" text-anchor="middle" font-size="17" fill="#faf9f6"></text></g></svg></div>
+    <div id="lC" aria-label="hold to speak"><svg viewBox="-80 -80 160 160"><g id="lG"><circle r="62" fill="none" stroke="#292723" stroke-width="3"/>
+      <circle id="lP" r="62" fill="none" stroke="#f6ecda" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="0 1" transform="rotate(-90)"/>
+      <circle id="lD" r="9" fill="#49443d"/><text id="lN" y="6" text-anchor="middle" font-size="17" fill="#f6ecda"></text></g></svg></div>
     <div id="lHint"></div>
     <button id="lPass">pass</button>
     <button class="hold" id="lGo" hidden><span></span><b></b></button>
@@ -92,7 +92,7 @@ html.emb #stage{left:0;top:0;transform:none}
 const EMB=window.parent!==window,TESTER=EMB&&!!parent.referentTester||/[?&]quick\b/.test(location.search);
 const $=id=>document.getElementById(id);
 function fit(){const k=EMB?1:Math.min(innerWidth/372,(innerHeight-40)/425);document.documentElement.style.setProperty('--k',String(k))}fit();addEventListener('resize',fit);
-const K='referent-gather-1',MIN=TESTER?1000:60000,LEAD=10,COLS=['#e79a8f','#e8ad62','#e2cf6e','#5cc8c0','#4a68b8','#a58ad6','#faf9f6'];
+const K='referent-gather-1',MIN=TESTER?1000:60000,LEAD=10,COLS=['#e79a8f','#e8ad62','#e2cf6e','#5cc8c0','#4a68b8','#a58ad6','#f6ecda'];
 /* what can be offered: the six, and flow */
 const WHAT=[['arrive','arrive'],['begin','become'],['look','notice'],['rest','know'],['ask','wonder'],['witness','witness'],['flow','flow']];
 let S={members:['a','b','c'],me:0,offers:{}};try{const v=JSON.parse(localStorage.getItem(K));if(v)S=Object.assign(S,v)}catch(e){}
@@ -130,7 +130,7 @@ const rings=(c,o)=>{let base='',over='';const D=.32;
     const d=arc(i,START[i]+rel,2*D*Math.min(f,.9999));
     over+=`<path d="${d}" fill="none" stroke="#000" stroke-width="9"/><path d="${d}" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/>`});
   return base+over};
-const drawSign=()=>{$('sign').innerHTML=`<svg viewBox="-50 -50 100 100">${rings('#4a4845',OP)}<g opacity="${HP}">${rings('#faf9f6',OP)}</g></svg>`};
+const drawSign=()=>{$('sign').innerHTML=`<svg viewBox="-50 -50 100 100">${rings('#49443d',OP)}<g opacity="${HP}">${rings('#f6ecda',OP)}</g></svg>`};
 const signHold=p=>{HP=p;drawSign()};
 function openTo(v,ms,done){const a=OP,t0=performance.now();const st=()=>{const q=Math.min(1,(performance.now()-t0)/ms);OP=a+(v-a)*q;drawSign();if(q<1)requestAnimationFrame(st);else done&&done()};requestAnimationFrame(st)}
 
@@ -206,7 +206,7 @@ const get=k=>db.then(d=>d?new Promise(r=>{const q=d.transaction('l').objectStore
 let L=null;
 const lRing=(p,c)=>{$('lP').setAttribute('stroke-dasharray',`${Math.max(0,Math.min(1,p)).toFixed(4)} 1`);if(c)$('lP').setAttribute('stroke',c)};
 function letters(phase,id,who,done){L={phase,id,who,done,rec:null,chunks:[],t0:0,raf:0};$('lQ').textContent=Q[phase];$('lN').textContent='';$('lD').style.opacity=1;
-  $('lG').style.opacity=1;$('lG').style.transition='';lRing(0,'#faf9f6');$('lHint').textContent='hold to speak';$('lPass').hidden=false;$('lGo').hidden=true;
+  $('lG').style.opacity=1;$('lG').style.transition='';lRing(0,'#f6ecda');$('lHint').textContent='hold to speak';$('lPass').hidden=false;$('lGo').hidden=true;
   get(`${id}:${phase}:${S.me}`).then(v=>{if(v)listen()}); /* already sent: straight to listening */
   openSheet('letters')}
 hold($('lC'),900,async()=>{if(!L||L.rec||L.listening)return;
@@ -214,20 +214,20 @@ hold($('lC'),900,async()=>{if(!L||L.rec||L.listening)return;
   const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
   const r=new MediaRecorder(st,mt?{mimeType:mt}:{});L.rec=r;L.chunks=[];r.ondataavailable=e=>e.data&&e.data.size&&L.chunks.push(e.data);
   r.onstop=()=>{st.getTracks().forEach(t=>t.stop());const b=new Blob(L.chunks,{type:r.mimeType||mt||'audio/webm'});put(`${L.id}:${L.phase}:${S.me}`,b).then(()=>{L.rec=null;$('lG').style.transition='opacity .8s';$('lG').style.opacity=1;listen()})};
-  r.start(250);L.t0=performance.now();$('lPass').hidden=true;$('lHint').textContent='speaking · tap to send';$('lD').style.fill='#faf9f6';
+  r.start(250);L.t0=performance.now();$('lPass').hidden=true;$('lHint').textContent='speaking · tap to send';$('lD').style.fill='#f6ecda';
   const st2=()=>{if(!L||L.rec!==r)return;const e=performance.now()-L.t0;lRing(e/REC);
     if(e>REC)$('lG').style.opacity=String(Math.max(0,1-(e-REC)/GRACE)); /* the minute is up: still listening while the circle fades */
     if(e>=REC+GRACE){r.state!=='inactive'&&r.stop();return}L.raf=requestAnimationFrame(st2)};L.raf=requestAnimationFrame(st2)},
   p=>{if(L&&!L.rec&&!L.listening)lRing(p*.04)});
 $('lC').addEventListener('click',()=>{if(!L)return;if(L.rec&&performance.now()-L.t0>1200){L.rec.state!=='inactive'&&L.rec.stop();return}if(L.listening&&L.audio){L.audio.pause();L.next()}});
 $('lPass').onclick=()=>{if(!L)return;put(`${L.id}:${L.phase}:${S.me}`,'pass').then(listen)};
-async function listen(){if(!L)return;L.listening=true;$('lPass').hidden=true;$('lD').style.fill='#4a4845';
+async function listen(){if(!L)return;L.listening=true;$('lPass').hidden=true;$('lD').style.fill='#49443d';
   const others=[];for(const i of L.who)if(i!==S.me){const v=await get(`${L.id}:${L.phase}:${i}`);if(v&&v!=='pass')others.push([i,v])}
   let k=0;$('lD').style.opacity=0;
   L.next=()=>{if(!L)return;if(L.audio){L.audio.pause();URL.revokeObjectURL(L.audio.src);L.audio=null}
-    if(k>=others.length){$('lN').textContent='';$('lD').style.opacity=1;lRing(1,'#4a4845');
+    if(k>=others.length){$('lN').textContent='';$('lD').style.opacity=1;lRing(1,'#49443d');
       $('lHint').textContent=others.length?'':L.who.length>1?'no one else has spoken yet':'';endLetters();return}
-    const [i,b]=others[k++],a=new Audio(URL.createObjectURL(b));L.audio=a;$('lN').textContent=S.members[i];$('lHint').textContent='tap for the next';lRing(0,'#faf9f6');
+    const [i,b]=others[k++],a=new Audio(URL.createObjectURL(b));L.audio=a;$('lN').textContent=S.members[i];$('lHint').textContent='tap for the next';lRing(0,'#f6ecda');
     a.ontimeupdate=()=>{if(a.duration&&isFinite(a.duration))lRing(a.currentTime/a.duration)};a.onended=()=>setTimeout(()=>L&&L.audio===a&&L.next(),900);
     a.play().catch(()=>{$('lHint').textContent='tap to hear '+S.members[i];$('lC').addEventListener('click',()=>a.play(),{once:true})})};
   L.next()}
