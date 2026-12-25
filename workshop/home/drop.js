@@ -1,4 +1,4 @@
-/* a droplet (Kevin, Dec 25), put together from the signs on the field guide (guide-droplet.js) and run by the service (referent-light, droplet/src/live.js).
+/* a drop (Kevin, Dec 25; people read "drop", and the code still says droplet: the sign, the keys, the service), put together from the signs on the field guide (guide-droplet.js) and run by the service (referent-light, droplet/src/live.js).
    Before: droplet's page, in field, shows its day and two doors, when it starts and when it ends, and nothing more. While the door is open, enter.
    During: one sign at a time, full screen: enter, arrive, the cup while Kevin talks, one practice, reflect, return. A bell at each. Nothing has to be
    touched; a tap anywhere, now and then, says "I'm here" (Kevin, Dec 25, in place of holding): your dot ripples once, on Kevin's page and on your own phone,
@@ -41,7 +41,7 @@ const day=t=>{const d=new Date(t),n=new Date(Date.now()+off),w={weekday:'long',m
 const shown=()=>page&&page.classList.contains('on')&&page.classList.contains('dp'),now=()=>Date.now()+off;
 
 /* ---- before ---- */
-function draw(){if(!page||!page.classList.contains('dp'))return;const w=page.querySelector('.w'),n=S.next&&(S.next.on||S.next.end>now())?S.next:null,a=S.again&&S.again.until>now()?S.again:null;{const t=page.querySelector('.t'),x=n&&n.no?'droplet no.'+n.no:'droplet',l=t.lastChild;if(l&&l.nodeType===3&&l.data!==x)l.data=x}
+function draw(){if(!page||!page.classList.contains('dp'))return;const w=page.querySelector('.w'),n=S.next&&(S.next.on||S.next.end>now())?S.next:null,a=S.again&&S.again.until>now()?S.again:null;{const t=page.querySelector('.t'),x=n&&n.no?'drop no.'+n.no:'drop',l=t.lastChild;if(l&&l.nodeType===3&&l.data!==x)l.data=x}
   const h=(n?`<p class="dy">${day(n.at)}</p><div class="two"><span>${referentSign.svg('enter',INK)}${hour(n.at)}</span><span>${referentSign.svg('ret',INK)}${hour(n.end)}</span></div>`
       +(n.open?'<button class="on" data-a="enter">enter</button>':n.on?'<button disabled>the door has closed</button>':`<button data-a="coming" class="${n.coming?'on':''}" aria-pressed="${!!n.coming}">i’m coming</button>`+(n.coming&&(n.note||n.at-36e5>now()&&referentNotes.can())?`<button data-a="note" class="nt${n.note?' on':''}" aria-pressed="${!!n.note}">${n.note?'you’ll get ':''}a note on the day${n.note?'.':'?'}</button>`:''))
     :a?'':'<p class="dy">the next one isn’t set yet.</p>')+(said?`<p class="sm" role="status">${said}</p>`:'')
@@ -69,7 +69,7 @@ let wl=null;async function wake(on){try{if(on&&navigator.wakeLock){if(!wl||wl.re
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(shown())pull();const me=R;if(!me)return;wake(true);if(me.P.ctx.resume&&!me.rest)me.P.ctx.resume();if(me.ws&&me.ws.readyState>1&&!me.over)join()});
 
 /* ---- during ---- */
-function enter(){if(R||!S.next)return;const me=screen('droplet');if(pair().name){come(me);return}
+function enter(){if(R||!S.next)return;const me=screen('drop');if(pair().name){come(me);return}
   const box=document.createElement('div');box.innerHTML='<input maxlength="24" autocomplete="given-name" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="your first name" aria-label="your first name"><button class="go" disabled>come in</button><p class="hint">only kevin sees it.</p>';me.el.append(box);put('.x','back'); /* once: it's kept on this phone */
   const i=box.querySelector('input'),g=box.querySelector('.go');i.oninput=()=>{g.disabled=!i.value.trim()};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!g.disabled)g.click()}};
   g.onclick=()=>{const p=pair();p.name=i.value.trim().replace(/\s+/g,' ').slice(0,24);try{localStorage.setItem(PAIR,JSON.stringify(p))}catch(e){}me.name=p.name;i.blur();box.remove();put('.x','leave');if(me.P.ctx.resume)me.P.ctx.resume();come(me)};i.focus()}
