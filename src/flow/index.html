@@ -650,13 +650,4 @@ countdown();
 </script>
 <script src="../home/paper.js"></script>
 <script>referentPaper(document.querySelector('#list'));referentPaper(document.querySelector('#sched'))</script>
-<script>
-/* the sign itself does nothing (Kevin, Dec 23): nobody has to hold a particular thing, so a press works anywhere on the screen but the sign.
-   A touch on the sign only dims it for a moment, so it doesn't look broken. SIGN_STILL=false: the sign works like the rest of the screen */
-{const SIGN_STILL=true,PAD=12,area=()=>document.querySelector('#holdF'),sign=()=>['#gobig path'].map(s=>document.querySelector(s)).filter(Boolean);
- const on=e=>sign().some(el=>{const r=el.getBoundingClientRect();if(r.width<1&&r.height<1)return false;return e.clientX>r.left-PAD&&e.clientX<r.right+PAD&&e.clientY>r.top-PAD&&e.clientY<r.bottom+PAD});
- const dim=()=>sign().forEach(el=>{if(!el.animate)return;const o=+getComputedStyle(el).opacity;if(!(o>0))return;el.animate([{opacity:o},{opacity:o*.4},{opacity:o}],{duration:700,easing:'ease-in-out'})});
- if(SIGN_STILL)['pointerdown','touchstart','mousedown'].forEach(t=>document.addEventListener(t,e=>{const a=area();if(!a||!a.contains(e.target))return;const p=e.touches?e.touches[0]:e;if(!p||!on(p))return;
-   e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();if(t==='pointerdown')dim()},{capture:true,passive:false}))}
-</script>
 </body></html>

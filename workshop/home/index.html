@@ -164,7 +164,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.02',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.03',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -751,12 +751,12 @@ window.addEventListener('referent-cup',()=>{ftDrawn='';render()});
 function ftCupLoad(){if(!FT()||window.referentCup||$('cupjs'))return;const a=document.createElement('script');a.id='cupjs';a.src='cupwater.js?v='+VERSION;
   a.onload=()=>{const b=document.createElement('script');b.src='cup.js?v='+VERSION;b.onload=()=>{ftDrawn='';render()};b.onerror=()=>{};document.head.appendChild(b)};a.onerror=()=>{};document.head.appendChild(a)}
 /* the top row (Kevin, Dec 24): what floats above the seven. Dream opens in week 3 and is lit from evening until morning;
-   the drop is lit on Sundays; flow opens in week 7. Each is grey until then, and a touch on a grey one says when.
+   the drop is lit on Sundays; flow opens in week 7. Each is grey until then, and a touch on a grey one does nothing.
    It sits in the empty space above arrive, clear of the phone's clock; nothing else on home moves */
 const FT_FLOW_SCALE=1.15; /* flow's wave: today's sine, a little larger, wider and taller together */
 const ftFlowSvg=()=>`<svg viewBox="-50 -50 100 100" aria-hidden="true"><g transform="scale(${FT_FLOW_SCALE})">${referentSign.g('flow','#f6ecda').replace(/stroke-width="5"/g,`stroke-width="${(5/FT_FLOW_SCALE).toFixed(3)}"`)}</g></svg>`; /* flow from signs.js, a little larger, the same line */
 function ftDreamOpen(){return FT()&&(ftDay()>=FT_DREAM_DAY||((read('referent-workshop-dream-1')||{}).dreams||[]).some(d=>!d.pretend&&!d.test))} /* or once a dream has been kept: nothing closes */
-const ftDreamRests=()=>!H.all&&night.when()==='day'; /* open, but grey from noon until 7pm; a touch still goes in, where it says when it opens (Kevin, Dec 24) */
+const ftDreamRests=()=>!H.all&&night.when()==='day'; /* open, but grey from noon until 7pm; a touch does nothing until it's white again (Kevin, Dec 25) */
 const ftTopState={
   dream:()=>H.all||ftDreamOpen()?'':ftWhy('dream'),
   quale:()=>ftLit('quale')?'':ftWhy('quale'), /* the flower stays closed until the last week */
@@ -785,10 +785,10 @@ function ftLayout(){const de=document.documentElement.style,r=$('ftRow'),t=$('ft
   const topY=Math.max(68*k,safe+56)+dn,botY=H+2*dn-topY,y0=fy+hy; /* the whole of home together, dn lower */
   r.style.top=((botY-y0)/k).toFixed(2)+'px';t.style.top=((topY-y0)/k).toFixed(2)+'px'}
 window.addEventListener('resize',()=>{if(FT()){ftTop();referentCountdown.place()}});
-{let nmT=0;const say=(b,w)=>{const n=b.querySelector('.nm');if(!n)return;n.textContent=w;n.classList.add('on');clearTimeout(nmT);nmT=setTimeout(()=>n.classList.remove('on'),2200)};
- $('ftDream').onclick=e=>{const w=ftTopState.dream();if(w)return say(e.currentTarget,w);if(night.first()){night.read();window.referentLesson('dream')}else window.referentGo('dream')}; /* its about card first, until one whole night has been done (Kevin, Dec 24: "so they have to encounter that") */
- $('ftFlow').onclick=e=>{const w=ftTopState.flow();if(w)return say(e.currentTarget,w);window.referentGo('flow')};
- $('ftQA').onclick=e=>{const w=ftTopState.quale();if(w)return say(e.currentTarget,w);FTBACK=null;FROMO=false;ftQAPage()}}
+/* only what's white on home answers a touch (Kevin, Dec 25); the weeks are on origin's list */
+{$('ftDream').onclick=()=>{if(ftTopState.dream()||ftDreamRests())return;if(night.first()){night.read();window.referentLesson('dream')}else window.referentGo('dream')}; /* its about card first, until one whole night has been done (Kevin, Dec 24: "so they have to encounter that") */
+ $('ftFlow').onclick=()=>{if(ftTopState.flow())return;window.referentGo('flow')};
+ $('ftQA').onclick=()=>{if(ftTopState.quale())return;FTBACK=null;FROMO=false;ftQAPage()}}
 const ftWhy=id=>{const w=FT_ORDER.indexOf(id);if(w<0||ftLit(id)||(id==='ask'&&askKept()))return '';if(id==='arrive')return '';const n=w*7-ftDay();return n===1?'opens tomorrow':n<=7?'opens '+new Date(Date.now()+n*864e5).toLocaleDateString('en-US',{weekday:'long'}).toLowerCase():'week '+(w+1)}; /* grey, under a practice not yet open ("opens monday", then "week 5") */
 function ftLabel(){$('tFT').textContent='field test: '+(FT()?'on, day '+(ftDay()+1):'off');$('tFTNext').hidden=$('tFTAgain').hidden=$('tFTCount').hidden=!FT()}
 const ftFresh=()=>{Object.values(frames).forEach(f=>f.remove());for(const k in frames)delete frames[k];ftDrawn=''}; /* the practices load again, so arrive reads the right journey */

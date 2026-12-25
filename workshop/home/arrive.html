@@ -757,7 +757,7 @@ function lessonSync(full){if(window.parent===window)return;let v=null;try{v=loca
   if(v==null)return;J.howAt=+v;save();if(!J.seenHow){if(full)firstSeen()}else if(full)render()}
 window.referentShown=()=>{lessonSync(true);if(FIRST()===2||FIRST()===1&&J.ever&&!sitting&&!ending)firstDot();else ftInvite(FIRST()?1500:5000)};
 /* field test: before the first sit, "hold the screen" fades in 5 s after arrive opens (Kevin, Dec 23), and at once after a tap
-   or a hold let go early (the circle itself does nothing, so a tap there lands here too). It stays until a hold begins */
+   or a hold let go early. It stays until a hold begins */
 let ftT=0,ftDown=0,ftSaid=false; /* ftSaid: the length has been told before the hold (Kevin, Dec 23: tell them how long before they start) */
 function ftInvite(ms){clearTimeout(ftT);if(!FT||J.ever||sitting||starting)return;ftT=setTimeout(()=>{if(!J.ever&&!sitting&&!starting&&!holding)ftSay(FIRST()?'Make sure your volume is up.<br>Tap and hold to begin.':'hold the screen to sit.','',0);ftSaid=true},ms)}
 addEventListener('pointerdown',e=>{ftDown=Date.now();if(FT&&!J.ever&&!e.target.closest('button')){clearTimeout(ftT);const l=$('ftLine');if(l)l.classList.remove('on')}},true);
@@ -768,15 +768,6 @@ render();
 </script>
 <script>document.write('<script src="paper.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>referentPaper(document.querySelector('#howPage .panes'));referentPaper(document.querySelector('#review'))</script>
-<script>
-/* the sign itself does nothing (Kevin, Dec 23): nobody has to hold a particular thing, so a press works anywhere on the screen but the sign.
-   A touch on the sign only dims it for a moment, so it doesn't look broken. SIGN_STILL=false: the sign works like the rest of the screen */
-{const SIGN_STILL=true,PAD=12,area=()=>document.querySelector('#home'),sign=()=>['#winLine','#nsDisc'].map(s=>document.querySelector(s)).filter(Boolean);
- const on=e=>sign().some(el=>{if(document.documentElement.classList.contains('f2'))return false;const r=el.getBoundingClientRect();if(r.width<1&&r.height<1)return false;return e.clientX>r.left-PAD&&e.clientX<r.right+PAD&&e.clientY>r.top-PAD&&e.clientY<r.bottom+PAD});
- const dim=()=>sign().forEach(el=>{if(!el.animate)return;const o=+getComputedStyle(el).opacity;if(!(o>0))return;el.animate([{opacity:o},{opacity:o*.4},{opacity:o}],{duration:700,easing:'ease-in-out'})});
- if(SIGN_STILL)['pointerdown','touchstart','mousedown'].forEach(t=>document.addEventListener(t,e=>{const a=area();if(!a||!a.contains(e.target))return;const p=e.touches?e.touches[0]:e;if(!p||!on(p))return;
-   e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();if(t==='pointerdown')dim()},{capture:true,passive:false}))}
-</script>
 <script>document.write('<script src="cue.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>referentCue('3m');referentDayLines('arrive')</script>
 </body>
 </html>
