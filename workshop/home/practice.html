@@ -296,10 +296,18 @@ $('resetBtn').addEventListener('click',()=>{const d=DEFAULTS.find(x=>x.id===cur.
 let ac=null,wl=null;
 function session(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
 function audio(){session('playback');try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+/* how many (Kevin, Dec 25): 2 begin and end a practice, 1, the softer chime, marks a switch inside it. A flow opens and closes with 3, and
+   between its practices 2 ring once, the end of one being the start of the next */
+/* every bell goes through one bus, so hush() can quiet the ones ringing and the ones still to come: before a recording starts, or when a practice is left.
+   bellAt: when the last of them is struck */
+let bus=null,bellAt=0;const GAP_S=1.8,BUS=()=>{if(!bus){bus=ac.createGain();bus.connect(ac.destination)}return bus};
+function hush(){if(!bus)return;const b=bus;bus=null;bellAt=0;try{b.gain.setTargetAtTime(0,ac.currentTime,.07);setTimeout(()=>b.disconnect(),900)}catch(e){}}
+function rings(n){if(Date.now()<bellAt)hush(); /* a quick tap onward: the new bells take over, so they never run into 4 */
+  for(let i=0;i<n;i++)bell(i*GAP_S);bellAt=Date.now()+(n-1)*GAP_S*1000}
 function bell(at){if(!ac)return;try{ac.resume();const n=ac.currentTime+(at||0);[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
-  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
+  o.connect(g).connect(BUS());o.start(n);o.stop(n+4.6)})}catch(e){}}
 const NOSLEEP='data:video/mp4;base64,AAAAHGZ0eXBNNFYgAAACAGlzb21pc28yYXZjMQAAAAhmcmVlAAAGF21kYXTeBAAAbGliZmFhYyAxLjI4AABCAJMgBDIARwAAArEGBf//rdxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNDIgcjIgOTU2YzhkOCAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMTQgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0wIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDE6MHgxMTEgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz02IGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTI1IHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9NDAgcmM9Y3JmIG1idHJlZT0xIGNyZj0yMy4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCB2YnZfbWF4cmF0ZT03NjggdmJ2X2J1ZnNpemU9MzAwMCBjcmZfbWF4PTAuMCBuYWxfaHJkPW5vbmUgZmlsbGVyPTAgaXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAAFZliIQL8mKAAKvMnJycnJycnJycnXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXiEASZACGQAjgCEASZACGQAjgAAAAAdBmjgX4GSAIQBJkAIZACOAAAAAB0GaVAX4GSAhAEmQAhkAI4AhAEmQAhkAI4AAAAAGQZpgL8DJIQBJkAIZACOAIQBJkAIZACOAAAAABkGagC/AySEASZACGQAjgAAAAAZBmqAvwMkhAEmQAhkAI4AhAEmQAhkAI4AAAAAGQZrAL8DJIQBJkAIZACOAAAAABkGa4C/AySEASZACGQAjgCEASZACGQAjgAAAAAZBmwAvwMkhAEmQAhkAI4AAAAAGQZsgL8DJIQBJkAIZACOAIQBJkAIZACOAAAAABkGbQC/AySEASZACGQAjgCEASZACGQAjgAAAAAZBm2AvwMkhAEmQAhkAI4AAAAAGQZuAL8DJIQBJkAIZACOAIQBJkAIZACOAAAAABkGboC/AySEASZACGQAjgAAAAAZBm8AvwMkhAEmQAhkAI4AhAEmQAhkAI4AAAAAGQZvgL8DJIQBJkAIZACOAAAAABkGaAC/AySEASZACGQAjgCEASZACGQAjgAAAAAZBmiAvwMkhAEmQAhkAI4AhAEmQAhkAI4AAAAAGQZpAL8DJIQBJkAIZACOAAAAABkGaYC/AySEASZACGQAjgCEASZACGQAjgAAAAAZBmoAvwMkhAEmQAhkAI4AAAAAGQZqgL8DJIQBJkAIZACOAIQBJkAIZACOAAAAABkGawC/AySEASZACGQAjgAAAAAZBmuAvwMkhAEmQAhkAI4AhAEmQAhkAI4AAAAAGQZsAL8DJIQBJkAIZACOAAAAABkGbIC/AySEASZACGQAjgCEASZACGQAjgAAAAAZBm0AvwMkhAEmQAhkAI4AhAEmQAhkAI4AAAAAGQZtgL8DJIQBJkAIZACOAAAAABkGbgCvAySEASZACGQAjgCEASZACGQAjgAAAAAZBm6AnwMkhAEmQAhkAI4AhAEmQAhkAI4AhAEmQAhkAI4AhAEmQAhkAI4AAAAhubW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAABDcAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAzB0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+kAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAALAAAACQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPpAAAAAAABAAAAAAKobWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAB1MAAAdU5VxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAACU21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAhNzdGJsAAAAr3N0c2QAAAAAAAAAAQAAAJ9hdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAALAAkABIAAAASAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGP//AAAALWF2Y0MBQsAN/+EAFWdCwA3ZAsTsBEAAAPpAADqYA8UKkgEABWjLg8sgAAAAHHV1aWRraEDyXyRPxbo5pRvPAyPzAAAAAAAAABhzdHRzAAAAAAAAAAEAAAAeAAAD6QAAABRzdHNzAAAAAAAAAAEAAAABAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAABAAAAAQAAAIxzdHN6AAAAAAAAAAAAAAAeAAADDwAAAAsAAAALAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAACgAAAAoAAAAKAAAAiHN0Y28AAAAAAAAAHgAAAEYAAANnAAADewAAA5gAAAO0AAADxwAAA+MAAAP2AAAEEgAABCUAAARBAAAEXQAABHAAAASMAAAEnwAABLsAAATOAAAE6gAABQYAAAUZAAAFNQAABUgAAAVkAAAFdwAABZMAAAWmAAAFwgAABd4AAAXxAAAGDQAABGh0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAACAAAAAAAABDcAAAAAAAAAAAAAAAEBAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAQkAAADcAABAAAAAAPgbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAC7gAAAykBVxAAAAAAALWhkbHIAAAAAAAAAAHNvdW4AAAAAAAAAAAAAAABTb3VuZEhhbmRsZXIAAAADi21pbmYAAAAQc21oZAAAAAAAAAAAAAAAJGRpbmYAAAAcZHJlZgAAAAAAAAABAAAADHVybCAAAAABAAADT3N0YmwAAABnc3RzZAAAAAAAAAABAAAAV21wNGEAAAAAAAAAAQAAAAAAAAAAAAIAEAAAAAC7gAAAAAAAM2VzZHMAAAAAA4CAgCIAAgAEgICAFEAVBbjYAAu4AAAADcoFgICAAhGQBoCAgAECAAAAIHN0dHMAAAAAAAAAAgAAADIAAAQAAAAAAQAAAkAAAAFUc3RzYwAAAAAAAAAbAAAAAQAAAAEAAAABAAAAAgAAAAIAAAABAAAAAwAAAAEAAAABAAAABAAAAAIAAAABAAAABgAAAAEAAAABAAAABwAAAAIAAAABAAAACAAAAAEAAAABAAAACQAAAAIAAAABAAAACgAAAAEAAAABAAAACwAAAAIAAAABAAAADQAAAAEAAAABAAAADgAAAAIAAAABAAAADwAAAAEAAAABAAAAEAAAAAIAAAABAAAAEQAAAAEAAAABAAAAEgAAAAIAAAABAAAAFAAAAAEAAAABAAAAFQAAAAIAAAABAAAAFgAAAAEAAAABAAAAFwAAAAIAAAABAAAAGAAAAAEAAAABAAAAGQAAAAIAAAABAAAAGgAAAAEAAAABAAAAGwAAAAIAAAABAAAAHQAAAAEAAAABAAAAHgAAAAIAAAABAAAAHwAAAAQAAAABAAAA4HN0c3oAAAAAAAAAAAAAADMAAAAaAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAACMc3RjbwAAAAAAAAAfAAAALAAAA1UAAANyAAADhgAAA6IAAAO+AAAD0QAAA+0AAAQAAAAEHAAABC8AAARLAAAEZwAABHoAAASWAAAEqQAABMUAAATYAAAE9AAABRAAAAUjAAAFPwAABVIAAAVuAAAFgQAABZ0AAAWwAAAFzAAABegAAAX7AAAGFwAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNTUuMzMuMTAw';
 let nsv=null;
 function noSleep(on){try{
@@ -323,7 +331,7 @@ async function micOn(first){if(stream)return true;try{const w=cur.video?{audio:t
 function micOff(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;an=null;session('playback')}
 function level(){if(!an)return 0;an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;return Math.sqrt(s/buf.length)}
 let gazeBlob=null,gazeURL='';
-function startRec(g){if(!stream||mr)return;try{const m=mime(),o=cur.video?{videoBitsPerSecond:1e6}:{};if(m)o.mimeType=m;mr=new MediaRecorder(stream,o);mr._g=!!g;chunks=[];
+function startRec(g){if(!stream||mr)return;if(!g)hush(); /* no bell in a recording */try{const m=mime(),o=cur.video?{videoBitsPerSecond:1e6}:{};if(m)o.mimeType=m;mr=new MediaRecorder(stream,o);mr._g=!!g;chunks=[];
   mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};mr.start(1000)}catch(e){mr=null}}
 function stopRec(){return new Promise(res=>{if(!mr)return res();const m=mr;mr=null;
   const done=()=>{if(chunks.length)(m._g?(b=>{gazeBlob=b}):(b=>recs.push(b)))(new Blob(chunks,{type:m.mimeType||chunks[0].type||'audio/mp4'}));chunks=[];res()};
@@ -348,6 +356,7 @@ function silentWav(){const n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(
    louder fills faster, and one real shout fills it at once. Then a tap goes on, whenever you're ready. Only loudness is
    measured: nothing is recorded */
 const SOUND_MS=10000,SHOUT=.25,SHOUT_MS=150;let heard=0,noMic=false,shoutT=0; /* a shout must last a moment, so a tap on the phone isn't one */
+const BELL_MS=1200; /* how long after the last strike a bell still fills the room */
 let floor=1,voiced=0;const R=92,GAP=2.2,VOICE=.012,NOTE_MS=10000;let seq=[],arcs=[],idx=0,t0=0,tEnd=0,running=false,tick=0,busy=false,gapS=0,lastVoice=0,noteT0=0,lvl=0;
 const pt=(a,r)=>{const t=(a-90)*Math.PI/180;return[(r*Math.cos(t)).toFixed(2),(r*Math.sin(t)).toFixed(2)]};
 function arc(a,b,r){r=r||R;if(b-a<.05)return'';if(b-a>=359.9)b=a+359.9;const[x1,y1]=pt(a,r),[x2,y2]=pt(b,r);return`M${x1} ${y1}A${r} ${r} 0 ${b-a>180?1:0} 1 ${x2} ${y2}`}
@@ -389,13 +398,13 @@ wt.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const s=running&&seq
   if(cur.sound){e.preventDefault();if(wt.value.trim()&&!busy)advance()}}); /* ask: done answers, and goes on */
 wt.addEventListener('input',()=>{if(running&&cur.sound&&seq[idx].kind==='respond')heard=wt.value.trim()?SOUND_MS:0});
 wt.addEventListener('click',e=>e.stopPropagation());wt.addEventListener('pointerdown',e=>e.stopPropagation());
-async function startStep(){const s=seq[idx];toFlow({step:idx});startStep.first=startStep.first&&startStep.n++===0;if(idx===0)bell();else chime();showQ(s.r);if(s.q!=null){$('q').textContent=s.q;$('q').classList.toggle('long',s.q.length>40);$('q').classList.remove('xlong','xxlong')} /* a step with its own words */if(s.rf&&cur.rp!=null){$('q').textContent=RP[cur.rp];$('q').classList.remove('long','xlong','xxlong')}if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
+async function startStep(){const s=seq[idx];toFlow({step:idx});startStep.first=startStep.first&&startStep.n++===0;if(idx)chime();else if(!FLOW)rings(2); /* inside a flow, the flow rings where a practice begins and ends */showQ(s.r);if(s.q!=null){$('q').textContent=s.q;$('q').classList.toggle('long',s.q.length>40);$('q').classList.remove('xlong','xxlong')} /* a step with its own words */if(s.rf&&cur.rp!=null){$('q').textContent=RP[cur.rp];$('q').classList.remove('long','xlong','xxlong')}if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
   if(startStep.first&&!noMic){const pv=privacy(cur);if(pv){$('sub').textContent=pv;setTimeout(()=>{if($('sub').textContent===pv)$('sub').textContent=''},7000)}}
   document.querySelectorAll('#words span').forEach(e=>e.classList.toggle('on',e.dataset.k===(s.w||s.kind)));
   t0=Date.now();tEnd=t0+(devQuick()?Math.max(1200,10000*(+s.min||0)/Math.max(.01,seq.reduce((a,x)=>a+(+x.min||0),0))):s.min*60000);lastTick=0;lastVoice=t0;heard=0;shoutT=0;clearInterval(tick);tick=setInterval(step,200);
   if(cur.video)showVid(s);
   if(WR)wStep(s);
-  if(needsMic(s)){if(!await micOn()){if(cur.sound)noMic=true}else if(running&&seq[idx]===s){if(s.kind==='gaze'){startRec(true);showVid(s)}else if(s.kind==='respond'&&s.rec)startRec()}}
+  if(needsMic(s)){if(!await micOn()){if(cur.sound)noMic=true}else if(running&&seq[idx]===s){if(s.kind==='gaze'){startRec(true);showVid(s)}else if(s.kind==='respond'&&s.rec)setTimeout(()=>{if(running&&!busy&&seq[idx]===s)startRec()},Math.max(0,Math.min(bellAt+BELL_MS-Date.now(),(tEnd-t0)/2)))}} /* recorded once the bells have been heard */
   else if(s.kind==='listen'&&!WR)listen()}
 /* video: the gaze is the mirror (live), then plays back, silent and looping, while you respond; listen back shows you responding */
 function showVid(s){vid.loop=false;vid.muted=true;
@@ -414,11 +423,11 @@ function step(){if(!running||busy)return;const now=Date.now();
 async function advance(){busy=true;const s=seq[idx];fill(idx,1);noteT0=0;if(WR)wEnd(s);
   await stopRec();if(!seq[idx+1]||!needsMic(seq[idx+1]))micOff();if(s.kind==='listen')forget();
   busy=false;if(!running)return;idx++;if(idx>=seq.length)finish();else startStep()}
-function finish(){clearInterval(tick);bell();bell(1.8);markDone();running=false;$('viz').innerHTML='';
-  document.querySelectorAll('#words span').forEach(e=>e.classList.remove('on'));setTimeout(stopAll,5200)}
-async function stopEarly(){wForget();running=false;clearInterval(tick);bell();await stopRec();micOff();forget();$('viz').innerHTML='';$('sub').textContent='the pause ended it';setTimeout(stopAll,4000)}
+function finish(){clearInterval(tick);if(!FLOW)rings(2);markDone();running=false;$('viz').innerHTML='';
+  document.querySelectorAll('#words span').forEach(e=>e.classList.remove('on'));setTimeout(stopAll,FLOW?900:5200)}
+async function stopEarly(){wForget();running=false;clearInterval(tick);if(!FLOW)rings(2);await stopRec();micOff();forget();$('viz').innerHTML='';$('sub').textContent='the pause ended it';setTimeout(stopAll,4000)}
 async function stopAll(){wForget();$('pz').setAttribute('d','');running=false;clearInterval(tick);await stopRec();micOff();forget();forgetGaze();wake(false);$('run').classList.remove('on');afterRun()}
-$('endBtn').addEventListener('click',()=>stopAll());
+$('endBtn').addEventListener('click',()=>{hush();stopAll()});
 $('nextBtn').addEventListener('click',()=>{if(running&&!busy)advance()});
 $('dw').addEventListener('click',()=>{if(running&&!busy&&cur&&cur.open&&seq[idx].kind!=='note'&&Date.now()-t0>2500&&(!cur.sound||seq[idx].kind!=='respond'||noMic||heard>=SOUND_MS||devQuick()))advance()}); /* ask: a tap goes on to the next question */
 
@@ -436,12 +445,12 @@ const noteOver=now=>{const t=now-noteT0;return t>=NOTE_MS||(noteV>=NOTE_VOICE?t-
 function saw(l,o,w){w=w||26;const a=1+l*7;let d='';for(let x=-w,k=0;x<=w;x+=w/6,k++)d+=(k?'L':'M')+x.toFixed(1)+' '+(k%2?-a:a).toFixed(1);
   return `<path d="${d}" fill="none" stroke="#7e7971" stroke-width="1.4" stroke-linejoin="round" opacity="${(o*.9).toFixed(2)}"/>`}
 function frame(){if(!running)return;const s=seq[idx],now=Date.now();let h='';
-  if(stream){const l=level();floor=l<floor?l:floor+(l-floor)*.003;const dt=Math.min(100,now-(frame.t||now));frame.t=now;
+  if(stream){const l0=level(),rung=now<bellAt+BELL_MS,l=rung?0:l0;if(rung)lastVoice=now;else floor=l<floor?l:floor+(l-floor)*.003;const dt=Math.min(100,now-(frame.t||now));frame.t=now;
    /* speech, not a tap: voice must last about half a second (a word or two) before it counts */
    voiced=l>Math.max(VOICE,floor*3)?voiced+dt:Math.max(0,voiced-dt*.5);if(voiced>=450)lastVoice=now;  /* voice is well above the room's own noise, which a laptop mic often lifts */
    if(cur.sound&&s.kind==='respond'&&heard<SOUND_MS){const th=Math.max(VOICE,floor*3);shoutT=l>=SHOUT?shoutT+dt:0;if(shoutT>=SHOUT_MS)heard=SOUND_MS;else if(l>th)heard+=dt*Math.min(4,l/th/1.5)}
    if(noteT0&&l>Math.max(VOICE,floor*3)){const t=now-noteT0;if(noteA==null)noteA=t;noteZ=t;noteV+=dt}
-   lvl=lvl*.7+Math.min(1,l*12)*.3}
+   lvl=lvl*.7+Math.min(1,l0*12)*.3} /* the bells aren't your voice: they don't fill ask's ring, or count as speaking */
   /* cutting the silences: the recording pauses after 1.2 seconds without voice, and resumes when you speak again */
   if(cur.skip&&mr&&!mr._g&&s.kind==='respond'){const q=now-lastVoice>1200;try{if(q&&mr.state==='recording')mr.pause();else if(!q&&mr.state==='paused')mr.resume()}catch(e){}}
   /* a pause shows as a thin line drawing round inside the ring; when it closes, the practice ends */
@@ -506,10 +515,10 @@ const ftWonder=()=>{if(NOW_P!=='wonder'||FLOW||DWELL1)return null;let ft=false;t
   return today||FT_WONDER_ORDER.find(id=>!d[id])||null};
 const chosenP=()=>{if(NOW_P==='name'||DWELL1)return PRAC()[0]||null; /* name has one practice: nothing to choose */const f=ftWonder();if(f)return PRAC().find(p=>p.id===f)||null;return PRAC().find(p=>p.id===chosen)||null};
 let pi=0;
-function chime(){if(!ac)return;try{ac.resume();const n=ac.currentTime;[[1176,.16,1.6],[2352,.04,2.6]].forEach(([f,a,d])=>{
+function chime(){if(!ac)return;try{ac.resume();const n=ac.currentTime;bellAt=Date.now();[[1176,.16,1.6],[2352,.04,2.6]].forEach(([f,a,d])=>{
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+2.4/d);
-  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+2.5)})}catch(e){}}
+  o.connect(g).connect(BUS());o.start(n);o.stop(n+2.5)})}catch(e){}}
 const SK='referent-workshop-'+(NOW_P==='witness'?'witness':NOW_P==='name'?'name':'ask');
 const rd=()=>{try{return JSON.parse(localStorage.getItem(SK))||{}}catch(e){return {}}};
 /* the versions (Kevin, Dec 21): all 7 done opens the next. Wonder: the 7, then the 7 with the questions held back until

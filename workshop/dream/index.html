@@ -542,7 +542,7 @@ $('wBack').onclick=()=>{if(cur.rec){cur=null;openLog();return} /* a dream from t
 $('wKeep').onclick=()=>{audio();
   const pool=runs().map(r=>({w:r.w,v:r.v,lemma:r.lemma,toks:r.toks,lines:((cur.items||[]).find(x=>x.toks.join()===r.toks.join())||{lines:[]}).lines}));if(!pool.length)return; /* back to choosing and on again: what you wrote for an image stays with it */
   cur.items=pool;cur.plan=passes(pool.length);cur.step=0;cur.t=Date.now();
-  startRecord();
+  startRecord();bell(1);setTimeout(bell,1800); /* 2 begin and end it, as every practice (Kevin, Dec 25) */
   wake(true);show('visit');try{$('lineIn').focus({preventScroll:true})}catch(e){} /* the keyboard opens from this tap and stays */
   setTimeout(()=>visit(0),900)};
 /* three passes; each meets every word once in a fresh order; no word twice in a row, even across a join */
@@ -575,7 +575,7 @@ function visit(k){cancelAnimationFrame(vRaf);clearTimeout(vT);
   const bareMs=(J.quick?1:BARE_SEC)*1000;
   vT=setTimeout(()=>{vPhase='open';document.body.classList.remove('bare');vStart=performance.now();vDur=(J.quick?4:(it.v?V_SEC:N_SEC))*1000;
     const f=t=>{const p=Math.min(1,(t-vStart)/vDur);$('ring').innerHTML=ringSvg(it.w,p,vDots,false);if(p<1){vRaf=requestAnimationFrame(f);return}
-      commit();bell(.35);vT=setTimeout(()=>visit(k+1),700)};
+      commit();if(k+1<cur.plan.length)bell(.35);vT=setTimeout(()=>visit(k+1),700)};
     vRaf=requestAnimationFrame(f)},bareMs)}
 /* each line is a spoke: a dot where the ring had reached when you wrote it */
 function commit(){const v=$('lineIn').value.trim();if(!v||vPhase!=='open')return;
@@ -596,7 +596,7 @@ function gatherHtml(toks,items){const at={};items.forEach(it=>(it.toks||[]).forE
     const as=seen.filter(i=>i.lines.length).map(i=>'<span class="'+(i.v?'gv':'gn')+'">'+esc(i.w)+'</span> '+i.lines.map(esc).join(' · '));
     h+='<div class="as">'+as.join('<br>')+'</div>'});
   return h}
-function finishVisits(){cancelAnimationFrame(vRaf);clearTimeout(vT);bell(1);$('lineIn').blur();wake(false);
+function finishVisits(){cancelAnimationFrame(vRaf);clearTimeout(vT);bell(1);setTimeout(bell,1800);$('lineIn').blur();wake(false);
   $('gather').innerHTML=gatherHtml(cur.toks,cur.items);$('partIn').value='';show('gathered')}
 /* v0.13 (Kevin, Dec 22: an interpretation didn't last): the dream goes into the log the moment the visits begin,
    and every line is saved as you write it, so leaving the app at any point keeps what's been done. KEEP or SKIP adds the last line */

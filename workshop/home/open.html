@@ -67,7 +67,7 @@ function paint(){
 let raf=0;
 function sitLoop(){if(!J.run)return;const f=Math.min(1,(Date.now()-J.run.t0)/(J.run.min*MIN));$('fill').setAttribute('r',(104*Math.sqrt(f)).toFixed(2));
   if(f>=1){end(true);return}raf=requestAnimationFrame(sitLoop)}
-function begin(){audio();J.run={t0:Date.now(),min:J.sit};save();wake(true);paint();cancelAnimationFrame(raf);raf=requestAnimationFrame(sitLoop)}
+function begin(){audio();bell();setTimeout(bell,1800);J.run={t0:Date.now(),min:J.sit};save();wake(true);paint();cancelAnimationFrame(raf);raf=requestAnimationFrame(sitLoop)}
 function end(done){cancelAnimationFrame(raf);const r=J.run;J.run=null;
   if(done&&r){const d=today();J.days[d]=(J.days[d]||0)+r.min;bell();setTimeout(bell,1800)}
   save();wake(false);

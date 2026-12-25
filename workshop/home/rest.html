@@ -231,13 +231,13 @@ function render(){checkpoint();const t=today(),n=J.days[t]||0;$('mins').hidden=t
 let raf=0;
 /* a web app can't read the volume or the silent switch (Dec 22), so the opening bell does the asking: a faint line as it rings, gone in a few seconds */
 function noBell(){const e=$('nobell');e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3500)}
-function begin(n){CHOOSE=false;const mn=n||minsNow();R={t0:Date.now(),mins:mn,dur:short?SHORT_MS:mn*60e3};SELN=mn;bell();noBell();wake(true);render();sitShow(true);
+function begin(n){CHOOSE=false;const mn=n||minsNow();R={t0:Date.now(),mins:mn,dur:short?SHORT_MS:mn*60e3};SELN=mn;bell();setTimeout(bell,1800);noBell();wake(true);render();sitShow(true);
   const step=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
 function end(rang){cancelAnimationFrame(raf);const R0=R?R.mins:0,gone=R?Date.now()-R.t0:0,dur=R?R.dur:1;R=null;
   /* stopped early (Kevin, Dec 22): in the first moments it just undoes; after that, keep the minutes sat, or undo. Only this sit */
   /* one unbroken sit (Kevin, Dec 22): stopped early, nothing is kept, and a fresh 12 minutes can begin whenever you like */
   const before=doneT();
-  if(rang&&!free()){const t=today(),mn=R0;if(!J.start)J.start=t;J.days[t]=(J.days[t]||0)+1;J.m[t]=(J.m[t]||0)+mn;J.ever=true;checkpoint();save()}wake(false);if(rang){bell();setTimeout(bell,2600);setTimeout(bell,5200);flash()}
+  if(rang&&!free()){const t=today(),mn=R0;if(!J.start)J.start=t;J.days[t]=(J.days[t]||0)+1;J.m[t]=(J.m[t]||0)+mn;J.ever=true;checkpoint();save()}wake(false);if(rang){bell();setTimeout(bell,1800);flash()} /* 2 begin and end it, as every practice (Kevin, Dec 25) */
   sitShow(false);render();if(rang&&!free())showDay(before)}
 function showDay(before){barDraw(before,0);$('dayBar').classList.add('on');setTimeout(()=>barDraw(doneT(),0),700);setTimeout(()=>{if(!CHOOSE)$('dayBar').classList.remove('on')},5000)}
 function askKeep(n){const P=$('keepP');$('kKeep').textContent='keep '+n+' minute'+(n>1?'s':'');P.hidden=false;

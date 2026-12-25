@@ -80,16 +80,16 @@ function draw(){const me=R;if(!me||!$('.eye'))return;const s=me.st,o=s&&s.other,
   if(me.full)q='two people are already here.';
   else if(!s||me.lost)n=me.tries>1||me.lost?'connecting':'';
   else if(s.phase==='wait')q='waiting for the other.';
-  else if(s.phase==='end'){lv=1;q='';n=name;if(!me.rung.end){me.rung.end=1;me.P.bell();wake(false);if(me.mic){me.mic.stop();me.mic=null}clearInterval(me.ping);me.no=true;try{me.ws.close()}catch(e){}}look(true);put('.x','close')}
+  else if(s.phase==='end'){lv=1;q='';n=name;if(!me.rung.end){me.rung.end=1;me.P.rings(2);wake(false);if(me.mic){me.mic.stop();me.mic=null}clearInterval(me.ping);me.no=true;try{me.ws.close()}catch(e){}}look(true);put('.x','close')}
   else{const k=s.step;n=name;
     if(k<0){lv=LEVEL.other;q=Date.now()+me.off<s.sitAt-60e3?'':me.steps[0][2]}
     else if(k<me.steps.length){const st=me.steps[k],w=s.who||'none';q=st[2];lv=LEVEL[w];const l=left();if(w==='you'&&l<FADE&&!quick())lv=LEVEL.none+(1-LEVEL.none)*l/FADE; /* a turn runs out as the eye dims */
-      if(me.rung.k!==k){if(k===0||me.rung.k==null)(k===0&&me.P.bell());else chime();me.rung.k=k}
+      if(me.rung.k!==k){if(k===0||me.rung.k==null)(k===0&&me.P.rings(2));else chime();me.rung.k=k}
       n=w==='you'?'you':w==='other'?name:''}
     if(o&&!o.here)n=name+' has dropped. waiting.'}
   $('.eye').style.opacity=lv;put('.q',q);put('.n',n);$('.q').style.color=turn()==='you'||!s||s.phase!=='turns'?'#f6ecda':'#888075'}
 function chime(){try{const c=R.P.ctx,n=c.currentTime;[[1176,.16,1.6],[2352,.04,2.6]].forEach(([f,a,d])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+2.4/d);o.connect(g).connect(c.destination);o.start(n);o.stop(n+2.5)})}catch(e){}} /* the practices' chime */
-function leave(){const me=R;if(!me)return;R=null;clearInterval(me.ping);clearInterval(me.draw);try{me.ws&&me.ws.close()}catch(e){}if(me.mic)me.mic.stop();if(me.P){const P=me.P;setTimeout(()=>P.close(),me.rung.end?4000:0)}wake(false);
+function leave(){const me=R;if(!me)return;R=null;clearInterval(me.ping);clearInterval(me.draw);try{me.ws&&me.ws.close()}catch(e){}if(me.mic)me.mic.stop();if(me.P){const P=me.P;setTimeout(()=>P.close(),me.rung.end?6000:0)}wake(false);
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   me.el.classList.remove('on');me.el.style.pointerEvents='none';setTimeout(()=>me.el.remove(),700);if(me.done)me.done(!!me.rung.end)}
 let wl=null;async function wake(on){try{if(on&&navigator.wakeLock){if(!wl||wl.released)wl=await navigator.wakeLock.request('screen')}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
