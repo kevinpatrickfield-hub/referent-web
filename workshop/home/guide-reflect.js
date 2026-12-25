@@ -53,5 +53,6 @@ function bind(el){el.querySelector('.bl').onclick=()=>{open=null;adding='';A().g
     f.onsubmit=ev=>{ev.preventDefault();const v=t.value.trim();if(f.dataset.add){if(v)post('/field/host/add',{kind:f.dataset.add,text:v});return}post('/field/answer',{n:+f.dataset.n,text:v})};
     t.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();f.requestSubmit()}if(ev.key==='Escape'){ev.stopPropagation();open=null;adding='';draw()}});
     f.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(b.dataset.x==='back')post('/field/answer',{n:+f.dataset.n,text:''});else{open=null;adding='';draw()}})})}
-window.guideReflect={draw(){draw();if(A().hasWords())load()},waiting:()=>E?E.filter(e=>e.kind==='q'&&!e.answer).length:null,peek(){if(A().hasWords()&&E==null)load()}};
+let peeked=false; /* asked for once: when the service couldn't be reached it asked again without stopping */
+window.guideReflect={draw(){draw();if(A().hasWords())load()},waiting:()=>E?E.filter(e=>e.kind==='q'&&!e.answer).length:null,peek(){if(A().hasWords()&&E==null&&!peeked){peeked=true;load()}}};
 }

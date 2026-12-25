@@ -144,7 +144,7 @@ function line(){if(page!=='rec')return;let x='';const t=cur;
   else if(t.day)x=isOut(t)?'it’s out, since '+named(t.sent):t.sent===t.day?named(t.day):named(t.day)+(trouble==='words'?'':trouble==='away'?'<br>it’s safe here, and goes when the service can be reached.':' · on its way'+(pct&&!t.sent?', '+pct+'%':''));
   set(R('.say'),x)}
 function setTop(){const e=R('.top'),l=NAMES[lesson];C.face(lesson);if(e.dataset.h===l)return;e.dataset.h=l;e.textContent=l;e.style.opacity=1} /* its sign is on the cup, and only there (Kevin, Dec 24) */
-function show(){ORDER=of(OPEN).length?WEEKS.concat(OPEN):WEEKS;if(page==='home')home();if(page==='field')field();if(page==='reflect'&&window.guideReflect)guideReflect.draw();if(page==='stream'&&window.guideStream)guideStream.draw();if(page==='witness'&&window.guideWitness)guideWitness.draw();if(page==='incense'&&window.guideIncense)guideIncense.draw();if(page==='talks')talks();if(page==='takes')takes();if(page!=='rec')return;const t=cur,need=t&&trouble==='words'&&(t.day!==t.sent||t.back),out=t&&isOut(t);
+function show(){ORDER=of(OPEN).length?WEEKS.concat(OPEN):WEEKS;if(page==='home')home();if(page==='field')field();if(page==='reflect'&&window.guideReflect)guideReflect.draw();if(page==='stream'&&window.guideStream)guideStream.draw();if(page==='droplet'&&window.guideDroplet)guideDroplet.draw();if(page==='witness'&&window.guideWitness)guideWitness.draw();if(page==='incense'&&window.guideIncense)guideIncense.draw();if(page==='talks')talks();if(page==='takes')takes();if(page!=='rec')return;const t=cur,need=t&&trouble==='words'&&(t.day!==t.sent||t.back),out=t&&isOut(t);
   setTop(t);line();
   set(R('.acts'),s==='rec'?'':s==='play'?B('stop','stop'):!t?'':need?`<form><input type="password" autocomplete="current-password" placeholder="${tried?'those aren’t the words':'your words'}" aria-label="your words"></form>`:t.back?'':
     t.day?(B('listen','listen')+(out?'':B('day','another sunday'))+B('redo','record it again')+B('back','take it back')):B('go','go on')+B('listen','listen')+B('over','start over')+B('keep','keep it for a sunday',1));
@@ -152,7 +152,7 @@ function show(){ORDER=of(OPEN).length?WEEKS.concat(OPEN):WEEKS;if(page==='home')
 R('.br').onclick=e=>{e.stopPropagation();go('takes')};R('.bl').onclick=e=>{e.stopPropagation();if(s!=='rest')rest();remember();go('talks')};
 const press=()=>{if(s==='rec')rest();else if(s==='rest'&&!cur)record()};
 $('#rec').onclick=e=>{if(e.target.closest('button,form'))return;if(C.on(e.clientX,e.clientY)){dim=1;return}press()}; /* the sign is never the button: touching it only dims it */
-addEventListener('keydown',e=>{if(document.querySelector('.micHelp')||/^(BUTTON|INPUT)$/.test(e.target.tagName)&&e.code!=='Escape')return;if(e.code==='Escape'){({rec:()=>R('.bl').click(),talks:()=>go('home'),takes:()=>go('rec'),field:()=>go('home'),reflect:()=>{if(!document.querySelector('#reflect form.ln'))go('field')},stream:()=>go('field'),witness:()=>go('field'),incense:()=>go('home')}[page]||(()=>{}))();return}
+addEventListener('keydown',e=>{if(document.querySelector('.micHelp')||/^(BUTTON|INPUT)$/.test(e.target.tagName)&&e.code!=='Escape')return;if(e.code==='Escape'){({rec:()=>R('.bl').click(),talks:()=>go('home'),takes:()=>go('rec'),field:()=>go('home'),reflect:()=>{if(!document.querySelector('#reflect form.ln'))go('field')},stream:()=>go('field'),droplet:()=>guideDroplet.back(),live:()=>guideLive.back(),witness:()=>go('field'),incense:()=>go('home')}[page]||(()=>{}))();return}
   if(e.code!=='Space'||page!=='rec')return;e.preventDefault();if(e.repeat)return;if(s==='rest'&&cur&&!cur.day&&!cur.back)record();else press()});
 function remember(){try{const o=JSON.parse(localStorage.getItem(CUR))||{};o[lesson]=cur?cur.id:'';localStorage.setItem(CUR,JSON.stringify(o))}catch(e){}}
 
@@ -160,22 +160,21 @@ function remember(){try{const o=JSON.parse(localStorage.getItem(CUR))||{};o[less
 /* reflect's questions and notes live in guide-reflect.js; it reaches the words and the service through this */
 const incenseNote=()=>{const g=window.guideIncense;if(!g)return '';g.peek();return g.note()};
 const witnessNote=()=>{const g=window.guideWitness;if(!g)return '';g.peek();return g.note()};
+const dropletNote=()=>{const g=window.guideDroplet;if(!g)return '';g.peek();return g.note()};
 const streamNote=()=>{const g=window.guideStream;if(!g)return '';g.peek();return g.note()};
 const reflectNote=()=>{const g=window.guideReflect;if(!g)return '';g.peek();const n=g.waiting();return n==null?'':n?n+(n===1?' question':' questions'):''};
-window.guideAPI={ask:(p,o)=>ask(p,o),hasWords:()=>!!words,setWords:w=>{words=w;try{localStorage.setItem(WORDS,w)}catch(e){}},go:p=>go(p),home:()=>{if(page==='home')home();if(page==='field')field()},svg,head,fit};
+window.guideAPI={ask:(p,o)=>ask(p,o),hasWords:()=>!!words,setWords:w=>{words=w;try{localStorage.setItem(WORDS,w)}catch(e){}},go:p=>go(p),home:()=>{if(page==='home')home();if(page==='field')field()},svg,sign,head,fit,server:SERVER,words:()=>words,auth:()=>({Authorization:'Bearer '+encodeURIComponent(words)})};
 function go(p){page=p;AT[p]=0;document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id===p));if(document.activeElement)document.activeElement.blur();show()}
 const of=n=>T.filter(t=>t.lesson===n&&(t.samples||t.away)),best=n=>of(n).find(t=>t.day)||of(n).sort((a,b)=>b.made-a.made)[0];
 function home(){const n=WEEKS.filter(i=>of(i).some(t=>t.day)).length,r=WEEKS.filter(i=>of(i).length).length;
   const x=[['incense','incense','incense',incenseNote(),1],['talks',TALK,'cup',n?n+' of '+WEEKS.length+' set':r?r+' of '+WEEKS.length+' recorded':'',1],['field','tuft','field',reflectNote(),1]];
   $('#home').innerHTML=x.map(([k,g,l,m,on])=>`<button class="s" data-k="${k}" aria-label="${m?l+', '+m:l}"${on?'':' disabled'}><i class="sg">${svg(g)}</i><span>${m}</span></button>`).join('');fit($('#home')); /* one row, the signs alone, standing on the same line (Kevin, Dec 25); each page says its name */
   $('#home [data-k=incense]').onclick=()=>go('incense');$('#home [data-k=talks]').onclick=()=>go('talks');$('#home [data-k=field]').onclick=()=>go('field')}
-/* field: where we meet (Kevin, Dec 24). The same four as the phone's field, in its order. droplet opens the page that leads the live Sunday.
-   DROPLET: which droplet is next; it doesn't count by itself yet, as stream's does */
-const DROPLET=1;
-function field(){const no=window.guideStream&&guideStream.no&&guideStream.no(),x=[['reflect','reflect','reflect',reflectNote(),1],['witness','witness','witness',witnessNote(),1],['droplet','droplet','droplet no.'+DROPLET,'',1],['stream','stream','stream'+(no?' no.'+no:''),streamNote(),1]];
+/* field: where we meet (Kevin, Dec 24). The same four as the phone's field, in its order. droplet and stream are numbered; the service counts */
+function field(){const no=window.guideStream&&guideStream.no&&guideStream.no(),dn=window.guideDroplet&&guideDroplet.no(),x=[['reflect','reflect','reflect',reflectNote(),1],['witness','witness','witness',witnessNote(),1],['droplet','droplet','droplet'+(dn?' no.'+dn:''),dropletNote(),1],['stream','stream','stream'+(no?' no.'+no:''),streamNote(),1]];
   const h=head('tuft','field','where we meet.')+'<div class="col">'+x.map(([k,g,l,m,on])=>`<button class="f" data-k="${k}"${on?'':' disabled'}><i class="sg">${sign(g)}</i><b>${l}</b><span>${m}</span></button>`).join('')+'</div><button class="bl">back</button>',el=$('#field');
   if(el.h===h)return;el.h=h;el.innerHTML=h;fit(el); /* drawn again only when something changed, so a sign never flickers */
-  $('#field .bl').onclick=()=>go('home');document.querySelectorAll('#field .f').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='droplet')location.href='speak.html'+location.search;else go(k)})}
+  $('#field .bl').onclick=()=>go('home');document.querySelectorAll('#field .f').forEach(b=>b.onclick=()=>go(b.dataset.k))}
 function talks(){$('#talks').innerHTML=head(TALK,'cup')+'<div class="grid">'+ORDER.map((id,i)=>{const t=best(id),l=NAMES[id];const w=id===OPEN?l:'week '+(i+1);return `<button class="wk${t?' got':''}" data-n="${id}" aria-label="${w}, ${l}${!t?'':t.day?', '+named(t.day):', recorded'}"><i class="sg">${sign(l,!!(t&&t.day))}</i>${w}</button>`}).join('')+'</div><button class="bl">back</button>';fit($('#talks'));
   $('#talks .bl').onclick=()=>go('home');document.querySelectorAll('#talks .wk').forEach(b=>b.onclick=()=>pick(+b.dataset.n))}
 function pick(n,t){lesson=n;note='';redo=null;s='rest';let o={};try{o=JSON.parse(localStorage.getItem(CUR))||{}}catch(e){}cur=t||of(n).find(x=>x.id===o[n])||best(n)||null;shown=0;['.top','.say','.acts','.time'].forEach(q=>{const e=R(q);clearTimeout(e.t);e.innerHTML='';e.dataset.h='';e.style.opacity=1});remember();go('rec');if(words)sync()}
