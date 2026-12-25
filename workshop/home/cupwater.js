@@ -34,5 +34,5 @@ window.referentCupWater=function(cv,o0){const paper=!!(o0&&o0.paper),INK=paper?'
       g.lineWidth=3.2;g.lineJoin=g.lineCap='round';g.strokeStyle=INK;g.stroke(CUP);g.restore();
       fa+=((want?1:0)-fa)*(1-Math.exp(-dt/.35));if(fa>.004&&F.width){g.globalAlpha=fa*(1-.65*((o&&o.dim)||0));g.setTransform(1,0,0,1,0,0);g.drawImage(F,Math.round(W/2*D-F.width/2),Math.round((y0+AT*z)*D-F.height/2));g.globalAlpha=1}if(!want&&fa<.004)on=0},
     face(n){n=referentCupWater.NAMES[n]?n:0;if(n===want)return;want=n;if(n&&n!==on){fa=0;put()}}}};
-/* the lessons, by number; dwell is drawn as wonder, and open, the old last week, as bloom */
-referentCupWater.NAMES={1:'arrive',2:'become',3:'notice',4:'know',9:'name',5:'dwell',7:'flow',10:'droplet',6:'witness',11:'stream',12:'dream',13:'quale',8:'open'};referentCupWater.DRAWN={open:'bloom',dwell:'wonder'};
+/* the lessons, by number; express (it was dwell until Dec 24) is drawn as wonder, and open, the old last week, as bloom */
+referentCupWater.NAMES={1:'arrive',2:'become',3:'notice',4:'know',9:'name',5:'express',7:'flow',10:'droplet',6:'witness',11:'stream',12:'dream',13:'quale',8:'open'};referentCupWater.DRAWN={open:'bloom',express:'wonder'};
