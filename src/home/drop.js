@@ -7,7 +7,7 @@
    Kevin can also speak to one person, whom no one else hears; for as long as Kevin speaks, and REPLY seconds after
    (the ring round the dot runs out), holding the screen, anywhere, is their answer, only to Kevin; a touch shorter than PRESS is a tap, and opens no microphone. None of that is kept.
    After: for a day, those who were there can hear reflect again. Kevin's talk goes into the cup (cup.js) when Kevin puts it there.
-   What leaves the phone: a random id made for this alone, your first name, which only Kevin sees, whether you said you're coming, the phone's push address if you ask for a note on the day (notes.js), a tap when you make one, and what you choose to record.
+   What leaves the phone: a random id made for this alone, your first name, which only Kevin sees, whether you said you're coming, the phone's push address if you ask for a reminder (notes.js), a tap when you make one, and what you choose to record.
    Saved here: your first name (referent-home-pair, shared with witness by voice); and (referent-home-drop) the id, the last times the service gave, to show when offline, and when the ones you heard the talk in began.
    For home: referentDrop.open(page) fills #ftPage. */
 (function(){
@@ -18,16 +18,16 @@ const PAIR='referent-home-pair',pair=()=>{try{return JSON.parse(localStorage.get
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 if(!S.id){S.id=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');save()}
 const unlocked=()=>{try{return !!window.referentAllOn&&window.referentAllOn()}catch(e){return false}}; /* unlocked for testing: it can see a short one Kevin is trying */
-let page=null,timer=0,soon=0,off=0,said='',R=null; /* R: what's on the whole screen now */
+let page=null,timer=0,turn=0,soon=0,off=0,said='',R=null; /* R: what's on the whole screen now */
 
 const css=document.createElement('style');css.textContent=`
-#ftPage.lp.dp .t,#ftPage.lp.dp .w{position:relative;top:var(--dd,0px)}#ftPage.lp.dp .t{align-self:stretch;margin-right:2.5px;margin-bottom:0;text-align:center;font-size:18px}#ftPage.lp.dp .t svg{display:block;width:112px;height:112px;margin:0 auto 18px} /* the drop stands above its two doors, its name and number under it, all on one line down the middle (Kevin, Dec 25) */
+#ftPage.lp.dp .t,#ftPage.lp.dp .w{position:relative;top:var(--dd,0px)}#ftPage.lp.dp .t{align-self:stretch;margin-right:2.5px;margin-bottom:0;text-align:center;font-size:18px}#ftPage.lp.dp .t svg{display:block;width:94px;height:94px;margin:0 auto 18px} /* the drop stands above its two doors, its name and number under it, all on one line down the middle; the drop a little smaller, the doors a little bigger (Kevin, Dec 25) */
 #ftPage.lp.dp .w{align-self:stretch;margin-right:2.5px;text-align:center}#ftPage.dp .w p{margin:0}
-#ftPage.dp .dy{font-size:18px;color:#888075;margin:4px 0 60px!important}#ftPage.dp .two{display:flex;justify-content:center;gap:44px}#ftPage.dp .two span{display:block;font-size:15px;color:#b5ac9c;text-align:center}
-#ftPage.lp.dp .two svg{display:block;width:104px;height:104px;margin:0 0 12px}#ftPage.dp .two span{width:64px}#ftPage.lp.dp .two svg{margin-left:-20px}
+#ftPage.dp .dy{font-size:18px;color:#888075;margin:4px 0 74px!important}#ftPage.dp .two{display:flex;justify-content:center;gap:52px}#ftPage.dp .two span{display:block;font-size:15px;color:#b5ac9c;text-align:center}
+#ftPage.lp.dp .two svg{display:block;width:118px;height:118px;margin:0 0 12px}#ftPage.dp .two span{width:64px}#ftPage.lp.dp .two svg{margin-left:-27px}
 #ftPage.dp .w button{display:inline-block;margin-top:40px;padding:14px 24px;font:inherit;font-size:17px;color:#888075;transition:color .4s ease}#ftPage.dp .w button.on{color:${INK}}#ftPage.dp .w button.nt{display:block;margin:6px auto 0;padding:12px 20px;font-size:13px}
-#ftPage.dp .ag{margin-top:26px!important}#ftPage.dp .ag button{margin:0;padding:12px 20px;color:${INK}}#ftPage.dp .ag small,#ftPage.dp .sm{display:block;font-size:13px;color:#888075}
-@media (max-height:700px){#ftPage.lp.dp .t svg{width:92px;height:92px;margin-bottom:10px}#ftPage.dp .dy{margin:2px 0 52px!important}#ftPage.dp .w button{margin-top:20px}#ftPage.dp .ag{margin-top:8px!important}#ftPage.dp .ag button{margin:0}}
+#ftPage.dp .ag{margin-top:26px!important}#ftPage.dp .ag button{margin:0;padding:12px 20px;color:${INK}}#ftPage.dp .ag small,#ftPage.dp .sm{display:block;font-size:13px;color:#888075}#ftPage.dp .w .sm{max-width:236px;margin:0 auto}
+@media (max-height:700px){#ftPage.lp.dp .t svg{width:78px;height:78px;margin-bottom:10px}#ftPage.dp .dy{margin:2px 0 60px!important}#ftPage.lp.dp .two svg{width:108px;height:108px;margin-left:-22px}#ftPage.dp .w button{margin-top:20px}#ftPage.dp .ag{margin-top:8px!important}#ftPage.dp .ag button{margin:0}}
 #dl{position:fixed;inset:0;z-index:60;background:#000;color:${INK};opacity:0;transition:opacity .7s ease;text-align:center;touch-action:none;-webkit-user-select:none;user-select:none}#dl.on{opacity:1}
 #dl .sg{position:absolute;left:50%;top:40%;width:130px;height:130px;margin:-65px 0 0 -65px;transition:opacity .9s ease}#dl .sg svg{width:100%;height:100%;overflow:visible}
 #dl .sg.sm{scale:.74}#dl .ring{position:absolute;left:50%;top:40%;width:0;height:0;opacity:0;transition:opacity 1.4s ease}#dl .ring.on{opacity:1}#dl .ring i{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:${INK};opacity:.2;transition:opacity .7s ease}#dl .ring i.l::after{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid ${INK};animation:dlRip 1.6s ease-out both}@keyframes dlRip{from{transform:scale(1);opacity:.8}to{transform:scale(4.2);opacity:0}}#dl .ring i.me{width:17px;height:17px;margin:-8.5px}#dl .ring i.l{opacity:1}
@@ -42,9 +42,9 @@ const day=t=>{const d=new Date(t),n=new Date(Date.now()+off),w={weekday:'long',m
 const shown=()=>page&&page.classList.contains('on')&&page.classList.contains('dp'),now=()=>Date.now()+off;
 
 /* ---- before ---- */
-function draw(){if(!page||!page.classList.contains('dp'))return;const w=page.querySelector('.w'),n=S.next&&(S.next.on||S.next.end>now())?S.next:null,a=S.again&&S.again.until>now()?S.again:null;{const t=page.querySelector('.t'),x=n&&n.no?'drop no.'+n.no:'drop',l=t.lastChild;if(l&&l.nodeType===3&&l.data!==x)l.data=x}
+function draw(){if(!page||!page.classList.contains('dp'))return;const w=page.querySelector('.w'),n=S.next&&(S.next.on||S.next.end>now())?S.next:null,a=S.again&&S.again.until>now()?S.again:null;const got=!!n&&referentNotes.on(n.note);{const t=page.querySelector('.t'),x=n&&n.no?'drop no.'+n.no:'drop',l=t.lastChild;if(l&&l.nodeType===3&&l.data!==x)l.data=x}
   const h=(n?`<p class="dy">${day(n.at)}</p><div class="two"><span>${referentSign.svg('enter',INK)}${hour(n.at)}</span><span>${referentSign.svg('ret',INK)}${hour(n.end)}</span></div>`
-      +(n.open?'<button class="on" data-a="enter">enter</button>':n.on?'<button disabled>the door has closed</button>':`<button data-a="coming" class="${n.coming?'on':''}" aria-pressed="${!!n.coming}">i’ll be there</button>`+(n.coming&&(n.note||n.at-36e5>now()&&referentNotes.can())?`<button data-a="note" class="nt${n.note?' on':''}" aria-pressed="${!!n.note}">${n.note?'you’ll get ':''}a note on the day${n.note?'.':'?'}</button>`:''))
+      +(n.open?'<button class="on" data-a="enter">enter</button>':n.on?'<button disabled>the door has closed</button>':`<button data-a="coming" class="${n.coming?'on':''}" aria-pressed="${!!n.coming}">i’ll be there</button>`+(n.coming&&(got||n.at-36e5>now()&&referentNotes.can())?`<button data-a="note" class="nt${got?' on':''}" aria-pressed="${got}">${asking?'one moment':got?'you’ll receive a reminder.':'receive a reminder'}</button>`:''))
     :a?'':'<p class="dy">the next one isn’t set yet.</p>')+(said?`<p class="sm" role="status">${said}</p>`:'')
     +(a?`<p class="ag"><button data-a="again">hear reflect again</button><small>until ${new Date(a.until).toDateString()===new Date(now()).toDateString()?'today':'tomorrow'}, ${hour(a.until)}</small></p>`:'');
   if(w.dataset.h===h&&w.firstChild)return;w.dataset.h=h;w.innerHTML=h;place()}
@@ -56,11 +56,11 @@ addEventListener('resize',()=>place());
 async function pull(){try{const r=await fetch(SERVER+'/live?copy='+COPY+'&id='+S.id+(unlocked()?'&try=1':''),{cache:'no-store'});if(!r.ok)return;const j=await r.json();off=j.now-Date.now();if(busy)return;S.next=j.next;S.again=j.again;save();draw();
     clearTimeout(soon);const l=j.next&&!j.next.on?j.next.at-now():0;if(l>0&&l<POLL)soon=setTimeout(()=>shown()&&pull(),l+400)}catch(e){}} /* the door opens on time */
 let busy=false;
-async function coming(){const n=S.next;if(!n||busy)return;busy=true;said='';n.coming=!n.coming;const had=n.note;if(!n.coming)n.note=false;draw();let ok=false;try{const r=await fetch(SERVER+'/live/coming',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({n:n.n,id:S.id,on:n.coming})});ok=r.ok}catch(e){}
+async function coming(){const n=S.next;if(asking)referentNotes.anew();if(!n||busy)return;busy=true;said='';n.coming=!n.coming;const had=n.note;if(!n.coming)n.note=false;draw();let ok=false;try{const r=await fetch(SERVER+'/live/coming',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({n:n.n,id:S.id,on:n.coming})});ok=r.ok}catch(e){}
   busy=false;if(ok)save();else{n.coming=!n.coming;n.note=had;said='not kept. no connection? try again.'}draw()}
 
-/* the note on the day, on or off */
-async function note(){const n=S.next;if(!n||busy)return;busy=true;said='';const on=!n.note,p=referentNotes[on?'ask':'stop']('drop',S.id);n.note=on;draw();const w=await p;busy=false;if(w){n.note=!on;said=w}else save();draw()}
+/* the reminder, an hour before, on or off (Kevin, Dec 25: "receive a reminder") */
+let asking=false;async function note(){const n=S.next;if(asking)referentNotes.anew();if(!n||busy)return;busy=true;said='';const on=!referentNotes.on(n.note),p=referentNotes[on?'ask':'stop']('drop',S.id);asking=on;if(!on)n.note=false;draw();const w=await p;busy=asking=false;n.note=w?!on:on;said=w;if(!w)save();draw()}
 
 /* ---- the whole screen ---- */
 const $=q=>R.el.querySelector(q),put=(q,x)=>{const e=$(q);if(e&&e.textContent!==x)e.textContent=x};
@@ -72,7 +72,7 @@ function look(n){if(R.look===n)return;R.look=n;$('.sg').classList.toggle('sm',/^
 function leave(){const me=R;if(!me)return;R=null;clearInterval(me.ping);clearInterval(me.draw);if(me.take){me.take.stop();me.take=null}if(me.an)me.an.stop();me.gone=true;try{me.ws&&me.ws.close()}catch(e){}setTimeout(()=>me.P.close(),me.over?4500:0);wake(false);
   me.el.classList.remove('on');me.el.style.pointerEvents='none';setTimeout(()=>me.el.remove(),700);pull()}
 let wl=null;async function wake(on){try{if(on&&navigator.wakeLock){if(!wl||wl.released)wl=await navigator.wakeLock.request('screen')}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(shown())pull();const me=R;if(!me)return;wake(true);if(me.P.ctx.resume&&!me.rest)me.P.ctx.resume();if(me.ws&&me.ws.readyState>1&&!me.over)join()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(shown()){if(!busy){said='';draw()}pull()}const me=R;if(!me)return;wake(true);if(me.P.ctx.resume&&!me.rest)me.P.ctx.resume();if(me.ws&&me.ws.readyState>1&&!me.over)join()});
 
 /* ---- during ---- */
 function enter(){if(R||!S.next)return;const me=screen('drop');if(pair().name){come(me);return}
@@ -104,7 +104,7 @@ function live(){const me=R;if(!me||!me.n)return;const s=me.st,c=me.el.classList;
   if(me.over){sign='ret';q=me.why||'';put('.x','close')}
   else if(!s||me.lost){sign=me.look;lv=.3;n=me.tries>1||me.lost?'finding the connection again':''}
   else{const left=Math.max(0,s.until-now());
-    if(s.k==='enter'){sign='enter';q=s.until?'we begin at '+hour(s.until)+'.':'';n=me.knew?'':'a tap, now and then, says you’re here.'}
+    if(s.k==='enter'){sign='enter';q=s.until?'we begin at '+hour(s.until)+'.':'we begin when everyone is here.' /* a short one: the door waits for Kevin */;n=me.knew?'':'a tap, now and then, says you’re here.'}
     else if(s.k==='talk')sign='cup';else if(s.k==='arrive')sign='arrive';
     else if(s.k==='ask'){ask=!me.take;sign='reflect';if(me.take){q='touch anywhere when you’re done.'}else{q=me.denied||(s.sent?'yours is in.':'');n=(s.sent?'say it again, if you like.':'up to 45 seconds. no name goes with it,\nand everyone here may hear it.')+(left<60e3?'\n'+Math.ceil(left/1000)+' seconds left':'')}}
     else if(s.k==='answer'){sign=s.playing?(s.playing.kind==='n'?'mn':'mq'):'reflect';if(s.playing&&s.playing.you)n='they’re hearing yours.'}
@@ -146,7 +146,7 @@ async function again(){if(R||!S.again)return;const n=S.again.n,me=screen('reflec
 
 window.referentDrop={open(el){page=el;el.classList.add('dp');said='';el.querySelector('.w').dataset.h='';draw();
     if(!el.dataset.dp){el.dataset.dp=1;el.querySelector('.w').addEventListener('click',e=>{if(!el.classList.contains('dp'))return;const b=e.target.closest('[data-a]');if(!b)return;e.stopPropagation();({enter,coming,again,note})[b.dataset.a]()})}
-    pull();clearInterval(timer);timer=setInterval(()=>{if(!shown()){clearInterval(timer);return}if(!document.hidden&&!R)pull()},POLL)},
+    pull();clearInterval(timer);timer=setInterval(()=>{if(!shown()){clearInterval(timer);return}if(!document.hidden&&!R&&(unlocked()||++turn%8===0))pull()},POLL/8)} /* unlocked for testing: a short one's door shows within a few seconds */,
   busy:()=>!!R,peek:pull,been:at=>S.been.includes(at), /* here to the end of the talk, in the one that began then: for the cup */
   /* the line under its name in field: when the next one is */
   when(){const n=S.next;return !n||!(n.on||n.end>now())?null:{t:n.on?'now':'next: '+day(n.at)+', '+hour(n.at).replace(':00','')}}};
