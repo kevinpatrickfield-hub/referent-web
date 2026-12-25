@@ -164,7 +164,7 @@ const DEFAULTS=[
   Object.assign(P('ask3','ask · set 3','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[2]}),
   P('stream','pour','','',3,[S('respond',7),S('quiet',3)]), /* no gap: pour runs on time alone and the microphone never opens, so 'nothing is recorded' holds (Kevin, Dec 22) */
   P('note','name',SIX,'',1,[S('note',20),S('listen',5),S('quiet',5)]),
-  P('dwell1','express','what is this?','',3,[S('respond',5),S('listen',5)]), /* dwell, in origin (Kevin, Dec 24): one question, three times: 5 minutes speaking, then the 5 played back once and deleted; what's left of the 5 is quiet. 30 minutes */
+  Object.assign(P('dwell1','express','what is this?','',3,[S('respond',5),S('listen',5)]),{qs:['what is this?','what is asking?','who is speaking?']}), /* a question for each round, one for each of its circles (Kevin, Dec 24) */ /* dwell, in origin (Kevin, Dec 24): one question, three times: 5 minutes speaking, then the 5 played back once and deleted; what's left of the 5 is quiet. 30 minutes */
   P('name','name',SIX,'',1,[S('note',15),S('listen',3),S('quiet',2)]), /* name, in origin (Kevin, Dec 24): 20 minutes in all, as know's sit: 15 naming what comes up, a word at a time; 3 to see the words once; 2 of quiet */
   P('sharew','express, written','what is this?','',3,[S('quiet',5),S('write',7)]),
   Object.assign(P('sharev','express, with video','what is this?','',3,[S('respond',5),S('listen',5)]),{video:true}),
@@ -187,7 +187,7 @@ if(!Array.isArray(list))list=clone(DEFAULTS);
 DEFAULTS.forEach(d=>{if(!list.some(p=>p.id===d.id))list.push(clone(d))});
 {const i=list.findIndex(p=>p.id==='name'&&p.steps&&p.steps[0]&&+p.steps[0].min===10);if(i>=0)list[i]=clone(DEFAULTS.find(d=>d.id==='name'))} /* name's first length (10 + 5) becomes 20 */
 {const i=list.findIndex(p=>p.id==='dwell1'&&p.steps&&p.steps[1]&&p.steps[1].kind==='quiet');if(i>=0)list[i]=clone(DEFAULTS.find(d=>d.id==='dwell1'))} /* dwell's rests became listening back (Kevin, Dec 24) */
-list.forEach(p=>{if(p.id==='stream')p.gap=0;if(p.id==='ask1')p.sound=1});
+list.forEach(p=>{if(p.id==='stream')p.gap=0;if(p.id==='ask1')p.sound=1;if(p.id==='dwell1')p.qs=DEFAULTS.find(d=>d.id==='dwell1').qs.slice()}); /* express's 3 questions reach a saved list too */
 ['ask1','askt'].forEach(id=>{const i=list.findIndex(p=>p.id===id),d=DEFAULTS.find(x=>x.id===id);if(i>=0&&!list[i].open)list[i]=clone(d)}); /* the 24 replace the 36 (Kevin, Dec 21) */  
 /* the new names reach a saved list, unless you renamed it yourself (Kevin, Dec 20): share is dwell, the stream is pour (follow stays follow, together), labeling and note are name */
 {const OLD={share:'share',stream:'the stream',note:'labeling',sharew:'share, written',sharev:'share, with video',sharet:'share, together',notet:'note, together'};
