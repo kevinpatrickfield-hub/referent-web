@@ -42,7 +42,8 @@ function player(){
       const s=ctx.createBufferSource();s.buffer=b;s.connect(gain);s.start(next);next+=b.duration;set.add(s);s.onended=()=>set.delete(s)},
     ahead:()=>Math.max(0,next-ctx.currentTime),level:()=>set.size?heard():0, /* the voices only, not the bell */
     clear(){set.forEach(s=>{try{s.stop()}catch(e){}});set.clear();next=0},
-    bell(){try{if(ctx.resume)ctx.resume();const n=ctx.currentTime;[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;
+    rings(k){for(let i=0;i<k;i++)this.bell(i*1.8)}, /* 2 begin and end a practice (Kevin, Dec 25) */
+    bell(at){try{if(ctx.resume)ctx.resume();const n=ctx.currentTime+(at||0);[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]].forEach(([f,a,d])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;
       g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);o.connect(g).connect(ctx.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}, /* the same bell as a sit's */
     close(){try{this.clear();ctx.close()}catch(e){}}}}
 window.referentVoice={RATE,PIECE,encode,decode:b=>Float32Array.from(b,x=>DEC[x]),capture,player,loud};

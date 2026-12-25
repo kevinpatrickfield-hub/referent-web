@@ -11,7 +11,7 @@
    hold draws the corners in white and the camera opens; a hold anywhere takes the photo. At the end the
    corners go, the days grow, count down to developing, and the photos come up one at a time.
    Edited by hand (no longer generated from look/index.html). */
-:root{color-scheme:dark;--ink:#f6ecda;--grey:#888075;--info:#7e7971;--dim:#49443d}
+:root{color-scheme:dark;--ink:#f4dfba;--grey:#8e7f69;--info:#847866;--dim:#4c4437}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#000}
 body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .day.taken{background:var(--dim);border-color:var(--dim)}
 .day.today{border-color:var(--ink)}
 .day .part{position:absolute;left:0;right:0;bottom:0;background:var(--dim);transition:height .9s ease} /* today's windows so far, filling its square from below */
-#gals{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:3}#gals button{width:9px;height:9px;padding:0;background:var(--ink);opacity:.85}#gals button.shut{background:#49443d;opacity:1}#gals button.dark{background:none;border:1.3px solid var(--ink)}#gals button.seen{background:none;border:1.3px solid #49443d;opacity:1;pointer-events:none}#gals button.wait{width:12px;height:12px;position:relative}#gals button.wait::after{content:"";position:absolute;inset:-16px -3.5px}#gals button.wait:only-child::after{inset:-16px} /* easier to hit; side by side, each keeps to its own half of the gap */ /* a gallery complete: a small white square for each, under the days; a tap plays it again (Kevin, Dec 21) */
+#gals{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:7px;z-index:3}#gals button{width:9px;height:9px;padding:0;background:var(--ink);opacity:.85}#gals button.shut{background:#4c4437;opacity:1}#gals button.dark{background:none;border:1.3px solid var(--ink)}#gals button.seen{background:none;border:1.3px solid #4c4437;opacity:1;pointer-events:none}#gals button.wait{width:12px;height:12px;position:relative}#gals button.wait::after{content:"";position:absolute;inset:-16px -3.5px}#gals button.wait:only-child::after{inset:-16px} /* easier to hit; side by side, each keeps to its own half of the gap */ /* a gallery complete: a small white square for each, under the days; a tap plays it again (Kevin, Dec 21) */
 #keep{position:absolute;inset:0;background:#000;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;opacity:0;transition:opacity .9s ease}#keep.on{opacity:1}#keep p{margin:0;color:var(--info);font-size:15px;font-style:italic}#keep .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:330px}#keep .row button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:4px;color:var(--info);font-size:11px}#keep .row i{display:block;width:34px;height:34px;border:1.5px solid var(--grey);background:var(--dim)}#keep .row button:active i{border-color:var(--ink)}
 .day img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:0;transition:opacity 1.4s ease}
 .day img.in{opacity:1}
@@ -46,9 +46,9 @@ body.end .day{width:42px;height:42px}
 
 /* the corners: ? bottom left, the name bottom right */
 body:has(#one:not([hidden])) #sBar{display:none}
-#sBar{position:fixed;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 10px);left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 14px;z-index:60;font-size:13px;color:#7e7971}#sBar button{background:none;border:0;color:#f6ecda;font:inherit;padding:8px}
+#sBar{position:fixed;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 10px);left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 14px;z-index:60;font-size:13px;color:#847866}#sBar button{background:none;border:0;color:#f4dfba;font:inherit;padding:8px}
 #how{position:absolute;bottom:0;left:2px;padding:8px 12px;z-index:4;touch-action:none}
-#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(136,128,116,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
+#how span{display:grid;place-items:center;width:22px;height:26px;color:rgba(142,127,104,.85);font-size:24px;line-height:1;transition:color 1.2s ease}
 body.fresh #how span{color:var(--ink)}
 #name{position:absolute;bottom:0;right:2px;padding:12px;z-index:4;color:var(--info);font-size:12px}
 
@@ -70,23 +70,23 @@ body.fresh #how span{color:var(--ink)}
 #notice.on{opacity:1}
 #notice.out{transition:opacity 1s ease}
 #notice .ask{margin:56px 24px 0;color:var(--info);font-size:16px}
-#nIn::placeholder{color:#7e7971;font-style:italic}
+#nIn::placeholder{color:#847866;font-style:italic}
 #nIn{display:block;width:calc(100% - 48px);margin:66px 24px 0;background:none;border:0;color:var(--ink);font:inherit;font-size:18px;padding:8px 0;outline:none;resize:none;caret-color:var(--ink);-webkit-user-select:text;user-select:text;height:5.4em}
 /* the photo, then a few spoken words on the same page (Kevin, Dec 21) */
-#nStage{z-index:1}#nPic{position:absolute;left:90px;top:104.5px;width:180px;height:180px;background:#292723;overflow:hidden}#nPic img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity 1.4s ease}#nPic img.gone{opacity:0}
+#nStage{z-index:1}#nPic{position:absolute;left:90px;top:104.5px;width:180px;height:180px;background:#2b271f;overflow:hidden}#nPic img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity 1.4s ease}#nPic img.gone{opacity:0}
 #nArt{position:absolute;inset:0;width:360px;height:413px;pointer-events:none}
 /* one thing at a time (Kevin, Dec 25: "too crowded", "hard to know what you're choosing"): the question in the window and the choices wide
    apart under it; once talk is chosen they clear away, and the voice is in the window, with its line and "tap when done" (.rec) */
 #nQ{position:absolute;left:0;right:0;top:183px;margin:0;text-align:center;font-size:16px;font-style:italic;color:var(--info);transition:opacity .6s}
-#nLine{position:absolute;left:40px;right:40px;top:318px;height:1px;background:#2d2b26;opacity:0;transition:opacity .6s}#nLine i{display:block;height:1px;width:0;background:var(--ink)}
+#nLine{position:absolute;left:40px;right:40px;top:318px;height:1px;background:#2f2b22;opacity:0;transition:opacity .6s}#nLine i{display:block;height:1px;width:0;background:var(--ink)}
 #nSpeak{position:absolute;left:180px;top:194.5px;width:100px;height:50px;transform:translate(-50%,-50%);overflow:visible;opacity:0;transition:all .8s ease}
 #nLen{position:absolute;left:0;right:0;top:208px;margin:0;text-align:center;font-size:12px;color:var(--info);opacity:0;transition:opacity .6s}
-#nHint{position:absolute;left:0;right:0;top:336px;margin:0;text-align:center;font-size:15px;color:#b5ac9c;opacity:0;transition:opacity .6s}
+#nHint{position:absolute;left:0;right:0;top:336px;margin:0;text-align:center;font-size:15px;color:#bdab8c;opacity:0;transition:opacity .6s}
 #notice.rec #nLine,#notice.rec #nHint,#notice.rec #nSpeak{opacity:1}#notice.rec #nQ{opacity:0}
 #notice.pic #nQ{top:290px}#notice.pic #nSpeak{top:300px;width:50px;height:25px} /* the test setting that keeps the photo up: the words under it */
 #notice.kept #nSpeak{opacity:1;width:32px;height:16px}#notice.kept #nLen{opacity:1}#notice.pic.kept #nLen{top:310px}#notice.kept #nQ,#notice.kept #nLine,#notice.kept #nHint,#notice.kept #nMode{opacity:0;pointer-events:none}
 /* talk and type stand equal, neither lit as if already chosen; a tap on the word itself is the choice (Kevin, Dec 25) */
-#nMode{position:absolute;left:50px;right:50px;top:308px;display:flex;font-size:21px;transition:opacity .6s}#nMode button{flex:1;height:76px;color:#b5ac9c;transition:color .2s ease}#nMode button:active{color:var(--ink)}
+#nMode{position:absolute;left:50px;right:50px;top:308px;display:flex;font-size:21px;transition:opacity .6s}#nMode button{flex:1;height:76px;color:#bdab8c;transition:color .2s ease}#nMode button:active{color:var(--ink)}
 #nMode:has(#nSkipV:not([hidden])){left:15px;right:15px} /* room for skip, if it comes back (SKIP) */
 #notice.rec #nMode{pointer-events:none}#notice.rec #nMode button{opacity:0}#notice.rec #nMode #nSkipV{position:absolute;left:50%;top:50px;width:130px;height:46px;transform:translateX(-50%);font-size:15px;opacity:1;pointer-events:auto}
 #notice .btns{display:flex;justify-content:space-between;margin:18px 24px 0}
@@ -94,7 +94,7 @@ body.fresh #how span{color:var(--ink)}
 
 /* one photo, large, with its day and its words; swipe for the next */
 #one img{position:absolute;left:60px;top:40px;width:240px;height:240px;object-fit:cover;filter:grayscale(1)}
-#one .gap{position:absolute;left:60px;top:40px;width:240px;height:240px;background:#292723}
+#one .gap{position:absolute;left:60px;top:40px;width:240px;height:240px;background:#2b271f}
 #oDate{position:absolute;left:20px;right:20px;top:296px;text-align:center;color:var(--info);font-size:12px}
 #oStage{transition:opacity .6s ease}#oStage.out{opacity:0}
 #oVoice{position:absolute;left:50%;top:346px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:12px;color:var(--info);background:none;border:0;pointer-events:none}#oVoice svg{width:32px;height:16px;overflow:visible}
@@ -108,7 +108,7 @@ body.fresh #how span{color:var(--ink)}
 .step{margin:0 0 11px}.step b{display:block;font-weight:500;font-size:15px;margin-bottom:1px}.step span{color:var(--info);font-size:13px}
 .why p{margin:0 0 11px;color:var(--info);font-size:13px}.why b{color:var(--ink);font-weight:500}.why h2{font-weight:400;font-size:20px;margin:0 0 10px}
 #hDots{display:flex;justify-content:center;gap:9px;height:14px;align-items:center;margin-bottom:30px}
-#hDots i{width:6px;height:6px;border-radius:3px;background:rgba(136,128,117,.4)}#hDots i.on{background:var(--ink)}
+#hDots i{width:6px;height:6px;border-radius:3px;background:rgba(142,127,105,.4)}#hDots i.on{background:var(--ink)}
 #test{z-index:7;display:flex;align-items:center;justify-content:center}
 #test div{display:flex;flex-direction:column;align-items:flex-start}
 #test button{padding:11px 0;font-size:16px}
@@ -123,7 +123,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
 <main id="home" class="stage" aria-label="referent · notice">
   <div id="holdArea" aria-label="press and hold"></div>
-  <svg id="art" viewBox="0 0 360 413" aria-hidden="true"><g id="sign" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><path id="around" fill="none" stroke="#f6ecda" stroke-width="8.33" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg id="art" viewBox="0 0 360 413" aria-hidden="true"><g id="sign" fill="none" stroke-linecap="round" stroke-linejoin="round"></g><path id="around" fill="none" stroke="#f4dfba" stroke-width="8.33" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <div id="tw" aria-hidden="true"></div>
   <div id="days"></div>
   <div id="dev"></div>
@@ -139,7 +139,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
     <div id="camMsg"></div>
     <svg id="vfArt" viewBox="0 0 360 413"><g id="vfC" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></g></svg>
     <div id="camHold"></div>
-    <button class="back" id="cBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#f6ecda" stroke-width="1.8"/></svg></button>
+    <button class="back" id="cBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#f4dfba" stroke-width="1.8"/></svg></button>
   </div>
 </section>
 <div id="black"></div>
@@ -162,7 +162,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 
 <section id="one" class="page" hidden>
   <div class="stage" id="oStage">
-    <button class="back" id="oBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#f6ecda" stroke-width="1.8"/></svg></button>
+    <button class="back" id="oBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#f4dfba" stroke-width="1.8"/></svg></button>
     <div id="oPic"></div>
     <div id="oDate"></div>
     <div id="oNote"></div>
@@ -171,7 +171,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 </section>
 
 <section id="howPage" class="page framed" hidden>
-  <div class="bar"><button class="back" id="hBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#f6ecda" stroke-width="1.8"/></svg></button></div>
+  <div class="bar"><button class="back" id="hBack" aria-label="Back"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="#f4dfba" stroke-width="1.8"/></svg></button></div>
   <div class="howbody" id="howBody"></div>
   <div id="hDots"></div>
 </section>
@@ -201,7 +201,7 @@ const K=SAMPLE?'referent-sample-look':FT?'referent-workshop-ft-look':'referent-w
 if(SAMPLE)try{localStorage.removeItem(K)}catch(e){}
 const $=id=>document.getElementById(id);
 const EMB=window.parent!==window,TESTER=EMB&&!!parent.referentTester;
-const INK=[246,236,218],GREY=[136,128,117],DIM=[73,68,61];
+const INK=[244,223,186],GREY=[142,127,105],DIM=[76,68,55];
 const mix=(a,b,p)=>'rgb('+a.map((v,k)=>Math.round(v+(b[k]-v)*p)).join(',')+')';
 
 /* ---- what it remembers: a small record here, the photos in IndexedDB; nothing leaves the phone ---- */
@@ -309,7 +309,7 @@ function drawSign(p,rise){ // before a journey the stone is empty (Kevin, Dec 15
   if(p>=1){drawSquare(true,0);return}drawSquare(false,0);around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
 /* the new sign (Dec 23): the corners come in a third with each of the day's photos, and close into a square once they're all taken */
 const NEWSIGN=true,nsQ=()=>{try{return J.start?Math.min(1,countOn(today())/PER):0}catch(e){return 0}};
-function drawSquare(white,p){const q=NEWSIGN?nsQ():0;sign.innerHTML=NEWSIGN?`<g transform="translate(${CX} ${SQ_Y}) scale(${(CH/30).toFixed(3)})" stroke-linecap="round" stroke-linejoin="round">${referentSign.prog('notice',white||q>=1?'#f6ecda':q>0&&p>0?`rgb(${[73,68,61].map((v,i)=>Math.round(v+([246,236,218][i]-v)*p)).join(',')})`:'#49443d',q)}</g>`:'<path d="'+cornersPath(CX,SQ_Y,CH,CA)+'" stroke="'+(white?'#f6ecda':'#49443d')+'" stroke-width="'+CW+'"/>';if(q>0)p=0; /* the corners rest grey; the hold sketches them white (Kevin, Dec 20) */
+function drawSquare(white,p){const q=NEWSIGN?nsQ():0;sign.innerHTML=NEWSIGN?`<g transform="translate(${CX} ${SQ_Y}) scale(${(CH/30).toFixed(3)})" stroke-linecap="round" stroke-linejoin="round">${referentSign.prog('notice',white||q>=1?'#f4dfba':q>0&&p>0?`rgb(${[76,68,55].map((v,i)=>Math.round(v+([244,223,186][i]-v)*p)).join(',')})`:'#4c4437',q)}</g>`:'<path d="'+cornersPath(CX,SQ_Y,CH,CA)+'" stroke="'+(white?'#f4dfba':'#4c4437')+'" stroke-width="'+CW+'"/>';if(q>0)p=0; /* the corners rest grey; the hold sketches them white (Kevin, Dec 20) */
   around.setAttribute('d',cornersPart(CX,SQ_Y,CH,CA,p))}
 
 J.len=LEN; /* every gallery is 21: one window a day, 3 rows of 7 days */
@@ -467,11 +467,11 @@ async function openVoice(){vEnding=false; /* it stayed on after talking once, so
   const sh=J.shots[pending],st=$('nStage');st.hidden=false;$('nIn').hidden=true;
   const pic=$('nPic');pic.innerHTML='';const u=sh&&sh.id&&photoStays()?await url(sh.id):null;if(u){const im=new Image();im.src=u;im.alt='';pic.appendChild(im)}
   pic.style.background=u?'':'#000';$('notice').classList.toggle('pic',!!u);
-  if(TAP_TO_SPEAK){drawCorners($('nC'),180,194.5,89,24,'#49443d',2.5);$('nLine').firstChild.style.width='0';$('nLen').textContent='';$('nSpeak').innerHTML='';$('nHint').textContent='';vWait=true;return}
+  if(TAP_TO_SPEAK){drawCorners($('nC'),180,194.5,89,24,'#4c4437',2.5);$('nLine').firstChild.style.width='0';$('nLen').textContent='';$('nSpeak').innerHTML='';$('nHint').textContent='';vWait=true;return}
   startVoice()}
 async function startVoice(){vWait=false;const st=$('nStage'),me=pending;$('notice').classList.add('rec');
-  drawCorners($('nC'),180,194.5,89,24,'#f6ecda',2.5);$('nLine').firstChild.style.width='0';$('nLen').textContent='';
-  $('nSpeak').innerHTML=referentSign.speak(.08,'#49443d');
+  drawCorners($('nC'),180,194.5,89,24,'#f4dfba',2.5);$('nLine').firstChild.style.width='0';$('nLen').textContent='';
+  $('nSpeak').innerHTML=referentSign.speak(.08,'#4c4437');
   $('nHint').textContent='tap when done';
   vSpoke=false;vEnding=false;vChunks=[];
   if(micKeep&&micKeep.getAudioTracks().some(t=>t.readyState==='live')){vStream=micKeep;micKeep=null}
@@ -484,7 +484,7 @@ async function startVoice(){vWait=false;const st=$('nStage'),me=pending;$('notic
   vRec.start(500);HOMESIGN(false);vMeter=referentSign.meter(vStream);vT0=performance.now();vQuiet=vT0;
   const tick=t=>{if(!vRec)return;const lv=vMeter.level(),el=t-vT0;
     if(lv>.35){if(!vSpoke)vSpoke=true;vQuiet=t}
-    $('nSpeak').innerHTML=referentSign.speak(Math.max(.08,lv),vSpoke?'#f6ecda':'#49443d');
+    $('nSpeak').innerHTML=referentSign.speak(Math.max(.08,lv),vSpoke?'#f4dfba':'#4c4437');
     $('nLine').firstChild.style.width=(100*Math.min(1,el/VOICE_MAX)).toFixed(2)+'%';
     if(el>=VOICE_MAX||(vSpoke&&t-vQuiet>QUIET_END)){endVoice();return}
     vRaf=requestAnimationFrame(tick)};
@@ -498,7 +498,7 @@ function endVoice(){if(vEnding||!vRec)return;vEnding=true;const said=vSpoke,ms=p
   vDone=async()=>{const blob=new Blob(vChunks,{type:(vChunks[0]&&vChunks[0].type)||'audio/mp4'});const sh=d&&J.shots[d];
     if(sh&&blob.size){const id=(sh.id||(today()+'-'+Date.now()))+'-v';try{await put(id,blob);sh.voice={id,ms:Math.round(ms)}}catch(e){}}
     J.voiceN=(J.voiceN||0)+1;save();
-    $('nLen').textContent=mmss(ms);$('nSpeak').innerHTML=referentSign.speak(.5,'#7e7971');drawCorners($('nC'),180,194.5,89,24,'#49443d',2.5);$('notice').classList.remove('rec');$('notice').classList.add('kept');
+    $('nLen').textContent=mmss(ms);$('nSpeak').innerHTML=referentSign.speak(.5,'#847866');drawCorners($('nC'),180,194.5,89,24,'#4c4437',2.5);$('notice').classList.remove('rec');$('notice').classList.add('kept');
     setTimeout(()=>{if(pending===d)closeNotice(false)},1800)};
   cancelAnimationFrame(vRaf);if(vMeter){vMeter.close();vMeter=null}
   try{vRec.stop()}catch(e){const f=vDone;vDone=null;f&&f()}vRec=null;if(vStream){vStream.getTracks().forEach(t=>t.stop());vStream=null}}
@@ -553,21 +553,21 @@ async function openOne(i,play){quiet();const seq=++oSeq;playing=!!play;paused1=f
   $('oDate').textContent=(slideAt(i)?fmtDate(slideAt(i)):'')+(s?' · '+fmtTime(s.t):'');
   $('oNote').textContent=s?s.note:'';
   const v=$('oVoice'),has=!!(s&&s.voice&&window.referentSign);
-  if(has){v.hidden=false;v.innerHTML='<svg viewBox="-50 -25 100 50">'+referentSign.speak(.5,'#7e7971')+'</svg><span>'+mmss(hd?hd.ms:s.voice.ms)+'</span>'}else v.hidden=true;
+  if(has){v.hidden=false;v.innerHTML='<svg viewBox="-50 -25 100 50">'+referentSign.speak(.5,'#847866')+'</svg><span>'+mmss(hd?hd.ms:s.voice.ms)+'</span>'}else v.hidden=true;
   $('one').hidden=false;requestAnimationFrame(()=>st.classList.remove('out'));
   if(playing)setTimeout(()=>{if(seq===oSeq)playOne(seq)},700)}
 async function playOne(seq){const s=slideShot(oneAt);
   if(s&&s.voice){const hd=await hear(s.voice),u=hd?hd.url:await url(s.voice.id);if(seq!==oSeq)return;
     if(u){oAudio=new Audio(u);const sv=$('oVoice').querySelector('svg');
-      const step=()=>{if(!oAudio||oAudio.paused)return;const t=performance.now()/1000;sv.innerHTML=referentSign.speak(.45+.4*Math.abs(Math.sin(t*5.3)*Math.sin(t*2.1)),'#f6ecda');oRaf=requestAnimationFrame(step)};
+      const step=()=>{if(!oAudio||oAudio.paused)return;const t=performance.now()/1000;sv.innerHTML=referentSign.speak(.45+.4*Math.abs(Math.sin(t*5.3)*Math.sin(t*2.1)),'#f4dfba');oRaf=requestAnimationFrame(step)};
       oAudio.onplay=()=>{cancelAnimationFrame(oRaf);oRaf=requestAnimationFrame(step)};
-      oAudio.onended=()=>{oAudio=null;cancelAnimationFrame(oRaf);sv.innerHTML=referentSign.speak(.5,'#7e7971');if(playing&&seq===oSeq)oTimer=setTimeout(nextOne,GAP)};
+      oAudio.onended=()=>{oAudio=null;cancelAnimationFrame(oRaf);sv.innerHTML=referentSign.speak(.5,'#847866');if(playing&&seq===oSeq)oTimer=setTimeout(nextOne,GAP)};
       oAudio.play().catch(()=>{oAudio=null;if(playing&&seq===oSeq)oTimer=setTimeout(nextOne,HOLD_SILENT)});return}}
   oTimer=setTimeout(nextOne,HOLD_SILENT)}
 $('one').addEventListener('click',e=>{if(e.target.closest('#oBack'))return;
   if(!playing){playing=true;playOne(oSeq);return}
   if(paused1){paused1=false;if(oAudio)oAudio.play();else oTimer=setTimeout(nextOne,HOLD_SILENT)}
-  else{paused1=true;clearTimeout(oTimer);if(oAudio){oAudio.pause();cancelAnimationFrame(oRaf);$('oVoice').querySelector('svg').innerHTML=referentSign.speak(.5,'#7e7971')}}});
+  else{paused1=true;clearTimeout(oTimer);if(oAudio){oAudio.pause();cancelAnimationFrame(oRaf);$('oVoice').querySelector('svg').innerHTML=referentSign.speak(.5,'#847866')}}});
 $('oBack').onclick=e=>{e.stopPropagation();closeOne()};
 {let x0=null;const o=$('one');o.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  o.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;

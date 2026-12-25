@@ -18,7 +18,7 @@
    PICTURE the stone's window is the light: it draws in, breathes, glows
    COLOUR and TYPE  black, one warm white, greys for what is empty; system sans, small
    LAYOUT  the stone centred; 3/7 beneath; "how it works" in a corner; nothing else */
-:root{color-scheme:dark;--bg:#000;--ink:#f6ecda;--soft:#7d766a;--dim:#49443d;--line:#292723}
+:root{color-scheme:dark;--bg:#000;--ink:#f4dfba;--soft:#83755f;--dim:#4c4437;--line:#2b271f}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#000}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -31,7 +31,7 @@ html.in #quick{display:none!important}
 html.in .tabs{display:none}
 body.busy #name,body.busy #how{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease} /* during a practice the corners go; its sign is the only one on screen (Kevin, Dec 19) */
 html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--ek,1));transform-origin:0 0;overflow:hidden} /* inside the app each page scales itself to its frame; the app itself no longer zooms or scales around the frames, which iPhone mis-placed (v1.28) */
-#ftLine{position:absolute;left:0;right:0;bottom:2px;text-align:center;color:#888075;font-size:16px;line-height:1.5;opacity:0;transition:opacity 1.4s ease;pointer-events:none;z-index:3}#ftLine.on{opacity:1}#ftLine small{display:block;font-size:13px;color:#59534b;margin-top:4px} /* field test lines (Dec 23) */
+#ftLine{position:absolute;left:0;right:0;bottom:2px;text-align:center;color:#8e7f69;font-size:16px;line-height:1.5;opacity:0;transition:opacity 1.4s ease;pointer-events:none;z-index:3}#ftLine.on{opacity:1}#ftLine small{display:block;font-size:13px;color:#5d5343;margin-top:4px} /* field test lines (Dec 23) */
 </style>
 <script>document.write('<script src="words.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>document.write('<script src="sittrack.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
@@ -47,7 +47,7 @@ html.in #stone{width:288px;transform:translateY(-26.5px)}
 html.in #how{bottom:0;left:2px;padding:8px 12px}html.in #how span{width:22px;height:26px;font-size:24px}html.in #name{bottom:0;right:2px;padding:12px}html.in #name span{font-size:12px}
 #count{fill:var(--soft);font-size:15px;font-family:inherit;font-variant-numeric:tabular-nums}
 #how{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);left:6px;padding:14px;z-index:3}
-#how span{display:grid;place-items:center;width:26px;height:26px;color:rgba(136,128,116,.85);font-size:27px;line-height:1;transition:color 1.2s ease}
+#how span{display:grid;place-items:center;width:26px;height:26px;color:rgba(142,127,104,.85);font-size:27px;line-height:1;transition:color 1.2s ease}
 body.fresh #how span{color:var(--ink)}
 /* the name, bottom right across from the ?: on the start screen and once the day is complete; a tap hides it, a tap on the corner brings it back */
 html.dl #fadeA,html.dl #sweepHalo,html.dl #sweepDot{visibility:hidden} /* the field test counts the days in small lines at the bottom (cue.js) */
@@ -55,7 +55,7 @@ html.dl #fadeA,html.dl #sweepHalo,html.dl #sweepDot{visibility:hidden} /* the fi
 html.f1 #fadeB,html.fe #fadeB{opacity:0!important;transition:none!important}html.f2 #fadeB{opacity:1!important;transition:opacity 1.6s ease!important}
 html.f1 #name,html.f2 #name{clip-path:inset(50%);pointer-events:none!important}html.f1 #dlines,html.f2 #dlines{opacity:0!important}html.f2 #cue,html.fe #cue{opacity:0!important}html.f2 #winLine,html.f2 #nsDisc,html.fe #winLine,html.fe #nsDisc{opacity:0!important;transition:none!important}
 #name{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px;padding:18px 14px;z-index:3}
-#name span{color:rgba(136,128,116,.85);font-size:13px;letter-spacing:.02em;transition:opacity .9s ease}
+#name span{color:rgba(142,127,104,.85);font-size:13px;letter-spacing:.02em;transition:opacity .9s ease}
 #name.off span{opacity:0}
 #quick{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 16px);display:flex;justify-content:center;gap:28px;z-index:3}
 #quick button{padding:12px;color:var(--ink);font-size:14px}
@@ -367,7 +367,7 @@ let dots='';
 for(let i=0;i<RMAX;i++){const x=(RING*Math.cos(ang(i,RMAX))).toFixed(1),y=(RING*Math.sin(ang(i,RMAX))).toFixed(1);
   dots+=`<circle id="d${i}" cx="${x}" cy="${y}" r="${DOT}"/><circle id="g${i}" cx="${x}" cy="${y}" r="${DOT}" fill="var(--ink)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/><circle id="t${i}" cx="${x}" cy="${y}" r="${DOT-.8}" fill="none" stroke="var(--ink)" stroke-width="1.6" opacity="0"/>`}
 $('stone').innerHTML=`<g id="fadeA" class="fade">${dots}</g>
-  <circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="#49443d" stroke-width="11.0" style="transition:opacity .9s ease,stroke .9s ease"/><circle id="nsDisc" cx="${WX}" cy="${WY}" r="0" fill="#49443d" style="transition:opacity .9s ease,fill .9s ease,r 1.6s ease"/>
+  <circle id="winLine" cx="${WX}" cy="${WY}" r="${DOTR}" fill="none" stroke="#4c4437" stroke-width="11.0" style="transition:opacity .9s ease,stroke .9s ease"/><circle id="nsDisc" cx="${WX}" cy="${WY}" r="0" fill="#4c4437" style="transition:opacity .9s ease,fill .9s ease,r 1.6s ease"/>
   <circle id="wFill" cx="${WX}" cy="${WY}" r="${WR-4}" fill="var(--ink)" opacity="0" style="transform-box:fill-box;transform-origin:center"/>
   <circle id="wBreath" cx="${WX}" cy="${WY}" r="${DOTR-3}" fill="var(--ink)" opacity="0"/>
   <g id="fadeB" class="fade">${Array.from({length:SITS},(_,i)=>{ /* the day's 3 sits: a row under the circle, inside the ring of days (Kevin, Dec 23; they were spread round it) */
@@ -387,7 +387,7 @@ function placeLine(){const o=$('sitO'),w=$('stoneWrap'),s=$('stone').getBounding
   Object.assign(o.style,{left:((s.left-b.left)/z+200*k+(WX-R)*k)+'px',top:((s.top-b.top)/z+s.height/z/2+(WY-R)*k)+'px',width:2*R*k+'px',height:2*R*k+'px'});if(o.width!==px)o.width=o.height=px;return px/(2*R)}
 function lineRun(){cancelAnimationFrame(lineRaf);const o=$('sitO'),g=o.getContext('2d');let q=placeLine();o.classList.add('on');
   const f=()=>{if(!sitting){o.classList.remove('on');lineRaf=0;return}if(!q)q=placeLine();if(q){const p=Math.min(1,Math.max(0,(Date.now()-t0)/dur)),R=LINE+LINEW;g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,2*R,2*R);
-      g.strokeStyle='#f6ecda';g.lineWidth=LINEW;g.lineCap='round';g.beginPath();g.arc(R,R,LINE,-Math.PI/2,-Math.PI/2+2*Math.PI*p);if(p>0)g.stroke()}lineRaf=requestAnimationFrame(f)};f()}
+      g.strokeStyle='#f4dfba';g.lineWidth=LINEW;g.lineCap='round';g.beginPath();g.arc(R,R,LINE,-Math.PI/2,-Math.PI/2+2*Math.PI*p);if(p>0)g.stroke()}lineRaf=requestAnimationFrame(f)};f()}
 addEventListener('resize',()=>{if(sitting)lineRun()});
 /* the breath leaves gently: from wherever it is, it fades out, then stops */
 function breathOut(){const o=$('breathO');if(!o.classList.contains('on')||o.dataset.out)return;o.dataset.out=1;const a=o.animate([{opacity:getComputedStyle(o).opacity},{opacity:0}],{duration:1400,easing:'ease',fill:'forwards'});
@@ -460,9 +460,9 @@ function render(){if(FT&&countToday()>0){const l=$('ftLine');if(l&&/hold (the sc
   for(let i=0;i<SITS;i++){const d=$('s'+i);if(i<Math.min(n,SITS)){d.setAttribute('r',SR);d.setAttribute('fill','var(--ink)');d.setAttribute('stroke','none')}
     else{d.setAttribute('r',SR-.9);d.setAttribute('fill','none');d.setAttribute('stroke',i===n&&J.start&&!J.closed?'var(--ink)':'var(--dim)');d.setAttribute('stroke-width','1.4')}} /* the next sit: a white rim, as today on the ring (v0.68) */
   /* arrive's mark (v0.70): a dot where the window ring was; grey, white once the day is complete; it gives way to the breath during a sit, and to the colour in stone mode */
-  $('winLine').style.stroke=full?'var(--ink)':'#49443d';
+  $('winLine').style.stroke=full?'var(--ink)':'#4c4437';
   /* the new sign (Dec 23): a disc grows in the ring a little with each of the day's 3 sits, as arrive's sign on the home */
-  {const d=$('nsDisc');d.setAttribute('r',full?(DOTR*11.5/27).toFixed(2):0) /* nothing in the middle until the day is full (Kevin, Dec 24: the faint gray dot goes) */;d.style.fill=full?'var(--ink)':'#49443d';d.style.opacity=sitting||J.stone?0:1}
+  {const d=$('nsDisc');d.setAttribute('r',full?(DOTR*11.5/27).toFixed(2):0) /* nothing in the middle until the day is full (Kevin, Dec 24: the faint gray dot goes) */;d.style.fill=full?'var(--ink)':'#4c4437';d.style.opacity=sitting||J.stone?0:1}
 $('winLine').style.opacity=sitting||J.stone?0:1; /* the sign rests grey in the stone, so you know where you are; the hold draws it white (Kevin, Dec 20) */
   if(!starting){const pre=!J.start?'0':'1';for(let i=0;i<RN;i++){const h=window.parent!==window&&i>=vis;$('d'+i).setAttribute('opacity',h?'0':pre);if(h){$('g'+i).setAttribute('opacity','0');$('t'+i).setAttribute('opacity','0')}}const sp=window.parent!==window&&J.learned===false&&!anySit()?'0':pre;for(let i=0;i<SITS;i++)$('s'+i).setAttribute('opacity',sp)}
   $('quick').hidden=!(J.quick&&J.start&&!sitting&&!J.closed);
@@ -479,6 +479,7 @@ function bell(){if(!ac)return;try{const n=ac.currentTime;[[392,.55,1.1],[784,.18
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.015);g.gain.exponentialRampToValueAtTime(.0001,n+4.5/d*1.2);
   o.connect(g).connect(ac.destination);o.start(n);o.stop(n+4.6)})}catch(e){}}
+const rings=n=>{bell();for(let i=1;i<n;i++)setTimeout(bell,i*1800)}; /* 2 begin and end a sit, as every practice (Kevin, Dec 25) */
 /* keeping the screen on during a sit: the Wake Lock where it works, and a silent looping video as well,
    because the Wake Lock has been unreliable in home-screen apps on iPhone (the video is NoSleep.js's, MIT licence) */
 const NOSLEEP='data:video/mp4;base64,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';
@@ -494,10 +495,10 @@ async function wake(on){BUSY(on);noSleep(on);try{
   if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen');
     wl.addEventListener('release',()=>{if(sitting&&!document.hidden)wake(true)})}
   else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
-/* the bell rings again every 3 seconds, for up to a minute, until the phone is touched */
+/* the two bells ring again every 10 seconds, for up to a minute, until the phone is touched */
 let ringT=0;
 function stopRing(){clearInterval(ringT);ringT=0;if(!sitting)referentTrack.stop()}
-function ringUntilTouched(){stopRing();let n=0;ringT=setInterval(()=>{if(document.hidden||referentTrack.playing())return;if(++n>20){stopRing();return}bell();buzz(300)},3000)}
+function ringUntilTouched(){stopRing();let n=0;ringT=setInterval(()=>{if(document.hidden||referentTrack.playing())return;if(++n>5){stopRing();return}rings(2);buzz(300)},10000)}
 ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,stopRing,true));
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
@@ -521,7 +522,7 @@ let gone=false;document.addEventListener('pointerup',()=>{if(ending!==2||gone)re
 /* ---- the sit ---- */
 function beginSit(){
   
-  sitting=true;t0=Date.now();dur=J.short?10e3:MINS*60e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);referentTrack.start();if(FT){bell();if(!J.ever&&!FIRST()){if(ftSaid)ftSay('','no bell? turn up your volume.',9000);else ftSay('sit for 3 minutes.','no bell? turn up your volume.',9000)}} /* a bell to begin (Kevin, Dec 23) */buzz(120);render();if(J.stone)setHold(0);
+  sitting=true;t0=Date.now();dur=J.short?10e3:MINS*60e3;J.sitT0=t0;J.sitDur=dur;save();wake(true);referentTrack.start();rings(2);if(FT){if(!J.ever&&!FIRST()){if(ftSaid)ftSay('','no bell? turn up your volume.',9000);else ftSay('sit for 3 minutes.','no bell? turn up your volume.',9000)}} /* two bells to begin (Kevin, Dec 25) */buzz(120);render();if(J.stone)setHold(0);
   timer=setInterval(tick,250);tick();
 }
 function ftSay(a,b,ms){const l=$('ftLine');if(!l)return;l.innerHTML=a+(b?'<small>'+b+'</small>':'');l.classList.add('on');clearTimeout(ftSay.t);if(ms!==0)ftSay.t=setTimeout(()=>l.classList.remove('on'),ms||4200)}
@@ -530,7 +531,7 @@ function finish(at){
   clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;wake(false);releaseHold(1400);
   if(!J.start){J.start=key(today());J.closed=false}
   const kd=key(today()),m=at.getHours()*60+at.getMinutes();
-  const talk=one;one=false;const adds=!talk||countToday()<SITS;if(adds)(J.sits[kd]=J.sits[kd]||[]).push(m);J.ever=true;save();if(!referentTrack.playing())bell();buzz(400);const fs=FIRST();if(fs===1)firstEnd(); /* the track rings it, if it's playing */if(talk){setTimeout(()=>{if(!sitting)referentTrack.stop()},2900);try{parent.referentCupSat()}catch(e){}}else if(fs===1)ringThree();else if(!J.quick)ringUntilTouched(); /* before a talk the bell rings once */
+  const talk=one;one=false;const adds=!talk||countToday()<SITS;if(adds)(J.sits[kd]=J.sits[kd]||[]).push(m);J.ever=true;save();const fs=FIRST();if(!referentTrack.playing())rings(fs===1?1:2);buzz(400);if(fs===1)firstEnd(); /* the track rings it, if it's playing */if(talk){setTimeout(()=>{if(!sitting)referentTrack.stop()},4600);try{parent.referentCupSat()}catch(e){}}else if(fs===1)ringThree();else if(!J.quick)ringUntilTouched(); /* before a talk they ring once through */
   // the whole device fades to black, then the question appears
   if(window.parent!==window){hideOne=adds;render();const n=countToday(),fresh=n>lastCount;lastCount=n;const fw=J.learned===false&&n===1&&fresh;if(fw)for(let i=0;i<SITS;i++){const s=$('s'+i);s.style.transition='none';s.style.opacity='0';void s.getBoundingClientRect();s.style.transition='opacity 1.6s ease '+(.6+i*.45)+'s';s.style.opacity='1'}setTimeout(()=>{if(fw)for(let i=0;i<SITS;i++){$('s'+i).style.transition='';$('s'+i).style.opacity=''}hideOne=false;render();if(J.closed||!fresh||n>SITS)return;const c=$('s'+(n-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';setTimeout(()=>{c.style.transition='';c.style.transform=''},1500);if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200)},fw?5200:900);return}
   noteFor={k:kd,m};hideOne=true;veiled=true;
@@ -620,7 +621,7 @@ function holdStart(e){
   if(e.target.closest('button')||starting||veiled||ending)return;
   const canBegin=!J.start, canSit=J.start&&!J.closed&&(one||countToday()<SITS)&&!paused(); /* after the 7th sit the stone rests until tomorrow (v0.61) */
   if(!sitting&&!canBegin&&!canSit)return;
-  audio();noSleep(true);if(!sitting)referentTrack.prime(J.short?10e3:MINS*60e3);holding=true;const h0=performance.now(); /* the silent video starts with the touch, as iPhone requires */
+  audio();noSleep(true);if(!sitting)referentTrack.prime(J.short?10e3:MINS*60e3,FIRST()===1);holding=true;const h0=performance.now(); /* the silent video starts with the touch, as iPhone requires */
   const was=sitting;
   /* before the ? pages have been seen, the stone does nothing: the white ? is the way in. After that, one slow circle begins the journey */
   /* testers and locks off can open arrive before its lesson (there's no ? inside the app), so the hold must work for them too:
@@ -745,7 +746,7 @@ setInterval(()=>{if(!sitting&&!holding&&!starting)render()},60000);
 if(J.sitT0&&J.start){t0=J.sitT0;dur=J.sitDur||180e3;
   if(Date.now()-t0>=dur)finish(new Date(t0));
   else{sitting=true;wake(true);render();setHold(J.stone?0:1);timer=setInterval(tick,250);tick()}}
-referentTrack.prepare(J.short?10e3:MINS*60e3); /* the sit's track, made ahead of the first touch */
+referentTrack.prepare(J.short?10e3:MINS*60e3,FIRST()===1); /* the sit's track, made ahead of the first touch */
 /* the tester's 'play the sign': the hold's animation on its own, then back */
 window.demoSign=()=>{const t0=performance.now();const step=()=>{const p=Math.min(1,(performance.now()-t0)/3000);(p=>{if(!sitting)setHold(p)})(p);if(p<1)requestAnimationFrame(step);else setTimeout(()=>{if(!sitting)setHold(0)},1400)};requestAnimationFrame(step)};
 /* the tester's 'play the opening': the hold that begins a journey, then the opening. A journey under way is set aside for it and put back afterwards */

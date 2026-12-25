@@ -13,10 +13,10 @@ function referentWord(el,key){const w=REFERENT_WORDS[key];if(!el||!w)return;
   const H=150,k=Math.min(H/1000,300*.96/w.w),wd=w.w*k;
   el.innerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:30px">'+
     '<svg width="'+wd.toFixed(1)+'" height="'+H+'" viewBox="0 '+((1000-H/k)/2).toFixed(1)+' '+w.w+' '+(H/k).toFixed(1)+'" style="display:block;overflow:visible">'+
-    (REFERENT_SOFT?'<filter id="rsoft-'+key+'" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix in="SourceGraphic" type="luminanceToAlpha"/><feGaussianBlur stdDeviation="'+REFERENT_SOFT+'"/><feComponentTransfer result="m"><feFuncA type="table" tableValues="0 0 0 1 1 1 1 1 1 1"/></feComponentTransfer><feFlood flood-color="#f6ecda"/><feComposite in2="m" operator="in"/></filter><g filter="url(#rsoft-'+key+')">':'<g>')+
-    '<path d="'+w.p+'" fill="#f6ecda" stroke="#000" stroke-width="'+(w.t||REFERENT_THIN)+'" stroke-linejoin="round"/></g></svg>'+
-    '<div style="margin-top:26px;font-style:italic;color:#f6ecda;font-size:14px">'+w.r+'</div>'+
-    '<div style="margin-top:4px;color:#7e7971;font-size:14px">'+w.m+'</div></div>'};
+    (REFERENT_SOFT?'<filter id="rsoft-'+key+'" x="-10%" y="-10%" width="120%" height="120%"><feColorMatrix in="SourceGraphic" type="luminanceToAlpha"/><feGaussianBlur stdDeviation="'+REFERENT_SOFT+'"/><feComponentTransfer result="m"><feFuncA type="table" tableValues="0 0 0 1 1 1 1 1 1 1"/></feComponentTransfer><feFlood flood-color="#f4dfba"/><feComposite in2="m" operator="in"/></filter><g filter="url(#rsoft-'+key+')">':'<g>')+
+    '<path d="'+w.p+'" fill="#f4dfba" stroke="#000" stroke-width="'+(w.t||REFERENT_THIN)+'" stroke-linejoin="round"/></g></svg>'+
+    '<div style="margin-top:26px;font-style:italic;color:#f4dfba;font-size:14px">'+w.r+'</div>'+
+    '<div style="margin-top:4px;color:#847866;font-size:14px">'+w.m+'</div></div>'};
 
 /* the pages inside each practice fade in, so nothing flashes from one to the next (Kevin, Dec 15) */
 (function(){const st=document.createElement('style');

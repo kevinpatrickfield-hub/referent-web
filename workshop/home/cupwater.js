@@ -3,7 +3,7 @@
    The field guide fills it while a talk is recorded; the cup's page empties it while the talk is heard. A voice moves the water.
    const c=referentCupWater(canvas,{paper}); each frame: c.draw(share, voice, dt, {dim}); share 0 to 1, voice 0 to about 1.2.
    c.face(lesson): the talk's own sign on the front of the cup (Kevin, Dec 24), from signs.js; face(0) takes it away. referentCupWater.NAMES: which practice each lesson is. c.on(x,y): is that point on the cup */
-window.referentCupWater=function(cv,o0){const paper=!!(o0&&o0.paper),INK=paper?'#6b3322':'#f6ecda',INK3=paper?'107,51,34':'246,236,218',BG=paper?'#dccaa8':'#000',BG3=paper?'220,202,168':'0,0,0'; /* paper: ink on paper, for the field guide (Dec 24), in the tan and ink of the family's field notes. No glow there: so faint a brown turns green */
+window.referentCupWater=function(cv,o0){const paper=!!(o0&&o0.paper),INK=paper?'#6b3322':'#f4dfba',INK3=paper?'107,51,34':'244,223,186',BG=paper?'#dccaa8':'#000',BG3=paper?'220,202,168':'0,0,0'; /* paper: ink on paper, for the field guide (Dec 24), in the tan and ink of the family's field notes. No glow there: so faint a brown turns green */
   const g=cv.getContext('2d'),RX=27.1,RY=9.6,RIM=-18.8,FULL=-11.58,DRY=RIM+2*RY,N=61,h=new Float32Array(N),v=new Float32Array(N),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const CUP=new Path2D('M-32 -18.8A32 14.5 0 1 1 32 -18.8A32 14.5 0 1 1 -32 -18.8ZM-32 -18.8C-32 23.5 -26 33.2 0 33.2S32 23.5 32 -18.8');
   let W=0,H=0,D=1,z=1,y0=0,t=0,lv=0,since=0,rings=[];

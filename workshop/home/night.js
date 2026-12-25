@@ -30,15 +30,15 @@ const st=document.createElement('style');st.textContent=`
 #night canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .4s ease}
 #nightTap{position:absolute;border-radius:50%}
 #nightWords,#nightAsk{position:absolute;left:0;right:0;line-height:1.4;text-align:center;opacity:0;transform:translateY(-50%);pointer-events:none}#nightWords{transition:opacity 1.4s ease}#nightAsk{transition:opacity .8s ease;transform:translateY(-100%)}#nightAsk.on{opacity:1}
-#nightWords small,#nightAsk small{display:block;margin-bottom:.8em;color:#888075}
-#nightHint{position:absolute;left:0;right:0;text-align:center;color:#888075;opacity:0;transition:opacity .8s ease;pointer-events:none}#nightHint.on{opacity:1}
+#nightWords small,#nightAsk small{display:block;margin-bottom:.8em;color:#8e7f69}
+#nightHint{position:absolute;left:0;right:0;text-align:center;color:#8e7f69;opacity:0;transition:opacity .8s ease;pointer-events:none}#nightHint.on{opacity:1}
 #nightNot{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 26px);transform:translateX(-50%);padding:16px 26px;font-size:15px;color:var(--info);opacity:0;pointer-events:none;transition:opacity 1.4s ease}#nightNot.on{opacity:1;pointer-events:auto}
 #nightOut{position:absolute;right:0;bottom:var(--sb,0px);width:58px;height:54px;transform:scale(var(--k,1));transform-origin:100% 100%;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s ease}
 #nightWords.on,#nightOut.on{opacity:1}#nightOut.on{pointer-events:auto}#nightOut svg{width:30px;height:30px;overflow:visible}
 #dev,#tbar{transition:opacity .4s ease}body.nighting #dev,body.nighting #tbar{opacity:0;pointer-events:none}`;
 document.head.appendChild(st);
 const box=document.createElement('div');box.id='night';box.hidden=true;
-box.innerHTML='<canvas aria-hidden="true"></canvas><button id="nightTap" aria-label="the eye"></button><div id="nightWords"></div><div id="nightAsk"></div><div id="nightHint"></div><button id="nightNot">not yet</button><button id="nightOut" aria-label="origin">'+referentSign.svg('origin','#989288')+'</button>';
+box.innerHTML='<canvas aria-hidden="true"></canvas><button id="nightTap" aria-label="the eye"></button><div id="nightWords"></div><div id="nightAsk"></div><div id="nightHint"></div><button id="nightNot">not yet</button><button id="nightOut" aria-label="origin">'+referentSign.svg('origin','#9f917a')+'</button>';
 stage.appendChild(box);
 const cv=box.querySelector('canvas'),g=cv.getContext('2d'),hint=box.querySelector('#nightHint'),not=box.querySelector('#nightNot'),words=box.querySelector('#nightWords'),ask=box.querySelector('#nightAsk'),out=box.querySelector('#nightOut'),tap=box.querySelector('#nightTap');
 words.innerHTML=ask.innerHTML=`<small>${HOW}</small>${INTENT.join('<br>')}`;hint.textContent=SAY.wake;
@@ -69,7 +69,7 @@ function fit(){const b=stage.getBoundingClientRect(),r=centre.getBoundingClientR
 /* one picture: f draws it, centred, in the puck's units; kept, so turning or resizing the window draws it again */
 function paint(f){last=f;const d=cv._d;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(d*S,0,0,d*S,d*CX,d*CY);g.lineCap=g.lineJoin='round';g.globalAlpha=1;f()}
 addEventListener('resize',()=>{if(state!=='off'){fit();if(last)paint(last)}});
-const INK='#f6ecda',ink=l=>`rgb(${[136,128,117].map((v,i)=>Math.round(mix(v,[246,236,218][i],cl(l)))).join(',')})`;
+const INK='#f4dfba',ink=l=>`rgb(${[142,127,105].map((v,i)=>Math.round(mix(v,[244,223,186][i],cl(l)))).join(',')})`;
 const disc=(r,c=INK)=>{g.fillStyle=c;g.beginPath();g.arc(0,0,Math.max(0,r),0,7);g.fill()};
 const point=()=>disc(POINT);
 const band=(ro,w)=>{g.strokeStyle=INK;g.lineWidth=w;g.beginPath();g.arc(0,0,ro-w/2,0,7);g.stroke()};
@@ -108,7 +108,7 @@ function gather(k,f){const R=mul(RF,rot([.35,1,.25],f!=null?0:Math.pow(sm(0,1,k)
 
 /* leaving home (Dec 22): origin as it stands on home, its dashes and gaps closing until each line is whole, and all of it turning white: w 0 home, 1 three white lines */
 let arms=[];
-function whole(w){const q=K*HU/S,n=ez(w/.75),c=w=>`rgb(${[73,68,61].map((v,i)=>Math.round(mix(v,[246,236,218][i],w))).join(',')})`;
+function whole(w){const q=K*HU/S,n=ez(w/.75),c=w=>`rgb(${[76,68,55].map((v,i)=>Math.round(mix(v,[244,223,186][i],w))).join(',')})`;
   const rod=(m,a,b,col)=>{const h=r=>11*(1+(m.near?1:-1)*.24*(1-w)*r/AL)/2,an=m.d*Math.PI/180,x=Math.cos(an),y=Math.sin(an),A=h(a)*q,B=h(b)*q;a*=q;b*=q;
     g.fillStyle=col;g.beginPath();g.arc(a*x,a*y,A,an+Math.PI/2,an-Math.PI/2);g.arc(b*x,b*y,B,an-Math.PI/2,an+Math.PI/2);g.closePath();g.fill()};
   arms.slice().sort((p,r)=>p.near-r.near).forEach(m=>{const col=c(m.on?1:ez((w-.1)/.9));

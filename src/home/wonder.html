@@ -7,7 +7,7 @@
 <style>
 /* referent · wonder: still to be defined (21 playful real-world challenges). For now only its stone and the sign's
    animation: the wave, dark grey, drawn across in white by a hold, left to right. The screen is the Light Phone's. */
-:root{color-scheme:dark;--ink:#f6ecda;--info:#7e7971}
+:root{color-scheme:dark;--ink:#f4dfba;--info:#847866}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#000}
 body{color:var(--ink);font:17px/1.4 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -37,9 +37,9 @@ const $=id=>document.getElementById(id);
 const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C82 566 196 774 268 900C302 952 398 952 432 900C504 774 618 566 670 432C688 386 700 342 694 300C678 196 596 78 540 40C504 18 442 8 350 8Z';
 const cx=350,cy=370,k=1.225;
 let d='';for(let i=0;i<=80;i++){const t=i/80,x=cx-140*k+280*k*t,y=cy-58*k*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}
-$('stone').innerHTML=`<path d="${STONE}" fill="none" stroke="#f6ecda" stroke-width="16"/>
-  <path d="${d}" fill="none" stroke="#49443d" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-  <path id="lit" d="${d}" fill="none" stroke="#f6ecda" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>`;
+$('stone').innerHTML=`<path d="${STONE}" fill="none" stroke="#f4dfba" stroke-width="16"/>
+  <path d="${d}" fill="none" stroke="#4c4437" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="lit" d="${d}" fill="none" stroke="#f4dfba" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>`;
 const lit=p=>$('lit').setAttribute('stroke-dashoffset',String(1-Math.max(0,Math.min(1,p))));
 /* a hold draws the wave across in white over 3 s; letting go early, it slips back */
 {let t0=0,on=false,f=0;const el=$('holdArea');

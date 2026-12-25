@@ -23,7 +23,7 @@ const css=document.createElement('style');css.textContent=`
 @media(max-width:620px){#live{font-size:14px}#live .now,#live .nx{top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 18px);width:130px}#live .now{left:20px}#live .nx{right:20px}#live .now b,#live .nx b{font-size:17px}#live .sg{height:44px;margin:4px 0}#live .now svg,#live .nx svg{height:40px}#live .mid{width:92px;height:92px;margin:-46px;font-size:17px}#live .pe span{font-size:15px}
 #live .pe{width:44px;height:44px;margin:-22px}#live .pe i{width:22px;height:22px;margin:-11px}#live .say{font-size:19px;top:calc(43% + 172px)}#live .sub{top:calc(43% + 200px)}#live .asks{left:10px;right:10px;top:calc(43% + 222px)}#live .asks button{width:44px;height:46px}#live .asks svg{height:32px;width:25px}#live .br{right:auto;left:78px}#live .ret{left:auto;right:18px;text-align:right;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);font-size:16px}#live .ret small{font-size:13px}}`;
 document.head.appendChild(css);
-const sign=n=>n==='ret'?A().svg(n).replace(/#f6ecda|#8a8477/g,'var(--ink)').replace(/#000/g,'var(--paper)'):A().sign(n),shown=k=>NEXT[k]||k;
+const sign=n=>n==='ret'?A().svg(n).replace(/#f4dfba|#90836b/g,'var(--ink)').replace(/#000/g,'var(--paper)'):A().sign(n),shown=k=>NEXT[k]||k;
 const hour=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase().replace(/\s/g,'').replace(/[ap]m$/,''),now=()=>Date.now()+L.off;
 const mins=ms=>ms<=0?'time':ms<60e3?Math.ceil(ms/1000)+'s left':Math.ceil(ms/60e3)+'m left',few=(n,w)=>n+' '+w+(n===1?'':'s'),plain=ms=>few(Math.max(1,Math.round(ms/60e3)),'minute');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');

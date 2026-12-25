@@ -10,7 +10,7 @@
 const N=170,RAD=126,RING=140,C=84,H=1/120,HZ=2.1,TAU=Math.PI*2; /* N: how far out the water is worked out, a point a step; RAD: how far it's seen; RING: where the people are; C: how fast a ring travels, points a second; HZ: rings a second while someone speaks */
 const cl=(x,a,b)=>x<a?a:x>b?b:x,sm=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
 window.referentWater=function(cv,level,opt){
-  const TI=opt&&opt.tint||[246,236,218],C3=TI.join(','),T=TI.map(x=>x/246); /* the app's warm white; tint: what the field guide draws in, so it comes out redwood once turned over onto tan */
+  const TI=opt&&opt.tint||[244,223,186],C3=TI.join(','),T=TI.map(x=>x/246); /* the app's warm white; tint: what the field guide draws in, so it comes out redwood once turned over onto tan */
   const g=cv.getContext('2d'),fall=!opt||opt.fall!==false,h=new Float32Array(N),v=new Float32Array(N),src=new Float32Array(N);
   for(let i=0;i<N;i++)src[i]=Math.exp(-i*i/90);
   let W=0,Hh=0,k=1,D=1,cx=0,cy=0,off=null,og=null,im=null,R=null,shade=new Float32Array(N+2);

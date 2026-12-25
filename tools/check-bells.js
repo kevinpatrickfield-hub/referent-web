@@ -1,0 +1,58 @@
+// check-bells (Dec 25): how many bells ring, and when. 2 begin and end a practice, 1 soft chime (c) marks a switch inside it; a flow opens and
+// closes with 3, and rings 2 once between its practices. It also checks that no bell is still to come when a voice recording starts.
+// It listens to what the page asks the audio to play, so it can't say how it sounds on a real phone. With the site served on :8765:
+//   python3 -m http.server 8765 &  node tools/check-bells.js [copy] [only]
+const {chromium}=require('playwright');
+const COPY=process.argv[2]||'src',ONLY=process.argv[3],AT='http://localhost:8765/'+COPY;let bad=0;
+const w=(p,ms)=>p.waitForTimeout(ms);
+/* every strike, by its lowest or highest tone: 392 is the bell, 2352 the chime. What's asked for together is one ring */
+const init=()=>{const T=top;try{T.__b=T.__b||[]}catch(e){return}
+  const st=OscillatorNode.prototype.start;OscillatorNode.prototype.start=function(at){const f=this.frequency.value;if(f===392||f===2352)T.__b.push({k:f===392?'b':'c',made:Date.now(),t:Date.now()+Math.max(0,(at||0)-this.context.currentTime)*1000});return st.call(this,at)};
+  const h=AudioParam.prototype.setTargetAtTime;AudioParam.prototype.setTargetAtTime=function(...a){T.__b.push({k:'hush',t:Date.now()});return h.apply(this,a)};
+  if(window.MediaRecorder){const r=MediaRecorder.prototype.start;MediaRecorder.prototype.start=function(...a){T.__b.push({k:'rec',t:Date.now()});return r.apply(this,a)}}};
+const rang=async p=>{const L=await p.evaluate(()=>top.__b),out=[];let last=null;
+  for(const x of L){if(x.k==='hush')continue;if(x.k==='rec'){if(L.some(y=>y.made<=x.t&&y.t>x.t-200&&!L.some(h=>h.k==='hush'&&h.t>=y.made&&h.t<=x.t+5)))out.push('BELL-IN-RECORDING');continue}
+    if(x.k==='c'){out.push('c');last=null;continue}
+    if(last&&x.made-last.made<60||last&&last.loose&&Math.abs(x.made-last.t-1800)<250){last.n++;out[last.i]=String(last.n);last.t=x.made}else{last={n:1,made:x.made,t:x.made,loose:true,i:out.length};out.push('1')}}
+  return out.join(' ')};
+const FRAME=u=>`<!doctype html><script>window.referentTester=1;window.referentAllOn=()=>true;localStorage.setItem('referent-home-vol','1')</script><iframe id="f" allow="microphone;camera;autoplay" style="width:390px;height:800px;border:0" src="${u}"></iframe>`;
+const inFrame=async(p,u)=>{await p.route('**/__t.html',r=>r.fulfill({contentType:'text/html',body:FRAME(u)}));await p.goto(AT+'/home/__t.html');await p.waitForLoadState('load');await w(p,1500);return p.frames().find(f=>f.url().includes(u))};
+const practice=(q,id,want,ms)=>({want,run:async p=>{const f=await inFrame(p,'practice.html?p='+q);await f.evaluate(id=>{cur=clone(PRAC().find(x=>x.id===id)||DEFAULTS.find(x=>x.id===id));unlock();begin()},id);
+  for(let t=0;t<ms;t+=1500){await w(p,1500);await f.evaluate(()=>{const s=seq[idx];if(running&&cur.open&&s&&s.kind!=='quiet')$('dw').click()});if(await f.evaluate(()=>!running))break}await w(p,500)}});
+const flow=(n,tog,want,o={})=>({want,run:async p=>{await p.goto(AT+'/flow/index.html?quick');await w(p,800);
+  await p.evaluate(([n,tog,day])=>{audio();cur=st.cur=FLOWS.findIndex(f=>f.n===n);const q=pick(cur);q.tog=tog;q.day=day?1:0;begin()},[n,tog,o.day]);
+  for(let i=0;i<400;i++){await w(p,500);
+    const s=await p.evaluate(()=>{if($('ask').classList.contains('on'))return R.tog?'go':'talk';return running?'':'end'});
+    if(s==='go'){await w(p,2500);await p.evaluate(()=>$('askGo').click())}
+    if(s==='talk'&&!o.left){await p.evaluate(()=>$('askTalk').click());await w(p,2500);await p.evaluate(()=>$('ask').click());await w(p,600)}
+    const f=p.frames().find(f=>/practice\.html/.test(f.url()));if(f)await f.evaluate(()=>{if(typeof running==='undefined')return;if(!running&&!window.__go){window.__go=1;cur=chosenP();unlock();toFlow({touch:1});begin()}else if(running&&cur.open)$('dw').click()}).catch(()=>{});
+    if(await p.evaluate(()=>!!(running&&SEC&&SEC.wait))){await w(p,2500);await p.mouse.click(195,700)} /* after a break it waits for a tap, which rings nothing */
+    if(s==='end')break}
+  await w(p,300)}});
+const S={
+ dwell:practice('wonder','dwell1','2 c c c c c 2',30000),
+ name:practice('name','name','2 c c 2',30000),
+ pour:practice('wonder','stream','2 c c c c c 2',30000),
+ gaze:practice('wonder','gaze','2 2',30000),
+ drift:practice('wonder','drift','2 c c c c c c c c c c 2',40000),
+ /* arrive and know keep their names to themselves, so these two are held with a finger */
+ know:{want:'2 2',run:async p=>{await inFrame(p,'rest.html');await p.mouse.move(195,200);await p.mouse.down();await w(p,3600);await p.mouse.up();await w(p,700);await p.mouse.click(195,200);await w(p,14500)}},
+ arrive:{want:'2',run:async p=>{await p.addInitScript(()=>{const d=new Date();localStorage.setItem('referent-home-arrive',JSON.stringify({seenHow:true,m61:true,start:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}))});
+   const f=await inFrame(p,'arrive.html');await p.mouse.move(195,400);await p.mouse.down();await w(p,3600);await p.mouse.up();await w(p,3000);await f.evaluate(()=>referentTrack.stop());
+   /* the bells that end a sit are in its sound file: find them there */
+   const at=await f.evaluate(async()=>{const out=[];for(const first of [false,true]){referentTrack.prime(10e3,first);const b=new Uint8Array(await(await fetch(document.querySelector('audio').src)).arrayBuffer()).subarray(44),q=[];let e0=0;
+      for(let i=0;i+551<b.length;i+=551){let m=0;for(let k=0;k<551;k++)m=Math.max(m,Math.abs(b[i+k]-128));if(m>e0*1.5&&m>12)q.push(+(i/11025-10).toFixed(1));e0=m}out.push(q.slice(0,4).join(' '))}return out});
+   console.log('  arrive ends at (s after time is up): '+at[0]+' …   the first sit of all: '+at[1]+' …');if(!/^-?0(\.\d)? 1\.\d 1?[09]\.?\d? 11\.\d/.test(at[0])||!/^-?0(\.\d)? [23]\.?\d? [56]\.?\d? [89]\.?\d?/.test(at[1])){bad++;console.log('  FAIL the track')}}},
+ 'wave-alone':flow('wave',0,'3 2 2 2 2 2 2 2 2 3'),
+ 'wave-two':flow('wave',1,'3 2 2 2 2 2 2 c c c c c 2 2 3'),
+ 'wave-three':flow('wave',3,'3 2 2 2 2 2 2 c c c c c c c c c c 2 2 3'),
+ 'wave-four':flow('wave',4,'3 2 2 2 2 2 2 '+'c '.repeat(13)+'2 2 3'),
+ wander:flow('wander',0,'3 2 2 3'),
+ 'touch-grass':flow('touch grass',0,'3 2 c 2 3'),
+ 'through-the-day':{want:'3 2',run:async p=>{await flow('touch grass',0,'',{day:1}).run(p)}},
+ dissolve:flow('dissolve',0,null),
+};
+(async()=>{const b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--autoplay-policy=no-user-gesture-required']});
+ await Promise.all(Object.entries(S).filter(([n])=>!ONLY||n.match(ONLY)).map(async([n,s])=>{const c=await b.newContext({viewport:{width:390,height:844}}),p=await c.newPage();p.on('pageerror',e=>{bad++;console.log('  err',n,e.message)});
+  await p.addInitScript(init);try{await s.run(p);const g=await rang(p),ok=s.want==null?!/BELL/.test(g):g===s.want;if(!ok)bad++;console.log((ok?'ok   ':'FAIL ')+n+': '+g+(ok||s.want==null?'':'   wanted '+s.want))}catch(e){bad++;console.log('FAIL '+n+': '+e.message.split('\n')[0])}await c.close()}));
+ await b.close();process.exit(bad?1:0)})();

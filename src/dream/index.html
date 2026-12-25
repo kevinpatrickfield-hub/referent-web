@@ -16,7 +16,7 @@
    IDEA   a dream comes apart into its images; each is met three times, fresh; then it is gathered back
    SIGN   the stone with a closed eye inside (Kevin, Dec 20)
    NOTHING leaves the phone: the words are found by compromise (MIT), in the page; no model, no server */
-:root{color-scheme:dark;--bg:#000;--ink:#f6ecda;--soft:#888075;--info:#7e7971;--dim:#49443d;--line:#292723}
+:root{color-scheme:dark;--bg:#000;--ink:#f4dfba;--soft:#8e7f69;--info:#847866;--dim:#4c4437;--line:#2b271f}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:#000}
 body{color:var(--ink);font:17px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -36,14 +36,14 @@ textarea,input{-webkit-user-select:text;user-select:text;background:transparent;
 #home{display:grid;place-items:center}
 #stone{width:min(90vw,420px,58vh);height:auto;overflow:visible;touch-action:none}
 #how{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);left:6px;padding:14px;z-index:3}
-#how span{display:grid;place-items:center;width:26px;height:26px;color:rgba(136,128,116,.85);font-size:27px;line-height:1}
+#how span{display:grid;place-items:center;width:26px;height:26px;color:rgba(142,127,104,.85);font-size:27px;line-height:1}
 body.fresh #how span{color:var(--ink)}
 #name{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px;padding:18px 14px;z-index:3}
-#name span{color:rgba(136,128,116,.85);font-size:13px;letter-spacing:.02em}
+#name span{color:rgba(142,127,104,.85);font-size:13px;letter-spacing:.02em}
 /* inside the app (Kevin, Dec 21: everything combined): the name bottom left and origin bottom right, as in every practice; the ? top left */
 html.emb #ver{display:none!important}
 #out{display:none;position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px;padding:14px;z-index:3}#out svg{display:block;width:30px;height:30px}
-#logB{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px;padding:14px;z-index:3;color:rgba(136,128,116,.85)}
+#logB{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 6px);right:6px;padding:14px;z-index:3;color:rgba(142,127,104,.85)}
 #logB svg{display:block;width:26px;height:26px}
 #stone .tsign{cursor:pointer}
 /* the log: every dream, newest first */
@@ -57,7 +57,7 @@ html.emb #ver{display:none!important}
 #logList .full{display:none;margin-top:10px;color:var(--soft);font-size:15px;line-height:1.5}
 #logList .e.open .full{display:block}
 #logList .full u{color:var(--ink);text-underline-offset:3px}#logList .full i{color:var(--ink)}
-#logList .full .as{font-size:13px;color:#988f83;margin:0 0 10px 10px}#logList .full .as span{color:var(--ink);margin-right:4px}
+#logList .full .as{font-size:13px;color:#9f8e76;margin:0 0 10px 10px}#logList .full .as span{color:var(--ink);margin-right:4px}
 #logList .interp{background:none;border:0;padding:6px 0;color:var(--ink);font:inherit;font-size:15px;letter-spacing:.06em;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 #logList .none{color:var(--info);text-align:center;padding-top:40%}
 html.emb #how,html.emb #name,html.emb #logB,html.emb #lName{display:none!important} /* in referent the how-to is dream's about card, and dream is its book (v0.28) */
@@ -113,7 +113,7 @@ body.bare #lineIn{opacity:.15}
 #gather{flex:1;overflow-y:auto;padding:4px 26px 10px;color:var(--soft);font-size:16px;line-height:1.5;-webkit-overflow-scrolling:touch}
 #gather p{margin:0 0 4px}
 #gather i{color:var(--ink)}#gather u{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:3px}
-#gather .as{font-size:13.5px;color:#988f83;margin:0 0 14px 12px;line-height:1.5}#gather .as br+span,#gather .as span:first-child{display:inline-block;margin-top:3px}
+#gather .as{font-size:13.5px;color:#9f8e76;margin:0 0 14px 12px;line-height:1.5}#gather .as br+span,#gather .as span:first-child{display:inline-block;margin-top:3px}
 #gather .as .gn{color:var(--ink)}#gather .as .gv{color:var(--ink);font-style:italic}#gather .as span{margin-right:4px}
 #partQ{color:var(--ink);text-align:center;font-size:16px;padding:14px 26px 4px;border-top:1px solid var(--line);margin:0 22px}
 #partIn{margin:0 26px 6px;padding:8px 0;text-align:center;font-size:16px}
@@ -138,7 +138,7 @@ body.bare #lineIn{opacity:.15}
 /* the ? pages' corners, as in the app (v1.43): the page's name bottom left steps back, origin bottom right goes home */
 .cn{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 6px);padding:16px 14px;z-index:2}
 .cn.l{left:6px}.cn.r{right:6px}
-.cn span{color:rgba(136,128,116,.85);font-size:13px;letter-spacing:.02em}
+.cn span{color:rgba(142,127,104,.85);font-size:13px;letter-spacing:.02em}
 .cn svg{display:block;width:22px;height:22px}
 .dots{padding-bottom:58px!important}
 /* test menu */
@@ -296,7 +296,7 @@ const CL={lid:[-36,-6,-22,14,22,14,36,-6],lash:[[-24.48,5.6,-28.68,16.6],[-8.64,
 const OP={lid:[-36,10,-22,-12,22,-12,36,10],lash:[[-24.48,-2.56,-28.68,-13.56],[-8.64,-7.84,-10.04,-18.84],[8.64,-7.84,10.04,-18.84],[24.48,-2.56,28.68,-13.56]]};
 const mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 function eyeAt(open,light){const t=ease(Math.max(0,Math.min(1,open/.55))), /* the lid is up by just over half the hold */l=Math.max(0,Math.min(1,light));
-  const c=`rgb(${[136,128,117].map((v,i)=>Math.round(mix(v,[246,236,218][i],l))).join(',')})`,A=`stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none"`;
+  const c=`rgb(${[142,127,105].map((v,i)=>Math.round(mix(v,[244,223,186][i],l))).join(',')})`,A=`stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none"`;
   const L=CL.lid.map((v,i)=>mix(v,OP.lid[i],t).toFixed(2));
   let s=`<path d="M${L[0]} ${L[1]}C${L[2]} ${L[3]} ${L[4]} ${L[5]} ${L[6]} ${L[7]}" ${A}/>`;
   CL.lash.forEach((q,j)=>{const r=q.map((v,i)=>mix(v,OP.lash[j][i],t).toFixed(2));s+=`<line x1="${r[0]}" y1="${r[1]}" x2="${r[2]}" y2="${r[3]}" ${A}/>`});
@@ -542,7 +542,7 @@ $('wBack').onclick=()=>{if(cur.rec){cur=null;openLog();return} /* a dream from t
 $('wKeep').onclick=()=>{audio();
   const pool=runs().map(r=>({w:r.w,v:r.v,lemma:r.lemma,toks:r.toks,lines:((cur.items||[]).find(x=>x.toks.join()===r.toks.join())||{lines:[]}).lines}));if(!pool.length)return; /* back to choosing and on again: what you wrote for an image stays with it */
   cur.items=pool;cur.plan=passes(pool.length);cur.step=0;cur.t=Date.now();
-  startRecord();
+  startRecord();bell(1);setTimeout(bell,1800); /* 2 begin and end it, as every practice (Kevin, Dec 25) */
   wake(true);show('visit');try{$('lineIn').focus({preventScroll:true})}catch(e){} /* the keyboard opens from this tap and stays */
   setTimeout(()=>visit(0),900)};
 /* three passes; each meets every word once in a fresh order; no word twice in a row, even across a join */
@@ -575,7 +575,7 @@ function visit(k){cancelAnimationFrame(vRaf);clearTimeout(vT);
   const bareMs=(J.quick?1:BARE_SEC)*1000;
   vT=setTimeout(()=>{vPhase='open';document.body.classList.remove('bare');vStart=performance.now();vDur=(J.quick?4:(it.v?V_SEC:N_SEC))*1000;
     const f=t=>{const p=Math.min(1,(t-vStart)/vDur);$('ring').innerHTML=ringSvg(it.w,p,vDots,false);if(p<1){vRaf=requestAnimationFrame(f);return}
-      commit();bell(.35);vT=setTimeout(()=>visit(k+1),700)};
+      commit();if(k+1<cur.plan.length)bell(.35);vT=setTimeout(()=>visit(k+1),700)};
     vRaf=requestAnimationFrame(f)},bareMs)}
 /* each line is a spoke: a dot where the ring had reached when you wrote it */
 function commit(){const v=$('lineIn').value.trim();if(!v||vPhase!=='open')return;
@@ -596,7 +596,7 @@ function gatherHtml(toks,items){const at={};items.forEach(it=>(it.toks||[]).forE
     const as=seen.filter(i=>i.lines.length).map(i=>'<span class="'+(i.v?'gv':'gn')+'">'+esc(i.w)+'</span> '+i.lines.map(esc).join(' · '));
     h+='<div class="as">'+as.join('<br>')+'</div>'});
   return h}
-function finishVisits(){cancelAnimationFrame(vRaf);clearTimeout(vT);bell(1);$('lineIn').blur();wake(false);
+function finishVisits(){cancelAnimationFrame(vRaf);clearTimeout(vT);bell(1);setTimeout(bell,1800);$('lineIn').blur();wake(false);
   $('gather').innerHTML=gatherHtml(cur.toks,cur.items);$('partIn').value='';show('gathered')}
 /* v0.13 (Kevin, Dec 22: an interpretation didn't last): the dream goes into the log the moment the visits begin,
    and every line is saved as you write it, so leaving the app at any point keeps what's been done. KEEP or SKIP adds the last line */
@@ -622,7 +622,7 @@ function openLog(){const L=$('logList'),ds=J.dreams.filter(d=>!d.test).slice().r
   L.querySelectorAll('.interp').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(b.dataset.half){cur={};toTyping();show('tell');return}const d=J.dreams.find(x=>x.at===+b.dataset.at);if(d)interpret(d)});
   L.scrollTop=0;show('log')}
 /* the book in referent (v0.28): the closed eye and its name, which go to the about card as every practice's name does; telling a dream at any hour; and how the night begins */
-if(EMB){$('logTop').insertAdjacentHTML('afterbegin',referentSign.svg('dream','#f6ecda'));$('logTop').firstChild.setAttribute('viewBox','-40 -14 80 34');$('logTell').onclick=()=>{audio();openTell()};
+if(EMB){$('logTop').insertAdjacentHTML('afterbegin',referentSign.svg('dream','#f4dfba'));$('logTop').firstChild.setAttribute('viewBox','-40 -14 80 34');$('logTell').onclick=()=>{audio();openTell()};
   $('logTop').onclick=()=>{try{parent.referentLesson('dream')}catch(e){}};try{$('logHow').textContent=parent.referentDreamMode.say.bed}catch(e){}}
 $('logB').onclick=openLog;$('lName').onclick=()=>{drawHome();show('home')};
 $('gKeep').onclick=()=>keepDream($('partIn').value.trim());
@@ -646,7 +646,7 @@ $('how').addEventListener('pointerdown',()=>{qOpened=false;clearTimeout(qT);qT=s
 $('how').onclick=()=>{if(qOpened)return;$('aboutPages').scrollLeft=0;show('about')};
 const closeAbout=()=>{if(!J.seenHow){J.seenHow=true;save()}drawHome();show('home')};
 $('aName').onclick=closeAbout;$('aOrigin').onclick=closeAbout;
-$('aOrigin').querySelector('svg').innerHTML=[-90,-30,30,90,150,210].map(d=>`<line x1="0" y1="0" x2="${(32*Math.cos(d*Math.PI/180)).toFixed(2)}" y2="${(32*Math.sin(d*Math.PI/180)).toFixed(2)}" stroke="rgba(136,128,116,.85)" stroke-width="7" stroke-linecap="round"/>`).join('');
+$('aOrigin').querySelector('svg').innerHTML=[-90,-30,30,90,150,210].map(d=>`<line x1="0" y1="0" x2="${(32*Math.cos(d*Math.PI/180)).toFixed(2)}" y2="${(32*Math.sin(d*Math.PI/180)).toFixed(2)}" stroke="rgba(142,127,104,.85)" stroke-width="7" stroke-linecap="round"/>`).join('');
 $('aboutPages').addEventListener('scroll',()=>{const p=Math.round($('aboutPages').scrollLeft/$('aboutPages').clientWidth);[...$('aDots').children].forEach((d,i)=>d.classList.toggle('on',i===p))});
 function testLabels(){$('tCopy').textContent='copy my dreams';$('tPaste').textContent='bring in dreams';$('tModel').textContent='speech model: '+(J.model==='tiny'?'tiny (faster)':'base');$('tQuick').textContent='quick test: '+(J.quick?'on':'off');$('tNight').textContent='time of day: '+(J.force==='night'?'night':J.force==='day'?'morning':'by the hour')}
 function openTest(){testLabels();$('test').hidden=false}
@@ -679,7 +679,7 @@ $('tClose').onclick=()=>{$('test').hidden=true};
 function kb(){const v=window.visualViewport;if(!v)return;const k=Math.max(0,innerHeight-v.height-v.offsetTop);document.documentElement.style.setProperty('--kb',k+'px')}
 if(!EMB&&window.visualViewport){visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}
 if(EMB)try{const pd=parent.document,pr=pd.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)';pd.body.appendChild(pr);let sb=parseFloat(parent.getComputedStyle(pr).paddingBottom)||0;try{sb=Math.max(sb,parent.referentFit().sb)}catch(e){}document.documentElement.style.setProperty('--sb',sb+'px');pr.remove()}catch(e){} /* the frame has no safe area of its own: take the app's */
-if(EMB){const goHome=()=>{try{parent.referentHome()}catch(e){}};$('out').innerHTML=referentSign.svg('origin','#989288');$('out').onclick=goHome}
+if(EMB){const goHome=()=>{try{parent.referentHome()}catch(e){}};$('out').innerHTML=referentSign.svg('origin','#9f917a');$('out').onclick=goHome}
 /* the door (v0.16, Kevin, Dec 22: the animation was confusing): nothing plays when dream opens. The touch is the animation.
    On its own (not in the app): the morning tap opens the eye and its pupil becomes the light, in 3 s, and you tell the dream straight away
    (a dream fades: no figure in between). At night the open eye closes under the hold. In the day it rests open.
