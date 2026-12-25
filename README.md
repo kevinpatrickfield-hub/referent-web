@@ -11,6 +11,10 @@ The weekly talk, in the cup, is recorded ahead: the app asks the service for it,
 
 On stream's page, voting on a time for the retreat sends which times you tapped, with your phone's random id and no name. Everyone, Kevin too, sees only how many can come.
 
+There are no notifications, with one exception that has to be asked for: someone who has said they can come to a stream or a drop can choose to get a note. For stream there's one
+when the date is set and one on the day, and for a drop one on the day; if a date they know changes, they're told once. Choosing it sends the phone's push address, which is deleted
+once it's no longer needed. Apple's or Google's push service carries the note and can't read it.
+
 The Light Phone version lives in a separate repository.
 
 ## Two copies: the field copy and the workshop (Dec 23)

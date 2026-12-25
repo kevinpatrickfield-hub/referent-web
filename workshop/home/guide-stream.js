@@ -35,6 +35,7 @@ function draw(force){const el=$('#stream');if(!el)return;if(!force&&el.contains(
   el.innerHTML=top+`<div class="list${c?'':' open'}">`+ts.map(t=>{const w=c?t.n===c:t.count===best;
       return `<div class="tm${w?' w':''}"><b>${named(t.at)}</b><span>${hour(t.at)} – ${hour(t.at+LONG)}</span><i role="img" aria-label="${t.count} can come">${t.count>12?t.count:DROP.repeat(t.count)}</i>`
         +(c?(t.n===c?'<button data-c="0">open the voting again</button>':''):`<button data-r="${t.n}">${sure===t.n?'press again to take it away':'take away'}</button><button data-c="${t.n}"${w?' class="w"':''}>choose this one</button>`)+'</div>'}).join('')
+    +(S&&S.notes&&S.notes.n?`<p class="ct">${S.notes.n} asked for a note${c&&S.notes.at?'. it goes out at '+hour(S.notes.at)+', unless you open the voting again':''}</p>`:'')
     +(S&&S.cant&&!c?`<p class="ct">${S.cant} can’t make any of these</p>`:'')
     +(S&&!c?`<form class="of"><span>offer a time</span><input type="date" value="${day}" min="${key(new Date())}" aria-label="the day" required><input type="time" value="${at}" step="900" aria-label="when it starts" required><span class="to"></span><button>offer</button></form>`:'')
     +(why?`<p class="say">${why}</p>`:'')+(trouble==='away'?'<p class="say">the service can’t be reached. try again in a moment.</p>':'')+'</div>'
