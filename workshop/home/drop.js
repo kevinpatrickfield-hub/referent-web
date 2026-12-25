@@ -141,5 +141,7 @@ async function again(){if(R||!S.again)return;const n=S.again.n,me=screen('reflec
 window.referentDrop={open(el){page=el;el.classList.add('dp');said='';el.querySelector('.w').dataset.h='';draw();
     if(!el.dataset.dp){el.dataset.dp=1;el.querySelector('.w').addEventListener('click',e=>{if(!el.classList.contains('dp'))return;const b=e.target.closest('[data-a]');if(!b)return;e.stopPropagation();({enter,coming,again,note})[b.dataset.a]()})}
     pull();clearInterval(timer);timer=setInterval(()=>{if(!shown()){clearInterval(timer);return}if(!document.hidden&&!R)pull()},POLL)},
-  busy:()=>!!R};
+  busy:()=>!!R,peek:pull,
+  /* the line under its name in field: when the next one is */
+  when(){const n=S.next;return !n||!(n.on||n.end>now())?null:{t:n.on?'now':'next: '+day(n.at)+', '+hour(n.at).replace(':00','')}}};
 })();
