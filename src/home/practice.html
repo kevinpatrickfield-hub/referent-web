@@ -500,7 +500,7 @@ const FT_LEN={
   gaze:{rounds:3,steps:GAZE},gazet:{rounds:3,steps:GAZE}}; /* gaze here is witness's; dwell's stays 12 (ftLen) */
 const ftLen=p=>{let ft=false;try{ft=!FLOW&&window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}if(NOW_P==='witness')ft=!FLOW;return ft&&FT_LEN[p.id]&&(p.id!=='gaze'||NOW_P==='witness')?Object.assign({},p,clone(FT_LEN[p.id])):p};
 const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean).map(vx).map(ftLen);
-const NAMES={dwell1:'speak',name:'name',gaze:'gaze',note:'name',stream:'pour',share:'speak',echo:'echo',drift:'drift',ask1:'ask',follow:'follow'}; /* together, pour is follow: the listener asks what's under that (Kevin, Dec 20) */ /* Kevin, Dec 20: share is dwell, labeling is name */
+const NAMES={sharet:'receive',dwell1:'speak',name:'name',gaze:'gaze',note:'name',stream:'pour',share:'speak',echo:'echo',drift:'drift',ask1:'ask',follow:'follow'}; /* together, pour is follow: the listener asks what's under that (Kevin, Dec 20) */ /* Kevin, Dec 20: share is dwell, labeling is name */
 const NM=p=>NAMES[p.id]||NAMES[(NOW_P==='witness'?p.id.replace(/t$/,''):p.id).replace(/^ask$/,'ask1')]||String(p.name).replace(/, together$/,'');
 const NOTE={gaze:'a mirror'};const noteOf=p=>NOTE[p.id]||(NOW_P!=='witness'&&VER===2?'a real mirror':''); /* wonder's second version: each of the 7 in front of a real mirror (Kevin, Dec 21) */ /* a practice that needs something says so, briefly, by its time (Kevin, Dec 20) */
 const fm=p=>NOW_P==='witness'?noteOf(p):(p.sound?p.rounds+' questions':fmt(total(p))+'m')+(noteOf(p)?' · '+noteOf(p):'');
@@ -573,7 +573,7 @@ window.demoSign=window.demoOpening=()=>{if(running)return;const t0=performance.n
 
 /* the room */
 function dots7(at){const d=doneMap(rd());$('pdots').innerHTML=PRAC().map((q,j)=>`<i class="${d[q.id]?'dn':''}${j===at?' on':''}"></i>`).join('')}
-function room(){const p=chosenP();$('pq').textContent=p&&ROOT[p.id]?p.q:'';dots7(p?PRAC().indexOf(p):-1);$('pk').textContent=p?NM(p):'select a practice';$('pkm').textContent=p?(FLOW?privacy(p):fm(p)):'';
+function room(){const p=chosenP();$('pq').textContent=p&&ROOT[p.id]?p.q:'';dots7(p?PRAC().indexOf(p):-1);$('pk').textContent=p?NM(p):'select a practice';$('pkm').textContent=p?(FLOW?privacy(p):NOW_P==='witness'?(noteOf(p)?noteOf(p)+' · ':'')+'hold to begin':fm(p)):''; /* witness says how it starts (Kevin, Dec 26: "I don't know how to run that practice") */
   document.body.classList.remove('picking');$('nmrow').style.transform='';$('nmrow').querySelectorAll('span').forEach(s=>s.classList.toggle('far',true))}
 /* tester: complete today marks only the practice in the middle, and stays on it (Kevin, Dec 21; it used to mark all 7) */
 /* the workshop's finish now: the running practice ends as if its last step had just ended */
