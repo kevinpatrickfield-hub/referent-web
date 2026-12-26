@@ -3,6 +3,8 @@
    and the eye is white; when it's theirs it's grey, and your phone sends nothing; in the quiet it's nearly dark. It dims by itself as a turn
    runs out, then a soft chime. Nothing is recorded: a voice goes through the service (referent-light, droplet/src/pair.js) as it's
    spoken and is gone. The steps are here, so changing a practice changes only this file.
+   With a Google Meet link (Kevin, Dec 26; times.js) they talk in Meet: the microphone stays off here and nothing is sent, and the rest is the same,
+   on the same clock. Both names are shown, and the one whose turn it is is lit.
    Each step: [who, minutes, words]; who: 0 whoever came in first, 1 the other, null neither. Every practice is 30 minutes.
    Saved here: your first name (referent-home-pair, shared with pair.html) and an id for each time, so a dropped phone comes back as itself. */
 (function(){
@@ -25,33 +27,39 @@ const css=document.createElement('style');css.textContent=`
 #wv{position:fixed;inset:0;z-index:60;background:#000;color:#f4dfba;opacity:0;transition:opacity .7s ease;text-align:center;touch-action:manipulation}#wv.on{opacity:1}
 #wv .eye{position:absolute;left:50%;top:36%;width:150px;height:150px;margin:-75px 0 0 -75px;transition:opacity 1.6s ease}#wv .eye svg{width:100%;height:100%;overflow:visible}
 #wv p{position:absolute;left:34px;right:34px;margin:0;transition:opacity .8s ease,color .8s ease}#wv .q{top:calc(36% + 104px);font-size:21px;line-height:1.4;text-wrap:balance}#wv .n{top:calc(36% - 118px);font-size:15px;color:#8e7f69}
+#wv .n span{margin:0 9px;transition:color .8s ease}#wv .n span.l{color:#f4dfba}#wv .m{position:absolute;left:34px;right:34px;top:calc(36% + 178px);display:none;font-size:14px;line-height:1.45;color:#8e7f69;text-wrap:balance}#wv .m.on{display:block}#wv .m a{display:inline-block;padding:10px 0 4px;font-size:16.5px;color:#f4dfba;text-decoration:none}
 #wv input{position:absolute;left:50%;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 130px);width:240px;margin-left:-120px;font:inherit;font-size:19px;color:#f4dfba;text-align:center;background:none;border:0;border-bottom:1px solid #3c362b;border-radius:0;padding:8px 0;outline:0;-webkit-user-select:text;user-select:text}
 #wv input::placeholder{color:#716654}#wv button{position:absolute;background:none;border:0;font:inherit;color:#f4dfba;cursor:pointer;padding:14px 26px;left:50%;transform:translateX(-50%);white-space:nowrap}
 #wv .go{top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 200px);font-size:18px}#wv .go:disabled{color:#4c4437}#wv .x{bottom:calc(max(env(safe-area-inset-bottom,0px),var(--sb,0px)) + 26px);font-size:15px;color:#8e7f69}`;
 document.head.appendChild(css);
 
-let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+let S={};const load=()=>{try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}};load();
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const rid=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');
-let R=null; /* what's going on now: {t, steps, el, st, ws, mic, P, track, off, tries, rung, done} */
+let R=null; /* what's going on now: {t, steps, el, st, ws, mic, P, track, off, tries, rung, done, link, ask, went} */
 const $=s=>R.el.querySelector(s);
 const quick=()=>{try{return !!window.referentTester&&!!window.referentAllOn&&window.referentAllOn()}catch(e){return false}}; /* unlocked for testing: a minute becomes 2 seconds, as practices run quick */
 
-function open(t,done){if(R||!PRACTICE[t.practice])return;const el=document.createElement('div');el.id='wv';el.setAttribute('role','dialog');el.setAttribute('aria-label','wonder, by voice');
-  document.body.appendChild(el);R={t,done,el,steps:PRACTICE[t.practice],off:0,tries:0,rung:{},id:''};
+/* o, from times.js: link() asks for the Meet link as it is now; went: Meet was opened on this phone */
+function open(t,done,o){if(R||!PRACTICE[t.practice])return;load();o=o||{};const el=document.createElement('div');el.id='wv';el.setAttribute('role','dialog');el.setAttribute('aria-label','wonder, by voice');
+  document.body.appendChild(el);R={t,done,el,steps:PRACTICE[t.practice],off:0,tries:0,rung:{},id:'',link:t.link||'',ask:o.link,went:!!o.went};
   void el.offsetWidth;el.classList.add('on');
   if(S.name)enter();else{
     el.innerHTML='<input maxlength="24" autocomplete="given-name" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="your first name" aria-label="your first name"><button class="go" disabled>come in</button><button class="x">back</button>';
     const i=$('input'),g=$('.go');i.oninput=()=>{g.disabled=!i.value.trim()};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(i.value.trim())g.click()}};
     g.onclick=()=>{S.name=i.value.trim().replace(/\s+/g,' ').slice(0,24);save();i.blur();enter()};$('.x').onclick=leave;i.focus()}}
 /* on the touch, as iPhone requires for the bell and the microphone */
-async function enter(){const me=R;try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+const audio=x=>{try{if(navigator.audioSession)navigator.audioSession.type=x}catch(e){}};
+const meetAudio=me=>audio(me.went?'ambient':'playback'); /* Meet on this same phone: the bell plays along with it, and mustn't cut it off. Otherwise it rings with the silent switch on too */
+async function enter(){const me=R;if(me.link)meetAudio(me);else audio('play-and-record');
   me.P=referentVoice.player();
-  me.el.innerHTML=`<p class="n" aria-live="polite"></p><div class="eye" style="opacity:${LEVEL.none}"></div><p class="q" aria-live="polite"></p><button class="x">leave</button>`;$('.x').onclick=leave;look(false);
-  const m=await referentSign.micOr({back:'go back'});if(R!==me){if(m.st)m.st.getTracks().forEach(t=>t.stop());return}
-  if(!m.st){leave();return}
+  me.el.innerHTML=`<p class="n" aria-live="polite"></p><div class="eye" style="opacity:${LEVEL.none}"></div><p class="q" aria-live="polite"></p><div class="m"></div><button class="x">leave</button>`;$('.x').onclick=leave;look(false);
+  if(me.ask){me.link=await me.ask();if(R!==me)return}
+  let m=null;if(me.link){meetAudio(me);$('.m').innerHTML='<a target="_blank" rel="noopener"></a><br>open meet on a computer, and keep this phone beside it.';const a=$('.m a');a.href=me.link;a.textContent=me.link.replace('https://','');a.onclick=()=>{me.went=true;meetAudio(me)}}
+  else{audio('play-and-record');m=await referentSign.micOr({back:'go back'});if(R!==me){if(m.st)m.st.getTracks().forEach(t=>t.stop());return}
+    if(!m.st){leave();return}}
   const key='w'+me.t.word;if(S.wk!==key){S.wk=key;S.wid=rid();save()}me.id=S.wid;
-  await listen(m.st,me);if(R!==me)return;
+  if(m){await listen(m.st,me);if(R!==me)return}
   wake(true);join();me.ping=setInterval(()=>tell({t:'ping',at:Date.now()}),3000);me.draw=setInterval(draw,200);
   me.el.addEventListener('pointerdown',micBack)}
 /* the microphone stays open, and only what's said in your own turn leaves the phone */
@@ -75,19 +83,20 @@ function hear(d){const me=R;
 const turn=()=>{const s=R&&R.st;return s&&s.phase==='turns'&&!R.lost?s.who:null};
 function left(){const s=R.st;let t=Date.now()+R.off-s.sitAt;const all=R.steps.reduce((a,x)=>a+x[1],0),per=(s.endAt-s.sitAt)/all;for(const x of R.steps){t-=x[1]*per;if(t<0)return -t}return 0}
 function look(done){const k=String(done);if(R.look===k)return;R.look=k;$('.eye').innerHTML=`<svg viewBox="-50 -50 100 100">${referentSign.day('witness','#f4dfba',done)}</svg>`}
+/* the two names, in the order they came in; who: whose turn it is, lit */
+function names(s,who){const e=$('.n'),A=[[S.name,'you'],[s.other?s.other.name:'','other']];if(!s.first)A.reverse();const k=JSON.stringify([A,who]);if(e.dataset.k===k)return;e.dataset.k=k;e.textContent='';A.forEach(([n,w])=>{const x=document.createElement('span');x.textContent=n;if(w===who)x.className='l';e.append(x)})}
 const put=(q,x)=>{const e=$(q);if(e.textContent!==x)e.textContent=x};
-function draw(){const me=R;if(!me||!$('.eye'))return;const s=me.st,o=s&&s.other,name=o?o.name:'';let lv=LEVEL.none,q='',n='';
+function draw(){const me=R;if(!me||!$('.eye'))return;const s=me.st,o=s&&s.other,name=o?o.name:'';let lv=LEVEL.none,q='',n='',both=false;$('.m').classList.toggle('on',!!me.link&&!me.full&&(!s||s.phase==='wait'||s.phase==='turns'&&s.step<0));
   if(me.full)q='two people are already here.';
   else if(!s||me.lost)n=me.tries>1||me.lost?'connecting':'';
   else if(s.phase==='wait')q='waiting for the other.';
   else if(s.phase==='end'){lv=1;q='';n=name;if(!me.rung.end){me.rung.end=1;me.P.rings(2);wake(false);if(me.mic){me.mic.stop();me.mic=null}clearInterval(me.ping);me.no=true;try{me.ws.close()}catch(e){}}look(true);put('.x','close')}
-  else{const k=s.step;n=name;
+  else{const k=s.step;both=true;
     if(k<0){lv=LEVEL.other;q=Date.now()+me.off<s.sitAt-60e3?'':me.steps[0][2]}
     else if(k<me.steps.length){const st=me.steps[k],w=s.who||'none';q=st[2];lv=LEVEL[w];const l=left();if(w==='you'&&l<FADE&&!quick())lv=LEVEL.none+(1-LEVEL.none)*l/FADE; /* a turn runs out as the eye dims */
-      if(me.rung.k!==k){if(k===0||me.rung.k==null)(k===0&&me.P.rings(2));else chime();me.rung.k=k}
-      n=w==='you'?'you':w==='other'?name:''}
-    if(o&&!o.here)n=name+' has dropped. waiting.'}
-  $('.eye').style.opacity=lv;put('.q',q);put('.n',n);$('.q').style.color=turn()==='you'||!s||s.phase!=='turns'?'#f4dfba':'#8e7f69'}
+      if(me.rung.k!==k){if(k===0||me.rung.k==null)(k===0&&me.P.rings(2));else chime();me.rung.k=k}}
+    if(o&&!o.here){both=false;n=name+' has dropped. waiting.'}}
+  $('.eye').style.opacity=lv;put('.q',q);if(both)names(s,s.who);else{delete $('.n').dataset.k;put('.n',n)}$('.q').style.color=turn()==='you'||!s||s.phase!=='turns'?'#f4dfba':'#8e7f69'}
 function chime(){try{const c=R.P.ctx,n=c.currentTime;[[1176,.16,1.6],[2352,.04,2.6]].forEach(([f,a,d])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+2.4/d);o.connect(g).connect(c.destination);o.start(n);o.stop(n+2.5)})}catch(e){}} /* the practices' chime */
 function leave(){const me=R;if(!me)return;R=null;clearInterval(me.ping);clearInterval(me.draw);try{me.ws&&me.ws.close()}catch(e){}if(me.mic)me.mic.stop();if(me.P){const P=me.P;setTimeout(()=>P.close(),me.rung.end?6000:0)}wake(false);
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
