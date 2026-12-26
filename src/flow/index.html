@@ -105,7 +105,7 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 .big svg{position:absolute;inset:0;width:100%;height:100%}
 
 /* running */
-#pf.pre{visibility:hidden;pointer-events:none}#pf{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:50}
+#pf.pre{visibility:hidden;pointer-events:none}#pf.see{background:transparent!important}#pf{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:50}
 #run{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 40px) 22px calc(var(--sb) + 60px)}
 #rbig{cursor:pointer;width:min(78vw,320px);height:min(78vw,320px)}#rsit{width:100%;height:100%}
 /* while something runs, its sign and a bar that fills (Kevin, Dec 26: "it just feels a little crowded", then "there shouldn't be any countdown").
@@ -239,7 +239,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script>
 <script>
-const VERSION='0.39';
+const VERSION='0.40';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -539,7 +539,7 @@ const isFull=()=>!!(R&&FLOWS[R.f].full&&!R.tog&&R.only==null);
 const waits=(b,j)=>R.ord>=14&&R.only==null&&!!b[j+1]&&!(b[j+1][2]&&b[j+1][2].ask);
 function planFull(){const f=FLOWS[R.f],{b:all}=blocks(f,R.size,R.tog),L=labels(f,all),E=R.ends=R.ends||[],now=Date.now();let t=R.t0;
   return all.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,touch:!!(x[2]&&x[2].touch),lab:L[j],ask:x[2]&&x[2].ask||'',ft:!!(x[2]&&x[2].ft),full:x[0]==='wonder'&&!(x[2]&&x[2].pl)};
-    if(j<E.length)s.z=E[j];else if(s.ask)s.z=(R.ans&&R.ans[j])||Math.max(t,now);else if(j===E.length&&R.fin)s.z=R.fin;else{const a0=j===E.length&&s.full&&R.pa?R.pa:t;s.z=a0+x[1]*MIN;if(j===E.length&&s.full&&s.z<=now)s.z=now+MIN}
+    if(j<E.length)s.z=E[j];else if(s.ask)s.z=(R.ans&&R.ans[j])||Math.max(t,now);else if(j===E.length&&R.fin)s.z=R.fin;else{const a0=j===E.length&&s.full?(begun===j&&R.pa?R.pa:Math.max(t,now)):t; /* waiting for its start, also after the app was closed, it hasn't begun: the time at the door moves along */s.z=a0+x[1]*MIN;if(j===E.length&&s.full&&s.z<=now)s.z=now+MIN}
     t=s.z;if(j>=E.length&&waits(all,j)){s.wait=true;t=Math.max(t,now)}return s})}
 function plan(){if(isFull())return planFull();const f=FLOWS[R.f],{b:all}=blocks(f,R.size,R.tog);let t=R.t0;const L0=labels(f,all),b=R.only!=null?[all[R.only]]:all,L=R.only!=null?[L0[R.only]]:L0;return b.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,touch:!!(x[2]&&x[2].touch),lab:L[j],ask:x[2]&&x[2].ask||''};t=s.ask?(R.ans&&R.ans[j])||Math.max(t,Date.now()):t+x[1]*MIN;s.z=t;if(waits(b,j)&&!(R.sat&&R.sat[j])){s.wait=true;t=Math.max(t,Date.now())}else if(R.sat&&R.sat[j])t=R.sat[j];return s})} /* a question ends when it's answered, and what follows starts from there */
 function begin(){
@@ -704,7 +704,9 @@ function waiting(j,s,late){const B=plan();
 let begun=-1;
 function before(B,i){const n=Date.now();SEC={n:B[i].n,a:n,z:n,i:i-1,lab:'',wait:true,here:true,next:B[i]};if(lastI!==i-1||SEC0!==i){lastI=i-1;SEC0=i;rowTo(i);if(B[i].full)prac(i,true)}}
 /* begins the real practice; if its page is still loading, as soon as it's there */
-function pracGo(i){begun=i;prac(i);const me=R,go=()=>{if(R!==me||begun!==i||!PF)return;let f;try{f=PF.contentWindow.referentStart}catch(e){}f?f():setTimeout(go,80)};go()}
+function pracGo(i){begun=i;prac(i);const me=R,go=()=>{if(R!==me||begun!==i||!PF)return;let f;try{f=PF.contentWindow.referentStart}catch(e){}if(f){f();return}
+    if(Date.now()-t0>8000){begun=-1;SEC0=-1;PF.remove();PF=null;step();return} /* its page never came: start is there to touch, with a fresh one behind it */
+    setTimeout(go,80)},t0=Date.now();go()}
 function seated(){const j=SEC.i,now=Date.now(),B=plan();audio();wake(true);quiet();
   if(SEC.here){hush();if(R.pre){R.pre=0;R.t0=now}}else if(isFull())R.ends.push(now);else(R.sat=R.sat||{})[j]=now;R.wait=0;R.fin=0;SEC0=-1;st.run=R;save();lastI=j+1;rowTo(j+1);
   if(B[j+1].full){pracGo(j+1);step();return} /* a real practice begins on this same tap */
@@ -791,13 +793,13 @@ const goHold=holdOn($('holdF'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(
   if(!armed()&&(p.tog||f.two||f.wit))referentAgree().then(y=>{if(y){audio();begin()}else renderPage()});else begin()},500)},6000); /* slow, 6 s: beginning a flow is meant (Kevin, Dec 21) */
 /* ---- in full: the practice's own page over the flow, black, with its own steps, recording and listening back. A place in
    it (its step) is kept, so going away or the app closing never loses it; recordings are only ever in its memory ---- */
-let PF=null;
+let PF=null;const PV=(location.search.match(/[?&]v=[^&]+/)||[''])[0].replace('?','&'); /* the app's version, so the page is never an older copy */
 function prac(j,pre){ /* pre: made ready behind the start button, not yet shown */
   if(j<0){if(PF){PF.remove();PF=null;document.body.classList.remove('pf')}return}
   if(PF&&+PF.dataset.j===j){if(!pre){PF.classList.remove('pre');document.body.classList.add('pf')}return}if(PF)PF.remove();
   const B=plan(),id=FULL_ID[B[j].lab]||'gaze';
   PF=document.createElement('iframe');PF.id='pf';PF.dataset.j=j;PF.allow='microphone; camera; autoplay';
-  PF.src='../home/practice.html?p=wonder&flow='+id+'&from='+(R.pj===j?R.pstep||0:0)+(B[j].ft?'&ft':'')+(QUICK&&!DEVQ?'&quick':'');PF.classList.toggle('pre',!!pre);document.body.appendChild(PF);if(!pre)document.body.classList.add('pf')}
+  PF.src='../home/practice.html?p=wonder&flow='+id+'&from='+(R.pj===j?R.pstep||0:0)+(B[j].ft?'&ft':'')+(QUICK&&!DEVQ?'&quick':'')+PV;PF.classList.toggle('pre',!!pre);document.body.appendChild(PF);if(!pre)document.body.classList.add('pf')}
 window.referentFlowName=()=>R?FLOWS[R.f].n:''; /* its name, in the corner of a practice inside it */
 window.referentFlowMsg=m=>{if(!R||!isFull())return;const i=R.ends.length;
   if(m.touch){audio();try{const last=i===blocks(FLOWS[R.f],R.size,R.tog).b.length-1;quiet();referentTrack.prime(0,tail(last))}catch(e){}}  /* a touch: the bells for when it ends are readied on it, as iPhone requires */
@@ -860,10 +862,25 @@ function bar(q,k,y=22){const x0=-40,x1=40,x=x0+(x1-x0)*q,m=(R&&R.marks&&R.marks[
   for(let j=0;j<(k||0);j++){const cx=x0+(x1-x0)*(j+.5)/k;w+=`<rect x="${(cx-2.6).toFixed(2)}" y="${y-2.6}" width="5.2" height="5.2" fill="${j<m?W:'#000'}" stroke="${j<m?W:G}" stroke-width="1.1"/>`}
   return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`+(q>0?`<line x1="${x0}" y1="${y}" x2="${x.toFixed(2)}" y2="${y}" stroke="${W}" stroke-width="2" stroke-linecap="round"/>`:'')+w}
 let lastL='';
+/* a real practice while it runs: the eye and its name as they were above start, in the same place; where the practice says something, both sit a little
+   higher, and it speaks under them */
+let upV=0,upT=0;
+const pracQ=()=>{const a=R.pa||SEC.a;return cl((Date.now()-a)/Math.max(1,SEC.z-a))};
+/* inside the eye, how long you have left to speak: a ring that runs down over each turn, and starts full with the next (Kevin, Dec 26: "you need to know how
+   long you're going to speak"). The bar below is the whole practice, and fills */
+function turnRing(){let f=null;try{f=PF.contentWindow.referentTurn()}catch(e){}if(f==null)return '';const r=14,c=2*Math.PI*r;
+  return `<circle r="${r}" fill="none" stroke="#3a3429" stroke-width="4"/><circle r="${r}" fill="none" stroke="${W}" stroke-width="4" stroke-dasharray="${(c*f).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90) scale(1 -1)"/>`}
+function pracEye(){const now=Date.now(),k=(upT&&now-upT<500?now-upT:0)/500;upT=now;upV=cl(upV+(SEC.lab==='gaze'?-k:k));const u=upV*upV*(3-2*upV);
+  $('rsit').innerHTML=`<g transform="translate(0 ${(-18-13*u).toFixed(2)}) scale(${(.6-.08*u).toFixed(3)})">${own('witness',SEC.lab==='gaze'?pracQ():0,now-(R.pa||now))}${turnRing()}</g><text y="${(20-19*u).toFixed(2)}" text-anchor="middle" font-size="${(9-2*u).toFixed(2)}" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||SEC.n)}</text>`}
+/* tells its page where things go, in its own measure: it's 360 wide, made bigger to fit the screen */
+function pracLook(y){let d,w;try{d=PF.contentDocument.documentElement;w=PF.contentWindow.referentWrites()}catch(e){return}
+  const k=innerWidth/360,r=$('rbig').getBoundingClientRect(),a=r.top+r.height*.565,key=[y,a,w].join();if(PF.dataset.k===key)return;PF.dataset.k=key;
+  d.style.setProperty('--fa',(a/k).toFixed(1)+'px');d.style.setProperty('--fh',((y-14-a)/k).toFixed(1)+'px');d.style.setProperty('--fn',((y+34)/k).toFixed(1)+'px');
+  d.classList.add('fl');d.classList.toggle('fl2',!w);PF.classList.toggle('see',!w)}
 /* how much of a real practice has gone, from when it began. Its length is the flow's own estimate: one that takes longer waits near the end */
 function pracBar(){const on=running&&begun>=0&&!!PF&&!SEC.wait,E=$('pbar');E.classList.toggle('on',on);if(!on)return;
-  const a=R.pa||SEC.a,b=$('rleft').getBoundingClientRect();E.style.top=(b.top+b.height/2)+'px';E.firstChild.style.width=(100*cl((Date.now()-a)/Math.max(1,SEC.z-a))).toFixed(2)+'%'}
-function sitLoop(){if(SEC)wordsAt(Date.now());if(SEC&&(!PF||PF.classList.contains('pre'))){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=SEC.wait?nextUp():(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
+  const b=$('rleft').getBoundingClientRect();E.style.top=(b.top+b.height/2)+'px';pracLook(b.top+b.height/2);E.firstChild.style.width=(100*pracQ()).toFixed(2)+'%'}
+function sitLoop(){if(SEC)wordsAt(Date.now());if(PF&&begun>=0&&SEC&&!SEC.wait){pracEye();if(lastL){lastL='';$('rleft').innerHTML=''}}else if(SEC&&(!PF||PF.classList.contains('pre'))){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=SEC.wait?nextUp():(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
     /* how much of this practice has gone, as a bar (Kevin, Dec 26; it was a countdown). Where windows to notice sit on a bar of their own, that's the one */
     const L=!R||SEC.k&&!SEC.wait?'':SEC.wait?'<button id="rnext">start</button>':'<div id="rbar" class="rbar"><i></i></div>';if(L!==lastL){lastL=L;$('rleft').innerHTML=L}
     const f=$('rleft').querySelector('i');if(f)f.style.width=(100*q).toFixed(2)+'%'}
