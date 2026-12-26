@@ -108,16 +108,16 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #pf.pre{visibility:hidden;pointer-events:none}#pf{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:50}
 #run{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 40px) 22px calc(var(--sb) + 60px)}
 #rbig{cursor:pointer;width:min(78vw,320px);height:min(78vw,320px)}#rsit{width:100%;height:100%}
-/* while something runs, only its sign and the time (Kevin, Dec 26: "it just feels a little crowded"). A touch brings the rest back for a while:
-   .shown. The row keeps its place, so nothing jumps */
-#rrow{display:grid;grid-template-columns:repeat(var(--c,6),32px);justify-content:center;align-items:start;gap:14px;margin-top:48px;min-height:20px;opacity:0;transition:opacity 1.2s ease} /* the same columns in every row, from the left, so no sign sits between two others (Kevin, Dec 26) */
+/* while something runs, its sign and a bar that fills (Kevin, Dec 26: "it just feels a little crowded", then "there shouldn't be any countdown").
+   The order of the flow stays beneath, very dim. A touch brings the words back and lights the row for a while: .shown. Nothing changes place */
+#rrow{display:grid;grid-template-columns:repeat(var(--c,6),32px);justify-content:center;align-items:start;gap:14px;margin-top:48px;min-height:20px;opacity:.6;transition:opacity 1.2s ease} /* the same columns in every row, from the left, so no sign sits between two others (Kevin, Dec 26) */
 #run.shown #rrow{opacity:1;transition-duration:.35s}
 /* the way out: the return door, always in the corner where the app's own sign otherwise is. Above a full practice's page too */
 #dr{position:fixed;right:0;bottom:var(--sb);height:54px;min-width:58px;padding:0 17px;display:flex;align-items:center;justify-content:flex-end;gap:9px;z-index:51;background:none;border:0;font:inherit;font-size:15px;color:#ad9c81;cursor:pointer;touch-action:manipulation;opacity:0;visibility:hidden;pointer-events:none}
 #dr.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .6s ease}html.keys #dr{visibility:hidden}
 #dr::after{content:"";position:absolute;top:-16px;left:-16px;right:0;bottom:calc(-1*var(--sb))} /* the touch reaches past it, into the corner */
-#dr svg{width:22px;height:34px;flex:none;opacity:.45;transition:opacity 1.2s ease}#dr b{font-weight:400;opacity:0;transition:opacity 1.2s ease}
-#dr.shown svg,#dr.shown b{opacity:1;transition-duration:.35s}#dr.shown.plain b{opacity:0}
+#dr svg{width:22px;height:34px;flex:none;opacity:.45;transition:opacity 1.2s ease}#dr b{font-weight:400;opacity:.75;transition:opacity 1.2s ease} /* the time the flow will be over is always there (Kevin, Dec 26) */
+#dr.shown svg,#dr.shown b{opacity:1;transition-duration:.35s}
 /* touched before the end, it asks once. The door is unlit; it's lit only when you're through */
 #lv{z-index:52;transition-duration:.6s}#lv svg{width:min(43vw,168px,calc((100dvh - var(--st,0px) - var(--sb,0px) - 300px)*.646));aspect-ratio:84/130;display:block;margin-bottom:46px}
 #lv p{margin:12px 0 0;font-size:16px;color:#8e7f69}#lv p:empty{display:none}#lv .bt button{font-size:20px;color:#ad9c81}#lv .bt .w{color:var(--ink)}
@@ -129,7 +129,8 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #rrow svg{width:32px;height:32px}
 #rrow .s i{width:5px;height:5px;margin:-1.5px 0;border-radius:50%;background:transparent} /* a dot under the one you're in (Kevin, Dec 26); a line looked like part of name, which ends in one */
 #rrow .s.now i{background:var(--ink)}
-#rleft{margin-top:34px;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;min-height:28px;letter-spacing:.04em}
+#rleft{margin-top:34px;font-size:22px;color:var(--ink);height:28px;display:flex;align-items:center;justify-content:center}
+#rbar{width:min(52vw,200px);height:2px;border-radius:1px;background:#2f2b22;overflow:hidden}#rbar i{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
 #rnext{font:inherit;color:inherit;letter-spacing:0;background:none;border:0;padding:16px 44px;margin:-16px 0;touch-action:manipulation}
 #run .bigwrap{transition:opacity 1.2s ease}
 #run.fade .bigwrap{opacity:0}
@@ -231,7 +232,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script>
 <script>
-const VERSION='0.37';
+const VERSION='0.38';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -720,7 +721,7 @@ $('door').onclick=()=>{if(!running||!R||!R.over||Date.now()-doorAt<800)return;qu
 function ringOut(n){const byself=bells(n,true);let k=0;clearInterval(ringT);ringT=setInterval(()=>{if(byself||++k>5||QUICK){clearInterval(ringT);return}rings(n)},10000)}
 function step(fresh){
   if(R.over){arrived(false);return}
-  if(R.ask&&$('ask').classList.contains('on'))return;
+  if(R.ask&&$('ask').classList.contains('on')){endAt(plan());return}
   let B=plan(),now=Date.now();
   {const j=B.findIndex((x,k)=>x.ask&&!(R.ans&&R.ans[k]));if(j>=0&&now>=B[j].a&&(!isFull()||j===R.ends.length)){if(lastI>=0)bells(2);lastI=j;rowTo(j);askOpen(j,B[j].ask);return}}
   endAt(B);
@@ -805,7 +806,7 @@ const mid=(y,k,y0,k0)=>`transform="translate(0 ${(y0+(y-y0)*ease(wv)).toFixed(2)
 const words=h=>wv>0?`<g opacity="${ease(wv).toFixed(3)}">${h}</g>`:'';
 function wordsAt(now){const K=SEC.i+':'+!!SEC.wait,on=now<shownT||now-SEC.at<SEC.fresh,dt=now-wvT;wvT=now;
   if(K!==wvK){wvK=K;wv=on?1:0}else wv=cl(wv+(on?dt/450:-dt/1400));
-  const s=now<shownT;$('run').classList.toggle('shown',s);$('dr').classList.toggle('shown',s);$('dr').classList.toggle('plain',!!PF&&!PF.classList.contains('pre')||$('ask').classList.contains('on'))}
+  const s=now<shownT;$('run').classList.toggle('shown',s);$('dr').classList.toggle('shown',s)}
 /* the next practice, not yet begun */
 const nextUp=()=>{const x=SEC.next,n=signOf(x.n,x.lab);return `<g transform="translate(0 -18) scale(.6)">${S.prog(n,W,0)}</g><text y="20" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(x.lab||x.n)}</text>`+breakWords()};
 const SIT={
@@ -814,7 +815,7 @@ const SIT={
   /* open: arrive's ring parted, and nothing in it */
   open:(q,t)=>`<g opacity="${(.86+.14*Math.cos(2*Math.PI*t/10000)).toFixed(3)}">${S.g('open',W)}</g>`,
   /* become: what you're doing, by name, and a bar loading across; a walk's noticings are windows on it (Kevin, Dec 20) */
-  become:(q,t)=>`<g ${mid(-22,.42,SEC.k?-8:0,.6)}>${S.day('become',W,0)}</g>`+words(`<text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+breakWords()+(SEC.k?'':bar(q,0)))+(SEC.k?bar(q,SEC.k):''),
+  become:(q,t)=>`<g ${mid(-22,.42,SEC.k?-8:0,.6)}>${S.day('become',W,0)}</g>`+words(`<text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+breakWords())+(SEC.k?bar(q,SEC.k):''),
   /* notice: open; the bar shows the time to notice, its windows how many, each filled with a tap */
   notice:(q,t)=>`<g ${mid(-24,.42,-6,.6)}>${S.day('notice',W,0)}</g>`+words(`<text text-anchor="middle" font-size="6.2" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${lines(prompt(),28).map((l,i)=>`<tspan x="0" y="${1+i*8}">${esc(l)}</tspan>`).join('')}</text>`)+bar(q,SEC.k,30),
   /* know, name, speak and witness: each its own sign, as its own page draws it, finishing over the minutes and breathing slowly
@@ -842,8 +843,9 @@ function bar(q,k,y=22){const x0=-40,x1=40,x=x0+(x1-x0)*q,m=(R&&R.marks&&R.marks[
   return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`+(q>0?`<line x1="${x0}" y1="${y}" x2="${x.toFixed(2)}" y2="${y}" stroke="${W}" stroke-width="2" stroke-linecap="round"/>`:'')+w}
 let lastL='';
 function sitLoop(){if(SEC)wordsAt(Date.now());if(SEC&&(!PF||PF.classList.contains('pre'))){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=SEC.wait?nextUp():(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
-    /* what's left of this practice, as a countdown (Kevin, Dec 20) */
-    const L=!R?'':SEC.wait?'<button id="rnext">start</button>':mmss(Math.max(0,SEC.z-now));if(L!==lastL){lastL=L;$('rleft').innerHTML=L}}
+    /* how much of this practice has gone, as a bar (Kevin, Dec 26; it was a countdown). Where windows to notice sit on a bar of their own, that's the one */
+    const L=!R||SEC.k&&!SEC.wait?'':SEC.wait?'<button id="rnext">start</button>':'<div id="rbar"><i></i></div>';if(L!==lastL){lastL=L;$('rleft').innerHTML=L}
+    const f=$('rleft').querySelector('i');if(f)f.style.transform=`scaleX(${q.toFixed(4)})`}
   sitRaf=requestAnimationFrame(sitLoop)}
 
 /* a tap during notice (or a walk with noticings) fills the next window */
