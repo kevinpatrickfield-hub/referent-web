@@ -11,16 +11,17 @@
    it, large, and shrink as they turn and lock into home. That ends it: nothing more until you hold origin on another night.
    Recording begins once the lid is up, before you go in. A tap during the morning's movements goes straight to what they lead to.
    "not yet", under the intention, goes back home with no night recorded. In the morning, origin's sign, bottom right, goes to origin when there's no dream to tell.
-   A tap on origin opens its lessons at any hour, as always, and by day a hold does nothing, so a sit or an evening reflect is never in its way.
+   A tap on origin opens its lessons at any hour, as always. By day the same hold opens the dream book, and the same hold in the middle of the book closes it.
+   Every hold is the same 7 seconds, going in and coming out (Kevin, Dec 26).
 
-   This is the only way in and out (Kevin, Dec 25). Dream's sign on home, always the closed eye, is the dream book, at any hour: there you read, interpret, and tell a dream
+   This is the only way in and out (Kevin, Dec 25), and dream has no sign: it's a secret door, hidden (Kevin, Dec 26). In the dream book you read, interpret, and tell a dream
    after a night the eye was never closed. The book says how to hold origin.
 
    What it keeps is one key in the home's own storage, H.dm = {on, shut, wake, whole, read}: whole, once a night closed at bedtime has been opened by telling
-   its dream; read, once dream's about card has been opened from home: the first touch of dream's sign opens the card, and every one after it the book. It never writes dream's storage: dream does that */
+   its dream; read, once dream's about card has been opened from home: the first hold by day opens the card, and every one after it the book. It never writes dream's storage: dream does that */
 window.referentNight=function(app){
 const INTENT=['I will wake up','inside my dream.'],HOW='Say your intention 3 times out loud:'; /* the intention, in its two lines, and the small line above it (Kevin, Dec 24: waking in the dream tonight, and in this one; before it, 'when I’m dreaming, I will know I’m dreaming' and 'am i dreaming?'): change the words here. They come up while you hold at bedtime, above the eye, clear of the hand, and stay inside until the eye closes */
-const HOLD=3000,NIGHT=19,MORNING=5,LEFT=90000; /* the hold; the hours: night and morning; and how long an open eye waits at night before it closes by itself */
+const NIGHT=19,MORNING=5,LEFT=90000; /* the hours: night and morning; and how long an open eye waits at night before it closes by itself */
 const SAY={bed:`From ${NIGHT-12}pm, tap and hold the center of home for 7 seconds, right before going to bed.`,wake:'tap and hold upon waking.',about:'Tap and hold upon waking to record your dream. Come back later to unravel it.'}; /* Kevin's words, Dec 24 and 25: on the about card and in the book, and under the closed eye in the morning. The 7 seconds are ENTER, below */
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)},ez=t=>.5-.5*Math.cos(Math.PI*cl(t));
 const centre=document.getElementById('centre'),stage=document.getElementById('stage');
@@ -123,7 +124,7 @@ const faint=k=>{if(k==null){around.forEach(([e])=>{e.style.opacity=e.style.trans
 
 /* ---- the four movements, in seconds ---- */
 const OPEN=3.5,REST=1.2,ZOOM=5,OPENED=OPEN+REST+ZOOM;
-const WHOLE=3.3,DRAW=3.7,ENTER=WHOLE+DRAW,DUSK=ENTER+5.4,WORDS=ENTER+4.8,CLOSED=12; /* ENTER: how long origin is held to go in, 7 seconds (Kevin, Dec 25). From there it carries you */
+const WHOLE=3.3,DRAW=3.7,ENTER=WHOLE+DRAW,DUSK=ENTER+5.4,WORDS=ENTER+4.8,CLOSED=12; /* ENTER: how long the center is held, to go in and to come out: 7 seconds (Kevin, Dec 25 and 26). From there it carries you */
 const morningAt=t=>{const u=t-OPEN-REST;if(t<OPEN)eye(t/OPEN,t/OPEN);else eye(1,1,Math.exp(Math.log(IN)*Math.pow(sm(0,ZOOM,u),2)),LIFT*sm(-REST,ZOOM*.6,u))};
 const enterAt=t=>{if(t<WHOLE)whole(t/WHOLE);else if(t<ENTER)gather((t-WHOLE)/DRAW);else{const a=Math.log(POINT/(IR*E)),e=sm(0,5,t-ENTER);iris(Math.exp(a+(Math.log(IN)-a)*e*e),ez((t-ENTER)/1.6))}};
 const closeAt=t=>{const e=1-sm(1,6.5,t);eye(1-ez((t-7.6)/3.5),1-sm(9.8,12,t),Math.exp(Math.log(IN)*e*e),0,sm(4.6,6.6,t))};
@@ -139,29 +140,40 @@ let notH=0;function notYet(on){clearTimeout(notH);not.classList.toggle('on',on);
 const intend=on=>ask.classList.toggle('on',on);
 
 /* a press that grows while held and draws back when let go: draw(p) each frame, done() at the end, undone() if let go */
-function press(draw,done,undone,hold=HOLD){const me=++run;let up=false,p=0,t=0,last=performance.now();
+function press(draw,done,undone,still=250,w=window){const hold=ENTER*1000;const me=++run;let up=false,p=0,t=0,last=performance.now();
   /* only lifting the finger lets go: iPhone can cancel a long press (pointercancel) with the finger still down, and the hold carries on. Leaving the app lets go too */
-  const ev=['pointerup','touchend'],away=()=>{if(document.hidden)lift()},lift=()=>{up=true;ev.forEach(e=>removeEventListener(e,lift));document.removeEventListener('visibilitychange',away)};
-  ev.forEach(e=>addEventListener(e,lift));document.addEventListener('visibilitychange',away);
+  const ev=['pointerup','touchend'],both=new Set([window,w]),away=()=>{if(document.hidden)lift()},lift=()=>{up=true;both.forEach(w=>ev.forEach(e=>w.removeEventListener(e,lift)));document.removeEventListener('visibilitychange',away)};
+  both.forEach(w=>ev.forEach(e=>w.addEventListener(e,lift)));document.addEventListener('visibilitychange',away);
   const step=n=>{if(me!==run)return;const d=Math.min(50,n-last);last=n;t+=d;
-    if(up)p=Math.max(0,p-d/(hold*.45));else if(t>250)p=Math.min(1,p+d/hold); /* the first quarter second is still, so a tap stays a tap */
+    if(up)p=Math.max(0,p-d/(hold*.45));else if(t>still)p=Math.min(1,p+d/hold); /* the first quarter second is still, so a tap stays a tap */
     draw(p);if(p>=1){done();return}if(up&&p<=0){undone();return}requestAnimationFrame(step)};requestAnimationFrame(step)}
 
 /* ---- night ---- */
 let held=false,quiet=false;
 /* no callout or magnifier while origin is held: the touch is the hold's. That also stops the phone's own click, so a short touch is passed on as a tap */
-const canHold=()=>state==='off'&&may()&&late()&&!app.H().open;
+const canHold=()=>state==='off'&&may()&&!app.H().open;
 centre.addEventListener('touchstart',e=>{quiet=canHold()||state==='hold';if(quiet)e.preventDefault()},{passive:false});
 centre.addEventListener('pointerdown',()=>{held=false;if(!canHold())return;state='hold';
   fit();arms=app.arms();press(p=>{const t=p*ENTER;
     if(p>0&&!held){held=true;centre.style.transition='none';centre.style.opacity=0;box.style.background='none';box.hidden=false;app.load()} /* from here origin is drawn, exactly where it stands */
-    if(held){faint(1-ez(t/WHOLE));paint(()=>enterAt(t));intend(t>WHOLE*.6)}document.body.classList.toggle('nighting',t>.24)},
-   ()=>night(),()=>{state='off';cover(false);if(quiet&&!held)centre.click();quiet=false;held=false},ENTER*1000)});
+    if(held){faint(1-ez(t/WHOLE));paint(()=>enterAt(t));intend(late()&&t>WHOLE*.6)}document.body.classList.toggle('nighting',t>.24)},
+   ()=>late()?night():book(),()=>{state='off';cover(false);if(quiet&&!held)centre.click();quiet=false;held=false})});
 centre.addEventListener('click',e=>{if(held){held=false;e.stopImmediatePropagation();e.preventDefault()}},true); /* letting go of a hold isn't a tap: the lessons stay shut */
+/* by day the same door opens on the dream book (Dec 26: dream has no sign now, so this is the only way to it) */
+async function book(){state='moving';cover(true);paint(point);app.book();await play(1300,()=>{});await play(800,p=>{box.style.opacity=1-ez(p)});held=quiet=false;state='off';cover(false);hm.classList.add('away')}
+/* out of the book the way you came in: held in its middle, the point comes up under your finger and origin's lines turn back out of it, onto home. Let go early and the book is still there.
+   It waits a little longer than on home, so a slow tap on a dream still opens it, and a scroll never starts it. The book (dream/index.html) passes its touches here */
+function leaveBook(e,w){if(state!=='off'||!may())return;fit();if(Math.hypot(e.clientX-CX,e.clientY-CY)>85*K)return;
+  const was=hm.classList.contains('away'),d=w.document;let seen=false;state='leaving';arms=app.arms();
+  const move=m=>{if(!seen&&Math.hypot(m.clientX-e.clientX,m.clientY-e.clientY)>12){run++;end();state='off'}},click=c=>{if(seen){c.stopPropagation();c.preventDefault()}},
+    end=()=>{d.removeEventListener('pointermove',move);setTimeout(()=>d.removeEventListener('click',click,true),50)};
+  d.addEventListener('pointermove',move);d.addEventListener('click',click,true);
+  press(p=>{if(p>0&&!seen){seen=true;box.style.pointerEvents='none';box.style.opacity=0;box.hidden=false}if(seen){box.style.opacity=ez(p*ENTER/1.4);paint(()=>enterAt(ENTER*(1-p)))}},
+    ()=>{end();app.hide();settle()},()=>{end();state='off';cover(false);hm.classList.toggle('away',was)},600,w)}
 async function night(){state='dusk';cover(true);corner(false);intend(false);
   await play((DUSK-ENTER)*1000,p=>{const t=mix(ENTER,DUSK,p);paint(()=>enterAt(t));if(t>=WORDS)words.classList.add('on')});
   state='night';paint(rim);notYet(true);clearTimeout(idle);idle=setTimeout(()=>{if(state==='night')closing(0)},LEFT)}
-/* back out of the pupil, and the lid closes. The second hold is its first 3 seconds, at the same pace, so letting go takes you back in */
+/* back out of the pupil, and the lid closes. The second hold is its first 7 seconds, at the same pace, so letting go takes you back in */
 function closing(t0){state='closing';clearTimeout(idle);words.classList.remove('on');corner(false);words.style.transition=words.style.opacity='';play((CLOSED-t0)*1000,p=>paint(()=>closeAt(t0+p*(CLOSED-t0)))).then(shut)}
 function shut(){clearTimeout(idle);run++;hurry=null;state='shut';cover(true);words.style.transition=words.style.opacity='';words.classList.remove('on');paint(()=>eye(0,0));corner(false);set({on:1,shut:Date.now()});app.load().then(w=>{try{w.dreamSlept&&w.dreamSlept()}catch(e){}})}
 
@@ -201,9 +213,9 @@ box.addEventListener('touchstart',e=>{if((state==='night'||state==='shut')&&!out
 let hintH=0;const say=on=>{clearTimeout(hintH);hint.classList.toggle('on',on);if(on&&dm().whole)hintH=setTimeout(()=>say(false),4000)}; /* until a whole night has been done it stays */
 box.addEventListener('pointerdown',e=>{if(out.contains(e.target)||not.contains(e.target))return;
   if(hurry)hurry();
-  else if(state==='night')press(p=>{if(p>0)notYet(false);const t=p*HOLD/1000;words.style.transition='none';words.style.opacity=1-sm(0,1,t);paint(()=>closeAt(t))},()=>closing(HOLD/1000),()=>{words.style.transition=words.style.opacity='';paint(rim);notYet(true)});
+  else if(state==='night')press(p=>{if(p>0)notYet(false);const t=p*ENTER;words.style.transition='none';words.style.opacity=1-sm(0,1,t);paint(()=>closeAt(t))},()=>closing(ENTER),()=>{words.style.transition=words.style.opacity='';paint(rim);notYet(true)});
   else if(state==='shut'){corner(true);if(!tap.contains(e.target))return;let far=0;state='opening';
-    press(p=>{if(p>far){if(!far)say(false);far=p}paint(()=>morningAt(p*OPEN))},()=>tell(OPEN),()=>{state='shut';paint(()=>eye(0,0));if(far<.2)say(true)},OPEN*1000)}}); /* a short touch says how it opens */
+    press(p=>{if(p>far){if(!far)say(false);far=p}paint(()=>morningAt(p*OPEN))},()=>tell(OPEN),()=>{state='shut';paint(()=>eye(0,0));if(far<.2)say(true)})}}); /* a short touch says how it opens */
 tap.addEventListener('click',e=>{if(state==='shut'&&!e.detail)tell()}); /* a screen reader or a keyboard can't hold */
 out.addEventListener('click',skip);not.addEventListener('click',skip);
 document.addEventListener('contextmenu',e=>{if(state!=='off')e.preventDefault()});
@@ -213,7 +225,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==
 /* as the app opens or comes back: the closed eye first, if it's closed and nothing else is going on */
 function wake(){if(state==='off'&&may()&&closed()&&app.free())morning();return state!=='off'}
 
-return {wake,told,words:INTENT.join(' '),say:SAY,force:on=>on==null?force:(force=on),telling:()=>state==='telling'||state==='moving',
+return {wake,told,leaveBook,words:INTENT.join(' '),say:SAY,force:on=>on==null?force:(force=on),telling:()=>state==='telling'||state==='moving',
   first:()=>!dm().read,read:()=>set({read:1}), /* dream's about card comes first, once */
   up:()=>state!=='off'&&state!=='telling', /* the eye is on the screen */
   busy:()=>state!=='off'&&state!=='shut'}; /* no update may load now: a hold, a movement, or a dream being told */

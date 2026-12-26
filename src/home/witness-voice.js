@@ -37,7 +37,7 @@ let R=null; /* what's going on now: {t, steps, el, st, ws, mic, P, track, off, t
 const $=s=>R.el.querySelector(s);
 const quick=()=>{try{return !!window.referentTester&&!!window.referentAllOn&&window.referentAllOn()}catch(e){return false}}; /* unlocked for testing: a minute becomes 2 seconds, as practices run quick */
 
-function open(t,done){if(R||!PRACTICE[t.practice])return;const el=document.createElement('div');el.id='wv';el.setAttribute('role','dialog');el.setAttribute('aria-label','witness, by voice');
+function open(t,done){if(R||!PRACTICE[t.practice])return;const el=document.createElement('div');el.id='wv';el.setAttribute('role','dialog');el.setAttribute('aria-label','wonder, by voice');
   document.body.appendChild(el);R={t,done,el,steps:PRACTICE[t.practice],off:0,tries:0,rung:{},id:''};
   void el.offsetWidth;el.classList.add('on');
   if(S.name)enter();else{

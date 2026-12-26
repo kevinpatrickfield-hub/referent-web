@@ -54,7 +54,7 @@ function mkDraw(){const o=mkRoom(),add=D.b.length<MAXB,n=D.b.length+(add?1:0),co
 const DASH='<svg class="dash" aria-hidden="true"><rect/></svg>',ARW=d=>`<svg viewBox="-10 -7 20 14" aria-hidden="true"><path d="M${-d*8} 0H${d*8}M${d*2} -5.5L${d*8} 0L${d*2} 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 /* below the line: the six signs, the chosen box's choices, or, with nothing chosen, only a way to let the flow go */
 function mkOpts(o){const O=$('mkO'),i=D.b.findIndex(x=>x.u===on_),x=D.b[i];let h='',k='';
-  if(on_==='add'){k='add';O.style.setProperty('--ts',px(Math.min(62,o.oh/2-32)));h='<div class="tray">'+MK_SIGNS.map(([n],j)=>`<button data-add="${j}">${sv(n==='wonder'&&D.two?'witness':n,INK)}${n}</button>`).join('')+'</div>'}
+  if(on_==='add'){k='add';O.style.setProperty('--ts',px(Math.min(62,o.oh/2-32)));h='<div class="tray">'+MK_SIGNS.map(([n],j)=>`<button data-add="${j}">${sv(signOf(n),INK)}${n}</button>`).join('')+'</div>'}
   else if(x){k='b'+x.u;const won=x[0]==='wonder'||x[0]==='witness',W=won?(D.two?MK_TWO:MK_WON):[];
     if(won)h=`<div class="ro wh_">${(W.includes(x[2].w)?W:[...W,x[2].w]).map(w=>`<button data-w="${w}" class="${w===x[2].w?'on':''}"><span>${w}</span></button>`).join('')}</div>`; /* one from an older flow that isn't offered any more, dissolve's gaze or echo, stays until it's changed */
     else if(x[0]==='notice')h='<div class="ro len"></div>';
