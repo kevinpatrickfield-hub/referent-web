@@ -72,7 +72,7 @@ body.busy #name{opacity:0!important;pointer-events:none!important;transition:opa
 #q.long{font-size:14px}#q.xlong{font-size:13px}#q.xxlong{font-size:12px}
 #sub{color:var(--info);font-size:13px;margin-top:4px;white-space:pre-line}
 #viz{width:56px;height:56px;margin:14px 0 10px;overflow:visible}
-#words{font-size:13px;letter-spacing:.03em;color:#585143}#words.ab{font-size:30px;font-weight:300}#words.ab span{margin:0 14px}
+#words{font-size:13px;letter-spacing:.03em;color:#585143}#words.ab{font-size:30px;font-weight:300}#words.ab span{margin:0 14px}#words.ab span[data-k=quiet]{display:block;margin:14px 0 0;font-size:13px;font-weight:400}
 #words span{margin:0 6px;transition:color .6s}#words span.on{color:var(--ink)}
 #vid{position:absolute;inset:8%;width:84%;height:84%;border-radius:50%;object-fit:cover;transform:scaleX(-1);display:none;background:#000}
 #vid.on{display:block}
@@ -363,8 +363,8 @@ function arc(a,b,r){r=r||R;if(b-a<.05)return'';if(b-a>=359.9)b=a+359.9;const[x1,
 function buildDial(){const tot=seq.reduce((a,s)=>a+s.min,0),g=seq.length>1?GAP:0;let a=0;arcs=seq.map(s=>{const w=s.min/tot*360;const r=[a+g/2,a+w-g/2];a+=w;return r});
   $('segs').innerHTML=arcs.map(([a,b])=>`<path d="${arc(a,b)}" fill="none" stroke="#585143" stroke-width="2.4" stroke-linecap="round"/>`).join('');
   $('prog').innerHTML=arcs.map(()=>`<path fill="none" stroke="#f4dfba" stroke-width="5.5" stroke-linecap="round"/>`).join('');
-  const ks=Object.keys(KINDS).filter(k=>seq.some(s=>(s.w||s.kind)===k));
-  $('words').className=ks.every(k=>k==='a'||k==='b')?'ab':'';$('words').innerHTML=ks.length>1?ks.map(k=>`<span data-k="${k}">${KINDS[k]}</span>`).join(''):''}
+  const ks=Object.keys(KINDS).filter(k=>seq.some(s=>(s.w||s.kind)===k)),ab=k=>k==='a'||k==='b';ks.sort((x,y)=>ab(y)-ab(x)); /* whose turn it is comes first, and large, also where there's silence between (drift, follow; Dec 26): two people read it from where they sit */
+  $('words').className=ks.some(ab)?'ab':'';$('words').innerHTML=ks.length>1?ks.map(k=>`<span data-k="${k}">${KINDS[k]}</span>`).join(''):''}
 function fill(i,f){const p=$('prog').children[i];if(!p)return;const[a,b]=arcs[i];p.setAttribute('d',f>0?arc(a,a+(b-a)*Math.min(1,f)):'')}
 function flatten(p){const out=gazeMin(p)?[{kind:'gaze',min:gazeMin(p),r:0}]:[];if(+p.pre)out.push({kind:'quiet',min:+p.pre,r:0});for(let r=0;r<p.rounds;r++)p.steps.forEach(s=>out.push(s.kind==='reflect'?{kind:'respond',w:'reflect',rf:1,min:+s.min,r}:{kind:s.kind,min:+s.min,r,...(s.q!=null?{q:s.q}:{})}));if(+p.close)out.push({kind:'quiet',min:+p.close,r:p.rounds});
   out.forEach((s,i)=>{if(s.kind!=='respond')return;for(let j=i+1;j<out.length;j++){if(out[j].kind==='listen'){s.rec=true;break}if(out[j].kind==='respond'||out[j].kind==='note')break}});return out}
@@ -495,7 +495,7 @@ const FT_LEN={
   echot:{rounds:1,steps:[S('b',5),S('a',4),S('b',3),S('a',2),S('b',1),S('a',5),S('b',4),S('a',3),S('b',2),S('a',1)]}, /* 15 each */
   driftt:{rounds:3,steps:[S('a',4),S('quiet',1),S('b',4),S('quiet',1)]},
   follow:{rounds:1,steps:[FQ('respond',2,ALIVE),...Array.from({length:6},()=>[FQ('respond',2,FEEL),FQ('respond',2,SAYS)]).flat(),FQ('respond',2,ALIVE2)],close:2},
-  followt:{rounds:1,steps:[FQ('a',1,ALIVE),FQ('b',1,ALIVE),...['a','b','a','b','a','b'].flatMap(w=>[FQ(w,2,FEEL),FQ(w,2,SAYS)]),FQ('a',1,ALIVE2),FQ('b',1,ALIVE2)],close:2}, /* 14 each, then 2 of quiet */
+  followt:{rounds:1,q:'',q2:'',steps:[FQ('a',1,ALIVE),FQ('b',1,ALIVE),...['a','b','a','b','a','b'].flatMap(w=>[FQ(w,2,FEEL),FQ(w,2,SAYS)]),FQ('a',1,ALIVE2),FQ('b',1,ALIVE2)],close:2}, /* 14 each, then 2 of quiet */
   askt:{rounds:15,steps:[S('a',1),S('b',1)],qs:FT_Q15},
   gaze:{rounds:3,steps:GAZE},gazet:{rounds:3,steps:GAZE}}; /* gaze here is witness's; dwell's stays 12 (ftLen) */
 const ftLen=p=>{let ft=false;try{ft=!FLOW&&window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}if(NOW_P==='witness')ft=!FLOW;return ft&&FT_LEN[p.id]&&(p.id!=='gaze'||NOW_P==='witness')?Object.assign({},p,clone(FT_LEN[p.id])):p};
@@ -514,7 +514,7 @@ const ftWonder=()=>{if(NOW_P!=='wonder'||FLOW||DWELL1)return null;let ft=false;t
   const d=doneMap(rd()),td=new Date().toDateString(),today=FT_WONDER_ORDER.find(id=>typeof d[id]==='number'&&new Date(d[id]).toDateString()===td);
   return today||FT_WONDER_ORDER.find(id=>!d[id])||null};
 const chosenP=()=>{if(NOW_P==='name'||DWELL1)return PRAC()[0]||null; /* name has one practice: nothing to choose */const f=ftWonder();if(f)return PRAC().find(p=>p.id===f)||null;return PRAC().find(p=>p.id===chosen)||null};
-let pi=0;
+let pi=0;const placeOf=p=>p?PRAC().findIndex(q=>q.id===p.id):-1; /* its place in the row, by id: PRAC() makes a new copy of any practice with its own length here (FT_LEN), so indexOf never found those (Dec 26) */
 function chime(){if(!ac)return;try{ac.resume();const n=ac.currentTime;bellAt=Date.now();[[1176,.16,1.6],[2352,.04,2.6]].forEach(([f,a,d])=>{
   const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
   g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(a*.5,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+2.4/d);
@@ -573,7 +573,7 @@ window.demoSign=window.demoOpening=()=>{if(running)return;const t0=performance.n
 
 /* the room */
 function dots7(at){const d=doneMap(rd());$('pdots').innerHTML=PRAC().map((q,j)=>`<i class="${d[q.id]?'dn':''}${j===at?' on':''}"></i>`).join('')}
-function room(){const p=chosenP();$('pq').textContent=p&&ROOT[p.id]?p.q:'';dots7(p?PRAC().indexOf(p):-1);$('pk').textContent=p?NM(p):'select a practice';$('pkm').textContent=p?(FLOW?privacy(p):NOW_P==='witness'?(noteOf(p)?noteOf(p)+' · ':'')+'hold to begin':fm(p)):''; /* witness says how it starts (Kevin, Dec 26: "I don't know how to run that practice") */
+function room(){const p=chosenP();$('pq').textContent=p&&ROOT[p.id]?p.q:'';dots7(placeOf(p));$('pk').textContent=p?NM(p):'select a practice';$('pkm').textContent=p?(FLOW?privacy(p):NOW_P==='witness'?(noteOf(p)?noteOf(p)+' · ':'')+'hold to begin':fm(p)):''; /* witness says how it starts (Kevin, Dec 26: "I don't know how to run that practice") */
   document.body.classList.remove('picking');$('nmrow').style.transform='';$('nmrow').querySelectorAll('span').forEach(s=>s.classList.toggle('far',true))}
 /* tester: complete today marks only the practice in the middle, and stays on it (Kevin, Dec 21; it used to mark all 7) */
 /* the workshop's finish now: the running practice ends as if its last step had just ended */
@@ -583,7 +583,7 @@ window.completeDay=undo=>{const ps=PRAC(),p=document.body.classList.contains('pi
   if(NOW_P==='name'||DWELL1){const t=new Date(),d=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');j.days=j.days||{};if(undo)delete j.days[d];else j.days[d]=1}try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}
   if(!undo&&nextVer()){location.reload();return}
   if(document.body.classList.contains('picking'))dots7(pi);else room()};
-function afterRun(){if(FLOW){toFlow({done:1});return}sDraw(0);$('stoneS').style.opacity=1;BUSY(false);if(nextVer()){location.reload();return}room()}
+function afterRun(){if(FLOW){toFlow({done:1});return}sDraw(0);$('stoneS').style.opacity=1;BUSY(false);FADE(0); /* the name and what's under it, hidden by the hold, come back (Dec 26: they stayed away, for the next practice too) */if(nextVer()){location.reload();return}room()}
 /* the picker: the names in a row, the one in the middle where the name was */
 function pick(i){const ps=PRAC();pi=(i+ps.length)%ps.length;const p=ps[pi];cur=p;
   $('pd').textContent=p.d||DESC[p.id]||p.q||'';$('pb').innerHTML=bars(p).replace(/<text[^>]*>[^<]*<\/text>/g,'');$('pt').textContent=privacy(p);modeUI(p);$('pkm').textContent=fm(p); /* the length stays under the name, where it was, while picking (Kevin, Dec 21) */
@@ -591,10 +591,10 @@ function pick(i){const ps=PRAC();pi=(i+ps.length)%ps.length;const p=ps[pi];cur=p
   dots7(pi)}
 function modeUI(p){const pm=$('pm');pm.classList.toggle('off',!canWrite(p));const w=writing(p);pm.querySelectorAll('span').forEach(e=>e.classList.toggle('on',(e.dataset.m==='write')===w))}
 $('pm').addEventListener('click',e=>{const t=e.target.closest('span');if(!t)return;e.stopPropagation();try{localStorage.setItem(MK,t.dataset.m)}catch(_){}const p=PRAC()[pi];if(p){$('pt').textContent=privacy(p);modeUI(p)}});
-function openPick(){const ps=PRAC(),c=chosenP();pick(c?ps.indexOf(c):0);void $('nmrow').offsetWidth;$('pk').textContent='';document.body.classList.add('picking')}
+function openPick(){const ps=PRAC(),c=chosenP();pick(Math.max(0,placeOf(c)));void $('nmrow').offsetWidth;$('pk').textContent='';document.body.classList.add('picking')}
 function choose(){if(FLOW)return;chosen=PRAC()[pi].id;try{localStorage.setItem(PK,chosen)}catch(e){}room()}
 /* edit, save and cancel come back here */
-function show(p){cur=p;go('vShow');const i=PRAC().indexOf(p);if(i>=0){openPick();pick(i)}else room()}
+function show(p){cur=p;go('vShow');const i=placeOf(p);if(i>=0){openPick();pick(i)}else room()}
 $('pkb').addEventListener('click',e=>{if(running||FLOW||ftWonder()||NOW_P==='name'||DWELL1)return; /* name and dwell have nothing to choose, so a tap never brings up their name (Kevin, Dec 24) */if(document.body.classList.contains('picking')){const r=$('pkb').getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),k=r.width/360;if(Math.abs(dx)>60*k){pick(pi+(dx>0?1:-1));return}choose()}else openPick()}); /* a tap left or right of the middle name picks its neighbour, even just under the words (Kevin, Dec 21) */
 $('pq').addEventListener('click',()=>{if(running||NOW_P==='name'||DWELL1)return;const p=chosenP();if(!p||!ROOT[p.id])return;QPICK[p.id]=SEVEN[(SEVEN.indexOf(p.q)+1)%SEVEN.length];vx(p);room()});
 let swiped=false;
