@@ -81,6 +81,15 @@ body.busy #name{opacity:0!important;pointer-events:none!important;transition:opa
 /* the keys are up: the question and the buttons sit between the writing and the keys (Dec 23) */
 html.keys #dw{position:absolute;left:30px;top:116px;height:calc(var(--kr,413px) - 162px)}html.keys #ov{inset:10px 0 0;justify-content:flex-start}html.keys #viz{display:none}html.keys #rCtl{bottom:calc(413px - var(--kr,413px) + 2px)}html.keys #vEdit{bottom:calc(413px - var(--kr,413px))}
 #rCtl button{padding:12px 16px}html.inflow #endBtn,html.inflow #name{display:none}html.inflow #sizeBtn{order:2} /* inside a flow the way out is the flow's door, in the right corner; end counted it as done and moved on (Kevin, Dec 26) */#sizeBtn{visibility:hidden}
+/* inside a flow (Kevin, Dec 26: "it should show gaze when you're on that page"): the flow draws the eye, the practice's name and the bar, and this page lies
+   over it, clear. fl: the flow says where things go (--fa and --fh, what the practice says; --fn, next, in the middle under the bar). fl2: not while writing, which needs the room */
+html.fl:not(.keys) body,html.fl:not(.keys) #stg{overflow:visible}html.fl #sizeBtn{display:none}
+html.fl:not(.keys) #rCtl{top:var(--fn);bottom:auto;justify-content:center}html.fl:not(.keys) #nextBtn{transform:translateY(-50%);font-size:15px;color:var(--info)}
+html.fl2{color-scheme:light}html.fl2,html.fl2 body,html.fl2 #run{background:transparent!important}html.fl2 #vShow{visibility:hidden}
+html.fl2 #dw{position:absolute;left:30px;top:var(--fa);height:var(--fh)}html.fl2 #dw::before{content:"";position:absolute;inset:-60vh -30px 0} /* a tap to go on, anywhere above the bar */
+html.fl2 #ov{inset:0}html.fl2 #viz{margin:8px 0 6px;flex:none}html.fl2 #run.nt #viz{width:46px;height:46px;margin:7px 0 5px}html.fl2 #run.nt #tapw{margin-bottom:5px}html.fl2 #tapListen{position:absolute;top:calc(var(--fa) + var(--fh) - 44px);margin:0;background:#000;z-index:2}
+/* name, inside a flow: whether it's recording, in a word under its circle (Kevin, Dec 26: "you don't want to record perpetually, so you need to be able to tap to record") */
+#tapw{display:none;font-size:14px;line-height:1.35;color:var(--ink);margin-bottom:8px;white-space:pre-line}#run.nt #tapw{display:block}#run.nt #sub{display:none}
 #tapListen{display:none;margin-top:12px;border:1px solid var(--ink);border-radius:24px;padding:8px 22px;font-size:15px}
 #dummy{display:none}
 </style>
@@ -124,7 +133,7 @@ html.keys #dw{position:absolute;left:30px;top:116px;height:calc(var(--kr,413px) 
       <circle id="bezel" r="108" fill="none" stroke="#161616" stroke-width="5"/>
       <g id="segs"></g><g id="prog"></g><path id="pz" fill="none" stroke="#f4dfba" stroke-width="2" stroke-linecap="round" opacity="0"/>
     </svg>
-    <video id="vid" playsinline muted></video><div id="ov"><div id="q"></div><div id="sub"></div><svg id="viz" viewBox="-32 -32 64 64"></svg><div id="words"></div></div>
+    <video id="vid" playsinline muted></video><div id="ov"><div id="q"></div><div id="sub"></div><svg id="viz" viewBox="-32 -32 64 64"></svg><div id="tapw"></div><div id="words"></div></div>
   </div>
   <button id="tapListen">tap to listen</button>
   <div id="rCtl"><button id="endBtn">end</button><button id="sizeBtn">real size</button><button id="nextBtn">next</button></div>
@@ -480,11 +489,17 @@ function frame(){if(!running)return;if(AW.on){requestAnimationFrame(frame);retur
   const pd=now-lastVoice,pzOn=s.kind==='respond'&&gapS&&!cur.talk&&stream&&pd>0;$('pz').setAttribute('d',pzOn?arc(0,360*Math.min(1,pd/(gapS*1000)),80):'');$('pz').setAttribute('opacity',pzOn?(.8*Math.min(1,pd/3000)).toFixed(2):0);
   if(s.kind==='respond'){const fade=gapS&&stream?Math.max(.15,1-(now-lastVoice)/(gapS*1000)):1;
     h=saw(stream?lvl:0,fade)}
+  else if(s.kind==='note'&&FLOW&&!WR){if(noteT0&&!tapped)tapped=true; /* a filled circle that moves with your voice while it records, an empty one when it doesn't. No timer on it */
+    h=noteT0?`<circle r="${(15+9*Math.min(1,lvl)).toFixed(1)}" fill="#f4dfba"/><circle r="27" fill="none" stroke="#f4dfba" stroke-width="2"/>`:`<circle r="22" fill="none" stroke="#847866" stroke-width="2"/>`;
+    const w=!stream?'the microphone isn\u2019t available':noteT0?'recording':tapped?'tap to record':'tap to record.\nyou\u2019ll hear it back, then it\u2019s deleted';if($('tapw').textContent!==w)$('tapw').textContent=w}
   else if(s.kind==='note'){h=`<circle r="22" fill="none" stroke="#585143" stroke-width="2"/>`;
     if(noteT0){const f=(now-noteT0)/NOTE_MS;h+=`<path d="${arc(0,360*Math.min(1,f),22)}" fill="none" stroke="#f4dfba" stroke-width="3" stroke-linecap="round"/>`+saw(lvl,1,12)}
     else h+=`<circle r="5" fill="#585143"/>`}
   else if(s.kind==='listen')h=`<circle r="14" fill="none" stroke="#f4dfba" stroke-width="2.5" opacity="${listening?.4+.6*Math.abs(Math.sin(now/900)):.3}"/>`;
-  $('viz').innerHTML=h;requestAnimationFrame(frame)}
+  $('run').classList.toggle('nt',s.kind==='note'&&!!FLOW&&!WR);$('viz').innerHTML=h;requestAnimationFrame(frame)}
+let tapped=false;
+/* for the flow, which draws it inside the eye: how much is left of your turn to speak, 1 to 0; nothing when it isn't one, or when it has no set length (ask, and name's taps) */
+if(FLOW)window.referentTurn=()=>{const s=running&&seq[idx];if(!s||s.kind!=='respond'||cur.sound||cur.open||busy)return null;const n=AW.on?AW.at:Date.now();return Math.max(0,Math.min(1,(tEnd-n)/(tEnd-t0)))};
 /* real size: the puck's round 1.75-inch screen, about 44.5 mm across; the screen's own scale is set once against a bank card (85.6 mm) */
 let ppm=+localStorage.getItem('referent-timer-ppm')||(matchMedia('(pointer:coarse)').matches?6.05:5.03);  /* a guess: iPhone, or a 13-inch Mac */
 function setScale(){$('card').style.width=(53.98*ppm).toFixed(0)+'px';$('run').style.setProperty('--pw',(44.45*224/190*ppm).toFixed(1)+'px')}
@@ -558,7 +573,7 @@ const ROOT={share:'what is this?',echo:'who am I?',drift:'what is life?',sharet:
 const QPICK={};
 const VX=new WeakMap();
 function vx(p){let c=VER===1?p:VX.get(p);if(!c){c=clone(p);
-  if(NOW_P!=='witness'&&VER===3){c.steps=c.steps.map(x=>Object.assign({},x,{min:+x.min*2}));if(+c.pre)c.pre=+c.pre*2;if(+c.close)c.close=+c.close*2}
+  if(NOW_P!=='witness'&&VER===3&&!FLOW){c.steps=c.steps.map(x=>Object.assign({},x,{min:+x.min*2}));if(+c.pre)c.pre=+c.pre*2;if(+c.close)c.close=+c.close*2}
   VX.set(p,c)}if(ROOT[p.id])c.q=QPICK[p.id]||ROOT[p.id];return c}
 const doneMap=j=>j[DK(VER)]||{};
 const doneN=()=>Math.min(7,Object.keys(doneMap(rd())).filter(k=>IDS7.includes(k)).length);
@@ -629,6 +644,7 @@ $('edit').addEventListener('click',()=>edit(cur));
 addEventListener('keydown',e=>{if(!document.body.classList.contains('picking'))return;if(e.key==='ArrowLeft')pick(pi-1);if(e.key==='ArrowRight')pick(pi+1);if(e.key==='Enter')choose()});
 /* the hold: draws the sign; let go and it runs back; drawn, the practice begins */
 /* after the first practice of a flow, the flow's start button begins the next one, so there's nothing more to hold (Kevin, Dec 26) */
+if(FLOW)window.referentWrites=()=>writing(cur);
 if(FLOW)window.referentStart=()=>{const p=chosenP();if(running||!p)return;cur=p;unlock();toFlow({touch:1});sDraw(1);FADE(1);BUSY(true);$('stoneS').style.opacity=0;begin()};
 {const el=$('holdS');let t0=0,on=false,raf=0,last=0;const HOLD=3000;
  el.addEventListener('pointerdown',e=>{if(running||e.button>0||document.body.classList.contains('picking'))return;const p=chosenP();if(!p)return;cur=p;unlock();toFlow({touch:1});on=true;t0=performance.now();cancelAnimationFrame(raf);
