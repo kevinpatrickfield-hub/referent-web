@@ -169,7 +169,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.53',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.54',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -879,6 +879,7 @@ let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hid
 /* on launch it always checks, even when the app reopens straight into a practice (a sit carries on across a reload);
    later it waits until no practice is open, and checks again on the way back home */
 function checkUpdate(force){if(night.busy()||referentDroplet.busy()||(window.referentCup&&referentCup.busy&&referentCup.busy())||(window.referentIncenseFT&&referentIncenseFT.busy())||(window.referentField&&referentField.busy()))return; /* never while a dream is being told */if(!force&&H.open&&frames[H.open]&&frames[H.open].classList.contains('on'))return;{const rs=$('rs');if(rs&&!rs.hidden)return} /* never in the middle of a reflect check-in (Dec 22) */
+  if($('out').classList.contains('busy'))return; /* nor once a flow or a practice is under way, even on a slow connection at opening: a recording lives only in the page (Kevin, Dec 26) */
   fetch('./?check='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION='([^']+)'/);
     /* a newer version: fade to black first, so the reload isn't a flash (Kevin, Dec 20) */
     if(m&&m[1]!==VERSION){const c=document.createElement('div');c.style.cssText='position:fixed;inset:0;background:#000;opacity:0;transition:opacity .5s ease;z-index:99';

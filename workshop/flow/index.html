@@ -108,16 +108,17 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #pf.pre{visibility:hidden;pointer-events:none}#pf{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:50}
 #run{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 40px) 22px calc(var(--sb) + 60px)}
 #rbig{cursor:pointer;width:min(78vw,320px);height:min(78vw,320px)}#rsit{width:100%;height:100%}
-/* while something runs, only its sign and the time (Kevin, Dec 26: "it just feels a little crowded"). A touch brings the rest back for a while:
-   .shown. The row keeps its place, so nothing jumps */
-#rrow{display:grid;grid-template-columns:repeat(var(--c,6),32px);justify-content:center;align-items:start;gap:14px;margin-top:48px;min-height:20px;opacity:0;transition:opacity 1.2s ease} /* the same columns in every row, from the left, so no sign sits between two others (Kevin, Dec 26) */
-#run.shown #rrow{opacity:1;transition-duration:.35s}
+/* while something runs, its sign and a bar that fills (Kevin, Dec 26: "it just feels a little crowded", then "there shouldn't be any countdown").
+   The order of the flow stays beneath, small and dim, brighter where you are. A touch brings the words back and lights the row for a while: .shown. Nothing changes place */
+#rrow{display:grid;grid-template-columns:repeat(var(--c,6),var(--s,22px));justify-content:center;align-items:start;gap:14px var(--g,13px);margin-top:48px} /* one line across the page where it fits (Kevin, Dec 26); where it wraps, the same columns in every row, from the left, so no sign sits between two others */
+#rrow .s{transition:opacity 1.2s ease}#rrow .s.past{opacity:.5} /* all dim, and the one you're in brighter (Kevin, Dec 26) */
+#run.shown #rrow .s{opacity:1;transition-duration:.35s}
 /* the way out: the return door, always in the corner where the app's own sign otherwise is. Above a full practice's page too */
 #dr{position:fixed;right:0;bottom:var(--sb);height:54px;min-width:58px;padding:0 17px;display:flex;align-items:center;justify-content:flex-end;gap:9px;z-index:51;background:none;border:0;font:inherit;font-size:15px;color:#ad9c81;cursor:pointer;touch-action:manipulation;opacity:0;visibility:hidden;pointer-events:none}
 #dr.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .6s ease}html.keys #dr{visibility:hidden}
 #dr::after{content:"";position:absolute;top:-16px;left:-16px;right:0;bottom:calc(-1*var(--sb))} /* the touch reaches past it, into the corner */
-#dr svg{width:22px;height:34px;flex:none;opacity:.45;transition:opacity 1.2s ease}#dr b{font-weight:400;opacity:0;transition:opacity 1.2s ease}
-#dr.shown svg,#dr.shown b{opacity:1;transition-duration:.35s}#dr.shown.plain b{opacity:0}
+#dr svg{width:22px;height:34px;flex:none;opacity:.45;transition:opacity 1.2s ease}#dr b{font-weight:400;opacity:.75;transition:opacity 1.2s ease} /* the time the flow will be over is always there (Kevin, Dec 26) */
+#dr.shown svg,#dr.shown b{opacity:1;transition-duration:.35s}
 /* touched before the end, it asks once. The door is unlit; it's lit only when you're through */
 #lv{z-index:52;transition-duration:.6s}#lv svg{width:min(43vw,168px,calc((100dvh - var(--st,0px) - var(--sb,0px) - 300px)*.646));aspect-ratio:84/130;display:block;margin-bottom:46px}
 #lv p{margin:12px 0 0;font-size:16px;color:#8e7f69}#lv p:empty{display:none}#lv .bt button{font-size:20px;color:#ad9c81}#lv .bt .w{color:var(--ink)}
@@ -126,10 +127,11 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #door.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 1.6s ease}
 #door svg{width:min(76vw,calc((100dvh - var(--st,0px) - var(--sb,0px) - 120px)*.646));aspect-ratio:84/130;display:block}
 #rrow .s{display:flex;flex-direction:column;align-items:center;gap:6px}
-#rrow svg{width:32px;height:32px}
-#rrow .s i{width:5px;height:5px;margin:-1.5px 0;border-radius:50%;background:transparent} /* a dot under the one you're in (Kevin, Dec 26); a line looked like part of name, which ends in one */
+#rrow svg{width:var(--s,22px);height:var(--s,22px)}
+#rrow .s i{width:4px;height:4px;border-radius:50%;background:transparent} /* a dot under the one you're in (Kevin, Dec 26); a line looked like part of name, which ends in one */
 #rrow .s.now i{background:var(--ink)}
-#rleft{margin-top:34px;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;min-height:28px;letter-spacing:.04em}
+#rleft{margin-top:34px;font-size:22px;color:var(--ink);height:28px;display:flex;align-items:center;justify-content:center}
+#rbar{width:min(52vw,200px);height:2px;border-radius:1px;background:#2f2b22;overflow:hidden}#rbar i{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
 #rnext{font:inherit;color:inherit;letter-spacing:0;background:none;border:0;padding:16px 44px;margin:-16px 0;touch-action:manipulation}
 #run .bigwrap{transition:opacity 1.2s ease}
 #run.fade .bigwrap{opacity:0}
@@ -231,7 +233,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script>
 <script>
-const VERSION='0.37';
+const VERSION='0.38';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -343,7 +345,7 @@ const sv=(n,c)=>S.day&&S.day(n,c,0)?`<svg viewBox="-50 -50 100 100" aria-hidden=
 
 /* the sign a block wears (Kevin, Dec 25): name is a practice of its own now, so where wonder's part is name it wears name's sign,
    not the three circles, which are speak's. Everything that draws a block asks here, and the shapes come from signs.js */
-const signOf=(n,lab)=>n==='wonder'?lab==='name'?'name':'witness':n; /* every wonder is the eye, alone or together (Kevin, Dec 26); name keeps its own */
+const signOf=n=>n==='wonder'?'witness':n; /* every wonder is the eye, alone or together, name too, with which one it is written under it (Kevin, Dec 26) */
 
 /* ---- saved state ---- */
 const KEY='referent-workshop-flow-1';
@@ -395,14 +397,14 @@ function show(id){['list','page','sched','run','last','make'].forEach(v=>$(v).cl
 function renderList(){
   $('list').innerHTML=ORDER.map(i=>[FLOWS[i],i]).map(([f,i])=>{const {b}=blocks(f,f.sizes?pick(i).size:0,pick(i).tog),L=labels(f,b);
     return `<div class="it" data-i="${i}"><div class="hd"><span class="nm">${esc(f.n)}</span><span class="ln">${len(total(b))}</span></div>
-    <div class="sq">${b.map((x,j)=>sv(signOf(x[0],L[j]),'#8e7f69')).join('')}</div></div>`}).join('')+
+    <div class="sq">${b.map((x,j)=>sv(signOf(x[0]),'#8e7f69')).join('')}</div></div>`}).join('')+
     `<div id="compose">compose</div>`;
   $('list').querySelectorAll('.it').forEach(e=>e.onclick=()=>openFlow(+e.dataset.i));
 }
 function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L=shown(f,b,labels(f,b));
   $('sname').innerHTML='<b>‹</b>'+esc(f.n+(f.sizes?' · '+f.sizes[p.size].n:''));
   const st=startAt(p)||Date.now();
-  let t=st;$('srows').innerHTML=b.map((x,i)=>{const h=`<div class="sr${x[0]==='become'&&L[i]!=='become'?' br':''}"><span class="tm">${clock(t)}</span>${sv(signOf(x[0],L[i]),INK)}<span class="w">${esc(L[i])}</span><span class="d">${x[1]?x[1]+'m':'1 instant'}</span></div>`;t+=x[1]*60000;return h}).join('')+
+  let t=st;$('srows').innerHTML=b.map((x,i)=>{const h=`<div class="sr${x[0]==='become'&&L[i]!=='become'?' br':''}"><span class="tm">${clock(t)}</span>${sv(signOf(x[0]),INK)}<span class="w">${esc(L[i])}</span><span class="d">${x[1]?x[1]+'m':'1 instant'}</span></div>`;t+=x[1]*60000;return h}).join('')+
     `<div class="sr end"><span class="tm">${clock(t)}</span><span class="w">the end</span></div>`;
   show('sched')}
 $('seq').onclick=openSched;$('rseq').onclick=()=>{if(cur>=0)openSched()}; /* the signs open the schedule (Kevin, Dec 20: the page was crowded) */
@@ -434,8 +436,8 @@ const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]&&(!FLOWS[st.cur].hide|
 function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.size:p.size,D?D.tog:p.tog);
   if(D){const left=Math.max(0,DAY-(Date.now()-D.t0)),h=Math.floor(left/3600e3),m=Math.floor(left/60e3)%60,n=b.filter((x,j)=>D.done[j]).length;
     $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
-    {const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),D.done[j]?INK:'#5d5343')}<i${x[0]==='wonder'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
-  $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),'#8e7f69')}<i${x[0]==='wonder'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
+    {const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0]),D.done[j]?INK:'#5d5343')}<i${x[0]==='wonder'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
+  $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0]),'#8e7f69')}<i${x[0]==='wonder'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
 /* the page as it stands: the chosen flow, the first if none was ever chosen */
 function room(){let c=chosenF();if(c<0)c=st.cur=ORDER[0];cur=c;document.body.classList.add('up');renderPage();$('pk').textContent=FLOWS[c].n;whenTxt();
   const k=ORDER.indexOf(c);$('prv').hidden=k<=0;$('nxt').hidden=false; /* after the last flow comes the place to make one */requestAnimationFrame(()=>seqFit())}
@@ -461,7 +463,7 @@ function renderPage(){
     $('sizes').querySelectorAll('span').forEach(e=>e.onclick=()=>{p.size=+e.dataset.v;save();renderPage()})}
   /* a long flow (as one, whole day) wraps in smaller signs */
   $('seq').classList.toggle('many',b.length>12);
-  {const L=labels(f,b);$('seq').innerHTML=runs(b.map((x,j)=>[signOf(x[0],L[j]),...x.slice(1)])).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k&&x[0]!=='notice'?`<span class="k">${sv('notice','#847866')}×${x[2].k}</span>`:''}${x[0]==='notice'&&x[2]&&x[2].k>1?`<span class="k">×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */}
+  {const L=labels(f,b);$('seq').innerHTML=runs(b.map((x,j)=>[signOf(x[0]),...x.slice(1)])).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k&&x[0]!=='notice'?`<span class="k">${sv('notice','#847866')}×${x[2].k}</span>`:''}${x[0]==='notice'&&x[2]&&x[2].k>1?`<span class="k">×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */}
   $('total').textContent=len(total(b));$('pline').textContent=f.t||'';
   if(pick(cur).wp==null)pick(cur).wp=0;
   if(p.mv==null)p.mv=0;
@@ -547,8 +549,9 @@ function startRun(fresh){
   running=true;wake(true);lastI=SEC0=-1;
   if(fresh&&asking()){st.back=null;save();vDel()}
   const B=plan();
-  {const m=B.length;$('rrow').style.setProperty('--c',Math.min(m<7?m:m<9?4:m<11?5:6,Math.floor((innerWidth-30)/46)))}
-  $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(signOf(x.n,x.lab),GREY)}<i></i></div>`).join('');
+  /* up to 22 px each, smaller to fit one line, but never under 16: then it wraps, into lines as even as they can be */
+  {const m=B.length,W_=innerWidth-44,GAP=.6,fit=n=>W_/(n+(n-1)*GAP);let c=m,k=1;while(fit(c)<16&&c>1)c=Math.ceil(m/++k);const z=Math.min(22,fit(c)),o=$('rrow').style;o.setProperty('--c',c);o.setProperty('--s',z.toFixed(2)+'px');o.setProperty('--g',(z*GAP).toFixed(2)+'px')}
+  $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(signOf(x.n),GREY)}<i></i></div>`).join('');
   $('dr').innerHTML=`<b></b>${DOOR('#ad9c81')}`;$('dr').classList.add('on');$('lv').classList.remove('on');shownT=0;endAt(B); /* and the time you'd be through it (Kevin, Dec 26); it moves as you wait */
   cancelAnimationFrame(sitRaf);sitRaf=requestAnimationFrame(sitLoop);
   $('run').classList.remove('fade');
@@ -647,7 +650,7 @@ function namesDone(){if(document.activeElement)document.activeElement.blur();$('
 $('nmb').onclick=namesOpen;$('nmGo').onclick=namesDone;
 /* the row beneath: done and under way in white, the one under way with a dot beneath */
 function rowTo(i){
-    $('rrow').querySelectorAll('.s').forEach((e,j)=>{e.classList.toggle('now',j===i);
+    $('rrow').querySelectorAll('.s').forEach((e,j)=>{e.classList.toggle('now',j===i);e.classList.toggle('past',j<i);
       const c=j<=i?INK:GREY;e.querySelectorAll('[stroke]').forEach(s=>s.getAttribute('stroke')!=='none'&&s.setAttribute('stroke',c));
       e.querySelectorAll('[fill]').forEach(s=>s.getAttribute('fill')!=='none'&&s.setAttribute('fill',c))});
 }
@@ -720,7 +723,7 @@ $('door').onclick=()=>{if(!running||!R||!R.over||Date.now()-doorAt<800)return;qu
 function ringOut(n){const byself=bells(n,true);let k=0;clearInterval(ringT);ringT=setInterval(()=>{if(byself||++k>5||QUICK){clearInterval(ringT);return}rings(n)},10000)}
 function step(fresh){
   if(R.over){arrived(false);return}
-  if(R.ask&&$('ask').classList.contains('on'))return;
+  if(R.ask&&$('ask').classList.contains('on')){endAt(plan());return}
   let B=plan(),now=Date.now();
   {const j=B.findIndex((x,k)=>x.ask&&!(R.ans&&R.ans[k]));if(j>=0&&now>=B[j].a&&(!isFull()||j===R.ends.length)){if(lastI>=0)bells(2);lastI=j;rowTo(j);askOpen(j,B[j].ask);return}}
   endAt(B);
@@ -805,23 +808,23 @@ const mid=(y,k,y0,k0)=>`transform="translate(0 ${(y0+(y-y0)*ease(wv)).toFixed(2)
 const words=h=>wv>0?`<g opacity="${ease(wv).toFixed(3)}">${h}</g>`:'';
 function wordsAt(now){const K=SEC.i+':'+!!SEC.wait,on=now<shownT||now-SEC.at<SEC.fresh,dt=now-wvT;wvT=now;
   if(K!==wvK){wvK=K;wv=on?1:0}else wv=cl(wv+(on?dt/450:-dt/1400));
-  const s=now<shownT;$('run').classList.toggle('shown',s);$('dr').classList.toggle('shown',s);$('dr').classList.toggle('plain',!!PF&&!PF.classList.contains('pre')||$('ask').classList.contains('on'))}
+  const s=now<shownT;$('run').classList.toggle('shown',s);$('dr').classList.toggle('shown',s)}
 /* the next practice, not yet begun */
-const nextUp=()=>{const x=SEC.next,n=signOf(x.n,x.lab);return `<g transform="translate(0 -18) scale(.6)">${S.prog(n,W,0)}</g><text y="20" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(x.lab||x.n)}</text>`+breakWords()};
+const nextUp=()=>{const x=SEC.next,n=signOf(x.n);return `<g transform="translate(0 -18) scale(.6)">${S.prog(n,W,0)}</g><text y="20" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(x.lab||x.n)}</text>`+breakWords()};
 const SIT={
   /* arrive: the bold ring, and a light breathing in the window */
   arrive:(q,t)=>{const b=.5-.5*Math.cos(2*Math.PI*t/10000);return `<circle r="${(6+16*b).toFixed(2)}" fill="${W}" opacity="${(.12+.3*b).toFixed(3)}"/><circle r="32" fill="none" stroke="${W}" stroke-width="5.5"/>`},
   /* open: arrive's ring parted, and nothing in it */
   open:(q,t)=>`<g opacity="${(.86+.14*Math.cos(2*Math.PI*t/10000)).toFixed(3)}">${S.g('open',W)}</g>`,
   /* become: what you're doing, by name, and a bar loading across; a walk's noticings are windows on it (Kevin, Dec 20) */
-  become:(q,t)=>`<g ${mid(-22,.42,SEC.k?-8:0,.6)}>${S.day('become',W,0)}</g>`+words(`<text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+breakWords()+(SEC.k?'':bar(q,0)))+(SEC.k?bar(q,SEC.k):''),
+  become:(q,t)=>`<g ${mid(-22,.42,SEC.k?-8:0,.6)}>${S.day('become',W,0)}</g>`+words(`<text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+breakWords())+(SEC.k?bar(q,SEC.k):''),
   /* notice: open; the bar shows the time to notice, its windows how many, each filled with a tap */
   notice:(q,t)=>`<g ${mid(-24,.42,-6,.6)}>${S.day('notice',W,0)}</g>`+words(`<text text-anchor="middle" font-size="6.2" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${lines(prompt(),28).map((l,i)=>`<tspan x="0" y="${1+i*8}">${esc(l)}</tspan>`).join('')}</text>`)+bar(q,SEC.k,30),
   /* know, name, speak and witness: each its own sign, as its own page draws it, finishing over the minutes and breathing slowly
      (Dec 25; know was a broken ring, wonder a triangle of dots and witness two rings, their signs before Dec 23) */
   know:(q,t)=>own('know',q,t),
-  wonder:(q,t)=>own(signOf('wonder',SEC.lab),q,t)+words(qText()),
-  witness:(q,t)=>{const T=turnsOf('witness',SEC.lab);if(!T)return own('witness',q,t)+words(qText());
+  wonder:(q,t)=>own('witness',q,t)+words(qText()||whichW()),
+  witness:(q,t)=>{const T=turnsOf('witness',SEC.lab);if(!T)return own('witness',q,t)+words(qText()||whichW());
     const F='text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif"',L=(SEC.say||T.w).split(/(?<=\.) /).flatMap(x=>lines(x,33)),
       Q=SEC.asks?lines(SEC.asks,26):T.q?[qNow()]:[],y=Q.length?23+Q.length*8:22,row=(a,y0,h)=>a.map((l,i)=>`<tspan x="0" y="${(y0+i*h).toFixed(1)}">${esc(l)}</tspan>`).join('');
     return `<g ${mid(-20,.78,0,1)}>${own('witness',q,t)}</g>`+words((Q.length?`<text ${F} font-size="6.4" font-style="italic" fill="${W}">${row(Q,20,8)}</text>`:'')+
@@ -833,6 +836,8 @@ const ROOTW={speak:'what is this?',echo:'who am I?',drift:'what is life?'},ROOTT
 function qNow(){if(!SEC||!R)return '';const l=SEC.lab||SEC.n;if(['gaze','name','pour'].includes(l))return '';
   if(R.q!=null&&R.q>=0)return SEVEN[R.q];const t=SEC.n==='witness',T=turnsOf(SEC.n,l);if(T&&T.q)return T.q;return (t?ROOTT:ROOTW)[l]||'what is this?'}
 const qText=()=>{const q=qNow();return q?`<text y="47" text-anchor="middle" font-size="5" font-style="italic" fill="#8e7f69" font-family="-apple-system,Helvetica,sans-serif">${esc(q)}</text>`:''};
+/* those that ask nothing say which one they are */
+const whichW=()=>SEC.lab&&SEC.lab!==SEC.n?`<text y="47" text-anchor="middle" font-size="6.4" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab)}</text>`:'';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* a prompt for each noticing, as notice is now heard, not photographed (Kevin, Dec 20): it moves on with each tap */
 const PROMPTS=['find something you wouldn\'t have noticed if you hadn\'t looked for it.']; /* one prompt, every time (Kevin, Dec 22) */
@@ -842,8 +847,9 @@ function bar(q,k,y=22){const x0=-40,x1=40,x=x0+(x1-x0)*q,m=(R&&R.marks&&R.marks[
   return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`+(q>0?`<line x1="${x0}" y1="${y}" x2="${x.toFixed(2)}" y2="${y}" stroke="${W}" stroke-width="2" stroke-linecap="round"/>`:'')+w}
 let lastL='';
 function sitLoop(){if(SEC)wordsAt(Date.now());if(SEC&&(!PF||PF.classList.contains('pre'))){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=SEC.wait?nextUp():(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
-    /* what's left of this practice, as a countdown (Kevin, Dec 20) */
-    const L=!R?'':SEC.wait?'<button id="rnext">start</button>':mmss(Math.max(0,SEC.z-now));if(L!==lastL){lastL=L;$('rleft').innerHTML=L}}
+    /* how much of this practice has gone, as a bar (Kevin, Dec 26; it was a countdown). Where windows to notice sit on a bar of their own, that's the one */
+    const L=!R||SEC.k&&!SEC.wait?'':SEC.wait?'<button id="rnext">start</button>':'<div id="rbar"><i></i></div>';if(L!==lastL){lastL=L;$('rleft').innerHTML=L}
+    const f=$('rleft').querySelector('i');if(f)f.style.transform=`scaleX(${q.toFixed(4)})`}
   sitRaf=requestAnimationFrame(sitLoop)}
 
 /* a tap during notice (or a walk with noticings) fills the next window */

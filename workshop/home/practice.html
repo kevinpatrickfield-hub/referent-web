@@ -574,7 +574,7 @@ function FADE(p){if(document.body.classList.contains('busy'))return;document.que
 /* the new signs (Dec 23): wonder's three dots in a row, witness's eye. Each fills as the day's 7 are done
    (a dot for each third; the pupil grows), resting grey; the hold lights it, and it stays lit once all 7 are done. false: the old signs */
 const NEWSIGN=true;
-const WEARS=NOW_P==='wonder'?FLOW==='note'?'name':'witness':NOW_P; /* every wonder wears the eye, speak too (Kevin, Dec 26) */ /* name inside a flow wears its own sign, not speak's circles (Kevin, Dec 25) */
+const WEARS=NOW_P==='wonder'?'witness':NOW_P; /* every wonder wears the eye, speak too, and name inside a flow (Kevin, Dec 26) */
 const nsP=()=>{if(window.__nsP!=null)return window.__nsP; /* tests */if(FLOW)return 0;try{if(PFT()||NOW_P==='name'||DWELL1)return Object.values(doneMap(rd())).some(v=>typeof v==='number'&&new Date(v).toDateString()===new Date().toDateString())?1:0; /* field test (Kevin, Dec 24): one done today finishes the sign, as on home */return doneN()/7}catch(e){return 0}};
 const PFT=()=>{try{return window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){return false}};
 function NS(lit){const g=$('nsg');if(!g)return;const p=nsP(),held=lit;if(p>=1)lit=lit>0?Math.max(lit,1-lit/.06):1; /* done today, it rests white: the hold dims it first, then lights it again, so there's always something to see */

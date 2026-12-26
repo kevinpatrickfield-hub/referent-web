@@ -1,4 +1,4 @@
-/* Checks a running flow's quiet pages and its way out: only the sign and the time show, a touch brings the rest back and it goes by itself,
+/* Checks a running flow's quiet pages and its way out: only the sign and its bar are lit, a touch brings the rest back and it goes by itself, the door always says when the flow will be over,
    the words come by themselves at each turn, and the door in the corner asks once, then leaves with nothing kept or counted.
    Run from the repo root, with Playwright installed:
      python3 -m http.server 8765 &   then   node tools/check-leave.js [http://localhost:8765] [copy, workshop unless you name another]
@@ -16,7 +16,7 @@ const CASES={
   full:['dissolve',N=>({t0:N-30*MIN,ends:[N-18*MIN,N-12*MIN]})]};
 async function one(b,k){const [flow,mk,ask]=CASES[k];
   const c=await b.newContext({...devices[k==='become'?'iPhone SE':'iPhone 13'],permissions:['microphone']}),p=await c.newPage();p.on('pageerror',e=>ok(k+': no error on the page',false,e.message));
-  const seen=()=>f.evaluate(()=>({row:+getComputedStyle(document.getElementById('rrow')).opacity,words:wv,time:+getComputedStyle(document.querySelector('#dr b')).opacity}));
+  const seen=()=>f.evaluate(()=>({row:(e=>e?+getComputedStyle(e).opacity:.5)(document.querySelector('#rrow .past')),lines:new Set([...document.querySelectorAll('#rrow .s')].map(e=>Math.round(e.getBoundingClientRect().top))).size,words:wv,bar:document.querySelectorAll('#rbar i').length,time:/^\d+:\d\d[ap]$/.test(document.querySelector('#dr b').textContent)&&+getComputedStyle(document.querySelector('#dr b')).opacity}));
   const shot=async n=>SHOTS&&p.screenshot({path:`${SHOTS}/${k}-${n}.png`});
   await p.goto(BASE+(COPY?'/'+COPY:'')+'/home/');
   await p.evaluate(N=>{localStorage.clear();localStorage.setItem(N+'-vol','1');localStorage.setItem(N+'-research',JSON.stringify({asked:1}));localStorage.setItem(N,JSON.stringify({tester:true,all:true,m49:1,m69:1}))},NAME);
@@ -28,13 +28,15 @@ async function one(b,k){const [flow,mk,ask]=CASES[k];
   if(k==='full'){await p.waitForTimeout(700);await p.frames().find(x=>/practice\.html/.test(x.url())).evaluate(()=>referentStart());
     await p.waitForTimeout(1500);const g=p.frames().find(x=>/practice\.html/.test(x.url()));ok('full: no end inside the practice',!(await g.isVisible('#endBtn')))}
   await p.waitForTimeout(1300);await shot('quiet');let s=await seen();
-  if(k==='turn'){ok('turn: no words before it',s.words===0,s);await p.waitForTimeout(9000);await shot('turn');s=await seen();ok('turn: who speaks shows by itself',s.words===1&&s.row===0,s)}
-  else ok(k+': the row is away',s.row===0&&s.time===0,s);
+  if(k==='turn'){ok('turn: no words before it',s.words===0,s);await p.waitForTimeout(9000);await shot('turn');s=await seen();ok('turn: who speaks shows by itself',s.words===1&&s.row<.7,s)}
+  else ok(k+': the row is dim, and the time is there',s.row<.7&&s.time>.7,s);
+  if(k!=='full')ok(k+': the order fits one line',s.lines===1,s);
+  if(k!=='question'&&k!=='full')ok(k+': a bar once it has begun, none before',s.bar===(k==='waiting'?0:1),s);
   if(k==='become'||k==='waiting'){
     if(k==='become')ok('become: its words are away',s.words===0,s);
     await p.touchscreen.tap(150,250);await p.waitForTimeout(700);await shot('touched');s=await seen();ok(k+': a touch brings the rest back',s.row===1&&s.time===1&&s.words===1,s);
     const o=await f.evaluate(()=>{const r=document.getElementById('rrow').getBoundingClientRect(),d=document.getElementById('dr').getBoundingClientRect();return [r.bottom,d.top]});ok(k+': the row clears the door',o[0]<=o[1],o);
-    await p.waitForTimeout(9300);s=await seen();ok(k+': and it goes by itself',s.row===0,s)}
+    await p.waitForTimeout(9300);s=await seen();ok(k+': and it goes by itself',s.row<.7,s)}
   const v=p.viewportSize(),door=()=>p.touchscreen.tap(v.width-26,v.height-26),on=()=>f.evaluate(()=>document.getElementById('lv').classList.contains('on'));
   await door();await p.waitForTimeout(700);await shot('leave');ok(k+': the door asks',await on());
   await f.tap('#lvNo');await p.waitForTimeout(700);ok(k+': stay goes on',!(await on())&&await f.evaluate(()=>running&&!!st.run));
