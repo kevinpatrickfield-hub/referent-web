@@ -40,7 +40,7 @@ function mkDraw(){const o=mkRoom(),add=D.b.length<MAXB,n=D.b.length+(add?1:0),co
   L.forEach((x,i)=>{const key=x==='add'?x:x.u;live.add(key);let e=els.get(key);const fresh=!e;
     if(fresh){e=document.createElement('button');e.className='bx new'+(x==='add'?' add':'');if(x==='add'){e.setAttribute('aria-label','add a practice');e.innerHTML=DASH+'<span class="pl"></span>'}
       e.onclick=()=>{mkBlur();on_=on_===key?null:key;mkDraw()};els.set(key,e)}
-    const r=Math.floor(i/cols),c=i%cols,k=r===rows-1?n-r*cols:cols,x0=o.x+(o.w-k*bw-(k-1)*gap)/2;
+    const r=Math.floor(i/cols),c=i%cols,k=r===rows-1?n-r*cols:cols,x0=n<2?o.x+(o.w-bw)/2:o.x; /* every row from the left, in the same columns (Kevin, Dec 26) */
     S_(e,{left:px(x0+c*(bw+gap)),top:px(top+r*(bh+gap)),width:px(bw),height:px(bh),'--fs':px(fs),'--sw':(100*Math.min(bw*.74,(bh-fs*3.3)*1.02)/bw).toFixed(1)+'%','--sy':((bh-fs*2.9)/2/bh*100+1).toFixed(1)+'%',
       '--r':i===n-1?0:px(c<k-1?gap-2.6:gap*.55),'--l':c===0&&i?px(gap*.55):0});
     e.classList.toggle('on',on_===key);e.setAttribute('aria-pressed',String(on_===key));

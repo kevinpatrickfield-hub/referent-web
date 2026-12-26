@@ -120,6 +120,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
       <div id="tMoreBox" hidden>
         <button id="tDev"></button>
         <button id="tReal"></button>
+        <button id="tFastF"></button>
         <button id="tOpening"></button>
         <button id="tPlayOpening">play the opening</button>
         <button id="tResearch">research</button>
@@ -168,7 +169,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.43',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.44',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -482,6 +483,7 @@ function render(){try{window.referentOpenInOrder&&window.referentOpenInOrder()}c
   $('pips').querySelectorAll('.pip').forEach(p=>{const k=AT[+p.dataset.i],a=APPS[k],ok=done[k]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[k])});
   $('tDev').textContent=dev()?'unlock everything: on':'unlock everything: off';
   $('tReal').textContent='all open, real time: '+(H.all&&!H.tester?'on':'off');
+  $('tFastF').textContent='fast flows, until you close the app: '+(window.referentFastFlows?'on':'off');
   $('ver').textContent='referent v'+VERSION+' · '+COPYNAME;if(COPYNAME==='workshop'&&!$('wsTag')){const t=document.createElement('div');t.id='wsTag';t.textContent='workshop';document.body.appendChild(t)} /* the workshop says so on its home page, so it's never mistaken for the real app (Dec 23) */$('dev').textContent='dev  v'+VERSION+(COPYNAME==='workshop'?'  workshop':''); /* the version beside dev, so Kevin knows which one he has (Dec 22) */$('build').textContent='v'+VERSION;document.body.classList.toggle('nodev',COPYNAME!=='workshop'&&!H.all&&!H.tester);window.referentVersion='v'+VERSION+' · '+COPYNAME;
   window.referentTester=H.tester;
   bar();if(!FT())try{referentDroplet.top()}catch(e){}
@@ -557,6 +559,10 @@ $('tDev').onclick=()=>setDev(!dev());
    with real timers and the days counted as usual. Only the switches change; nothing recorded is touched */
 function setReal(on){setDev(on);if(on){H.tester=false;save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];const o=frames.orient;if(o)try{o.contentWindow.render()}catch(e){}render()}}
 $('tReal').onclick=()=>setReal(!(H.all&&!H.tester));
+/* fast flows (Kevin, Dec 26: "I need it to be in real time"): a flow runs in real time even with everything unlocked, unless this is switched on
+   for a test. It's never saved, so every launch starts in real time */
+window.referentFastFlows=false;
+$('tFastF').onclick=()=>{window.referentFastFlows=!window.referentFastFlows;const f=frames.flow;if(f){f.remove();delete frames.flow;if(H.open==='flow'){delete H.open;save()}}render()};
 /* the versions, for testing: 3 dots for each practice, the one it's on now filled. A tap sets that version, fresh (its journey not yet begun) */
 const VAPPS=[['become','begin'],['notice','look'],['know','rest'],['wonder','ask']];
 const vGet=id=>{try{const j=JSON.parse(localStorage.getItem('referent-home-'+id))||{};return id==='ask'?(j.ver||1):(j.number||1)}catch(e){return 1}};
