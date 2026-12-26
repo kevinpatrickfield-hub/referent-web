@@ -186,7 +186,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="sched" class="view">
   <div id="shead"><span id="sname"></span></div>
   <div id="sset"><div class="sw" id="wm"><span data-m="speak">aloud</span><span data-m="write">written</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">speak</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="mv"><span data-v="0">walk</span><span data-v="1">stretch</span><span data-v="2">tidy</span></div><div class="sw" id="qq"><span class="on"></span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div>
-  <div id="srows"></div>
+  <div id="srows" data-rows></div>
 </div>
 <div id="when" class="when"></div>
 <div id="pick"><div class="q">starts</div><div id="wheels"><div class="wh" id="hh"></div><div class="wh" id="mm"></div><div class="wh" id="ap"></div></div>
@@ -208,7 +208,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script>
 <script>
-const VERSION='0.28';
+const VERSION='0.29';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -239,10 +239,14 @@ const FLOWS=[
   {n:'wander',t:'',bn:'wander',lay:[[0,1,2]],b:[['wonder',5],['become',10],['notice',3,{k:3}]],wn:['name']} /* one row since Dec 25 (Kevin: just the 3 practices in a row); before, three times over and then know. */ /* (Kevin, Dec 24) name, become, notice, three times, then know: the become a 10-minute walk, or wandering through your own home, called wander; notice three things each time. name 5 and know 10 are first guesses */ /* new (Kevin, Dec 24): notice and become, outside, to get you out. A first version: notice, then a walk, three times, 30 minutes; no line yet */,
   /* meet (Kevin, Dec 26: three witness practices with 5-minute breaks between, as they'd done it in person): always two people, on one phone.
      Speak three times, 30 minutes each, is what they did. To change one, swap its name in wn for another in MEET, below. The name meet is a first guess */
-  {n:'meet',two:1,t:'',lay:[[0,1,2,3,4]],b:[['witness',30],['become',5,{lab:'tea'}],['witness',30],['become',5,{lab:'stretch'}],['witness',30]],wn:['speak','speak','speak']}
+  {n:'meet',two:1,t:'',lay:[[0,1,2,3,4]],b:[['witness',30],['become',5,{lab:'tea'}],['witness',30],['become',5,{lab:'stretch'}],['witness',30]],wn:['speak','speak','speak']},
+  /* between (Kevin, Dec 26: "3 minutes on, 1 minute off", 21 minutes of sitting): 7 arrives with an open minute between each, 27 in all. It's one
+     practice (one:1), so it runs by itself, a single soft bell at each change, and there's no solo or together to choose. open can go in any flow,
+     as ['open',minutes]. The lengths, how many and the name are first guesses, all on this line and in lay, the rows on its page */
+  {n:'between',one:1,arr:1,t:'',lay:[[0,1,2,3,4],[1,2,3],[0,1,2,3,4]],b:rep(7,[['arrive',3]],[['open',1]])}
 ];
 /* the seven, in Kevin's order (Dec 22): each done once, dissolve last. Places in FLOWS stay as they were, so what's saved still points right */
-const ORDER=[0,8,9,4,5]; /* the workshop's four (Kevin, Dec 24): wave (was loom), wander, clear (was settle), dissolve. still · moving, tide, touch grass and labyrinth are hidden (hide:1), kept so they come back easily, and one already begun still finishes */
+const ORDER=[0,8,10,9,4,5]; /* the workshop's four (Kevin, Dec 24): wave (was loom), wander, clear (was settle), dissolve. still · moving, tide, touch grass and labyrinth are hidden (hide:1), kept so they come back easily, and one already begun still finishes */
 /* a flow's blocks, and where its groups break (for as one) */
 /* the practices in rows, at wave's size (Kevin, Dec 24: "way too small"): a long flow breaks into rows, its own (rows:[...])
    or up to 7 a row, stacked upward from above the name. The line and alone · together above make room; only if even that
@@ -427,7 +431,7 @@ function renderPage(){
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
   /* wave says how many of you: 2 or 3 under together (Kevin, Dec 25). Their room is always kept, so nothing moves when they come. p.many: the last chosen */
   {const w=f.n==='wave'&&p.tog>0,m=$('many'),b=$('nmb');m.classList.toggle('no',!w);b.classList.toggle('no',!w&&!f.two);
-    $('who').style.display=m.style.display=f.two?'none':''; /* always two: nothing to choose, only the names */
+    $('who').style.display=m.style.display=f.two||f.one?'none':''; /* meet is always two, with only the names to give; between is the same alone or together */
     $('who').children[1].classList.toggle('on',p.tog>0);$('who').children[1].onclick=()=>{if(!p.tog)p.tog=f.n==='wave'&&p.many||1;save();renderPage()};
     m.innerHTML=MANY.map(([t,l])=>`<span data-v="${t}" class="${t===(p.tog||p.many||1)?'on':''}">${l}</span>`).join('');[...m.children].forEach(e=>e.onclick=()=>{p.tog=p.many=+e.dataset.v;save();renderPage()});
     const N=[...Array(people(p.tog)).keys()];b.textContent=N.some(nameOf)?N.map(i=>nameOf(i)||ABCD[i]).join(' · '):'add names'}
@@ -639,7 +643,7 @@ function step(fresh){
   if(i===lastI&&pk!==lastP){if(pk>=0)chime();lastP=pk}
   if(i!==lastI){lastP=pk;
     /* two bells as each new section begins (not when reopened long after it began) */
-    if((lastI>=0||(!fresh&&now-B[i].a<5000&&i>0))&&!(window.referentTrack&&referentTrack.playing()))rings(2);
+    if((lastI>=0||(!fresh&&now-B[i].a<5000&&i>0))&&!(window.referentTrack&&referentTrack.playing()))FLOWS[R.f].one?chime():rings(2);
     lastI=i;
     rowTo(i);
   }
@@ -709,6 +713,8 @@ const nextUp=()=>{const x=SEC.next,n=signOf(x.n,x.lab);return `<g transform="tra
 const SIT={
   /* arrive: the bold ring, and a light breathing in the window */
   arrive:(q,t)=>{const b=.5-.5*Math.cos(2*Math.PI*t/10000);return `<circle r="${(6+16*b).toFixed(2)}" fill="${W}" opacity="${(.12+.3*b).toFixed(3)}"/><circle r="32" fill="none" stroke="${W}" stroke-width="5.5"/>`},
+  /* open: arrive's ring parted, and nothing in it */
+  open:(q,t)=>`<g opacity="${(.86+.14*Math.cos(2*Math.PI*t/10000)).toFixed(3)}">${S.g('open',W)}</g>`,
   /* become: what you're doing, by name, and a bar loading across; a walk's noticings are windows on it (Kevin, Dec 20) */
   become:(q,t)=>`<g transform="translate(0 -22) scale(.42)">${S.day('become',W,0)}</g><text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+bar(q,SEC.k)+breakWords(),
   /* notice: open; the bar shows the time to notice, its windows how many, each filled with a tap */

@@ -5,9 +5,10 @@
    that used to scroll. */
 (function(){
   const SW=40,FADE=170,FOOT=22;
-  /* the entries: the smallest blocks that fit on a sheet (a list taller than a sheet is opened into its entries) */
+  /* the entries: the smallest blocks that fit on a sheet (a list taller than a sheet is opened into its entries, and one marked data-rows
+     always is: under a heading, a list a little shorter than a sheet didn't fit either, and was hidden whole, leaving the sheet blank) */
   function items(el,dots){const lim=el.clientHeight*.8,out=[];const walk=(c,d)=>{[...c.children].forEach(x=>{if(x===dots||x.offsetHeight<=0)return;
-      if(d<6&&x.offsetHeight>lim&&x.children.length&&!/^(svg|canvas|img|video)$/i.test(x.tagName))walk(x,d+1);else out.push(x)})};walk(el,0);return out}
+      if(d<6&&(x.offsetHeight>lim||x.hasAttribute('data-rows'))&&x.children.length&&!/^(svg|canvas|img|video)$/i.test(x.tagName))walk(x,d+1);else out.push(x)})};walk(el,0);return out}
   function geo(el,dots){const b=el.getBoundingClientRect().top-el.scrollTop;return items(el,dots).map(x=>{const r=x.getBoundingClientRect();return {x,t:r.top-b,b:r.bottom-b}})}
   /* sheet starts: each sheet begins at the first entry that didn't fit whole on the one before */
   const pads=el=>{const c=getComputedStyle(el);return [parseFloat(c.paddingTop)||0,parseFloat(c.paddingBottom)||0]};

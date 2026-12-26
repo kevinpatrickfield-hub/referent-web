@@ -26,6 +26,9 @@ const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-36+72*t,y=-16*M
 const FT2=()=>{try{for(let w=window;;w=w.parent){if(w.referentFT)return !!w.referentFT();if(w.parent===w)return true}}catch(e){return true}};
 const L6=(c,x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="6" stroke-linecap="round" fill="none"/>`;
 const PILL7=(c,x,X,y,f)=>{const h=7;return `<rect x="${x-h}" y="${y-h}" width="${X-x+2*h}" height="${2*h}" rx="${h}" `+(f?`fill="${c}" stroke="${c}" stroke-width="4.5"/>`:`stroke="${c}" stroke-width="4.5" fill="none"/>`)};
+/* open (Kevin, Dec 26): open time inside a flow, with nothing to do in it. Arrive's circle, parted at the top and the bottom, like parentheses with
+   nothing between them. 38 is how wide it's parted, in degrees either side of upright; at 0 it's arrive's circle again */
+const PAREN=(c,r,a=38)=>{const x=(r*Math.sin(a*Math.PI/180)).toFixed(2),y=(r*Math.cos(a*Math.PI/180)).toFixed(2);return P(c,`M${x} -${y}A${r} ${r} 0 0 1 ${x} ${y}M-${x} ${y}A${r} ${r} 0 0 1 -${x} -${y}`)};
 const G={
   what:c=>`<g transform="translate(-29.04 -39.66) scale(0.08298)"><path d="${STONE}" fill="none" stroke="${c}" stroke-width="60.26" stroke-linejoin="round"/></g>`,
   origin:c=>[-90,-30,30,90,150,210].map(d=>L(c,0,0,(32*Math.cos(d*Math.PI/180)).toFixed(2),(32*Math.sin(d*Math.PI/180)).toFixed(2))).join(''),
@@ -33,6 +36,7 @@ const G={
   dims:c=>[-18,0,18].map(y=>L(c,-30,y,-9,y)+L(c,9,y,30,y)).join(''),
   begin:c=>D(c,0,0,10),
   arrive:c=>O(c,0,0,32),
+  open:c=>PAREN(c,32),
   become:c=>FT2()?L6(c,-36,13,16,13)+L6(c,-16,-13,36,-13):L(c,-36,18,12,18)+L(c,-24,0,24,0)+L(c,-12,-18,36,-18), /* 3 lines rising, staggered, so not a menu (Kevin and Tyler, Dec 20) */
   notice:c=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>P(c,`M${30*x} ${10*y}L${30*x} ${30*y}L${10*x} ${30*y}`)).join(''),
   know:c=>KNOW_SHAPE==='triangle'?`<g transform="translate(0 -6)">${DAY.know(c,true)}</g>`:KNOW_SHAPE==='rest'?`<g transform="translate(0 -9)">${DAY.know(c,true)}</g>`:L(c,-38,10,38,10)+D(c,0,-10,11), /* know's sign everywhere follows the rest (Dec 23) */ /* the dot lifted a little off the line (Kevin, Dec 22) */ /* K-c, the dot resting on a line (Kevin, Dec 22) */
@@ -76,6 +80,7 @@ const PILL=(c,x,X,y,f)=>{const h=6;return `<rect x="${x-h}" y="${y-h}" width="${
 const NQ=.8,NK=5/3.8*NQ,NL=KR*.8660254, /* the line as wide as know's triangle, tip to tip (Kevin, Dec 24) */NH=20.5,NR=15,NC=NR-NH,/* the line's depth, the ring's radius and its centre (Kevin, Dec 24: "name still needs to be bigger": the ring was 11.6): the ring and the line stand evenly round the middle, with a clear gap between */ /* NQ: drawn at .8 of Kevin's proportions, so beside the other signs it's a little bigger than before, not much; beside a title the line is thinned to keep them */NM=x=>`<g data-s="name">${x}</g>`;
 const OW=(c,x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
 const DAY={
+  open:c=>PAREN(c,27), /* nothing to finish, so it never fills */
   arrive:(c,d)=>O(c,0,0,27)+(d?D(c,0,0,11.5):''), /* done: a small solid disc inside (Kevin, Dec 23) */
   become:(c,d)=>FT2()?PILL7(c,-33,11,14,d)+PILL7(c,-11,33,-14,d):PILL(c,-32,8,20,d)+PILL(c,-20,20,0,d)+PILL(c,-8,32,-20,d),
   notice:(c,d)=>d?SQC(c,20)+(CENTER!=='none'?SQ_IN(c):''):SQC(c,30,true)+(CENTER==='start'?SQ_IN(c):''), /* collapses: the four corners slide in and close (Kevin, Dec 23) */
@@ -91,6 +96,7 @@ const DAY={
    arrive: the disc grows with each sit; become: a bar fills with each action; notice and know: the corners come in;
    wonder: a dot fills as each part passes; witness: the pupil grows */
 const PROG={
+  open:c=>PAREN(c,27),
   arrive:(c,p)=>O(c,0,0,27)+(p>0?D(c,0,0,11.5*Math.min(1,p)):''),
   become:(c,p)=>{if(FT2()){const n=Math.round(p*2);return PILL7(c,-33,11,14,n>=1)+PILL7(c,-11,33,-14,n>=2)}const n=Math.round(p*3);return PILL(c,-32,8,20,n>=1)+PILL(c,-20,20,0,n>=2)+PILL(c,-8,32,-20,n>=3)},
   notice:(c,p)=>SQC(c,30-10*Math.min(1,p),false),
