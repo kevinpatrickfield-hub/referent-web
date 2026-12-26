@@ -27,13 +27,14 @@ const practice=(q,id,want,ms)=>({want,run:async p=>{const f=await inFrame(p,'pra
 const flow=(n,tog,want,o={})=>({want,run:async p=>{await p.goto(AT+'/flow/index.html?quick');await w(p,800);
   await p.evaluate(([n,tog,day])=>{audio();cur=st.cur=FLOWS.findIndex(f=>f.n===n);const q=pick(cur);q.tog=tog;q.day=day?1:0;begin()},[n,tog,o.day]);
   for(let i=0;i<400;i++){await w(p,500);
-    const s=await p.evaluate(()=>{if($('ask').classList.contains('on'))return R.tog?'go':'talk';return running?'':'end'});
+    const s=await p.evaluate(()=>{if($('ask').classList.contains('on'))return R.tog?'go':'talk';return running&&!R.over?'':'end'});
     if(s==='go'){await w(p,2500);await p.evaluate(()=>$('askGo').click())}
     if(s==='talk'&&!o.left){await p.evaluate(()=>$('askTalk').click());await w(p,2500);await p.evaluate(()=>$('ask').click());await w(p,600)}
     const f=p.frames().find(f=>/practice\.html/.test(f.url()));if(f&&!await p.evaluate(()=>!!(PF&&PF.classList.contains('pre'))))await f.evaluate(()=>{if(typeof running==='undefined')return;if(!running&&!window.__go){window.__go=1;cur=chosenP();unlock();toFlow({touch:1});begin()}else if(running&&cur.open)$('dw').click()}).catch(()=>{});
     if(await p.evaluate(()=>!!(running&&SEC&&SEC.wait))){await w(p,2500);await p.click('#rnext')} /* every practice waits for its start button */
     if(s==='end')break}
-  await w(p,4200)}});
+  await w(p,4200);
+  if(await p.evaluate(()=>!!(running&&R.over))){await p.click('#door');await w(p,300);if(await p.evaluate(()=>running||!!st.run)){bad++;console.log('  FAIL '+n+': the door didn’t finish it')}}}});
 const S={
  dwell:practice('wonder','dwell1','2 c c c c c 2',30000),
  name:practice('name','name','2 c c 2',30000),
