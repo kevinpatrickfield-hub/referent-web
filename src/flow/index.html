@@ -213,7 +213,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script>
 <script>
-const VERSION='0.31';
+const VERSION='0.32';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -233,7 +233,7 @@ const FLOWS=[
   {n:'still · moving',hide:1,t:'stillness gives rise to movement; movement returns to stillness.',b:rep(3,[['become',7],['know',5]])},
   {n:'tide',hide:1,t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',9,{k:3}],['know',10]])},
   {n:'touch grass',hide:1,t:'the ground was here the whole time.',b:[['know',5],['become',20,{touch:1}],['know',5]]}, /* in place of wander (Kevin, Dec 22): 20 minutes outside, phone in your pocket, shoes off if you can; one soft bell halfway, and the words say touch grass (Kevin, Dec 22). Same place and three blocks as wander, so a saved or half-done wander carries on as this */
-  {n:'clear',lay:[[0,1,2,3],[1,2,3],[1,2,3,4]], /* three rows, not five, so its signs can be bigger (Kevin, Dec 26): the first gaze at the left, the last at the right; until then they stood above and below the middle */ t:'muddy water, left still, becomes clear.',b:[['wonder',12],...rep(3,[['become',7],['know',10],['wonder',10]]),['wonder',12]],wn:['gaze','pour','pour','pour','gaze']}, /* gaze first and last, so it is symmetric: gaze, then become, know, pour three times, then gaze; the gazes centred above and below the pours' middle (Kevin, Dec 24) */ /* was settle (Kevin, Dec 24): become, know, pour, three times, then gaze; pour one round (speak 7, quiet 3) */ /* the Zen shape: sits with walking between; stretches with tea */
+  {n:'clear',lay:[[1],[0,1,2],[0,1,2],[0,1,2],[1]],t:'muddy water, left still, becomes clear.',b:[['wonder',12],...rep(3,[['become',7],['know',10],['wonder',10]]),['wonder',12]],wn:['gaze','pour','pour','pour','gaze']}, /* gaze first and last, so it is symmetric: gaze, then become, know, pour three times, then gaze; the gazes centred above and below the pours' middle (Kevin, Dec 24) */ /* was settle (Kevin, Dec 24): become, know, pour, three times, then gaze; pour one round (speak 7, quiet 3) */ /* the Zen shape: sits with walking between; stretches with tea */
   {n:'dissolve',lay:[[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4]],t:'seven ways to wonder, until the one who wonders is gone.',full:1,b:[['wonder',12],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',29],['become',5],['wonder',24],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',12]]}, /* gaze 12 minutes, first and last (Kevin, Dec 23; it was 7) */ /* no arrive (Kevin, Dec 24, evening): straight into gaze; wonder and become in turn, gaze first and last: three rows of five, an even checkerboard */ /* all 7 of wonder's practices in wonder's own order: gaze, name, pour, drift, ask, dwell, echo, then gaze again; become between (Kevin, Dec 22).
    full: each wonder runs the real practice, at its own length (ask's 24 is a guess: it has no timer), and the flow waits for it */
   {n:'labyrinth',hide:1,t:'one way, three times, deeper each time.',wit:true, /* was focus (Kevin, Dec 22) */b:[['witness',20],['become',7],['witness',20],['become',7],['witness',20]]}, /* three witnesses, two becomes between; the only choice is which (Kevin, Dec 21) */
@@ -273,15 +273,15 @@ function seqLay(z){const r=$('rseq');r.style.setProperty('--sz',z+'px');r.style.
   {const rw=[...r.children];const m=Math.max(...rw.map(e=>e.offsetHeight));rw.forEach(e=>e.style.minHeight=m+'px')}} /* every row as tall as the tallest, so the signs fall on an even beat: clear's two gazes sit as far from the pours above as below */
 function waveUp(){const g=$('gobig'),pb=$('pbox');if(!g)return;const r=g.getBoundingClientRect(),cs=getComputedStyle(g).transform;
   if(!r.height)return;let h0=r.height,c0=r.top+r.height/2;if(cs&&cs!=='none'){const m=new DOMMatrix(cs);h0=r.height/m.a;c0=r.top+r.height/2-m.f}
-  const st=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st'))||0,sz=Math.min(104,innerWidth*.245,innerHeight*.14),k=sz/h0,
-    cy=Math.max(st+20,innerHeight*.03)+sz/2; /* the wave, near the top */
+  const st=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st'))||0,sz=Math.min(184,innerWidth*.46,innerHeight*.215),k=sz/h0,
+    cy=Math.max(st+20,innerHeight*.03)+sz*.29; /* the wave, near the top, bigger (Kevin, Dec 26: "I meant the flow sign"). Its square is mostly empty above and below the line, so that isn't given room */
   g.style.setProperty('--ws',k.toFixed(3));g.style.setProperty('--wdy',(cy-c0).toFixed(1)+'px');
-  document.documentElement.style.setProperty('--pt',(cy+sz*.35+14).toFixed(1)+'px')}
+  document.documentElement.style.setProperty('--pt',(cy+sz*.25+12).toFixed(1)+'px')}
 function seqFit(){const r=$('rseq'),pb=$('pbox');waveUp();r.style.translate='';if(!SEQ||!SEQ.rows.length)return;
-  const top=pb.getBoundingClientRect().top+($('pline').offsetHeight||0)+28,W=Math.min(r.clientWidth,innerWidth-28),bot=r.getBoundingClientRect().bottom;
+  const top=pb.getBoundingClientRect().top+($('pline').offsetHeight||0)+28,W=Math.min(r.clientWidth,innerWidth-56),bot=r.getBoundingClientRect().bottom;
   const room=bot-top;let zz=26;
-  for(let z=116;z>=26;z-=2){const g=Math.round(z*(SEQ.cols>3?.1:.14)); /* bigger, close together: a sign leaves room round itself in its own square (Kevin, Dec 26) */if(SEQ.cols*z+(SEQ.cols-1)*g>W)continue;
-    r.style.setProperty('--gap',g+'px');r.style.setProperty('--rg',Math.round(z*.06)+'px');seqLay(z);zz=z;if(r.offsetHeight<=room)break}
+  for(let z=76;z>=26;z-=2){const g=Math.round(z*(SEQ.cols>5?.26:.42));if(SEQ.cols*z+(SEQ.cols-1)*g>W)continue;
+    r.style.setProperty('--gap',g+'px');r.style.setProperty('--rg',Math.round(z*.18)+'px');seqLay(z);zz=z;if(r.offsetHeight<=room)break}
   r.style.translate='0 '+(-Math.max(0,(room-r.offsetHeight)/2)).toFixed(1)+'px'} /* the signs in the middle of their room */
 
 const cellName=(x,lab)=>((x[0]==='wonder'||x[0]==='witness')&&lab&&lab!==x[0])||(x[0]==='become'&&(lab==='wander'||x[2]&&x[2].lab))?esc(lab):''; /* which wonder it is, in small letters under the dots (Kevin, Dec 24: a name, not a new sign); other signs get none */
