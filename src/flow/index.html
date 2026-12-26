@@ -173,8 +173,8 @@ html.emb #pk{font-size:calc(26px*var(--fk1,1));line-height:calc(34px*var(--fk1,1
 #pbox{top:var(--pt,calc(var(--st) + 14vh))!important;height:auto!important;justify-content:flex-start;pointer-events:none!important}
 body.up #pbox{opacity:1}#pline{margin-top:0}
 #pch{position:absolute;left:22px;right:22px;top:calc(var(--ny,66vh) + 84px);display:flex;flex-direction:column;align-items:center;z-index:4}#pch .sw span{padding:8px 0;margin:-4px 0}#pch{pointer-events:none}#pch span,#pch button{pointer-events:auto}body.armed #pch,body.armed #pch *{visibility:hidden!important} /* a hold beside the choices still begins */
-#many{font-variant-numeric:tabular-nums;gap:14px;margin-top:10px}#pch #many span{padding:6px 12px;margin:0;border:0}
-#nmb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;font-size:15px;color:var(--info);background:none;border:0;padding:8px 16px;margin-top:2px;max-width:100%}
+#many{font-variant-numeric:tabular-nums;gap:4px;margin:0}#mrow{display:flex;align-items:center;justify-content:center;margin-top:10px;max-width:100%}#pch #many span{padding:6px 12px;margin:0;border:0}
+#nmb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;font-size:15px;color:var(--info);background:none;border:0;padding:8px 12px;min-width:0;max-width:236px}
 #many,#nmb{transition:opacity .4s ease}#many.no,#nmb.no{opacity:0;pointer-events:none!important}#many.no *{pointer-events:none!important}
 #nms{position:fixed;inset:0;z-index:8;background:#000;display:none;flex-direction:column;align-items:center;padding:calc(var(--st) + 44px) 26px 0}#nms.on{display:flex}#nms .q{font-size:21px}
 #nmF{width:100%;max-width:280px;margin-top:14px}#nmF label{display:flex;align-items:center;gap:16px;border-bottom:1px solid #4c4437}#nmF span{color:var(--info);width:16px}
@@ -186,7 +186,8 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 .ar svg{width:13px;height:24px;overflow:visible}html.emb .ar{top:calc(var(--ny,66vh) + 17px*var(--fk1,1) - 32px)}
 .gh,.gh *{pointer-events:none!important}
 #sset{display:flex;flex-direction:column;align-items:center;gap:14px;margin:6px 0 18px}#sset>*{margin-top:0}
-@media (max-height:720px){#pch{top:calc(var(--ny,66vh) + 74px)}#nmb{max-width:236px}} /* a short screen: the choices closer, clear of the corners */
+@media (max-height:720px){#pch{top:calc(var(--ny,66vh) + 74px)}} /* a short screen: the choices closer, clear of the corners */
+@media (max-height:600px){#pch{top:calc(var(--ny,66vh) + 54px)}#mrow{margin-top:2px}}
 #rseq i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.21)} /* wander's walk: its name as close under the bars as wonder's names under its dots */
 #rseq i.nm:not(:empty),#rseq .rw:has(i.nm) i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.1)} /* name's sign ends in a line, lower than wonder's dots, so its word sits lower, clear of it (Kevin, Dec 25), and a become beside it keeps level; together, the same under the eye */
 #rseq .rw{column-gap:var(--gap,16px)}#rseq{gap:var(--rg,6px)}
@@ -198,7 +199,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
   <div id="go"><div class="big" id="gobig"></div></div>
   <div id="pbox"><div id="pline"></div><div id="seq"></div><div id="total"></div></div>
   <div id="pch"><div id="sizes"></div>
-    <div class="sw" id="who"><span data-v="0">solo</span><span data-v="1">together</span></div><div class="sw" id="many"></div><button id="nmb"></button></div>
+    <div class="sw" id="who"><span data-v="0">solo</span><span data-v="1">together</span></div><div id="mrow"><div class="sw" id="many"></div><button id="nmb"></button></div></div>
   <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
   <button class="ar" id="prv" aria-label="the flow before"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M11.5 1.5L1.5 12L11.5 22.5" fill="none" stroke="#8e7f69" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button class="ar" id="nxt" aria-label="the next flow"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M1.5 1.5L11.5 12L1.5 22.5" fill="none" stroke="#8e7f69" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -237,9 +238,9 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="name"></div>
 <div id="out" aria-label="home"></div>
 <div id="cover"></div>
-<script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script>
+<script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script>
 <script>
-const VERSION='0.41';
+const VERSION='0.42';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -281,7 +282,7 @@ const ORDER=[0,8,10,9,4,5]; /* the workshop's four (Kevin, Dec 24): wave (was lo
 /* a flow's blocks, and where its groups break (for as one) */
 /* the practices in rows, at wave's size (Kevin, Dec 24: "way too small"): a long flow breaks into rows, its own (rows:[...])
    or up to 7 a row, stacked upward from above the name. The line and alone · together above make room; only if even that
-   can't fit do the signs get smaller, never below 28 */
+   can't fit do the signs get smaller, never below 18 */
 /* the practices on a grid (Kevin, Dec 24: "as if they're on a grid", so the units of a flow show). Each kind of practice
    keeps its own column, in the order it first comes; a new row starts whenever the column goes back (clear: become, know,
    wonder, three times, and its last gaze under the wonders). A flow can say grid:{lead,cols} instead: dissolve's noticing
@@ -306,7 +307,7 @@ function waveUp(){const g=$('gobig'),pb=$('pbox');if(!g)return;const r=g.getBoun
 function seqFit(){const r=$('rseq'),pb=$('pbox');waveUp();r.style.translate='';if(!SEQ||!SEQ.rows.length)return;
   const top=pb.getBoundingClientRect().top+($('pline').offsetHeight||0)+28,W=Math.min(r.clientWidth,innerWidth-56),bot=r.getBoundingClientRect().bottom;
   const room=bot-top;let zz=26;
-  for(let z=76;z>=26;z-=2){const g=Math.round(z*(SEQ.cols>5?.26:.42));if(SEQ.cols*z+(SEQ.cols-1)*g>W)continue;
+  for(let z=76;z>=18;z-=2){const g=Math.round(z*(SEQ.cols>5?.26:.42));if(SEQ.cols*z+(SEQ.cols-1)*g>W)continue;
     r.style.setProperty('--gap',g+'px');r.style.setProperty('--rg',Math.round(z*.18)+'px');seqLay(z);zz=z;if(r.offsetHeight<=room)break}
   r.style.translate='0 '+(-Math.max(0,(room-r.offsetHeight)/2)).toFixed(1)+'px'} /* the signs in the middle of their room */
 
@@ -407,7 +408,6 @@ function renderList(){
     `<div id="compose">compose</div>`;
   $('list').querySelectorAll('.it').forEach(e=>e.onclick=()=>openFlow(+e.dataset.i));
 }
-const w0=f=>f.n==='wave'||!!f.mine; /* whose together can be three */
 function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L=shown(f,b,labels(f,b));
   $('sname').innerHTML='<b>‹</b>'+esc(f.n+(f.sizes?' · '+f.sizes[p.size].n:''));
   const st=startAt(p)||Date.now();
@@ -476,10 +476,10 @@ function renderPage(){
   if(p.mv==null)p.mv=0;
   [['who','tog'],['pace','day'],['wp','wp'],['mv','mv']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
-  /* wave says how many of you: 2 or 3 under together (Kevin, Dec 25). Their room is always kept, so nothing moves when they come. p.many: the last chosen */
-  {const w=f.n==='wave'&&p.tog>0||!!f.two||!!(f.mine&&p.tog&&f.b.some(x=>x[2].w&&MEET(2)[x[2].w])),m=$('many'),b=$('nmb');m.classList.toggle('no',!w);b.classList.toggle('no',!w);
-    $('who').style.display=f.two||f.one?'none':'';m.style.display=f.one?'none':'';$('chg').classList.toggle('nr',w); /* meet is always together, two or three, with their names to give; between is the same alone or together */
-    $('who').children[1].classList.toggle('on',p.tog>0);$('who').children[1].onclick=()=>{if(!p.tog)p.tog=w0(f)&&p.many||1;save();renderPage()};
+  /* how many of you: 2 or 3 under together (Kevin, Dec 25, for wave; every flow since Dec 26). Their room is always kept, so nothing moves when they come. p.many: the last chosen */
+  {const w=!f.one&&p.tog>0,m=$('many'),b=$('nmb');m.classList.toggle('no',!w);b.classList.toggle('no',!w);
+    $('who').style.display=f.two||f.one?'none':'';m.style.display=f.one?'none':''; /* meet is always together, two or three, with their names to give; between is the same alone or together */
+    $('who').children[1].classList.toggle('on',p.tog>0);$('who').children[1].onclick=()=>{if(!p.tog)p.tog=p.many||1;save();renderPage()};
     m.innerHTML=MANY.map(([t,l])=>`<span data-v="${t}" class="${t===(p.tog||p.many||1)?'on':''}">${l}</span>`).join('');[...m.children].forEach(e=>e.onclick=()=>{p.tog=p.many=+e.dataset.v;save();renderPage()});
     const N=[...Array(people(p.tog)).keys()];b.textContent=N.some(nameOf)?N.map(i=>nameOf(i)||ABCD[i]).join(' · '):'add names'}
   /* together matters only where there is wonder to swap for witness */
@@ -653,7 +653,25 @@ const MEET=n=>n>2?{
   speak:TOG.ask, /* as wave's receive: eye contact, 7 minutes each, twice round, eye contact */
   follow:{get steps(){return [one(0,1,'what is alive for you?'),one(1,1,'what is alive for you?'),...rep(3,[one(0,2,FEEL),one(0,2,SAY),one(1,2,FEEL),one(1,2,SAY)]),
     one(0,1,'what is alive for you now?'),one(1,1,'what is alive for you now?'),[2,'silence.']]}}};
-const turnsOf=(n,lab)=>R&&(FLOWS[R.f].two||FLOWS[R.f].mine)&&n==='witness'?MEET(people(R.tog))[lab]:R&&R.tog&&n==='witness'&&FLOWS[R.f].n==='wave'?(R.tog>2?TOGN(R.tog):TOG)[lab]:null;
+/* every other wonder done together inside a flow has turns too (Kevin, Dec 26: "so that all the witnesses work and all the flows work"): the same turns as
+   on its own page (practice.html), fitted to the minutes it has here (m), for n people. Until then dissolve, clear and wander together said only its name */
+const ASKQ=["what is something far away?","what are you doing right now?","what is something near?","what are you holding?","what do you hear?","who is on your mind?","what is moving?","what do you want right now?","what is still?","what are you carrying today?","what is touching you?","what do you feel in your body?","where is your breath?","what notices the thinking?","what is this?"];
+const GUIDE={
+  gaze:()=>({w:EYES}),
+  name:(m,n)=>n>2?TOGN(n).name:TOG.name,
+  speak:(m,n)=>({q:'what is another?',steps:turnSteps(n,2,(m-2)/(2*n))}),
+  pour:(m,n)=>{const r=m>=20?2:1;return {steps:Array.from({length:r*n},(_,k)=>[m/(r*n),says(k%n,n)])}},
+  drift:(m,n)=>{const r=n>2?2:3,e=m/(r*n);return {q:'who is in control?',steps:Array.from({length:r*n},(_,k)=>[[e-1,says(k%n,n)],[1,'silence.']]).flat()}},
+  ask:(m,n)=>{const c=Math.min(15,Math.max(2,Math.round(m/n)));return {steps:Array.from({length:c},(_,i)=>[...Array(n).keys()].map(k=>[m/(c*n),says(k,n),ASKQ[Math.round(i*14/(c-1))]])).flat()}},
+  echo:(m,n)=>{const d=n>2?4:5,t=d*(d+1)/2*n,who=i=>nameOf(i)||(n===2?'partner ':'')+ABCD[i];return {q:'what do I desire?',steps:Array.from({length:d*n},(_,i)=>[(d-i%d)*m/t,i%d?who(i%n)+' says back what they heard.':says(i%n,n)])}},
+  follow:(m,n)=>({steps:MEET(n).follow.steps.map(([a,...x])=>[a*m/30,...x])})
+};
+/* alone, in a flow that doesn't run the real practice: pour is 7 aloud and 3 silent, as on its own page; the others are one turn, as long as the practice */
+const ALONE={pour:m=>({steps:Array.from({length:Math.max(1,Math.round(m/10))},()=>[[7*m/10/Math.max(1,Math.round(m/10)),'keep going, without stopping.'],[3*m/10/Math.max(1,Math.round(m/10)),'silence.']]).flat()}),
+  ...Object.fromEntries(['speak','ask','drift','echo'].map(k=>[k,m=>({steps:[[m,'']]})]))};
+const turnsOf=(n,lab,m)=>{if(!R)return null;const f=FLOWS[R.f],k=people(R.tog);if(n==='wonder')return ALONE[lab]?ALONE[lab](m):null;if(n!=='witness')return null;
+  return f.n==='wave'?(k>2?TOGN(k):TOG)[lab]:(f.two||f.mine)&&MEET(k)[lab]||(GUIDE[lab]?GUIDE[lab](m,k):null)};
+const isTurn=x=>x!==EYES&&!/^(silence|eyes closed)/.test(x); /* a part of a practice when someone speaks */
 /* while stretching: who speaks first, or who still needs a letter */
 const whoNext=n=>{const free=[...ABCD].slice(0,n).filter((_,i)=>!nameOf(i));if(!free.length)return 'next, '+nameOf(0)+' speaks first.';
   return 'choose who is '+(n===2?'partner '+free[0]:andAll(free))+', for what’s next.'};
@@ -680,7 +698,7 @@ const again=(n,every,k)=>Array.from({length:n*(QUICK?1:k)},(_,i)=>Math.floor(i/n
 const lastN=()=>{const D=R.only!=null&&dayOn(R.f);return !D||nextJ({...D,done:{...D.done,[R.only]:1}},blocks(FLOWS[R.f],D.size,D.tog).b.length)<0?3:2}; /* a flow through the day closes with 3 only at its last */
 const tail=last=>({at:last?again(lastN(),10,6):again(2,60,4),pad:15});
 /* the soft chimes inside a practice: a new turn, or halfway through touch grass */
-function softIn(s){const T=turnsOf(s.n,s.lab),out=[];let a=0;if(T&&T.steps)T.steps.slice(0,-1).forEach(x=>{a+=x[0]*MIN/1000;out.push(a)});if(s.touch)out.push((s.z-s.a)/2000);return out}
+function softIn(s){const T=turnsOf(s.n,s.lab,s.m),out=[];let a=0;if(T&&T.steps)T.steps.slice(0,-1).forEach(x=>{a+=x[0]*MIN/1000;out.push(a)});if(s.touch)out.push((s.z-s.a)/2000);return out}
 const trackOf=(B,j)=>[B[j].m*MIN,{...tail(j===B.length-1),soft:softIn(B[j])}];
 function trackFor(j,a){const B=plan(),s=B[j];quiet();if(!s||s.full||s.ask)return;
   try{referentTrack.load(...trackOf(B,j));TR=a;if(!referentTrack.start(Math.max(0,Date.now()-a)/1000,()=>{TR=null}))TR=null}catch(e){TR=null}}
@@ -760,13 +778,13 @@ function step(fresh){
   if(i<0){const z=B[B.length-1].z;arrived(now-z<5000,z);return}
   /* a walk with noticings: a soft chime, and notice's sign for 30 seconds, k times spread through the walk */
   const s=B[i],pk=-1; /* the walk's noticings are windows on its bar now, not prompts (Kevin, Dec 20) */
-  SEC={n:s.n,a:s.a,z:s.z,i,k:s.n==='notice'?(s.k||1):s.k,lab:s.lab,at:s.a,fresh:Math.min(15000,(s.z-s.a)/3)}; /* at, fresh: when its words were last new, and for how long they show by themselves */
-  {const T=turnsOf(s.n,s.lab);if(T&&T.steps){let k=0,a=s.a;while(k<T.steps.length-1&&now>=a+T.steps[k][0]*MIN)a+=T.steps[k++][0]*MIN;
-    const late=now-a,key=i+':'+k;SEC.say=T.steps[k][1];SEC.asks=T.steps[k][2];SEC.at=a;SEC.fresh=Math.min(15000,T.steps[k][0]*MIN/3); /* who speaks shows by itself at each turn, then goes */
+  SEC={n:s.n,m:s.m,a:s.a,z:s.z,i,k:s.n==='notice'?(s.k||1):s.k,lab:s.lab};
+  {const T=turnsOf(s.n,s.lab,s.m);if(T&&T.steps){let k=0,a=s.a;while(k<T.steps.length-1&&now>=a+T.steps[k][0]*MIN)a+=T.steps[k++][0]*MIN;
+    const late=now-a,key=i+':'+k;SEC.say=T.steps[k][1];SEC.asks=T.steps[k][2];SEC.turn=isTurn(SEC.say)?[a,a+T.steps[k][0]*MIN]:null;
     if(k>0&&R.turn!==key){R.turn=key;st.run=R;save();if(late<5000&&!tracked())chime()}}}
   /* touch grass: one soft bell halfway; for a while the words say touch grass */
   if(s.touch){const mid=s.a+(s.z-s.a)/2,key=(R.only!=null?R.only:i)+':'+R.t0;if(now>=mid){R.touched=R.touched||{};if(!R.touched[key]){R.touched[key]=1;st.run=R;save();if(now-mid<5000&&!tracked())chime()}
-    const f=Math.min(30000,(s.z-s.a)/4);if(now<mid+f){SEC.lab='touch grass';SEC.at=mid;SEC.fresh=f}}}
+    const f=Math.min(30000,(s.z-s.a)/4);if(now<mid+f){SEC.lab='touch grass'}}}
   if(i===lastI&&pk!==lastP){if(pk>=0)chime();lastP=pk}
   if(i!==lastI){lastP=pk;
     /* two bells as each new section begins (not when reopened long after it began) */
@@ -824,44 +842,43 @@ const W=INK,G=GREY,cl=v=>Math.max(0,Math.min(1,v));
 const lines=(t,n)=>t.split(' ').reduce((a,w)=>{const l=a[a.length-1];if(l&&(l+' '+w).length<=n)a[a.length-1]=l+' '+w;else a.push(w);return a},[]);
 const own=(n,q,t)=>`<g opacity="${(.86+.14*Math.cos(2*Math.PI*t/10000)).toFixed(3)}">${S.prog(n,W,q)}</g>`;
 /* under a break, and under the practice waiting after it: who speaks next */
-function breakWords(){const L=[];if(R&&R.tog&&(FLOWS[R.f].two||FLOWS[R.f].n==='wave'&&SEC.lab==='stretch'))L.push([whoNext(people(R.tog)),'#ad9c81']);
+function breakWords(){const L=[];const f=R&&FLOWS[R.f],j=SEC.i+1,x=R&&(R.tog||f.two)&&SEC.n==='become'&&blocks(f,R.size,R.tog).b[j],T=x&&turnsOf(x[0],labels(f,blocks(f,R.size,R.tog).b)[j],x[1]);
+  if(T&&T.steps&&T.steps.some(t=>isTurn(t[1])))L.push([whoNext(people(R.tog)),'#ad9c81']);
   return L.map(([x,c],i)=>`<text y="${36+i*9}" text-anchor="middle" font-size="5.6" fill="${c}" font-family="-apple-system,Helvetica,sans-serif">${esc(x)}</text>`).join('')}
-/* wv: how much the words show, 0 to 1. As they go, the sign moves to the middle and grows; mid(): from where it sits above its words, to there */
-let wv=1,wvK='',wvT=0;
-const mid=(y,k,y0,k0)=>`transform="translate(0 ${(y0+(y-y0)*ease(wv)).toFixed(2)}) scale(${(k0+(k-k0)*ease(wv)).toFixed(3)})"`,ease=v=>v*v*(3-2*v);
-const words=h=>wv>0?`<g opacity="${ease(wv).toFixed(3)}">${h}</g>`:'';
-function wordsAt(now){const K=SEC.i+':'+!!SEC.wait,on=now<shownT||now-SEC.at<SEC.fresh,dt=now-wvT;wvT=now;
-  if(K!==wvK){wvK=K;wv=on?1:0}else wv=cl(wv+(on?dt/450:-dt/1400));
-  const s=now<shownT;$('run').classList.toggle('shown',s);$('dr').classList.toggle('shown',s)}
+/* every practice keeps its sign and its name on the page while it runs, where they were above start; where it has something to say, both sit a little higher
+   and it speaks under them (Kevin, Dec 26: "it should show gaze when you're on that page"). upV: how high, 0 to 1 */
+let upV=0,upT=0;
+function rise(on){const now=Date.now(),k=(upT&&now-upT<500?now-upT:0)/500;upT=now;upV=cl(upV+(on?k:-k));return upV*upV*(3-2*upV)}
+const TX=`text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif"`,
+  face=(sign,name,up)=>{const u=rise(up);return `<g transform="translate(0 ${(-18-13*u).toFixed(2)}) scale(${(.6-.08*u).toFixed(3)})">${sign}</g><text y="${(20-19*u).toFixed(2)}" ${TX} font-size="${(9-2*u).toFixed(2)}" fill="${W}">${esc(name)}</text>`},
+  under_=(Q,L,y=14)=>{const row=(a,h)=>a.map(l=>{const t=`<tspan x="0" y="${y.toFixed(1)}">${esc(l)}</tspan>`;y+=h;return t}).join('');return (Q.length?`<text ${TX} font-size="6" font-style="italic" fill="#8e7f69">${row(Q,7.6)}</text>`:'')+(y+=Q.length?2.4:0,L.length?`<text ${TX} font-size="5.6" fill="${W}">${row(L,7.4)}</text>`:'')};
+/* what a practice is called here: wave's second wonder is ask underneath, speak alone and receive together */
+const called=(n,lab)=>{const f=R&&FLOWS[R.f];return f&&n==='witness'&&(f.n==='wave'&&lab==='ask'||f.mine&&!f.two&&lab==='speak')?'receive':f&&f.n==='wave'&&n==='wonder'&&lab==='ask'?'speak':lab||n};
+function wordsAt(now){const s=now<shownT;$('run').classList.toggle('shown',s);$('dr').classList.toggle('shown',s)}
 /* the next practice, not yet begun */
-const nextUp=()=>{const x=SEC.next,n=signOf(x.n);return `<g transform="translate(0 -18) scale(.6)">${S.prog(n,W,0)}</g><text y="20" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(x.lab||x.n)}</text>`+breakWords()};
+const nextUp=()=>{upV=upT=0;const x=SEC.next,n=signOf(x.n);return `<g transform="translate(0 -18) scale(.6)">${S.prog(n,W,0)}</g><text y="20" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(called(x.n,x.lab))}</text>`+breakWords()};
+const breath=t=>(.86+.14*Math.cos(2*Math.PI*t/10000)).toFixed(3);
 const SIT={
-  /* arrive: the bold ring, and a light breathing in the window */
-  arrive:(q,t)=>{const b=.5-.5*Math.cos(2*Math.PI*t/10000);return `<circle r="${(6+16*b).toFixed(2)}" fill="${W}" opacity="${(.12+.3*b).toFixed(3)}"/><circle r="32" fill="none" stroke="${W}" stroke-width="5.5"/>`},
+  /* arrive: its ring, and a light breathing in the window */
+  arrive:(q,t)=>{const b=.5-.5*Math.cos(2*Math.PI*t/10000);return face(`<g transform="scale(.844)"><circle r="${(6+16*b).toFixed(2)}" fill="${W}" opacity="${(.12+.3*b).toFixed(3)}"/><circle r="32" fill="none" stroke="${W}" stroke-width="5.5"/></g>`,'arrive')},
   /* open: arrive's ring parted, and nothing in it */
-  open:(q,t)=>`<g opacity="${(.86+.14*Math.cos(2*Math.PI*t/10000)).toFixed(3)}">${S.g('open',W)}</g>`,
-  /* become: what you're doing, by name, and a bar loading across; a walk's noticings are windows on it (Kevin, Dec 20) */
-  become:(q,t)=>`<g ${mid(-22,.42,SEC.k?-8:0,.6)}>${S.day('become',W,0)}</g>`+words(`<text y="6" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||'become')}</text>`+breakWords())+(SEC.k?bar(q,SEC.k):''),
+  open:(q,t)=>face(`<g opacity="${breath(t)}">${S.g('open',W)}</g>`,'open'),
+  /* become: what you're doing, by name; a walk's noticings are windows on a bar (Kevin, Dec 20) */
+  become:q=>face(S.day('become',W,0),SEC.lab||'become',!!SEC.k)+(SEC.k?bar(q,SEC.k,40):breakWords()),
   /* notice: open; the bar shows the time to notice, its windows how many, each filled with a tap */
-  notice:(q,t)=>`<g ${mid(-24,.42,-6,.6)}>${S.day('notice',W,0)}</g>`+words(`<text text-anchor="middle" font-size="6.2" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${lines(prompt(),28).map((l,i)=>`<tspan x="0" y="${1+i*8}">${esc(l)}</tspan>`).join('')}</text>`)+bar(q,SEC.k,30),
-  /* know, name, speak and witness: each its own sign, as its own page draws it, finishing over the minutes and breathing slowly
-     (Dec 25; know was a broken ring, wonder a triangle of dots and witness two rings, their signs before Dec 23) */
-  know:(q,t)=>own('know',q,t),
-  wonder:(q,t)=>own('witness',q,t)+words(qText()||whichW()),
-  witness:(q,t)=>{const T=turnsOf('witness',SEC.lab);if(!T)return own('witness',q,t)+words(qText()||whichW());
-    const F='text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif"',L=(SEC.say||T.w).split(/(?<=\.) /).flatMap(x=>lines(x,33)),
-      Q=SEC.asks?lines(SEC.asks,26):T.q?[qNow()]:[],y=Q.length?23+Q.length*8:22,row=(a,y0,h)=>a.map((l,i)=>`<tspan x="0" y="${(y0+i*h).toFixed(1)}">${esc(l)}</tspan>`).join('');
-    return `<g ${mid(-20,.78,0,1)}>${own('witness',q,t)}</g>`+words((Q.length?`<text ${F} font-size="6.4" font-style="italic" fill="${W}">${row(Q,20,8)}</text>`:'')+
-      `<text ${F} font-size="5.6" fill="${W}">${row(L,y,7.6)}</text>`)}
+  notice:q=>face(S.day('notice',W,0),'notice',true)+under_([],lines(prompt(),28))+bar(q,SEC.k,43),
+  know:(q,t)=>face(own('know',q,t),'know'),
+  wonder:(q,t)=>wonders(q,t),witness:(q,t)=>wonders(q,t)
 };
+/* a wonder, alone or together: its question, who speaks now, and inside the eye how long they have */
+function wonders(q,t){const T=turnsOf(SEC.n,SEC.lab,SEC.m),ask=SEC.asks||(SEC.n==='wonder'||!T||T.q?qNow():''),L=T?(T.steps?SEC.say:T.w)||'':'',Q=ask?lines(ask,26):[];
+  const f=SEC.turn?1-(Date.now()-SEC.turn[0])/(SEC.turn[1]-SEC.turn[0]):null;
+  return face(own('witness',f==null&&SEC.lab==='gaze'?q:0,t)+referentRing(f),called(SEC.n,SEC.lab),!!(Q.length||L))+under_(Q,L?L.split(/(?<=\.) /).flatMap(x=>lines(x,33)):[])}
 /* the 7 root questions, as wonder and witness have them (Kevin, Dec 21); gaze, name and pour ask nothing */
 const SEVEN=['what is this?','who am I?','who is in control?','what is life?','what is another?','where am I from?','what do I desire?'];
 const ROOTW={speak:'what is this?',echo:'who am I?',drift:'what is life?'},ROOTT={speak:'what is another?',echo:'what do I desire?',drift:'who is in control?',follow:'where am I from?'};
 function qNow(){if(!SEC||!R)return '';const l=SEC.lab||SEC.n;if(['gaze','name','pour'].includes(l))return '';
-  if(R.q!=null&&R.q>=0)return SEVEN[R.q];const t=SEC.n==='witness',T=turnsOf(SEC.n,l);if(T&&T.q)return T.q;return (t?ROOTT:ROOTW)[l]||'what is this?'}
-const qText=()=>{const q=qNow();return q?`<text y="47" text-anchor="middle" font-size="5" font-style="italic" fill="#8e7f69" font-family="-apple-system,Helvetica,sans-serif">${esc(q)}</text>`:''};
-/* those that ask nothing say which one they are */
-const whichW=()=>SEC.lab&&SEC.lab!==SEC.n?`<text y="47" text-anchor="middle" font-size="6.4" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab)}</text>`:'';
+  if(R.q!=null&&R.q>=0)return SEVEN[R.q];const t=SEC.n==='witness',T=turnsOf(SEC.n,l,SEC.m);if(T&&T.q)return T.q;return (t?ROOTT:ROOTW)[l]||'what is this?'}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* a prompt for each noticing, as notice is now heard, not photographed (Kevin, Dec 20): it moves on with each tap */
 const PROMPTS=['find something you wouldn\'t have noticed if you hadn\'t looked for it.']; /* one prompt, every time (Kevin, Dec 22) */
@@ -872,14 +889,10 @@ function bar(q,k,y=22){const x0=-40,x1=40,x=x0+(x1-x0)*q,m=(R&&R.marks&&R.marks[
 let lastL='';
 /* a real practice while it runs: the eye and its name as they were above start, in the same place; where the practice says something, both sit a little
    higher, and it speaks under them */
-let upV=0,upT=0;
 const pracQ=()=>{const a=R.pa||SEC.a;return cl((Date.now()-a)/Math.max(1,SEC.z-a))};
-/* inside the eye, how long you have left to speak: a ring that runs down over each turn, and starts full with the next (Kevin, Dec 26: "you need to know how
-   long you're going to speak"). The bar below is the whole practice, and fills */
-function turnRing(){let f=null;try{f=PF.contentWindow.referentTurn()}catch(e){}if(f==null)return '';const r=14,c=2*Math.PI*r;
-  return `<circle r="${r}" fill="none" stroke="#3a3429" stroke-width="4"/><circle r="${r}" fill="none" stroke="${W}" stroke-width="4" stroke-dasharray="${(c*f).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90) scale(1 -1)"/>`}
-function pracEye(){const now=Date.now(),k=(upT&&now-upT<500?now-upT:0)/500;upT=now;upV=cl(upV+(SEC.lab==='gaze'?-k:k));const u=upV*upV*(3-2*upV);
-  $('rsit').innerHTML=`<g transform="translate(0 ${(-18-13*u).toFixed(2)}) scale(${(.6-.08*u).toFixed(3)})">${own('witness',SEC.lab==='gaze'?pracQ():0,now-(R.pa||now))}${turnRing()}</g><text y="${(20-19*u).toFixed(2)}" text-anchor="middle" font-size="${(9-2*u).toFixed(2)}" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(SEC.lab||SEC.n)}</text>`}
+/* inside the eye, how long you have left to speak: runlook.js draws it. The bar below is the whole practice, and fills */
+const turnRing=()=>{let f=null;try{f=PF.contentWindow.referentTurn()}catch(e){}return referentRing(f)};
+function pracEye(){const g=SEC.lab==='gaze';$('rsit').innerHTML=face(own('witness',g?pracQ():0,Date.now()-(R.pa||Date.now()))+turnRing(),SEC.lab||SEC.n,!g)}
 /* tells its page where things go, in its own measure: it's 360 wide, made bigger to fit the screen */
 function pracLook(y){let d,w;try{d=PF.contentDocument.documentElement;w=PF.contentWindow.referentWrites()}catch(e){return}
   const k=innerWidth/360,r=$('rbig').getBoundingClientRect(),a=r.top+r.height*.565,key=[y,a,w].join();if(PF.dataset.k===key)return;PF.dataset.k=key;

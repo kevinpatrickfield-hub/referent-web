@@ -26,7 +26,7 @@ const practice=(q,id,want,ms)=>({want,run:async p=>{const f=await inFrame(p,'pra
   for(let t=0;t<ms;t+=1500){await w(p,1500);await f.evaluate(()=>{const s=seq[idx];if(running&&cur.open&&s&&s.kind!=='quiet')$('dw').click()});if(await f.evaluate(()=>!running))break}await w(p,500)}});
 const flow=(n,tog,want,o={})=>({want,run:async p=>{await p.goto(AT+'/flow/index.html?quick');await w(p,800);
   await p.evaluate(([n,tog,day])=>{audio();cur=st.cur=FLOWS.findIndex(f=>f.n===n);const q=pick(cur);q.tog=tog;q.day=day?1:0;begin()},[n,tog,o.day]);
-  for(let i=0;i<400;i++){await w(p,500);
+  for(let i=0;i<900;i++){await w(p,500);
     const s=await p.evaluate(()=>{if($('ask').classList.contains('on'))return R.tog?'go':'talk';return running&&!R.over?'':'end'});
     if(s==='go'){await w(p,2500);await p.evaluate(()=>$('askGo').click())}
     if(s==='talk'&&!o.left){await p.evaluate(()=>$('askTalk').click());await w(p,2500);await p.evaluate(()=>$('ask').click());await w(p,600)}
@@ -53,6 +53,9 @@ const S={
  'wave-two':flow('wave',1,'3 '+'2 '.repeat(11)+'c c c c c 2 2 3'),
  'wave-three':flow('wave',3,'3 '+'2 '.repeat(11)+'c c c c c c c c c c 2 2 3'),
  'wave-four':flow('wave',4,'3 '+'2 '.repeat(11)+'c '.repeat(13)+'2 2 3'),
+ 'clear-alone':flow('clear',0,'3 '+'2 '.repeat(6)+'2 c 2 2 2 2 2 2 c 2 2 2 2 2 2 c 2 2 3'),
+ 'clear-two':flow('clear',1,'3 '+'2 '.repeat(6)+'2 c 2 2 2 2 2 2 c 2 2 2 2 2 2 c 2 2 3'),
+ 'dissolve-three':flow('dissolve',3,'3 '+'2 '.repeat(9)+'c '.repeat(5)+'2 2 2 2 '+'c '.repeat(11)+'2 2 2 2 '+'c '.repeat(23)+'2 2 2 2 '+'c '.repeat(7)+'2 2 2 2 '+'c '.repeat(11)+'2 2 2 2 3'),
  wander:flow('wander',0,'3 2 2 2 2 2 3'),
  meet:flow('meet',1,'3 2 c c c c c 2 2 2 2 c c c c c 2 2 2 2 c c c c c 3'),
  between:flow('between',0,'3 '+'2 '.repeat(25)+'3'),
