@@ -5,7 +5,8 @@
    referentWonders); together is always there and never needed. Finding someone to sit with is on drop's page (times.js).
    Someone going through the field test week by week gets two more practices each Monday, for wonder's four weeks (WEEKS), and Kevin's
    introduction to the one in the middle, once its talk is in the cup. With everything open, or outside the field test, all eight are there.
-   Saved here: the practice and way last chosen (referent-home-meet, shared with times.js, which keeps the times in it) */
+   Together, two or three (Kevin, Dec 26), and their names if they like: practice.html takes both from what's saved, and so does flow the names (WHO)
+   Saved here: the practice and way last chosen, and how many (referent-home-meet, shared with times.js, which keeps the times in it) */
 (function(){
 const K='referent-workshop-meet';
 /* each practice: its name, its id alone, its id with someone, and its name with someone if that's different. Rearrange or regroup here only */
@@ -13,18 +14,25 @@ const ALL=[['gaze','gaze','gazet'],['name','name','notet'],['speak','ask','share
 const WEEKS=[['name','gaze'],['speak','pour'],['drift','ask'],['echo','follow']],FIRST=4; /* the first of each week is the one it opens on; FIRST: how many weeks come before wonder */
 const TALK={name:9,speak:5,receive:6,echo:14}; /* the talks that introduce one of them, by their numbers in the cup */
 const read=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
-let S=Object.assign({who:'solo',prac:'gaze',week:0},read());
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(Object.assign(read(),{who:S.who,prac:S.prac,week:S.week})))}catch(e){}};
+let S=Object.assign({who:'solo',prac:'gaze',week:0,many:2},read());
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(Object.assign(read(),{who:S.who,prac:S.prac,week:S.week,many:S.many})))}catch(e){}};
 const byWeek=()=>{try{return window.referentFT()&&!window.referentAllOn()}catch(e){return false}},week=()=>Math.max(1,Math.min(WEEKS.length,Math.floor(window.referentFTDay()/7)-FIRST+1));
 const open=()=>{if(!byWeek())return ALL;const on=WEEKS.slice(0,week()).flat();return ALL.filter(p=>on.includes(p[0]))};
 window.referentWonderOpen=()=>open().map(p=>p[0]); /* for times.js: only what's open can be offered */
 let page=null;
+const WHO='referent-who',L='ABC',names=()=>{try{const a=JSON.parse(localStorage.getItem(WHO));if(Array.isArray(a))return a}catch(e){}try{return JSON.parse(localStorage.getItem('referent-workshop-flow-1')).names||[]}catch(e){return []}}; /* flow kept them first */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 const css=document.createElement('style');css.textContent=`
 #ftPage.lp.wt .w{align-self:stretch;margin:-14px -28px 0 -30.5px}#ftPage.wt .w p{margin:0}
 #ftPage.wt .w button{background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 #ftPage.wt .two{position:absolute;left:0;width:360px;top:calc((var(--sh,844px)*.66 - var(--fy,0px)) / var(--k,1) + 66px);display:flex;justify-content:center;gap:12px}#ftPage.wt .two button{padding:10px 6px;font-size:15.7px;color:#8e7f69;transition:color .4s ease}#ftPage.wt .two button i{font-style:normal;padding-bottom:4px;border-bottom:1px solid transparent;transition:border-color .4s ease}#ftPage.wt .two button.on{color:#f4dfba}#ftPage.wt .two button.on i{border-color:#f4dfba}
-#ftPage.wt .bg{position:absolute;left:0;width:360px;top:calc((var(--sh,844px)*.66 - var(--fy,0px)) / var(--k,1) + 122px);text-align:center!important;padding:12px 0!important;font-size:16.5px;color:#f4dfba}
+#ftPage.wt .bg{position:absolute;left:0;width:360px;top:calc((var(--sh,844px)*.66 - var(--fy,0px)) / var(--k,1) + 160px);text-align:center!important;padding:12px 0!important;font-size:16.5px;color:#f4dfba}
+#ftPage.wt .mn{position:absolute;left:0;width:360px;top:calc((var(--sh,844px)*.66 - var(--fy,0px)) / var(--k,1) + 108px);display:flex;justify-content:center;align-items:center;gap:4px;font-variant-numeric:tabular-nums;transition:opacity .4s ease}#ftPage.wt .mn.no{opacity:0;pointer-events:none;visibility:hidden}
+#ftPage.wt .mn button{padding:10px 12px;font-size:15.7px;color:#8e7f69}#ftPage.wt .mn button.on{color:#f4dfba}#ftPage.wt .mn .nb{font-size:14.8px;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wtN{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 70px) 26px 0;color:#f4dfba;font-weight:300}#wtN.on{display:flex}#wtN .q{font-size:21px;margin-bottom:22px}
+#wtN label{display:flex;align-items:center;gap:16px;width:250px;margin:7px 0}#wtN label span{width:16px;font-size:17px;color:#8e7f69}#wtN input{flex:1;min-width:0;font:inherit;font-size:18px;color:#f4dfba;background:none;border:0;border-bottom:1px solid #4c4437;border-radius:0;padding:8px 2px;outline:none}#wtN input:focus{border-color:#f4dfba}
+#wtN button{font:inherit;font-size:17px;color:#f4dfba;background:none;border:0;padding:14px 24px;margin-top:14px}
 #ftPage.wt .w .intro{margin:8px 28px 0 30.5px;padding:11px 14px 11px 0!important;font-size:14.8px;color:#8e7f69;transition:opacity .4s ease}#ftPage.wt .w .intro.no{opacity:0;pointer-events:none}
 #ftPage .sl{position:relative;height:60px;width:360px;overflow:hidden;touch-action:none;cursor:grab;outline:none}#ftPage .sl span{position:absolute;left:50%;top:0;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:110px;margin-left:-55px;color:#716654;font-size:16px;line-height:1.25;white-space:nowrap;transition:transform .35s ease,color .35s ease}#ftPage .sl.go span{transition:none}#ftPage .sl span small{font-size:13px}#ftPage .sl span.on{color:#f4dfba}
 #ftPage .sl span.dn::after{content:'';position:absolute;top:calc(50% + 15px);width:4.5px;height:4.5px;border-radius:50%;background:#f4dfba}
@@ -49,14 +57,22 @@ const mid=()=>{const A=open();return A.find(p=>p[0]===S.prac)||A[0]};
 const begin=()=>{const p=mid(),w=how(p);window.referentWitnessGo(w,w==='solo'?p[1]:p[2])};
 const talk=()=>{const p=mid(),n=TALK[how(p)==='together'&&p[3]||p[0]];return byWeek()&&n&&window.referentCup&&referentCup.has(n)?n:0};
 function draw(){if(!page||!page.classList.contains('wt'))return;const w=page.querySelector('.w'),q=s=>w.querySelector(s);let dn=[];try{dn=window.referentWonders()}catch(e){}
-  w.innerHTML='<button class="intro no" data-a="intro">kevin’s introduction</button><div class="sl one" aria-label="the practice"></div><div class="two" role="group" aria-label="solo or together"></div><button class="bg" data-a="begin">begin</button>';
-  const A=open(),two=()=>{const p=mid(),h=how(p);q('.two').innerHTML=[['solo',p[1]],['together',p[2]]].filter(x=>x[1]).map(([k])=>`<button data-who="${k}" aria-pressed="${h===k}"${h===k?' class="on"':''}><i>${k}</i></button>`).join('');q('.intro').classList.toggle('no',!talk())};
+  w.innerHTML='<button class="intro no" data-a="intro">kevin’s introduction</button><div class="sl one" aria-label="the practice"></div><div class="two" role="group" aria-label="solo or together"></div><div class="mn no" role="group" aria-label="how many"></div><button class="bg" data-a="begin">begin</button>';
+  const A=open(),two=()=>{const p=mid(),h=how(p);q('.two').innerHTML=[['solo',p[1]],['together',p[2]]].filter(x=>x[1]).map(([k])=>`<button data-who="${k}" aria-pressed="${h===k}"${h===k?' class="on"':''}><i>${k}</i></button>`).join('');q('.intro').classList.toggle('no',!talk());
+    const n=names(),N=[...L].slice(0,S.many);q('.mn').classList.toggle('no',h!=='together');q('.mn').innerHTML=[2,3].map(k=>`<button data-m="${k}" aria-pressed="${S.many===k}"${S.many===k?' class="on"':''}>${k}</button>`).join('')+`<button class="nb" data-a="names">${N.some((_,i)=>(n[i]||'').trim())?N.map((l,i)=>esc((n[i]||'').trim()||l)).join(' · '):'add names'}</button>`};
   slide(q('.one'),A.map(p=>S.who==='together'&&p[2]&&p[3]||p[0]),A.indexOf(mid()),112,i=>{S.prac=A[i][0];save();two()},begin);
   [...q('.one').children].forEach((s,i)=>{if(dn.includes(A[i][0])){s.classList.add('dn');s.setAttribute('aria-label',s.textContent+', done alone')}});two()}
+/* who's here, on a page of its own, as flow asks it */
+function ask(){let e=document.getElementById('wtN');if(!e){e=document.createElement('div');e.id='wtN';document.body.appendChild(e)}const n=names().slice();
+  e.innerHTML='<div class="q">who’s here?</div>'+[...L].slice(0,S.many).map((l,i)=>`<label><span>${l}</span><input maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="${i<S.many-1?'next':'done'}" value="${esc(n[i]||'')}"></label>`).join('')+'<button>done</button>';
+  const f=[...e.querySelectorAll('input')],shut=()=>{if(document.activeElement)document.activeElement.blur();e.classList.remove('on');draw()};
+  f.forEach((x,i)=>{x.oninput=()=>{n[i]=x.value;try{localStorage.setItem(WHO,JSON.stringify([...n].map(v=>v||'')))}catch(_){}};x.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();f[i+1]?f[i+1].focus():shut()}}});
+  e.querySelector('button').onclick=shut;e.classList.add('on')}
 function act(b){if(b.dataset.who){if(S.who!==b.dataset.who){S.who=b.dataset.who;save();draw()}return}
-  if(b.dataset.a==='begin')begin();else if(b.dataset.a==='intro'&&talk())referentCup.hear(talk())}
+  if(b.dataset.m){S.many=+b.dataset.m;save();draw();return}
+  if(b.dataset.a==='names')ask();else if(b.dataset.a==='begin')begin();else if(b.dataset.a==='intro'&&talk())referentCup.hear(talk())}
 
-window.referentWitness={open(el){page=el;el.classList.add('wt');S=Object.assign({who:'solo',prac:'gaze',week:0},read());
+window.referentWitness={open(el){page=el;el.classList.add('wt');S=Object.assign({who:'solo',prac:'gaze',week:0,many:2},read());
   if(byWeek()&&S.week!==week()){S.week=week();S.prac=WEEKS[S.week-1][0];save()} /* a new week opens on its first */
   draw();if(!el.dataset.wt){el.dataset.wt=1;el.querySelector('.w').addEventListener('click',e=>{if(!el.classList.contains('wt'))return;const b=e.target.closest('button');if(!b)return;e.stopPropagation();act(b)})}}};
 })();
