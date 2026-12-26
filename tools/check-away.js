@@ -16,13 +16,13 @@ const open=async(u,store)=>{const c=await b.newContext({viewport:{width:390,heig
 const pic=async(p,n)=>{if(PIC){await w(p,700);await p.screenshot({path:PIC+'/'+n+'.png'})}};
 const jobs=[
 /* a flow goes on by itself, screen on or off */
-async()=>{const p=await open('/flow/index.html');await p.evaluate(()=>{audio();cur=st.cur=FLOWS.findIndex(f=>f.n==='clear');pick(cur).tog=0;begin()});await w(p,600);const left=()=>p.evaluate(()=>SEC.z-Date.now()),a=await left();
+async()=>{const p=await open('/flow/index.html');await p.evaluate(()=>{audio();cur=st.cur=FLOWS.findIndex(f=>f.n==='clear');pick(cur).tog=0;begin()});await w(p,600);await p.click('#rnext');await w(p,600);const left=()=>p.evaluate(()=>SEC.z-Date.now()),a=await left();
   await p.evaluate(()=>__away(3e5));await w(p,600);ok('flow: doesn\'t pause',Math.abs(a-await left()-3e5)<4000&&!(await words(p)));await p.context().close()},
 async()=>{const p=await open('/flow/index.html');await p.evaluate(()=>{cur=st.cur=FLOWS.findIndex(f=>f.n==='meet');save();renderPage()});await w(p,300);
   const hold=async()=>{await p.mouse.move(195,300);await p.mouse.down();await w(p,6500);await p.mouse.up();await w(p,1300)};
   await hold();ok('meet: the promise first',/Nothing leaves/.test(await words(p))&&!await p.evaluate(()=>running),await words(p));await pic(p,'agree');
   await p.click('.aw button:last-child');await w(p,900);ok('meet: not now, nothing begins',!await p.evaluate(()=>running||!!st.run));
-  await hold();await w(p,9000);await p.click('.aw button');await w(p,700);ok('meet: agreed, it begins',await p.evaluate(()=>running&&SEC.n==='witness'));ok('meet: read slowly, its bells still have their track',await p.evaluate(()=>tracked()));await p.context().close()},
+  await hold();await w(p,9000);await p.click('.aw button');await w(p,700);ok('meet: agreed, it begins',await p.evaluate(()=>running&&SEC.n==='witness'));await p.click('#rnext');await w(p,500);ok('meet: read slowly, its bells still have their track',await p.evaluate(()=>tracked()));await p.context().close()},
 async()=>{const p=await open('/flow/index.html');await p.evaluate(()=>{cur=st.cur=FLOWS.findIndex(f=>f.n==='clear');pick(cur).tog=0;save();renderPage()});await p.mouse.move(195,70);await p.mouse.down();await w(p,6500);await p.mouse.up();for(let i=0;i<20&&!await p.evaluate(()=>running);i++)await w(p,200);
   ok('alone: no promise',await p.evaluate(()=>running)&&!(await words(p)));await p.context().close()},
 async()=>{const p=await open('/home/practice.html?p=wonder');await p.evaluate(()=>{cur=clone(DEFAULTS.find(x=>x.id==='dwell1'));unlock();begin()});await w(p,3500);
