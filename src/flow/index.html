@@ -105,7 +105,7 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 .big svg{position:absolute;inset:0;width:100%;height:100%}
 
 /* running */
-#pf{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:50}
+#pf.pre{visibility:hidden;pointer-events:none}#pf{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:50}
 #run{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 40px) 22px calc(var(--sb) + 60px)}
 #rbig{cursor:pointer;width:min(78vw,320px);height:min(78vw,320px);transition:opacity .3s}#rsit{width:100%;height:100%}
 #rrow{display:grid;grid-template-columns:repeat(var(--c,6),32px);justify-content:center;align-items:start;gap:14px;margin-top:40px;min-height:20px} /* the same columns in every row, from the left, so no sign sits between two others (Kevin, Dec 26) */
@@ -213,7 +213,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script>
 <script>
-const VERSION='0.32';
+const VERSION='0.33';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -407,7 +407,7 @@ function cdFill(){if(cur<0)return 0;const A=armed(),left=A?A.at-Date.now():1;
 let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
   const A=st.arm;
   if(A&&!running&&A.at-Date.now()<=0){st.arm=null;save();cur=A.f;
-    const p=pick(cur);R={ord:13,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
+    const p=pick(cur);R={ord:14,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
   if(cur<0||!$('page').classList.contains('on'))return;
   cdFill();const a=armed();$('count').textContent=a?mmss(a.at-Date.now()):''};tickC();cdT=setInterval(tickC,250)}
 function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
@@ -495,7 +495,7 @@ function holdOn(el,id,get,done,ms){
     big(id,get(),dir>0?p:p);
     if(p>=1&&dir>0){dir=0;done();return}
     if(p<=0&&dir<0){dir=0;return}raf=requestAnimationFrame(step)};
-  const down=e=>{e.preventDefault();if(dir>0||(el.id==='holdF'&&chosenF()<0))return;audio();dir=1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step)};
+  const down=e=>{e.preventDefault();if(dir>0||(el.id==='holdF'&&chosenF()<0))return;audio();if(el.id==='holdF')firstTrack();dir=1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step)};
   const up=()=>{if(dir>0){dir=-1;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step)}};
   el.style.touchAction='none';el.addEventListener('touchstart',e=>{e.preventDefault();down(e)},{passive:false});['touchend','touchcancel'].forEach(k=>el.addEventListener(k,up)); /* touches drive it directly too, in case the phone sends no pointer events */ /* iPhone: a long touch must not turn into a scroll or a callout, which cancelled the hold (Kevin, Dec 21) */
   el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId)}catch(_){}down(e)});['pointerup','pointercancel'].forEach(k=>el.addEventListener(k,up));el.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')up()});
@@ -507,22 +507,22 @@ let R=null,tick=0,lastI=-1,lastP=-1,ringT=0;
 /* in full (dissolve): a wonder block is the real practice, and ends when the practice does; the flow waits for it.
    R.ends holds when each block really ended; what's ahead is an estimate from there */
 const isFull=()=>!!(R&&FLOWS[R.f].full&&!R.tog&&R.only==null);
-/* after a break people are up and about, so what follows waits for next to be tapped (Kevin, Dec 25: it has to begin when you're in your chair). Not when
-   a question comes next, as that waits by itself. R.sat: when each was tapped, by its place; R.wait: the one waiting now, plus 1. A flow begun
-   before this (ord under 13) runs straight on, as it began */
-const waits=(b,j)=>R.ord>=13&&R.only==null&&b[j][0]==='become'&&!!b[j+1]&&!(b[j+1][2]&&b[j+1][2].ask);
+/* every practice waits for its start button (Kevin, Dec 26: "so that you're kind of engaged in the flow"; it was only after a break). Not when
+   a question comes next, as that waits by itself. R.sat: when each was tapped, by its place; R.wait: the one waiting now, plus 1; R.fin: when a real
+   practice ended, while what's next waits. Running on by itself can come back once a voice says what's next */
+const waits=(b,j)=>R.ord>=14&&R.only==null&&!!b[j+1]&&!(b[j+1][2]&&b[j+1][2].ask);
 function planFull(){const f=FLOWS[R.f],{b:all}=blocks(f,R.size,R.tog),L=labels(f,all),E=R.ends=R.ends||[],now=Date.now();let t=R.t0;
   return all.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,touch:!!(x[2]&&x[2].touch),lab:L[j],ask:x[2]&&x[2].ask||'',ft:!!(x[2]&&x[2].ft),full:x[0]==='wonder'&&!(x[2]&&x[2].pl)};
-    if(j<E.length)s.z=E[j];else if(s.ask)s.z=Math.max(t,now);else{const a0=j===E.length&&s.full&&R.pa?R.pa:t;s.z=a0+x[1]*MIN;if(j===E.length&&s.full&&s.z<=now)s.z=now+MIN}
+    if(j<E.length)s.z=E[j];else if(s.ask)s.z=(R.ans&&R.ans[j])||Math.max(t,now);else if(j===E.length&&R.fin)s.z=R.fin;else{const a0=j===E.length&&s.full&&R.pa?R.pa:t;s.z=a0+x[1]*MIN;if(j===E.length&&s.full&&s.z<=now)s.z=now+MIN}
     t=s.z;if(j>=E.length&&waits(all,j)){s.wait=true;t=Math.max(t,now)}return s})}
 function plan(){if(isFull())return planFull();const f=FLOWS[R.f],{b:all}=blocks(f,R.size,R.tog);let t=R.t0;const L0=labels(f,all),b=R.only!=null?[all[R.only]]:all,L=R.only!=null?[L0[R.only]]:L0;return b.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,touch:!!(x[2]&&x[2].touch),lab:L[j],ask:x[2]&&x[2].ask||''};t=s.ask?(R.ans&&R.ans[j])||Math.max(t,Date.now()):t+x[1]*MIN;s.z=t;if(waits(b,j)&&!(R.sat&&R.sat[j])){s.wait=true;t=Math.max(t,Date.now())}else if(R.sat&&R.sat[j])t=R.sat[j];return s})} /* a question ends when it's answered, and what follows starts from there */
 function begin(){
   const p=pick(cur);
   if(armed()){st.arm=null;save();renderPage();return}
   if(p.day){let D=dayOn(cur);const n=blocks(FLOWS[cur],p.size,p.tog).b.length;
-    if(!D){D=st.day={ord:13,f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
-    const j=nextJ(D,n);if(j<0)return;R={ord:13,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
-  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:13,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q};st.run=R;save();
+    if(!D){D=st.day={ord:14,f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
+    const j=nextJ(D,n);if(j<0)return;R={ord:14,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
+  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:14,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q};st.run=R;save();
   startRun(true);
 }
 function startRun(fresh){
@@ -534,11 +534,12 @@ function startRun(fresh){
   cancelAnimationFrame(sitRaf);sitRaf=requestAnimationFrame(sitLoop);
   $('run').classList.remove('fade');
   show('run');runHold.reset();
-  if(fresh){const D=R.only!=null?dayOn(R.f):null;rings(D&&Object.keys(D.done).length?2:3)} /* through the day, only the first practice opens the flow */
+  if(!fresh&&R.ord===13)since13();
+  if(fresh){const D=R.only!=null?dayOn(R.f):null;rings(D&&Object.keys(D.done).length?2:3);if(!B[0].ask&&!B[0].full)trackFor(0,R.t0)} /* through the day, only the first practice opens the flow */
   clearInterval(tick);tick=setInterval(()=>step(),250);step(fresh);
 }
 /* a flow with a question in it (wave; Kevin, Dec 25): answered aloud, and nothing is timed until it is. A tap ends the recording
-   and begins the next practice, with a chime; the timed ones begin by themselves. R.ask: the open question's place in the flow, plus 1;
+   and leads to the next practice, which waits for its start button. R.ask: the open question's place in the flow, plus 1;
    R.ans: when each was answered; R.voice and R.note: how long each recording is, or what was written instead. The recordings stay on
    the phone, outside the page so a reload keeps them, and are deleted once the end's done is pressed, or if the flow is left.
    Together (Kevin, Dec 25: "you would just tell each other how you're doing"), it's a short conversation: nothing is recorded, the microphone
@@ -555,7 +556,7 @@ const askFace=m=>{$('ask').classList.remove('rec','type','tog','last');if(m)$('a
 const first=()=>R.ask===1;
 function askOpen(j,q){R.ask=j+1;st.run=R;save();const n=R.note&&R.note[j]||'';askFace(R.tog?'tog':n?'type':'');$('ask').classList.toggle('last',!first());$('askS').innerHTML=sv('notice',INK);$('askQ').textContent=q;$('askT').value=n;
   $('askNo').textContent=first()?'not now':'skip';$('ask').classList.add('on')} /* a question that opens a flow: not now leaves. Later on, skip goes to the next practice, so nothing already done is lost */
-function askDone(){if(!R||!R.ask)return;audio();wake(true);const j=R.ask-1,now=Date.now();if(!j)R.t0=now;(R.ans=R.ans||{})[j]=now;if(isFull())R.ends.push(now);R.ask=0;st.run=R;save();
+function askDone(){if(!R||!R.ask)return;audio();wake(true);const j=R.ask-1,now=Date.now();if(!j)R.t0=now;(R.ans=R.ans||{})[j]=now;if(isFull()&&!waits(blocks(FLOWS[R.f],R.size,R.tog).b,j))R.ends.push(now);R.ask=0;st.run=R;save();
   const B=plan();$('rrow').querySelector('.end').textContent=clock(B[B.length-1].z);lastI=j;step();$('ask').classList.remove('on')}
 let opening=false;
 $('askTalk').onclick=async e=>{e.stopPropagation();if(opening||REC||!R||!R.ask)return;opening=true;const me=R,at=R.ask;let m;try{m=await S.micOr({write:'write instead',back:'go back'})}finally{opening=false}
@@ -631,19 +632,53 @@ function rowTo(i){
       const c=j<=i?INK:GREY;e.querySelectorAll('[stroke]').forEach(s=>s.getAttribute('stroke')!=='none'&&s.setAttribute('stroke',c));
       e.querySelectorAll('[fill]').forEach(s=>s.getAttribute('fill')!=='none'&&s.setAttribute('fill',c))});
 }
-/* the break is over: a ring, then the next practice's sign, waiting for its next button (Kevin, Dec 26). It rings again after 1, 2 and 3 minutes, for whoever is in the next room */
-const waitRing=()=>{if(!(window.referentTrack&&referentTrack.playing()))rings(2)};
-let SEC0=-1; /* the break now waiting */
-function waiting(j,s,late){
-  SEC={n:s.n,a:s.a,z:s.z,i:j,lab:s.lab,wait:true,next:plan()[j+1]};if(lastI!==j||SEC0!==j){lastI=SEC0=j;rowTo(j+1)}
-  const n=Math.min(3,Math.floor(late/60e3));if(R.wait!==j+1||n>R.rung){R.wait=j+1;R.rung=n;st.run=R;save();if(late-n*60e3<5000)waitRing()}}
-function seated(){const j=SEC.i,now=Date.now();audio();wake(true);try{referentTrack.stop()}catch(e){}
-  if(isFull())R.ends.push(now);else(R.sat=R.sat||{})[j]=now;R.wait=0;SEC0=-1;st.run=R;save();lastI=j+1;rowTo(j+1);rings(2);step()} /* two bells, as any practice begins with */
+/* the sound (Kevin, Dec 26: a whole flow went by without a bell). A bell the page strikes by itself, minutes after the last touch, is one iPhone may keep
+   silent, and always does with the screen off. So each timed practice is one audio track, as long as it is, silent until its bells: it begins on the
+   touch of start, and is already playing when the time is up. The bells the page strikes are only for when there's no track.
+   After a practice: two bells, and again after 1, 2 and 3 minutes, for whoever is in the next room; at the end of the flow, every 10 seconds for a
+   minute. A touch quiets them. TR: the track under way, and when it began */
+let TR=null;
+const tracked=()=>!!TR&&referentTrack.playing()&&Math.abs(referentTrack.at()*1000-(Date.now()-TR))<2500;
+const quiet=()=>{TR=null;try{referentTrack.stop()}catch(e){}};
+const again=(n,every,k)=>Array.from({length:n*(QUICK?1:k)},(_,i)=>Math.floor(i/n)*every+(i%n)*GAP_S);
+const lastN=()=>{const D=R.only!=null&&dayOn(R.f);return !D||nextJ({...D,done:{...D.done,[R.only]:1}},blocks(FLOWS[R.f],D.size,D.tog).b.length)<0?3:2}; /* a flow through the day closes with 3 only at its last */
+const tail=last=>({at:last?again(lastN(),10,6):again(2,60,4),pad:15});
+/* the soft chimes inside a practice: a new turn, or halfway through touch grass */
+function softIn(s){const T=turnsOf(s.n,s.lab),out=[];let a=0;if(T&&T.steps)T.steps.slice(0,-1).forEach(x=>{a+=x[0]*MIN/1000;out.push(a)});if(s.touch)out.push((s.z-s.a)/2000);return out}
+const trackOf=(B,j)=>[B[j].m*MIN,{...tail(j===B.length-1),soft:softIn(B[j])}];
+function trackFor(j,a){const B=plan(),s=B[j];quiet();if(!s||s.full||s.ask)return;
+  try{referentTrack.load(...trackOf(B,j));TR=a;if(!referentTrack.start(Math.max(0,Date.now()-a)/1000,()=>{TR=null}))TR=null}catch(e){TR=null}}
+/* as a finger goes down to begin a flow: its first practice's track, ready for when the hold is done */
+let heldAt=0;
+function firstTrack(){heldAt=Date.now();const was=R,p=pick(cur),D=p.day&&dayOn(cur),n=D?nextJ(D,blocks(FLOWS[cur],D.size,D.tog).b.length):0;if(n<0)return;
+  try{R={ord:14,f:cur,size:p.size,tog:p.tog,t0:heldAt,q:p.q,...(p.day?{only:n}:{})};const B=plan(),s=B[0];if(!s.full&&!s.ask)referentTrack.prime(...trackOf(B,0))}catch(e){}finally{R=was}}
+/* iPhone may allow sound only as the finger lifts, and a hold asked for it only as the finger went down: ask then too. It's also how sound comes back after the app was reopened */
+['touchend','pointerup','click'].forEach(k=>document.addEventListener(k,()=>{
+  if(REC||opening||PF&&!PF.classList.contains('pre')||$('ask').classList.contains('on'))return;
+  if(!running){if(heldAt&&Date.now()-heldAt<8000){audio();firstTrack()}return}
+  audio();wake(true);if(SEC&&!SEC.wait&&!tracked()&&SEC.i>=0&&Date.now()<SEC.z)trackFor(SEC.i,SEC.a)},true));
+document.addEventListener('pointerdown',()=>{if(TR&&(!running||SEC&&SEC.wait||$('ask').classList.contains('on')))quiet()},true);
+/* n bells now, as something ends: already in the track, or from a track of nothing but bells, or struck by the page. True when they'll repeat by themselves */
+function bells(n,last){if(tracked())return true;quiet();
+  try{if(referentTrack.ready()){referentTrack.load(0,tail(last));TR=Date.now();if(referentTrack.start(0,()=>{TR=null;rings(n)}))return true;TR=null}}catch(e){TR=null}
+  rings(n);return false}
+/* a flow begun before every practice waited: those already gone by count as started when they were */
+function since13(){const B=plan();if(R.only==null&&!isFull())for(let j=0;j<B.length-1&&B[j].z<=Date.now();j++){if(R.sat&&R.sat[j]||B[j+1].ask)continue;if(B[j].n==='become')break;(R.sat=R.sat||{})[j]=B[j+1].a} /* a break waited even then */R.ord=14;st.run=R;save()}
+/* a practice is over: two bells, then the next one's sign, waiting for its start button */
+let SEC0=-1; /* the one now waiting */
+function waiting(j,s,late){const B=plan();
+  SEC={n:s.n,a:s.a,z:s.z,i:j,lab:s.lab,wait:true,next:B[j+1]};if(lastI!==j||SEC0!==j){lastI=SEC0=j;rowTo(j+1);if(B[j+1].full)prac(j+1,true)}
+  const n=Math.min(3,Math.floor(late/60e3));if(R.wait!==j+1||n>R.rung){const first=R.wait!==j+1;R.wait=j+1;R.rung=n;st.run=R;save();
+    if(late-n*60e3<5000&&!(first&&s.ask)&&!tracked())first?bells(2):rings(2)}}
+function seated(){const j=SEC.i,now=Date.now(),B=plan();audio();wake(true);quiet();
+  if(isFull())R.ends.push(now);else(R.sat=R.sat||{})[j]=now;R.wait=0;R.fin=0;SEC0=-1;st.run=R;save();lastI=j+1;rowTo(j+1);
+  if(B[j+1].full){prac(j+1);let go;try{go=PF.contentWindow.referentStart}catch(e){}if(go)go();step();return} /* a real practice begins on this same tap */
+  rings(2);trackFor(j+1,now);step()} /* two bells, as any practice begins with */
 $('rleft').addEventListener('click',e=>{if(e.target.id==='rnext'&&running&&SEC&&SEC.wait)seated()});
 function step(fresh){
   if(R.ask&&$('ask').classList.contains('on'))return;
   let B=plan(),now=Date.now();
-  {const j=B.findIndex((x,k)=>x.ask&&!(R.ans&&R.ans[k]));if(j>=0&&now>=B[j].a&&(!isFull()||j===R.ends.length)){if(lastI>=0)rings(2);lastI=j;rowTo(j);askOpen(j,B[j].ask);return}}
+  {const j=B.findIndex((x,k)=>x.ask&&!(R.ans&&R.ans[k]));if(j>=0&&now>=B[j].a&&(!isFull()||j===R.ends.length)){if(lastI>=0)bells(2);lastI=j;rowTo(j);askOpen(j,B[j].ask);return}}
   {const e=$('rrow').querySelector('.end'),c=(isFull()?'about ':'')+clock(B[B.length-1].z);if(e&&e.textContent!==c)e.textContent=c} /* the finish moves with a wait */
   {const j=B.findIndex(x=>x.wait&&now>=x.z);if(j>=0){waiting(j,B[j],now-B[j].z);return}}
   let i=B.findIndex(x=>now<x.z);
@@ -657,15 +692,14 @@ function step(fresh){
   SEC={n:s.n,a:s.a,z:s.z,i,k:s.n==='notice'?(s.k||1):s.k,lab:s.lab};
   {const T=turnsOf(s.n,s.lab);if(T&&T.steps){let k=0,a=s.a;while(k<T.steps.length-1&&now>=a+T.steps[k][0]*MIN)a+=T.steps[k++][0]*MIN;
     const late=now-a,key=i+':'+k;SEC.say=T.steps[k][1];SEC.asks=T.steps[k][2];SEC.change=k>0&&late<Math.min(15000,T.steps[k][0]*MIN/3); /* a new turn's words are white at first, then grey */
-    if(k>0&&R.turn!==key){R.turn=key;st.run=R;save();if(late<5000)chime()}}}
+    if(k>0&&R.turn!==key){R.turn=key;st.run=R;save();if(late<5000&&!tracked())chime()}}}
   /* touch grass: one soft bell halfway; for a while the words say touch grass */
-  if(s.touch){const mid=s.a+(s.z-s.a)/2,key=(R.only!=null?R.only:i)+':'+R.t0;if(now>=mid){R.touched=R.touched||{};if(!R.touched[key]){R.touched[key]=1;st.run=R;save();if(now-mid<5000)chime()}
+  if(s.touch){const mid=s.a+(s.z-s.a)/2,key=(R.only!=null?R.only:i)+':'+R.t0;if(now>=mid){R.touched=R.touched||{};if(!R.touched[key]){R.touched[key]=1;st.run=R;save();if(now-mid<5000&&!tracked())chime()}
     if(now<mid+Math.min(30000,(s.z-s.a)/4))SEC.lab='touch grass'}}
   if(i===lastI&&pk!==lastP){if(pk>=0)chime();lastP=pk}
   if(i!==lastI){lastP=pk;
-    if(FLOWS[R.f].mine&&lastI>=0)try{if(referentTrack.playing())referentTrack.stop()}catch(e){} /* a break's track rings on for a minute; here another timed practice may follow it */
     /* two bells as each new section begins (not when reopened long after it began) */
-    if((lastI>=0||(!fresh&&now-B[i].a<5000&&i>0))&&!(window.referentTrack&&referentTrack.playing()))FLOWS[R.f].one?chime():rings(2);
+    if((lastI>=0||(!fresh&&now-B[i].a<5000&&i>0)))FLOWS[R.f].one?chime():rings(2);
     lastI=i;
     rowTo(i);
   }
@@ -679,16 +713,16 @@ function finish(ring){
   st.run=null;save();
   $('rrow').querySelectorAll('.s').forEach(e=>e.classList.remove('now'));
   $('run').classList.add('fade');setTimeout(()=>cancelAnimationFrame(sitRaf),1500);
-  if(ring){const n=whole?3:2;rings(n);
+  if(ring){const n=whole?3:2,byself=bells(n,true);
     /* the same bells again every 10 seconds, for up to a minute, until the screen is touched (as arrive does): far enough apart that they can be counted */
-    let k=0;clearInterval(ringT);ringT=setInterval(()=>{if(++k>5||QUICK){clearInterval(ringT);return}rings(n)},10000)}
+    let k=0;clearInterval(ringT);ringT=setInterval(()=>{if(byself||++k>5||QUICK){clearInterval(ringT);return}rings(n)},10000)}
   if(st.back){backOpen();const q=()=>{clearInterval(ringT);document.removeEventListener('pointerdown',q,true)};document.addEventListener('pointerdown',q,true);return} /* a touch quiets the bell; done leaves */
   const back=()=>{clearInterval(ringT);document.removeEventListener('pointerdown',back,true);
     $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');room();$('cover').classList.remove('on')},1400)};
   setTimeout(()=>document.addEventListener('pointerdown',back,true),800);
 }
 /* holding the big sign during a flow unwinds it and ends the flow, unrung */
-function stop(){hush();if(R&&(R.ask||R.voice)){recStop(true);vDel()}prac(-1);try{referentTrack.stop()}catch(e){}clearInterval(tick);setTimeout(()=>cancelAnimationFrame(sitRaf),1500);running=false;wake(false);st.run=null;save();
+function stop(){hush();if(R&&(R.ask||R.voice)){recStop(true);vDel()}prac(-1);quiet();clearInterval(tick);setTimeout(()=>cancelAnimationFrame(sitRaf),1500);running=false;wake(false);st.run=null;save();
   $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');room();$('cover').classList.remove('on')},1400)}
 
 const goHold=holdOn($('holdF'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(()=>{goHold.reset();if(chosenF()<0)return;cur=chosenF();begin()},500)},6000); /* slow, 6 s: beginning a flow is meant (Kevin, Dec 21) */
@@ -705,22 +739,19 @@ const runHold=(()=>{let raf=0,dir=0,p=0,last=0;const el=$('rbig');
 /* ---- in full: the practice's own page over the flow, black, with its own steps, recording and listening back. A place in
    it (its step) is kept, so going away or the app closing never loses it; recordings are only ever in its memory ---- */
 let PF=null;
-function prac(j){
+function prac(j,pre){ /* pre: made ready behind the start button, not yet shown */
   if(j<0){if(PF){PF.remove();PF=null;document.body.classList.remove('pf')}return}
-  if(PF&&+PF.dataset.j===j)return;if(PF)PF.remove();
+  if(PF&&+PF.dataset.j===j){if(!pre){PF.classList.remove('pre');document.body.classList.add('pf')}return}if(PF)PF.remove();
   const B=plan(),id=FULL_ID[B[j].lab]||'gaze';
   PF=document.createElement('iframe');PF.id='pf';PF.dataset.j=j;PF.allow='microphone; camera; autoplay';
-  PF.src='../home/practice.html?p=wonder&flow='+id+'&from='+(R.pj===j?R.pstep||0:0)+(B[j].ft?'&ft':'')+(QUICK&&!DEVQ?'&quick':'');document.body.appendChild(PF);document.body.classList.add('pf')}
+  PF.src='../home/practice.html?p=wonder&flow='+id+'&from='+(R.pj===j?R.pstep||0:0)+(B[j].ft?'&ft':'')+(QUICK&&!DEVQ?'&quick':'');PF.classList.toggle('pre',!!pre);document.body.appendChild(PF);if(!pre)document.body.classList.add('pf')}
 window.referentFlowName=()=>R?FLOWS[R.f].n:''; /* its name, in the corner of a practice inside it */
-const breakMs=()=>{try{const B=plan(),i=R.ends.length,n=B[i+1];return n&&!n.full?n.m*MIN:0}catch(e){return 0}};
 window.referentFlowMsg=m=>{if(!R||!isFull())return;const i=R.ends.length;
-  if(m.touch){audio();try{const ms=breakMs();if(ms)referentTrack.prime(ms);referentTrack.stop()}catch(e){}}  /* the hold in the practice is a touch: the break's track is readied on it, as iPhone requires */
-  if(m.begin){hush();R.pa=R.pa&&R.pj===i?R.pa:Date.now();R.pj=i;st.run=R;save();try{referentTrack.stop()}catch(e){}}
+  if(m.touch){audio();try{const last=i===blocks(FLOWS[R.f],R.size,R.tog).b.length-1;quiet();referentTrack.prime(0,tail(last))}catch(e){}}  /* a touch: the bells for when it ends are readied on it, as iPhone requires */
+  if(m.begin){hush();quiet();R.pa=R.pa&&R.pj===i?R.pa:Date.now();R.pj=i;st.run=R;save()}
   if(m.step!=null){R.pj=i;R.pstep=m.step;st.run=R;save()}
-  if(m.done){R.ends.push(Date.now());R.pa=null;R.pj=null;R.pstep=0;st.run=R;save();
-    prac(-1);lastI=-1;step(); /* rings the change, or the end */
-    const B=R?plan():[];if(B[i+1]&&!B[i+1].full&&!B[i+1].ask){try{referentTrack.start()}catch(e){}}}};  /* the break's bells are in a playing track, so they ring with the screen locked */
-document.addEventListener('pointerdown',()=>{try{if(referentTrack.playing()&&R&&isFull()){const B=plan();if(B[R.ends.length]&&B[R.ends.length].full)referentTrack.stop()}}catch(e){}},true);
+  if(m.done){const now=Date.now();if(waits(blocks(FLOWS[R.f],R.size,R.tog).b,i))R.fin=now;else R.ends.push(now);R.pa=null;R.pj=null;R.pstep=0;st.run=R;save();
+    prac(-1);lastI=i;step()}}; /* rings, and waits; or rings the end */
 /* ---- the practice itself, as it looks in the app (Kevin, Dec 20): each section draws its own sit, animated; white
    fills in over the section's minutes, the way the hold drew it ---- */
 let SEC=null,sitRaf=0;
@@ -731,7 +762,7 @@ const own=(n,q,t)=>`<g opacity="${(.86+.14*Math.cos(2*Math.PI*t/10000)).toFixed(
 /* under a break, and under the practice waiting after it: who speaks next */
 function breakWords(){const L=[];if(R&&R.tog&&(FLOWS[R.f].two||FLOWS[R.f].n==='wave'&&SEC.lab==='stretch'))L.push([whoNext(people(R.tog)),'#ad9c81']);
   return L.map(([x,c],i)=>`<text y="${36+i*9}" text-anchor="middle" font-size="5.6" fill="${c}" font-family="-apple-system,Helvetica,sans-serif">${esc(x)}</text>`).join('')}
-/* a break is over: the next practice, not yet begun */
+/* the next practice, not yet begun */
 const nextUp=()=>{const x=SEC.next,n=signOf(x.n,x.lab);return `<g transform="translate(0 -18) scale(.6)">${S.prog(n,W,0)}</g><text y="20" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(x.lab||x.n)}</text>`+breakWords()};
 const SIT={
   /* arrive: the bold ring, and a light breathing in the window */
@@ -766,9 +797,9 @@ function bar(q,k,y=22){const x0=-40,x1=40,x=x0+(x1-x0)*q,m=(R&&R.marks&&R.marks[
   for(let j=0;j<(k||0);j++){const cx=x0+(x1-x0)*(j+.5)/k;w+=`<rect x="${(cx-2.6).toFixed(2)}" y="${y-2.6}" width="5.2" height="5.2" fill="${j<m?W:'#000'}" stroke="${j<m?W:G}" stroke-width="1.1"/>`}
   return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`+(q>0?`<line x1="${x0}" y1="${y}" x2="${x.toFixed(2)}" y2="${y}" stroke="${W}" stroke-width="2" stroke-linecap="round"/>`:'')+w}
 let lastL='';
-function sitLoop(){if(SEC&&!PF){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=SEC.wait?nextUp():(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
+function sitLoop(){if(SEC&&(!PF||PF.classList.contains('pre'))){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=SEC.wait?nextUp():(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
     /* what's left of this practice, as a countdown (Kevin, Dec 20) */
-    const L=!R?'':SEC.wait?'<button id="rnext">next</button>':mmss(Math.max(0,SEC.z-now));if(L!==lastL){lastL=L;$('rleft').innerHTML=L}}
+    const L=!R?'':SEC.wait?'<button id="rnext">start</button>':mmss(Math.max(0,SEC.z-now));if(L!==lastL){lastL=L;$('rleft').innerHTML=L}}
   sitRaf=requestAnimationFrame(sitLoop)}
 
 /* a tap during notice (or a walk with noticings) fills the next window */
@@ -839,7 +870,7 @@ function noSleep(on){try{
 async function wake(on){noSleep(on);try{
   if(on&&navigator.wakeLock){if(wl&&!wl.released)return;wl=await navigator.wakeLock.request('screen')}
   else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){wake(true);step()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){wake(true);step();if(SEC&&!SEC.wait&&!PF&&!$('ask').classList.contains('on')&&TR&&!tracked()&&SEC.i>=0&&Date.now()<SEC.z)trackFor(SEC.i,SEC.a)}});
 
 /* ---- open: carry on a flow that was running, as a sit survives a reload ---- */
 renderList();

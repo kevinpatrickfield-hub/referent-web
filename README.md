@@ -19,6 +19,8 @@ In the flow called wave you answer one question aloud at the start and again nea
 
 People can make flows of their own, from the page after the last flow, or with change on any flow's page (`src/flow/make.js`). They're kept on the phone with everything else flow saves, and go nowhere.
 
+In every flow, each practice waits for its start button. Its bells are in one sound track that begins on that tap and is as long as the practice (`src/home/sittrack.js`), because iPhone may keep a bell silent when the page strikes it long after the last touch.
+
 The Light Phone version lives in a separate repository.
 
 ## Two copies: the field copy and the workshop (Dec 23)
