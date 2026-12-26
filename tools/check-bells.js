@@ -1,5 +1,5 @@
 // check-bells (Dec 25): how many bells ring, and when. 2 begin and end a practice, 1 soft chime (c) marks a switch inside it; a flow opens and
-// closes with 3, and rings 2 as each practice ends and 2 as the next is started. It also checks that no bell is still to come when a voice recording starts.
+// closes with 3, and rings 2 as each practice is started and 2 as it ends. It also checks that no bell is still to come when a voice recording starts.
 // It listens to what the page asks the audio to play, so it can't say how it sounds on a real phone. With the site served on :8765:
 //   python3 -m http.server 8765 &  node tools/check-bells.js [copy] [only]
 const {chromium}=require('playwright');
@@ -49,15 +49,15 @@ const S={
    const at=await f.evaluate(async()=>{const out=[];for(const first of [false,true]){referentTrack.prime(10e3,first);const b=new Int16Array((await(await fetch(document.querySelector('audio').src)).arrayBuffer()).slice(44)).map(x=>x/256),q=[];let e0=0;
       for(let i=0;i+551<b.length;i+=551){let m=0;for(let k=0;k<551;k++)m=Math.max(m,Math.abs(b[i+k]));if(m>e0*1.5&&m>12)q.push(+(i/11025-10).toFixed(1));e0=m}out.push(q.slice(0,4).join(' '))}return out});
    console.log('  arrive ends at (s after time is up): '+at[0]+' …   the first sit of all: '+at[1]+' …');if(!/^-?0(\.\d)? 1\.\d 1?[09]\.?\d? 11\.\d/.test(at[0])||!/^-?0(\.\d)? [23]\.?\d? [56]\.?\d? [89]\.?\d?/.test(at[1])){bad++;console.log('  FAIL the track')}}},
- 'wave-alone':flow('wave',0,'3 '+'2 '.repeat(12)+'3'),
- 'wave-two':flow('wave',1,'3 '+'2 '.repeat(10)+'c c c c c 2 2 3'),
- 'wave-three':flow('wave',3,'3 '+'2 '.repeat(10)+'c c c c c c c c c c 2 2 3'),
- 'wave-four':flow('wave',4,'3 '+'2 '.repeat(10)+'c '.repeat(13)+'2 2 3'),
- wander:flow('wander',0,'3 2 2 2 2 3'),
- meet:flow('meet',1,'3 c c c c c 2 2 2 2 c c c c c 2 2 2 2 c c c c c 3'),
- between:flow('between',0,'3 '+'2 '.repeat(24)+'3'),
- 'touch-grass':flow('touch grass',0,'3 2 2 c 2 2 3'),
- 'through-the-day':{want:'3 2',run:async p=>{await flow('touch grass',0,'',{day:1}).run(p)}},
+ 'wave-alone':flow('wave',0,'3 '+'2 '.repeat(13)+'3'),
+ 'wave-two':flow('wave',1,'3 '+'2 '.repeat(11)+'c c c c c 2 2 3'),
+ 'wave-three':flow('wave',3,'3 '+'2 '.repeat(11)+'c c c c c c c c c c 2 2 3'),
+ 'wave-four':flow('wave',4,'3 '+'2 '.repeat(11)+'c '.repeat(13)+'2 2 3'),
+ wander:flow('wander',0,'3 2 2 2 2 2 3'),
+ meet:flow('meet',1,'3 2 c c c c c 2 2 2 2 c c c c c 2 2 2 2 c c c c c 3'),
+ between:flow('between',0,'3 '+'2 '.repeat(25)+'3'),
+ 'touch-grass':flow('touch grass',0,'3 2 2 2 c 2 2 3'),
+ 'through-the-day':{want:'3 2 2',run:async p=>{await flow('touch grass',0,'',{day:1}).run(p)}},
  dissolve:flow('dissolve',0,null),
 };
 (async()=>{const b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--autoplay-policy=no-user-gesture-required']});
