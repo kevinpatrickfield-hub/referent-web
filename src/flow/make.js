@@ -44,7 +44,7 @@ function mkDraw(){const o=mkRoom(),add=D.b.length<MAXB,n=D.b.length+(add?1:0),co
     S_(e,{left:px(x0+c*(bw+gap)),top:px(top+r*(bh+gap)),width:px(bw),height:px(bh),'--fs':px(fs),'--sw':(100*Math.min(bw*.74,(bh-fs*3.3)*1.02)/bw).toFixed(1)+'%','--sy':((bh-fs*2.9)/2/bh*100+1).toFixed(1)+'%',
       '--r':i===n-1?0:px(c<k-1?gap-2.6:gap*.55),'--l':c===0&&i?px(gap*.55):0});
     e.classList.toggle('on',on_===key);e.setAttribute('aria-pressed',String(on_===key));
-    if(x!=='add'){const q=on_===key||!on_,lab=x[2]&&(x[2].w||x[2].lab)||x[0],h=sv(signOf(D.two&&x[0]==='wonder'?'witness':x[0],lab),q?INK:'#c9b698')+`<b>${esc(lab)}</b><i>${x[1]?x[1]+'m':'1 instant'}</i>`,sig=[x[0],lab,x[1],q].join();if(e.dataset.s!==sig){e.dataset.s=sig;e.innerHTML=h}}
+    if(x!=='add'){const q=on_===key||!on_,lab=x[2]&&(x[2].w||x[2].lab)||x[0],h=sv(signOf(x[0]),q?INK:'#c9b698')+`<b>${esc(lab)}</b><i>${x[1]?x[1]+'m':'1 instant'}</i>`,sig=[x[0],lab,x[1],q].join();if(e.dataset.s!==sig){e.dataset.s=sig;e.innerHTML=h}}
     if(e.parentNode!==$('mkC')||$('mkC').children[i]!==e)$('mkC').insertBefore(e,$('mkC').children[i]||null)});
   els.forEach((e,k)=>{if(!live.has(k)){e.remove();els.delete(k)}});
   /* the time: one thin line, always as wide as the page, shared out by the minutes */
