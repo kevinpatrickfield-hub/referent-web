@@ -683,14 +683,15 @@ function seated(){const j=SEC.i,now=Date.now(),B=plan();audio();wake(true);quiet
 $('rleft').addEventListener('click',e=>{if(e.target.id==='rnext'&&running&&SEC&&SEC.wait)seated()});
 /* the return door, from drop: grey in the row, white once you're there. The sign has its own two colours, so grey is asked for here */
 const DOOR=c=>`<svg viewBox="-42 -94 84 130" aria-hidden="true">${c===INK?S.g('ret'):S.g('ret').replace(/#f4dfba|#90836b/g,c)}</svg>`;
-function endAt(B){const e=$('rrow').querySelector('.end b'),c=clock(B[B.length-1].z);if(e&&e.textContent!==c)e.textContent=c}
+function endAt(B){const e=$('rrow').querySelector('.end b'),c=clockAP(B[B.length-1].z);if(e&&e.textContent!==c)e.textContent=c}
+const clockAP=t=>clock(t)+(new Date(t).getHours()<12?'a':'p'); /* 10:21a, at the door (Kevin, Dec 26) */
 /* the last practice is over: three bells, and the door. Your touch goes through it, and that's what counts the flow (Kevin, Dec 26). It waits as long
    as it takes, and is still there if the app was closed. R.over: when the last practice ended. In a flow spread through the day, only the last one ends at it */
 function arrived(ring,z){
   if($('door').classList.contains('on'))return;
   if(lastN()<3){finish(ring);return}
   clearInterval(tick);prac(-1);if(!R.over){R.over=z;st.run=R;save()}
-  $('door').innerHTML=DOOR(INK)+`<span>${clock(R.over)}</span>`;$('door').classList.add('on');doorAt=Date.now();
+  $('door').innerHTML=DOOR(INK)+`<span>${clockAP(R.over)}</span>`;$('door').classList.add('on');doorAt=Date.now();
   if(ring)ringOut(3);setTimeout(()=>{if(running&&R&&R.over)wake(false)},60e3)} /* the screen may sleep once the bells have rung for a minute */
 let doorAt=0;
 $('door').onclick=()=>{if(!running||!R||!R.over||Date.now()-doorAt<800)return;quiet();clearInterval(ringT);finish(false,true)};
