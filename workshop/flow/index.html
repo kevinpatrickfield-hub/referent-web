@@ -109,7 +109,12 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #run{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 40px) 22px calc(var(--sb) + 60px)}
 #rbig{cursor:pointer;width:min(78vw,320px);height:min(78vw,320px);transition:opacity .3s}#rsit{width:100%;height:100%}
 #rrow{display:grid;grid-template-columns:repeat(var(--c,6),32px);justify-content:center;align-items:start;gap:14px;margin-top:40px;min-height:20px} /* the same columns in every row, from the left, so no sign sits between two others (Kevin, Dec 26) */
-#rrow .end{font-size:15px;color:var(--info);line-height:32px;white-space:nowrap}
+#rrow .end{grid-column:span 2;display:flex;align-items:center;gap:9px;font-size:15px;color:var(--info);line-height:32px;white-space:nowrap}
+#rrow .end b{font-weight:400}#rrow .end svg{width:22px;height:34px;flex:none}
+/* the end of a flow: the door, as big as the screen lets it be. Touching it finishes */
+#door{position:fixed;inset:0;z-index:8;width:100%;background:#000;border:0;padding:calc(var(--st,0px) + 24px) 24px calc(var(--sb,0px) + 24px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;font:inherit;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.04em;opacity:0;visibility:hidden;pointer-events:none;touch-action:manipulation;cursor:pointer}
+#door.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 1.6s ease}
+#door svg{width:min(76vw,calc((100dvh - var(--st,0px) - var(--sb,0px) - 190px)*.646));aspect-ratio:84/130;display:block}
 #rrow .s{display:flex;flex-direction:column;align-items:center;gap:6px}
 #rrow svg{width:32px;height:32px}
 #rrow .s i{width:12px;height:2px;border-radius:1px;background:transparent}
@@ -201,6 +206,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
   <div id="rrow"></div>
   <div id="rleft"></div>
 </div>
+<button id="door" aria-label="finish"></button>
 <div id="nms"><div class="q">who’s here?</div><div id="nmF"></div><div class="nt">A speaks first.</div><button id="nmGo">done</button></div>
 <div id="ask" class="say"><div id="askS"></div><div id="askQ" class="q"></div><div id="askW">tell each other.</div>
   <div class="vo"><svg id="askV" viewBox="-50 -25 100 50" aria-hidden="true"></svg><div id="askL"><i></i></div><div id="askH">tap when done</div></div>
@@ -213,7 +219,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script>
 <script>
-const VERSION='0.33';
+const VERSION='0.34';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -529,8 +535,8 @@ function startRun(fresh){
   running=true;wake(true);lastI=SEC0=-1;
   if(fresh&&asking()){st.back=null;save();vDel()}
   const B=plan();
-  {const m=B.length+1;$('rrow').style.setProperty('--c',m<7?m:m<9?4:m<11?5:6)} /* the signs and the finish */
-  $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(signOf(x.n,x.lab),GREY)}<i></i></div>`).join('')+`<span class="end">${isFull()?'about ':''}${clock(B[B.length-1].z)}</span>`; /* the end time at the end of the row (Kevin, Dec 20) */
+  {const m=B.length+1;$('rrow').style.setProperty('--c',Math.min(m<7?m+1:m<8?4:m<10?5:6,Math.floor((innerWidth-30)/46)))} /* the signs, and the door with its time, two columns wide */
+  $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(signOf(x.n,x.lab),GREY)}<i></i></div>`).join('')+`<span class="end">${DOOR(GREY)}<b></b></span>`;endAt(B); /* drop's return door, and the time you'd be through it (Kevin, Dec 26); it moves as you wait */
   cancelAnimationFrame(sitRaf);sitRaf=requestAnimationFrame(sitLoop);
   $('run').classList.remove('fade');
   show('run');runHold.reset();
@@ -557,7 +563,7 @@ const first=()=>R.ask===1;
 function askOpen(j,q){R.ask=j+1;st.run=R;save();const n=R.note&&R.note[j]||'';askFace(R.tog?'tog':n?'type':'');$('ask').classList.toggle('last',!first());$('askS').innerHTML=sv('notice',INK);$('askQ').textContent=q;$('askT').value=n;
   $('askNo').textContent=first()?'not now':'skip';$('ask').classList.add('on')} /* a question that opens a flow: not now leaves. Later on, skip goes to the next practice, so nothing already done is lost */
 function askDone(){if(!R||!R.ask)return;audio();wake(true);const j=R.ask-1,now=Date.now();if(!j)R.t0=now;(R.ans=R.ans||{})[j]=now;if(isFull()&&!waits(blocks(FLOWS[R.f],R.size,R.tog).b,j))R.ends.push(now);R.ask=0;st.run=R;save();
-  const B=plan();$('rrow').querySelector('.end').textContent=clock(B[B.length-1].z);lastI=j;step();$('ask').classList.remove('on')}
+  const B=plan();endAt(B);lastI=j;step();$('ask').classList.remove('on')}
 let opening=false;
 $('askTalk').onclick=async e=>{e.stopPropagation();if(opening||REC||!R||!R.ask)return;opening=true;const me=R,at=R.ask;let m;try{m=await S.micOr({write:'write instead',back:'go back'})}finally{opening=false}
   const st_=m.st;if(R!==me||!running||R.ask!==at){st_&&st_.getTracks().forEach(t=>t.stop());return} /* left while the microphone was opening */
@@ -657,7 +663,7 @@ function firstTrack(){heldAt=Date.now();const was=R,p=pick(cur),D=p.day&&dayOn(c
   if(REC||opening||PF&&!PF.classList.contains('pre')||$('ask').classList.contains('on'))return;
   if(!running){if(heldAt&&Date.now()-heldAt<8000){audio();firstTrack()}return}
   audio();wake(true);if(SEC&&!SEC.wait&&!tracked()&&SEC.i>=0&&Date.now()<SEC.z)trackFor(SEC.i,SEC.a)},true));
-document.addEventListener('pointerdown',()=>{if(TR&&(!running||SEC&&SEC.wait||$('ask').classList.contains('on')))quiet()},true);
+document.addEventListener('pointerdown',()=>{if(TR&&(!running||R.over||SEC&&SEC.wait||$('ask').classList.contains('on')))quiet()},true);
 /* n bells now, as something ends: already in the track, or from a track of nothing but bells, or struck by the page. True when they'll repeat by themselves */
 function bells(n,last){if(tracked())return true;quiet();
   try{if(referentTrack.ready()){referentTrack.load(0,tail(last));TR=Date.now();if(referentTrack.start(0,()=>{TR=null;rings(n)}))return true;TR=null}}catch(e){TR=null}
@@ -675,18 +681,34 @@ function seated(){const j=SEC.i,now=Date.now(),B=plan();audio();wake(true);quiet
   if(B[j+1].full){prac(j+1);let go;try{go=PF.contentWindow.referentStart}catch(e){}if(go)go();step();return} /* a real practice begins on this same tap */
   rings(2);trackFor(j+1,now);step()} /* two bells, as any practice begins with */
 $('rleft').addEventListener('click',e=>{if(e.target.id==='rnext'&&running&&SEC&&SEC.wait)seated()});
+/* the return door, from drop: grey in the row, white once you're there. The sign has its own two colours, so grey is asked for here */
+const DOOR=c=>`<svg viewBox="-42 -94 84 130" aria-hidden="true">${c===INK?S.g('ret'):S.g('ret').replace(/#f4dfba|#90836b/g,c)}</svg>`;
+function endAt(B){const e=$('rrow').querySelector('.end b'),c=clock(B[B.length-1].z);if(e&&e.textContent!==c)e.textContent=c}
+/* the last practice is over: three bells, and the door. Your touch goes through it, and that's what counts the flow (Kevin, Dec 26). It waits as long
+   as it takes, and is still there if the app was closed. R.over: when the last practice ended. In a flow spread through the day, only the last one ends at it */
+function arrived(ring,z){
+  if($('door').classList.contains('on'))return;
+  if(lastN()<3){finish(ring);return}
+  clearInterval(tick);prac(-1);if(!R.over){R.over=z;st.run=R;save()}
+  $('door').innerHTML=DOOR(INK)+`<span>${clock(R.over)}</span>`;$('door').classList.add('on');doorAt=Date.now();
+  if(ring)ringOut(3);setTimeout(()=>{if(running&&R&&R.over)wake(false)},60e3)} /* the screen may sleep once the bells have rung for a minute */
+let doorAt=0;
+$('door').onclick=()=>{if(!running||!R||!R.over||Date.now()-doorAt<800)return;quiet();clearInterval(ringT);finish(false,true)};
+/* the last bells, again every 10 seconds, for up to a minute, until the screen is touched (as arrive does): far enough apart that they can be counted */
+function ringOut(n){const byself=bells(n,true);let k=0;clearInterval(ringT);ringT=setInterval(()=>{if(byself||++k>5||QUICK){clearInterval(ringT);return}rings(n)},10000)}
 function step(fresh){
+  if(R.over){arrived(false);return}
   if(R.ask&&$('ask').classList.contains('on'))return;
   let B=plan(),now=Date.now();
   {const j=B.findIndex((x,k)=>x.ask&&!(R.ans&&R.ans[k]));if(j>=0&&now>=B[j].a&&(!isFull()||j===R.ends.length)){if(lastI>=0)bells(2);lastI=j;rowTo(j);askOpen(j,B[j].ask);return}}
-  {const e=$('rrow').querySelector('.end'),c=(isFull()?'about ':'')+clock(B[B.length-1].z);if(e&&e.textContent!==c)e.textContent=c} /* the finish moves with a wait */
+  endAt(B);
   {const j=B.findIndex(x=>x.wait&&now>=x.z);if(j>=0){waiting(j,B[j],now-B[j].z);return}}
   let i=B.findIndex(x=>now<x.z);
   if(isFull()){i=R.ends.length;let moved=false;while(i<B.length&&!B[i].full&&!B[i].ask&&now>=B[i].z){R.ends.push(B[i].z);i++;moved=true}
     if(moved){st.run=R;save();B=plan();if(B[i]&&B[i].ask){step();return}}
-    if(i>=B.length){prac(-1);finish(now-R.ends[R.ends.length-1]<5000);return}
+    if(i>=B.length){const z=R.ends[R.ends.length-1];arrived(now-z<5000,z);return}
     prac(B[i].full?i:-1)}
-  if(i<0){finish(now-B[B.length-1].z<5000);return}
+  if(i<0){const z=B[B.length-1].z;arrived(now-z<5000,z);return}
   /* a walk with noticings: a soft chime, and notice's sign for 30 seconds, k times spread through the walk */
   const s=B[i],pk=-1; /* the walk's noticings are windows on its bar now, not prompts (Kevin, Dec 20) */
   SEC={n:s.n,a:s.a,z:s.z,i,k:s.n==='notice'?(s.k||1):s.k,lab:s.lab};
@@ -704,7 +726,7 @@ function step(fresh){
     rowTo(i);
   }
 }
-function finish(ring){
+function finish(ring,door){ /* door: it was touched, so there's nothing left to wait for */
   if(R&&asking()){const b=FLOWS[R.f].b,js=b.map((x,j)=>j).filter(j=>b[j][2]&&b[j][2].ask),it=js.map((j,k)=>({j,w:k?'at the end':'at the start',ms:R.voice&&R.voice[j]||0,note:R.note&&R.note[j]||''})).filter(x=>x.ms||x.note);if(it.length)st.back={q:b[js[0]][2].ask,it}}
   clearInterval(tick);running=false;wake(false);prac(-1);let whole=true;
   if(R&&R.only!=null){const D=dayOn(R.f);if(D){D.done[R.only]=Date.now();
@@ -713,12 +735,12 @@ function finish(ring){
   st.run=null;save();
   $('rrow').querySelectorAll('.s').forEach(e=>e.classList.remove('now'));
   $('run').classList.add('fade');setTimeout(()=>cancelAnimationFrame(sitRaf),1500);
-  if(ring){const n=whole?3:2,byself=bells(n,true);
-    /* the same bells again every 10 seconds, for up to a minute, until the screen is touched (as arrive does): far enough apart that they can be counted */
-    let k=0;clearInterval(ringT);ringT=setInterval(()=>{if(byself||++k>5||QUICK){clearInterval(ringT);return}rings(n)},10000)}
-  if(st.back){backOpen();const q=()=>{clearInterval(ringT);document.removeEventListener('pointerdown',q,true)};document.addEventListener('pointerdown',q,true);return} /* a touch quiets the bell; done leaves */
+  if(ring)ringOut(whole?3:2);
+  const shut=()=>$('door').classList.remove('on');
+  if(st.back){backOpen();if(door){setTimeout(shut,1300);return}const q=()=>{clearInterval(ringT);document.removeEventListener('pointerdown',q,true)};document.addEventListener('pointerdown',q,true);return} /* a touch quiets the bell; done leaves */
   const back=()=>{clearInterval(ringT);document.removeEventListener('pointerdown',back,true);
-    $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');room();$('cover').classList.remove('on')},1400)};
+    $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');room();shut();$('cover').classList.remove('on')},1400)};
+  if(door){back();return}
   setTimeout(()=>document.addEventListener('pointerdown',back,true),800);
 }
 /* holding the big sign during a flow unwinds it and ends the flow, unrung */
@@ -875,7 +897,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){
 /* ---- open: carry on a flow that was running, as a sit survives a reload ---- */
 renderList();
 if(st.run&&st.run.ask&&Date.now()-st.run.t0>(st.run.ask===1?36e5:DAY)){st.run=null;save()} /* the first question left for an hour: the flow never began; the last, for a day: let go */
-if(st.run&&st.run.wait&&Date.now()-st.run.t0>DAY){st.run=null;save()} /* left waiting for a day: let go */
+if(st.run&&(st.run.wait||st.run.over)&&Date.now()-(st.run.over||st.run.t0)>DAY){st.run=null;save()} /* left waiting for a day, or at the door: let go */
 if(st.run&&FLOWS[st.run.f]){R=st.run;cur=R.f;startRun(false)}
 else if(st.arm&&FLOWS[st.arm.f]){st.cur=st.arm.f;openFlow(st.arm.f)}else{if(chosenF()>=0)cur=chosenF();else cur=0;renderPage();show('page');room();countdown()}
 countdown();
