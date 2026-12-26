@@ -319,7 +319,7 @@ const sv=(n,c)=>S.day&&S.day(n,c,0)?`<svg viewBox="-50 -50 100 100" aria-hidden=
 
 /* the sign a block wears (Kevin, Dec 25): name is a practice of its own now, so where wonder's part is name it wears name's sign,
    not the three circles, which are speak's. Everything that draws a block asks here, and the shapes come from signs.js */
-const signOf=(n,lab)=>n==='wonder'&&lab==='name'?'name':n;
+const signOf=(n,lab)=>n==='wonder'?lab==='name'?'name':'witness':n; /* every wonder is the eye, alone or together (Kevin, Dec 26); name keeps its own */
 
 /* ---- saved state ---- */
 const KEY='referent-flow-1';
@@ -396,8 +396,8 @@ const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]&&(!FLOWS[st.cur].hide|
 function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.size:p.size,D?D.tog:p.tog);
   if(D){const left=Math.max(0,DAY-(Date.now()-D.t0)),h=Math.floor(left/3600e3),m=Math.floor(left/60e3)%60,n=b.filter((x,j)=>D.done[j]).length;
     $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
-    {const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),D.done[j]?INK:'#5d5343')}<i${signOf(x[0],lb[j])==='name'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
-  $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),'#8e7f69')}<i${signOf(x[0],lb[j])==='name'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
+    {const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),D.done[j]?INK:'#5d5343')}<i${x[0]==='wonder'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
+  $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),'#8e7f69')}<i${x[0]==='wonder'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
 /* the page as it stands: the chosen flow, the first if none was ever chosen */
 function room(){let c=chosenF();if(c<0)c=st.cur=ORDER[0];cur=c;document.body.classList.add('up');renderPage();$('pk').textContent=FLOWS[c].n;whenTxt();
   const k=ORDER.indexOf(c);$('prv').hidden=k<=0;$('nxt').hidden=k===ORDER.length-1;requestAnimationFrame(()=>seqFit())}

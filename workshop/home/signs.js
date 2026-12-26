@@ -103,7 +103,8 @@ const PROG={
   know:(c,p)=>TRC(c,KR-(KR-KA/.8660254)*Math.min(1,p),false),
   wonder:(c,p)=>{const q=Math.min(1,p)*3;return [-31,0,31].map((x,i)=>{const f=Math.max(0,Math.min(1,q-i));return f>=1?D(c,x,0,10):OW(c,x,0,7.7,4.6) /* each ring fills only when its round is done (Kevin, Dec 24) */}).join('')},
   name:(c,p)=>{p=Math.max(0,Math.min(1,p));return NM(L(c,-NL,NH,NL,NH)+(p>=1?D(c,0,NC,NR+2.5):OW(c,0,NC,NR,5)+(p>0?D(c,0,NC,(NR+2.5)*p):'')))},
-  witness:(c,p)=>`<path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" style="fill:var(--paper,#000)"/>`+(p>0?D(c,0,0,EYE.pupil*Math.min(1,p)):'')};
+  witness:(c,p)=>`<path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" style="fill:var(--paper,#000)"/>`+(p>0?D(c,0,0,EYE.pupil*Math.min(1,p)):''),
+  flow:(c,p)=>P('#716654',WAVE)+(p>0?`<g class="fp" style="stroke-dasharray:${(100*Math.min(1,p)).toFixed(1)} 200">${P(c,WAVE).replace('<path','<path pathLength="100"')}</g>`:'')}; /* flow: the wave is drawn, from the left (Dec 26) */
 /* mic(what): opens the microphone (Dec 23); a page that records asks through here rather than calling getUserMedia itself.
    A sit sets the phone's audio to 'playback', so its bell rings in silent mode. On iPhone that setting belongs to the whole
    app, not to one page, and while it holds, the microphone is refused (InvalidStateError) until the app is closed. So it is

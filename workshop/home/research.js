@@ -643,7 +643,7 @@ function reflect(cont,auto){cont=cont||close;paintFrame();
   if(!studyOn()){const k=jDue(),sl=slot(),mo=didSlot('morning'),ev=didSlot('evening'),n=(R.j||[]).length;
     const row=`<div class="wk"><span>today:</span><span style="display:flex;gap:6px;margin-left:4px">${ONCE?'':`<i class="${mo?'f':sl==='morning'?'n':''}"></i>`}<i class="${ev?'f':sl==='evening'?'n':''}"></i></span></div>`;
     const acts={...fr,bef:()=>journalRec('before',back),aft:()=>journalRec('after',back),ar:()=>{R.ar=!R.ar;save();back()}};
-    const arT=`<button class="lk ar" data-a="ar">before and after witness and flow: ${R.ar?'on':'off'}</button>`;
+    const arT=`<button class="lk ar" data-a="ar">before and after wonder and flow: ${R.ar?'on':'off'}</button>`;
     if(k){show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><p>${JT[k]}</p><p class="g">${esc(JP[k])}</p>
       <button data-a="r" style="margin-top:18px;font-weight:600;letter-spacing:.04em;font-size:15px;min-height:44px;padding:0 12px">BEGIN</button>${auto?'<button class="lk" style="margin-top:8px" data-a="later">later</button>':''}</div></div>${row}${arT}`,{...acts,later:cont,r:()=>measures(()=>journalRec(k,back),back,k)});return}
     show(`<div class="rx" style="top:0;bottom:96px"><div class="ctr"><span style="display:inline-block;width:96px;height:96px">${SAW('#9f917a')}</span>

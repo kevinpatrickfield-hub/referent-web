@@ -8,10 +8,10 @@ const RATE=24000,FULL=600,LONGEST=44*60,PART=240000; /* a full cup is 10 minutes
 /* the lessons by number. A recording is saved, here and on the service, under its number, so a number never changes what it means.
    WEEKS is the order they show in: one stage a week for 12 weeks (Kevin, Dec 24); to change the order, only WEEKS changes. wonder is dwell
    now, under wonder's number; name (9), droplet (10), stream (11), dream (12) and taste (13, the closing talk; quale until Dec 24) are new;
-   witness has two weeks (Kevin, Dec 25), a talk for each: receive (6; one speaks, the other receives in silence), then echo (14). Droplet left the lessons: it's its own thing, every
+   wonder has four weeks (Kevin, Dec 26), a talk for each: name, speak (5), receive (6; one speaks, the other receives in silence), then echo (14); flow comes after. Droplet left the lessons: it's its own thing, every
    other Sunday. If something was recorded under 10, it still shows, last;
    open, the old last week, only shows if something was recorded for it */
-const NAMES=referentCupWater.NAMES,WEEKS=[1,2,3,4,9,5,7,6,14,12,11,13],OLD=[10,8];let ORDER=WEEKS;
+const NAMES=referentCupWater.NAMES,WEEKS=[1,2,3,4,9,5,6,14,7,12,11,13],OLD=[10,8];let ORDER=WEEKS;
 const TALK='cup'; /* the talks' sign: a cup (Kevin, Dec 23); the drop is only for live Sundays */
 const INK='#6b3322'; /* ink on paper: guide.html's --ink */
 const TUFT=referentSign.svg('field',INK); /* from signs.js */ /* home's own (FT_FIELD) */
@@ -174,7 +174,7 @@ function home(){const n=WEEKS.filter(i=>of(i).some(t=>t.day)).length,r=WEEKS.fil
   $('#home').innerHTML=x.map(([k,g,l,m,on])=>`<button class="s" data-k="${k}" aria-label="${m?l+', '+m:l}"${on?'':' disabled'}><i class="sg">${svg(g)}</i><span>${m}</span></button>`).join('');fit($('#home')); /* one row, the signs alone, standing on the same line (Kevin, Dec 25); each page says its name */
   $('#home [data-k=incense]').onclick=()=>go('incense');$('#home [data-k=talks]').onclick=()=>go('talks');$('#home [data-k=field]').onclick=()=>go('field')}
 /* field: where we meet (Kevin, Dec 24). The same four as the phone's field, in its order. droplet and stream are numbered; the service counts */
-function field(){const no=window.guideStream&&guideStream.no&&guideStream.no(),dn=window.guideDroplet&&guideDroplet.no(),x=[['reflect','reflect','reflect',reflectNote(),1],['witness','witness','witness',witnessNote(),1],['droplet','droplet','drop'+(dn?' no.'+dn:''),dropletNote(),1],['stream','stream','stream'+(no?' no.'+no:''),streamNote(),1]];
+function field(){const no=window.guideStream&&guideStream.no&&guideStream.no(),dn=window.guideDroplet&&guideDroplet.no(),x=[['reflect','reflect','reflect',reflectNote(),1],['droplet','droplet','drop'+(dn?' no.'+dn:''),dropletNote(),1],['witness','droplet','with one other',witnessNote(),1] /* the times people offer each other, on drop's page in the app (Dec 26) */,['stream','stream','stream'+(no?' no.'+no:''),streamNote(),1]];
   const h=head('tuft','field','where we meet.')+'<div class="col">'+x.map(([k,g,l,m,on])=>`<button class="f" data-k="${k}"${on?'':' disabled'}><i class="sg">${sign(g)}</i><b>${l}</b><span>${m}</span></button>`).join('')+'</div><button class="bl">home</button>',el=$('#field');
   if(el.h===h)return;el.h=h;el.innerHTML=h;fit(el); /* drawn again only when something changed, so a sign never flickers */
   $('#field .bl').onclick=()=>go('home');document.querySelectorAll('#field .f').forEach(b=>b.onclick=()=>go(b.dataset.k))}

@@ -49,7 +49,7 @@ body.picking #vShow{touch-action:none} /* the swipe is ours, not the page's */
 #pdots{position:absolute;bottom:calc(62px - var(--cy,0px)*.4);left:60px;right:60px;text-align:center;line-height:0;z-index:4;transition:opacity .6s}#pdots i{display:inline-block;width:20px;height:3px;border-radius:2px;background:#4c4437;margin:0 5px;vertical-align:middle}#pdots i.dn{background:var(--ink)}#pdots i.on{height:6px;width:28px}#pdots i.on:not(.dn){background:#8e7f69} /* the 7 as short marks, so they don't echo wonder's 3 dots (Kevin, Dec 20); the chosen one a little thicker */ /* bigger dots, a fainter, thinner ring (Kevin, Dec 20) */ /* the 7: done white, not yet an empty circle; the chosen one ringed, as today is on arrive's ring (Kevin, Dec 20) */body.busy #pdots{opacity:0}
 html.one body:not(.busy) #pick{opacity:1;pointer-events:none}html.one #pick{z-index:4}html.one #pm span{pointer-events:auto}html.one #pkb,html.one #pq,html.one #pdots,html.one #nmrow{pointer-events:none} /* the words stand above the hold's area, so they can be touched, and nothing else covers it: a hold works anywhere */ /* speak or write stays under the sign (Kevin, Dec 24) */
 #wshow.all{top:20px;max-height:96px;overflow-y:auto;font-size:16px;white-space:pre-wrap}#wshow.all.on{pointer-events:auto;touch-action:pan-y}
-html.one #pdots,html.one #pk,html.one #pkm,html.one #edit,html.one #pd,html.one #pb,html.one #pt{display:none!important} /* name and dwell's start page: the sign, speak or write, and the button; the rest is on the about page, the length at the bottom */
+html.one #pdots,html.wo #pdots,html.one #edit,html.one #pd,html.one #pb,html.one #pt{display:none!important} /* name and dwell's start page: the sign, speak or write, and the button; and its name, as in every wonder (Dec 26) */
 #edit{position:absolute;top:8px;right:10px;padding:10px;color:var(--info);font-size:13px}
 #name{position:absolute;bottom:0;left:2px;padding:12px;z-index:5;color:var(--info);font-size:12px}
 body.busy #name{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease}
@@ -559,8 +559,8 @@ function FADE(p){if(document.body.classList.contains('busy'))return;document.que
 /* the new signs (Dec 23): wonder's three dots in a row, witness's eye. Each fills as the day's 7 are done
    (a dot for each third; the pupil grows), resting grey; the hold lights it, and it stays lit once all 7 are done. false: the old signs */
 const NEWSIGN=true;
-const WEARS=NOW_P==='wonder'&&FLOW==='note'?'name':NOW_P; /* name inside a flow wears its own sign, not speak's circles (Kevin, Dec 25) */
-const nsP=()=>{if(window.__nsP!=null)return window.__nsP; /* tests */if(WEARS!==NOW_P)return 0;try{if(PFT()||NOW_P==='name'||DWELL1)return Object.values(doneMap(rd())).some(v=>typeof v==='number'&&new Date(v).toDateString()===new Date().toDateString())?1:0; /* field test (Kevin, Dec 24): one done today finishes the sign, as on home */return doneN()/7}catch(e){return 0}};
+const WEARS=NOW_P==='wonder'?FLOW==='note'?'name':'witness':NOW_P; /* every wonder wears the eye, speak too (Kevin, Dec 26) */ /* name inside a flow wears its own sign, not speak's circles (Kevin, Dec 25) */
+const nsP=()=>{if(window.__nsP!=null)return window.__nsP; /* tests */if(FLOW)return 0;try{if(PFT()||NOW_P==='name'||DWELL1)return Object.values(doneMap(rd())).some(v=>typeof v==='number'&&new Date(v).toDateString()===new Date().toDateString())?1:0; /* field test (Kevin, Dec 24): one done today finishes the sign, as on home */return doneN()/7}catch(e){return 0}};
 const PFT=()=>{try{return window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){return false}};
 function NS(lit){const g=$('nsg');if(!g)return;const p=nsP(),held=lit;if(p>=1)lit=lit>0?Math.max(lit,1-lit/.06):1; /* done today, it rests white: the hold dims it first, then lights it again, so there's always something to see */
   if(WEARS==='wonder'&&!document.body.classList.contains('busy')&&held>0){g.setAttribute('opacity',1);g.innerHTML=referentSign.count('#f4dfba',held,p>=1);return} /* dwell: one circle lights, quickly, then the next, then the next (Kevin, Dec 24) */
@@ -581,7 +581,7 @@ window.demoSign=window.demoOpening=()=>{if(running)return;const t0=performance.n
 
 /* the room */
 function dots7(at){const d=doneMap(rd());$('pdots').innerHTML=PRAC().map((q,j)=>`<i class="${d[q.id]?'dn':''}${j===at?' on':''}"></i>`).join('')}
-function room(){const p=chosenP();$('pq').textContent=p&&ROOT[p.id]?p.q:'';dots7(placeOf(p));$('pk').textContent=p?NM(p):'select a practice';$('pkm').textContent=p?(FLOW?privacy(p):NOW_P==='witness'?(noteOf(p)?noteOf(p)+' · ':'')+'hold to begin':fm(p)):''; /* witness says how it starts (Kevin, Dec 26: "I don't know how to run that practice") */
+function room(){const p=chosenP();$('pq').textContent=p&&ROOT[p.id]?p.q:'';dots7(placeOf(p));$('pk').textContent=p?NM(p):'select a practice';$('pkm').textContent=p?(FLOW?privacy(p):NOW_P==='witness'||NOW_P==='name'||DWELL1?(noteOf(p)?noteOf(p)+' · ':'')+'hold to begin':fm(p)):''; /* witness says how it starts (Kevin, Dec 26: "I don't know how to run that practice") */
   document.body.classList.remove('picking');$('nmrow').style.transform='';$('nmrow').querySelectorAll('span').forEach(s=>s.classList.toggle('far',true))}
 /* tester: complete today marks only the practice in the middle, and stays on it (Kevin, Dec 21; it used to mark all 7) */
 /* the workshop's finish now: the running practice ends as if its last step had just ended */
@@ -626,6 +626,6 @@ if(NOW_P==='witness'&&!FLOW)window.referentWitness=(way,id)=>{if(running)return;
 if(NOW_P==='witness'&&!FLOW&&SOLO.includes(chosen))window.referentWitness('solo',chosen);
 
 </script>
-<script>document.write('<script src="cue.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>if(NOW_P==='name'||DWELL1){document.documentElement.classList.add('one');referentDayLines(NOW_P==='name'?'name':'ask');try{modeUI(chosenP()||PRAC()[0])}catch(e){}referentCue(()=>{const p=chosenP();return p&&!p.sound?fmt(total(p))+'m':''})} /* name and dwell: the sign and speak or write, the length at the bottom (Kevin, Dec 24) */</script>
+<script>document.write('<script src="cue.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>if(NOW_P==='name'||DWELL1){document.documentElement.classList.add('one','dl');try{modeUI(chosenP()||PRAC()[0])}catch(e){}}else if(NOW_P==='witness')document.documentElement.classList.add('wo') /* the list and its dots are on wonder's page, so there's no row of them here; no length either, in any wonder (Dec 26) */</script>
 </body>
 </html>
