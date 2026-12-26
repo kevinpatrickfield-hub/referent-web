@@ -1,14 +1,14 @@
 /* the sit's track (Dec 22): one real audio file for the whole sit, silence and then the bell, played through an audio element.
    With the screen locked, iPhone stops a page's timers, so a bell made at the end by the page can't sound (Kevin: no bell with
    the screen off). A playing audio file keeps going, so the bell is already in it. Played as media ('playback'), it should
-   sound with the silent switch on too. Made on the phone (no download): 8-bit, 11 kHz, so 3 minutes is about 2 MB.
+   sound with the silent switch on too. Made on the phone (no download): 16-bit, 11 kHz, so 3 minutes is about 4 MB.
    referentTrack.prepare(ms): make the file ahead of time, so nothing heavy happens as a finger goes down.
    referentTrack.prime(ms): on the touch, as iPhone requires: load it and play-pause it, so it may start later by itself.
    referentTrack.start(at,fail): from the beginning, or from at seconds; fail is called if the phone refuses. stop(). playing().
    In a flow (Dec 26) first can say more: {at:[seconds after the end, a bell each], soft:[seconds from the start, a soft chime each], pad:silence after}.
    load(ms,first): set it without playing, when start follows in the same tap. */
 (function(){
-const RATE=11025;
+const RATE=11025,QUIET=new Int16Array(RATE*30);
 /* when the bells ring, in seconds after the time is up, as the page does when awake: two (Kevin, Dec 25), then the two again every 10 seconds, for a minute.
    first: the first sit of all, one every 3 seconds, as the circle shrinks with each */
 const AT=first=>first?Array.from({length:21},(_,i)=>i*3):Array.from({length:12},(_,i)=>(i>>1)*10+(i%2)*1.8);
@@ -22,14 +22,18 @@ function strike(P){if(made.has(P))return made.get(P);const soft=P===SOFT,len=Mat
 function make(ms,first){const o=first&&first.at?first:{at:AT(first)},key=ms+JSON.stringify(o),had=keep.find(k=>k[0]===key);if(had)return had[1];
   const n0=Math.round(ms/1000*RATE),n=n0+Math.round((o.at[o.at.length-1]+4.8+(o.pad||0))*RATE),
     all=[...(o.soft||[]).map(t=>[Math.round(t*RATE),SOFT]),...o.at.map(t=>[n0+Math.round(t*RATE),BELL])].sort((a,b)=>a[0]-b[0]);
-  const buf=new ArrayBuffer(44+n),v=new DataView(buf),s=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
-  s(0,'RIFF');v.setUint32(4,36+n,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
-  v.setUint32(24,RATE,true);v.setUint32(28,RATE,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,'data');v.setUint32(40,n,true);
-  const b=new Uint8Array(buf,44).fill(128);
+  const buf=new ArrayBuffer(44),v=new DataView(buf),s=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  s(0,'RIFF');v.setUint32(4,36+2*n,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,RATE,true);v.setUint32(28,2*RATE,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,2*n,true);
+  /* 16-bit (Dec 26). In 8-bit a bell's quiet tail was only a few steps high, and rasped between one bell and the next (Kevin). The silence is one short
+     piece, used over and over, so a long practice takes little memory */
+  const parts=[buf];let at=0;const hush=to=>{while(at<to){const k=Math.min(QUIET.length,to-at);parts.push(k===QUIET.length?QUIET:QUIET.subarray(0,k));at+=k}};
   for(let i=0;i<all.length;){let e=i,end=all[i][0]+strike(all[i][1]).length;while(e+1<all.length&&all[e+1][0]<end){e++;end=Math.max(end,all[e][0]+strike(all[e][1]).length)} /* those that overlap are mixed together */
-    const a=all[i][0],f=new Float32Array(end-a);for(;i<=e;i++){const x=strike(all[i][1]),at=all[i][0]-a;for(let k=0;k<x.length;k++)f[at+k]+=x[k]}
-    for(let k=0;k<f.length&&a+k<n;k++)b[a+k]=Math.max(0,Math.min(255,Math.round(128+f[k]*127)))}
-  const u=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));keep.push([key,u]);while(keep.length>3){const k=keep.findIndex(x=>x[1]!==cur);URL.revokeObjectURL(keep.splice(k,1)[0][1])}
+    const a=all[i][0],f=new Float32Array(end-a);for(;i<=e;i++){const x=strike(all[i][1]),o=all[i][0]-a;for(let k=0;k<x.length;k++)f[o+k]+=x[k]}
+    const b=new Int16Array(Math.min(f.length,n-a));for(let k=0;k<b.length;k++)b[k]=Math.round(Math.max(-1,Math.min(1,f[k]))*32767);
+    hush(a);parts.push(b);at=a+b.length}
+  hush(n);
+  const u=URL.createObjectURL(new Blob(parts,{type:'audio/wav'}));keep.push([key,u]);while(keep.length>3){const k=keep.findIndex(x=>x[1]!==cur);URL.revokeObjectURL(keep.splice(k,1)[0][1])}
   return u}
 function media(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:'referent',artist:'a sit'})}catch(e){}}

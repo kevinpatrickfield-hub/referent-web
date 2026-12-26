@@ -117,7 +117,7 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #door svg{width:min(76vw,calc((100dvh - var(--st,0px) - var(--sb,0px) - 190px)*.646));aspect-ratio:84/130;display:block}
 #rrow .s{display:flex;flex-direction:column;align-items:center;gap:6px}
 #rrow svg{width:32px;height:32px}
-#rrow .s i{width:12px;height:2px;border-radius:1px;background:transparent}
+#rrow .s i{width:5px;height:5px;margin:-1.5px 0;border-radius:50%;background:transparent} /* a dot under the one you're in (Kevin, Dec 26); a line looked like part of name, which ends in one */
 #rrow .s.now i{background:var(--ink)}
 #rleft{margin-top:26px;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;min-height:28px;letter-spacing:.04em}
 #rnext{font:inherit;color:inherit;letter-spacing:0;background:none;border:0;padding:16px 44px;margin:-16px 0;touch-action:manipulation}
@@ -219,7 +219,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script>
 <script>
-const VERSION='0.34';
+const VERSION='0.35';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -632,7 +632,7 @@ function namesOpen(){const n=people(pick(cur).tog);$('nmF').className=n>3?'four'
   const f=[...$('nmF').querySelectorAll('input')];f.forEach((e,i)=>{e.oninput=()=>{(st.names=st.names||[])[i]=e.value;save()};e.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();f[i+1]?f[i+1].focus():namesDone()}}});$('nms').classList.add('on')}
 function namesDone(){if(document.activeElement)document.activeElement.blur();$('nms').classList.remove('on');renderPage()}
 $('nmb').onclick=namesOpen;$('nmGo').onclick=namesDone;
-/* the row beneath: done and under way in white, the one under way underlined */
+/* the row beneath: done and under way in white, the one under way with a dot beneath */
 function rowTo(i){
     $('rrow').querySelectorAll('.s').forEach((e,j)=>{e.classList.toggle('now',j===i);
       const c=j<=i?INK:GREY;e.querySelectorAll('[stroke]').forEach(s=>s.getAttribute('stroke')!=='none'&&s.setAttribute('stroke',c));
