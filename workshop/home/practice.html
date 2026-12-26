@@ -73,6 +73,7 @@ body.busy #name{opacity:0!important;pointer-events:none!important;transition:opa
 #sub{color:var(--info);font-size:13px;margin-top:4px;white-space:pre-line}
 #viz{width:56px;height:56px;margin:14px 0 10px;overflow:visible}
 #words{font-size:13px;letter-spacing:.03em;color:#585143}#words.ab{font-size:30px;font-weight:300}#words.ab span{margin:0 14px}#words.ab span[data-k=quiet]{display:block;margin:14px 0 0;font-size:13px;font-weight:400}
+#words.ab.nmd{font-size:21px;line-height:1.6}#words.ab.nmd span{display:block}
 #words span{margin:0 6px;transition:color .6s}#words span.on{color:var(--ink)}
 #vid{position:absolute;inset:8%;width:84%;height:84%;border-radius:50%;object-fit:cover;transform:scaleX(-1);display:none;background:#000}
 #vid.on{display:block}
@@ -148,7 +149,7 @@ html.fl2 #ov{inset:0}html.fl2 #viz{margin:8px 0 6px;flex:none}html.fl2 #run.nt #
 <script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>document.write('<script src="away.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>
 /* ---- the practices, alone (from "witness and wonder, 8 practices", Dec 20, 2026, as Kevin trimmed them) ---- */
-const KINDS={gaze:'gaze',respond:'respond',reflect:'reflect',note:'note',listen:'listen',quiet:'silence',write:'write',a:'A',b:'B'};  /* A and B: whose turn it is, together (witness) */
+const KINDS={gaze:'gaze',respond:'respond',reflect:'reflect',note:'note',listen:'listen',quiet:'silence',write:'write',a:'A',b:'B',c:'C'};  /* A and B: whose turn it is, together (witness) */
 const QS=['what is this?','who am I?','why am I here?','what do I desire?','who is in control?','where am I from?','what is another?',
   "what\u2019s on your mind?","what\u2019s alive for you right now?",'what are you noticing in your body?','what do you want right now?','what are you not saying?',
   'what matters most to you right now?','what are you carrying today?','what do you wish people understood about you?','when did you last feel fully yourself?',
@@ -219,7 +220,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 
 const SIGN={wonder:'<svg viewBox="-15 -10 30 20"><circle cx="-8" r="2.6" fill="#f4dfba"/><circle r="2.6" fill="#f4dfba"/><circle cx="8" r="2.6" fill="#f4dfba"/></svg>',
   witness:'<svg viewBox="-15 -10 30 20"><path d="M0 -5.08A6.5 6.5 0 0 1 0 5.08A6.5 6.5 0 0 1 0 -5.08Z" fill="#f4dfba"/><circle cx="-4.06" r="6.5" fill="none" stroke="#f4dfba" stroke-width="1.4"/><circle cx="4.06" r="6.5" fill="none" stroke="#f4dfba" stroke-width="1.4"/></svg>'}; /* the shared middle filled (Kevin, Dec 22) */
-const together=p=>!!p.w||p.steps.some(s=>s.kind==='a'||s.kind==='b');
+const together=p=>!!p.w||p.steps.some(s=>/^[abc]$/.test(s.kind));
 function renderList(){const row=(p,i)=>`<button class="row${p===cur?' sel':''}" data-i="${i}"><span>${esc(p.name)}</span><small>${fmt(total(p))} min</small></button>`;
   const g=w=>list.map((p,i)=>[p,i]).filter(([p])=>together(p)===(w==='witness'));
   $('list').innerHTML=['wonder','witness'].map(w=>{const ps=g(w);return ps.length?`<div class="grp">${SIGN[w]}<span>${w}</span></div>`+ps.map(([p,i])=>row(p,i)).join(''):''}).join('');
@@ -377,11 +378,13 @@ const BELL_MS=1200; /* how long after the last strike a bell still fills the roo
 let floor=1,voiced=0;const R=92,GAP=2.2,VOICE=.012,NOTE_MS=10000;let seq=[],arcs=[],idx=0,t0=0,tEnd=0,running=false,tick=0,busy=false,gapS=0,lastVoice=0,noteT0=0,lvl=0;
 const pt=(a,r)=>{const t=(a-90)*Math.PI/180;return[(r*Math.cos(t)).toFixed(2),(r*Math.sin(t)).toFixed(2)]};
 function arc(a,b,r){r=r||R;if(b-a<.05)return'';if(b-a>=359.9)b=a+359.9;const[x1,y1]=pt(a,r),[x2,y2]=pt(b,r);return`M${x1} ${y1}A${r} ${r} 0 ${b-a>180?1:0} 1 ${x2} ${y2}`}
+/* their names, if they've given them on wonder's page (witness.js) */
+const whoIs=k=>{try{return String((JSON.parse(localStorage.getItem('referent-who'))||[])['abc'.indexOf(k)]||'').trim()}catch(e){return ''}};
 function buildDial(){const tot=seq.reduce((a,s)=>a+s.min,0),g=seq.length>1?GAP:0;let a=0;arcs=seq.map(s=>{const w=s.min/tot*360;const r=[a+g/2,a+w-g/2];a+=w;return r});
   $('segs').innerHTML=arcs.map(([a,b])=>`<path d="${arc(a,b)}" fill="none" stroke="#585143" stroke-width="2.4" stroke-linecap="round"/>`).join('');
   $('prog').innerHTML=arcs.map(()=>`<path fill="none" stroke="#f4dfba" stroke-width="5.5" stroke-linecap="round"/>`).join('');
-  const ks=Object.keys(KINDS).filter(k=>seq.some(s=>(s.w||s.kind)===k)),ab=k=>k==='a'||k==='b';ks.sort((x,y)=>ab(y)-ab(x)); /* whose turn it is comes first, and large, also where there's silence between (drift, follow; Dec 26): two people read it from where they sit */
-  $('words').className=ks.some(ab)?'ab':'';$('words').innerHTML=ks.length>1?ks.map(k=>`<span data-k="${k}">${KINDS[k]}</span>`).join(''):''}
+  const ks=Object.keys(KINDS).filter(k=>seq.some(s=>(s.w||s.kind)===k)),ab=k=>/^[abc]$/.test(k);ks.sort((x,y)=>ab(y)-ab(x)); /* whose turn it is comes first, and large, also where there's silence between (drift, follow; Dec 26): two people read it from where they sit */
+  const named=ks.some(k=>ab(k)&&whoIs(k));$('words').className=ks.some(ab)?named?'ab nmd':'ab':'';$('words').innerHTML=ks.length>1?ks.map(k=>`<span data-k="${k}">${ab(k)&&esc(whoIs(k))||KINDS[k]}</span>`).join(''):''}
 function fill(i,f){const p=$('prog').children[i];if(!p)return;const[a,b]=arcs[i];p.setAttribute('d',f>0?arc(a,a+(b-a)*Math.min(1,f)):'')}
 function flatten(p){const out=gazeMin(p)?[{kind:'gaze',min:gazeMin(p),r:0}]:[];if(+p.pre)out.push({kind:'quiet',min:+p.pre,r:0});for(let r=0;r<p.rounds;r++)p.steps.forEach(s=>out.push(s.kind==='reflect'?{kind:'respond',w:'reflect',rf:1,min:+s.min,r}:{kind:s.kind,min:+s.min,r,...(s.q!=null?{q:s.q}:{})}));if(+p.close)out.push({kind:'quiet',min:+p.close,r:p.rounds});
   out.forEach((s,i)=>{if(s.kind!=='respond')return;for(let j=i+1;j<out.length;j++){if(out[j].kind==='listen'){s.rec=true;break}if(out[j].kind==='respond'||out[j].kind==='note')break}});return out}
@@ -536,7 +539,17 @@ const FT_LEN={
   followt:{rounds:1,q:'',q2:'',steps:[FQ('a',1,ALIVE),FQ('b',1,ALIVE),...['a','b','a','b','a','b'].flatMap(w=>[FQ(w,2,FEEL),FQ(w,2,SAYS)]),FQ('a',1,ALIVE2),FQ('b',1,ALIVE2)],close:2}, /* 14 each, then 2 of quiet */
   askt:{rounds:15,steps:[S('a',1),S('b',1)],qs:FT_Q15},
   gaze:{rounds:3,steps:GAZE},gazet:{rounds:3,steps:GAZE}}; /* gaze here is witness's; dwell's stays 12 (ftLen) */
-const ftLen=p=>{let ft=false;try{ft=!FLOW&&window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}if(NOW_P==='witness')ft=!FLOW;if(FLOW&&QS_.has('ft')){ft=true;if(p.id==='note')return Object.assign({},p,{steps:[S('note',25),S('listen',3),S('quiet',2)]})} /* ft: in a flow someone made, every wonder is 30 minutes (Kevin, Dec 26); name is 25 naming, 3 to see the words, 2 of quiet */return ft&&FT_LEN[p.id]&&(p.id!=='gaze'||NOW_P==='witness')?Object.assign({},p,clone(FT_LEN[p.id])):p};
+/* three of you (Kevin, Dec 26: "if you have 3, then you add names"): the same 30 minutes, 10 each. Echo passes round: one speaks, the next says back
+   what they heard, the third says back what they heard of that. Follow: the two listening ask. Gaze has no turns, so it's as it is for two */
+const T3=(n,f)=>Array.from({length:n},f).flat(),ABC=['a','b','c'],FT_LEN3={
+  notet:{rounds:5,steps:ABC.map(k=>S(k,2))},
+  sharet:{rounds:2,steps:ABC.map(k=>S(k,5))},
+  driftt:{rounds:2,steps:ABC.flatMap(k=>[S(k,4),S('quiet',1)])},
+  askt:{rounds:10,steps:ABC.map(k=>S(k,1)),qs:[0,1,4,5,8,9,10,11,13,14].map(i=>FT_Q15[i])},
+  echot:{rounds:1,steps:T3(12,(_,i)=>S(ABC[i%3],4-i%4))},
+  followt:{rounds:1,q:'',q2:'',steps:[...ABC.map(k=>FQ(k,1,ALIVE)),...T3(6,(_,i)=>[FQ(ABC[i%3],2,FEEL),FQ(ABC[i%3],2,SAYS)]),...ABC.map(k=>FQ(k,1,ALIVE2))]}};
+const three=()=>{try{return NOW_P==='witness'&&JSON.parse(localStorage.getItem('referent-workshop-meet')).many===3}catch(e){return false}};
+const ftLen=p=>{if(FT_LEN3[p.id]&&three())return Object.assign({},p,clone(FT_LEN3[p.id]));let ft=false;try{ft=!FLOW&&window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}if(NOW_P==='witness')ft=!FLOW;if(FLOW&&QS_.has('ft')){ft=true;if(p.id==='note')return Object.assign({},p,{steps:[S('note',25),S('listen',3),S('quiet',2)]})} /* ft: in a flow someone made, every wonder is 30 minutes (Kevin, Dec 26); name is 25 naming, 3 to see the words, 2 of quiet */return ft&&FT_LEN[p.id]&&(p.id!=='gaze'||NOW_P==='witness')?Object.assign({},p,clone(FT_LEN[p.id])):p};
 const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean).map(vx).map(ftLen);
 const NAMES={sharet:'receive',dwell1:'speak',name:'name',gaze:'gaze',note:'name',stream:'pour',share:'speak',echo:'echo',drift:'drift',ask1:'ask',follow:'follow'}; /* together, pour is follow: the listener asks what's under that (Kevin, Dec 20) */ /* Kevin, Dec 20: share is dwell, labeling is name */
 const NM=p=>NAMES[p.id]||NAMES[(NOW_P==='witness'?p.id.replace(/t$/,''):p.id).replace(/^ask$/,'ask1')]||String(p.name).replace(/, together$/,'');

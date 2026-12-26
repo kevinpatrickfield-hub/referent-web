@@ -239,7 +239,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script>
 <script>
-const VERSION='0.40';
+const VERSION='0.41';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -387,7 +387,7 @@ if([st.run,st.day].some(x=>x&&x.f===8&&x.ord>=7&&x.ord<12)){const W=FLOWS[8];W.b
 {const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&!r.ord){f.full=0;f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',30],['become',5],['wonder',7]];f.wn=['gaze','speak','echo','drift','ask','pour','name','gaze']}}
 st.pick=st.pick||{};           /* per flow: size, together, timeless */
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
-const pick=i=>{const p=(st.pick[i]=st.pick[i]||{size:0,tog:0,tl:0});if(p.day==null)p.day=0;if(FLOWS[i].two)p.tog=1;return p};
+const pick=i=>{const p=(st.pick[i]=st.pick[i]||{size:0,tog:0,tl:0});if(p.day==null)p.day=0;if(FLOWS[i].two&&!(p.tog>2))p.tog=1;return p};
 /* through the day (Kevin, Dec 21): the hold opens a 24-hour day; each hold after runs the next practice of the flow, whenever you come back; back to back runs them in a row */
 const DAY=24*3600e3;
 function dayOn(i){const D=st.day;if(!D)return null;if(Date.now()-D.t0>DAY){st.day=null;save();return null}return i==null||D.f===i?D:null}
@@ -407,6 +407,7 @@ function renderList(){
     `<div id="compose">compose</div>`;
   $('list').querySelectorAll('.it').forEach(e=>e.onclick=()=>openFlow(+e.dataset.i));
 }
+const w0=f=>f.n==='wave'||!!f.mine; /* whose together can be three */
 function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L=shown(f,b,labels(f,b));
   $('sname').innerHTML='<b>‹</b>'+esc(f.n+(f.sizes?' · '+f.sizes[p.size].n:''));
   const st=startAt(p)||Date.now();
@@ -476,9 +477,9 @@ function renderPage(){
   [['who','tog'],['pace','day'],['wp','wp'],['mv','mv']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
   /* wave says how many of you: 2 or 3 under together (Kevin, Dec 25). Their room is always kept, so nothing moves when they come. p.many: the last chosen */
-  {const w=f.n==='wave'&&p.tog>0,m=$('many'),b=$('nmb');m.classList.toggle('no',!w);b.classList.toggle('no',!w&&!f.two&&!(f.mine&&p.tog&&f.b.some(x=>x[2].w&&MEET[x[2].w])));
-    $('who').style.display=m.style.display=f.two||f.one?'none':'';if(f.mine)m.style.display='none';$('chg').classList.toggle('nr',w); /* meet is always two, with only the names to give; between is the same alone or together */
-    $('who').children[1].classList.toggle('on',p.tog>0);$('who').children[1].onclick=()=>{if(!p.tog)p.tog=f.n==='wave'&&p.many||1;save();renderPage()};
+  {const w=f.n==='wave'&&p.tog>0||!!f.two||!!(f.mine&&p.tog&&f.b.some(x=>x[2].w&&MEET(2)[x[2].w])),m=$('many'),b=$('nmb');m.classList.toggle('no',!w);b.classList.toggle('no',!w);
+    $('who').style.display=f.two||f.one?'none':'';m.style.display=f.one?'none':'';$('chg').classList.toggle('nr',w); /* meet is always together, two or three, with their names to give; between is the same alone or together */
+    $('who').children[1].classList.toggle('on',p.tog>0);$('who').children[1].onclick=()=>{if(!p.tog)p.tog=w0(f)&&p.many||1;save();renderPage()};
     m.innerHTML=MANY.map(([t,l])=>`<span data-v="${t}" class="${t===(p.tog||p.many||1)?'on':''}">${l}</span>`).join('');[...m.children].forEach(e=>e.onclick=()=>{p.tog=p.many=+e.dataset.v;save();renderPage()});
     const N=[...Array(people(p.tog)).keys()];b.textContent=N.some(nameOf)?N.map(i=>nameOf(i)||ABCD[i]).join(' · '):'add names'}
   /* together matters only where there is wonder to swap for witness */
@@ -624,8 +625,10 @@ function backOpen(){const K=st.back;if(!K)return;const it=K.it,A=new Audio(),url
    and forth, with no signal until it ends. receive (speak, alone): eye contact first and last, and turns between, partner A and partner B;
    a soft chime at each change. steps: [minutes, words]; to change the turns, change them here, adding up to its 30 minutes */
 const EYES='look at each other.';
-/* who's here, if they've said (Kevin, Dec 25): st.names, A first; a letter where there's none. Kept on this phone only */
-const nameOf=i=>((st.names||[])[i]||'').trim();
+/* who's here, if they've said (Kevin, Dec 25): st.names, A first; a letter where there's none. Kept on this phone only;
+   wonder's page asks for them too (witness.js), so they're kept where both can read them; st.names is where they were before that */
+const WHO='referent-who';let who=st.names||[];
+const nameOf=i=>(who[i]||'').trim(),namesIn=()=>{try{who=JSON.parse(localStorage.getItem(WHO))||who}catch(e){}};namesIn();
 const ABCD='ABCD',people=t=>t>2?t:t?2:1; /* tog: 0 solo, 1 two people (as it was first saved), 3 three, 4 four */
 const MANY=[[1,'2'],[3,'3']]; /* how many of you, counting everyone (Kevin, Dec 25). Four works too, and isn't offered: add [4,'4'] */
 const andAll=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
@@ -638,20 +641,25 @@ const TOG={name:{w:'a word or a few, back and forth. eyes closed.'},ask:{q:'what
 const TOGN=n=>({name:{w:'a word or a few, then the next person, round the circle. eyes closed.'},ask:{q:'what is another?',get steps(){return turnSteps(n,3,5)}}});
 /* meet's practices, each 30 minutes as witness has them, by the name in wn. A step's third part is what's asked just then. Follow's questions
    are Kevin's (Dec 24), as in practice.html: the one who listens asks them */
-const FEEL='how do you feel, having listened to yourself?',SAY='what does that feeling have to say?',one=(i,m,q)=>[m,says(i,2,'ask'),q];
-const MEET={
+const FEEL='how do you feel, having listened to yourself?',SAY='what does that feeling have to say?',one=(i,m,q,n=2)=>[m,says(i,n,'ask'),q];
+/* n: how many of you. With three (Kevin, Dec 26) each is still 30 minutes: speak is twice round, 4:40 each time; follow is once less round, and has no silence at its end */
+const MEET=n=>n>2?{
+  gaze:{get steps(){return rep(3,[[7,EYES],[3,'eyes closed.']])}},
+  name:TOGN(n).name,
+  speak:{q:'what is another?',get steps(){return turnSteps(n,2,28/(2*n))}},
+  follow:{get steps(){const all=[...Array(n).keys()];return [...all.map(i=>one(i,1,'what is alive for you?',n)),...rep(2,all.flatMap(i=>[one(i,2,FEEL,n),one(i,2,SAY,n)])),...all.map(i=>one(i,1,'what is alive for you now?',n))]}}}:{
   gaze:{get steps(){return rep(3,[[7,EYES],[3,'eyes closed.']])}},
   name:{w:TOG.name.w},
   speak:TOG.ask, /* as wave's receive: eye contact, 7 minutes each, twice round, eye contact */
   follow:{get steps(){return [one(0,1,'what is alive for you?'),one(1,1,'what is alive for you?'),...rep(3,[one(0,2,FEEL),one(0,2,SAY),one(1,2,FEEL),one(1,2,SAY)]),
     one(0,1,'what is alive for you now?'),one(1,1,'what is alive for you now?'),[2,'silence.']]}}};
-const turnsOf=(n,lab)=>R&&(FLOWS[R.f].two||FLOWS[R.f].mine)&&n==='witness'?MEET[lab]:R&&R.tog&&n==='witness'&&FLOWS[R.f].n==='wave'?(R.tog>2?TOGN(R.tog):TOG)[lab]:null;
+const turnsOf=(n,lab)=>R&&(FLOWS[R.f].two||FLOWS[R.f].mine)&&n==='witness'?MEET(people(R.tog))[lab]:R&&R.tog&&n==='witness'&&FLOWS[R.f].n==='wave'?(R.tog>2?TOGN(R.tog):TOG)[lab]:null;
 /* while stretching: who speaks first, or who still needs a letter */
 const whoNext=n=>{const free=[...ABCD].slice(0,n).filter((_,i)=>!nameOf(i));if(!free.length)return 'next, '+nameOf(0)+' speaks first.';
   return 'choose who is '+(n===2?'partner '+free[0]:andAll(free))+', for what’s next.'};
 /* the names, on a page of their own, opened from under solo · together */
-function namesOpen(){const n=people(pick(cur).tog);$('nmF').className=n>3?'four':'';$('nmF').innerHTML=[...ABCD].slice(0,n).map((l,i)=>`<label><span>${l}</span><input maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="${i<n-1?'next':'done'}" value="${esc((st.names||[])[i]||'')}"></label>`).join('');
-  const f=[...$('nmF').querySelectorAll('input')];f.forEach((e,i)=>{e.oninput=()=>{(st.names=st.names||[])[i]=e.value;save()};e.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();f[i+1]?f[i+1].focus():namesDone()}}});$('nms').classList.add('on')}
+function namesOpen(){namesIn();const n=people(pick(cur).tog);$('nmF').className=n>3?'four':'';$('nmF').innerHTML=[...ABCD].slice(0,n).map((l,i)=>`<label><span>${l}</span><input maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="${i<n-1?'next':'done'}" value="${esc(who[i]||'')}"></label>`).join('');
+  const f=[...$('nmF').querySelectorAll('input')];f.forEach((e,i)=>{e.oninput=()=>{who[i]=e.value;try{localStorage.setItem(WHO,JSON.stringify(who))}catch(_){}};e.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();f[i+1]?f[i+1].focus():namesDone()}}});$('nms').classList.add('on')}
 function namesDone(){if(document.activeElement)document.activeElement.blur();$('nms').classList.remove('on');renderPage()}
 $('nmb').onclick=namesOpen;$('nmGo').onclick=namesDone;
 /* the row beneath: done and under way in white, the one under way with a dot beneath */
