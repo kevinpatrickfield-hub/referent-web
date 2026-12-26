@@ -206,7 +206,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="name"></div>
 <div id="out" aria-label="home"></div>
 <div id="cover"></div>
-<script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script>
+<script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script>
 <script>
 const VERSION='0.29';
 const $=id=>document.getElementById(id);
@@ -620,6 +620,7 @@ function seated(){const j=SEC.i,now=Date.now();audio();wake(true);try{referentTr
   if(isFull())R.ends.push(now);else(R.sat=R.sat||{})[j]=now;R.wait=0;SEC0=-1;st.run=R;save();lastI=j+1;rowTo(j+1);rings(2);step()} /* two bells, as any practice begins with */
 $('rleft').addEventListener('click',e=>{if(e.target.id==='rnext'&&running&&SEC&&SEC.wait)seated()});
 function step(fresh){
+  if(AW.on)return; /* away: the flow waits */
   if(R.ask&&$('ask').classList.contains('on'))return;
   let B=plan(),now=Date.now();
   {const j=B.findIndex((x,k)=>x.ask&&!(R.ans&&R.ans[k]));if(j>=0&&now>=B[j].a){if(lastI>=0)rings(2);lastI=j;rowTo(j);askOpen(j,B[j].ask);return}}
@@ -648,6 +649,11 @@ function step(fresh){
     rowTo(i);
   }
 }
+/* leaving pauses a flow (Kevin, Dec 26; away.js), but not a break, which is for being away from the phone, a question, which has no clock,
+   or a practice in full, which pauses itself and says how long. R.away: when they left, kept so the app closing meanwhile loses nothing */
+const later=ms=>{if(!R||!(ms>0))return;R.t0+=ms;if(R.pa)R.pa+=ms;if(R.ends)R.ends=R.ends.map(t=>t+ms);for(const k of['sat','ans'])for(const j in R[k]||{})R[k][j]+=ms;st.run=R;save()};
+const AW=referentPause({running:()=>running&&!!SEC&&!SEC.wait&&SEC.n!=='become'&&!PF&&!R.ask,shift:later,hold:()=>hush(),
+  mark:t=>{if(!R||!running)return;if(t)R.away=t;else delete R.away;st.run=R;save()},go:()=>{audio();wake(true);step()}});
 function finish(ring){
   if(R&&asking()){const b=FLOWS[R.f].b,js=b.map((x,j)=>j).filter(j=>b[j][2]&&b[j][2].ask),it=js.map((j,k)=>({j,w:k?'at the end':'at the start',ms:R.voice&&R.voice[j]||0,note:R.note&&R.note[j]||''})).filter(x=>x.ms||x.note);if(it.length)st.back={q:b[js[0]][2].ask,it}}
   clearInterval(tick);running=false;wake(false);prac(-1);let whole=true;
@@ -666,10 +672,11 @@ function finish(ring){
   setTimeout(()=>document.addEventListener('pointerdown',back,true),800);
 }
 /* holding the big sign during a flow unwinds it and ends the flow, unrung */
-function stop(){hush();if(R&&(R.ask||R.voice)){recStop(true);vDel()}prac(-1);try{referentTrack.stop()}catch(e){}clearInterval(tick);setTimeout(()=>cancelAnimationFrame(sitRaf),1500);running=false;wake(false);st.run=null;save();
+function stop(){AW.stop();hush();if(R&&(R.ask||R.voice)){recStop(true);vDel()}prac(-1);try{referentTrack.stop()}catch(e){}clearInterval(tick);setTimeout(()=>cancelAnimationFrame(sitRaf),1500);running=false;wake(false);st.run=null;save();
   $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');room();$('cover').classList.remove('on')},1400)}
 
-const goHold=holdOn($('holdF'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(()=>{goHold.reset();if(chosenF()<0)return;cur=chosenF();begin()},500)},6000); /* slow, 6 s: beginning a flow is meant (Kevin, Dec 21) */
+const goHold=holdOn($('holdF'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(()=>{goHold.reset();if(chosenF()<0)return;cur=chosenF();const p=pick(cur),f=FLOWS[cur];
+  if(!armed()&&(p.tog||f.two||f.wit))referentAgree().then(y=>{if(y){audio();begin()}else renderPage()});else begin()},500)},6000); /* with someone else, first the promise (Kevin, Dec 26: "a basic agreement. Nothing leaves") */ /* slow, 6 s: beginning a flow is meant (Kevin, Dec 21) */
 /* during a flow the sign is already white: the hold runs it back to grey */
 const runHold=(()=>{let raf=0,dir=0,p=0,last=0;const el=$('rbig');
   const draw=()=>{el.style.opacity=String(1-.85*p)}; /* holding fades the practice; let go and it comes back */
@@ -693,6 +700,7 @@ const breakMs=()=>{try{const B=plan(),i=R.ends.length,n=B[i+1];return n&&!n.full
 window.referentFlowMsg=m=>{if(!R||!isFull())return;const i=R.ends.length;
   if(m.touch){audio();try{const ms=breakMs();if(ms)referentTrack.prime(ms);referentTrack.stop()}catch(e){}}  /* the hold in the practice is a touch: the break's track is readied on it, as iPhone requires */
   if(m.begin){hush();R.pa=R.pa&&R.pj===i?R.pa:Date.now();R.pj=i;st.run=R;save();try{referentTrack.stop()}catch(e){}}
+  if(m.away)later(m.away); /* it waited while they were away */
   if(m.step!=null){R.pj=i;R.pstep=m.step;st.run=R;save()}
   if(m.done){R.ends.push(Date.now());R.pa=null;R.pj=null;R.pstep=0;st.run=R;save();
     prac(-1);lastI=-1;step(); /* rings the change, or the end */
@@ -743,7 +751,7 @@ function bar(q,k,y=22){const x0=-40,x1=40,x=x0+(x1-x0)*q,m=(R&&R.marks&&R.marks[
   for(let j=0;j<(k||0);j++){const cx=x0+(x1-x0)*(j+.5)/k;w+=`<rect x="${(cx-2.6).toFixed(2)}" y="${y-2.6}" width="5.2" height="5.2" fill="${j<m?W:'#000'}" stroke="${j<m?W:G}" stroke-width="1.1"/>`}
   return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`+(q>0?`<line x1="${x0}" y1="${y}" x2="${x.toFixed(2)}" y2="${y}" stroke="${W}" stroke-width="2" stroke-linecap="round"/>`:'')+w}
 let lastL='';
-function sitLoop(){if(SEC&&!PF){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=SEC.wait?nextUp():(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
+function sitLoop(){if(SEC&&!PF&&!AW.on){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=SEC.wait?nextUp():(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
     /* what's left of this practice, as a countdown (Kevin, Dec 20) */
     const L=!R?'':SEC.wait?'<button id="rnext">next</button>':mmss(Math.max(0,SEC.z-now));if(L!==lastL){lastL=L;$('rleft').innerHTML=L}}
   sitRaf=requestAnimationFrame(sitLoop)}
@@ -822,7 +830,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){
 renderList();
 if(st.run&&st.run.ask&&Date.now()-st.run.t0>(st.run.ask===1?36e5:DAY)){st.run=null;save()} /* the first question left for an hour: the flow never began; the last, for a day: let go */
 if(st.run&&st.run.wait&&Date.now()-st.run.t0>DAY){st.run=null;save()} /* left waiting for a day: let go */
-if(st.run&&FLOWS[st.run.f]){R=st.run;cur=R.f;startRun(false)}
+if(st.run&&st.run.away&&Date.now()-st.run.away>DAY){st.run=null;save()} /* paused for a day: let go */
+if(st.run&&FLOWS[st.run.f]){R=st.run;cur=R.f;const t=R.away;if(t)AW.on=true;startRun(false);if(t)AW.from(t)}
 else if(st.arm&&FLOWS[st.arm.f]){st.cur=st.arm.f;openFlow(st.arm.f)}else{if(chosenF()>=0)cur=chosenF();else cur=0;renderPage();show('page');room();countdown()}
 countdown();
 if(!running){if(st.back)backOpen();else vDel()} /* an answer not yet heard is still waiting; one with nothing waiting for it is let go */
