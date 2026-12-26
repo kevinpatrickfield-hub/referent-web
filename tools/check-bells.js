@@ -48,6 +48,7 @@ const S={
  'wave-three':flow('wave',3,'3 2 2 2 2 2 2 c c c c c c c c c c 2 2 3'),
  'wave-four':flow('wave',4,'3 2 2 2 2 2 2 '+'c '.repeat(13)+'2 2 3'),
  wander:flow('wander',0,'3 2 2 3'),
+ meet:flow('meet',1,'3 c c c c c 2 2 c c c c c 2 2 c c c c c 3'),
  'touch-grass':flow('touch grass',0,'3 2 c 2 3'),
  'through-the-day':{want:'3 2',run:async p=>{await flow('touch grass',0,'',{day:1}).run(p)}},
  dissolve:flow('dissolve',0,null),
