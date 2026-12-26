@@ -169,7 +169,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.57',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.59',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -221,7 +221,7 @@ function noDrag(e){const a=typingEl();if(!a)return;let t=e.target;
   if(e.cancelable)e.preventDefault()}
 document.addEventListener('touchmove',noDrag,{passive:false});document.addEventListener('focusin',settleSoon);
 function fitFrame(f){if(!FIT)return;try{const d=f.contentDocument.documentElement,{k,fx,fy,H,sb}=FIT;
-  d.style.setProperty('--fk',String(k));d.style.setProperty('--st',FIT.st+'px');d.style.setProperty('--dn',FIT.dn+'px');d.style.setProperty('--fx',fx+'px');d.style.setProperty('--fy',fy+'px');
+  d.style.setProperty('--fk',String(k));d.style.setProperty('--st',FIT.st+'px');d.style.setProperty('--dn',FIT.dn+'px');d.style.setProperty('--fsb',sb+'px');d.style.setProperty('--fx',fx+'px');d.style.setProperty('--fy',fy+'px');
   d.style.setProperty('--cl',(-fx/k)+'px');d.style.setProperty('--cr',(fx/k)+'px');d.style.setProperty('--cy',((H-sb-fy)/k-413)+'px')}catch(e){}}
 function fit(){
   if(FIT&&innerWidth===FIT.W&&typingEl()){document.documentElement.classList.add('kb');return} /* the keys are up: keep the size and place (Dec 22) */

@@ -73,7 +73,7 @@ body.busy #name{opacity:0!important;pointer-events:none!important;transition:opa
 #sub{color:var(--info);font-size:13px;margin-top:4px;white-space:pre-line}
 #viz{width:56px;height:56px;margin:14px 0 10px;overflow:visible}
 #words{font-size:13px;letter-spacing:.03em;color:#585143}#words.ab{font-size:30px;font-weight:300}#words.ab span{margin:0 14px}#words.ab span[data-k=quiet]{display:block;margin:14px 0 0;font-size:13px;font-weight:400}
-#words.ab.nmd{font-size:21px;line-height:1.6}#words.ab.nmd span{display:block}
+#words.ab.nmd{font-size:19px;line-height:1.4}#words.ab.nmd span{display:block}#words.ab.nmd span[data-k=quiet]{margin-top:5px}html.ow #words.ab{margin-top:8px}
 #words span{margin:0 6px;transition:color .6s}#words span.on{color:var(--ink)}
 #vid{position:absolute;inset:8%;width:84%;height:84%;border-radius:50%;object-fit:cover;transform:scaleX(-1);display:none;background:#000}
 #vid.on{display:block}
@@ -89,7 +89,9 @@ html.fl:not(.keys) #rCtl{top:var(--fn);bottom:auto;justify-content:center}html.f
 html.fl2{color-scheme:light}html.fl2,html.fl2 body,html.fl2 #run{background:transparent!important}html.fl2 #vShow{visibility:hidden}
 html.fl2 #dw{position:absolute;left:30px;top:var(--fa);height:var(--fh)}html.fl2 #dw::before{content:"";position:absolute;inset:-60vh -30px 0} /* a tap to go on, anywhere above the bar */
 html.fl2 #ov{inset:0}html.fl2 #viz{margin:8px 0 6px;flex:none}html.fl2 #run.nt #viz{width:46px;height:46px;margin:7px 0 5px}html.fl2 #run.nt #tapw{margin-bottom:5px}html.fl2 #tapListen{position:absolute;top:calc(var(--fa) + var(--fh) - 44px);margin:0;background:#000;z-index:2}
-/* name, inside a flow: whether it's recording, in a word under its circle (Kevin, Dec 26: "you don't want to record perpetually, so you need to be able to tap to record") */
+/* on its own page the same, drawn by runlook.js: ow */
+html.ow.fl2{color-scheme:dark;background:#000!important}html.ow #endBtn{display:none}html.ow body.busy #name{visibility:hidden}
+/* name: whether it's recording, in a word under its circle (Kevin, Dec 26: "you don't want to record perpetually, so you need to be able to tap to record") */
 #tapw{display:none;font-size:14px;line-height:1.35;color:var(--ink);margin-bottom:8px;white-space:pre-line}#run.nt #tapw{display:block}#run.nt #sub{display:none}
 #tapListen{display:none;margin-top:12px;border:1px solid var(--ink);border-radius:24px;padding:8px 22px;font-size:15px}
 #dummy{display:none}
@@ -146,7 +148,7 @@ html.fl2 #ov{inset:0}html.fl2 #viz{margin:8px 0 6px;flex:none}html.fl2 #run.nt #
 <div id="dummy"><div id="stage"></div><div id="list"></div><button id="prevBtn"></button><button id="nextPBtn"></button><button id="toList"></button><div id="hold"><svg id="sign"></svg></div>
 <div id="pName"></div><div id="pDesc"></div><div id="pTime"></div><div id="pBars"></div><div id="pDots"></div><button id="rpBtn"></button><button id="skipBtn"></button>
 <button id="editBtn"></button><button id="addBtn"></button><button id="calM"></button><button id="calP"></button><div id="card"></div><button id="beginBtn"></button></div>
-<script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>document.write('<script src="away.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
+<script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>document.write('<script src="runlook.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>document.write('<script src="away.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>
 /* ---- the practices, alone (from "witness and wonder, 8 practices", Dec 20, 2026, as Kevin trimmed them) ---- */
 const KINDS={gaze:'gaze',respond:'respond',reflect:'reflect',note:'note',listen:'listen',quiet:'silence',write:'write',a:'A',b:'B',c:'C'};  /* A and B: whose turn it is, together (witness) */
@@ -396,7 +398,7 @@ const devQuick=()=>{if(FLOW){if(QS_.has('quick'))return true;try{return !!top.re
 async function begin(){
   gapS=+cur.gap||0;seq=flatten(cur);idx=FLOW?Math.min(FROM,seq.length-1):0;toFlow({begin:1});startStep.first=true;startStep.n=0;running=true;buildDial();$('run').classList.add('on');
   WR=writing(cur);writes=[];$('wt').value='';noMic=false;if(!WR&&seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound)))){if(!await micOn(true))noMic=true;else if(!needsMic(seq[idx]))micOff()} /* already open for a first step that needs it: not opened twice */
-  if(running){startStep();requestAnimationFrame(frame)}}
+  if(running){lookOn();startStep();requestAnimationFrame(frame)}}
 const needsMic=s=>(WR&&s.kind!=='gaze')?false:s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec||gapS>0||!!cur.sound));
 function showQ(r){const q=cur.qs?cur.qs[Math.min(r,cur.qs.length-1)]:(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').classList.toggle('long',q.length>40);$('q').classList.toggle('xlong',q.length>85);$('q').classList.toggle('xxlong',q.length>130)}
 const RP=['say back what you heard, plainly','say how it made you feel'];
@@ -461,7 +463,7 @@ const AW=referentPause({running:()=>running&&FIVE.includes(cur.id),
 function finish(){AW.stop();clearInterval(tick);if(!FLOW)rings(2);markDone();running=false;$('viz').innerHTML='';
   document.querySelectorAll('#words span').forEach(e=>e.classList.remove('on'));setTimeout(stopAll,FLOW?900:5200)}
 async function stopEarly(){wForget();running=false;clearInterval(tick);if(!FLOW)rings(2);await stopRec();micOff();forget();$('viz').innerHTML='';$('sub').textContent='the pause ended it';setTimeout(stopAll,4000)}
-async function stopAll(){wForget();$('pz').setAttribute('d','');running=false;clearInterval(tick);await stopRec();micOff();forget();forgetGaze();wake(false);$('run').classList.remove('on');afterRun()}
+async function stopAll(){wForget();$('pz').setAttribute('d','');running=false;clearInterval(tick);await stopRec();micOff();forget();forgetGaze();wake(false);$('run').classList.remove('on');lookOff();afterRun()}
 $('endBtn').addEventListener('click',()=>{hush();stopAll()});
 $('nextBtn').addEventListener('click',()=>{if(running&&!busy)advance()});
 $('dw').addEventListener('click',()=>{if(running&&!busy&&cur&&cur.open&&seq[idx].kind!=='note'&&Date.now()-t0>2500&&(!cur.sound||seq[idx].kind!=='respond'||noMic||heard>=SOUND_MS||devQuick()))advance()}); /* ask: a tap goes on to the next question */
@@ -472,7 +474,7 @@ $('dw').addEventListener('click',()=>{if(running&&!busy&&cur&&cur.open&&seq[idx]
    The silence before and after the words is noted, so playback runs word after word with a short breath between */
 const NOTE_QUIET=1500,NOTE_NONE=5000,NOTE_VOICE=250;let noteA=null,noteZ=null,noteV=0;
 function endNote(){if(!noteT0)return;const a=noteA,z=noteZ;noteT0=0;stopRec().then(()=>{const b=recs[recs.length-1];if(b&&a!=null&&!b._n){b._n=1;b._a=a/1000;b._z=z/1000}})}
-document.addEventListener('pointerdown',e=>{if(!running||!stream||seq[idx].kind!=='note'||e.target.closest('button,textarea'))return;e.preventDefault();if(noteT0){endNote();return}if(mr)return;noteA=noteZ=null;noteV=0;noteT0=Date.now();startRec()});
+document.addEventListener('pointerdown',e=>{if(!running||!stream||seq[idx].kind!=='note'||e.target.closest('button,textarea,.ruq'))return;e.preventDefault();if(noteT0){endNote();return}if(mr)return;noteA=noteZ=null;noteV=0;noteT0=Date.now();startRec()});
 const noteOver=now=>{const t=now-noteT0;return t>=NOTE_MS||(noteV>=NOTE_VOICE?t-noteZ>=NOTE_QUIET:!!an&&t>=NOTE_NONE)};
 
 /* the sign in the middle: the voice as a circle when the microphone listens, the note's circle, or a quiet ring while listening */
@@ -492,17 +494,27 @@ function frame(){if(!running)return;if(AW.on){requestAnimationFrame(frame);retur
   const pd=now-lastVoice,pzOn=s.kind==='respond'&&gapS&&!cur.talk&&stream&&pd>0;$('pz').setAttribute('d',pzOn?arc(0,360*Math.min(1,pd/(gapS*1000)),80):'');$('pz').setAttribute('opacity',pzOn?(.8*Math.min(1,pd/3000)).toFixed(2):0);
   if(s.kind==='respond'){const fade=gapS&&stream?Math.max(.15,1-(now-lastVoice)/(gapS*1000)):1;
     h=saw(stream?lvl:0,fade)}
-  else if(s.kind==='note'&&FLOW&&!WR){if(noteT0&&!tapped)tapped=true; /* a filled circle that moves with your voice while it records, an empty one when it doesn't. No timer on it */
+  else if(s.kind==='note'&&!WR){if(noteT0&&!tapped)tapped=true; /* a filled circle that moves with your voice while it records, an empty one when it doesn't. No timer on it */
     h=noteT0?`<circle r="${(15+9*Math.min(1,lvl)).toFixed(1)}" fill="#f4dfba"/><circle r="27" fill="none" stroke="#f4dfba" stroke-width="2"/>`:`<circle r="22" fill="none" stroke="#847866" stroke-width="2"/>`;
     const w=!stream?'the microphone isn\u2019t available':noteT0?'recording':tapped?'tap to record':'tap to record.\nyou\u2019ll hear it back, then it\u2019s deleted';if($('tapw').textContent!==w)$('tapw').textContent=w}
-  else if(s.kind==='note'){h=`<circle r="22" fill="none" stroke="#585143" stroke-width="2"/>`;
-    if(noteT0){const f=(now-noteT0)/NOTE_MS;h+=`<path d="${arc(0,360*Math.min(1,f),22)}" fill="none" stroke="#f4dfba" stroke-width="3" stroke-linecap="round"/>`+saw(lvl,1,12)}
-    else h+=`<circle r="5" fill="#585143"/>`}
   else if(s.kind==='listen')h=`<circle r="14" fill="none" stroke="#f4dfba" stroke-width="2.5" opacity="${listening?.4+.6*Math.abs(Math.sin(now/900)):.3}"/>`;
-  $('run').classList.toggle('nt',s.kind==='note'&&!!FLOW&&!WR);$('viz').innerHTML=h;requestAnimationFrame(frame)}
+  $('run').classList.toggle('nt',s.kind==='note'&&!WR);$('viz').style.display=/^[abc]$/.test(s.kind)||s.kind==='quiet'&&together(cur)?'none':'';$('viz').innerHTML=h;requestAnimationFrame(frame)}
 let tapped=false;
-/* for the flow, which draws it inside the eye: how much is left of your turn to speak, 1 to 0; nothing when it isn't one, or when it has no set length (ask, and name's taps) */
-if(FLOW)window.referentTurn=()=>{const s=running&&seq[idx];if(!s||s.kind!=='respond'||cur.sound||cur.open||busy)return null;const n=AW.on?AW.at:Date.now();return Math.max(0,Math.min(1,(tEnd-n)/(tEnd-t0)))};
+/* drawn inside the eye, by the flow or by runlook.js: how much is left of your turn to speak, 1 to 0; nothing when it isn't one, or when it has no set length (ask, and name's taps) */
+const two=s=>/^[abc]$/.test(s.kind); /* a turn when there's someone else; ask's minute too, though only a tap goes on */
+const turnLeft=()=>{const s=running&&seq[idx];if(!s||!(two(s)||s.kind==='respond'&&!cur.sound&&!cur.open)||busy)return null;const n=AW.on?AW.at:Date.now();return Math.max(0,Math.min(1,(tEnd-n)/(tEnd-t0)))};if(FLOW)window.referentTurn=turnLeft;
+/* on its own page: the eye, its name, the bar and the door (runlook.js) */
+let RU=null,doneAt=0;
+const goneIn=()=>{if(!running)return 1;const n=AW.on?AW.at:Date.now(),all=seq.reduce((a,s)=>a+s.min,0),s=seq[idx];if(!s)return 1;
+  return (seq.slice(0,idx).reduce((a,x)=>a+x.min,0)+s.min*Math.max(0,Math.min(1,(n-t0)/Math.max(1,tEnd-t0))))/all};
+function lookOn(){if(FLOW||RU)return;doneAt=0;const d=document.documentElement,PAGE=NOW_P==='witness'||NOW_P==='wonder'&&!DWELL1?'wonder':'';
+  d.classList.add('ow','fl');
+  RU=referentRun({under:true,corner:PAGE,name:()=>NM(cur),ring:turnLeft,bar:goneIn,hide:()=>WR&&running,alone:()=>/^gaze/.test(cur.id)&&!seq.some(s=>s.q),
+    pupil:()=>/^gaze/.test(cur.id)?goneIn():0,
+    end:()=>{if(cur.sound||cur.open)return 0;if(!running)return doneAt||(doneAt=Date.now());const n=AW.on?AW.at:Date.now(),per=(tEnd-t0)/Math.max(.001,seq[idx].min);return Date.now()+Math.max(0,tEnd-n)+seq.slice(idx+1).reduce((a,s)=>a+s.min*per,0)},
+    asks:()=>running,leave:()=>{hush();stopAll()},
+    place:p=>{const r=document.getElementById('stg').getBoundingClientRect(),k=r.width/360||1,y=v=>((v-r.top)/k).toFixed(1)+'px';d.style.setProperty('--fa',y(p.words));d.style.setProperty('--fh',((p.bar-14-p.words)/k).toFixed(1)+'px');d.style.setProperty('--fn',y(p.next));d.classList.toggle('fl2',!(WR&&running))}})}
+function lookOff(){if(!RU)return;RU.stop();RU=null;const d=document.documentElement;setTimeout(()=>{if(!RU)d.classList.remove('ow','fl','fl2')},0)}
 /* real size: the puck's round 1.75-inch screen, about 44.5 mm across; the screen's own scale is set once against a bank card (85.6 mm) */
 let ppm=+localStorage.getItem('referent-timer-ppm')||(matchMedia('(pointer:coarse)').matches?6.05:5.03);  /* a guess: iPhone, or a 13-inch Mac */
 function setScale(){$('card').style.width=(53.98*ppm).toFixed(0)+'px';$('run').style.setProperty('--pw',(44.45*224/190*ppm).toFixed(1)+'px')}
