@@ -45,18 +45,19 @@ const css=document.createElement('style');css.textContent=`
 document.head.appendChild(css);
 
 const hour=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).toLowerCase().replace(/\s/g,'');
+const door=t=>hour(t).replace(/m$/,''); /* under a door, 6:00p, as at the end of a flow (Dec 26) */
 const day=t=>{const d=new Date(t),n=new Date(Date.now()+off),w={weekday:'long',month:'long',day:'numeric'};return d.toDateString()===n.toDateString()?'today':d.toLocaleDateString('en-US',w).toLowerCase()};
 const shown=()=>page&&page.classList.contains('on')&&page.classList.contains('dp'),now=()=>Date.now()+off;
 
 /* ---- before ---- */
 function draw(){if(!page||!page.classList.contains('dp'))return;const w=page.querySelector('.w'),n=S.next&&(S.next.on||S.next.end>now())?S.next:null,a=S.again&&S.again.until>now()?S.again:null;const got=!!n&&referentNotes.on(n.note);const both=window.referentTimes&&referentTimes.on();page.classList.toggle('bo',!!both);{const t=page.querySelector('.t'),x=n&&n.no&&!both?'drop no.'+n.no:'drop',l=t.lastChild;if(l&&l.nodeType===3&&l.data!==x)l.data=x}
-  const h=(n?`<p class="dy">${day(n.at)}</p><div class="two"><span>${referentSign.svg('enter',INK)}${hour(n.at)}</span><span>${referentSign.svg('ret',INK)}${hour(n.end)}</span></div>`
+  const h=(n?`<p class="dy">${day(n.at)}</p><div class="two"><span>${referentSign.svg('enter',INK)}${door(n.at)}</span><span>${referentSign.svg('ret',INK)}${door(n.end)}</span></div>`
       +(n.open?'<button class="on" data-a="enter">enter</button>':n.on?'<button disabled>the door has closed</button>':`<button data-a="coming" class="${n.coming?'on':''}" aria-pressed="${!!n.coming}">i’ll be there</button>`+(n.coming&&(got||n.at-36e5>now()&&referentNotes.can())?`<button data-a="note" class="nt${got?' on':''}" aria-pressed="${got}">${asking?'one moment':got?'you’ll receive a reminder.':'receive a reminder'}</button>`:''))
     :a?'':'<p class="dy">the next one isn’t set yet.</p>')+(said?`<p class="sm" role="status">${said}</p>`:'')
     +(a?`<p class="ag"><button data-a="again">hear reflect again</button><small>until ${new Date(a.until).toDateString()===new Date(now()).toDateString()?'today':'tomorrow'}, ${hour(a.until)}</small></p>`:'');
   const k=both?kevins(n,a,got):h;if(w.dataset.h===k&&w.firstChild)return;w.dataset.h=k;w.innerHTML=k;if(both){page.style.setProperty('--dd','0px');referentTimes.draw(1)}else place()}
 /* Kevin's, when it shares the page: the same words and buttons, smaller */
-const kevins=(n,a,got)=>`<div class="kv"><p class="wh">with kevin</p>`+(n?`<p class="dy">${day(n.at)}</p><div class="two"><span>${referentSign.svg('enter',INK)}${hour(n.at)}</span><span>${referentSign.svg('ret',INK)}${hour(n.end)}</span><div class="rt">`
+const kevins=(n,a,got)=>`<div class="kv"><p class="wh">with kevin</p>`+(n?`<p class="dy">${day(n.at)}</p><div class="two"><span>${referentSign.svg('enter',INK)}${door(n.at)}</span><span>${referentSign.svg('ret',INK)}${door(n.end)}</span><div class="rt">`
     +(n.open?'<button class="on" data-a="enter">enter</button>':n.on?'<button disabled>the door has closed</button>':`<button data-a="coming" class="${n.coming?'on':''}" aria-pressed="${!!n.coming}">i’ll be there</button>`+(n.coming&&(got||n.at-36e5>now()&&referentNotes.can())?`<button data-a="note" class="nt${got?' on':''}" aria-pressed="${got}">${asking?'one moment':got?'reminder on':'receive a reminder'}</button>`:''))+'</div></div>'
   :a?'':'<p class="dy">the next one isn’t set yet.</p>')+(said?`<p class="sm" role="status">${said}</p>`:'')
   +(a?`<p class="ag"><button data-a="again">hear reflect again</button><small>until ${new Date(a.until).toDateString()===new Date(now()).toDateString()?'today':'tomorrow'}, ${hour(a.until)}</small></p>`:'')+'</div><div class="ot"></div>';
