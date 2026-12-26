@@ -4,34 +4,43 @@
    sound with the silent switch on too. Made on the phone (no download): 8-bit, 11 kHz, so 3 minutes is about 2 MB.
    referentTrack.prepare(ms): make the file ahead of time, so nothing heavy happens as a finger goes down.
    referentTrack.prime(ms): on the touch, as iPhone requires: load it and play-pause it, so it may start later by itself.
-   referentTrack.start(): from the beginning. stop(). playing(). */
+   referentTrack.start(at,fail): from the beginning, or from at seconds; fail is called if the phone refuses. stop(). playing().
+   In a flow (Dec 26) first can say more: {at:[seconds after the end, a bell each], soft:[seconds from the start, a soft chime each], pad:silence after}.
+   load(ms,first): set it without playing, when start follows in the same tap. */
 (function(){
 const RATE=11025;
 /* when the bells ring, in seconds after the time is up, as the page does when awake: two (Kevin, Dec 25), then the two again every 10 seconds, for a minute.
    first: the first sit of all, one every 3 seconds, as the circle shrinks with each */
 const AT=first=>first?Array.from({length:21},(_,i)=>i*3):Array.from({length:12},(_,i)=>(i>>1)*10+(i%2)*1.8);
-const cache={};let el=null,cur=null,on=false;
-let ONE=null;function bellInto(a,at){if(!ONE){ONE=new Float32Array(Math.round(4.6*RATE));bellMake(ONE)}const len=Math.min(a.length-at,ONE.length);for(let i=0;i<len;i++)a[at+i]+=ONE[i]}
-function bellMake(a){const at=0; /* the same bell as the page's: three sine partials, a soft attack, a long fall */
-  const P=[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]],len=Math.min(a.length-at,Math.round(4.6*RATE));
-  for(let i=0;i<len;i++){const t=i/RATE;let v=0;for(const [f,g,d] of P){const T=4.5/d*1.2,env=t<.015?t/.015:t>=T?0:Math.pow(.0001,(t-.015)/(T-.015));v+=g*.5*env*Math.sin(2*Math.PI*f*t)}
-    a[at+i]+=v}}
-function make(ms,first){const key=ms+(first?'f':''),at=AT(first);if(cache[key])return cache[key];
-  const n0=Math.round(ms/1000*RATE),n=n0+Math.round((at[at.length-1]+4.8)*RATE),f=new Float32Array(n);
-  for(const s of at)bellInto(f,n0+Math.round(s*RATE));
+const keep=[];let el=null,cur=null,on=false,no=null; /* the last few files, newest last */
+const BELL=[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]],SOFT=[[1176,.16,1.6],[2352,.04,2.6]],made=new Map();
+/* the same bell and chime as the page's: sine partials, a soft attack, a long fall */
+function strike(P){if(made.has(P))return made.get(P);const soft=P===SOFT,len=Math.round((soft?2.5:4.6)*RATE),up=soft?.01:.015,a=new Float32Array(len);
+  for(let i=0;i<len;i++){const t=i/RATE;let v=0;for(const [f,g,d] of P){const T=soft?2.4/d:4.5/d*1.2,env=t<up?t/up:t>=T?0:Math.pow(.0001,(t-up)/(T-up));v+=g*.5*env*Math.sin(2*Math.PI*f*t)}a[i]=v}
+  made.set(P,a);return a}
+/* only where something sounds is worked out; the rest is silence, so an hour is as quick to make as a minute, and as light until it's a file */
+function make(ms,first){const o=first&&first.at?first:{at:AT(first)},key=ms+JSON.stringify(o),had=keep.find(k=>k[0]===key);if(had)return had[1];
+  const n0=Math.round(ms/1000*RATE),n=n0+Math.round((o.at[o.at.length-1]+4.8+(o.pad||0))*RATE),
+    all=[...(o.soft||[]).map(t=>[Math.round(t*RATE),SOFT]),...o.at.map(t=>[n0+Math.round(t*RATE),BELL])].sort((a,b)=>a[0]-b[0]);
   const buf=new ArrayBuffer(44+n),v=new DataView(buf),s=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   s(0,'RIFF');v.setUint32(4,36+n,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
   v.setUint32(24,RATE,true);v.setUint32(28,RATE,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,'data');v.setUint32(40,n,true);
-  const b=new Uint8Array(buf,44);for(let i=0;i<n;i++)b[i]=Math.max(0,Math.min(255,Math.round(128+f[i]*127)));
-  return cache[key]=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
+  const b=new Uint8Array(buf,44).fill(128);
+  for(let i=0;i<all.length;){let e=i,end=all[i][0]+strike(all[i][1]).length;while(e+1<all.length&&all[e+1][0]<end){e++;end=Math.max(end,all[e][0]+strike(all[e][1]).length)} /* those that overlap are mixed together */
+    const a=all[i][0],f=new Float32Array(end-a);for(;i<=e;i++){const x=strike(all[i][1]),at=all[i][0]-a;for(let k=0;k<x.length;k++)f[at+k]+=x[k]}
+    for(let k=0;k<f.length&&a+k<n;k++)b[a+k]=Math.max(0,Math.min(255,Math.round(128+f[k]*127)))}
+  const u=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));keep.push([key,u]);while(keep.length>3){const k=keep.findIndex(x=>x[1]!==cur);URL.revokeObjectURL(keep.splice(k,1)[0][1])}
+  return u}
 function media(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:'referent',artist:'a sit'})}catch(e){}}
 window.referentTrack={
   prepare(ms,first){const go=()=>{try{make(ms,first)}catch(e){}};setTimeout(go,2500)}, /* after the page has come in, so it never catches a fade */
-  prime(ms,first){try{media();if(!el){el=document.createElement('audio');el.setAttribute('playsinline','');el.preload='auto';el.addEventListener('ended',()=>{on=false});document.body.appendChild(el)}
-    const u=make(ms,first);if(cur!==u){el.src=u;cur=u}if(!on){const q=el.play();if(q&&q.then)q.then(()=>{if(!on)el.pause()}).catch(()=>{});else el.pause()}}catch(e){}},
-  start(){if(!el)return false;try{media();el.currentTime=0;on=true;const q=el.play();if(q&&q.catch)q.catch(()=>{on=false})}catch(e){on=false}return on},
-  stop(){on=false;try{if(el){el.pause();el.currentTime=0}}catch(e){}},
+  load(ms,first){media();if(!el){el=document.createElement('audio');el.setAttribute('playsinline','');el.preload='auto';el.addEventListener('ended',()=>{on=false});document.body.appendChild(el)}
+    const u=make(ms,first);if(cur!==u){el.src=u;cur=u}},
+  prime(ms,first){try{this.load(ms,first);if(!on){const q=el.play();if(q&&q.then)q.then(()=>{if(!on)el.pause()}).catch(()=>{});else el.pause()}}catch(e){}},
+  start(at,fail){if(!el)return false;const me=no={};try{media();el.currentTime=at||0;on=true;const q=el.play();if(q&&q.catch)q.catch(()=>{if(no!==me)return;on=false;if(fail)fail()})}catch(e){on=false}return on},
+  ready(){return !!el},
+  stop(){on=false;no=null;try{if(el){el.pause();el.currentTime=0}}catch(e){}},
   playing(){return on&&!!el&&!el.paused},
   /* where the track is, so a sit picked up after a reload can line up with it */
   at(){return el?el.currentTime:0}
