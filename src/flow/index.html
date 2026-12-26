@@ -131,7 +131,12 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #rrow .s i{width:4px;height:4px;border-radius:50%;background:transparent} /* a dot under the one you're in (Kevin, Dec 26); a line looked like part of name, which ends in one */
 #rrow .s.now i{background:var(--ink)}
 #rleft{margin-top:34px;font-size:22px;color:var(--ink);height:28px;display:flex;align-items:center;justify-content:center}
-#rbar{width:min(52vw,200px);height:2px;border-radius:1px;background:#2f2b22;overflow:hidden}#rbar i{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
+/* the bar, as become always had it (Kevin, Dec 26: "it doesn't have to be thin. I liked the bar you had before"): the same length and weight, with round ends */
+.rbar{width:min(62vw,256px);height:6px;border-radius:3px;background:#4c4437;overflow:hidden}.rbar i{display:block;height:100%;width:0;min-width:6px;border-radius:3px;background:var(--ink)}
+/* over a full practice's page, which is its own: the same bar, in the same place */
+#pbar{position:fixed;left:50%;transform:translate(-50%,-50%);z-index:51;pointer-events:none;display:none}#pbar.on{display:block}html.keys #pbar{visibility:hidden}
+/* the flow's name while it runs, across from the door (Kevin, Dec 26) */
+#fn{position:fixed;left:0;bottom:var(--sb);height:54px;padding:0 18px;max-width:52vw;z-index:51;display:flex;align-items:center;font-size:15px;color:#ad9c81;opacity:0;pointer-events:none;white-space:nowrap}#fn.on{opacity:.75;transition:opacity .6s ease}html.keys #fn{visibility:hidden}
 #rnext{font:inherit;color:inherit;letter-spacing:0;background:none;border:0;padding:16px 44px;margin:-16px 0;touch-action:manipulation}
 #run .bigwrap{transition:opacity 1.2s ease}
 #run.fade .bigwrap{opacity:0}
@@ -218,6 +223,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
   <div id="rleft"></div>
   <div id="rrow"></div>
 </div>
+<div id="pbar" class="rbar"><i></i></div><div id="fn"></div>
 <button id="dr" aria-label="leave"></button>
 <div id="lv" class="say" role="dialog" aria-labelledby="lvQ"><div id="lvD"></div><div id="lvQ" class="q">leave now?</div><p id="lvP"></p><div class="bt"><button id="lvGo">leave</button><button id="lvNo" class="w">stay</button></div></div>
 <button id="door" aria-label="finish"></button>
@@ -233,7 +239,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script>
 <script>
-const VERSION='0.38';
+const VERSION='0.39';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -552,12 +558,12 @@ function startRun(fresh){
   /* up to 22 px each, smaller to fit one line, but never under 16: then it wraps, into lines as even as they can be */
   {const m=B.length,W_=innerWidth-44,GAP=.6,fit=n=>W_/(n+(n-1)*GAP);let c=m,k=1;while(fit(c)<16&&c>1)c=Math.ceil(m/++k);const z=Math.min(22,fit(c)),o=$('rrow').style;o.setProperty('--c',c);o.setProperty('--s',z.toFixed(2)+'px');o.setProperty('--g',(z*GAP).toFixed(2)+'px')}
   $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(signOf(x.n),GREY)}<i></i></div>`).join('');
-  $('dr').innerHTML=`<b></b>${DOOR('#ad9c81')}`;$('dr').classList.add('on');$('lv').classList.remove('on');shownT=0;endAt(B); /* and the time you'd be through it (Kevin, Dec 26); it moves as you wait */
+  $('dr').innerHTML=`<b></b>${DOOR('#ad9c81')}`;$('dr').classList.add('on');$('fn').textContent=FLOWS[R.f].n;$('fn').classList.add('on');begun=-1;$('lv').classList.remove('on');shownT=0;endAt(B); /* and the time you'd be through it (Kevin, Dec 26); it moves as you wait */
   cancelAnimationFrame(sitRaf);sitRaf=requestAnimationFrame(sitLoop);
   $('run').classList.remove('fade');
   show('run');
   if(!fresh&&R.ord===13)since13();
-  if(fresh){const D=R.only!=null?dayOn(R.f):null;rings(D&&Object.keys(D.done).length?2:3);if(!B[0].ask&&!B[0].full)trackFor(0,R.t0)} /* through the day, only the first practice opens the flow */
+  if(fresh){const D=R.only!=null?dayOn(R.f):null;rings(D&&Object.keys(D.done).length?2:3);if(!B[0].ask){R.pre=1;st.run=R;save()}} /* through the day, only the first practice opens the flow */
   clearInterval(tick);tick=setInterval(()=>step(),250);step(fresh);
 }
 /* a flow with a question in it (wave; Kevin, Dec 25): answered aloud, and nothing is timed until it is. A tap ends the recording
@@ -692,9 +698,16 @@ function waiting(j,s,late){const B=plan();
   SEC={n:s.n,a:s.a,z:s.z,i:j,lab:s.lab,wait:true,next:B[j+1]};if(lastI!==j||SEC0!==j){lastI=SEC0=j;rowTo(j+1);if(B[j+1].full)prac(j+1,true)}
   const n=Math.min(3,Math.floor(late/60e3));if(R.wait!==j+1||n>R.rung){const first=R.wait!==j+1;R.wait=j+1;R.rung=n;st.run=R;save();
     if(late-n*60e3<5000&&!(first&&s.ask)&&!tracked())first?bells(2):rings(2)}}
+/* the first practice waits for start as well, and so does a real one, dissolve's, whenever it isn't running: at the very start, or once the app has been
+   closed and opened (Kevin, Dec 26: "there should be a start before every section. Gaze did not have that"). R.pre: nothing has begun yet, so the time
+   the flow will be over moves along; begun: the real practice now running, by its place */
+let begun=-1;
+function before(B,i){const n=Date.now();SEC={n:B[i].n,a:n,z:n,i:i-1,lab:'',wait:true,here:true,next:B[i]};if(lastI!==i-1||SEC0!==i){lastI=i-1;SEC0=i;rowTo(i);if(B[i].full)prac(i,true)}}
+/* begins the real practice; if its page is still loading, as soon as it's there */
+function pracGo(i){begun=i;prac(i);const me=R,go=()=>{if(R!==me||begun!==i||!PF)return;let f;try{f=PF.contentWindow.referentStart}catch(e){}f?f():setTimeout(go,80)};go()}
 function seated(){const j=SEC.i,now=Date.now(),B=plan();audio();wake(true);quiet();
-  if(isFull())R.ends.push(now);else(R.sat=R.sat||{})[j]=now;R.wait=0;R.fin=0;SEC0=-1;st.run=R;save();lastI=j+1;rowTo(j+1);
-  if(B[j+1].full){prac(j+1);let go;try{go=PF.contentWindow.referentStart}catch(e){}if(go)go();step();return} /* a real practice begins on this same tap */
+  if(SEC.here){hush();if(R.pre){R.pre=0;R.t0=now}}else if(isFull())R.ends.push(now);else(R.sat=R.sat||{})[j]=now;R.wait=0;R.fin=0;SEC0=-1;st.run=R;save();lastI=j+1;rowTo(j+1);
+  if(B[j+1].full){pracGo(j+1);step();return} /* a real practice begins on this same tap */
   rings(2);trackFor(j+1,now);step()} /* two bells, as any practice begins with */
 $('rleft').addEventListener('click',e=>{if(e.target.id==='rnext'&&running&&SEC&&SEC.wait)seated()});
 /* the return door, from drop: grey in the corner, white once you're there. The sign has its own two colours, so grey is asked for here */
@@ -707,7 +720,7 @@ $('run').addEventListener('pointerup',e=>{if(!running||e.target.closest('button'
 $('dr').onclick=()=>{if(!running||R.over)return;$('lvD').innerHTML=UNLIT;$('lvP').textContent=R.only!=null?'this practice won’t count.':FLOWS[R.f].mine?'':'this flow won’t count.';$('lv').classList.add('on')};
 $('lvNo').onclick=()=>$('lv').classList.remove('on');
 $('lvGo').onclick=()=>{if(!running||!$('lv').classList.contains('on'))return;stop();setTimeout(()=>$('lv').classList.remove('on'),1500)};
-const drOff=()=>$('dr').classList.remove('on','shown');
+const drOff=()=>{$('dr').classList.remove('on','shown');$('fn').classList.remove('on');$('pbar').classList.remove('on')};
 const clockAP=t=>clock(t)+(new Date(t).getHours()<12?'a':'p'); /* 10:21a, at the door (Kevin, Dec 26) */
 /* the last practice is over: three bells, and the door. Your touch goes through it, and that's what counts the flow (Kevin, Dec 26). It waits as long
    as it takes, and is still there if the app was closed. R.over: when the last practice ended. In a flow spread through the day, only the last one ends at it */
@@ -724,7 +737,8 @@ function ringOut(n){const byself=bells(n,true);let k=0;clearInterval(ringT);ring
 function step(fresh){
   if(R.over){arrived(false);return}
   if(R.ask&&$('ask').classList.contains('on')){endAt(plan());return}
-  let B=plan(),now=Date.now();
+  if(R.pre)R.t0=Date.now();let B=plan(),now=Date.now();
+  if(R.pre){endAt(B);before(B,0);return}
   {const j=B.findIndex((x,k)=>x.ask&&!(R.ans&&R.ans[k]));if(j>=0&&now>=B[j].a&&(!isFull()||j===R.ends.length)){if(lastI>=0)bells(2);lastI=j;rowTo(j);askOpen(j,B[j].ask);return}}
   endAt(B);
   {const j=B.findIndex(x=>x.wait&&now>=x.z);if(j>=0){waiting(j,B[j],now-B[j].z);return}}
@@ -732,7 +746,7 @@ function step(fresh){
   if(isFull()){i=R.ends.length;let moved=false;while(i<B.length&&!B[i].full&&!B[i].ask&&now>=B[i].z){R.ends.push(B[i].z);i++;moved=true}
     if(moved){st.run=R;save();B=plan();if(B[i]&&B[i].ask){step();return}}
     if(i>=B.length){const z=R.ends[R.ends.length-1];arrived(now-z<5000,z);return}
-    prac(B[i].full?i:-1)}
+    if(B[i].full&&begun!==i){before(B,i);return}prac(B[i].full?i:-1)}
   if(i<0){const z=B[B.length-1].z;arrived(now-z<5000,z);return}
   /* a walk with noticings: a soft chime, and notice's sign for 30 seconds, k times spread through the walk */
   const s=B[i],pk=-1; /* the walk's noticings are windows on its bar now, not prompts (Kevin, Dec 20) */
@@ -787,11 +801,11 @@ function prac(j,pre){ /* pre: made ready behind the start button, not yet shown 
 window.referentFlowName=()=>R?FLOWS[R.f].n:''; /* its name, in the corner of a practice inside it */
 window.referentFlowMsg=m=>{if(!R||!isFull())return;const i=R.ends.length;
   if(m.touch){audio();try{const last=i===blocks(FLOWS[R.f],R.size,R.tog).b.length-1;quiet();referentTrack.prime(0,tail(last))}catch(e){}}  /* a touch: the bells for when it ends are readied on it, as iPhone requires */
-  if(m.begin){hush();quiet();R.pa=R.pa&&R.pj===i?R.pa:Date.now();R.pj=i;st.run=R;save()}
+  if(m.begin){hush();quiet();R.pa=R.pa&&R.pj===i?R.pa:Date.now();R.pj=i;st.run=R;save();begun=i;prac(i)}
   if(m.away&&R.pa){R.pa+=m.away;st.run=R;save()} /* a practice that needs the microphone waited while they were away (away.js) */
   if(m.step!=null){R.pj=i;R.pstep=m.step;st.run=R;save()}
   if(m.done){const now=Date.now();if(waits(blocks(FLOWS[R.f],R.size,R.tog).b,i))R.fin=now;else R.ends.push(now);R.pa=null;R.pj=null;R.pstep=0;st.run=R;save();
-    prac(-1);lastI=i;step()}}; /* rings, and waits; or rings the end */
+    begun=-1;prac(-1);lastI=i;step()}}; /* rings, and waits; or rings the end */
 /* ---- the practice itself, as it looks in the app (Kevin, Dec 20): each section draws its own sit, animated; white
    fills in over the section's minutes, the way the hold drew it ---- */
 let SEC=null,sitRaf=0;
@@ -846,10 +860,14 @@ function bar(q,k,y=22){const x0=-40,x1=40,x=x0+(x1-x0)*q,m=(R&&R.marks&&R.marks[
   for(let j=0;j<(k||0);j++){const cx=x0+(x1-x0)*(j+.5)/k;w+=`<rect x="${(cx-2.6).toFixed(2)}" y="${y-2.6}" width="5.2" height="5.2" fill="${j<m?W:'#000'}" stroke="${j<m?W:G}" stroke-width="1.1"/>`}
   return `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`+(q>0?`<line x1="${x0}" y1="${y}" x2="${x.toFixed(2)}" y2="${y}" stroke="${W}" stroke-width="2" stroke-linecap="round"/>`:'')+w}
 let lastL='';
+/* how much of a real practice has gone, from when it began. Its length is the flow's own estimate: one that takes longer waits near the end */
+function pracBar(){const on=running&&begun>=0&&!!PF&&!SEC.wait,E=$('pbar');E.classList.toggle('on',on);if(!on)return;
+  const a=R.pa||SEC.a,b=$('rleft').getBoundingClientRect();E.style.top=(b.top+b.height/2)+'px';E.firstChild.style.width=(100*cl((Date.now()-a)/Math.max(1,SEC.z-a))).toFixed(2)+'%'}
 function sitLoop(){if(SEC)wordsAt(Date.now());if(SEC&&(!PF||PF.classList.contains('pre'))){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=SEC.wait?nextUp():(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
     /* how much of this practice has gone, as a bar (Kevin, Dec 26; it was a countdown). Where windows to notice sit on a bar of their own, that's the one */
-    const L=!R||SEC.k&&!SEC.wait?'':SEC.wait?'<button id="rnext">start</button>':'<div id="rbar"><i></i></div>';if(L!==lastL){lastL=L;$('rleft').innerHTML=L}
-    const f=$('rleft').querySelector('i');if(f)f.style.transform=`scaleX(${q.toFixed(4)})`}
+    const L=!R||SEC.k&&!SEC.wait?'':SEC.wait?'<button id="rnext">start</button>':'<div id="rbar" class="rbar"><i></i></div>';if(L!==lastL){lastL=L;$('rleft').innerHTML=L}
+    const f=$('rleft').querySelector('i');if(f)f.style.width=(100*q).toFixed(2)+'%'}
+  if(SEC)pracBar()
   sitRaf=requestAnimationFrame(sitLoop)}
 
 /* a tap during notice (or a walk with noticings) fills the next window */
@@ -925,6 +943,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){
 /* ---- open: carry on a flow that was running, as a sit survives a reload ---- */
 renderList();
 if(st.run&&st.run.ask&&Date.now()-st.run.t0>(st.run.ask===1?36e5:DAY)){st.run=null;save()} /* the first question left for an hour: the flow never began; the last, for a day: let go */
+if(st.run&&st.run.pre&&Date.now()-st.run.t0>36e5){st.run=null;save()} /* and one whose first start was never touched */
 if(st.run&&(st.run.wait||st.run.over)&&Date.now()-(st.run.over||st.run.t0)>DAY){st.run=null;save()} /* left waiting for a day, or at the door: let go */
 if(st.run&&FLOWS[st.run.f]){R=st.run;cur=R.f;startRun(false)}
 else if(st.arm&&FLOWS[st.arm.f]){st.cur=st.arm.f;openFlow(st.arm.f)}else{if(chosenF()>=0)cur=chosenF();else cur=0;renderPage();show('page');room();countdown()}
