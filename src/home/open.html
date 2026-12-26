@@ -41,7 +41,6 @@ body.sit #total,body.sit #name{opacity:0}
   <div id="total"></div>
   <div id="name">open</div>
 </div>
-<script>document.write('<script src="away.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>
 {
 const EMB=window.parent!==window,TESTER=EMB&&!!parent.referentTester;
@@ -66,9 +65,7 @@ function paint(){
 }
 /* the sit: the inner circle fills white from the centre as the minutes pass */
 let raf=0;
-/* leaving pauses the sit (Kevin, Dec 26; away.js); J.run.away: when they left, in case the app closes meanwhile */
-const AW=referentPause({running:()=>!!J.run,shift:ms=>{if(J.run)J.run.t0+=ms},mark:t=>{if(!J.run)return;if(t)J.run.away=t;else delete J.run.away;save()},go:()=>{audio();wake(true)}});
-function sitLoop(){if(!J.run)return;if(AW.on){raf=requestAnimationFrame(sitLoop);return}const f=Math.min(1,(Date.now()-J.run.t0)/(J.run.min*MIN));$('fill').setAttribute('r',(104*Math.sqrt(f)).toFixed(2));
+function sitLoop(){if(!J.run)return;const f=Math.min(1,(Date.now()-J.run.t0)/(J.run.min*MIN));$('fill').setAttribute('r',(104*Math.sqrt(f)).toFixed(2));
   if(f>=1){end(true);return}raf=requestAnimationFrame(sitLoop)}
 function begin(){audio();bell();setTimeout(bell,1800);J.run={t0:Date.now(),min:J.sit};save();wake(true);paint();cancelAnimationFrame(raf);raf=requestAnimationFrame(sitLoop)}
 function end(done){cancelAnimationFrame(raf);const r=J.run;J.run=null;
@@ -98,8 +95,7 @@ let wl=null;async function wake(on){try{parent!==window&&parent.referentBusy&&pa
   try{if(on&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen');else if(!on&&wl){wl.release();wl=null}}catch(e){}}
 $('name').onclick=()=>{if(J.run)return;try{EMB&&parent.referentHome&&parent.referentHome()}catch(e){}};
 /* a sit carries on after a reload, or ends as it would have */
-if(J.run&&J.run.away&&Date.now()-J.run.away>864e5){J.run=null;save()} /* paused for a day: let go */
-if(J.run){if(J.run.away){AW.from(J.run.away);raf=requestAnimationFrame(sitLoop)}else if(Date.now()-J.run.t0>=J.run.min*MIN)end(true);else{wake(true);raf=requestAnimationFrame(sitLoop)}}
+if(J.run){if(Date.now()-J.run.t0>=J.run.min*MIN)end(true);else{wake(true);raf=requestAnimationFrame(sitLoop)}}
 paint();
 window.referentHowNow=()=>({stage:0,text:[]});
 }
