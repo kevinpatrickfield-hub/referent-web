@@ -498,7 +498,7 @@ const FT_LEN={
   followt:{rounds:1,q:'',q2:'',steps:[FQ('a',1,ALIVE),FQ('b',1,ALIVE),...['a','b','a','b','a','b'].flatMap(w=>[FQ(w,2,FEEL),FQ(w,2,SAYS)]),FQ('a',1,ALIVE2),FQ('b',1,ALIVE2)],close:2}, /* 14 each, then 2 of quiet */
   askt:{rounds:15,steps:[S('a',1),S('b',1)],qs:FT_Q15},
   gaze:{rounds:3,steps:GAZE},gazet:{rounds:3,steps:GAZE}}; /* gaze here is witness's; dwell's stays 12 (ftLen) */
-const ftLen=p=>{let ft=false;try{ft=!FLOW&&window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}if(NOW_P==='witness')ft=!FLOW;return ft&&FT_LEN[p.id]&&(p.id!=='gaze'||NOW_P==='witness')?Object.assign({},p,clone(FT_LEN[p.id])):p};
+const ftLen=p=>{let ft=false;try{ft=!FLOW&&window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}if(NOW_P==='witness')ft=!FLOW;if(FLOW&&QS_.has('ft')){ft=true;if(p.id==='note')return Object.assign({},p,{steps:[S('note',25),S('listen',3),S('quiet',2)]})} /* ft: in a flow someone made, every wonder is 30 minutes (Kevin, Dec 26); name is 25 naming, 3 to see the words, 2 of quiet */return ft&&FT_LEN[p.id]&&(p.id!=='gaze'||NOW_P==='witness')?Object.assign({},p,clone(FT_LEN[p.id])):p};
 const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean).map(vx).map(ftLen);
 const NAMES={sharet:'receive',dwell1:'speak',name:'name',gaze:'gaze',note:'name',stream:'pour',share:'speak',echo:'echo',drift:'drift',ask1:'ask',follow:'follow'}; /* together, pour is follow: the listener asks what's under that (Kevin, Dec 20) */ /* Kevin, Dec 20: share is dwell, labeling is name */
 const NM=p=>NAMES[p.id]||NAMES[(NOW_P==='witness'?p.id.replace(/t$/,''):p.id).replace(/^ask$/,'ask1')]||String(p.name).replace(/, together$/,'');
@@ -610,7 +610,7 @@ addEventListener('keydown',e=>{if(!document.body.classList.contains('picking'))r
    const st=()=>{if(!on)return;const f=Math.min(1,(performance.now()-t0)/HOLD);last=f;sDraw(f);FADE(f);if(f>=1){on=false;BUSY(true);$('stoneS').style.opacity=0;setTimeout(begin,900);return}raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)});
  const up=()=>{if(!on)return;on=false;cancelAnimationFrame(raf);const from=last,s0=performance.now();const bk=()=>{const q=Math.min(1,(performance.now()-s0)/400),f=from*(1-q);sDraw(f);FADE(f);if(q<1)requestAnimationFrame(bk)};requestAnimationFrame(bk)};
  ['pointerup','pointercancel','pointerleave'].forEach(v=>el.addEventListener(v,up));el.addEventListener('contextmenu',e=>e.preventDefault())}
-$('name').textContent=FLOW?'dissolve':NOW_P==='wonder'?'speak':NOW_P; /* wonder is speak in origin; it was dwell, then express, for a day each (Kevin, Dec 24). Its ids and what's saved keep their old names */
+$('name').textContent=FLOW?(()=>{try{return parent.referentFlowName()||'dissolve'}catch(e){return 'dissolve'}})():NOW_P==='wonder'?'speak':NOW_P; /* wonder is speak in origin; it was dwell, then express, for a day each (Kevin, Dec 24). Its ids and what's saved keep their old names */
 if(!FLOW)nextVer();cur=chosenP()||PRAC()[0];room();sDraw(0);
 window.sketchEnter=()=>{};
 /* home's witness page (witness.js) says which practice, and whether alone or face to face; the room opens on it, ready to hold */
