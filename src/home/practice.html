@@ -332,15 +332,23 @@ function micOff(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
 function level(){if(!an)return 0;an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;return Math.sqrt(s/buf.length)}
 let gazeBlob=null,gazeURL='';
 function startRec(g){if(!stream||mr)return;if(!g)hush(); /* no bell in a recording */try{const m=mime(),o=cur.video?{videoBitsPerSecond:1e6}:{};if(m)o.mimeType=m;mr=new MediaRecorder(stream,o);mr._g=!!g;chunks=[];
-  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};mr.start(1000)}catch(e){mr=null}}
-function stopRec(){return new Promise(res=>{if(!mr)return res();const m=mr;mr=null;
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};mr.start(1000);cutA=cutZ=null;cutV=0;cutT=Date.now()}catch(e){mr=null}}
+let ending=null; /* a recording on its way to being kept: whoever stops next waits for it */
+function stopRec(){if(!mr)return ending||Promise.resolve();return ending=new Promise(ok=>{const m=mr;mr=null;const res=()=>{ending=null;ok()};
   const done=()=>{if(chunks.length)(m._g?(b=>{gazeBlob=b}):(b=>recs.push(b)))(new Blob(chunks,{type:m.mimeType||chunks[0].type||'audio/mp4'}));chunks=[];res()};
   if(m.state==='inactive')return done();m.onstop=done;try{m.stop()}catch(e){done()}})}
 function forgetGaze(){vid.classList.remove('on');try{vid.pause()}catch(e){}vid.srcObject=null;vid.removeAttribute('src');if(gazeURL)URL.revokeObjectURL(gazeURL);gazeURL='';gazeBlob=null}
+/* cutting the pauses (drift): the recording never stops while you speak. Once you've been quiet for CUT_QUIET, it's kept and a new one begins, so the first
+   sound after a pause is in it; playback starts just before your voice and stops just after it. A stretch with no voice is dropped, every few seconds.
+   What counts as voice is set low, and until some is heard nothing is cut: better a pause kept than a quiet word lost */
+const CUT_QUIET=1200,CUT_EMPTY=4000,CUT_VOICE=120;let cutA=null,cutZ=null,cutV=0,cutT=0,cutAny=false,carry=0;
+function cutEnd(){const a=cutA,z=cutZ,v=cutV,any=cutAny,n=recs.length;return stopRec().then(()=>{const b=recs[n];if(!b||!any)return;if(v<CUT_VOICE)recs.splice(n,1);else{b._n=1;b._a=a/1000;b._z=z/1000}})}
+function cutStep(s,l,now,dt){const t=now-cutT;if(l>Math.max(VOICE/2,floor*2)){if(cutA==null)cutA=t;cutZ=t;cutV+=dt;if(cutV>=CUT_VOICE)cutAny=true}
+  if(cutAny&&(cutV>=CUT_VOICE?t-cutZ>=CUT_QUIET:t>=CUT_EMPTY&&(cutZ==null||t-cutZ>=CUT_QUIET)))cutEnd().then(()=>{if(running&&!busy&&seq[idx]===s)startRec()})}
 function forget(){listening=false;try{player.pause()}catch(e){}player.onended=null;player.removeAttribute('src');try{player.load()}catch(e){}
   if(recURL)URL.revokeObjectURL(recURL);recURL='';recs=[];chunks=[];$('tapListen').style.display='none'}
 function playNext(){if(!listening)return;if(recURL){URL.revokeObjectURL(recURL);recURL=''}
-  const b=recs.shift();if(!b){listening=false;if(cur.skip&&running&&seq[idx].kind==='listen'&&!busy)advance();return}recURL=URL.createObjectURL(b);player.ontimeupdate=null;player.onpause=null;
+  const b=recs.shift();if(!b){listening=false;if(cur.skip&&running&&seq[idx].kind==='listen'&&!busy){const nx=seq[idx+1];carry=nx&&nx.kind==='quiet'?Math.max(0,tEnd-Date.now()):0;advance()}return} /* what the pauses would have taken goes to the silence that follows, so the practice keeps its length */recURL=URL.createObjectURL(b);player.ontimeupdate=null;player.onpause=null;
   if(b._n){const a=Math.max(0,b._a-.15),z=b._z+.3;let gone=false;const next=()=>{if(gone)return;gone=true;player.ontimeupdate=player.onpause=null;setTimeout(playNext,500)};
     player.src=recURL+'#t='+a.toFixed(2);player.onended=next;player.ontimeupdate=()=>{if(player.currentTime>=z){player.pause();next()}}}
   else{player.src=recURL;player.onended=playNext}
@@ -402,7 +410,7 @@ wt.addEventListener('click',e=>e.stopPropagation());wt.addEventListener('pointer
 async function startStep(){const s=seq[idx];toFlow({step:idx});startStep.first=startStep.first&&startStep.n++===0;if(idx)chime();else if(!FLOW)rings(2); /* inside a flow, the flow rings where a practice begins and ends */showQ(s.r);if(s.q!=null){$('q').textContent=s.q;$('q').classList.toggle('long',s.q.length>40);$('q').classList.remove('xlong','xxlong')} /* a step with its own words */if(s.rf&&cur.rp!=null){$('q').textContent=RP[cur.rp];$('q').classList.remove('long','xlong','xxlong')}if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
   if(startStep.first&&!noMic){const pv=privacy(cur);if(pv){$('sub').textContent=pv;setTimeout(()=>{if($('sub').textContent===pv)$('sub').textContent=''},7000)}}
   document.querySelectorAll('#words span').forEach(e=>e.classList.toggle('on',e.dataset.k===(s.w||s.kind)));
-  t0=Date.now();tEnd=t0+(devQuick()?Math.max(1200,10000*(+s.min||0)/Math.max(.01,seq.reduce((a,x)=>a+(+x.min||0),0))):s.min*60000);lastTick=0;lastVoice=t0;heard=0;shoutT=0;clearInterval(tick);tick=setInterval(step,200);
+  t0=Date.now();tEnd=t0+(devQuick()?Math.max(1200,10000*(+s.min||0)/Math.max(.01,seq.reduce((a,x)=>a+(+x.min||0),0))):s.min*60000);if(s.kind==='quiet')tEnd+=carry;carry=0;if(s.kind==='respond')cutAny=false;lastTick=0;lastVoice=t0;heard=0;shoutT=0;clearInterval(tick);tick=setInterval(step,200);
   if(cur.video)showVid(s);
   if(WR)wStep(s);
   if(needsMic(s)){if(!await micOn()){if(cur.sound)noMic=true}else if(running&&seq[idx]===s){if(s.kind==='gaze'){startRec(true);showVid(s)}else if(s.kind==='respond'&&s.rec)setTimeout(()=>{if(running&&!busy&&!AW.on&&seq[idx]===s)startRec()},Math.max(0,Math.min(bellAt+BELL_MS-Date.now(),(tEnd-t0)/2)))}} /* recorded once the bells have been heard */
@@ -422,7 +430,7 @@ function step(){if(!running||busy||AW.on)return;const now=Date.now();
   if(!cur.talk&&seq[idx].kind==='respond'&&gapS&&stream&&now-lastVoice>gapS*1000){stopEarly();return}
   if(now>=tEnd){if(!cur.open||seq[idx].kind==='quiet')advance();else if(!seq[idx].cued){seq[idx].cued=1;chime();$('sub').textContent='tap to go on'}}}
 async function advance(){busy=true;const s=seq[idx];fill(idx,1);noteT0=0;if(WR)wEnd(s);
-  await stopRec();if(!seq[idx+1]||!needsMic(seq[idx+1]))micOff();if(s.kind==='listen')forget();
+  await (cur.skip&&s.kind==='respond'?cutEnd():stopRec());if(!seq[idx+1]||!needsMic(seq[idx+1]))micOff();if(s.kind==='listen')forget();
   busy=false;if(!running)return;idx++;if(idx>=seq.length)finish();else startStep()}
 /* leaving pauses the practice (Kevin, Dec 26; away.js): the clock, a recording, and what's being played back or shown. A recording the
    phone ended meanwhile keeps what it had, and a new one carries on after it */
@@ -465,8 +473,8 @@ function frame(){if(!running)return;if(AW.on){requestAnimationFrame(frame);retur
    if(cur.sound&&s.kind==='respond'&&heard<SOUND_MS){const th=Math.max(VOICE,floor*3);shoutT=l>=SHOUT?shoutT+dt:0;if(shoutT>=SHOUT_MS)heard=SOUND_MS;else if(l>th)heard+=dt*Math.min(4,l/th/1.5)}
    if(noteT0&&l>Math.max(VOICE,floor*3)){const t=now-noteT0;if(noteA==null)noteA=t;noteZ=t;noteV+=dt}
    lvl=lvl*.7+Math.min(1,l0*12)*.3} /* the bells aren't your voice: they don't fill ask's ring, or count as speaking */
-  /* cutting the silences: the recording pauses after 1.2 seconds without voice, and resumes when you speak again */
-  if(cur.skip&&mr&&!mr._g&&s.kind==='respond'){const q=now-lastVoice>1200;try{if(q&&mr.state==='recording')mr.pause();else if(!q&&mr.state==='paused')mr.resume()}catch(e){}}
+  /* cutting the pauses: cutStep, above */
+  if(cur.skip&&mr&&!mr._g&&an&&s.kind==='respond')cutStep(s,level(),now,Math.min(100,now-(frame.c||now)));frame.c=now;
   /* a pause shows as a thin line drawing round inside the ring; when it closes, the practice ends */
   const pd=now-lastVoice,pzOn=s.kind==='respond'&&gapS&&!cur.talk&&stream&&pd>0;$('pz').setAttribute('d',pzOn?arc(0,360*Math.min(1,pd/(gapS*1000)),80):'');$('pz').setAttribute('opacity',pzOn?(.8*Math.min(1,pd/3000)).toFixed(2):0);
   if(s.kind==='respond'){const fade=gapS&&stream?Math.max(.15,1-(now-lastVoice)/(gapS*1000)):1;
@@ -494,8 +502,8 @@ const WON=['gaze','note','stream','drift','ask1','share','echo'],WIT=['gazet','n
 const DWELL1=NOW_P==='wonder'&&!FLOW&&(()=>{try{return !!parent.referentDwellOne}catch(e){return false}})();
 let IDS7=NOW_P==='witness'?WIT:NOW_P==='name'?['name']:DWELL1?['dwell1']:WON;
 /* the field test (Kevin, Dec 24): wonder's and witness's practices all 30 minutes, gaze 12. Only here: the everyday app,
-   flow and dissolve keep their lengths. Ask: 15 questions; alone 2 minutes each, together 1 minute each person. The minute
-   is a soft cue and only a tap goes on, as before. FT_Q15 are placeholders from Q24 (outward, inward, alternating, ending on
+   flow and dissolve keep their lengths. Ask: 15 questions; alone 2 minutes each, by the clock; together 1 minute each person, where
+   the minute is a soft cue and only a tap goes on. FT_Q15 are placeholders from Q24 (outward, inward, alternating, ending on
    what is this?) until ask's questions are rewritten: replace the list and nothing else needs to change */
 const FT_Q15=["what is something far away?", "what are you doing right now?", "what is something near?", "what are you holding?", "what do you hear?", "who is on your mind?", "what is moving?", "what do you want right now?", "what is still?", "what are you carrying today?", "what is touching you?", "what do you feel in your body?", "where is your breath?", "what notices the thinking?", "what is this?"];
 /* witness (Kevin, Dec 24): every practice 30 minutes, everywhere it's opened from field, so no length is shown. Follow's words are Kevin's;
@@ -505,7 +513,7 @@ const GAZE=[FQ('quiet',7,''),FQ('quiet',3,'eyes closed')];
 const FT_LEN={
   echo:{rounds:1,steps:[S('respond',5),S('listen',5),S('reflect',4),S('listen',4),S('reflect',3),S('listen',3),S('reflect',2),S('listen',2),S('reflect',1),S('listen',1)]}, /* the descending ratio kept, one round */
   drift:{close:2}, /* 1 + 3 x 9 + 2 */
-  ask1:{rounds:15,steps:[S('respond',2)],qs:FT_Q15},
+  ask1:{rounds:15,steps:[S('respond',2)],qs:FT_Q15,open:0,sound:0}, /* alone, each question holds for its 2 minutes and the next comes by itself, so it's 30 like the others (Kevin, Dec 26). It moved on with 10 seconds of sound and a tap; with a clock it doesn't need the microphone */
   echot:{rounds:1,steps:[S('b',5),S('a',4),S('b',3),S('a',2),S('b',1),S('a',5),S('b',4),S('a',3),S('b',2),S('a',1)]}, /* 15 each */
   driftt:{rounds:3,steps:[S('a',4),S('quiet',1),S('b',4),S('quiet',1)]},
   follow:{rounds:1,steps:[FQ('respond',2,ALIVE),...Array.from({length:6},()=>[FQ('respond',2,FEEL),FQ('respond',2,SAYS)]).flat(),FQ('respond',2,ALIVE2)],close:2},
