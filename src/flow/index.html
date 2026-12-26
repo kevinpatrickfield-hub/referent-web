@@ -207,7 +207,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script>
 <script>
-const VERSION='0.25';
+const VERSION='0.26';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -407,6 +407,7 @@ $('prv').onclick=()=>turn(-1);$('nxt').onclick=()=>turn(1);$('pkb').onclick=()=>
 {let x0=null,y0=0;$('page').addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY});
  $('page').addEventListener('pointerup',e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>1.5*Math.abs(dy)){swT=Date.now();turn(dx<0?1:-1)}});$('page').addEventListener('click',e=>{if(Date.now()-swT<350)e.stopPropagation()},true); /* a swipe over the signs isn't a tap on them */$('page').addEventListener('pointercancel',()=>{x0=null})}
 function renderPage(){
+  {const p=pick(cur);if(p.tog===4||p.many===4){if(p.tog===4)p.tog=3;p.many=3;save()}} /* four was offered for an evening */
   const f=FLOWS[cur],p=pick(cur),{b,br}=blocks(f,p.size,p.tog);
     $('sizes').style.display=f.sizes?'':'none';
   if(f.sizes){$('sizes').innerHTML=f.sizes.map((s,j)=>`<span data-v="${j}" class="${j===p.size?'on':''}">${s.n}</span>`).join('');
@@ -419,7 +420,7 @@ function renderPage(){
   if(p.mv==null)p.mv=0;
   [['who','tog'],['pace','day'],['wp','wp'],['mv','mv']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
-  /* wave says how many: 1, 2 or 3 under together (Kevin, Dec 25). Their room is always kept, so nothing moves when they come. p.many: the last chosen */
+  /* wave says how many of you: 2 or 3 under together (Kevin, Dec 25). Their room is always kept, so nothing moves when they come. p.many: the last chosen */
   {const w=f.n==='wave'&&p.tog>0,m=$('many'),b=$('nmb');m.classList.toggle('no',!w);b.classList.toggle('no',!w);
     $('who').children[1].classList.toggle('on',p.tog>0);$('who').children[1].onclick=()=>{if(!p.tog)p.tog=f.n==='wave'&&p.many||1;save();renderPage()};
     m.innerHTML=MANY.map(([t,l])=>`<span data-v="${t}" class="${t===(p.tog||p.many||1)?'on':''}">${l}</span>`).join('');[...m.children].forEach(e=>e.onclick=()=>{p.tog=p.many=+e.dataset.v;save();renderPage()});
@@ -566,7 +567,7 @@ const EYES='look at each other.';
 /* who's here, if they've said (Kevin, Dec 25): st.names, A first; a letter where there's none. Kept on this phone only */
 const nameOf=i=>((st.names||[])[i]||'').trim();
 const ABCD='ABCD',people=t=>t>2?t:t?2:1; /* tog: 0 solo, 1 two people (as it was first saved), 3 three, 4 four */
-const MANY=[[1,'1'],[3,'2'],[4,'3']]; /* what each number means: how many are with you */
+const MANY=[[1,'2'],[3,'3']]; /* how many of you, counting everyone (Kevin, Dec 25). Four works too, and isn't offered: add [4,'4'] */
 const andAll=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const says=(i,n)=>{const L=ABCD,all=[...L].slice(0,n).map((_,j)=>j),o=all.filter(j=>j!==i),who=j=>nameOf(j)||(n===2||j===i?'partner ':'')+L[j];
   return who(i)+' speaks. '+andAll(o.map(who))+(o.length>1?' receive.':' receives.')};
