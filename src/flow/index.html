@@ -168,7 +168,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 #rseq i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.21)} /* wander's walk: its name as close under the bars as wonder's names under its dots */
 #rseq i.nm:not(:empty),#rseq .rw:has(i.nm) i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.1)} /* name's sign ends in a line, lower than wonder's dots, so its word sits lower, clear of it (Kevin, Dec 25), and a become beside it keeps level; together, the same under the eye */
 #rseq .rw{column-gap:var(--gap,16px)}#rseq{gap:var(--rg,6px)}
-</style><script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
+</style><link rel="stylesheet" href="make.css"><script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
 <body>
 <div id="list" class="view"></div>
 <div id="page" class="view">
@@ -181,6 +181,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
   <button class="ar" id="prv" aria-label="the flow before"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M11.5 1.5L1.5 12L11.5 22.5" fill="none" stroke="#8e7f69" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button class="ar" id="nxt" aria-label="the next flow"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M1.5 1.5L11.5 12L1.5 22.5" fill="none" stroke="#8e7f69" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div id="rseq"></div>
+  <button id="chg">change</button>
   <div id="pnow"><div id="pbegin"></div><div id="count"></div></div>
 </div>
 <div id="sched" class="view">
@@ -188,6 +189,10 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
   <div id="sset"><div class="sw" id="wm"><span data-m="speak">aloud</span><span data-m="write">written</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">speak</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="mv"><span data-v="0">walk</span><span data-v="1">stretch</span><span data-v="2">tidy</span></div><div class="sw" id="qq"><span class="on"></span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div>
   <div id="srows" data-rows></div>
 </div>
+<div id="last" class="view"><button id="lnew" class="bx add" aria-label="make a flow"><span class="pl"></span></button><button id="lnm">make a flow</button>
+  <button class="ar" id="lprv" aria-label="the flow before"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M11.5 1.5L1.5 12L11.5 22.5" fill="none" stroke="#8e7f69" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+<div id="make" class="view"><input id="mkN" maxlength="18" placeholder="name it" aria-label="the flow’s name" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="none" enterkeyhint="done"><span id="mkT"></span>
+  <div id="mkC"></div><div id="mkL"></div><div id="mkO"></div></div>
 <div id="when" class="when"></div>
 <div id="pick"><div class="q">starts</div><div id="wheels"><div class="wh" id="hh"></div><div class="wh" id="mm"></div><div class="wh" id="ap"></div></div>
   <div id="pbtn"><span id="pclr">now</span><span id="pset">set</span></div></div>
@@ -208,7 +213,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script>
 <script>
-const VERSION='0.29';
+const VERSION='0.30';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -286,7 +291,7 @@ function blocks(f,size,tog){
   if(f.sizes){b=[];f.sizes[size].g.forEach(g=>{b=b.concat(g);br.push(b.length)});br.pop()}else b=f.b;
   /* no arrive in flow: know carries the sitting; arrive stays the practice of remembering through the day (Kevin, Dec 20) */
   if(!f.arr)b=b.filter(x=>x[0]!=='arrive'); /* wave keeps it (Kevin, Dec 24) */
-  if(tog)b=b.map(x=>x[0]==='wonder'?['witness',f.n==='wave'&&x[1]===30?({3:47,4:62})[tog]||30:x[1]]:x); /* three or four people (tog 3 or 4, wave only): receive is longer, for three rounds of 5 minutes each */
+  if(tog)b=b.map(x=>x[0]==='wonder'?['witness',f.n==='wave'&&x[1]===30?({3:47,4:62})[tog]||30:x[1],...x.slice(2)]:x); /* three or four people (tog 3 or 4, wave only): receive is longer, for three rounds of 5 minutes each */
   return {b,br};
 }
 /* what a block is, for the schedule: a practice by its name (wonder by which of its 7), a become between sits by what you do */
@@ -295,8 +300,9 @@ const FULL_ID={gaze:'gaze',name:'note',pour:'stream',drift:'drift',ask:'ask1',sp
 const WIT7=['gaze','name','speak','echo','drift','ask','follow']; /* witness's seven, as its picker names them */
 const MOVES=['walk','stretch','tidy'];
 /* wave's three circles are speak to the reader (Kevin, Dec 25); underneath, its practice keeps the name it has always had */
-const shown=(f,b,L)=>L.map((l,i)=>f.n==='wave'&&(b[i][0]==='wonder'||b[i][0]==='witness')&&l==='ask'?(b[i][0]==='witness'?'receive':'speak'):l); /* together it's receive, as in witness */
+const shown=(f,b,L)=>L.map((l,i)=>f.mine?(!f.two&&b[i][0]==='witness'&&l==='speak'?'receive':l):f.n==='wave'&&(b[i][0]==='wonder'||b[i][0]==='witness')&&l==='ask'?(b[i][0]==='witness'?'receive':'speak'):l); /* together it's receive, as in witness */
 function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
+  if(f.mine)return x[2]&&(x[2].w||x[2].lab)||x[0];
   if(f.wit&&x[0]==='witness')return WIT7[pick(FLOWS.indexOf(f)).wp||0];
   if(x[0]==='wonder'||x[0]==='witness')return f.wn&&f.n!=='dissolve'?f.wn[w++]:f.n==='dissolve'?(f.wn||WN7)[w++]:f.n==='wave'?'ask':x[0];
   if(x[0]!=='become')return x[0];
@@ -324,6 +330,20 @@ const signOf=(n,lab)=>n==='wonder'?lab==='name'?'name':'witness':n; /* every won
 /* ---- saved state ---- */
 const KEY='referent-flow-1';
 let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
+/* ---- flows someone made themselves (Kevin, Dec 26). make.js is where they're made; here they join the others. Saved as st.mine:
+   [{id,n:its name,two,b:[[sign,minutes,{...}]]}]. The id is its place in FLOWS, from 100 up and never used twice, so what's saved about a flow
+   (st.cur, st.pick, st.run) always means the same one, and flows added above can't take its place. In a box: w, which wonder; pl, one copied
+   from a flow that only shows wonder's sign for its minutes; ft, one added here, 30 minutes whichever it is; lab, what a become is */
+const MINE0=100,MAXB=15;
+const cleanB=b=>(Array.isArray(b)?b:[]).filter(x=>Array.isArray(x)&&['arrive','become','notice','know','wonder','witness','open'].includes(x[0])).slice(0,MAXB)
+  .map(([n,m,o])=>{const q={};o=o||{};if(n==='wonder'||n==='witness')q.w=FULL_ID[o.w]||o.w==='follow'?o.w:'name';['pl','ft'].forEach(k=>{if(o[k])q[k]=1});if(o.k)q.k=Math.max(1,Math.min(7,+o.k||1));
+    ['lab','ask'].forEach(k=>{if(o[k])q[k]=String(o[k]).slice(0,60)});m=Math.max(0,Math.min(240,+m||0));return [n,q.ask?m:m||1,q]});
+/* its page: rows of up to 3, 4 or 5, and a last box alone stands in the middle */
+const colsOf=n=>n<4?n:n===4?2:n<10?3:n<13?4:5;
+const layOf=n=>{const c=colsOf(n),R=[];for(let i=0;i<n;i+=c){const k=Math.min(c,n-i),o=(c-k)%2?0:(c-k)/2;R.push(Array.from({length:k},(_,j)=>j+o))}return R};
+function mineIn(r){const b=cleanB(r.b),only=b.every(x=>x[0]==='arrive'||x[0]==='open');
+  FLOWS[r.id]={n:r.n,mine:1,arr:1,t:'',two:r.two?1:0,one:only?1:0,full:b.some(x=>x[0]==='wonder'&&!x[2].pl)?1:0,b,lay:layOf(b.length)};if(!ORDER.includes(r.id))ORDER.push(r.id)}
+st.mine=(Array.isArray(st.mine)?st.mine:[]).filter(r=>r&&Number.isInteger(r.id)&&r.id>=MINE0&&cleanB(r.b).length);st.mine.forEach(r=>{r.n=String(r.n||'mine').slice(0,24);mineIn(r)});
 /* a wave begun before know and tea joined it (Dec 25) finishes as it began */
 if([st.run,st.day&&Date.now()-st.day.t0<864e5?st.day:null].some(x=>x&&x.f===0&&x.ord===10)){const L=FLOWS[0];L.b=[['notice',0,{ask:'where are you now?'}],['wonder',20],['become',7,{lab:'stretch'}],['wonder',30],['notice',0,{ask:'where are you now?'}],['arrive',3]];L.lay=[[0,1,2,3,4,5]]}
 /* a loom begun before it became an hour (Dec 25) finishes as it began */
@@ -349,14 +369,14 @@ const nextJ=(D,n)=>{for(let j=0;j<n;j++)if(!D.done[j])return j;return -1};
 
 /* ---- views ---- */
 let cur=-1, running=false;
-function show(id){['list','page','sched','run'].forEach(v=>$(v).classList.toggle('on',v===id));
+function show(id){['list','page','sched','run','last','make'].forEach(v=>$(v).classList.toggle('on',v===id));
   $('when').style.display=id==='page'||id==='sched'?'':'none';if(cur>=0)whenTxt();
-  document.body.classList.toggle('run',id==='run');try{EMBED&&parent.referentBusy&&parent.referentBusy(id==='run')}catch(e){} /* the app's corner leaves while a flow runs */
-  $('name').textContent=id==='list'||id==='page'?'flow':id==='sched'?FLOWS[cur].n:'';}
+  document.body.classList.toggle('run',id==='run');document.body.classList.toggle('making',id==='make');try{EMBED&&parent.referentBusy&&parent.referentBusy(id==='run')}catch(e){} /* the app's corner leaves while a flow runs */
+  $('name').textContent=id==='list'||id==='page'||id==='last'?'flow':id==='make'?'done':id==='sched'?FLOWS[cur].n:'';}
 
 function renderList(){
   $('list').innerHTML=ORDER.map(i=>[FLOWS[i],i]).map(([f,i])=>{const {b}=blocks(f,f.sizes?pick(i).size:0,pick(i).tog),L=labels(f,b);
-    return `<div class="it" data-i="${i}"><div class="hd"><span class="nm">${f.n}</span><span class="ln">${len(total(b))}</span></div>
+    return `<div class="it" data-i="${i}"><div class="hd"><span class="nm">${esc(f.n)}</span><span class="ln">${len(total(b))}</span></div>
     <div class="sq">${b.map((x,j)=>sv(signOf(x[0],L[j]),'#8e7f69')).join('')}</div></div>`}).join('')+
     `<div id="compose">compose</div>`;
   $('list').querySelectorAll('.it').forEach(e=>e.onclick=()=>openFlow(+e.dataset.i));
@@ -364,7 +384,7 @@ function renderList(){
 function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L=shown(f,b,labels(f,b));
   $('sname').innerHTML='<b>‹</b>'+esc(f.n+(f.sizes?' · '+f.sizes[p.size].n:''));
   const st=startAt(p)||Date.now();
-  let t=st;$('srows').innerHTML=b.map((x,i)=>{const h=`<div class="sr${x[0]==='become'&&L[i]!=='become'?' br':''}"><span class="tm">${clock(t)}</span>${sv(signOf(x[0],L[i]),INK)}<span class="w">${L[i]}</span><span class="d">${x[1]?x[1]+'m':'1 instant'}</span></div>`;t+=x[1]*60000;return h}).join('')+
+  let t=st;$('srows').innerHTML=b.map((x,i)=>{const h=`<div class="sr${x[0]==='become'&&L[i]!=='become'?' br':''}"><span class="tm">${clock(t)}</span>${sv(signOf(x[0],L[i]),INK)}<span class="w">${esc(L[i])}</span><span class="d">${x[1]?x[1]+'m':'1 instant'}</span></div>`;t+=x[1]*60000;return h}).join('')+
     `<div class="sr end"><span class="tm">${clock(t)}</span><span class="w">the end</span></div>`;
   show('sched')}
 $('seq').onclick=openSched;$('rseq').onclick=()=>{if(cur>=0)openSched()}; /* the signs open the schedule (Kevin, Dec 20: the page was crowded) */
@@ -400,12 +420,12 @@ function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.
   $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0],lb[j]),'#8e7f69')}<i${x[0]==='wonder'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
 /* the page as it stands: the chosen flow, the first if none was ever chosen */
 function room(){let c=chosenF();if(c<0)c=st.cur=ORDER[0];cur=c;document.body.classList.add('up');renderPage();$('pk').textContent=FLOWS[c].n;whenTxt();
-  const k=ORDER.indexOf(c);$('prv').hidden=k<=0;$('nxt').hidden=k===ORDER.length-1;requestAnimationFrame(()=>seqFit())}
-/* turn to the page before or after; there's no going round, so the arrows say where the row ends */
+  const k=ORDER.indexOf(c);$('prv').hidden=k<=0;$('nxt').hidden=false; /* after the last flow comes the place to make one */requestAnimationFrame(()=>seqFit())}
+/* turn to the page before or after; there's no going round, so the arrows say where the row ends. After the last flow is the place to make one */
 /* the change is soft (Kevin, Dec 25: it felt jumpy): what's different fades out as the next fades in, and what both pages share holds still.
    The old page is a copy laid over the new one, so quick taps never wait and never jump. Reduced motion: a plain change */
 let swT=0;const TURNS=['when','pbox','rseq','pkb','pch','pnow','prv','nxt'],still_=matchMedia('(prefers-reduced-motion: reduce)');
-function turn(d){const k=ORDER.indexOf(st.cur)+d;if(running||k<0||k>=ORDER.length)return;
+function turn(d){const k=ORDER.indexOf(st.cur)+d;if(!running&&k===ORDER.length){show('last');return}if(running||k<0||k>=ORDER.length)return;
   const was=still_.matches?[]:TURNS.map($).filter(Boolean).map(e=>({e,g:e.cloneNode(true),o:+getComputedStyle(e).opacity}));
   st.cur=ORDER[k];save();room();countdown();seqFit();
   was.forEach(({e,g,o})=>{if(g.outerHTML===e.outerHTML)return;
@@ -430,8 +450,8 @@ function renderPage(){
   [['who','tog'],['pace','day'],['wp','wp'],['mv','mv']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
     e.onclick=()=>{p[k]=+e.dataset.v;save();renderPage()}}));
   /* wave says how many of you: 2 or 3 under together (Kevin, Dec 25). Their room is always kept, so nothing moves when they come. p.many: the last chosen */
-  {const w=f.n==='wave'&&p.tog>0,m=$('many'),b=$('nmb');m.classList.toggle('no',!w);b.classList.toggle('no',!w&&!f.two);
-    $('who').style.display=m.style.display=f.two||f.one?'none':''; /* meet is always two, with only the names to give; between is the same alone or together */
+  {const w=f.n==='wave'&&p.tog>0,m=$('many'),b=$('nmb');m.classList.toggle('no',!w);b.classList.toggle('no',!w&&!f.two&&!(f.mine&&p.tog&&f.b.some(x=>x[2].w&&MEET[x[2].w])));
+    $('who').style.display=m.style.display=f.two||f.one?'none':'';if(f.mine)m.style.display='none';$('chg').classList.toggle('nr',w); /* meet is always two, with only the names to give; between is the same alone or together */
     $('who').children[1].classList.toggle('on',p.tog>0);$('who').children[1].onclick=()=>{if(!p.tog)p.tog=f.n==='wave'&&p.many||1;save();renderPage()};
     m.innerHTML=MANY.map(([t,l])=>`<span data-v="${t}" class="${t===(p.tog||p.many||1)?'on':''}">${l}</span>`).join('');[...m.children].forEach(e=>e.onclick=()=>{p.tog=p.many=+e.dataset.v;save();renderPage()});
     const N=[...Array(people(p.tog)).keys()];b.textContent=N.some(nameOf)?N.map(i=>nameOf(i)||ABCD[i]).join(' · '):'add names'}
@@ -492,8 +512,8 @@ const isFull=()=>!!(R&&FLOWS[R.f].full&&!R.tog&&R.only==null);
    before this (ord under 13) runs straight on, as it began */
 const waits=(b,j)=>R.ord>=13&&R.only==null&&b[j][0]==='become'&&!!b[j+1]&&!(b[j+1][2]&&b[j+1][2].ask);
 function planFull(){const f=FLOWS[R.f],{b:all}=blocks(f,R.size,R.tog),L=labels(f,all),E=R.ends=R.ends||[],now=Date.now();let t=R.t0;
-  return all.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,touch:!!(x[2]&&x[2].touch),lab:L[j],full:x[0]==='wonder'};
-    if(j<E.length)s.z=E[j];else{const a0=j===E.length&&s.full&&R.pa?R.pa:t;s.z=a0+x[1]*MIN;if(j===E.length&&s.full&&s.z<=now)s.z=now+MIN}
+  return all.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,touch:!!(x[2]&&x[2].touch),lab:L[j],ask:x[2]&&x[2].ask||'',ft:!!(x[2]&&x[2].ft),full:x[0]==='wonder'&&!(x[2]&&x[2].pl)};
+    if(j<E.length)s.z=E[j];else if(s.ask)s.z=Math.max(t,now);else{const a0=j===E.length&&s.full&&R.pa?R.pa:t;s.z=a0+x[1]*MIN;if(j===E.length&&s.full&&s.z<=now)s.z=now+MIN}
     t=s.z;if(j>=E.length&&waits(all,j)){s.wait=true;t=Math.max(t,now)}return s})}
 function plan(){if(isFull())return planFull();const f=FLOWS[R.f],{b:all}=blocks(f,R.size,R.tog);let t=R.t0;const L0=labels(f,all),b=R.only!=null?[all[R.only]]:all,L=R.only!=null?[L0[R.only]]:L0;return b.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,touch:!!(x[2]&&x[2].touch),lab:L[j],ask:x[2]&&x[2].ask||''};t=s.ask?(R.ans&&R.ans[j])||Math.max(t,Date.now()):t+x[1]*MIN;s.z=t;if(waits(b,j)&&!(R.sat&&R.sat[j])){s.wait=true;t=Math.max(t,Date.now())}else if(R.sat&&R.sat[j])t=R.sat[j];return s})} /* a question ends when it's answered, and what follows starts from there */
 function begin(){
@@ -534,7 +554,7 @@ const askFace=m=>{$('ask').classList.remove('rec','type','tog','last');if(m)$('a
 const first=()=>R.ask===1;
 function askOpen(j,q){R.ask=j+1;st.run=R;save();const n=R.note&&R.note[j]||'';askFace(R.tog?'tog':n?'type':'');$('ask').classList.toggle('last',!first());$('askS').innerHTML=sv('notice',INK);$('askQ').textContent=q;$('askT').value=n;
   $('askNo').textContent=first()?'not now':'skip';$('ask').classList.add('on')} /* a question that opens a flow: not now leaves. Later on, skip goes to the next practice, so nothing already done is lost */
-function askDone(){if(!R||!R.ask)return;audio();wake(true);const j=R.ask-1,now=Date.now();if(!j)R.t0=now;(R.ans=R.ans||{})[j]=now;R.ask=0;st.run=R;save();
+function askDone(){if(!R||!R.ask)return;audio();wake(true);const j=R.ask-1,now=Date.now();if(!j)R.t0=now;(R.ans=R.ans||{})[j]=now;if(isFull())R.ends.push(now);R.ask=0;st.run=R;save();
   const B=plan();$('rrow').querySelector('.end').textContent=clock(B[B.length-1].z);lastI=j;step();$('ask').classList.remove('on')}
 let opening=false;
 $('askTalk').onclick=async e=>{e.stopPropagation();if(opening||REC||!R||!R.ask)return;opening=true;const me=R,at=R.ask;let m;try{m=await S.micOr({write:'write instead',back:'go back'})}finally{opening=false}
@@ -595,7 +615,7 @@ const MEET={
   speak:TOG.ask, /* as wave's receive: eye contact, 7 minutes each, twice round, eye contact */
   follow:{get steps(){return [one(0,1,'what is alive for you?'),one(1,1,'what is alive for you?'),...rep(3,[one(0,2,FEEL),one(0,2,SAY),one(1,2,FEEL),one(1,2,SAY)]),
     one(0,1,'what is alive for you now?'),one(1,1,'what is alive for you now?'),[2,'silence.']]}}};
-const turnsOf=(n,lab)=>R&&FLOWS[R.f].two&&n==='witness'?MEET[lab]:R&&R.tog&&n==='witness'&&FLOWS[R.f].n==='wave'?(R.tog>2?TOGN(R.tog):TOG)[lab]:null;
+const turnsOf=(n,lab)=>R&&(FLOWS[R.f].two||FLOWS[R.f].mine)&&n==='witness'?MEET[lab]:R&&R.tog&&n==='witness'&&FLOWS[R.f].n==='wave'?(R.tog>2?TOGN(R.tog):TOG)[lab]:null;
 /* while stretching: who speaks first, or who still needs a letter */
 const whoNext=n=>{const free=[...ABCD].slice(0,n).filter((_,i)=>!nameOf(i));if(!free.length)return 'next, '+nameOf(0)+' speaks first.';
   return 'choose who is '+(n===2?'partner '+free[0]:andAll(free))+', for what’s next.'};
@@ -622,12 +642,12 @@ $('rleft').addEventListener('click',e=>{if(e.target.id==='rnext'&&running&&SEC&&
 function step(fresh){
   if(R.ask&&$('ask').classList.contains('on'))return;
   let B=plan(),now=Date.now();
-  {const j=B.findIndex((x,k)=>x.ask&&!(R.ans&&R.ans[k]));if(j>=0&&now>=B[j].a){if(lastI>=0)rings(2);lastI=j;rowTo(j);askOpen(j,B[j].ask);return}}
+  {const j=B.findIndex((x,k)=>x.ask&&!(R.ans&&R.ans[k]));if(j>=0&&now>=B[j].a&&(!isFull()||j===R.ends.length)){if(lastI>=0)rings(2);lastI=j;rowTo(j);askOpen(j,B[j].ask);return}}
   {const e=$('rrow').querySelector('.end'),c=(isFull()?'about ':'')+clock(B[B.length-1].z);if(e&&e.textContent!==c)e.textContent=c} /* the finish moves with a wait */
   {const j=B.findIndex(x=>x.wait&&now>=x.z);if(j>=0){waiting(j,B[j],now-B[j].z);return}}
   let i=B.findIndex(x=>now<x.z);
-  if(isFull()){i=R.ends.length;let moved=false;while(i<B.length&&!B[i].full&&now>=B[i].z){R.ends.push(B[i].z);i++;moved=true}
-    if(moved){st.run=R;save();B=plan()}
+  if(isFull()){i=R.ends.length;let moved=false;while(i<B.length&&!B[i].full&&!B[i].ask&&now>=B[i].z){R.ends.push(B[i].z);i++;moved=true}
+    if(moved){st.run=R;save();B=plan();if(B[i]&&B[i].ask){step();return}}
     if(i>=B.length){prac(-1);finish(now-R.ends[R.ends.length-1]<5000);return}
     prac(B[i].full?i:-1)}
   if(i<0){finish(now-B[B.length-1].z<5000);return}
@@ -642,6 +662,7 @@ function step(fresh){
     if(now<mid+Math.min(30000,(s.z-s.a)/4))SEC.lab='touch grass'}}
   if(i===lastI&&pk!==lastP){if(pk>=0)chime();lastP=pk}
   if(i!==lastI){lastP=pk;
+    if(FLOWS[R.f].mine&&lastI>=0)try{if(referentTrack.playing())referentTrack.stop()}catch(e){} /* a break's track rings on for a minute; here another timed practice may follow it */
     /* two bells as each new section begins (not when reopened long after it began) */
     if((lastI>=0||(!fresh&&now-B[i].a<5000&&i>0))&&!(window.referentTrack&&referentTrack.playing()))FLOWS[R.f].one?chime():rings(2);
     lastI=i;
@@ -653,7 +674,7 @@ function finish(ring){
   clearInterval(tick);running=false;wake(false);prac(-1);let whole=true;
   if(R&&R.only!=null){const D=dayOn(R.f);if(D){D.done[R.only]=Date.now();
     whole=nextJ(D,blocks(FLOWS[R.f],D.size,D.tog).b.length)<0;if(whole)st.whole=(st.whole||0)+1}} /* a flow through the day is whole when its last practice is done */
-  else if(R)st.whole=(st.whole||0)+1; /* complete flows, counted (Dec 22): one opens bloom and carry. A flow stopped early isn't counted */
+  else if(R&&!FLOWS[R.f].mine)st.whole=(st.whole||0)+1; /* one someone made isn't counted: flow is complete at five of ours */ /* complete flows, counted (Dec 22): one opens bloom and carry. A flow stopped early isn't counted */
   st.run=null;save();
   $('rrow').querySelectorAll('.s').forEach(e=>e.classList.remove('now'));
   $('run').classList.add('fade');setTimeout(()=>cancelAnimationFrame(sitRaf),1500);
@@ -688,7 +709,8 @@ function prac(j){
   if(PF&&+PF.dataset.j===j)return;if(PF)PF.remove();
   const B=plan(),id=FULL_ID[B[j].lab]||'gaze';
   PF=document.createElement('iframe');PF.id='pf';PF.dataset.j=j;PF.allow='microphone; camera; autoplay';
-  PF.src='../home/practice.html?p=wonder&flow='+id+'&from='+(R.pj===j?R.pstep||0:0)+(QUICK&&!DEVQ?'&quick':'');document.body.appendChild(PF);document.body.classList.add('pf')}
+  PF.src='../home/practice.html?p=wonder&flow='+id+'&from='+(R.pj===j?R.pstep||0:0)+(B[j].ft?'&ft':'')+(QUICK&&!DEVQ?'&quick':'');document.body.appendChild(PF);document.body.classList.add('pf')}
+window.referentFlowName=()=>R?FLOWS[R.f].n:''; /* its name, in the corner of a practice inside it */
 const breakMs=()=>{try{const B=plan(),i=R.ends.length,n=B[i+1];return n&&!n.full?n.m*MIN:0}catch(e){return 0}};
 window.referentFlowMsg=m=>{if(!R||!isFull())return;const i=R.ends.length;
   if(m.touch){audio();try{const ms=breakMs();if(ms)referentTrack.prime(ms);referentTrack.stop()}catch(e){}}  /* the hold in the practice is a touch: the break's track is readied on it, as iPhone requires */
@@ -696,7 +718,7 @@ window.referentFlowMsg=m=>{if(!R||!isFull())return;const i=R.ends.length;
   if(m.step!=null){R.pj=i;R.pstep=m.step;st.run=R;save()}
   if(m.done){R.ends.push(Date.now());R.pa=null;R.pj=null;R.pstep=0;st.run=R;save();
     prac(-1);lastI=-1;step(); /* rings the change, or the end */
-    const B=R?plan():[];if(B[i+1]&&!B[i+1].full){try{referentTrack.start()}catch(e){}}}};  /* the break's bells are in a playing track, so they ring with the screen locked */
+    const B=R?plan():[];if(B[i+1]&&!B[i+1].full&&!B[i+1].ask){try{referentTrack.start()}catch(e){}}}};  /* the break's bells are in a playing track, so they ring with the screen locked */
 document.addEventListener('pointerdown',()=>{try{if(referentTrack.playing()&&R&&isFull()){const B=plan();if(B[R.ends.length]&&B[R.ends.length].full)referentTrack.stop()}}catch(e){}},true);
 /* ---- the practice itself, as it looks in the app (Kevin, Dec 20): each section draws its own sit, animated; white
    fills in over the section's minutes, the way the hold drew it ---- */
@@ -784,7 +806,7 @@ if(EMBED)document.documentElement.classList.add('emb');
 function placeLike(){try{const F=parent.referentFit&&parent.referentFit();if(!F)return;const cy=(F.H-F.sb-F.fy)/F.k-413,ny=F.fy+F.k*(282+cy*.4),gy=F.fy+F.k*180.5;
   document.documentElement.style.setProperty('--ny',ny.toFixed(1)+'px');const R=document.documentElement.style;R.setProperty('--st',(F.st||0)+(F.dn||0)+'px');R.setProperty('--sb',(F.sb||0)+'px');/* the frame covers the whole screen but sees no safe area of its own: the clock's and the home bar's come from the app (Dec 24) */R.setProperty('--fk1',String(F.k));const g=$('go');g.style.top=(gy-g.offsetHeight/2).toFixed(1)+'px';requestAnimationFrame(()=>seqFit())}catch(e){}}
 if(EMBED){placeLike();addEventListener('resize',()=>setTimeout(placeLike,60))} /* in the app: the app's own corner, and the name where every practice has it (review, Dec 21) */ /* inside the app, home is the app's */
-$('name').onclick=()=>{if(running)return;if(EMBED&&($('list').classList.contains('on')||$('page').classList.contains('on'))&&parent.referentLesson){parent.referentLesson('flow');return} /* in the app, flow's name opens its lesson, as a practice's does (Kevin, Dec 21) */if($('sched').classList.contains('on')){renderPage();show('page');return}};
+$('name').onclick=()=>{if(running)return;if($('make').classList.contains('on')){makeDone();return}if(EMBED&&($('list').classList.contains('on')||$('page').classList.contains('on')||$('last').classList.contains('on'))&&parent.referentLesson){parent.referentLesson('flow');return} /* in the app, flow's name opens its lesson, as a practice's does (Kevin, Dec 21) */if($('sched').classList.contains('on')){renderPage();show('page');return}};
 
 /* ---- sound and wake (bell, chime and keep-awake as in the main app) ---- */
 let ac=null,wl=null;
@@ -827,6 +849,7 @@ else if(st.arm&&FLOWS[st.arm.f]){st.cur=st.arm.f;openFlow(st.arm.f)}else{if(chos
 countdown();
 if(!running){if(st.back)backOpen();else vDel()} /* an answer not yet heard is still waiting; one with nothing waiting for it is let go */
 </script>
+<script src="make.js"></script>
 <script src="../home/paper.js"></script>
 <script>referentPaper(document.querySelector('#list'));referentPaper(document.querySelector('#sched'))</script>
 </body></html>
