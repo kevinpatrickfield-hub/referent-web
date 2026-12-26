@@ -1,5 +1,5 @@
 // check-bells (Dec 25): how many bells ring, and when. 2 begin and end a practice, 1 soft chime (c) marks a switch inside it; a flow opens and
-// closes with 3, and rings 2 once between its practices. It also checks that no bell is still to come when a voice recording starts.
+// closes with 3, and rings 2 as each practice ends and 2 as the next is started. It also checks that no bell is still to come when a voice recording starts.
 // It listens to what the page asks the audio to play, so it can't say how it sounds on a real phone. With the site served on :8765:
 //   python3 -m http.server 8765 &  node tools/check-bells.js [copy] [only]
 const {chromium}=require('playwright');
@@ -8,9 +8,14 @@ const w=(p,ms)=>p.waitForTimeout(ms);
 /* every strike, by its lowest or highest tone: 392 is the bell, 2352 the chime. What's asked for together is one ring */
 const init=()=>{const T=top;try{T.__b=T.__b||[]}catch(e){return}
   const st=OscillatorNode.prototype.start;OscillatorNode.prototype.start=function(at){const f=this.frequency.value;if(f===392||f===2352)T.__b.push({k:f===392?'b':'c',made:Date.now(),t:Date.now()+Math.max(0,(at||0)-this.context.currentTime)*1000});return st.call(this,at)};
+  /* a flow's bells are in its sound track: count those that would be heard before it's stopped */
+  let RT,load=[0,{}],live=[];Object.defineProperty(window,'referentTrack',{configurable:true,get:()=>RT,set:v=>{RT=v;const {load:L,start:s,stop:x}=v;
+    v.load=function(ms,o){load=[ms,o];return L.call(this,ms,o)};
+    v.start=function(at,f){const ok=s.call(this,at,f),z=Date.now()-(at||0)*1000,o=load[1];if(ok&&o&&o.at){live=[...(o.soft||[]).map(t=>({k:'c',t:z+t*1000})),...o.at.map(t=>({k:'b',t:z+load[0]+t*1000}))].filter(y=>y.t>=Date.now()-60).map(y=>({...y,made:y.t,tr:1}));T.__b.push(...live)}return ok};
+    v.stop=function(){live.forEach(y=>{if(y.t>Date.now())y.k='hush'});live=[];return x.call(this)}}});
   const h=AudioParam.prototype.setTargetAtTime;AudioParam.prototype.setTargetAtTime=function(...a){T.__b.push({k:'hush',t:Date.now()});return h.apply(this,a)};
   if(window.MediaRecorder){const r=MediaRecorder.prototype.start;MediaRecorder.prototype.start=function(...a){T.__b.push({k:'rec',t:Date.now()});return r.apply(this,a)}}};
-const rang=async p=>{const L=await p.evaluate(()=>top.__b),out=[];let last=null;
+const rang=async p=>{const L=(await p.evaluate(()=>top.__b.map(x=>x.tr&&x.t>Date.now()?{...x,k:'hush'}:x))).sort((a,b)=>(a.made||a.t)-(b.made||b.t)),out=[];let last=null;
   for(const x of L){if(x.k==='hush')continue;if(x.k==='rec'){if(L.some(y=>y.made<=x.t&&y.t>x.t-200&&!L.some(h=>h.k==='hush'&&h.t>=y.made&&h.t<=x.t+5)))out.push('BELL-IN-RECORDING');continue}
     if(x.k==='c'){out.push('c');last=null;continue}
     if(last&&x.made-last.made<60||last&&last.loose&&Math.abs(x.made-last.t-1800)<250){last.n++;out[last.i]=String(last.n);last.t=x.made}else{last={n:1,made:x.made,t:x.made,loose:true,i:out.length};out.push('1')}}
@@ -25,10 +30,10 @@ const flow=(n,tog,want,o={})=>({want,run:async p=>{await p.goto(AT+'/flow/index.
     const s=await p.evaluate(()=>{if($('ask').classList.contains('on'))return R.tog?'go':'talk';return running?'':'end'});
     if(s==='go'){await w(p,2500);await p.evaluate(()=>$('askGo').click())}
     if(s==='talk'&&!o.left){await p.evaluate(()=>$('askTalk').click());await w(p,2500);await p.evaluate(()=>$('ask').click());await w(p,600)}
-    const f=p.frames().find(f=>/practice\.html/.test(f.url()));if(f)await f.evaluate(()=>{if(typeof running==='undefined')return;if(!running&&!window.__go){window.__go=1;cur=chosenP();unlock();toFlow({touch:1});begin()}else if(running&&cur.open)$('dw').click()}).catch(()=>{});
-    if(await p.evaluate(()=>!!(running&&SEC&&SEC.wait))){await w(p,2500);await p.click('#rnext')} /* after a break it waits for next, which rings */
+    const f=p.frames().find(f=>/practice\.html/.test(f.url()));if(f&&!await p.evaluate(()=>!!(PF&&PF.classList.contains('pre'))))await f.evaluate(()=>{if(typeof running==='undefined')return;if(!running&&!window.__go){window.__go=1;cur=chosenP();unlock();toFlow({touch:1});begin()}else if(running&&cur.open)$('dw').click()}).catch(()=>{});
+    if(await p.evaluate(()=>!!(running&&SEC&&SEC.wait))){await w(p,2500);await p.click('#rnext')} /* every practice waits for its start button */
     if(s==='end')break}
-  await w(p,300)}});
+  await w(p,4200)}});
 const S={
  dwell:practice('wonder','dwell1','2 c c c c c 2',30000),
  name:practice('name','name','2 c c 2',30000),
@@ -43,14 +48,14 @@ const S={
    const at=await f.evaluate(async()=>{const out=[];for(const first of [false,true]){referentTrack.prime(10e3,first);const b=new Uint8Array(await(await fetch(document.querySelector('audio').src)).arrayBuffer()).subarray(44),q=[];let e0=0;
       for(let i=0;i+551<b.length;i+=551){let m=0;for(let k=0;k<551;k++)m=Math.max(m,Math.abs(b[i+k]-128));if(m>e0*1.5&&m>12)q.push(+(i/11025-10).toFixed(1));e0=m}out.push(q.slice(0,4).join(' '))}return out});
    console.log('  arrive ends at (s after time is up): '+at[0]+' …   the first sit of all: '+at[1]+' …');if(!/^-?0(\.\d)? 1\.\d 1?[09]\.?\d? 11\.\d/.test(at[0])||!/^-?0(\.\d)? [23]\.?\d? [56]\.?\d? [89]\.?\d?/.test(at[1])){bad++;console.log('  FAIL the track')}}},
- 'wave-alone':flow('wave',0,'3 2 2 2 2 2 2 2 2 2 2 3'),
- 'wave-two':flow('wave',1,'3 2 2 2 2 2 2 2 2 c c c c c 2 2 3'),
- 'wave-three':flow('wave',3,'3 2 2 2 2 2 2 2 2 c c c c c c c c c c 2 2 3'),
- 'wave-four':flow('wave',4,'3 2 2 2 2 2 2 2 2 '+'c '.repeat(13)+'2 2 3'),
- wander:flow('wander',0,'3 2 2 2 3'),
- meet:flow('meet',1,'3 c c c c c 2 2 2 c c c c c 2 2 2 c c c c c 3'),
- between:flow('between',0,'3 c c c c c c c c c c c c 3'),
- 'touch-grass':flow('touch grass',0,'3 2 c 2 2 3'),
+ 'wave-alone':flow('wave',0,'3 '+'2 '.repeat(12)+'3'),
+ 'wave-two':flow('wave',1,'3 '+'2 '.repeat(10)+'c c c c c 2 2 3'),
+ 'wave-three':flow('wave',3,'3 '+'2 '.repeat(10)+'c c c c c c c c c c 2 2 3'),
+ 'wave-four':flow('wave',4,'3 '+'2 '.repeat(10)+'c '.repeat(13)+'2 2 3'),
+ wander:flow('wander',0,'3 2 2 2 2 3'),
+ meet:flow('meet',1,'3 c c c c c 2 2 2 2 c c c c c 2 2 2 2 c c c c c 3'),
+ between:flow('between',0,'3 '+'2 '.repeat(24)+'3'),
+ 'touch-grass':flow('touch grass',0,'3 2 2 c 2 2 3'),
  'through-the-day':{want:'3 2',run:async p=>{await flow('touch grass',0,'',{day:1}).run(p)}},
  dissolve:flow('dissolve',0,null),
 };

@@ -623,6 +623,7 @@ function openLog(){const L=$('logList'),ds=J.dreams.filter(d=>!d.test).slice().r
   L.scrollTop=0;show('log')}
 /* the book in referent (v0.28): the closed eye and its name, which go to the about card as every practice's name does; telling a dream at any hour; and how the night begins */
 if(EMB){$('logTop').insertAdjacentHTML('afterbegin',referentSign.svg('dream','#f4dfba'));$('logTop').firstChild.setAttribute('viewBox','-40 -14 80 34');$('logTell').onclick=()=>{audio();openTell()};
+  $('log').addEventListener('pointerdown',e=>{try{parent.referentDreamMode.leaveBook(e,window)}catch(e){}}); /* held in the middle for 7 seconds, the book closes (Kevin, Dec 26: home/night.js) */
   $('logTop').onclick=()=>{try{parent.referentLesson('dream')}catch(e){}};try{$('logHow').textContent=parent.referentDreamMode.say.bed}catch(e){}}
 $('logB').onclick=openLog;$('lName').onclick=()=>{drawHome();show('home')};
 $('gKeep').onclick=()=>keepDream($('partIn').value.trim());

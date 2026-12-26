@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#000000">
-<title>referent · witness</title>
+<title>referent · wonder</title>
 <style>
 /* referent · witness: the together mode (outline of operations, Dec 14 2026). Two people, one phone lying flat
    between them. One asks, one answers, the asker only listens; then they switch and the screen turns to face the
@@ -112,7 +112,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 <body class="unseen" data-at="fresh">
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
 <script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
-<main id="stage" aria-label="referent · witness">
+<main id="stage" aria-label="referent · wonder">
   <div id="wrap">
     <div id="shadow"></div>
     <svg id="stone" viewBox="-30 -20 760 990" aria-hidden="true"></svg>
@@ -124,7 +124,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
   </div>
   <div id="holdArea"></div>
   <button id="how" aria-label="How this works"><span>?</span></button>
-  <button id="name" aria-label="referent · witness"><span>witness</span></button>
+  <button id="name" aria-label="referent · wonder"><span>wonder</span></button>
   <div id="short" hidden>short turns</div>
 
   <section id="howPage" class="page" hidden>
@@ -425,7 +425,7 @@ $('q36Back').onclick=()=>{clearInterval(qTimer);if(Q){Q=null;wake(false);open36(
 {let t=0,held=false;const b=$('how');
   b.addEventListener('pointerdown',()=>{held=false;clearTimeout(t);t=setTimeout(()=>{held=true;openTest()},TEST_HOLD_MS)});
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(t)));
-  b.addEventListener('click',()=>{if(held)return;$('ver').textContent='referent · witness v'+VERSION;$('howPage').hidden=false});
+  b.addEventListener('click',()=>{if(held)return;$('ver').textContent='referent · wonder v'+VERSION;$('howPage').hidden=false});
   b.addEventListener('contextmenu',e=>e.preventDefault())}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('#howPage .pane').forEach(p=>p.hidden=p.id!==b.dataset.p)});
