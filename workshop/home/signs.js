@@ -22,7 +22,8 @@ const STONE='M350 8C258 8 196 18 160 40C104 78 22 196 6 300C0 342 12 386 30 432C
 const FIELD='M-0.6 33C-1.6 7 0.4 -14 7.4 -34|M-0.6 33C-4.6 9 -13.6 -10 -30.6 -16.5|M-0.6 33C4.4 15 13.4 1 29.9 -6'.split('|');
 const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-36+72*t,y=-16*Math.sin(t*2*Math.PI);d+=(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}return d})();
 /* become in the field test (Kevin, Dec 23): two things of 7 minutes, so two lines, stepped apart, a little longer and heavier than the three */
-const FT2=()=>{try{if(window.referentFT)return !!window.referentFT();return window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){return false}};
+/* it asks the app, however deep the page is inside it; a page open by itself has the two lines too (Dec 26). Only the app with the field test off has three */
+const FT2=()=>{try{for(let w=window;;w=w.parent){if(w.referentFT)return !!w.referentFT();if(w.parent===w)return true}}catch(e){return true}};
 const L6=(c,x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="6" stroke-linecap="round" fill="none"/>`;
 const PILL7=(c,x,X,y,f)=>{const h=7;return `<rect x="${x-h}" y="${y-h}" width="${X-x+2*h}" height="${2*h}" rx="${h}" `+(f?`fill="${c}" stroke="${c}" stroke-width="4.5"/>`:`stroke="${c}" stroke-width="4.5" fill="none"/>`)};
 const G={

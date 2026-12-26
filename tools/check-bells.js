@@ -26,7 +26,7 @@ const flow=(n,tog,want,o={})=>({want,run:async p=>{await p.goto(AT+'/flow/index.
     if(s==='go'){await w(p,2500);await p.evaluate(()=>$('askGo').click())}
     if(s==='talk'&&!o.left){await p.evaluate(()=>$('askTalk').click());await w(p,2500);await p.evaluate(()=>$('ask').click());await w(p,600)}
     const f=p.frames().find(f=>/practice\.html/.test(f.url()));if(f)await f.evaluate(()=>{if(typeof running==='undefined')return;if(!running&&!window.__go){window.__go=1;cur=chosenP();unlock();toFlow({touch:1});begin()}else if(running&&cur.open)$('dw').click()}).catch(()=>{});
-    if(await p.evaluate(()=>!!(running&&SEC&&SEC.wait))){await w(p,2500);await p.mouse.click(195,700)} /* after a break it waits for a tap, which rings nothing */
+    if(await p.evaluate(()=>!!(running&&SEC&&SEC.wait))){await w(p,2500);await p.click('#rnext')} /* after a break it waits for next, which rings */
     if(s==='end')break}
   await w(p,300)}});
 const S={
@@ -43,13 +43,13 @@ const S={
    const at=await f.evaluate(async()=>{const out=[];for(const first of [false,true]){referentTrack.prime(10e3,first);const b=new Uint8Array(await(await fetch(document.querySelector('audio').src)).arrayBuffer()).subarray(44),q=[];let e0=0;
       for(let i=0;i+551<b.length;i+=551){let m=0;for(let k=0;k<551;k++)m=Math.max(m,Math.abs(b[i+k]-128));if(m>e0*1.5&&m>12)q.push(+(i/11025-10).toFixed(1));e0=m}out.push(q.slice(0,4).join(' '))}return out});
    console.log('  arrive ends at (s after time is up): '+at[0]+' …   the first sit of all: '+at[1]+' …');if(!/^-?0(\.\d)? 1\.\d 1?[09]\.?\d? 11\.\d/.test(at[0])||!/^-?0(\.\d)? [23]\.?\d? [56]\.?\d? [89]\.?\d?/.test(at[1])){bad++;console.log('  FAIL the track')}}},
- 'wave-alone':flow('wave',0,'3 2 2 2 2 2 2 2 2 3'),
- 'wave-two':flow('wave',1,'3 2 2 2 2 2 2 c c c c c 2 2 3'),
- 'wave-three':flow('wave',3,'3 2 2 2 2 2 2 c c c c c c c c c c 2 2 3'),
- 'wave-four':flow('wave',4,'3 2 2 2 2 2 2 '+'c '.repeat(13)+'2 2 3'),
- wander:flow('wander',0,'3 2 2 3'),
- meet:flow('meet',1,'3 c c c c c 2 2 c c c c c 2 2 c c c c c 3'),
- 'touch-grass':flow('touch grass',0,'3 2 c 2 3'),
+ 'wave-alone':flow('wave',0,'3 2 2 2 2 2 2 2 2 2 2 3'),
+ 'wave-two':flow('wave',1,'3 2 2 2 2 2 2 2 2 c c c c c 2 2 3'),
+ 'wave-three':flow('wave',3,'3 2 2 2 2 2 2 2 2 c c c c c c c c c c 2 2 3'),
+ 'wave-four':flow('wave',4,'3 2 2 2 2 2 2 2 2 '+'c '.repeat(13)+'2 2 3'),
+ wander:flow('wander',0,'3 2 2 2 3'),
+ meet:flow('meet',1,'3 c c c c c 2 2 2 c c c c c 2 2 2 c c c c c 3'),
+ 'touch-grass':flow('touch grass',0,'3 2 c 2 2 3'),
  'through-the-day':{want:'3 2',run:async p=>{await flow('touch grass',0,'',{day:1}).run(p)}},
  dissolve:flow('dissolve',0,null),
 };
