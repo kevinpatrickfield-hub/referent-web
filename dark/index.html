@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>dark test</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="dark test">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="../flow/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#f4dfba;font:18px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;padding:calc(env(safe-area-inset-top,0px) + 44px) 28px calc(env(safe-area-inset-bottom,0px) + 40px);-webkit-text-size-adjust:none}
+h1{font-size:25px;font-weight:400;margin-bottom:18px}p,li{color:#ad9c81;margin-bottom:12px}ol{padding-left:22px}b{font-weight:400;color:#f4dfba}
+button{display:block;width:100%;background:none;border:1px solid #4c4437;border-radius:12px;color:#f4dfba;font:inherit;font-size:19px;padding:15px;margin-top:14px}
+#res{white-space:pre-wrap;font-size:16px;color:#f4dfba;margin-top:22px;-webkit-user-select:text;user-select:text}[hidden]{display:none!important}
+</style></head><body>
+<!-- dark test (Dec 26): what a real iPhone lets this kind of app do with the screen off. It's apart from the app and shares nothing with it.
+  short, about 4 minutes: 1 bell at 1:00, already inside a playing track; the track is changed at 2:00, and the new one has 2 bells at 2:30;
+  3 bells at 3:15 are made on the spot by the page; 4 bells at 4:00 are in the second track again. Which ones ring says what works.
+  hour: one track, with a bell more each 10 minutes. Nothing is sent anywhere: the results stay on the phone until copied -->
+<div id="home">
+<h1>dark test</h1>
+<p id="add"><b>First, add this page to your home screen</b> and open it from there. In Safari the answer could be different.</p>
+<ol><li>Turn your volume up, and touch <b>4 minutes</b>.</li><li>Turn the screen off with the side button. Leave it off.</li><li>Listen. You may hear 1 bell, then 2, then 3, then 4.</li><li>After 4 minutes, turn the screen on and come back here.</li></ol>
+<button id="s">4 minutes</button><button id="l">1 hour, with the screen off</button>
+</div>
+<div id="run" hidden><h1>Now turn the screen off.</h1><p id="what"></p><button id="end">stop</button></div>
+<div id="res"></div><button id="copy" hidden>copy the results</button>
+<script>
+const $=i=>document.getElementById(i),RATE=8000,KEY='referent-darktest';
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)$('add').hidden=true;
+/* the app's bell */
+const BELL=(()=>{const L=Math.round(4.6*RATE),a=new Float32Array(L);for(let i=0;i<L;i++){const t=i/RATE;let v=0;for(const [f,g,d] of [[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]]){const T=4.5/d*1.2,e=t<.015?t/.015:t>=T?0:Math.pow(.0001,(t-.015)/(T-.015));v+=g*.5*e*Math.sin(2*Math.PI*f*t)}a[i]=v}return a})();
+/* a track: secs long, silent but for bells: [[at, how many], ...] */
+function track(secs,bells){const n=secs*RATE,b=new ArrayBuffer(44+n),v=new DataView(b),u=new Uint8Array(b,44).fill(128),s=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  s(0,'RIFF');v.setUint32(4,36+n,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,RATE,true);v.setUint32(28,RATE,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,'data');v.setUint32(40,n,true);
+  for(const [at,k] of bells)for(let j=0;j<k;j++){const o=Math.round((at+j*1.8)*RATE);for(let i=0;i<BELL.length&&o+i<n;i++)u[o+i]=Math.max(0,Math.min(255,u[o+i]+Math.round(BELL[i]*127)))}
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+let el=null,ac=null,T=null,tick=0;
+const at=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const note=x=>{if(!T)return;T.log.push(at(Date.now()-T.t0)+(document.hidden?' (dark) ':' ')+x);keep()},keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(T))}catch(e){}};
+function live(n){try{ac.resume();for(let k=0;k<n;k++){const t=ac.currentTime+k*1.8;for(const [f,a,d] of [[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*.5,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+4.5/d*1.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+4.6)}}}catch(e){note('live bell failed: '+e.message)}}
+function go(kind){
+  T={kind,t0:Date.now(),log:[],ticks:0,dark:0,gap:0,last:Date.now(),hid:0,ua:(navigator.userAgent.match(/OS [\d_]+|Version\/[\d.]+/g)||[]).join(' '),app:!!navigator.standalone};
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();ac.onstatechange=()=>note('live sound: '+ac.state)}catch(e){}
+  if(!el){el=document.createElement('audio');el.setAttribute('playsinline','');document.body.appendChild(el)}
+  const short=kind==='short',A=short?track(120,[[60,1]]):track(3620,[1,2,3,4,5,6].map(i=>[i*600,i])),B=short?track(150,[[30,2],[120,4]]):null;let second=false,was=0;
+  /* never let a track reach its end: iPhone closes the sound then, and it can't be opened again in the dark. It loops, and the jump back is the change */
+  el.loop=short;el.src=A;
+  const jump=()=>{if(!T)return;const c=el.currentTime;if(short&&!second&&was>100&&c<20){second=true;was=0;note('changing the track');el.loop=false;el.src=B;el.play().then(()=>note('second track playing')).catch(e=>note('second track refused: '+e.name));return}if(!second||c>was)was=c};
+  el.ontimeupdate=jump;el.onseeking=jump;el.onpause=()=>note('the track paused at '+at(el.currentTime*1000));el.onended=()=>note('the track ended');
+  el.onplaying=()=>{try{const m=navigator.mediaSession;m.metadata=new MediaMetadata({title:'dark test',artist:'referent'});m.setActionHandler('nexttrack',()=>note('NEXT pressed'));m.setActionHandler('previoustrack',()=>note('BACK pressed'));m.setActionHandler('play',()=>{note('PLAY pressed');el.play()});m.setActionHandler('pause',()=>{note('PAUSE pressed');el.pause()});for(const k of['seekforward','seekbackward'])try{m.setActionHandler(k,null)}catch(e){}}catch(e){}};
+  el.play().then(()=>note('track playing')).catch(e=>note('track refused: '+e.name));
+  let rang=false;clearInterval(tick);tick=setInterval(()=>{const n=Date.now(),g=n-T.last;T.last=n;T.ticks++;if(document.hidden)T.dark++;if(g>T.gap){T.gap=g;T.gapAt=at(n-T.t0)}
+    if(short&&!rang&&n-T.t0>=195000){rang=true;note('live bells asked for, '+Math.round((n-T.t0-195000)/1000)+'s late');live(3)}
+    if(T.ticks%10===0)keep();if(!document.hidden&&n-T.t0>(short?255000:3615000))done()},1000);
+  $('home').hidden=true;$('run').hidden=false;$('res').textContent='';$('copy').hidden=true;$('what').textContent=short?'Listen for 1 bell, then 2, 3 and 4. Come back in about 4 minutes.':'A bell every 10 minutes, one more each time: 1, 2, 3, up to 6. Come back in an hour.'}
+document.addEventListener('visibilitychange',()=>{if(!T||!tick)return;note(document.hidden?'screen off, or left':'back, the track at '+at(el.currentTime*1000)+(el.paused?', paused':', playing'))});
+function done(){note('done, the track at '+at(el.currentTime*1000));clearInterval(tick);tick=0;el.ontimeupdate=el.onseeking=el.onpause=el.onended=null;el.pause();show()}
+function show(){$('home').hidden=false;$('run').hidden=true;$('copy').hidden=false;const s=(T.last-T.t0)/1000;
+  $('res').textContent=`${T.kind==='short'?'4 minutes':'1 hour'} · ${T.app?'from the home screen':'in the browser'} · ${T.ua}\nthe page was awake ${T.ticks} of ${Math.round(s)} seconds, ${T.dark} of them in the dark\nlongest sleep ${Math.round(T.gap/1000)}s, at ${T.gapAt||'–'}\n\n`+T.log.join('\n')}
+$('s').onclick=()=>go('short');$('l').onclick=()=>go('hour');$('end').onclick=done;
+$('copy').onclick=()=>navigator.clipboard.writeText($('res').textContent).then(()=>{$('copy').textContent='copied'}).catch(()=>{});
+/* closed by the phone in the middle: say so */
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o){T=o;if(!/done/.test(o.log[o.log.length-1]||''))T.log.push('(the phone closed the page after this)');show();T=null}}catch(e){}
+</script></body></html>
