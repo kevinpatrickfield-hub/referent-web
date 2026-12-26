@@ -112,9 +112,9 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #rrow .end{grid-column:span 2;display:flex;align-items:center;gap:9px;font-size:15px;color:var(--info);line-height:32px;white-space:nowrap}
 #rrow .end b{font-weight:400}#rrow .end svg{width:22px;height:34px;flex:none}
 /* the end of a flow: the door, as big as the screen lets it be. Touching it finishes */
-#door{position:fixed;inset:0;z-index:8;width:100%;background:#000;border:0;padding:calc(var(--st,0px) + 24px) 24px calc(var(--sb,0px) + 24px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;font:inherit;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:.04em;opacity:0;visibility:hidden;pointer-events:none;touch-action:manipulation;cursor:pointer}
+#door{position:fixed;inset:0;z-index:8;width:100%;background:#000;border:0;padding:calc(var(--st,0px) + 24px) 24px calc(var(--sb,0px) + 24px);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;touch-action:manipulation;cursor:pointer}
 #door.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 1.6s ease}
-#door svg{width:min(76vw,calc((100dvh - var(--st,0px) - var(--sb,0px) - 190px)*.646));aspect-ratio:84/130;display:block}
+#door svg{width:min(76vw,calc((100dvh - var(--st,0px) - var(--sb,0px) - 120px)*.646));aspect-ratio:84/130;display:block}
 #rrow .s{display:flex;flex-direction:column;align-items:center;gap:6px}
 #rrow svg{width:32px;height:32px}
 #rrow .s i{width:5px;height:5px;margin:-1.5px 0;border-radius:50%;background:transparent} /* a dot under the one you're in (Kevin, Dec 26); a line looked like part of name, which ends in one */
@@ -219,7 +219,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script>
 <script>
-const VERSION='0.35';
+const VERSION='0.36';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -691,7 +691,7 @@ function arrived(ring,z){
   if($('door').classList.contains('on'))return;
   if(lastN()<3){finish(ring);return}
   clearInterval(tick);prac(-1);if(!R.over){R.over=z;st.run=R;save()}
-  $('door').innerHTML=DOOR(INK)+`<span>${clockAP(R.over)}</span>`;$('door').classList.add('on');doorAt=Date.now();
+  $('door').innerHTML=DOOR(INK); /* only the door (Kevin, Dec 26) */$('door').classList.add('on');doorAt=Date.now();
   if(ring)ringOut(3);setTimeout(()=>{if(running&&R&&R.over)wake(false)},60e3)} /* the screen may sleep once the bells have rung for a minute */
 let doorAt=0;
 $('door').onclick=()=>{if(!running||!R||!R.over||Date.now()-doorAt<800)return;quiet();clearInterval(ringT);finish(false,true)};
