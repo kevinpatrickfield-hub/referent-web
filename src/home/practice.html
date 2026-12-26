@@ -380,7 +380,7 @@ function flatten(p){const out=gazeMin(p)?[{kind:'gaze',min:gazeMin(p),r:0}]:[];i
 function unlock(){audio();wake(true);player=cur.video?vid:audioEl;try{player.muted=false;player.src=silentWav();player.play().catch(()=>{})}catch(e){}}
 $('beginBtn').addEventListener('click',()=>{unlock();begin()});
 /* unlocked for testing: the whole practice in about 10 seconds (Kevin, Dec 20) */
-const devQuick=()=>{if(FLOW&&QS_.has('quick'))return true;try{const T=top;return T!==window&&!!T.referentTester&&!!(T.referentAllOn&&T.referentAllOn())}catch(e){return false}}; /* top: inside a flow, the app is two frames up */
+const devQuick=()=>{if(FLOW){if(QS_.has('quick'))return true;try{return !!top.referentFastFlows}catch(e){return false}} /* inside a flow it's as fast as the flow */try{const T=top;return T!==window&&!!T.referentTester&&!!(T.referentAllOn&&T.referentAllOn())}catch(e){return false}}; /* top: inside a flow, the app is two frames up */
 async function begin(){
   gapS=+cur.gap||0;seq=flatten(cur);idx=FLOW?Math.min(FROM,seq.length-1):0;toFlow({begin:1});startStep.first=true;startStep.n=0;running=true;buildDial();$('run').classList.add('on');
   WR=writing(cur);writes=[];$('wt').value='';noMic=false;if(!WR&&seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound)))){if(!await micOn(true))noMic=true;else if(!needsMic(seq[idx]))micOff()} /* already open for a first step that needs it: not opened twice */

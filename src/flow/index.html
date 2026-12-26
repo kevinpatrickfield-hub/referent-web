@@ -108,8 +108,8 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #pf{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:50}
 #run{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 40px) 22px calc(var(--sb) + 60px)}
 #rbig{cursor:pointer;width:min(78vw,320px);height:min(78vw,320px);transition:opacity .3s}#rsit{width:100%;height:100%}
-#rrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px 14px;margin-top:40px;max-width:350px;min-height:20px}
-#rrow .end{font-size:15px;color:var(--info);line-height:32px;margin-left:4px}
+#rrow{display:grid;grid-template-columns:repeat(var(--c,6),32px);justify-content:center;align-items:start;gap:14px;margin-top:40px;min-height:20px} /* the same columns in every row, from the left, so no sign sits between two others (Kevin, Dec 26) */
+#rrow .end{font-size:15px;color:var(--info);line-height:32px;white-space:nowrap}
 #rrow .s{display:flex;flex-direction:column;align-items:center;gap:6px}
 #rrow svg{width:32px;height:32px}
 #rrow .s i{width:12px;height:2px;border-radius:1px;background:transparent}
@@ -213,11 +213,11 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script>
 <script>
-const VERSION='0.30';
+const VERSION='0.31';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
-const DEVQ=(()=>{try{return parent!==window&&!!parent.referentTester&&!!(parent.referentAllOn&&parent.referentAllOn())}catch(e){return false}})(); /* unlocked in the app: a flow in seconds */
+const DEVQ=(()=>{try{return parent!==window&&!!parent.referentFastFlows}catch(e){return false}})(); /* fast flows, in the test settings: a flow in seconds. Unlocked isn't enough: a flow is in real time unless that's on (Kevin, Dec 26) */
 const QUICK=/[?&]quick\b/.test(location.search)||DEVQ, MIN=DEVQ?150:QUICK?1000:60000;
 
 /* ---- the flows: [sign, minutes]. become between two sits is the open time: a walk, tea, nothing in particular ---- */
@@ -233,7 +233,7 @@ const FLOWS=[
   {n:'still · moving',hide:1,t:'stillness gives rise to movement; movement returns to stillness.',b:rep(3,[['become',7],['know',5]])},
   {n:'tide',hide:1,t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',9,{k:3}],['know',10]])},
   {n:'touch grass',hide:1,t:'the ground was here the whole time.',b:[['know',5],['become',20,{touch:1}],['know',5]]}, /* in place of wander (Kevin, Dec 22): 20 minutes outside, phone in your pocket, shoes off if you can; one soft bell halfway, and the words say touch grass (Kevin, Dec 22). Same place and three blocks as wander, so a saved or half-done wander carries on as this */
-  {n:'clear',lay:[[1],[0,1,2],[0,1,2],[0,1,2],[1]],t:'muddy water, left still, becomes clear.',b:[['wonder',12],...rep(3,[['become',7],['know',10],['wonder',10]]),['wonder',12]],wn:['gaze','pour','pour','pour','gaze']}, /* gaze first and last, so it is symmetric: gaze, then become, know, pour three times, then gaze; the gazes centred above and below the pours' middle (Kevin, Dec 24) */ /* was settle (Kevin, Dec 24): become, know, pour, three times, then gaze; pour one round (speak 7, quiet 3) */ /* the Zen shape: sits with walking between; stretches with tea */
+  {n:'clear',lay:[[0,1,2,3],[1,2,3],[1,2,3,4]], /* three rows, not five, so its signs can be bigger (Kevin, Dec 26): the first gaze at the left, the last at the right; until then they stood above and below the middle */ t:'muddy water, left still, becomes clear.',b:[['wonder',12],...rep(3,[['become',7],['know',10],['wonder',10]]),['wonder',12]],wn:['gaze','pour','pour','pour','gaze']}, /* gaze first and last, so it is symmetric: gaze, then become, know, pour three times, then gaze; the gazes centred above and below the pours' middle (Kevin, Dec 24) */ /* was settle (Kevin, Dec 24): become, know, pour, three times, then gaze; pour one round (speak 7, quiet 3) */ /* the Zen shape: sits with walking between; stretches with tea */
   {n:'dissolve',lay:[[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4]],t:'seven ways to wonder, until the one who wonders is gone.',full:1,b:[['wonder',12],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',29],['become',5],['wonder',24],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',12]]}, /* gaze 12 minutes, first and last (Kevin, Dec 23; it was 7) */ /* no arrive (Kevin, Dec 24, evening): straight into gaze; wonder and become in turn, gaze first and last: three rows of five, an even checkerboard */ /* all 7 of wonder's practices in wonder's own order: gaze, name, pour, drift, ask, dwell, echo, then gaze again; become between (Kevin, Dec 22).
    full: each wonder runs the real practice, at its own length (ask's 24 is a guess: it has no timer), and the flow waits for it */
   {n:'labyrinth',hide:1,t:'one way, three times, deeper each time.',wit:true, /* was focus (Kevin, Dec 22) */b:[['witness',20],['become',7],['witness',20],['become',7],['witness',20]]}, /* three witnesses, two becomes between; the only choice is which (Kevin, Dec 21) */
@@ -278,10 +278,10 @@ function waveUp(){const g=$('gobig'),pb=$('pbox');if(!g)return;const r=g.getBoun
   g.style.setProperty('--ws',k.toFixed(3));g.style.setProperty('--wdy',(cy-c0).toFixed(1)+'px');
   document.documentElement.style.setProperty('--pt',(cy+sz*.35+14).toFixed(1)+'px')}
 function seqFit(){const r=$('rseq'),pb=$('pbox');waveUp();r.style.translate='';if(!SEQ||!SEQ.rows.length)return;
-  const top=pb.getBoundingClientRect().top+($('pline').offsetHeight||0)+28,W=Math.min(r.clientWidth,innerWidth-56),bot=r.getBoundingClientRect().bottom;
+  const top=pb.getBoundingClientRect().top+($('pline').offsetHeight||0)+28,W=Math.min(r.clientWidth,innerWidth-28),bot=r.getBoundingClientRect().bottom;
   const room=bot-top;let zz=26;
-  for(let z=76;z>=26;z-=2){const g=Math.round(z*(SEQ.cols>5?.26:.42));if(SEQ.cols*z+(SEQ.cols-1)*g>W)continue;
-    r.style.setProperty('--gap',g+'px');r.style.setProperty('--rg',Math.round(z*.18)+'px');seqLay(z);zz=z;if(r.offsetHeight<=room)break}
+  for(let z=116;z>=26;z-=2){const g=Math.round(z*(SEQ.cols>3?.1:.14)); /* bigger, close together: a sign leaves room round itself in its own square (Kevin, Dec 26) */if(SEQ.cols*z+(SEQ.cols-1)*g>W)continue;
+    r.style.setProperty('--gap',g+'px');r.style.setProperty('--rg',Math.round(z*.06)+'px');seqLay(z);zz=z;if(r.offsetHeight<=room)break}
   r.style.translate='0 '+(-Math.max(0,(room-r.offsetHeight)/2)).toFixed(1)+'px'} /* the signs in the middle of their room */
 
 const cellName=(x,lab)=>((x[0]==='wonder'||x[0]==='witness')&&lab&&lab!==x[0])||(x[0]==='become'&&(lab==='wander'||x[2]&&x[2].lab))?esc(lab):''; /* which wonder it is, in small letters under the dots (Kevin, Dec 24: a name, not a new sign); other signs get none */
@@ -338,9 +338,9 @@ const MINE0=100,MAXB=15;
 const cleanB=b=>(Array.isArray(b)?b:[]).filter(x=>Array.isArray(x)&&['arrive','become','notice','know','wonder','witness','open'].includes(x[0])).slice(0,MAXB)
   .map(([n,m,o])=>{const q={};o=o||{};if(n==='wonder'||n==='witness')q.w=FULL_ID[o.w]||o.w==='follow'?o.w:'name';['pl','ft'].forEach(k=>{if(o[k])q[k]=1});if(o.k)q.k=Math.max(1,Math.min(7,+o.k||1));
     ['lab','ask'].forEach(k=>{if(o[k])q[k]=String(o[k]).slice(0,60)});m=Math.max(0,Math.min(240,+m||0));return [n,q.ask?m:m||1,q]});
-/* its page: rows of up to 3, 4 or 5, and a last box alone stands in the middle */
+/* its page: rows of up to 3, 4 or 5, each from the left, in the same columns */
 const colsOf=n=>n<4?n:n===4?2:n<10?3:n<13?4:5;
-const layOf=n=>{const c=colsOf(n),R=[];for(let i=0;i<n;i+=c){const k=Math.min(c,n-i),o=(c-k)%2?0:(c-k)/2;R.push(Array.from({length:k},(_,j)=>j+o))}return R};
+const layOf=n=>{const c=colsOf(n),R=[];for(let i=0;i<n;i+=c)R.push(Array.from({length:Math.min(c,n-i)},(_,j)=>j));return R};
 function mineIn(r){const b=cleanB(r.b),only=b.every(x=>x[0]==='arrive'||x[0]==='open');
   FLOWS[r.id]={n:r.n,mine:1,arr:1,t:'',two:r.two?1:0,one:only?1:0,full:b.some(x=>x[0]==='wonder'&&!x[2].pl)?1:0,b,lay:layOf(b.length)};if(!ORDER.includes(r.id))ORDER.push(r.id)}
 st.mine=(Array.isArray(st.mine)?st.mine:[]).filter(r=>r&&Number.isInteger(r.id)&&r.id>=MINE0&&cleanB(r.b).length);st.mine.forEach(r=>{r.n=String(r.n||'mine').slice(0,24);mineIn(r)});
@@ -529,6 +529,7 @@ function startRun(fresh){
   running=true;wake(true);lastI=SEC0=-1;
   if(fresh&&asking()){st.back=null;save();vDel()}
   const B=plan();
+  {const m=B.length+1;$('rrow').style.setProperty('--c',m<7?m:m<9?4:m<11?5:6)} /* the signs and the finish */
   $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(signOf(x.n,x.lab),GREY)}<i></i></div>`).join('')+`<span class="end">${isFull()?'about ':''}${clock(B[B.length-1].z)}</span>`; /* the end time at the end of the row (Kevin, Dec 20) */
   cancelAnimationFrame(sitRaf);sitRaf=requestAnimationFrame(sitLoop);
   $('run').classList.remove('fade');
