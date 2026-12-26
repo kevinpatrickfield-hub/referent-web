@@ -58,7 +58,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 <script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
 <body>
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
-<script>document.write('<script src="words.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
+<script>document.write('<script src="words.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>document.write('<script src="away.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>if(window.parent!==window)document.documentElement.classList.add('in')</script>
 <main id="stage" aria-label="referent · know">
   <svg id="stone" viewBox="-30 -20 760 990" aria-hidden="true"></svg>
@@ -232,7 +232,9 @@ let raf=0;
 /* a web app can't read the volume or the silent switch (Dec 22), so the opening bell does the asking: a faint line as it rings, gone in a few seconds */
 function noBell(){const e=$('nobell');e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3500)}
 function begin(n){CHOOSE=false;const mn=n||minsNow();R={t0:Date.now(),mins:mn,dur:short?SHORT_MS:mn*60e3};SELN=mn;bell();setTimeout(bell,1800);noBell();wake(true);render();sitShow(true);
-  const step=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
+  const step=()=>{if(!R)return;if(AW.on){raf=requestAnimationFrame(step);return}const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
+/* leaving pauses the sit (Kevin, Dec 26; away.js) */
+const AW=referentPause({running:()=>!!R,shift:ms=>{if(R)R.t0+=ms},go:()=>{audio();wake(true)}});
 function end(rang){cancelAnimationFrame(raf);const R0=R?R.mins:0,gone=R?Date.now()-R.t0:0,dur=R?R.dur:1;R=null;
   /* stopped early (Kevin, Dec 22): in the first moments it just undoes; after that, keep the minutes sat, or undo. Only this sit */
   /* one unbroken sit (Kevin, Dec 22): stopped early, nothing is kept, and a fresh 12 minutes can begin whenever you like */
@@ -279,7 +281,7 @@ function chooseUI(on){$('kRing').style.opacity=on?0:1;$('cG').setAttribute('opac
   const up=e=>{if(cd&&cd.t)clearTimeout(cd.t);if(CHOOSE){if(e.type!=='pointerup'){cd=null;return}const c=cd;cd=null;
       if(c&&!c.drag&&!c.closed){clearTimeout(idle);CHOOSE=false;hideNum();if(free()){J.mins=SELN;save()}begin(SELN)}return} /* a tap begins */
     if(!on)return;on=false;cancelAnimationFrame(f);
-    if(R){const s=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(s)};s()}
+    if(R){const s=()=>{if(!R)return;if(AW.on){raf=requestAnimationFrame(s);return}const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(s)};s()}
     else signFill(0)};
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up));
   el.addEventListener('contextmenu',e=>e.preventDefault())}
@@ -287,7 +289,7 @@ function chooseUI(on){$('kRing').style.opacity=on?0:1;$('cG').setAttribute('opac
 /* the tester's buttons */
 window.demoSign=()=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/3000);signFill(p);if(p<1)requestAnimationFrame(st);else setTimeout(()=>signFill(0),1400)};requestAnimationFrame(st)};
 window.restShort=()=>{short=!short;render()};
-window.finishNow=()=>{if(R)end(true);else completeDay()}; /* the workshop's finish now */
+window.finishNow=()=>{AW.stop();if(R)end(true);else completeDay()}; /* the workshop's finish now */
 window.completeDay=()=>{if(free())return;const t=today();if(!J.start)J.start=t;J.days[t]=Math.max(J.days[t]||0,2);J.m[t]=Math.max(J.m[t]||0,TOTAL());checkpoint();save();render()};
 window.nextDay=()=>{J.off=(J.off||0)+1;save();render()};
 window.resetRest=()=>{J={mins:20,start:null,days:{},m:{},cp:0,wk:0,number:1,off:0,seenHow:!!J.seenHow};$('week').dataset.was='';save();render()};
