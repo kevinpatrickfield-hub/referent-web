@@ -21,6 +21,8 @@ People can make flows of their own, from the page after the last flow, or with c
 
 In every flow, each practice waits for its start button. A flow ends at a door, the sign that ends a drop, and touching it finishes and counts the flow. Its bells are in one sound track that begins on that tap and is as long as the practice (`src/home/sittrack.js`), because iPhone may keep a bell silent when the page strikes it long after the last touch.
 
+Before anything done with someone else, in wonder or in a flow, there's one promise to agree to: nothing leaves (`src/home/away.js`). Speak, echo, drift, name and ask, done alone, need the microphone, which iPhone stops when the screen goes off, so they pause when you leave and go on with one tap when you're back. Everything else goes on with the screen off. `node tools/check-away.js` checks both.
+
 The Light Phone version lives in a separate repository.
 
 ## Two copies: the field copy and the workshop (Dec 23)

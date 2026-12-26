@@ -217,7 +217,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="name"></div>
 <div id="out" aria-label="home"></div>
 <div id="cover"></div>
-<script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script>
+<script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script>
 <script>
 const VERSION='0.36';
 const $=id=>document.getElementById(id);
@@ -748,7 +748,9 @@ function finish(ring,door){ /* door: it was touched, so there's nothing left to 
 function stop(){hush();if(R&&(R.ask||R.voice)){recStop(true);vDel()}prac(-1);quiet();clearInterval(tick);setTimeout(()=>cancelAnimationFrame(sitRaf),1500);running=false;wake(false);st.run=null;save();
   $('cover').classList.add('on');setTimeout(()=>{renderPage();show('page');room();$('cover').classList.remove('on')},1400)}
 
-const goHold=holdOn($('holdF'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(()=>{goHold.reset();if(chosenF()<0)return;cur=chosenF();begin()},500)},6000); /* slow, 6 s: beginning a flow is meant (Kevin, Dec 21) */
+const goHold=holdOn($('holdF'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(()=>{goHold.reset();if(chosenF()<0)return;cur=chosenF();const p=pick(cur),f=FLOWS[cur];
+  /* with someone else, first the promise (Kevin, Dec 26: "a basic agreement. Nothing leaves") */
+  if(!armed()&&(p.tog||f.two||f.wit))referentAgree().then(y=>{if(y){audio();begin()}else renderPage()});else begin()},500)},6000); /* slow, 6 s: beginning a flow is meant (Kevin, Dec 21) */
 /* during a flow the sign is already white: the hold runs it back to grey */
 const runHold=(()=>{let raf=0,dir=0,p=0,last=0;const el=$('rbig');
   const draw=()=>{el.style.opacity=String(1-.85*p)}; /* holding fades the practice; let go and it comes back */
@@ -772,6 +774,7 @@ window.referentFlowName=()=>R?FLOWS[R.f].n:''; /* its name, in the corner of a p
 window.referentFlowMsg=m=>{if(!R||!isFull())return;const i=R.ends.length;
   if(m.touch){audio();try{const last=i===blocks(FLOWS[R.f],R.size,R.tog).b.length-1;quiet();referentTrack.prime(0,tail(last))}catch(e){}}  /* a touch: the bells for when it ends are readied on it, as iPhone requires */
   if(m.begin){hush();quiet();R.pa=R.pa&&R.pj===i?R.pa:Date.now();R.pj=i;st.run=R;save()}
+  if(m.away&&R.pa){R.pa+=m.away;st.run=R;save()} /* a practice that needs the microphone waited while they were away (away.js) */
   if(m.step!=null){R.pj=i;R.pstep=m.step;st.run=R;save()}
   if(m.done){const now=Date.now();if(waits(blocks(FLOWS[R.f],R.size,R.tog).b,i))R.fin=now;else R.ends.push(now);R.pa=null;R.pj=null;R.pstep=0;st.run=R;save();
     prac(-1);lastI=i;step()}}; /* rings, and waits; or rings the end */
