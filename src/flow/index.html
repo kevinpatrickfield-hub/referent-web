@@ -109,9 +109,10 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #run{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 40px) 22px calc(var(--sb) + 60px)}
 #rbig{cursor:pointer;width:min(78vw,320px);height:min(78vw,320px)}#rsit{width:100%;height:100%}
 /* while something runs, its sign and a bar that fills (Kevin, Dec 26: "it just feels a little crowded", then "there shouldn't be any countdown").
-   The order of the flow stays beneath, very dim. A touch brings the words back and lights the row for a while: .shown. Nothing changes place */
-#rrow{display:grid;grid-template-columns:repeat(var(--c,6),32px);justify-content:center;align-items:start;gap:14px;margin-top:48px;min-height:20px;opacity:.6;transition:opacity 1.2s ease} /* the same columns in every row, from the left, so no sign sits between two others (Kevin, Dec 26) */
-#run.shown #rrow{opacity:1;transition-duration:.35s}
+   The order of the flow stays beneath, small and dim, brighter where you are. A touch brings the words back and lights the row for a while: .shown. Nothing changes place */
+#rrow{display:grid;grid-template-columns:repeat(var(--c,6),var(--s,22px));justify-content:center;align-items:start;gap:14px var(--g,13px);margin-top:48px} /* one line across the page where it fits (Kevin, Dec 26); where it wraps, the same columns in every row, from the left, so no sign sits between two others */
+#rrow .s{transition:opacity 1.2s ease}#rrow .s.past{opacity:.5} /* all dim, and the one you're in brighter (Kevin, Dec 26) */
+#run.shown #rrow .s{opacity:1;transition-duration:.35s}
 /* the way out: the return door, always in the corner where the app's own sign otherwise is. Above a full practice's page too */
 #dr{position:fixed;right:0;bottom:var(--sb);height:54px;min-width:58px;padding:0 17px;display:flex;align-items:center;justify-content:flex-end;gap:9px;z-index:51;background:none;border:0;font:inherit;font-size:15px;color:#ad9c81;cursor:pointer;touch-action:manipulation;opacity:0;visibility:hidden;pointer-events:none}
 #dr.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .6s ease}html.keys #dr{visibility:hidden}
@@ -126,8 +127,8 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #door.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity 1.6s ease}
 #door svg{width:min(76vw,calc((100dvh - var(--st,0px) - var(--sb,0px) - 120px)*.646));aspect-ratio:84/130;display:block}
 #rrow .s{display:flex;flex-direction:column;align-items:center;gap:6px}
-#rrow svg{width:32px;height:32px}
-#rrow .s i{width:5px;height:5px;margin:-1.5px 0;border-radius:50%;background:transparent} /* a dot under the one you're in (Kevin, Dec 26); a line looked like part of name, which ends in one */
+#rrow svg{width:var(--s,22px);height:var(--s,22px)}
+#rrow .s i{width:4px;height:4px;border-radius:50%;background:transparent} /* a dot under the one you're in (Kevin, Dec 26); a line looked like part of name, which ends in one */
 #rrow .s.now i{background:var(--ink)}
 #rleft{margin-top:34px;font-size:22px;color:var(--ink);height:28px;display:flex;align-items:center;justify-content:center}
 #rbar{width:min(52vw,200px);height:2px;border-radius:1px;background:#2f2b22;overflow:hidden}#rbar i{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
@@ -548,7 +549,8 @@ function startRun(fresh){
   running=true;wake(true);lastI=SEC0=-1;
   if(fresh&&asking()){st.back=null;save();vDel()}
   const B=plan();
-  {const m=B.length;$('rrow').style.setProperty('--c',Math.min(m<7?m:m<9?4:m<11?5:6,Math.floor((innerWidth-30)/46)))}
+  /* up to 22 px each, smaller to fit one line, but never under 16: then it wraps, into lines as even as they can be */
+  {const m=B.length,W_=innerWidth-44,GAP=.6,fit=n=>W_/(n+(n-1)*GAP);let c=m,k=1;while(fit(c)<16&&c>1)c=Math.ceil(m/++k);const z=Math.min(22,fit(c)),o=$('rrow').style;o.setProperty('--c',c);o.setProperty('--s',z.toFixed(2)+'px');o.setProperty('--g',(z*GAP).toFixed(2)+'px')}
   $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(signOf(x.n,x.lab),GREY)}<i></i></div>`).join('');
   $('dr').innerHTML=`<b></b>${DOOR('#ad9c81')}`;$('dr').classList.add('on');$('lv').classList.remove('on');shownT=0;endAt(B); /* and the time you'd be through it (Kevin, Dec 26); it moves as you wait */
   cancelAnimationFrame(sitRaf);sitRaf=requestAnimationFrame(sitLoop);
@@ -648,7 +650,7 @@ function namesDone(){if(document.activeElement)document.activeElement.blur();$('
 $('nmb').onclick=namesOpen;$('nmGo').onclick=namesDone;
 /* the row beneath: done and under way in white, the one under way with a dot beneath */
 function rowTo(i){
-    $('rrow').querySelectorAll('.s').forEach((e,j)=>{e.classList.toggle('now',j===i);
+    $('rrow').querySelectorAll('.s').forEach((e,j)=>{e.classList.toggle('now',j===i);e.classList.toggle('past',j<i);
       const c=j<=i?INK:GREY;e.querySelectorAll('[stroke]').forEach(s=>s.getAttribute('stroke')!=='none'&&s.setAttribute('stroke',c));
       e.querySelectorAll('[fill]').forEach(s=>s.getAttribute('fill')!=='none'&&s.setAttribute('fill',c))});
 }
