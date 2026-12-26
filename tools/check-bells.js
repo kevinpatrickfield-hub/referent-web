@@ -46,8 +46,8 @@ const S={
  arrive:{want:'2',run:async p=>{await p.addInitScript(()=>{const d=new Date();localStorage.setItem('referent-home-arrive',JSON.stringify({seenHow:true,m61:true,start:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}))});
    const f=await inFrame(p,'arrive.html');await p.mouse.move(195,400);await p.mouse.down();await w(p,3600);await p.mouse.up();await w(p,3000);await f.evaluate(()=>referentTrack.stop());
    /* the bells that end a sit are in its sound file: find them there */
-   const at=await f.evaluate(async()=>{const out=[];for(const first of [false,true]){referentTrack.prime(10e3,first);const b=new Uint8Array(await(await fetch(document.querySelector('audio').src)).arrayBuffer()).subarray(44),q=[];let e0=0;
-      for(let i=0;i+551<b.length;i+=551){let m=0;for(let k=0;k<551;k++)m=Math.max(m,Math.abs(b[i+k]-128));if(m>e0*1.5&&m>12)q.push(+(i/11025-10).toFixed(1));e0=m}out.push(q.slice(0,4).join(' '))}return out});
+   const at=await f.evaluate(async()=>{const out=[];for(const first of [false,true]){referentTrack.prime(10e3,first);const b=new Int16Array((await(await fetch(document.querySelector('audio').src)).arrayBuffer()).slice(44)).map(x=>x/256),q=[];let e0=0;
+      for(let i=0;i+551<b.length;i+=551){let m=0;for(let k=0;k<551;k++)m=Math.max(m,Math.abs(b[i+k]));if(m>e0*1.5&&m>12)q.push(+(i/11025-10).toFixed(1));e0=m}out.push(q.slice(0,4).join(' '))}return out});
    console.log('  arrive ends at (s after time is up): '+at[0]+' …   the first sit of all: '+at[1]+' …');if(!/^-?0(\.\d)? 1\.\d 1?[09]\.?\d? 11\.\d/.test(at[0])||!/^-?0(\.\d)? [23]\.?\d? [56]\.?\d? [89]\.?\d?/.test(at[1])){bad++;console.log('  FAIL the track')}}},
  'wave-alone':flow('wave',0,'3 '+'2 '.repeat(12)+'3'),
  'wave-two':flow('wave',1,'3 '+'2 '.repeat(10)+'c c c c c 2 2 3'),
