@@ -27,6 +27,8 @@ In every flow, each practice waits for its start button. A flow ends at a door, 
 
 Before anything done with someone else, in wonder or in a flow, there's one promise to agree to: nothing leaves (`src/home/away.js`). Speak, echo, drift, name and ask, done alone, need the microphone, which iPhone stops when the screen goes off, so they pause when you leave and go on with one tap when you're back. Coming back, the microphone is always opened afresh, and if nothing is being recorded the page says so and waits. iPhone forgets a yes to the microphone about a minute after it closes, so between turns it's opened for a moment every 45 seconds: that way it asks once for a practice, not once for a turn. Everything else goes on with the screen off. `node tools/check-away.js` checks both.
 
+In notice, iPhone can hand over a camera or a microphone that says it's on and sends nothing. The page watches for that and opens it again by itself. `node tools/check-notice.js` checks it, with the faults made up.
+
 The Light Phone version lives in a separate repository.
 
 ## Two copies: the field copy and the workshop (Dec 23)
