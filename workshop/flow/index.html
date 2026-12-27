@@ -439,7 +439,7 @@ let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
   if(st.arm&&!running&&Date.now()-st.arm.at>36e5)disarm();
   const A=st.arm;
   if(A&&!running&&A.at-Date.now()<=0&&!away_()){st.arm=null;save();cur=A.f;
-    const p=pick(cur);R={ord:14,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
+    $('pick').classList.remove('on');const p=pick(cur);R={ord:14,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
   if(cur<0||!$('page').classList.contains('on'))return;
   cdFill();const a=armed();$('count').textContent=a?mmss(a.at-Date.now()):''};tickC();cdT=setInterval(tickC,250)}
 function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
@@ -931,15 +931,15 @@ const whSet=(id,i)=>{$(id).scrollTop=i*60;whMark(id)};
 const whMark=id=>{const i=whIdx(id);[...$(id).children].forEach((e,j)=>e.classList.toggle('on',j===i+1))};
 ['hh','mm','ap'].forEach(id=>{$(id).addEventListener('scroll',()=>whMark(id));
   $(id).addEventListener('click',e=>{const j=[...$(id).children].indexOf(e.target);if(j>0&&j<=$(id).children.length-2)$(id).scrollTo({top:(j-1)*60,behavior:'smooth'})})});
-function openPick(){if(armed())return; /* armed: hold the wave to let it go first */
-  const p=pick(cur);let h,m;if(p.start)[h,m]=p.start.split(':').map(Number);
+/* while a flow is waiting, the same tap changes its time (Kevin, Dec 27): the countdown and home's line follow, and now starts it */
+function openPick(){const p=pick(cur),A=armed();let h,m;if(A){const d=new Date(A.at);h=d.getHours();m=d.getMinutes()}else if(p.start)[h,m]=p.start.split(':').map(Number);
   else{const d=new Date(Date.now()+15*60e3);h=d.getHours();m=Math.ceil(d.getMinutes()/5)*5;if(m===60){m=0;h=(h+1)%24}}
   $('pick').classList.add('on');requestAnimationFrame(()=>{whSet('hh',(h%12||12)-1);whSet('mm',Math.round(m/5)%12);whSet('ap',h>=12?1:0)})}
 $('when').onclick=openPick;$('cancel').onclick=disarm;
 const after=()=>{$('pick').classList.remove('on');save();if($('sched').classList.contains('on'))openSched();else renderPage();whenTxt()};
 $('pset').onclick=()=>{let h=whIdx('hh')+1;const m=whIdx('mm')*5,pm=whIdx('ap')===1;h=h%12+(pm?12:0);
-  const p=pick(cur),d=new Date();d.setHours(h,m,0,0);if(d.getTime()<Date.now()-60e3)d.setDate(d.getDate()+1);p.start=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');p.at=d.getTime();after()}; /* the next 4:20, today or tomorrow */
-$('pclr').onclick=()=>{const p=pick(cur);delete p.start;delete p.at;after()}; /* it shared an id with the page's own line, so now did nothing (Dec 25) */
+  const p=pick(cur),d=new Date();d.setHours(h,m,0,0);if(d.getTime()<Date.now()-60e3)d.setDate(d.getDate()+1);p.start=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');p.at=d.getTime();if(armed())st.arm.at=p.at;after();countdown()}; /* the next 4:20, today or tomorrow */
+$('pclr').onclick=()=>{const p=pick(cur),A=armed();delete p.start;delete p.at;if(A){A.at=Date.now();audio()}after();if(A)countdown()}; /* it shared an id with the page's own line, so now did nothing (Dec 25) */
 
 /* ---- corners ---- */
 $('out').innerHTML=S.svg('origin','#9f917a');

@@ -295,7 +295,7 @@ function how(i){if(i==='k')return {stage:1,text:['A talk waits here every Sunday
   const stage=h?h.stage:0,T=TEXT[id];let st=T.st;
   if(typeof st==='function'){const m=h&&h.text&&String(h.text[0]).match(/‘([^’]+)’/);st=st(m?m[1]:null)}
   const t=st[Math.min(stage,st.length-1)];return {stage,text:Array.isArray(t)?t:[t],tips:typeof T.tips==='function'?T.tips(stage):T.tips}}
-const FLOWTIPS=['Set a start time at the top right for a countdown.','Tap cancel to back out before it starts.']; /* nothing repeats on a page (Kevin, Dec 21) */
+const FLOWTIPS=['Set a start time at the top right for a countdown. Tap it again to change it.','Tap cancel to back out before it starts.']; /* nothing repeats on a page (Kevin, Dec 21) */
 const seenKey=i=>'referent-workshop-seen-'+(IDS[i]||LESSONS[i][0]);
 function seen(i){try{const v=localStorage.getItem(seenKey(i));return v==null?null:+v}catch(e){return null}}
 /* an asterisk on a lesson with something new: a how-to not yet read, or changed since */
