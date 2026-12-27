@@ -27,6 +27,8 @@ In every flow, each practice waits for its start button. A flow ends at a door, 
 
 Before anything done with someone else, in wonder or in a flow, there's one promise to agree to: nothing leaves (`src/home/away.js`). Speak, echo, drift, name and ask, done alone, need the microphone, which iPhone stops when the screen goes off, so they pause when you leave and go on with one tap when you're back. Coming back, the microphone is always opened afresh, and if nothing is being recorded the page says so and waits. iPhone forgets a yes to the microphone about a minute after it closes, so between turns it's opened for a moment every 45 seconds: that way it asks once for a practice, not once for a turn. Everything else goes on with the screen off. `node tools/check-away.js` checks both.
 
+Written, name takes a word or two at a time, and each line dissolves as it's sent. At the end they come back one by one: a tap dissolves each and shows the next, nothing brings one back, and what's unseen at the bell is gone. Nothing is saved. `node tools/check-written.js` checks it.
+
 In notice, iPhone can hand over a camera or a microphone that says it's on and sends nothing. The page watches for that and opens it again by itself. `node tools/check-notice.js` checks it, with the faults made up.
 
 On home, a practice's sign changes when it's done for the day and opens again the next, also once the practice is complete. Wonder's pupil grows with each of its first five practices, and stays. Flow's never changes. The lines between the signs stay grey. `node tools/check-wheel.js` checks this, and that the workshop is all open.
