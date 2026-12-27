@@ -21,7 +21,6 @@
 html.emb #lnm{font-size:calc(26px*var(--fk1,1));line-height:calc(34px*var(--fk1,1))}
 #chg{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--sb);height:54px;padding:0 24px;z-index:4;background:none;border:0;color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
 body.armed #chg{visibility:hidden}
-@media (max-height:720px){#chg.nr{visibility:hidden}} /* wave together on a short screen: add names stands there; change is a touch away, on solo */
 /* the maker */
 body.making #name{color:var(--ink);font-size:16px}
 #mkN{position:absolute;background:none;border:0;outline:0;border-radius:0;padding:0;color:var(--ink);font:inherit;font-size:27px;line-height:36px;height:36px;-webkit-user-select:text;user-select:text}
