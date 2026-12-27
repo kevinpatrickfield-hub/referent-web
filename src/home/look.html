@@ -148,14 +148,14 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
   <div class="stage" id="nStage" hidden>
     <div id="nPic"></div>
     <svg id="nArt" viewBox="0 0 360 413"><g id="nC" fill="none" stroke-linecap="round" stroke-linejoin="round"></g></svg>
-    <p id="nQ">say what is here.</p>
+    <p id="nQ">what is this?</p>
     <div id="nLine"><i></i></div>
     <svg id="nSpeak" viewBox="-50 -25 100 50" aria-hidden="true"></svg>
     <p id="nLen"></p>
     <p id="nHint"></p>
     <div id="nMode"><button id="nTalk">talk</button><button id="nType">type</button><button id="nSkipV" hidden>skip</button></div>
   </div>
-  <p class="ask" hidden>say what is here.</p>
+  <p class="ask" hidden>what is this?</p>
   <textarea id="nIn" maxlength="200" rows="3" autocomplete="off" autocapitalize="none" aria-label="a short note"></textarea>
   <div class="btns"><button id="nSkip">SKIP</button><button id="nKeep">KEEP</button></div>
 </section>
@@ -394,37 +394,60 @@ function vfDraw(p){drawCorners($('vfC'),180,194.5,90+26*(1-p)-1,24,mix(GREY,INK,
 vfDraw(0);
 function BUSY(on){on=!!on;try{document.body.classList.toggle('busy',on);['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition='';e.style.opacity=''}});parent!==window&&parent.referentBusy&&parent.referentBusy(on)}catch(e){}}
 function FADE(p){if(document.body.classList.contains('busy'))return;['name','how'].forEach(id=>{const e=document.getElementById(id);if(e){e.style.transition=p>0?'none':'';e.style.opacity=p>0?String(1-p):''}});try{parent!==window&&parent.referentFade&&parent.referentFade(p)}catch(e){}} /* the hold draws the sign in as the corners fade; let go and they come back (Kevin, Dec 19) */ /* the corners fade while a practice runs (Kevin, Dec 19) */
+let camRun=0,camFix=false; /* camRun: which opening this is, so one that was left can't come back and take the screen; camFix: the camera is being opened again */
 async function openCam(){
-  camOpen=true;BUSY(true);$('cBack').hidden=true;if(FT)try{parent.referentBusy(false)}catch(e){} /* field test (Kevin, Dec 24): one window a day, so until the picture is taken origin's sign stays, and leaving keeps the day */ /* once a window opens, the only way out is to notice (Kevin, Dec 19) */
+  const me=++camRun;camFix=false;camOpen=true;BUSY(true);$('cBack').hidden=true;if(FT)try{parent.referentBusy(false)}catch(e){} /* field test (Kevin, Dec 24): one window a day, so until the picture is taken origin's sign stays, and leaving keeps the day */ /* once a window opens, the only way out is to notice (Kevin, Dec 19) */
   $('camMsg').textContent='';vfDraw(0);
   const VID={facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},gum=c=>window.referentSign?referentSign.media(c):navigator.mediaDevices.getUserMedia(c);
   /* camera and microphone asked for together, one prompt; the microphone is kept for the words after the photo (Kevin, Dec 21) */
-  const got=DARK?Promise.resolve(null):navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?(voiceOK()?referentSign.mic({video:VID,audio:true}):gum({video:VID,audio:false})).catch(()=>gum({video:VID,audio:false})).then(s=>s,()=>null):Promise.resolve(null);
+  const ask=()=>DARK?Promise.resolve(null):navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?(voiceOK()?referentSign.mic({video:VID,audio:true}):gum({video:VID,audio:false})).catch(()=>gum({video:VID,audio:false})).then(s=>s,()=>null):Promise.resolve(null);
+  const got=ask();
   // locked in: the stone fades and the corners grow out into the window (Kevin, Dec 19)
   around.setAttribute('d','');
   await new Promise(ok=>{const t0=performance.now(),D=1500;const st=()=>{const q=Math.min(1,(performance.now()-t0)/D),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;
     const h=CH+(115-CH)*e,arm=CA+(24-CA)*e,cy=SQ_Y+(194.5-SQ_Y)*e,w=CW+(2.5-CW)*e;
     sign.innerHTML='<path d="'+cornersPath(CX,cy,h,arm)+'" stroke="'+mix(INK,GREY,e)+'" stroke-width="'+w+'"/>';
     if(q<1)requestAnimationFrame(st);else ok()};requestAnimationFrame(st)});
-  stream=await got;
+  const st0=await got;if(me!==camRun){st0&&st0.getTracks().forEach(t=>t.stop());return} /* left while it was opening: before, it came up anyway, and no hold could take the photo or close it (Dec 27) */
+  stream=st0;
   if(DARK){camOpen=false;pending=newKey();J.shots[pending]={id:null,t:Date.now(),note:'',dark:1};J.ever=true;save();buzz(60);$('black').classList.add('on');setTimeout(()=>{sign.innerHTML='';openNotice()},1400);return} /* a dark window: no picture, straight to the words */
   if(!stream){closeCam();camOpen=false;pending=newKey();J.shots[pending]={id:null,t:Date.now(),note:''};J.ever=true;save();openNotice();return} /* no camera: straight to the words */
-  video.srcObject=stream;try{await video.play()}catch(e){}
+  video.srcObject=stream;await playCam();if(me!==camRun||!stream)return;
   cancelAnimationFrame(vfRaf);const vc=$('vfc').getContext('2d');const paint=()=>{if(!stream)return;const c=crop();if(c)vc.drawImage(video,c[0],c[1],c[2],c[2],0,0,360,360);vfRaf=requestAnimationFrame(paint)};vfRaf=requestAnimationFrame(paint);
-  $('cam').hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('cam').classList.add('on');setTimeout(()=>{sign.innerHTML=''},900)}));
+  $('cam').hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{$('cam').classList.add('on');setTimeout(()=>{if(me===camRun)sign.innerHTML=''},900)}));
+  watchCam(me,ask);
 }
+/* iPhone can leave play() waiting for good, so it's never waited on for long */
+function playCam(){return Promise.race([Promise.resolve().then(()=>video.play()).catch(()=>{}),new Promise(ok=>setTimeout(ok,2000))])}
+/* the picture has to keep moving (Dec 27: notice opened on a still picture). In an app on the home screen, iPhone sometimes hands over a camera that says it's
+   on and sends nothing, or stops it. A living camera's picture is never the same twice, so when nothing new has come for a while, the picture is
+   started again, and if that isn't enough the camera and the microphone are opened again. Until then the last picture stays, and nothing is said */
+const STILL=1500;
+function watchCam(me,ask){let seen=performance.now(),at=0,last='',tries=0,wait=STILL,vf=0;
+  const g=Object.assign(document.createElement('canvas'),{width:24,height:24}).getContext('2d',{willReadFrequently:true});
+  const frame=()=>{if(me!==camRun)return;seen=performance.now();vf=video.requestVideoFrameCallback(frame)};if(video.requestVideoFrameCallback)vf=video.requestVideoFrameCallback(frame);
+  const T=setInterval(async()=>{if(me!==camRun||!stream||pending){clearInterval(T);if(vf)video.cancelVideoFrameCallback(vf);return}
+    if(camFix||document.hidden)return;const now=performance.now(),c=crop(),v=stream.getVideoTracks()[0];
+    if(c){g.drawImage(video,c[0],c[1],c[2],c[2],0,0,24,24);const h=g.getImageData(0,0,24,24).data.join();if(h!==last){last=h;seen=now}}
+    if(now-seen<wait){if(tries&&now-at>4000&&now-seen<400){tries=0;wait=STILL}return} /* moving again for a while: as new */
+    tries++;seen=at=now;if(tries===1&&v&&v.readyState==='live'&&!v.muted){playCam();return}
+    camFix=true;wait=Math.min(12000,wait*2);stream.getTracks().forEach(t=>t.stop());const p=ask();
+    const st=await Promise.race([p,new Promise(ok=>setTimeout(()=>ok(null),8000))]);if(!st)p.then(x=>x&&x.getTracks().forEach(t=>t.stop()));
+    if(me!==camRun||!stream){st&&st.getTracks().forEach(t=>t.stop());return}
+    if(st){stream=st;video.srcObject=st;await playCam();if(me!==camRun)return;if(video.requestVideoFrameCallback){video.cancelVideoFrameCallback(vf);vf=video.requestVideoFrameCallback(frame)}}
+    seen=at=performance.now();camFix=false},250)}
 /* the centre square of the picture, zoomed in a little (90% of the short side) */
 const ZOOM=.9;let vfRaf=0;
 function crop(){const vw=video.videoWidth,vh=video.videoHeight;if(!vw||!vh)return null;const side=Math.min(vw,vh)*ZOOM;return [(vw-side)/2,(vh-side)/2,side]}
 let micKeep=null;const dropMic=()=>{if(micKeep){micKeep.getTracks().forEach(t=>t.stop());micKeep=null}};
-function closeCam(){cancelAnimationFrame(vfRaf);if(stream){const a=stream.getAudioTracks().filter(t=>t.readyState==='live');stream.getVideoTracks().forEach(t=>t.stop());micKeep=a.length?new MediaStream(a):null;stream=null}video.srcObject=null;$('cam').hidden=true;$('cam').classList.remove('on');camOpen=false}
+function closeCam(){camRun++;camFix=false;cancelAnimationFrame(vfRaf);if(stream){const a=stream.getAudioTracks().filter(t=>t.readyState==='live');stream.getVideoTracks().forEach(t=>t.stop());micKeep=a.length?new MediaStream(a):null;stream=null}video.srcObject=null;$('cam').hidden=true;$('cam').classList.remove('on');camOpen=false}
 $('cBack').onclick=()=>{closeCam();dropMic();BUSY(false);render()};
 window.referentAway=()=>{if(pending&&!$('notice').hidden){const h=document.querySelector('.micHelp');if(h)h.remove();closeNotice(true);return} /* leaving by origin's sign after the picture: it's kept, with anything typed (Dec 25) */
   if(camOpen&&!pending){closeCam();dropMic();camOpen=false;BUSY(false);render()}}; /* home called it back before a picture was taken: nothing kept, the day still open */
 let pending=null;
-press($('camHold'),{ms:SHOT_MS,wait:0,back:300,can:()=>camOpen&&!pending,draw:vfDraw,onHold:take});
+press($('camHold'),{ms:SHOT_MS,wait:0,back:300,can:()=>camOpen&&!pending&&!camFix,draw:vfDraw,onHold:take});
 async function take(){
-  if(pending)return;pending=newKey();if(FT)try{parent.referentBusy(true)}catch(e){}
+  if(pending||!camOpen||camFix){vfDraw(0);return}pending=newKey();if(FT)try{parent.referentBusy(true)}catch(e){}
   click();buzz(60);$('black').classList.add('on');
   let blob=null;const vw=video.videoWidth,vh=video.videoHeight;
   const c=crop();
@@ -440,7 +463,7 @@ async function take(){
 }
 
 /* ---- the note: KEEP keeps the words; SKIP leaves none ---- */
-function openNotice(){$('nIn').value='';$('nIn').placeholder='write what is here.'; /* with no microphone the typing page showed nothing at all */$('notice').classList.remove('out','kept','voice','rec');$('notice').hidden=false;
+function openNotice(){$('nIn').value='';$('nIn').placeholder='what is this?'; /* with no microphone the typing page showed nothing at all */$('notice').classList.remove('out','kept','voice','rec');$('notice').hidden=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>$('notice').classList.add('on')));
   if(voiceOK())openVoice();else{HOMESIGN(true);$('nStage').hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),400)}}
 function closeNotice(keep){vWait=false;dropMic();
@@ -454,9 +477,9 @@ function closeNotice(keep){vWait=false;dropMic();
    The recording stays on the phone, beside the photo. No microphone: the words are typed, as before ---- */
 const VOICE_MAX=SAMPLE?CLIP*1000:20000 /* 21 clips of at most 20 s: a showing of 7 minutes at most */,QUIET_END=3500;
 const voiceOK=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder&&window.referentSign);
-let vRec=null,vStream=null,vMeter=null,vRaf=0,vT0=0,vSpoke=false,vQuiet=0,vChunks=[],vDone=null,vEnding=false;
+let vRec=null,vStream=null,vMeter=null,vRaf=0,vT0=0,vSpoke=false,vQuiet=0,vChunks=[],vDone=null,vEnding=false,vTop=0;
 const mmss=ms=>{const t=Math.max(1,Math.round(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
-/* after the photo (Kevin, Dec 22): the window goes black and the words ask 'say what is here.'; you look up at the thing
+/* after the photo (Kevin, Dec 22): the window goes black and the words ask 'what is this?', the same every day (Kevin, Dec 27; it was 'say what is here.'); you look up at the thing
    itself, and nothing records until a tap. The photo isn't seen again until the gallery. A test switch keeps it on
    screen while speaking (referent-dev-photo), to compare. TAP_TO_SPEAK off would record straight away, as before */
 const SKIP=false; /* no skip (Kevin, Dec 25): talk or type. Someone with nothing to say leaves by origin's sign, and the picture is kept. true puts it back */
@@ -469,20 +492,24 @@ async function openVoice(){vEnding=false; /* it stayed on after talking once, so
   pic.style.background=u?'':'#000';$('notice').classList.toggle('pic',!!u);
   if(TAP_TO_SPEAK){drawCorners($('nC'),180,194.5,89,24,'#4c4437',2.5);$('nLine').firstChild.style.width='0';$('nLen').textContent='';$('nSpeak').innerHTML='';$('nHint').textContent='';vWait=true;return}
   startVoice()}
-async function startVoice(){vWait=false;const st=$('nStage'),me=pending;$('notice').classList.add('rec');
+/* a microphone that sends nothing at all, not even the sound of the room, isn't listening, though it says it is (Dec 27: the sign stayed still and the voice
+   was let go as if nothing had been said). It's opened again, twice by itself; after that the page says so, with "try again" and "write instead" */
+let vDeaf=0;const DEAF=1200;
+async function startVoice(again){if(again!==true)vDeaf=0;vWait=false;const st=$('nStage'),me=pending;$('notice').classList.add('rec');
   drawCorners($('nC'),180,194.5,89,24,'#f4dfba',2.5);$('nLine').firstChild.style.width='0';$('nLen').textContent='';
   $('nSpeak').innerHTML=referentSign.speak(.08,'#4c4437');
   $('nHint').textContent='tap when done';
   vSpoke=false;vEnding=false;vChunks=[];
-  if(micKeep&&micKeep.getAudioTracks().some(t=>t.readyState==='live')){vStream=micKeep;micKeep=null}
-  else{const m=await referentSign.micOr({write:'write instead',back:'leave it without words'});if(!me||pending!==me){m.st&&m.st.getTracks().forEach(t=>t.stop());return} /* left while the microphone was opening */vStream=m.st||null;if(m.way==='back'){closeNotice(false);return}}
+  if(vDeaf<3&&micKeep&&micKeep.getAudioTracks().some(t=>t.readyState==='live'&&!t.muted)){vStream=micKeep;micKeep=null}
+  else{dropMic();const m=await referentSign.micOr({deaf:vDeaf>=3,write:'write instead',back:'leave it without words'});if(!me||pending!==me){m.st&&m.st.getTracks().forEach(t=>t.stop());return} /* left while the microphone was opening */vStream=m.st||null;if(m.way==='back'){closeNotice(false);return}}
   if(!vStream||!pending){if(!pending)return;st.hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),100);return} /* no microphone: type instead */
   const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
   try{vRec=new MediaRecorder(vStream,type?{mimeType:type}:undefined)}catch(e){vRec=new MediaRecorder(vStream)}
   vRec.ondataavailable=e=>{if(e.data&&e.data.size)vChunks.push(e.data)};
   vRec.onstop=()=>{const f=vDone;vDone=null;f&&f()};
-  vRec.start(500);HOMESIGN(false);vMeter=referentSign.meter(vStream);vT0=performance.now();vQuiet=vT0;
-  const tick=t=>{if(!vRec)return;const lv=vMeter.level(),el=t-vT0;
+  if(vDeaf>=3)vDeaf=0;vTop=0;vRec.start(500);HOMESIGN(false);vMeter=referentSign.meter(vStream);vT0=performance.now();vQuiet=vT0;
+  const tick=t=>{if(!vRec)return;const lv=vMeter.level(),el=t-vT0;vTop=Math.max(vTop,lv);
+    if(el>DEAF&&vMeter.running()&&!vMeter.any()){vDeaf++;stopVoice(true);startVoice(true);return}
     if(lv>.35){if(!vSpoke)vSpoke=true;vQuiet=t}
     $('nSpeak').innerHTML=referentSign.speak(Math.max(.08,lv),vSpoke?'#f4dfba':'#4c4437');
     $('nLine').firstChild.style.width=(100*Math.min(1,el/VOICE_MAX)).toFixed(2)+'%';
@@ -492,8 +519,8 @@ async function startVoice(){vWait=false;const st=$('nStage'),me=pending;$('notic
 function stopVoice(drop){cancelAnimationFrame(vRaf);if(vMeter){vMeter.close();vMeter=null}
   if(vRec&&vRec.state!=='inactive'){if(drop)vDone=null;try{vRec.stop()}catch(e){}}vRec=null;
   if(vStream){vStream.getTracks().forEach(t=>t.stop());vStream=null}}
-/* a tap, the time, or quiet: keep what was said (or skip, if nothing was) */
-function endVoice(){if(vEnding||!vRec)return;vEnding=true;const said=vSpoke,ms=performance.now()-vT0,d=pending;
+/* a tap, the time, or quiet: keep what was said (or skip, if nothing was). A soft voice counts, and so does one the sign couldn't follow (Dec 27) */
+function endVoice(){if(vEnding||!vRec)return;vEnding=true;const said=vSpoke||vTop>.06||!vMeter.running(),ms=performance.now()-vT0,d=pending;
   if(!said){stopVoice(true);closeNotice(false);return}
   vDone=async()=>{const blob=new Blob(vChunks,{type:(vChunks[0]&&vChunks[0].type)||'audio/mp4'});const sh=d&&J.shots[d];
     if(sh&&blob.size){const id=(sh.id||(today()+'-'+Date.now()))+'-v';try{await put(id,blob);sh.voice={id,ms:Math.round(ms)}}catch(e){}}
@@ -504,7 +531,7 @@ function endVoice(){if(vEnding||!vRec)return;vEnding=true;const said=vSpoke,ms=p
   try{vRec.stop()}catch(e){const f=vDone;vDone=null;f&&f()}vRec=null;if(vStream){vStream.getTracks().forEach(t=>t.stop());vStream=null}}
 $('nSkipV').addEventListener('click',e=>{e.stopPropagation();if(vEnding)return;vWait=false;stopVoice(true);closeNotice(false)});
 $('nTalk').addEventListener('click',e=>{e.stopPropagation();if(vWait)startVoice()});
-$('nType').addEventListener('click',e=>{e.stopPropagation();if(vEnding)return;vWait=false;stopVoice(true);$('nStage').hidden=true;const t=$('nIn');t.placeholder='write what is here.';t.hidden=false;t.focus()});
+$('nType').addEventListener('click',e=>{e.stopPropagation();if(vEnding)return;vWait=false;stopVoice(true);$('nStage').hidden=true;const t=$('nIn');t.placeholder='what is this?';t.hidden=false;t.focus()});
 document.addEventListener('click',e=>{if($('notice').hidden||$('nStage').hidden||$('notice').classList.contains('kept')||e.target.closest('#nMode'))return;if(vRec&&performance.now()-vT0>700)endVoice()}); /* only the words choose; a double tap on talk doesn't end it */
 $('nKeep').hidden=true;$('nSkip').hidden=true; /* just the words and enter (Kevin, Dec 19) */$('nKeep').onclick=()=>closeNotice(true);
 $('nSkip').onclick=()=>closeNotice(false);
@@ -536,7 +563,12 @@ async function showPhotos(slow){
 /* the showing: every photo with its words, one after another; a tap pauses, a swipe moves on (Kevin, Dec 21) */
 let oneAt=0,playing=false,paused1=false,oAudio=null,oTimer=0,oRaf=0,oSeq=0;
 const HOLD_SILENT=4000,GAP=1200;
-function quiet(){clearTimeout(oTimer);oTimer=0;cancelAnimationFrame(oRaf);if(oAudio){oAudio.onended=null;oAudio.pause();oAudio=null}}
+function quiet(){clearTimeout(oTimer);oTimer=0;cancelAnimationFrame(oRaf);if(oAudio){oAudio.onended=oAudio.onplay=null;oAudio.pause();oAudio=null}}
+/* iPhone plays a sound by itself only through a player that a touch has already started. The gallery moves on by itself, so it has one player for every
+   voice, and the first touch starts it with a moment of silence (Dec 27; each voice had a new player, which iPhone may refuse) */
+const SILENCE='data:audio/wav;base64,'+btoa('RIFF\x44\x03\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x20\x03\0\0'+'\x80'.repeat(800)); /* a tenth of a second */
+const oPlayer=new Audio();let oReady=false;
+document.addEventListener('click',e=>{if(oReady||oAudio||!e.target.closest('#gals,#dev,#one,#sBar'))return;oPlayer.src=SILENCE;oPlayer.play().then(()=>{oReady=true},()=>{})},true);
 function nextOne(){if(SHOW&&SHOW.wait){const G=SHOW,i=oneAt;passOne(i).then(()=>{if(i<G.keys.length-1&&SHOW===G)openOne(i+1,true);else{closeOne();render()}});return}
   if(oneAt<slideKeys().length-1)openOne(oneAt+1,true);else if(SAMPLE){closeOne();sampleWipe(true)}else{const last=!SHOW&&mode()==='end'&&J.revealed;closeOne();if(last)letGo()}}
 /* the slideshow played through to the end: the gallery is let go. Its photos and voices are deleted; a small square under the days remembers it */
@@ -558,11 +590,11 @@ async function openOne(i,play){quiet();const seq=++oSeq;playing=!!play;paused1=f
   if(playing)setTimeout(()=>{if(seq===oSeq)playOne(seq)},700)}
 async function playOne(seq){const s=slideShot(oneAt);
   if(s&&s.voice){const hd=await hear(s.voice),u=hd?hd.url:await url(s.voice.id);if(seq!==oSeq)return;
-    if(u){oAudio=new Audio(u);const sv=$('oVoice').querySelector('svg');
+    if(u){oAudio=oPlayer;oAudio.src=u;const sv=$('oVoice').querySelector('svg');
       const step=()=>{if(!oAudio||oAudio.paused)return;const t=performance.now()/1000;sv.innerHTML=referentSign.speak(.45+.4*Math.abs(Math.sin(t*5.3)*Math.sin(t*2.1)),'#f4dfba');oRaf=requestAnimationFrame(step)};
       oAudio.onplay=()=>{cancelAnimationFrame(oRaf);oRaf=requestAnimationFrame(step)};
       oAudio.onended=()=>{oAudio=null;cancelAnimationFrame(oRaf);sv.innerHTML=referentSign.speak(.5,'#847866');if(playing&&seq===oSeq)oTimer=setTimeout(nextOne,GAP)};
-      oAudio.play().catch(()=>{oAudio=null;if(playing&&seq===oSeq)oTimer=setTimeout(nextOne,HOLD_SILENT)});return}}
+      oAudio.play().catch(e=>{if(seq!==oSeq)return;oAudio=null;if(e&&e.name==='NotAllowedError'){playing=false;sv.innerHTML=referentSign.speak(.5,'#f4dfba');return} /* it needs a touch: it waits for one, rather than passing the window by and deleting it unheard */if(playing)oTimer=setTimeout(nextOne,HOLD_SILENT)});return}}
   oTimer=setTimeout(nextOne,HOLD_SILENT)}
 $('one').addEventListener('click',e=>{if(e.target.closest('#oBack'))return;
   if(!playing){playing=true;playOne(oSeq);return}
@@ -584,7 +616,7 @@ press($('again'),{ms:AGAIN_MS,wait:0,back:300,draw:p=>{againP=p;drawCorners($('a
 /* ---- the name goes home; the ? opens the pages ---- */
 /* the words never take you out; only the symbol does (Kevin, Dec 19) */
 const HOW=[['1 · Look','Each day, press and hold the screen, and the camera opens. Hold again: as the corners close in, the photo is taken.'],
-  ['2 · Notice','Then say what is here, in a few words.'],
+  ['2 · Notice','Then, in a few words: what is this?'],
   ['3 · Let it go',FT?'You won\'t see the photos. After 7 full days, they make a gallery.':'You won\'t see the photos. Every 7 full days make a gallery, and after 21 days all 3 open.'],
   ['4 · Watch','Play a gallery when you like. It plays through once, with what you said, and each window is deleted as it passes.']];
 const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, one meeting.</p><p><b>unseen</b> — so you look at the world, not the picture.</p><p><b>3 days</b> — long enough to forget, and see again.</p></div>';

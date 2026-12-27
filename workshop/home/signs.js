@@ -64,10 +64,11 @@ const G={
 /* g(name, colour): the sign's shapes; svg(name, colour, class): the sign in its own 100-unit svg */
 /* meter(stream): the voice's level for the speaking sign, eased so it breathes rather than flickers:
    0 in silence, about 1 when speaking, at most 1.25 when loud. level() once a frame; close() when done */
-function meter(stream){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return {level:()=>1,close(){}};
+function meter(stream){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return {level:()=>1,any:()=>true,running:()=>true,close(){}};
   const ctx=new AC(),an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(stream).connect(an);if(ctx.resume)ctx.resume();
-  const buf=new Float32Array(an.fftSize);let lv=0;
-  return {level(){an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const rms=Math.sqrt(s/buf.length);
+  const buf=new Float32Array(an.fftSize);let lv=0,any=false,ran=false;
+  /* any(): something has come through, even the sound of a room; running(): the phone let the meter run, so its silence means something */
+  return {any:()=>any,running:()=>ran,level(){if(ctx.state==='running')ran=true;else if(ctx.resume)ctx.resume().catch(()=>{});an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];if(s>0)any=true;const rms=Math.sqrt(s/buf.length);
     const t=Math.min(1.25,Math.max(0,(rms-0.008)/0.07));lv+=(t-lv)*(t>lv?0.35:0.1);return lv},close(){try{ctx.close()}catch(e){}}}}
 /* speak(level): the one sign for speaking, in notice, flow and reflect (Kevin, Dec 20): reflect's saw drawn longer,
    9 strokes (5 rises), so it's its own thing but plainly kin; h = 12 x level, as saw */
@@ -145,7 +146,7 @@ function micHelp(e,o,times){return new Promise(ok=>{const n=e&&e.name||'',off=n=
   d.querySelectorAll('button').forEach(x=>x.onclick=()=>{document.removeEventListener('visibilitychange',seen);const w=x.dataset.w;if(w==='again'){ok({again:mic(o.what).then(st=>({st}),e=>({e}))});setTimeout(()=>d.remove(),250)}else{ok({way:w});d.style.opacity=0;d.style.pointerEvents='none';setTimeout(()=>d.remove(),400)}}); /* the touch itself asks for the microphone again */
   document.body.appendChild(d);void d.offsetWidth;d.style.opacity=1})}
 async function micOr(o){o=o||{};let times=0,r;
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)r={e:{name:'unsupported'}};else r=await mic(o.what).then(st=>({st}),e=>({e}));
+  if(o.deaf)r={e:{name:'deaf'}};else /* it opened, and sent nothing */if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)r={e:{name:'unsupported'}};else r=await mic(o.what).then(st=>({st}),e=>({e}));
   while(r.e){const h=await micHelp(r.e,o,++times);if(h.way)return {way:h.way};r=await h.again}
   return {st:r.st}}
 /* Quale Collective's sign (Kevin, Dec 24): six drops round origin's asterisk, its inverse. From signs/quale-academy-sign/academy.js:
