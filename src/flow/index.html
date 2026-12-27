@@ -107,12 +107,13 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 /* running */
 #pf.pre{visibility:hidden;pointer-events:none}#pf.see{background:transparent!important}#pf{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:50}
 #run{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 40px) 22px calc(var(--sb) + 60px)}
-#rbig{cursor:pointer;width:min(78vw,320px);height:min(78vw,320px)}#rsit{width:100%;height:100%}
+#rbig{cursor:pointer;width:min(78vw,320px);height:min(78vw,320px)}#rsit{width:100%;height:100%}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* while something runs, its sign and a bar that fills (Kevin, Dec 26: "it just feels a little crowded", then "there shouldn't be any countdown").
-   The order of the flow stays beneath, small and dim, brighter where you are. A touch brings the words back and lights the row for a while: .shown. Nothing changes place */
+   The order of the flow is beneath, small and dim, white where you are, and comes and goes: .row. A touch brings it back for a while, and lights the door: .shown. Nothing changes place */
 #rrow{display:grid;grid-template-columns:repeat(var(--c,6),var(--s,22px));justify-content:center;align-items:start;gap:14px var(--g,13px);margin-top:48px} /* one line across the page where it fits (Kevin, Dec 26); where it wraps, the same columns in every row, from the left, so no sign sits between two others */
+#rrow{opacity:0;transition:opacity 1.2s ease}#run.row #rrow{opacity:1;transition-duration:.35s} /* between practices, for a moment as each begins, and after a touch; while you practice, only the sign and its bar (Kevin, Dec 27) */
 #rrow .s{transition:opacity 1.2s ease}#rrow .s.past{opacity:.5} /* all dim, and the one you're in brighter (Kevin, Dec 26) */
-#run.shown #rrow .s{opacity:1;transition-duration:.35s}
+/* a touch doesn't change the row: only the one you're in is ever white (Kevin, Dec 27: no dot under it, white is enough) */
 /* the way out: the return door, always in the corner where the app's own sign otherwise is. Above a full practice's page too */
 #dr{position:fixed;right:0;bottom:var(--sb);height:54px;min-width:58px;padding:0 17px;display:flex;align-items:center;justify-content:flex-end;gap:9px;z-index:51;background:none;border:0;font:inherit;font-size:15px;color:#ad9c81;cursor:pointer;touch-action:manipulation;opacity:0;visibility:hidden;pointer-events:none}
 #dr.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .6s ease}html.keys #dr{visibility:hidden}
@@ -128,8 +129,6 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #door svg{width:min(76vw,calc((100dvh - var(--st,0px) - var(--sb,0px) - 120px)*.646));aspect-ratio:84/130;display:block}
 #rrow .s{display:flex;flex-direction:column;align-items:center;gap:6px}
 #rrow svg{width:var(--s,22px);height:var(--s,22px)}
-#rrow .s i{width:4px;height:4px;border-radius:50%;background:transparent} /* a dot under the one you're in (Kevin, Dec 26); a line looked like part of name, which ends in one */
-#rrow .s.now i{background:var(--ink)}
 #rleft{margin-top:34px;font-size:22px;color:var(--ink);height:28px;display:flex;align-items:center;justify-content:center}
 /* the bar, as become always had it (Kevin, Dec 26: "it doesn't have to be thin. I liked the bar you had before"): the same length and weight, with round ends */
 .rbar{width:min(62vw,256px);height:6px;border-radius:3px;background:#4c4437;overflow:hidden}.rbar i{display:block;height:100%;width:0;min-width:6px;border-radius:3px;background:var(--ink)}
@@ -220,7 +219,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="pick"><div class="q">starts</div><div id="wheels"><div class="wh" id="hh"></div><div class="wh" id="mm"></div><div class="wh" id="ap"></div></div>
   <div id="pbtn"><span id="pclr">now</span><span id="pset">set</span></div></div>
 <div id="run" class="view">
-  <div class="bigwrap"><div id="rbig"><svg id="rsit" viewBox="-50 -50 100 100"></svg></div></div>
+  <div class="bigwrap"><div id="rbig"><span id="rnm" class="vh"></span><svg id="rsit" viewBox="-50 -50 100 100"></svg></div></div>
   <div id="rleft"></div>
   <div id="rrow"></div>
 </div>
@@ -240,7 +239,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script>
 <script>
-const VERSION='0.44';
+const VERSION='0.47';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -312,6 +311,7 @@ function seqFit(){const r=$('rseq'),pb=$('pbox');waveUp();r.style.translate='';i
   r.style.translate='0 '+(-Math.max(0,(room-r.offsetHeight)/2)).toFixed(1)+'px'} /* the signs in the middle of their room */
 
 const cellName=(x,lab)=>((x[0]==='wonder'||x[0]==='witness')&&lab&&lab!==x[0])||(x[0]==='become'&&(lab==='wander'||x[2]&&x[2].lab))?esc(lab):''; /* which wonder it is, in small letters under the dots (Kevin, Dec 24: a name, not a new sign); other signs get none */
+const said=(x,lab)=>{const w=cellName(x,lab);return x[0]+(w?', '+w:'')}; /* the whole of it, read aloud */
 addEventListener('resize',()=>requestAnimationFrame(()=>seqFit()));
 function blocks(f,size,tog){
   let b,br=[];
@@ -345,7 +345,10 @@ function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
   return 'walk'})}
 /* the same sign several times in a row shows once, with ×n (Kevin, Dec 20) */
 const runs=b=>b.reduce((a,x)=>{const l=a[a.length-1];if(l&&l[0][0]===x[0]&&!x[2]&&!l[0][2])l[1]++;else a.push([x,1]);return a},[]);
-const total=b=>b.reduce((a,x)=>a+x[1],0);
+/* minutes allowed for each change of practice: to move, settle and touch start. The next still waits for as long as it takes; this is only counted, in a flow's
+   length and in the time at the door (Kevin, Dec 27) */
+const BETWEEN=.5;
+const total=b=>Math.ceil(b.reduce((a,x)=>a+x[1],0)+BETWEEN*Math.max(0,b.length-1));
 const len=m=>m<60?m+'m':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'');
 const clock=t=>{const d=new Date(t);let h=d.getHours()%12||12;return h+':'+String(d.getMinutes()).padStart(2,'0')};
 const sv=(n,c)=>S.day&&S.day(n,c,0)?`<svg viewBox="-50 -50 100 100" aria-hidden="true">${S.day(n,c,0)}</svg>`:S.svg(n,c); /* home's own signs, as origin draws them (Kevin, Dec 24: the old ones looked closed and plain) */
@@ -411,7 +414,7 @@ function renderList(){
 function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L=shown(f,b,labels(f,b));
   $('sname').innerHTML='<b>‹</b>'+esc(f.n+(f.sizes?' · '+f.sizes[p.size].n:''));
   const st=startAt(p)||Date.now();
-  let t=st;$('srows').innerHTML=b.map((x,i)=>{const h=`<div class="sr${x[0]==='become'&&L[i]!=='become'?' br':''}"><span class="tm">${clock(t)}</span>${sv(signOf(x[0]),INK)}<span class="w">${esc(L[i])}</span><span class="d">${x[1]?x[1]+'m':'1 instant'}</span></div>`;t+=x[1]*60000;return h}).join('')+
+  let t=st;$('srows').innerHTML=b.map((x,i)=>{const h=`<div class="sr${x[0]==='become'&&L[i]!=='become'?' br':''}"><span class="tm">${clock(t)}</span>${sv(signOf(x[0]),INK)}<span class="w">${cellName(x,L[i])}<span class="vh">${cellName(x,L[i])?'':x[0]}</span></span><span class="d">${x[1]?x[1]+'m':'1 instant'}</span></div>`;t+=(x[1]+(i<b.length-1?BETWEEN:0))*60000;return h}).join('')+
     `<div class="sr end"><span class="tm">${clock(t)}</span><span class="w">the end</span></div>`;
   show('sched')}
 $('seq').onclick=openSched;$('rseq').onclick=()=>{if(cur>=0)openSched()}; /* the signs open the schedule (Kevin, Dec 20: the page was crowded) */
@@ -448,8 +451,8 @@ const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]&&(!FLOWS[st.cur].hide|
 function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.size:p.size,D?D.tog:p.tog);
   if(D){const left=Math.max(0,DAY-(Date.now()-D.t0)),h=Math.floor(left/3600e3),m=Math.floor(left/60e3)%60,n=b.filter((x,j)=>D.done[j]).length;
     $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
-    {const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0]),D.done[j]?INK:'#5d5343')}<i${x[0]==='wonder'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
-  $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b">${sv(signOf(x[0]),'#8e7f69')}<i${x[0]==='wonder'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
+    {const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b" role="img" aria-label="${said(x,lb[j])}">${sv(signOf(x[0]),D.done[j]?INK:'#5d5343')}<i${x[0]==='wonder'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
+  $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b" role="img" aria-label="${said(x,lb[j])}">${sv(signOf(x[0]),'#8e7f69')}<i${x[0]==='wonder'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
 /* the page as it stands: the chosen flow, the first if none was ever chosen */
 function room(){let c=chosenF();if(c<0)c=st.cur=ORDER[0];cur=c;document.body.classList.add('up');renderPage();$('pk').textContent=FLOWS[c].n;whenTxt();
   const k=ORDER.indexOf(c);$('prv').hidden=k<=0;$('nxt').hidden=false; /* after the last flow comes the place to make one */requestAnimationFrame(()=>seqFit())}
@@ -558,12 +561,12 @@ function begin(){
   startRun(true);
 }
 function startRun(fresh){
-  running=true;wake(true);lastI=SEC0=-1;
+  running=true;wake(true);lastI=SEC0=-1;SEC=null;
   if(fresh&&asking()){st.back=null;save();vDel()}
   const B=plan();
   /* up to 22 px each, smaller to fit one line, but never under 16: then it wraps, into lines as even as they can be */
   {const m=B.length,W_=innerWidth-44,GAP=.6,fit=n=>W_/(n+(n-1)*GAP);let c=m,k=1;while(fit(c)<16&&c>1)c=Math.ceil(m/++k);const z=Math.min(22,fit(c)),o=$('rrow').style;o.setProperty('--c',c);o.setProperty('--s',z.toFixed(2)+'px');o.setProperty('--g',(z*GAP).toFixed(2)+'px')}
-  $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(signOf(x.n),GREY)}<i></i></div>`).join('');
+  $('rrow').innerHTML=B.map(x=>`<div class="s">${sv(signOf(x.n),GREY)}</div>`).join('');
   $('dr').innerHTML=`<b></b>${DOOR('#ad9c81')}`;$('dr').classList.add('on');$('fn').textContent=FLOWS[R.f].n;$('fn').classList.add('on');begun=-1;$('lv').classList.remove('on');shownT=0;endAt(B); /* and the time you'd be through it (Kevin, Dec 26); it moves as you wait */
   cancelAnimationFrame(sitRaf);sitRaf=requestAnimationFrame(sitLoop);
   $('run').classList.remove('fade');
@@ -687,7 +690,8 @@ function namesOpen(){namesIn();const n=people(pick(cur).tog);$('nmF').className=
 function namesDone(){if(document.activeElement)document.activeElement.blur();$('nms').classList.remove('on');renderPage()}
 $('nmb').onclick=namesOpen;$('nmGo').onclick=namesDone;
 /* the row beneath: done and under way in white, the one under way with a dot beneath */
-function rowTo(i){
+let rowT=0; /* until when the row shows, as a practice begins */
+function rowTo(i){rowT=Date.now()+6000;
     $('rrow').querySelectorAll('.s').forEach((e,j)=>{e.classList.toggle('now',j===i);e.classList.toggle('past',j<i);
       const c=j<=i?INK:GREY;e.querySelectorAll('[stroke]').forEach(s=>s.getAttribute('stroke')!=='none'&&s.setAttribute('stroke',c));
       e.querySelectorAll('[fill]').forEach(s=>s.getAttribute('fill')!=='none'&&s.setAttribute('fill',c))});
@@ -746,11 +750,15 @@ function seated(){const j=SEC.i,now=Date.now(),B=plan();audio();wake(true);quiet
 $('rleft').addEventListener('click',e=>{if(e.target.id==='rnext'&&running&&SEC&&SEC.wait)seated()});
 /* the return door, from drop: grey in the corner, white once you're there. The sign has its own two colours, so grey is asked for here */
 const DOOR=c=>`<svg viewBox="-42 -94 84 130" aria-hidden="true">${c===INK?S.g('ret'):S.g('ret').replace(/#f4dfba|#90836b/g,c)}</svg>`;
-function endAt(B){const e=$('dr').querySelector('b'),c=clockAP(B[B.length-1].z);if(e&&e.textContent!==c)e.textContent=c}
+/* the changes still to come, in ms. One you're in the middle of counts for what's left of it, so the time at the door holds still while you settle */
+function changes(B){const n=B.length-1,s=SEC,now=Date.now();if(R.ask)return R.only!=null?0:(n-R.ask+1)*BETWEEN*MIN;
+  if(!s)return n*BETWEEN*MIN;const j=s.i;if(!s.wait||j<0)return (n-Math.max(0,j))*BETWEEN*MIN;
+  return (n-j-1)*BETWEEN*MIN+Math.max(0,BETWEEN*MIN-(now-B[j].z))}
+function endAt(B){const e=$('dr').querySelector('b'),c=clockAP(B[B.length-1].z+changes(B));if(e&&e.textContent!==c)e.textContent=c}
 /* leaving early (Kevin, Dec 26: "I also don't have a way to go back, like back out of the flow"): the door in the corner asks once. Nothing is kept or counted */
 const UNLIT=DOOR(INK).replace('fill="#f4dfba"','fill="none"').replace(/#000|#90836b/g,'#6b604f');
 let shownT=0; /* until when the row and the words are back */
-$('run').addEventListener('pointerup',e=>{if(!running||e.target.closest('button'))return;const n=Date.now();shownT=n<shownT&&!(SEC&&SEC.k&&!SEC.wait)?0:n+8000}); /* a second touch lets them go, except where touches mark what you notice */
+const touched=e=>{if(!running||e.target.closest&&e.target.closest('button,textarea,input'))return;const n=Date.now();shownT=n<shownT&&!(SEC&&SEC.k&&!SEC.wait)?0:n+8000};$('run').addEventListener('pointerup',touched); /* a second touch lets them go, except where touches mark what you notice */
 $('dr').onclick=()=>{if(!running||R.over)return;$('lvD').innerHTML=UNLIT;$('lvP').textContent=R.only!=null?'this practice won’t count.':FLOWS[R.f].mine?'':'this flow won’t count.';$('lv').classList.add('on')};
 $('lvNo').onclick=()=>$('lv').classList.remove('on');
 $('lvGo').onclick=()=>{if(!running||!$('lv').classList.contains('on'))return;stop();setTimeout(()=>$('lv').classList.remove('on'),1500)};
@@ -830,7 +838,7 @@ function prac(j,pre){ /* pre: made ready behind the start button, not yet shown 
   if(j<0){if(PF){PF.remove();PF=null;document.body.classList.remove('pf')}return}
   if(PF&&+PF.dataset.j===j){if(!pre){PF.classList.remove('pre');document.body.classList.add('pf')}return}if(PF)PF.remove();
   const B=plan(),id=FULL_ID[B[j].lab]||'gaze';
-  PF=document.createElement('iframe');PF.id='pf';PF.dataset.j=j;PF.allow='microphone; camera; autoplay';
+  const me=PF=document.createElement('iframe');PF.onload=()=>{try{me.contentDocument.addEventListener('pointerup',touched)}catch(e){}}; /* a touch on its page brings the row back too */PF.id='pf';PF.dataset.j=j;PF.allow='microphone; camera; autoplay';
   PF.src='../home/practice.html?p=wonder&flow='+id+'&from='+(R.pj===j?R.pstep||0:0)+(B[j].ft?'&ft':'')+(QUICK&&!DEVQ?'&quick':'')+PV;PF.classList.toggle('pre',!!pre);document.body.appendChild(PF);if(!pre)document.body.classList.add('pf')}
 window.referentFlowName=()=>R?FLOWS[R.f].n:''; /* its name, in the corner of a practice inside it */
 window.referentFlowMsg=m=>{if(!R||!isFull())return;const i=R.ends.length;
@@ -851,31 +859,31 @@ const own=(n,q,t)=>`<g opacity="${(.86+.14*Math.cos(2*Math.PI*t/10000)).toFixed(
 function breakWords(){const L=[];const f=R&&FLOWS[R.f],j=SEC.i+1,x=R&&(R.tog||f.two)&&SEC.n==='become'&&blocks(f,R.size,R.tog).b[j],T=x&&turnsOf(x[0],labels(f,blocks(f,R.size,R.tog).b)[j],x[1]);
   if(T&&T.steps&&T.steps.some(t=>isTurn(t[1])))L.push([whoNext(people(R.tog)),'#ad9c81']);
   return L.map(([x,c],i)=>`<text y="${36+i*9}" text-anchor="middle" font-size="5.6" fill="${c}" font-family="-apple-system,Helvetica,sans-serif">${esc(x)}</text>`).join('')}
-/* every practice keeps its sign and its name on the page while it runs, where they were above start; where it has something to say, both sit a little higher
+/* every practice keeps its sign on the page while it runs, and a wonder which one it is, where they were above start; where it has something to say, both sit a little higher
    and it speaks under them (Kevin, Dec 26: "it should show gaze when you're on that page"). upV: how high, 0 to 1 */
 let upV=0,upT=0;
 function rise(on){const now=Date.now(),k=(upT&&now-upT<500?now-upT:0)/500;upT=now;upV=cl(upV+(on?k:-k));return upV*upV*(3-2*upV)}
 const TX=`text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif"`,
-  face=(sign,name,up)=>{const u=rise(up);return `<g transform="translate(0 ${(-18-13*u).toFixed(2)}) scale(${(.6-.08*u).toFixed(3)})">${sign}</g><text y="${(20-19*u).toFixed(2)}" ${TX} font-size="${(9-2*u).toFixed(2)}" fill="${W}">${esc(name)}</text>`},
+  face=(sign,name='',up)=>{const u=rise(up);return `<g transform="translate(0 ${(-18-13*u).toFixed(2)}) scale(${(.6-.08*u).toFixed(3)})">${sign}</g><text y="${(20-19*u).toFixed(2)}" ${TX} font-size="${(9-2*u).toFixed(2)}" fill="${W}">${esc(name)}</text>`},
   under_=(Q,L,y=14)=>{const row=(a,h)=>a.map(l=>{const t=`<tspan x="0" y="${y.toFixed(1)}">${esc(l)}</tspan>`;y+=h;return t}).join('');return (Q.length?`<text ${TX} font-size="6" font-style="italic" fill="#8e7f69">${row(Q,7.6)}</text>`:'')+(y+=Q.length?2.4:0,L.length?`<text ${TX} font-size="5.6" fill="${W}">${row(L,7.4)}</text>`:'')};
 /* a become has a word under it only where one was given when the flow was made, such as tea; otherwise its sign is enough (Kevin, Dec 27) */
 const given=j=>{const f=R&&FLOWS[R.f],x=f&&blocks(f,R.size,R.tog).b[R.only!=null?R.only:j];return !x||x[0]!=='become'?'':x[2]&&x[2].lab||f.bn||''};
-/* what a practice is called here: wave's second wonder is ask underneath, speak alone and receive together */
-const called=(n,lab)=>{const f=R&&FLOWS[R.f];return f&&n==='witness'&&(f.n==='wave'&&lab==='ask'||f.mine&&!f.two&&lab==='speak')?'receive':f&&f.n==='wave'&&n==='wonder'&&lab==='ask'?'speak':lab||n};
-function wordsAt(now){const s=now<shownT;$('run').classList.toggle('shown',s);$('dr').classList.toggle('shown',s)}
+/* a practice's own name isn't written, as its sign says it (Kevin, Dec 27); which wonder it is has no sign of its own, so that is. Wave's second wonder is ask underneath, speak alone and receive together */
+const called=(n,lab)=>{const f=R&&FLOWS[R.f];return f&&n==='witness'&&(f.n==='wave'&&lab==='ask'||f.mine&&!f.two&&lab==='speak')?'receive':f&&f.n==='wave'&&n==='wonder'&&lab==='ask'?'speak':lab&&lab!==n?lab:''};
+function wordsAt(now){const s=now<shownT;$('run').classList.toggle('shown',s);$('run').classList.toggle('row',s||now<rowT||!SEC||!!SEC.wait);$('dr').classList.toggle('shown',s)}
 /* the next practice, not yet begun */
 const nextUp=()=>{upV=upT=0;const x=SEC.next,n=signOf(x.n);return `<g transform="translate(0 -18) scale(.6)">${S.prog(n,W,0)}</g><text y="20" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(x.n==='become'?given(SEC.i+1):called(x.n,x.lab))}</text>`+breakWords()};
 const breath=t=>(.86+.14*Math.cos(2*Math.PI*t/10000)).toFixed(3);
 const SIT={
   /* arrive: its ring, and a light breathing in the window */
-  arrive:(q,t)=>{const b=.5-.5*Math.cos(2*Math.PI*t/10000);return face(`<g transform="scale(.844)"><circle r="${(6+16*b).toFixed(2)}" fill="${W}" opacity="${(.12+.3*b).toFixed(3)}"/><circle r="32" fill="none" stroke="${W}" stroke-width="5.5"/></g>`,'arrive')},
+  arrive:(q,t)=>{const b=.5-.5*Math.cos(2*Math.PI*t/10000);return face(`<g transform="scale(.844)"><circle r="${(6+16*b).toFixed(2)}" fill="${W}" opacity="${(.12+.3*b).toFixed(3)}"/><circle r="32" fill="none" stroke="${W}" stroke-width="5.5"/></g>`)},
   /* open: arrive's ring parted, and nothing in it */
-  open:(q,t)=>face(`<g opacity="${breath(t)}">${S.g('open',W)}</g>`,'open'),
+  open:(q,t)=>face(`<g opacity="${breath(t)}">${S.g('open',W)}</g>`),
   /* become: what you're doing, by name; a walk's noticings are windows on a bar (Kevin, Dec 20) */
   become:q=>face(S.day('become',W,0),given(SEC.i)||(SEC.lab==='touch grass'?SEC.lab:''),!!SEC.k)+(SEC.k?bar(q,SEC.k,40):breakWords()),
   /* notice: open; the bar shows the time to notice, its windows how many, each filled with a tap */
-  notice:q=>face(S.day('notice',W,0),'notice',true)+under_([],lines(prompt(),28))+bar(q,SEC.k,43),
-  know:(q,t)=>face(own('know',q,t),'know'),
+  notice:q=>face(S.day('notice',W,0),'',true)+under_([],lines(prompt(),28),8)+bar(q,SEC.k,43),
+  know:(q,t)=>face(own('know',q,t)),
   wonder:(q,t)=>wonders(q,t),witness:(q,t)=>wonders(q,t)
 };
 /* a wonder, alone or together: its question, who speaks now, and inside the eye how long they have */
@@ -900,7 +908,7 @@ let lastL='';
 const pracQ=()=>{const a=R.pa||SEC.a;return cl((Date.now()-a)/Math.max(1,SEC.z-a))};
 /* inside the eye, how long you have left to speak: runlook.js draws it. The bar below is the whole practice, and fills */
 const turnRing=()=>{let f=null;try{f=PF.contentWindow.referentTurn()}catch(e){}return referentRing(f)};
-function pracEye(){const g=SEC.lab==='gaze';$('rsit').innerHTML=face(own('witness',g?pracQ():0,Date.now()-(R.pa||Date.now()))+turnRing(),SEC.lab||SEC.n,!g)}
+function pracEye(){const g=SEC.lab==='gaze';$('rsit').innerHTML=face(own('witness',g?pracQ():0,Date.now()-(R.pa||Date.now()))+turnRing(),SEC.lab!==SEC.n&&SEC.lab||'',!g)}
 /* tells its page where things go, in its own measure: it's 360 wide, made bigger to fit the screen */
 function pracLook(y){let d,w;try{d=PF.contentDocument.documentElement;w=PF.contentWindow.referentWrites()}catch(e){return}
   const k=innerWidth/360,r=$('rbig').getBoundingClientRect(),a=r.top+r.height*.565,key=[y,a,w].join();if(PF.dataset.k===key)return;PF.dataset.k=key;
@@ -909,7 +917,7 @@ function pracLook(y){let d,w;try{d=PF.contentDocument.documentElement;w=PF.conte
 /* how much of a real practice has gone, from when it began. Its length is the flow's own estimate: one that takes longer waits near the end */
 function pracBar(){const on=running&&begun>=0&&!!PF&&!SEC.wait,E=$('pbar');E.classList.toggle('on',on);if(!on)return;
   const b=$('rleft').getBoundingClientRect();E.style.top=(b.top+b.height/2)+'px';pracLook(b.top+b.height/2);E.firstChild.style.width=(100*pracQ()).toFixed(2)+'%'}
-function sitLoop(){if(SEC)wordsAt(Date.now());{const b=SEC&&(SEC.wait?SEC.next&&SEC.next.n:SEC.n)==='become',g=$('rsit');if(b!==(g.getAttribute('aria-label')==='become')){if(b){g.setAttribute('role','img');g.setAttribute('aria-label','become')}else{g.removeAttribute('role');g.removeAttribute('aria-label')}}} /* read aloud even where nothing is written under it */
+function sitLoop(){if(SEC)wordsAt(Date.now());{const n=SEC&&(SEC.wait?SEC.next&&SEC.next.n:SEC.n)||'',g=$('rnm');if(g.textContent!==n)g.textContent=n} /* read aloud even where nothing is written under it */
   if(PF&&begun>=0&&SEC&&!SEC.wait){pracEye();if(lastL){lastL='';$('rleft').innerHTML=''}}else if(SEC&&(!PF||PF.classList.contains('pre'))){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=SEC.wait?nextUp():(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
     /* how much of this practice has gone, as a bar (Kevin, Dec 26; it was a countdown). Where windows to notice sit on a bar of their own, that's the one */
     const L=!R||SEC.k&&!SEC.wait?'':SEC.wait?'<button id="rnext">start</button>':'<div id="rbar" class="rbar"><i></i></div>';if(L!==lastL){lastL=L;$('rleft').innerHTML=L}

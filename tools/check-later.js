@@ -15,7 +15,7 @@ for(const [n,h,dev] of [['ft',{ft:1,ftField:1,ftStart:'2026-10-05',all:true,test
  const g=await f.evaluate(()=>[cancel.getBoundingClientRect().bottom,innerHeight,count.getBoundingClientRect().top,pkm.getBoundingClientRect().bottom]);ok(n+' fits',g[0]<=g[1]&&g[2]>=g[3],g);
  const at0=(await arm()).at;await f.tap('#when');await p.waitForTimeout(600);await shot('pick');const w=await f.evaluate(()=>[whIdx('hh')+1,whIdx('ap')]),d0=new Date(at0);ok(n+' the picker opens at its time',w[0]===(d0.getHours()%12||12)&&w[1]===(d0.getHours()>=12?1:0),w);
  await f.evaluate(()=>{const h=(whIdx('hh')+1)%12;whSet('hh',h);if(h===11)whSet('ap',1-whIdx('ap'))});await p.waitForTimeout(200);await f.tap('#pset');await p.waitForTimeout(700);const a1=await arm(),dm=(a1.at-at0)/6e4;
- ok(n+' its time changes, an hour on',dm>54&&dm<=61,dm);ok(n+' the countdown follows',/^(3:5\d|4:00):/.test(await f.evaluate(()=>count.textContent)),await f.evaluate(()=>count.textContent));await shot('changed');
+ ok(n+' its time changes, an hour on',dm>=57&&dm<=63,dm);ok(n+' the countdown follows',/^(3:5\d|4:0[0-3]):/.test(await f.evaluate(()=>count.textContent)),await f.evaluate(()=>count.textContent));await shot('changed');
  await p.evaluate(()=>referentHome());await p.waitForTimeout(2000);ok(n+' and home',await T()==='dissolve, in 4 hours',await T());await p.tap('#flT');await p.waitForTimeout(1800);
  await f.tap('#cancel');await p.waitForTimeout(500);await shot('cancelled');ok(n+' cancelled',!(await arm())&&await f.evaluate(()=>cancel.hidden&&!count.textContent&&!document.body.classList.contains('armed')));
  await p.evaluate(()=>referentHome());await p.waitForTimeout(1500);ok(n+' line gone',await T()===null);
