@@ -105,7 +105,17 @@ const PROG={
   wonder:(c,p)=>{const q=Math.min(1,p)*3;return [-31,0,31].map((x,i)=>{const f=Math.max(0,Math.min(1,q-i));return f>=1?D(c,x,0,10):OW(c,x,0,7.7,4.6) /* each ring fills only when its round is done (Kevin, Dec 24) */}).join('')},
   name:(c,p)=>{p=Math.max(0,Math.min(1,p));return NM(L(c,-NL,NH,NL,NH)+(p>=1?D(c,0,NC,NR+2.5):OW(c,0,NC,NR,5)+(p>0?D(c,0,NC,(NR+2.5)*p):'')))},
   witness:(c,p)=>`<path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" style="fill:var(--paper,#000)"/>`+(p>0?D(c,0,0,EYE.pupil*Math.min(1,p)):''),
-  flow:(c,p)=>P('#716654',WAVE)+(p>0?`<g class="fp" style="stroke-dasharray:${(100*Math.min(1,p)).toFixed(1)} 200">${P(c,WAVE).replace('<path','<path pathLength="100"')}</g>`:'')}; /* flow: the wave is drawn, from the left (Dec 26) */
+  flow:c=>P(c,WAVE)}; /* flow: always its plain wave, white once it's open. Nobody completes it in a day, and drawn hollow it looked like stream (Kevin, Dec 27) */
+/* a practice complete, for good (Kevin, Dec 27: "I would prefer that the symbols change when you complete them, not the line lighting up"): its sign turns solid and stays.
+   arrive, notice and know: a solid circle, square and triangle; become: its two bars come together; wonder: the pupil opens almost to the edge of the iris; flow: never changes */
+const SOLID=(c,d)=>`<path d="${d}" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/>`;
+const WHOLE={
+  arrive:c=>D(c,0,0,29.5),
+  become:c=>FT2()?SOLID(c,'M-37.5 1.5H-12.5V-16.5H37.5V-1.5H12.5V16.5H-37.5Z'):SOLID(c,'M-38 9H-26V-8H-14V-25H42V-9H30V8H18V25H-38Z'),
+  notice:c=>SOLID(c,'M-24 -24H24V24H-24Z'),
+  know:c=>SOLID(c,'M'+TRV(35).map(([x,y])=>x.toFixed(2)+' '+y.toFixed(2)).join('L')+'Z'),
+  witness:c=>PROG.witness(c,0)+D(c,0,0,16.4),
+  flow:c=>PROG.flow(c)};
 /* mic(what): opens the microphone (Dec 23); a page that records asks through here rather than calling getUserMedia itself.
    A sit sets the phone's audio to 'playback', so its bell rings in silent mode. On iPhone that setting belongs to the whole
    app, not to one page, and while it holds, the microphone is refused (InvalidStateError) until the app is closed. So it is
@@ -179,5 +189,5 @@ function fitSign(svg,fill){try{if(svg.querySelector('[data-s=name]')&&svg.closes
    today, they dim first and light again */
 const count=(c,f,done)=>[-31,0,31].map((x,i)=>{const a=Math.max(0,Math.min(1,(f-.04-i*.32)/.09)),b=done?Math.max(a,1-f/.04):a,o=(.27+.73*b).toFixed(3);
   return `<g opacity="${o}">${done?D(c,x,0,10):OW(c,x,0,7.7,4.6)}</g>`+(done||!a?'':`<g opacity="${a.toFixed(3)}">${D(c,x,0,10)}</g>`)}).join('');
-window.referentSign={FIELD,count,period:c=>`<svg viewBox="-20 -26 40 52" aria-hidden="true"><circle cy="5" r="12.5" fill="${c||'#f4dfba'}"/></svg>`, /* beside a note in reflect's list */mark:(n,c)=>`<svg viewBox="-20 -26 40 52" aria-hidden="true">${G[n]?G[n](c||'#f4dfba'):''}</svg>`, /* ask and note in their own small box */fit:fitSign,academy:(c,n,s)=>academySign(c||'#f4dfba',n||0,s||.74),meter,mic,media,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#f4dfba',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#f4dfba',!!d):'',saw:(lv,c)=>G.reflect(c||'#f4dfba',lv),speak:(lv,c)=>SPEAK(c||'#f4dfba',lv),g:(n,c,bg)=>G[n]?G[n](c||'#f4dfba',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#f4dfba',bg):''}</svg>`,names:Object.keys(G),SW};
+window.referentSign={FIELD,count,period:c=>`<svg viewBox="-20 -26 40 52" aria-hidden="true"><circle cy="5" r="12.5" fill="${c||'#f4dfba'}"/></svg>`, /* beside a note in reflect's list */mark:(n,c)=>`<svg viewBox="-20 -26 40 52" aria-hidden="true">${G[n]?G[n](c||'#f4dfba'):''}</svg>`, /* ask and note in their own small box */fit:fitSign,academy:(c,n,s)=>academySign(c||'#f4dfba',n||0,s||.74),meter,mic,media,micOr,whole:(n,c)=>WHOLE[n]?WHOLE[n](c||'#f4dfba'):'',prog:(n,c,p)=>PROG[n]?PROG[n](c||'#f4dfba',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#f4dfba',!!d):'',saw:(lv,c)=>G.reflect(c||'#f4dfba',lv),speak:(lv,c)=>SPEAK(c||'#f4dfba',lv),g:(n,c,bg)=>G[n]?G[n](c||'#f4dfba',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#f4dfba',bg):''}</svg>`,names:Object.keys(G),SW};
 })();

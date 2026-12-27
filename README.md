@@ -21,11 +21,15 @@ In the flow called wave you answer one question aloud at the start and again nea
 
 People can make flows of their own, from the page after the last flow, or with change on any flow's page (`src/flow/make.js`). They're kept on the phone with everything else flow saves, and go nowhere.
 
+A flow can be set to start later. Home then shows it as one line ("dissolve, in 3 hours"), and a tap opens its page, where the time at the top right can be changed and cancel lets it go. At its time it opens by itself if home is in view; otherwise the line says ready for an hour. It never starts behind another page. `node tools/check-later.js` checks this.
+
 In every flow, each practice waits for its start button. A flow ends at a door, the sign that ends a drop, and touching it finishes and counts the flow. Its bells are in one sound track that begins on that tap and is as long as the practice (`src/home/sittrack.js`), because iPhone may keep a bell silent when the page strikes it long after the last touch.
 
 Before anything done with someone else, in wonder or in a flow, there's one promise to agree to: nothing leaves (`src/home/away.js`). Speak, echo, drift, name and ask, done alone, need the microphone, which iPhone stops when the screen goes off, so they pause when you leave and go on with one tap when you're back. Coming back, the microphone is always opened afresh, and if nothing is being recorded the page says so and waits. iPhone forgets a yes to the microphone about a minute after it closes, so between turns it's opened for a moment every 45 seconds: that way it asks once for a practice, not once for a turn. Everything else goes on with the screen off. `node tools/check-away.js` checks both.
 
 In notice, iPhone can hand over a camera or a microphone that says it's on and sends nothing. The page watches for that and opens it again by itself. `node tools/check-notice.js` checks it, with the faults made up.
+
+On home, a practice's sign changes when it's done for the day, and turns solid, for good, when the practice is complete. Flow's never changes. The lines between the signs stay grey. `node tools/check-wheel.js` checks this, and that the workshop is all open.
 
 The Light Phone version lives in a separate repository.
 
@@ -34,7 +38,7 @@ The Light Phone version lives in a separate repository.
 There are two copies of the app on the site, and they can be on different versions.
 
 - **The field copy**, `home/`, `flow/` and `dream/` (kevinpatrickfield-hub.github.io/referent-web/home/), is where real journeys are kept. It changes only when Kevin says a version is ready.
-- **The workshop**, `workshop/` (…/referent-web/workshop/home/), is where everything new is tried. It has its own saved data, its own icon (origin's sign, off-white on black), the name "origin" on the home screen, and "workshop" at the top right of its home page.
+- **The workshop**, `workshop/` (…/referent-web/workshop/home/), is where everything new is tried. It has its own saved data, its own icon (origin's sign, off-white on black), the name "origin" on the home screen, and "workshop" at the top right of its home page. Every sign is open there, in real time. To see them open week by week, as in the field test, turn "all open, real time" off in the test settings, or press "start over".
 
 **The rule for every change:**
 
