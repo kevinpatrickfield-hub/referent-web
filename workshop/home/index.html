@@ -169,7 +169,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.61',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.62',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -787,7 +787,9 @@ const ftFullH=()=>{const h=FIT?FIT.H:innerHeight,sh=screen.height,sw=screen.widt
   return navigator.standalone&&innerWidth===Math.min(sw,sh)&&Math.max(sw,sh)>h&&Math.max(sw,sh)-h<=80?Math.max(sw,sh):h};
 window.referentFullH=ftFullH;
 const FT_UP=.047; /* with the top empty, the wheel stands a little above the middle, about halfway between the top of the screen and the row (Dec 26); 0 puts the star back in the middle */
-function ftLayout(){const de=document.documentElement.style,r=$('ftRow');
+/* measured with home flat: while incense has the phone out on the table, home is bent to its glass, and measuring it there put the row below the phone (Kevin, Dec 27) */
+function ftLayout(){const h=$('home'),bent=h.style.transform;h.style.transform='';try{ftMeasure()}finally{h.style.transform=bent}}
+function ftMeasure(){const de=document.documentElement.style,r=$('ftRow');
   if(!FIT||!FT()){de.setProperty('--hy','0px');r.style.top='';return}
   const {k,fy,dn}=FIT,H=ftFullH(),c=document.querySelector('#centre svg'),cr=c&&c.getBoundingClientRect();if(!cr||!cr.height)return;
   const hy=(parseFloat(de.getPropertyValue('--hy'))||0)+H/2+dn-H*FT_UP-(cr.top+cr.height/2-$('stage').getBoundingClientRect().top);de.setProperty('--hy',hy.toFixed(2)+'px'); /* the star's own centre, the svg's middle */
