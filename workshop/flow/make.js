@@ -16,7 +16,7 @@ function mkOpen(i,add){ /* i: the flow it starts from; nothing, for a new one */
   if(!f)D={id:null,n:'',b:[]};
   else if(f.mine){const r=st.mine.find(r=>r.id===i);D={id:i,n:r.n,two:f.two,b:f.b.map(x=>uid_(JSON.parse(JSON.stringify(x))))}}
   else{const {b}=blocks(f,0,0),L=shown(f,b,labels(f,b));
-    D={id:null,n:nameFree(f.n),two:f.two||0,b:b.map((x,j)=>{const o={...(x[2]||{})};if(x[0]==='wonder'||x[0]==='witness'){o.w=L[j];if(!f.full)o.pl=1}else if(x[0]==='become'&&(o.lab||f.bn))o.lab=L[j];return uid_([x[0],x[1],o])})}}
+    D={id:null,n:nameFree(f.n),two:f.two||0,b:b.map((x,j)=>{const o={...(x[2]||{})};if(x[0]==='wonder'||x[0]==='witness'){o.w=L[j];if(!f.full||f.n==='wave')o.pl=1}else if(x[0]==='become'&&(o.lab||f.bn))o.lab=L[j];return uid_([x[0],x[1],o])})}}
   on_=add?'add':null;els.forEach(e=>e.remove());els.clear();$('mkN').value=D.n;$('mkO').dataset.k='';mkDraw();show('make')}
 /* kept as it's made. A copy nobody changed isn't kept, nor a flow with nothing in it */
 function mkKeep(){if(!D.b.length)return;
