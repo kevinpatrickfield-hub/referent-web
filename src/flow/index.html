@@ -240,7 +240,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script>
 <script>
-const VERSION='0.44';
+const VERSION='0.45';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -256,7 +256,7 @@ const rep=(n,a,join)=>{let r=[];for(let i=0;i<n;i++){r=r.concat(a);if(join&&i<n-
 /* the 7 (Kevin, Dec 20). A third item {k:n} on a become: n noticings along the way, each prompted by a soft chime,
    notice's sign shown for 30 seconds, then back to the walk */
 const FLOWS=[
-  {n:'wave',arr:1,t:'rising, breaking, or falling.\nalways water.',lay:[[0,1,2],[0,1,2],[0,1,2]],b:[['arrive',3],['notice',0,{ask:'where are you now?'}],['know',12],['become',7,{lab:'tea'}],['wonder',20],['become',7,{lab:'stretch'}],['wonder',30],['notice',0,{ask:'where are you now?'}],['arrive',3]],wn:['name','ask']}, /* loom until 4.27 (Kevin, Dec 25: "all of them just splashing"). All six practices, with arrive first and last: arrive; notice asks where are you now?, answered aloud, with no photo; know, in silence; tea; name; stretching; speak; notice asks again; arrive; and then both answers are heard, the first and the last. A question waits for its answer, and the clock waits with it. The second wonder is ask, the core question. Loom was arrive, become 21, notice 12, know 20, speak 30, then for a few hours this without the first arrive, know and tea */
+  {n:'wave',arr:1,full:1, /* alone, name and speak are the real practices, recorded and played back as in dissolve, at the same 20 and 30 minutes (Dec 26). R.rec: begun since then */t:'rising, breaking, or falling.\nalways water.',lay:[[0,1,2],[0,1,2],[0,1,2]],b:[['arrive',3],['notice',0,{ask:'where are you now?'}],['know',12],['become',7,{lab:'tea'}],['wonder',20],['become',7,{lab:'stretch'}],['wonder',30],['notice',0,{ask:'where are you now?'}],['arrive',3]],wn:['name','ask']}, /* loom until 4.27 (Kevin, Dec 25: "all of them just splashing"). All six practices, with arrive first and last: arrive; notice asks where are you now?, answered aloud, with no photo; know, in silence; tea; name; stretching; speak; notice asks again; arrive; and then both answers are heard, the first and the last. A question waits for its answer, and the clock waits with it. The second wonder is ask, the core question. Loom was arrive, become 21, notice 12, know 20, speak 30, then for a few hours this without the first arrive, know and tea */
   {n:'still · moving',hide:1,t:'stillness gives rise to movement; movement returns to stillness.',b:rep(3,[['become',7],['know',5]])},
   {n:'tide',hide:1,t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',9,{k:3}],['know',10]])},
   {n:'touch grass',hide:1,t:'the ground was here the whole time.',b:[['know',5],['become',20,{touch:1}],['know',5]]}, /* in place of wander (Kevin, Dec 22): 20 minutes outside, phone in your pocket, shoes off if you can; one soft bell halfway, and the words say touch grass (Kevin, Dec 22). Same place and three blocks as wander, so a saved or half-done wander carries on as this */
@@ -439,7 +439,7 @@ let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
   if(st.arm&&!running&&Date.now()-st.arm.at>36e5)disarm();
   const A=st.arm;
   if(A&&!running&&A.at-Date.now()<=0&&!away_()){st.arm=null;save();cur=A.f;
-    $('pick').classList.remove('on');const p=pick(cur);R={ord:14,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
+    $('pick').classList.remove('on');const p=pick(cur);R={ord:14,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q,rec:1};st.run=R;save();startRun(true);return}
   if(cur<0||!$('page').classList.contains('on'))return;
   cdFill();const a=armed();$('count').textContent=a?mmss(a.at-Date.now()):''};tickC();cdT=setInterval(tickC,250)}
 function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
@@ -538,7 +538,7 @@ function holdOn(el,id,get,done,ms){
 let R=null,tick=0,lastI=-1,lastP=-1,ringT=0;
 /* in full (dissolve): a wonder block is the real practice, and ends when the practice does; the flow waits for it.
    R.ends holds when each block really ended; what's ahead is an estimate from there */
-const isFull=()=>!!(R&&FLOWS[R.f].full&&!R.tog&&R.only==null);
+const isFull=()=>!!(R&&FLOWS[R.f].full&&!R.tog&&R.only==null&&(FLOWS[R.f].n!=='wave'||R.rec));
 /* every practice waits for its start button (Kevin, Dec 26: "so that you're kind of engaged in the flow"; it was only after a break). Not when
    a question comes next, as that waits by itself. R.sat: when each was tapped, by its place; R.wait: the one waiting now, plus 1; R.fin: when a real
    practice ended, while what's next waits. Running on by itself can come back once a voice says what's next */
@@ -554,7 +554,7 @@ function begin(){
   if(p.day){let D=dayOn(cur);const n=blocks(FLOWS[cur],p.size,p.tog).b.length;
     if(!D){D=st.day={ord:14,f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
     const j=nextJ(D,n);if(j<0)return;R={ord:14,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
-  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:14,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q};st.run=R;save();
+  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:14,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q,rec:1};st.run=R;save();
   startRun(true);
 }
 function startRun(fresh){
@@ -598,7 +598,7 @@ $('askTalk').onclick=async e=>{e.stopPropagation();if(opening||REC||!R||!R.ask)r
   if(m.way==='write'){askFace('type');$('askT').focus();return}if(!st_)return;
   const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));let r;
   try{r=new MediaRecorder(st_,type?{mimeType:type}:undefined)}catch(x){r=new MediaRecorder(st_)}
-  hush(); /* no bell in the recording */
+  hush();quiet(); /* no bell in the recording, from the page or from a sound track */
   const V=REC={r,st:st_,parts:[],t0:performance.now(),m:S.meter(st_),said:false,raf:0};r.ondataavailable=x=>{if(x.data&&x.data.size)V.parts.push(x.data)};
   r.onstop=()=>recEnd(V);r.start(500);askFace('rec');
   const draw=t=>{if(REC!==V)return;const lv=V.m.level(),el=t-V.t0;if(lv>.35)V.said=true;$('askV').innerHTML=S.speak(Math.max(.08,lv),V.said?INK:GREY);
@@ -711,7 +711,7 @@ function trackFor(j,a){const B=plan(),s=B[j];quiet();if(!s||s.full||s.ask)return
 /* as a finger goes down to begin a flow: its first practice's track, ready for when the hold is done */
 let heldAt=0;
 function firstTrack(){heldAt=Date.now();const was=R,p=pick(cur),D=p.day&&dayOn(cur),n=D?nextJ(D,blocks(FLOWS[cur],D.size,D.tog).b.length):0;if(n<0)return;
-  try{R={ord:14,f:cur,size:p.size,tog:p.tog,t0:heldAt,q:p.q,...(p.day?{only:n}:{})};const B=plan(),s=B[0];if(!s.full&&!s.ask)referentTrack.prime(...trackOf(B,0))}catch(e){}finally{R=was}}
+  try{R={ord:14,f:cur,size:p.size,tog:p.tog,t0:heldAt,q:p.q,rec:1,...(p.day?{only:n}:{})};const B=plan(),s=B[0];if(!s.full&&!s.ask)referentTrack.prime(...trackOf(B,0))}catch(e){}finally{R=was}}
 /* iPhone may allow sound only as the finger lifts, and a hold asked for it only as the finger went down: ask then too. It's also how sound comes back after the app was reopened */
 ['touchend','pointerup','click'].forEach(k=>document.addEventListener(k,()=>{
   if(REC||opening||PF&&!PF.classList.contains('pre')||$('ask').classList.contains('on'))return;
@@ -829,9 +829,9 @@ let PF=null;const PV=(location.search.match(/[?&]v=[^&]+/)||[''])[0].replace('?'
 function prac(j,pre){ /* pre: made ready behind the start button, not yet shown */
   if(j<0){if(PF){PF.remove();PF=null;document.body.classList.remove('pf')}return}
   if(PF&&+PF.dataset.j===j){if(!pre){PF.classList.remove('pre');document.body.classList.add('pf')}return}if(PF)PF.remove();
-  const B=plan(),id=FULL_ID[B[j].lab]||'gaze';
+  const B=plan(),wv=FLOWS[R.f].n==='wave',id=wv&&B[j].lab==='ask'?'share':FULL_ID[B[j].lab]||'gaze';
   PF=document.createElement('iframe');PF.id='pf';PF.dataset.j=j;PF.allow='microphone; camera; autoplay';
-  PF.src='../home/practice.html?p=wonder&flow='+id+'&from='+(R.pj===j?R.pstep||0:0)+(B[j].ft?'&ft':'')+(QUICK&&!DEVQ?'&quick':'')+PV;PF.classList.toggle('pre',!!pre);document.body.appendChild(PF);if(!pre)document.body.classList.add('pf')}
+  PF.src='../home/practice.html?p=wonder&flow='+id+'&from='+(R.pj===j?R.pstep||0:0)+(B[j].ft?'&ft':'')+(wv&&id==='note'?'&m=20':'')+(QUICK&&!DEVQ?'&quick':'')+PV;PF.classList.toggle('pre',!!pre);document.body.appendChild(PF);if(!pre)document.body.classList.add('pf')}
 window.referentFlowName=()=>R?FLOWS[R.f].n:''; /* its name, in the corner of a practice inside it */
 window.referentFlowMsg=m=>{if(!R||!isFull())return;const i=R.ends.length;
   if(m.touch){audio();try{const last=i===blocks(FLOWS[R.f],R.size,R.tog).b.length-1;quiet();referentTrack.prime(0,tail(last))}catch(e){}}  /* a touch: the bells for when it ends are readied on it, as iPhone requires */
@@ -900,7 +900,7 @@ let lastL='';
 const pracQ=()=>{const a=R.pa||SEC.a;return cl((Date.now()-a)/Math.max(1,SEC.z-a))};
 /* inside the eye, how long you have left to speak: runlook.js draws it. The bar below is the whole practice, and fills */
 const turnRing=()=>{let f=null;try{f=PF.contentWindow.referentTurn()}catch(e){}return referentRing(f)};
-function pracEye(){const g=SEC.lab==='gaze';$('rsit').innerHTML=face(own('witness',g?pracQ():0,Date.now()-(R.pa||Date.now()))+turnRing(),SEC.lab||SEC.n,!g)}
+function pracEye(){const g=SEC.lab==='gaze';$('rsit').innerHTML=face(own('witness',g?pracQ():0,Date.now()-(R.pa||Date.now()))+turnRing(),called(SEC.n,SEC.lab),!g)}
 /* tells its page where things go, in its own measure: it's 360 wide, made bigger to fit the screen */
 function pracLook(y){let d,w;try{d=PF.contentDocument.documentElement;w=PF.contentWindow.referentWrites()}catch(e){return}
   const k=innerWidth/360,r=$('rbig').getBoundingClientRect(),a=r.top+r.height*.565,key=[y,a,w].join();if(PF.dataset.k===key)return;PF.dataset.k=key;

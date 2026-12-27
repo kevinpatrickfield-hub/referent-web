@@ -29,7 +29,7 @@ const flow=(n,tog,want,o={})=>({want,run:async p=>{await p.goto(AT+'/flow/index.
   for(let i=0;i<900;i++){await w(p,500);
     const s=await p.evaluate(()=>{if($('ask').classList.contains('on'))return R.tog?'go':'talk';return running&&!R.over?'':'end'});
     if(s==='go'){await w(p,2500);await p.evaluate(()=>$('askGo').click())}
-    if(s==='talk'&&!o.left){await p.evaluate(()=>$('askTalk').click());await w(p,2500);await p.evaluate(()=>$('ask').click());await w(p,600)}
+    if(s==='talk'&&!o.left){await w(p,2500);await p.evaluate(()=>$('askTalk').click());await w(p,2500);await p.evaluate(()=>$('ask').click());await w(p,600)}
     const f=p.frames().find(f=>/practice\.html/.test(f.url()));if(f&&!await p.evaluate(()=>!!(PF&&PF.classList.contains('pre'))))await f.evaluate(()=>{if(typeof running==='undefined')return;if(!running&&!window.__go){window.__go=1;cur=chosenP();unlock();toFlow({touch:1});begin()}else if(running&&cur.open)$('dw').click()}).catch(()=>{});
     if(await p.evaluate(()=>!!(running&&SEC&&SEC.wait))){await w(p,2500);await p.click('#rnext')} /* every practice waits for its start button */
     if(s==='end')break}
@@ -49,7 +49,7 @@ const S={
    const at=await f.evaluate(async()=>{const out=[];for(const first of [false,true]){referentTrack.prime(10e3,first);const b=new Int16Array((await(await fetch(document.querySelector('audio').src)).arrayBuffer()).slice(44)).map(x=>x/256),q=[];let e0=0;
       for(let i=0;i+551<b.length;i+=551){let m=0;for(let k=0;k<551;k++)m=Math.max(m,Math.abs(b[i+k]));if(m>e0*1.5&&m>12)q.push(+(i/11025-10).toFixed(1));e0=m}out.push(q.slice(0,4).join(' '))}return out});
    console.log('  arrive ends at (s after time is up): '+at[0]+' …   the first sit of all: '+at[1]+' …');if(!/^-?0(\.\d)? 1\.\d 1?[09]\.?\d? 11\.\d/.test(at[0])||!/^-?0(\.\d)? [23]\.?\d? [56]\.?\d? [89]\.?\d?/.test(at[1])){bad++;console.log('  FAIL the track')}}},
- 'wave-alone':flow('wave',0,'3 '+'2 '.repeat(13)+'3'),
+ 'wave-alone':flow('wave',0,'3 '+'2 '.repeat(7)+'c c 2 2 2 c c c c c 2 2 3'),
  'wave-two':flow('wave',1,'3 '+'2 '.repeat(11)+'c c c c c 2 2 3'),
  'wave-three':flow('wave',3,'3 '+'2 '.repeat(11)+'c c c c c c c c c c 2 2 3'),
  'wave-four':flow('wave',4,'3 '+'2 '.repeat(11)+'c '.repeat(13)+'2 2 3'),
