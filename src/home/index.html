@@ -75,6 +75,10 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 #hname{position:absolute;left:14px;bottom:14px;color:var(--info);font-size:12px;pointer-events:none}
 #out svg{width:34px;height:34px;overflow:visible;opacity:.6}#out svg.arr{width:30px;height:30px;opacity:1}#out svg.own{width:30px;height:30px;opacity:.6}
 /* test settings: hold the corner name 5 s */
+/* a flow waiting to begin (Kevin, Dec 27): one line, top centre; under the drop's line when that's there too */
+#flT{position:fixed;left:50%;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 46px);transform:translateX(-50%);z-index:4;font:inherit;font-size:14px;color:#8e7f69;background:none;border:0;padding:12px 18px;white-space:nowrap;cursor:pointer;transition:opacity .6s ease}#flT[hidden]{display:none}
+body:not(.ft):has(#drT:not([hidden]):not(.corner)) #flT{top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 80px)}
+body:has(#home.away) #flT,body:has(#dr.on) #flT,body:has(#test:not([hidden])) #flT,body:has(#rsf.on) #flT,body:has(#black.on) #flT,body.incOn #flT{opacity:0;pointer-events:none}
 #wsTag{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 12px);font-size:15px;letter-spacing:.04em;color:#f4dfba;pointer-events:none;z-index:5}
 body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live at the bottom of origin's page (Kevin, Dec 24) */#wsTag{transition:opacity .6s ease}body:has(#home.away) #wsTag{opacity:0} /* on home only: inside dream it sat on top of DONE and skip (Dec 23) */
 #test{position:fixed;inset:0;background:#000;z-index:8;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 56px) calc(env(safe-area-inset-right,0px) + 28px) calc(env(safe-area-inset-bottom,0px) + 40px) calc(env(safe-area-inset-left,0px) + 28px);box-sizing:border-box;overscroll-behavior:contain} /* the whole screen, below the clock, and it scrolls (Dec 23) */
@@ -149,6 +153,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <nav id="tbar" aria-label="tester"></nav>
 <button id="dev" aria-label="developer settings">dev</button>
 <div id="build"></div>
+<button id="flT" hidden></button>
 <div id="hint" hidden role="dialog"></div>
 
 <script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
@@ -169,7 +174,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.63',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.65',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -872,6 +877,16 @@ referentDroplet.start({open:()=>(window.referentDropletOpen||window.referentBloo
   left:()=>{if(!H.open)setTimeout(()=>referentResearch.offer('open'),900)}}); /* a check-in held back for the droplet comes after it */
 if(H.open==='dream'){delete H.open;save();render()} /* a telling or a page of the book can't carry on after a reload, and dream's own page isn't a place to land (Kevin, Dec 23: stuck on the eye, no way to origin): home, or the closed eye. What was written is in the book */
 if(!H.open&&!night.wake()&&!referentDroplet.due())setTimeout(()=>referentResearch.offer('open'),300); /* dream mode: the closed eye comes before anything */ /* 'open': reflect may come first in the morning and evening (Dec 22) */ /* a check-in that's due, on the home as it opens */
+/* a flow set for later: "wave, in 3 hours", and a tap opens its page, where it can be cancelled. At its time, with home in view, it opens by itself;
+   otherwise the line says ready for an hour. Flow keeps the time (st.arm in referent-flow-1), and only starts while it's the page open */
+window.referentFlowHere=()=>H.open==='flow';
+function flowLine(){const e=$('flT'),A=(read('referent-flow-1')||{}).arm,l=A?A.at-Date.now():0;
+  if(!A||l<-36e5||!window.referentFlowOpen()){e.hidden=true;return}
+  const d=Math.round((new Date(A.at).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5),m=Math.ceil(l/6e4);
+  const t=(A.n||'flow')+', '+(l<=0?'ready':l>12*36e5&&d===1?'tomorrow':m>90?'in '+Math.round(m/60)+' hours':'in '+m+' min'); /* the same words as a drop's */
+  if(e.textContent!==t)e.textContent=t;e.hidden=false;
+  if(l<=0&&l>-5e3&&!H.open&&!document.hidden){const r=e.getBoundingClientRect();if(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===e)open(FLOW)}} /* only if nothing lies over home */
+$('flT').onclick=()=>open(FLOW);setInterval(flowLine,1000);flowLine();document.addEventListener('visibilitychange',()=>{if(!document.hidden)flowLine()});
 if(H.open){const a=byId(H.open);if(a&&a.page&&(a===ORIENT||a===OPENP||a===DREAMP||a===GATHERP||lit(a))){opening=false;open(a)}} /* a running flow carries on after a reload, as a sit does */
 /* updates wait for a fresh open (Kevin, Dec 22: a reload on the way home flashed in front of him): on launch, or on coming back after the app has been away a long while */
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}render();if(hiddenAt&&Date.now()-hiddenAt>30*60e3)checkUpdate();hiddenAt=0});

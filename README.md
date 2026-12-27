@@ -21,6 +21,8 @@ In the flow called wave you answer one question aloud at the start and again nea
 
 People can make flows of their own, from the page after the last flow, or with change on any flow's page (`src/flow/make.js`). They're kept on the phone with everything else flow saves, and go nowhere.
 
+A flow can be set to start later. Home then shows it as one line ("dissolve, in 3 hours"), and a tap opens its page, where cancel lets it go. At its time it opens by itself if home is in view; otherwise the line says ready for an hour. It never starts behind another page. `node tools/check-later.js` checks this.
+
 In every flow, each practice waits for its start button. A flow ends at a door, the sign that ends a drop, and touching it finishes and counts the flow. Its bells are in one sound track that begins on that tap and is as long as the practice (`src/home/sittrack.js`), because iPhone may keep a bell silent when the page strikes it long after the last touch.
 
 Before anything done with someone else, in wonder or in a flow, there's one promise to agree to: nothing leaves (`src/home/away.js`). Speak, echo, drift, name and ask, done alone, need the microphone, which iPhone stops when the screen goes off, so they pause when you leave and go on with one tap when you're back. Coming back, the microphone is always opened afresh, and if nothing is being recorded the page says so and waits. iPhone forgets a yes to the microphone about a minute after it closes, so between turns it's opened for a moment every 45 seconds: that way it asks once for a practice, not once for a turn. Everything else goes on with the screen off. `node tools/check-away.js` checks both.
