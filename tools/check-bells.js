@@ -38,9 +38,9 @@ const flow=(n,tog,want,o={})=>({want,run:async p=>{await p.goto(AT+'/flow/index.
 const S={
  dwell:practice('wonder','dwell1','2 c c c c c 2',30000),
  name:practice('name','name','2 c c 2',30000),
- pour:practice('wonder','stream','2 c c c c c 2',30000),
+ pour:practice('wonder','stream','2 '+'c '.repeat(11)+'2',30000),
  gaze:practice('wonder','gaze','2 2',30000),
- drift:practice('wonder','drift','2 c c c c c c c c c c 2',40000),
+ drift:practice('wonder','drift','2 '+'c '.repeat(29)+'2',60000),
  /* arrive and know keep their names to themselves, so these two are held with a finger */
  know:{want:'2 2',run:async p=>{await inFrame(p,'rest.html');await p.mouse.move(195,200);await p.mouse.down();await w(p,3600);await p.mouse.up();await w(p,700);await p.mouse.click(195,200);await w(p,14500)}},
  arrive:{want:'2',run:async p=>{await p.addInitScript(()=>{const d=new Date();localStorage.setItem('referent-home-arrive',JSON.stringify({seenHow:true,m61:true,start:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}))});
@@ -53,9 +53,9 @@ const S={
  'wave-two':flow('wave',1,'3 '+'2 '.repeat(11)+'c c c c c 2 2 3'),
  'wave-three':flow('wave',3,'3 '+'2 '.repeat(11)+'c c c c c c c c c c 2 2 3'),
  'wave-four':flow('wave',4,'3 '+'2 '.repeat(11)+'c '.repeat(13)+'2 2 3'),
- 'clear-alone':flow('clear',0,'3 '+'2 '.repeat(6)+'2 c 2 2 2 2 2 2 c 2 2 2 2 2 2 c 2 2 3'),
- 'clear-two':flow('clear',1,'3 '+'2 '.repeat(6)+'2 c 2 2 2 2 2 2 c 2 2 2 2 2 2 c 2 2 3'),
- 'dissolve-three':flow('dissolve',3,'3 '+'2 '.repeat(9)+'c '.repeat(5)+'2 2 2 2 '+'c '.repeat(11)+'2 2 2 2 '+'c '.repeat(23)+'2 2 2 2 '+'c '.repeat(7)+'2 2 2 2 '+'c '.repeat(11)+'2 2 2 2 3'),
+ 'clear-alone':flow('clear',0,'3 '+'2 '.repeat(6)+'2 c c c 2 2 2 2 2 2 c c c 2 2 2 2 2 2 c c c 2 2 3'),
+ 'clear-two':flow('clear',1,'3 '+'2 '.repeat(6)+'2 c c c 2 2 2 2 2 2 c c c 2 2 2 2 2 2 c c c 2 2 3'),
+ 'dissolve-three':flow('dissolve',3,'3 '+'2 '.repeat(9)+'c '.repeat(11)+'2 2 2 2 '+'c '.repeat(11)+'2 2 2 2 '+'c '.repeat(23)+'2 2 2 2 '+'c '.repeat(7)+'2 2 2 2 '+'c '.repeat(11)+'2 2 2 2 3'),
  wander:flow('wander',0,'3 2 2 2 2 2 3'),
  meet:flow('meet',1,'3 2 c c c c c 2 2 2 2 c c c c c 2 2 2 2 c c c c c 3'),
  between:flow('between',0,'3 '+'2 '.repeat(25)+'3'),

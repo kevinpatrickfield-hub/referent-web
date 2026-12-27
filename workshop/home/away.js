@@ -6,6 +6,7 @@
      shift(ms)   it goes on: move every kept time later by this much
      hold()      optional, on leaving: quiet what's playing or recording
      go()        optional, on going on: start those again (inside the tap, as iPhone asks for sound)
+   AW.say(...)   the same waiting, for another reason, with its own words
    AW.on is true while it waits: the page's own clocks do nothing until it's false.
    Away for less than 3 seconds, it goes on by itself, with nothing said.
    Only the five that need the microphone wait: speak, echo, drift, name and ask, alone (practice.html). Everything else is meant to go on
@@ -32,6 +33,8 @@ window.referentPause=o=>{const A={on:false,at:0};let shut=null;
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){if(A.on||!o.running())return;A.on=true;A.at=Date.now();o.hold&&o.hold();return}
     if(!A.on||shut)return;if(Date.now()-A.at<SLIP)back();else note()});
+  /* something else has to wait for a tap, such as a microphone that stopped: the time waits the same way. other: a second way on */
+  A.say=(a,b,go,other,then)=>{if(A.on)return;A.on=true;A.at=Date.now();o.hold&&o.hold();shut=page(a,b,[[go,back],[other,()=>{then();back()}]])};
   A.stop=()=>{if(shut){shut();shut=null}A.on=false}; /* the practice ended some other way (the workshop's finish now) */
   return A};
 

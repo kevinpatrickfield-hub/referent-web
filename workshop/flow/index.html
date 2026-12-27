@@ -240,7 +240,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script>
 <script>
-const VERSION='0.42';
+const VERSION='0.43';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -261,7 +261,7 @@ const FLOWS=[
   {n:'tide',hide:1,t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',9,{k:3}],['know',10]])},
   {n:'touch grass',hide:1,t:'the ground was here the whole time.',b:[['know',5],['become',20,{touch:1}],['know',5]]}, /* in place of wander (Kevin, Dec 22): 20 minutes outside, phone in your pocket, shoes off if you can; one soft bell halfway, and the words say touch grass (Kevin, Dec 22). Same place and three blocks as wander, so a saved or half-done wander carries on as this */
   {n:'clear',lay:[[1],[0,1,2],[0,1,2],[0,1,2],[1]],t:'muddy water, left still, becomes clear.',b:[['wonder',12],...rep(3,[['become',7],['know',10],['wonder',10]]),['wonder',12]],wn:['gaze','pour','pour','pour','gaze']}, /* gaze first and last, so it is symmetric: gaze, then become, know, pour three times, then gaze; the gazes centred above and below the pours' middle (Kevin, Dec 24) */ /* was settle (Kevin, Dec 24): become, know, pour, three times, then gaze; pour one round (speak 7, quiet 3) */ /* the Zen shape: sits with walking between; stretches with tea */
-  {n:'dissolve',lay:[[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4]],t:'seven ways to wonder, until the one who wonders is gone.',full:1,b:[['wonder',12],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',29],['become',5],['wonder',24],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',12]]}, /* gaze 12 minutes, first and last (Kevin, Dec 23; it was 7) */ /* no arrive (Kevin, Dec 24, evening): straight into gaze; wonder and become in turn, gaze first and last: three rows of five, an even checkerboard */ /* all 7 of wonder's practices in wonder's own order: gaze, name, pour, drift, ask, dwell, echo, then gaze again; become between (Kevin, Dec 22).
+  {n:'dissolve',lay:[[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4]],t:'seven ways to wonder, until the one who wonders is gone.',full:1,b:[['wonder',12],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',24],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',12]]}, /* gaze 12 minutes, first and last (Kevin, Dec 23; it was 7) */ /* no arrive (Kevin, Dec 24, evening): straight into gaze; wonder and become in turn, gaze first and last: three rows of five, an even checkerboard */ /* all 7 of wonder's practices in wonder's own order: gaze, name, pour, drift, ask, dwell, echo, then gaze again; become between (Kevin, Dec 22).
    full: each wonder runs the real practice, at its own length (ask's 24 is a guess: it has no timer), and the flow waits for it */
   {n:'labyrinth',hide:1,t:'one way, three times, deeper each time.',wit:true, /* was focus (Kevin, Dec 22) */b:[['witness',20],['become',7],['witness',20],['become',7],['witness',20]]}, /* three witnesses, two becomes between; the only choice is which (Kevin, Dec 21) */
   {n:'retreat',hide:1,t:'the day itself becomes the practice.',sizes:[ /* off the list (Kevin, Dec 22): kept here so a saved retreat still reads */
@@ -656,18 +656,19 @@ const MEET=n=>n>2?{
 /* every other wonder done together inside a flow has turns too (Kevin, Dec 26: "so that all the witnesses work and all the flows work"): the same turns as
    on its own page (practice.html), fitted to the minutes it has here (m), for n people. Until then dissolve, clear and wander together said only its name */
 const ASKQ=["what is something far away?","what are you doing right now?","what is something near?","what are you holding?","what do you hear?","who is on your mind?","what is moving?","what do you want right now?","what is still?","what are you carrying today?","what is touching you?","what do you feel in your body?","where is your breath?","what notices the thinking?","what is this?"];
+const POUR=[3,2],pours=(m,c,w)=>Array.from({length:c},(_,k)=>[[POUR[0]*m/c/(POUR[0]+POUR[1]),w(k)],[POUR[1]*m/c/(POUR[0]+POUR[1]),'silence.']]).flat(); /* minutes speaking, then silent (Kevin, Dec 27; it was 7 and 3), c times in m minutes; practice.html has the same */
 const GUIDE={
   gaze:()=>({w:EYES}),
   name:(m,n)=>n>2?TOGN(n).name:TOG.name,
   speak:(m,n)=>({q:'what is another?',steps:turnSteps(n,2,(m-2)/(2*n))}),
-  pour:(m,n)=>{const r=m>=20?2:1;return {steps:Array.from({length:r*n},(_,k)=>[m/(r*n),says(k%n,n)])}},
+  pour:(m,n)=>{const c=n*Math.max(1,Math.round(m/(POUR[0]+POUR[1])/n));return {steps:pours(m,c,k=>says(k%n,n))}},
   drift:(m,n)=>{const r=n>2?2:3,e=m/(r*n);return {q:'who is in control?',steps:Array.from({length:r*n},(_,k)=>[[e-1,says(k%n,n)],[1,'silence.']]).flat()}},
   ask:(m,n)=>{const c=Math.min(15,Math.max(2,Math.round(m/n)));return {steps:Array.from({length:c},(_,i)=>[...Array(n).keys()].map(k=>[m/(c*n),says(k,n),ASKQ[Math.round(i*14/(c-1))]])).flat()}},
   echo:(m,n)=>{const d=n>2?4:5,t=d*(d+1)/2*n,who=i=>nameOf(i)||(n===2?'partner ':'')+ABCD[i];return {q:'what do I desire?',steps:Array.from({length:d*n},(_,i)=>[(d-i%d)*m/t,i%d?who(i%n)+' says back what they heard.':says(i%n,n)])}},
   follow:(m,n)=>({steps:MEET(n).follow.steps.map(([a,...x])=>[a*m/30,...x])})
 };
-/* alone, in a flow that doesn't run the real practice: pour is 7 aloud and 3 silent, as on its own page; the others are one turn, as long as the practice */
-const ALONE={pour:m=>({steps:Array.from({length:Math.max(1,Math.round(m/10))},()=>[[7*m/10/Math.max(1,Math.round(m/10)),'keep going, without stopping.'],[3*m/10/Math.max(1,Math.round(m/10)),'silence.']]).flat()}),
+/* alone, in a flow that doesn't run the real practice: pour as on its own page; the others are one turn, as long as the practice */
+const ALONE={pour:m=>({steps:pours(m,Math.max(1,Math.round(m/(POUR[0]+POUR[1]))),()=>'keep going, without stopping.')}),
   ...Object.fromEntries(['speak','ask','drift','echo'].map(k=>[k,m=>({steps:[[m,'']]})]))};
 const turnsOf=(n,lab,m)=>{if(!R)return null;const f=FLOWS[R.f],k=people(R.tog);if(n==='wonder')return ALONE[lab]?ALONE[lab](m):null;if(n!=='witness')return null;
   return f.n==='wave'?(k>2?TOGN(k):TOG)[lab]:(f.two||f.mine)&&MEET(k)[lab]||(GUIDE[lab]?GUIDE[lab](m,k):null)};
@@ -852,11 +853,13 @@ function rise(on){const now=Date.now(),k=(upT&&now-upT<500?now-upT:0)/500;upT=no
 const TX=`text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif"`,
   face=(sign,name,up)=>{const u=rise(up);return `<g transform="translate(0 ${(-18-13*u).toFixed(2)}) scale(${(.6-.08*u).toFixed(3)})">${sign}</g><text y="${(20-19*u).toFixed(2)}" ${TX} font-size="${(9-2*u).toFixed(2)}" fill="${W}">${esc(name)}</text>`},
   under_=(Q,L,y=14)=>{const row=(a,h)=>a.map(l=>{const t=`<tspan x="0" y="${y.toFixed(1)}">${esc(l)}</tspan>`;y+=h;return t}).join('');return (Q.length?`<text ${TX} font-size="6" font-style="italic" fill="#8e7f69">${row(Q,7.6)}</text>`:'')+(y+=Q.length?2.4:0,L.length?`<text ${TX} font-size="5.6" fill="${W}">${row(L,7.4)}</text>`:'')};
+/* a become has a word under it only where one was given when the flow was made, such as tea; otherwise its sign is enough (Kevin, Dec 27) */
+const given=j=>{const f=R&&FLOWS[R.f],x=f&&blocks(f,R.size,R.tog).b[R.only!=null?R.only:j];return !x||x[0]!=='become'?'':x[2]&&x[2].lab||f.bn||''};
 /* what a practice is called here: wave's second wonder is ask underneath, speak alone and receive together */
 const called=(n,lab)=>{const f=R&&FLOWS[R.f];return f&&n==='witness'&&(f.n==='wave'&&lab==='ask'||f.mine&&!f.two&&lab==='speak')?'receive':f&&f.n==='wave'&&n==='wonder'&&lab==='ask'?'speak':lab||n};
 function wordsAt(now){const s=now<shownT;$('run').classList.toggle('shown',s);$('dr').classList.toggle('shown',s)}
 /* the next practice, not yet begun */
-const nextUp=()=>{upV=upT=0;const x=SEC.next,n=signOf(x.n);return `<g transform="translate(0 -18) scale(.6)">${S.prog(n,W,0)}</g><text y="20" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(called(x.n,x.lab))}</text>`+breakWords()};
+const nextUp=()=>{upV=upT=0;const x=SEC.next,n=signOf(x.n);return `<g transform="translate(0 -18) scale(.6)">${S.prog(n,W,0)}</g><text y="20" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(x.n==='become'?given(SEC.i+1):called(x.n,x.lab))}</text>`+breakWords()};
 const breath=t=>(.86+.14*Math.cos(2*Math.PI*t/10000)).toFixed(3);
 const SIT={
   /* arrive: its ring, and a light breathing in the window */
@@ -864,7 +867,7 @@ const SIT={
   /* open: arrive's ring parted, and nothing in it */
   open:(q,t)=>face(`<g opacity="${breath(t)}">${S.g('open',W)}</g>`,'open'),
   /* become: what you're doing, by name; a walk's noticings are windows on a bar (Kevin, Dec 20) */
-  become:q=>face(S.day('become',W,0),SEC.lab||'become',!!SEC.k)+(SEC.k?bar(q,SEC.k,40):breakWords()),
+  become:q=>face(S.day('become',W,0),given(SEC.i)||(SEC.lab==='touch grass'?SEC.lab:''),!!SEC.k)+(SEC.k?bar(q,SEC.k,40):breakWords()),
   /* notice: open; the bar shows the time to notice, its windows how many, each filled with a tap */
   notice:q=>face(S.day('notice',W,0),'notice',true)+under_([],lines(prompt(),28))+bar(q,SEC.k,43),
   know:(q,t)=>face(own('know',q,t),'know'),
@@ -901,7 +904,8 @@ function pracLook(y){let d,w;try{d=PF.contentDocument.documentElement;w=PF.conte
 /* how much of a real practice has gone, from when it began. Its length is the flow's own estimate: one that takes longer waits near the end */
 function pracBar(){const on=running&&begun>=0&&!!PF&&!SEC.wait,E=$('pbar');E.classList.toggle('on',on);if(!on)return;
   const b=$('rleft').getBoundingClientRect();E.style.top=(b.top+b.height/2)+'px';pracLook(b.top+b.height/2);E.firstChild.style.width=(100*pracQ()).toFixed(2)+'%'}
-function sitLoop(){if(SEC)wordsAt(Date.now());if(PF&&begun>=0&&SEC&&!SEC.wait){pracEye();if(lastL){lastL='';$('rleft').innerHTML=''}}else if(SEC&&(!PF||PF.classList.contains('pre'))){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=SEC.wait?nextUp():(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
+function sitLoop(){if(SEC)wordsAt(Date.now());{const b=SEC&&(SEC.wait?SEC.next&&SEC.next.n:SEC.n)==='become',g=$('rsit');if(b!==(g.getAttribute('aria-label')==='become')){if(b){g.setAttribute('role','img');g.setAttribute('aria-label','become')}else{g.removeAttribute('role');g.removeAttribute('aria-label')}}} /* read aloud even where nothing is written under it */
+  if(PF&&begun>=0&&SEC&&!SEC.wait){pracEye();if(lastL){lastL='';$('rleft').innerHTML=''}}else if(SEC&&(!PF||PF.classList.contains('pre'))){const now=Date.now(),q=cl((now-SEC.a)/(SEC.z-SEC.a)),t=now-SEC.a;$('rsit').innerHTML=SEC.wait?nextUp():(SIT[SEC.n]||((q)=>S.g(SEC.n,W)))(q,t);
     /* how much of this practice has gone, as a bar (Kevin, Dec 26; it was a countdown). Where windows to notice sit on a bar of their own, that's the one */
     const L=!R||SEC.k&&!SEC.wait?'':SEC.wait?'<button id="rnext">start</button>':'<div id="rbar" class="rbar"><i></i></div>';if(L!==lastL){lastL=L;$('rleft').innerHTML=L}
     const f=$('rleft').querySelector('i');if(f)f.style.width=(100*q).toFixed(2)+'%'}
