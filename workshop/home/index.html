@@ -41,14 +41,14 @@ body{display:flex;align-items:flex-start;justify-content:center;padding-bottom:v
 body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the droplet: the cup is the talk now */ /* reflect's wave isn't on the field test's home */
 /* orient in the middle, the other 6 signs on the ends of its three axes (Kevin, Dec 16, "E"; orient 100 px, a little smaller than the mock-up): drawn like the corner
    of a cube, three solid halves (up, down-left, down-right) and three dotted halves behind. Each half starts grey and
-   turns white once the practice it points to is complete (all 21 days); the signs on the solid halves a little bigger,
+   stays grey: a practice that's complete turns its own sign solid instead (Kevin, Dec 27); the signs on the solid halves a little bigger,
    so the whole thing reads in depth. A tap on orient opens the lessons */
 #signs{position:absolute;inset:0;pointer-events:none}.sign{pointer-events:auto}
 .sign{position:absolute;width:88px;height:88px;margin:-44px 0 0 -44px}
 #centre{position:absolute;left:calc(180px - var(--os,170px)/2);top:calc(210px - var(--os,170px)/2);width:var(--os,170px);height:var(--os,170px);overflow:visible;cursor:pointer;z-index:1}
 #centre svg{width:100%;height:100%;overflow:visible}
 #centre{transition:opacity 1.2s ease}#centre.rest{opacity:.3;cursor:default}
-#centre path{fill:#4c4437;transition:fill 1.6s ease}#centre path.on{fill:var(--ink)}
+#centre path{fill:#4c4437}
 #centre .nd path{fill:var(--ink)}#centre .nd{opacity:1} /* a dot where the axes meet: something new inside (Kevin, Dec 17) */
 .pip{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;border:1.4px solid var(--grey);opacity:0;transition:opacity 1.2s ease,background 1.2s ease,border-color 1.2s ease;pointer-events:none}
 .pip.on{opacity:1}.pip.full{background:var(--ink);border-color:var(--ink)}
@@ -57,6 +57,7 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 .sign svg{position:absolute;left:50%;top:50%;width:69px;height:69px;margin:-34.5px 0 0 -34.5px;overflow:visible;transition:opacity .6s ease}
 .sign.dim svg{opacity:.22}.sign svg.dy.d{opacity:0;transition:opacity 2.4s ease .5s}.sign.today svg.dy.d{opacity:1}.sign.today svg.dy.o{opacity:0;transition:opacity 2.4s ease .5s}.sign.snap svg.dy{transition:none!important}.sign.snap svg.dy *{transition:none!important}
 /* notice and know collapse (Dec 23): the corners slide in and meet, then the closed shape takes over */.sign svg.dy .cp{transition:transform 1.6s ease .5s}.sign.today svg.dy.o .cp{transform:translate(var(--tx),var(--ty))}.sign.today svg.dy.o.dy-know,.sign.today svg.dy.o.dy-notice{transition:opacity .5s ease 2.1s}.sign svg.dy.d.dy-know,.sign svg.dy.d.dy-notice{transition:opacity .5s ease 1.9s} /* done today: the sign completes itself, slowly (Dec 22) */
+.sign svg.wh{opacity:0;transition:opacity 2.4s ease .5s}.sign.whole svg.wh{opacity:1}.sign.whole svg.dy.d,.sign.whole svg.dy.o,.sign.whole.today svg.dy.d{opacity:0;transition:opacity 2.4s ease .5s}.sign.snap svg.wh{transition:none!important}.sign.dim svg.wh{opacity:0}.sign.dim.whole svg.wh{opacity:.22} /* complete: solid, over the day's sign */
 #black{position:fixed;inset:0;background:#000;z-index:60;opacity:0;pointer-events:none;transition:opacity 3s ease}#black.on{opacity:1;pointer-events:auto} /* everything done today: home goes dark; a touch brings it back */
 .sign .nm{position:absolute;left:50%;top:calc(50% + 50px);transform:translateX(-50%);font-size:13px;color:var(--grey);white-space:nowrap;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .sign .nm.on{opacity:1}
@@ -175,7 +176,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.66',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.68',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -254,7 +255,10 @@ let H={all:false,tester:false}; // a fresh install starts as a real user (for Ty
 /* the workshop is the field test (Kevin, Dec 24): a fresh copy starts in it, and unlocking everything turns it on, so home shows all of it, the top and bottom rows too.
    A workshop already unlocked without it gets it once */
 const WORKSHOP=COPYNAME==='workshop',ftOn=open=>{if(!WORKSHOP)return;H.ft=true;if(open)H.ftField=1; /* origin opens too */if(!H.ftStart){const d=new Date(),p=n=>String(n).padStart(2,'0');H.ftStart=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}};
-try{const v=JSON.parse(localStorage.getItem(K));if(v){H=Object.assign(H,v);if(H.all&&!H.m377)ftOn(true)}else{ftOn();if(H.ft)H.first=1}H.m377=1}catch(e){}
+/* in the workshop every sign is open (Kevin, Dec 27: "I would like for the workshop mode for all of the symbols to be lit up with the warm white"), in real time.
+   H.weeks: the signs open week by week there too, as in the field test; from the test settings, "all open, real time" off, or "start over" */
+const wsOpen=()=>{if(!WORKSHOP||H.weeks||H.all)return;H.all=true;if(H.ft)ftOn(true);if(H.first){delete H.first;H.opened=1}};
+try{const v=JSON.parse(localStorage.getItem(K));if(v){H=Object.assign(H,v);if(H.all&&!H.m377)ftOn(true)}else{ftOn();if(H.ft)H.first=1}H.m377=1;wsOpen()}catch(e){}
 /* once: a tester who had everything lit keeps it lit (light all on); turning that off is the middle ground */
 if(!H.m49){H.m49=1;if(H.tester)H.all=true;try{localStorage.setItem(K,JSON.stringify(H))}catch(e){}}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(H))}catch(e){}};
@@ -273,7 +277,7 @@ const FT_ORDER=['arrive','begin','look','rest','witness','witness','witness','wi
 /* the first Monday of the field test, the same for everyone: 'YYYY-MM-DD', a Monday. '' until Kevin chooses it: each phone then counts from its own first open.
    Before it, a countdown (countdown.js). A phone that had already begun by itself keeps its own start */
 const FT_MONDAY='';
-/* full days of each practice that complete it in the field test: its arm of the star turns white. Wonder and flow aren't counted in days (FIVE) */
+/* full days of each practice that complete it in the field test: its sign turns solid. Wonder and flow aren't counted in days (FIVE) */
 const FT_DAYS={arrive:7,begin:7,look:7,rest:7};
 /* wonder and flow (Kevin, Dec 26: "you do 5 wonder practices, 5 flows"): five different practices done alone, whichever they are, and five whole flows, the same one again too */
 const FIVE=5;
@@ -362,7 +366,7 @@ const passed={
 };
 /* once (2.70): whatever the 7-day rule had open is kept open */
 if(!H.m270){H.m270=1;H.kept=H.kept||{};Object.keys(was7).forEach(id=>{try{if(was7[id]())H.kept[id]=1}catch(e){}});save()}
-/* complete: the whole journey of 21 days (or its equal), which turns that practice's line white */
+/* complete: the whole journey of 21 days (or its equal), which turns that practice's sign solid */
 const complete={
   name:()=>nameDays()>=21,
   arrive:()=>rule21.arrive(), /* 21 full days, all told (Dec 22) */
@@ -410,11 +414,15 @@ window.referentSevenAll=()=>window.referentFlowOpen(); /* the name is old: it no
 function drawSigns(){$('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,R=FT()?126:134,x=180+R*Math.cos(an),y=210+R*Math.sin(an); /* v1.29: the whole figure 15% bigger, to fill the screen, and centred in it; the six signs one size, all the same distance out (Kevin: the depth is in the axes only) (Kevin, Dec 19) */ /* the far signs a little closer in, for depth (Kevin, Dec 19) */
   const n=SN[a.sign],dy=k=>`<svg viewBox="-50 -50 100 100" class="dy ${k?'d':'o'} dy-${n}" aria-hidden="true">${referentSign.day(n,'#f4dfba',k)}</svg>`; /* the day's sign: open, and done over it (Dec 22) */
   if(a===WITNESSP||a===FLOW)return `<button class="sign ${POS[i]%2?'far':'near'}" data-id="${a.id}" aria-label="${a===FLOW?'flow':'wonder'}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"><svg viewBox="-50 -50 100 100" class="five" aria-hidden="true"></svg><span class="nm"></span></button>`; /* these two aren't daily: they fill by fifths instead (fives) */
-  return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?dy(0)+dy(1):''}<span class="nm"></span></button>`}).join('');}drawSigns(); /* drawn again when the field test is switched, as become's sign differs there */
+  return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?dy(0)+dy(1)+`<svg viewBox="-50 -50 100 100" class="wh" aria-hidden="true">${referentSign.whole(n,'#f4dfba')}</svg>`:''}<span class="nm"></span></button>`}).join('');}drawSigns(); /* drawn again when the field test is switched, as become's sign differs there */
 /* wonder's pupil grows, and flow's wave is drawn, a fifth at a time, and both stay (Kevin, Dec 26) */
-function fives(){[[WITNESSP,wonderN()],[FLOW,flowN()]].forEach(([a,n])=>{const v=document.querySelector(`.sign[data-id="${a.id}"] svg.five`),k=(lit(a)?'':'x')+n;if(!v||v.dataset.k===k)return;v.dataset.k=k;v.innerHTML=referentSign.prog(SN[a.sign],'#f4dfba',a===FLOW&&!lit(a)?1:n/FIVE)})}
+function fives(){[[WITNESSP,wonderN()],[FLOW,flowN()]].forEach(([a,n])=>{const v=document.querySelector(`.sign[data-id="${a.id}"] svg.five`),k=(lit(a)?'':'x')+n;if(!v||v.dataset.k===k)return;v.dataset.k=k;v.innerHTML=n>=FIVE?referentSign.whole(SN[a.sign],'#f4dfba'):referentSign.prog(SN[a.sign],'#f4dfba',n/FIVE)})}
+/* complete: the sign turns solid and stays, in place of its line turning white (Kevin, Dec 27). It turns once, slowly; after that it's simply solid. A day done after that shows inside the practice */
+function wholes(){const d=window.referentDone();H.wholeShown=H.wholeShown||{};let ch=false;APPS.forEach((a,i)=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);if(!b||!b.querySelector('.wh'))return;
+  if(!d[i]){b.classList.remove('whole');if(H.wholeShown[a.id]){delete H.wholeShown[a.id];ch=true}return}if(b.classList.contains('whole'))return;
+  if(H.wholeShown[a.id]){b.classList.add('snap','whole');requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.remove('snap')))}else{H.wholeShown[a.id]=1;ch=true;setTimeout(()=>b.classList.add('whole'),400)}});if(ch)save()}
 /* orient: six half-axes from the centre, one per practice. At the centre, in a small gap, a small asterisk of six even
-   arms, always white: the still point (Kevin, Dec 17). New things are marked in orient's list. A practice's own arm turns white when it's complete, and stays; all six, and the whole star is white (Dec 26) */
+   arms, always white: the still point (Kevin, Dec 17). New things are marked in orient's list. The arms stay grey (Dec 27) */
 const AR=28,AG=12,AW=11,DW=8,AL=4*AR+3*AG; /* the far dashes a little thinner than the front lines, for depth (Kevin, Dec 17) */ /* the asterisk as thick as the axes; every half starts after the same gap (Kevin, Dec 17) */ /* each far half: 3 dashes as long as the asterisk's arms (Kevin, Dec 17) */ /* the asterisk a little smaller and thinner than the axes (Kevin, Dec 17) */ /* the near halves run on from the asterisk's arms, touching it (Kevin, Dec 17) */ /* the far halves are dashes, each as long as the centre's arms, so every arm starts from the still point (Kevin, Dec 17) */
 const TAPER=(x1,y1,x2,y2,w1,w2,attr)=>{const L=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/L,ny=(x2-x1)/L,a=w1/2,c=w2/2,P=(x,y)=>x.toFixed(2)+' '+y.toFixed(2);
  return `<path${attr||''} d="M${P(x1+nx*a,y1+ny*a)}L${P(x2+nx*c,y2+ny*c)}A${c.toFixed(2)} ${c.toFixed(2)} 0 0 0 ${P(x2-nx*c,y2-ny*c)}L${P(x1-nx*a,y1-ny*a)}A${a.toFixed(2)} ${a.toFixed(2)} 0 0 0 ${P(x1+nx*a,y1+ny*a)}Z"/>`}; /* a tapered rod with round ends */
@@ -485,7 +493,7 @@ function render(){try{window.referentOpenInOrder&&window.referentOpenInOrder()}c
   APPS.forEach(a=>{const b=document.querySelector(`.sign[data-id="${a.id}"]`);b.classList.toggle('dim',!lit(a))});fives(); /* arrive is white from the very first open: the one thing to hold (Dec 22) */
   $('centre').classList.toggle('first',!FT()&&asked()&&(first()||anyNew()));$('centre').classList.toggle('rest',!asked()||(FT()&&(FT_CENTRE_GREY||!H.ftField&&!H.all))); /* field test: the centre is grey until field has been visited, then white with arrive (Dec 23) */ /* field test: the centre stays grey; only field glows (Dec 23) */
   ftRender();
-  const done=window.referentDone();$('centre').querySelectorAll('[data-i]').forEach(l=>{const q=+l.dataset.i;l.classList.toggle('on',done[AT[q]])});
+  wholes();const done=window.referentDone(); /* the axes stay as they are: completing a practice changes its sign (Kevin, Dec 27) */
   $('pips').querySelectorAll('.pip').forEach(p=>{const k=AT[+p.dataset.i],a=APPS[k],ok=done[k]||passed[a.id]();p.classList.toggle('on',ok);p.classList.toggle('full',done[k])});
   $('tDev').textContent=dev()?'unlock everything: on':'unlock everything: off';
   $('tReal').textContent='all open, real time: '+(H.all&&!H.tester?'on':'off');
@@ -558,12 +566,12 @@ window.referentDevLine=()=>document.body.classList.contains('nodev')?'':$('dev')
 window.referentDevOpen=()=>{$('dev').click()};
 /* one switch (Kevin, Dec 20): unlock everything = every practice open, each in a 10-second version, with complete today and next day under it */
 const dev=()=>!!(H.all&&H.tester);
-function setDev(on){if(on&&H.first){delete H.first;H.opened=1;firstCls();window.referentHome();setTimeout(()=>{ftFresh();render()})} /* unlocked during the first opening: that's over, so home is there to go to (Dec 25) */H.all=on;H.tester=on;const was=FT();if(on)ftOn(true);if(FT()!==was)setTimeout(()=>{ftFresh();drawSigns();ftLabel();ftCupLoad();render()});save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];
+function setDev(on,weeks){if(weeks)H.weeks=1;else delete H.weeks;if(on&&H.first){delete H.first;H.opened=1;firstCls();window.referentHome();setTimeout(()=>{ftFresh();render()})} /* unlocked during the first opening: that's over, so home is there to go to (Dec 25) */H.all=on||WORKSHOP&&!weeks; /* the workshop stays open */H.tester=on;const was=FT();if(on)ftOn(true);if(FT()!==was)setTimeout(()=>{ftFresh();drawSigns();ftLabel();ftCupLoad();render()});save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];
   const o=frames.orient;if(o)try{o.contentWindow.render()}catch(e){}render()}
 $('tDev').onclick=()=>setDev(!dev());
 /* all open, real time (Kevin, Dec 22: to go through the practices himself, one a day): every practice, flow and open unlocked,
    with real timers and the days counted as usual. Only the switches change; nothing recorded is touched */
-function setReal(on){setDev(on);if(on){H.tester=false;save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];const o=frames.orient;if(o)try{o.contentWindow.render()}catch(e){}render()}}
+function setReal(on){setDev(on,WORKSHOP&&!on);if(on){H.tester=false;save();Object.values(frames).forEach(f=>{if(!f.classList.contains('on'))f.remove()});for(const k in frames)if(!frames[k].isConnected)delete frames[k];const o=frames.orient;if(o)try{o.contentWindow.render()}catch(e){}render()}}
 $('tReal').onclick=()=>setReal(!(H.all&&!H.tester));
 /* fast flows (Kevin, Dec 26: "I need it to be in real time"): a flow runs in real time even with everything unlocked, unless this is switched on
    for a test. It's never saved, so every launch starts in real time */
@@ -589,7 +597,7 @@ const resetAll=async dreams=>{
   const mine=['referent-workshop','referent-workshop-flow-1','referent-workshop-timer-','referent-workshop-gather-'].concat(dreams?['referent-workshop-dream-']:[]);
   try{Object.keys(localStorage).filter(k=>mine.some(p=>k.startsWith(p))&&(dreams||!k.startsWith('referent-workshop-dream-'))).forEach(k=>localStorage.removeItem(k))}catch(e){}
   for(const n of ['referent-workshop-look','referent-workshop-ft-look','referent-workshop-gather-letters','referent-workshop-flow-1-voice'].concat(dreams?['referent-workshop-dream']:[]))try{indexedDB.deleteDatabase(n)}catch(e){}
-  H={all:false,tester:false,m377:1};ftOn();if(H.ft)H.first=1;save();referentResearch.reset();ftFresh();drawSigns();ftLabel();$('tResetAsk').hidden=true;$('tReset').hidden=false;$('test').hidden=true;if(firstOn()){delete H.open;opening=false;$('ftPage').classList.remove('on');render();firstGo();return}window.referentHome()};
+  H={all:false,tester:false,m377:1};ftOn();if(H.ft)H.first=1;wsOpen();save();referentResearch.reset();ftFresh();drawSigns();ftLabel();$('tResetAsk').hidden=true;$('tReset').hidden=false;$('test').hidden=true;if(firstOn()){delete H.open;opening=false;$('ftPage').classList.remove('on');render();firstGo();return}window.referentHome()};
 $('tResetYes').onclick=()=>resetAll(false);$('tResetDreams').onclick=()=>resetAll(true);
 $('tMore').onclick=()=>{const b=$('tMoreBox');b.hidden=!b.hidden;$('tMore').setAttribute('aria-expanded',String(!b.hidden));$('tMore').textContent=b.hidden?'more settings':'fewer settings'};
 $('tKeep').onclick=()=>{$('tClose').click();$('ftKeep').click()};
@@ -809,7 +817,7 @@ function ftLabel(){$('tFT').textContent='field test: '+(FT()?'on, day '+(ftDay()
 const ftFresh=()=>{Object.values(frames).forEach(f=>f.remove());for(const k in frames)delete frames[k];ftDrawn=''}; /* the practices load again, so arrive reads the right journey */
 $('tFT').onclick=()=>{H.ft=!H.ft;if(H.ft&&!H.ftStart)H.ftStart=ftKey();save();ftFresh();drawSigns();ftLabel();ftCupLoad();render()};
 $('tFTNext').onclick=()=>{const t=new Date(ftNum(H.ftStart)*864e5);t.setUTCDate(t.getUTCDate()-1);H.ftStart=t.toISOString().slice(0,10);H.ftTest=1;save();ftFresh();ftLabel();render()}; /* one day on: the start moves a day back */
-$('tFTAgain').onclick=()=>{['ftStart','ftField','ftSprout','ftHeard','ftWait','ftFlow'].forEach(k=>delete H[k]);H.ftStart=ftKey();H.ftTest=1;H.first=1;save();try{localStorage.removeItem('referent-workshop-ft-arrive')}catch(e){}ftFresh();ftLabel();$('test').hidden=true;delete H.open;opening=false;render();firstGo()}; /* the field test only: the workshop's own progress is untouched */
+$('tFTAgain').onclick=()=>{if(WORKSHOP){H.weeks=1;H.all=H.tester=false} /* from the beginning, so its signs open week by week again */['ftStart','ftField','ftSprout','ftHeard','ftWait','ftFlow'].forEach(k=>delete H[k]);H.ftStart=ftKey();H.ftTest=1;H.first=1;save();try{localStorage.removeItem('referent-workshop-ft-arrive')}catch(e){}ftFresh();ftLabel();$('test').hidden=true;delete H.open;opening=false;render();firstGo()}; /* the field test only: the workshop's own progress is untouched */
 $('tFTCount').onclick=()=>{$('test').hidden=true;window.referentHome();setTimeout(()=>referentCountdown.preview(),700)}; /* to see it: a touch goes a step on; nothing is saved */
 ftLabel();ftCupLoad();if(FT()&&!H.open)try{referentIncenseFT.resume()}catch(e){}
 $('tOpening').onclick=()=>{H.opening=!H.opening;if(H.opening)delete H.opened;save();opLabel()};

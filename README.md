@@ -29,6 +29,8 @@ Before anything done with someone else, in wonder or in a flow, there's one prom
 
 In notice, iPhone can hand over a camera or a microphone that says it's on and sends nothing. The page watches for that and opens it again by itself. `node tools/check-notice.js` checks it, with the faults made up.
 
+On home, a practice's sign changes when it's done for the day, and turns solid, for good, when the practice is complete. The lines between the signs stay grey. `node tools/check-wheel.js` checks this, and that the workshop is all open.
+
 The Light Phone version lives in a separate repository.
 
 ## Two copies: the field copy and the workshop (Dec 23)
@@ -36,7 +38,7 @@ The Light Phone version lives in a separate repository.
 There are two copies of the app on the site, and they can be on different versions.
 
 - **The field copy**, `home/`, `flow/` and `dream/` (kevinpatrickfield-hub.github.io/referent-web/home/), is where real journeys are kept. It changes only when Kevin says a version is ready.
-- **The workshop**, `workshop/` (…/referent-web/workshop/home/), is where everything new is tried. It has its own saved data, its own icon (origin's sign, off-white on black), the name "origin" on the home screen, and "workshop" at the top right of its home page.
+- **The workshop**, `workshop/` (…/referent-web/workshop/home/), is where everything new is tried. It has its own saved data, its own icon (origin's sign, off-white on black), the name "origin" on the home screen, and "workshop" at the top right of its home page. Every sign is open there, in real time. To see them open week by week, as in the field test, turn "all open, real time" off in the test settings, or press "start over".
 
 **The rule for every change:**
 
