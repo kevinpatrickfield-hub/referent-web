@@ -251,7 +251,7 @@ const PHRASE={dream:'&nbsp;',flow:'weave the practices',arrive:'be for one momen
 const FIRST={
   arrive:{stage:0,text:['Hold the screen, then be still.'],tips:['Interrupted? Hold it again to stop. That moment won\'t count.']},
   begin:{stage:0,text:['Type an action. Hold it to begin. Then give it your undivided attention.','for example: chop wood · carry water · drink tea · take a walk · cloud gaze · stargaze'],tips:['Interrupted? Hold it again to start it over.']},
-  look:{stage:0,get text(){return FTO()?['Hold the screen to open a window, once today. Then briefly describe what you notice.','For example: \u201ca palm with wilting leaves on the desk.\u201d']:['Hold the screen to open a window. Then briefly describe what you notice.','For example: \u201ca palm with wilting leaves on the desk.\u201d']}, /* field test: one window a day (Kevin, Dec 24) */tips:['Begin with the thing itself. Leave out \'I see\'.']},
+  look:{stage:0,get text(){return FTO()?['Hold the screen to open a window, once today. Then answer briefly: what is this?','For example: \u201ca palm with wilting leaves on the desk.\u201d']:['Hold the screen to open a window. Then answer briefly: what is this?','For example: \u201ca palm with wilting leaves on the desk.\u201d']}, /* field test: one window a day (Kevin, Dec 24) */tips:['Begin with the thing itself. Leave out \'I see\'.']},
   rest:{stage:0,get text(){return FTO()?['Rest today, in one sit.','Hold the screen to begin.']:['Rest 12 minutes today, in one sit.','Hold the screen to begin.']}, /* field test: one sit, 12 minutes (Kevin, Dec 25) */tips:['Press and hold to stop early.']},
   name:{stage:0,text:['Hold the screen to begin. Name what comes up, a word or two at a time.','remembering · planning · imagining · seeing · hearing · feeling','<svg viewBox="0 0 340 10" style="width:100%;max-width:340px;margin:4px 0 0;display:block;overflow:visible"><rect x="0.5" y="0.5" width="222" height="9" fill="none" stroke="#f4dfba" stroke-dasharray="1 3"/><rect x="225" y="0" width="43" height="10" fill="#847866"/><rect x="270.5" y="0.5" width="27" height="9" fill="none" stroke="#464036"/></svg><span style="display:flex;flex-direction:column;gap:6px;margin:2px 0 14px;font-size:13px"><span style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 22 10" width="22" height="10" style="flex:none"><rect x="0.5" y="0.5" width="21" height="9" fill="none" stroke="#f4dfba" stroke-dasharray="1 3"/></svg>name 15m</span><span style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 22 10" width="22" height="10" style="flex:none"><rect x="0" y="0" width="22" height="10" fill="#847866"/></svg>your words back 3m, then deleted</span><span style="display:flex;align-items:center;gap:10px"><svg viewBox="0 0 22 10" width="22" height="10" style="flex:none"><rect x="0.5" y="0.5" width="21" height="9" fill="none" stroke="#696151"/></svg>rest 2m</span></span>','you can speak or write.'],tips:['Turn up your volume. A bell begins, a softer one marks every change, and two end it.']},
   get ask(){return DW1()?{stage:0,text:[DWT],tips:DWTIPS}:this.ask7},
@@ -260,7 +260,7 @@ const FIRST={
 /* the lesson text, stage by stage (Kevin, Dec 22: plain sentences for someone who has never seen the app: what to do, how
    often, and how it finishes). The practice only says which stage it's at. Nothing repeats on a page */
 const AR1='Hold the screen, then be still.',BE1='Type an action. Hold it to begin. Then give it your undivided attention.',BEX='for example: chop wood · carry water · drink tea · take a walk · cloud gaze · stargaze', /* Kevin, Dec 22: these six on the first page */
-  LO1='Hold the screen to open a window. Then briefly describe what you notice.',
+  LO1='Hold the screen to open a window. Then answer briefly: what is this?',
   AS1='Tap to choose one of the 7 practices, then hold the screen to begin.';
 const TEXT={
   arrive:{st:(()=>{const S=referentArriveStages,a=AR1+' Do this 3 times a day.';return [a,[a,'7 full days open become.'],[a,S[2]+' full days complete arrive.'],[a,S[2]+' full days complete arrive.'],['All '+S[2]+' days are complete.','Arrive whenever you like.']]})(),
@@ -295,7 +295,7 @@ function how(i){if(i==='k')return {stage:1,text:['A talk waits here every Sunday
   const stage=h?h.stage:0,T=TEXT[id];let st=T.st;
   if(typeof st==='function'){const m=h&&h.text&&String(h.text[0]).match(/‘([^’]+)’/);st=st(m?m[1]:null)}
   const t=st[Math.min(stage,st.length-1)];return {stage,text:Array.isArray(t)?t:[t],tips:typeof T.tips==='function'?T.tips(stage):T.tips}}
-const FLOWTIPS=['Set a start time at the top right for a countdown.','Interrupted? Do the same to end it.']; /* nothing repeats on a page (Kevin, Dec 21) */
+const FLOWTIPS=['Set a start time at the top right for a countdown. Tap it again to change it.','Tap cancel to back out before it starts.']; /* nothing repeats on a page (Kevin, Dec 21) */
 const seenKey=i=>'referent-home-seen-'+(IDS[i]||LESSONS[i][0]);
 function seen(i){try{const v=localStorage.getItem(seenKey(i));return v==null?null:+v}catch(e){return null}}
 /* an asterisk on a lesson with something new: a how-to not yet read, or changed since */
@@ -398,7 +398,7 @@ function LINE1(all,key){const W=340,G=3,sum=all.reduce((a,x)=>a+x[1],0),u=(W-G*(
 const ONE={
  arrive:{text:['Hold the screen, then be still.'],tips:['Turn up your volume to hear the bell. You can close your eyes.','Interrupted? Hold it again to stop.']},
  begin:{text:['Type an action. Hold it to begin.<br>Give it your undivided attention.'],tips:['chop wood · carry water · drink tea','Interrupted? Hold it again to start over.']},
- look:{text:['Hold the screen to open a window.<br>Briefly describe what you notice.'],tips:['Begin with the thing itself.','\u201ca palm with wilting leaves on the desk\u201d']},
+ look:{text:['Hold the screen to open a window.<br>Then answer briefly: what is this?'],tips:['Begin with the thing itself.','\u201ca palm with wilting leaves on the desk\u201d']},
  rest:{text:['Hold the screen, then allow everything to be as it is.'],tips:['Turn up your volume to hear the bell. You can close your eyes.','Hold again to stop early.']},
  /* the key is the instructions: each part of the bar, its minutes, and what to do in it */
  name:{text:[],bar:LINE1([['name',15],['listen',3],['rest',2]],[['name',15,'Drop in. When something arises, tap and name it in a few words. Drop in again.'],['listen',3,'Listen back. Remain open. Feel.'],['rest',2,'Rest.']]),

@@ -71,7 +71,7 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 /* the start, top right on the page and the schedule: "starts now" or "starts 4:20"; a tap opens the picker */
 .when{position:absolute;top:var(--st);right:0;height:54px;padding:0 20px;display:flex;align-items:center;font-size:14px;color:var(--info);cursor:pointer;z-index:4}
 .when b{font-weight:400;color:var(--ink);margin-left:6px}
-#pbegin{margin-top:24px;font-size:16px;color:var(--ink);min-height:22px}
+#cancel{background:none;border:0;font:inherit;font-size:16px;color:var(--info);padding:12px 24px;margin-top:4px;cursor:pointer;position:relative;z-index:5}#cancel[hidden]{display:none}
 #total{margin-top:22px;font-size:15px;color:var(--info)}
 #count{margin-top:6px;font-size:22px;letter-spacing:.04em;color:var(--ink);font-variant-numeric:tabular-nums;min-height:0}
 /* the schedule (Kevin, Dec 20): the times down the left, each sign with what it is and for how long */
@@ -205,7 +205,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
   <button class="ar" id="nxt" aria-label="the next flow"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M1.5 1.5L11.5 12L1.5 22.5" fill="none" stroke="#8e7f69" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div id="rseq"></div>
   <button id="chg">change</button>
-  <div id="pnow"><div id="pbegin"></div><div id="count"></div></div>
+  <div id="pnow"><div id="count"></div><button id="cancel" hidden>cancel</button></div>
 </div>
 <div id="sched" class="view">
   <div id="shead"><span id="sname"></span></div>
@@ -240,7 +240,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script>
 <script>
-const VERSION='0.43';
+const VERSION='0.44';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -387,7 +387,7 @@ if([st.run,st.day].some(x=>x&&x.f===8&&x.ord>=7&&x.ord<12)){const W=FLOWS[8];W.b
 {const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&r.ord===2){f.full=0;f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',7]];f.wn=['gaze','name','speak','echo','drift','ask','pour','gaze']}}
 {const r=st.run,f=r&&FLOWS[r.f];if(f&&f.n==='dissolve'&&!r.ord){f.full=0;f.b=[['wonder',7],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',28],['become',5],['wonder',30],['become',5],['wonder',42],['become',5],['wonder',30],['become',5],['wonder',7]];f.wn=['gaze','speak','echo','drift','ask','pour','name','gaze']}}
 st.pick=st.pick||{};           /* per flow: size, together, timeless */
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function save(){if(st.arm&&FLOWS[st.arm.f])st.arm.n=FLOWS[st.arm.f].n; /* its name, for the line on home */try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 const pick=i=>{const p=(st.pick[i]=st.pick[i]||{size:0,tog:0,tl:0});if(p.day==null)p.day=0;if(FLOWS[i].two&&!(p.tog>2))p.tog=1;return p};
 /* through the day (Kevin, Dec 21): the hold opens a 24-hour day; each hold after runs the next practice of the flow, whenever you come back; back to back runs them in a row */
 const DAY=24*3600e3;
@@ -426,15 +426,20 @@ const LEAD=15*60e3;
 const mmss=ms=>{const t=Math.ceil(ms/1e3),h=Math.floor(t/3600),m=Math.floor(t/60)%60,ss=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')};
 /* holding the wave with a start time set arms the flow: the countdown runs, the wave fills white over the last
    15 minutes, and at the time the flow begins by itself, with a chime. Holding again lets it go. Nothing is sent:
-   you have to show up (Kevin, Dec 20) */
+   you have to show up (Kevin, Dec 20). Cancel, under the countdown, lets it go with one tap (Kevin, Dec 27: "can I back out of that? I don't think I can");
+   its time stays set, so another hold brings it back. Home shows it too, as one line. An hour past its time, unopened, it's let go */
 const armed=()=>st.arm&&st.arm.f===cur?st.arm:null;
 function cdFill(){if(cur<0)return 0;const A=armed(),left=A?A.at-Date.now():1;
   const f=A?Math.max(0,Math.min(1,1-left/LEAD)):0;
   let h=0;try{h=goHold.p}catch(e){}if(!h)big('gobig','flow',f);return f}
+const away_=()=>{try{return EMBED&&parent.referentFlowHere&&!parent.referentFlowHere()}catch(e){return false}}; /* the app is on another page: a flow never starts unseen. Home opens it, or its line says ready */
+const disarm=()=>{st.arm=null;save();if(cur>=0){renderPage();whenTxt();$('count').textContent=''}};
+window.referentShown=()=>{if(running||$('make').classList.contains('on'))return;if(st.arm&&FLOWS[st.arm.f]){st.cur=st.arm.f;openFlow(st.arm.f)}}; /* opened while one is waiting: its page */
 let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
+  if(st.arm&&!running&&Date.now()-st.arm.at>36e5)disarm();
   const A=st.arm;
-  if(A&&!running&&A.at-Date.now()<=0){st.arm=null;save();cur=A.f;
-    const p=pick(cur);R={ord:14,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
+  if(A&&!running&&A.at-Date.now()<=0&&!away_()){st.arm=null;save();cur=A.f;
+    $('pick').classList.remove('on');const p=pick(cur);R={ord:14,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q};st.run=R;save();startRun(true);return}
   if(cur<0||!$('page').classList.contains('on'))return;
   cdFill();const a=armed();$('count').textContent=a?mmss(a.at-Date.now()):''};tickC();cdT=setInterval(tickC,250)}
 function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
@@ -494,7 +499,7 @@ function renderPage(){
   {const lb=labels(f,b),can=!!f.full&&!p.tog&&b.some((x,j)=>x[0]==='wonder'&&lb[j]&&lb[j]!=='gaze'&&FULL_ID[lb[j]]);let w=false;try{w=localStorage.getItem('referent-wonder-mode')==='write'}catch(e){}
    $('wm').style.display=can?'':'none';$('wm').querySelectorAll('span').forEach(e=>{e.classList.toggle('on',(e.dataset.m==='write')===w);e.onclick=()=>{try{localStorage.setItem('referent-wonder-mode',e.dataset.m)}catch(_){}renderPage()}})}
   $('who').style.visibility=f.sizes||f.b.some(x=>x[0]==='wonder')?'':'hidden';
-  const A=armed();$('pbegin').textContent=A?'begins '+clock(A.at):'';document.body.classList.toggle('armed',!!A); /* the start itself is said once, top right */
+  const A=armed();$('cancel').hidden=!A;document.body.classList.toggle('armed',!!A); /* the start itself is said once, top right */
   big('gobig','flow',0); /* the page's own sign to hold, flow's wave, not the first practice's (Kevin, Dec 20) */
   if(typeof cdFill==='function')cdFill();
   if(typeof under==='function')under(cur);
@@ -545,7 +550,7 @@ function planFull(){const f=FLOWS[R.f],{b:all}=blocks(f,R.size,R.tog),L=labels(f
 function plan(){if(isFull())return planFull();const f=FLOWS[R.f],{b:all}=blocks(f,R.size,R.tog);let t=R.t0;const L0=labels(f,all),b=R.only!=null?[all[R.only]]:all,L=R.only!=null?[L0[R.only]]:L0;return b.map((x,j)=>{const s={n:x[0],m:x[1],a:t,k:x[2]&&x[2].k||0,touch:!!(x[2]&&x[2].touch),lab:L[j],ask:x[2]&&x[2].ask||''};t=s.ask?(R.ans&&R.ans[j])||Math.max(t,Date.now()):t+x[1]*MIN;s.z=t;if(waits(b,j)&&!(R.sat&&R.sat[j])){s.wait=true;t=Math.max(t,Date.now())}else if(R.sat&&R.sat[j])t=R.sat[j];return s})} /* a question ends when it's answered, and what follows starts from there */
 function begin(){
   const p=pick(cur);
-  if(armed()){st.arm=null;save();renderPage();return}
+  if(armed()){disarm();return}
   if(p.day){let D=dayOn(cur);const n=blocks(FLOWS[cur],p.size,p.tog).b.length;
     if(!D){D=st.day={ord:14,f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
     const j=nextJ(D,n);if(j<0)return;R={ord:14,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
@@ -926,15 +931,15 @@ const whSet=(id,i)=>{$(id).scrollTop=i*60;whMark(id)};
 const whMark=id=>{const i=whIdx(id);[...$(id).children].forEach((e,j)=>e.classList.toggle('on',j===i+1))};
 ['hh','mm','ap'].forEach(id=>{$(id).addEventListener('scroll',()=>whMark(id));
   $(id).addEventListener('click',e=>{const j=[...$(id).children].indexOf(e.target);if(j>0&&j<=$(id).children.length-2)$(id).scrollTo({top:(j-1)*60,behavior:'smooth'})})});
-function openPick(){if(armed())return; /* armed: hold the wave to let it go first */
-  const p=pick(cur);let h,m;if(p.start)[h,m]=p.start.split(':').map(Number);
+/* while a flow is waiting, the same tap changes its time (Kevin, Dec 27): the countdown and home's line follow, and now starts it */
+function openPick(){const p=pick(cur),A=armed();let h,m;if(A){const d=new Date(A.at);h=d.getHours();m=d.getMinutes()}else if(p.start)[h,m]=p.start.split(':').map(Number);
   else{const d=new Date(Date.now()+15*60e3);h=d.getHours();m=Math.ceil(d.getMinutes()/5)*5;if(m===60){m=0;h=(h+1)%24}}
   $('pick').classList.add('on');requestAnimationFrame(()=>{whSet('hh',(h%12||12)-1);whSet('mm',Math.round(m/5)%12);whSet('ap',h>=12?1:0)})}
-$('when').onclick=openPick;
+$('when').onclick=openPick;$('cancel').onclick=disarm;
 const after=()=>{$('pick').classList.remove('on');save();if($('sched').classList.contains('on'))openSched();else renderPage();whenTxt()};
 $('pset').onclick=()=>{let h=whIdx('hh')+1;const m=whIdx('mm')*5,pm=whIdx('ap')===1;h=h%12+(pm?12:0);
-  const p=pick(cur),d=new Date();d.setHours(h,m,0,0);if(d.getTime()<Date.now()-60e3)d.setDate(d.getDate()+1);p.start=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');p.at=d.getTime();after()}; /* the next 4:20, today or tomorrow */
-$('pclr').onclick=()=>{const p=pick(cur);delete p.start;delete p.at;after()}; /* it shared an id with the page's own line, so now did nothing (Dec 25) */
+  const p=pick(cur),d=new Date();d.setHours(h,m,0,0);if(d.getTime()<Date.now()-60e3)d.setDate(d.getDate()+1);p.start=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');p.at=d.getTime();if(armed())st.arm.at=p.at;after();countdown()}; /* the next 4:20, today or tomorrow */
+$('pclr').onclick=()=>{const p=pick(cur),A=armed();delete p.start;delete p.at;if(A){A.at=Date.now();audio()}after();if(A)countdown()}; /* it shared an id with the page's own line, so now did nothing (Dec 25) */
 
 /* ---- corners ---- */
 $('out').innerHTML=S.svg('origin','#9f917a');
