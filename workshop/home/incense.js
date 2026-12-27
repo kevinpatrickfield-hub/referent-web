@@ -176,7 +176,7 @@ function phone(W,H,u,dy,ox){const h=$('home'),shell=$('incShell'),rim=$('incRim'
   /* the screen: home, bent to the glass. It goes to sleep as it's put down, and wakes as it's picked up */
   const m=P.rim*ease(far,0,.75),p=[[-w+m,half-m],[w-m,half-m],[w-m,-half+m],[-w+m,-half+m]].map(([a,b])=>to(a,b,T/2)).map(([x,y])=>[x*u+ox,y*u+dy]);const SW=innerWidth,SH=innerHeight;
   {const[[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=p,dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3,D=dx1*dy2-dx2*dy1,g=(dx3*dy2-dx2*dy3)/D,k=(dx1*dy3-dx3*dy1)/D;
-    h.style.transform=`matrix3d(${[(x1-x0+g*x1)/SW,(y1-y0+g*y1)/SW,0,g/SW,(x3-x0+k*x3)/SH,(y3-y0+k*y3)/SH,0,k/SH,0,0,1,0,x0,y0,0,1].map(v=>v.toFixed(8))}) translate(var(--fx,0px),var(--fy,0px)) scale(var(--k,1))`}
+    h.style.transform=`matrix3d(${[(x1-x0+g*x1)/SW,(y1-y0+g*y1)/SW,0,g/SW,(x3-x0+k*x3)/SH,(y3-y0+k*y3)/SH,0,k/SH,0,0,1,0,x0,y0,0,1].map(v=>v.toFixed(8))}) translate(var(--fx,0px),calc(var(--fy,0px) + var(--hy,0px))) scale(var(--k,1))`}
   h.style.opacity=1-ease(lay,.8,.985);h.style.visibility=lay>.99?'hidden':'';
 
   rim.innerHTML=lines(path(top)+'Z',1.9)+lines(path(ring(m,T/2,P.glass))+'Z',.9,(.5*ease(lay,0,.15)).toFixed(2));
