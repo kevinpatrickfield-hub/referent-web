@@ -38,6 +38,12 @@ const css=document.createElement('style');css.textContent=`
 #fdW textarea{position:absolute;left:30.5px;right:24px;top:calc(var(--fy,0px) / var(--k,1) + 96px);bottom:calc(var(--sh,844px) / var(--k,1) - var(--fy,0px) / var(--k,1) - var(--kr,413px) + 52px);min-height:60px;max-height:200px;background:none;border:0;outline:none;resize:none;color:#f4dfba;font-size:16px;line-height:1.5;font-family:inherit;padding:0;-webkit-user-select:text;user-select:text}
 #fdW textarea::placeholder{color:#4c4437}
 #fdW .acts{position:absolute;left:30.5px;right:24px;bottom:calc(var(--sh,844px) / var(--k,1) - var(--fy,0px) / var(--k,1) - var(--kr,413px) + 6px);top:auto;display:flex;gap:22px;align-items:center;font-size:14px}
+/* reflect dialed in (4.63, Kevin, Dec 27: the texts "a little bit cumbersome", the title higher, ask and note smaller). Only this page: its title sits just under the clock
+   and is a little smaller than the other pages', the cards are tighter, and ask and note are two-thirds their size, each still a full touch wide */
+#ftPage.lp.fr .t{margin-top:calc((var(--st,0px) + var(--dn,0px) + 28px - var(--fy,0px)) / var(--k,1) + 6px)!important;font-size:25px}#ftPage.lp.fr .t svg{zoom:.85} /* the sign shrinks with its name */
+#ftPage.fr #fdList{top:calc((var(--st,0px) + var(--dn,0px) + 28px - var(--fy,0px)) / var(--k,1) + 52px)!important;bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 124px)!important}
+#ftPage.fr #fdList h4{margin:16px 0 10px}#ftPage.fr #fdList .fe{font-size:13.3px;padding:10px 14px 10px 13px;margin:0 0 8px;border-radius:12px}#ftPage.fr #fdList .fe.my{padding-top:29px}#ftPage.fr #fdList .fe .an{margin-top:5px;padding-left:16px}#ftPage.fr #fdList .to{font-size:11px;padding-top:8px}
+#ftPage.fr #fdBar{bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 50px);gap:28px;font-size:12px}#ftPage.fr #fdBar button{padding:7px 10px;gap:4px}#ftPage.fr #fdBar i,#ftPage.fr #fdBar svg{width:26px!important;height:34px!important}
 html:not(.keys) #fdW .acts{bottom:14px}html:not(.keys) #fdW textarea{bottom:auto;height:170px}
 #fdW .acts .who{margin-right:auto;display:flex;gap:16px}#fdW .say{position:absolute;left:30.5px;right:24px;top:calc(var(--fy,0px) / var(--k,1) + 74px);font-size:12px;color:#8e7f69;text-align:left;min-height:16px}`;
 document.head.appendChild(css);
