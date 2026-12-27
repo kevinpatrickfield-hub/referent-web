@@ -45,6 +45,9 @@ body.picking #vShow{touch-action:none} /* the swipe is ours, not the page's */
 #wt{display:none;position:absolute;top:28px;left:26px;right:26px;height:84px;background:none;border:0;border-bottom:1px solid #4c4437;color:var(--ink);font:inherit;font-size:17px;line-height:1.4;resize:none;outline:none;caret-color:var(--ink);-webkit-user-select:text;user-select:text;z-index:2;text-align:center}
 #wt.on{display:block}
 #wshow{position:absolute;top:36px;left:30px;right:30px;text-align:center;color:var(--ink);font-size:19px;line-height:1.4;font-style:italic;opacity:0;transition:opacity .8s ease;pointer-events:none;z-index:2}#wshow.on{opacity:1}
+/* name, written (Dec 27): a line sent rises and dissolves; at the end each stands alone, where the question was, until a tap dissolves it too */
+.wgone{position:absolute;top:28px;left:26px;right:26px;text-align:center;font-size:17px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;max-height:84px;overflow:hidden;pointer-events:none;z-index:2;transition:opacity 1.4s ease,transform 1.4s ease}.wgone.out{opacity:0;transform:translateY(-14px)}
+#wshow.one{top:128px;font-size:21px;font-style:normal;overflow-wrap:anywhere;max-height:88px;overflow:hidden}#wshow.one.out{opacity:0;transform:translateY(-14px);transition:opacity 1.1s ease,transform 1.1s ease}#run.rd #q,#run.rd #viz{visibility:hidden!important}
 #pt{position:absolute;top:206px;left:44px;right:44px;line-height:1.4;white-space:pre-line;text-align:center;color:var(--info);font-size:13px}
 #pdots{position:absolute;bottom:calc(62px - var(--cy,0px)*.4);left:60px;right:60px;text-align:center;line-height:0;z-index:4;transition:opacity .6s}#pdots i{display:inline-block;width:20px;height:3px;border-radius:2px;background:#4c4437;margin:0 5px;vertical-align:middle}#pdots i.dn{background:var(--ink)}#pdots i.on{height:6px;width:28px}#pdots i.on:not(.dn){background:#8e7f69} /* the 7 as short marks, so they don't echo wonder's 3 dots (Kevin, Dec 20); the chosen one a little thicker */ /* bigger dots, a fainter, thinner ring (Kevin, Dec 20) */ /* the 7: done white, not yet an empty circle; the chosen one ringed, as today is on arrive's ring (Kevin, Dec 20) */body.busy #pdots{opacity:0}
 html.one body:not(.busy) #pick{opacity:1;pointer-events:none}html.one #pick{z-index:4}html.one #pm span{pointer-events:auto}html.one #pkb,html.one #pq,html.one #pdots,html.one #nmrow{pointer-events:none} /* the words stand above the hold's area, so they can be touched, and nothing else covers it: a hold works anywhere */ /* speak or write stays under the sign (Kevin, Dec 24) */
@@ -428,7 +431,7 @@ $('beginBtn').addEventListener('click',()=>{unlock();begin()});
 const devQuick=()=>{if(FLOW){if(QS_.has('quick'))return true;try{return !!top.referentFastFlows}catch(e){return false}} /* inside a flow it's as fast as the flow */try{const T=top;return T!==window&&!!T.referentTester&&!!(T.referentAllOn&&T.referentAllOn())}catch(e){return false}}; /* top: inside a flow, the app is two frames up */
 async function begin(){
   gapS=+cur.gap||0;seq=flatten(cur);idx=FLOW?Math.min(FROM,seq.length-1):0;toFlow({begin:1});startStep.first=true;startStep.n=0;running=true;buildDial();$('run').classList.add('on');
-  WR=writing(cur);writes=[];$('wt').value='';noMic=false;keepAt=0;if(!WR&&seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound)))){if(!await micOn(true))noMic=true;else if(!needsMic(seq[idx])){micOff();keepMic()}} /* already open for a first step that needs it: not opened twice */
+  WR=writing(cur);if(WR&&seq.some(s=>s.kind==='note')){const l=$('words').querySelector('[data-k=listen]');if(l)l.textContent='read'}writes=[];$('wt').value='';noMic=false;keepAt=0;if(!WR&&seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound)))){if(!await micOn(true))noMic=true;else if(!needsMic(seq[idx])){micOff();keepMic()}} /* already open for a first step that needs it: not opened twice */
   if(running){lookOn();startStep();requestAnimationFrame(frame)}}
 const needsMic=s=>(WR&&s.kind!=='gaze')?false:s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec||gapS>0||!!cur.sound));
 function showQ(r){const q=cur.qs?cur.qs[Math.min(r,cur.qs.length-1)]:(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').classList.toggle('long',q.length>40);$('q').classList.toggle('xlong',q.length>85);$('q').classList.toggle('xxlong',q.length>130)}
@@ -441,14 +444,22 @@ function wStep(s){const box=s.kind==='respond'||s.kind==='note';wt.classList.tog
   wt.enterKeyHint=s.kind==='note'||cur.sound?'done':'return';$('viz').style.visibility=box?'hidden':'';
   if(s.kind==='listen')wShow()}
 function wTake(){const v=wt.value.trim();wt.value='';return v}
-function wEnd(s){if(s.kind==='respond'&&s.rec){const v=wTake();if(v)writes.push(v)}else if(s.kind==='respond'||s.kind==='note'){const v=wTake();if(s.kind==='note'&&v)writes.push(v)}
+function wEnd(s){wsQ=[];wOne=null;$('run').classList.remove('rd'); /* what wasn't seen by the bell is gone */if(s.kind==='respond'&&s.rec){const v=wTake();if(v)writes.push(v)}else if(s.kind==='respond'||s.kind==='note'){const v=wTake();if(s.kind==='note'&&v)writes.push(v)}
   wt.classList.remove('on');try{wt.blur()}catch(e){}$('viz').style.visibility='';$('wshow').classList.remove('on')}
-function wShow(){const ws=writes;writes=[];if(!ws.length){$('sub').textContent='nothing was written';return}const s=seq[idx],per=cur.id==='dwell1'?tEnd-t0:Math.max(3000,Math.min(9000,(tEnd-t0)/ws.length));$('wshow').classList.toggle('all',cur.id==='dwell1');$('wshow').scrollTop=0; /* dwell: up to 5 minutes of writing stays for the whole of the listening, not 9 seconds */
+/* name: one line at a time, and only a tap goes on. Nothing brings one back; when they've all gone, what's left of the time is quiet */
+let wOne=null; /* the lines still to come, while they're being shown */
+function wNext(){const e=$('wshow'),t=wOne.shift();e.className='one';if(t==null){wOne=null;e.textContent='';return}e.textContent=t;void e.offsetWidth;e.classList.add('on')}
+document.addEventListener('pointerdown',e=>{const el=$('wshow');if(!running||!wOne||AW.on||e.target.closest('button,.ruq')||!el.classList.contains('on')||el.classList.contains('out'))return;
+  e.preventDefault();$('sub').textContent='\u00a0';el.classList.add('out');const mine=wOne;setTimeout(()=>{if(wOne===mine)wNext()},1150)});
+function wDissolve(v){const g=document.createElement('div');g.className='wgone';g.textContent=v;wt.after(g);void g.offsetWidth;g.classList.add('out');setTimeout(()=>g.remove(),1500)}
+function wShow(){const ws=writes;writes=[];if(!ws.length){$('sub').textContent='nothing was written';return}
+  if(seq.some(s=>s.kind==='note')){wOne=ws;$('run').classList.add('rd');$('sub').textContent='tap for the next';wNext();return}
+  $('wshow').classList.remove('one','out');const s=seq[idx],per=cur.id==='dwell1'?tEnd-t0:Math.max(3000,Math.min(9000,(tEnd-t0)/ws.length));$('wshow').classList.toggle('all',cur.id==='dwell1');$('wshow').scrollTop=0; /* dwell: up to 5 minutes of writing stays for the whole of the listening, not 9 seconds */
   const n=Date.now(),at=(ms,f)=>wsQ.push({at:n+ms,f});wsQ=[];ws.forEach((w,i)=>{at(i*per,()=>{$('wshow').textContent=w;$('wshow').classList.add('on')});at(i*per+per-900,()=>{$('wshow').classList.remove('on')})});
   at(ws.length*per,()=>{$('wshow').textContent=''})}
-function wForget(){wsQ=[];writes=[];wt.value='';wt.classList.remove('on');$('wshow').classList.remove('on');$('wshow').textContent='';$('viz').style.visibility=''}
+function wForget(){wsQ=[];wOne=null;writes=[];$('run').classList.remove('rd');wt.value='';wt.classList.remove('on');$('wshow').classList.remove('on');$('wshow').textContent='';$('viz').style.visibility=''}
 wt.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const s=running&&seq[idx];if(!s)return;
-  if(s.kind==='note'){e.preventDefault();const v=wTake();if(v){writes.push(v);$('sub').textContent='';}return} /* name: each word or two goes in, and the box is clear for the next */
+  if(s.kind==='note'){e.preventDefault();const v=wTake();if(v){writes.push(v);$('sub').textContent='';wDissolve(v);wt.placeholder=''}return} /* name: each word or two dissolves, and the box is clear for the next */
   if(cur.sound){e.preventDefault();if(wt.value.trim()&&!busy)advance()}}); /* ask: done answers, and goes on */
 wt.addEventListener('input',()=>{if(running&&cur.sound&&seq[idx].kind==='respond')heard=wt.value.trim()?SOUND_MS:0});
 wt.addEventListener('click',e=>e.stopPropagation());wt.addEventListener('pointerdown',e=>e.stopPropagation());

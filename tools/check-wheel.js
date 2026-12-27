@@ -1,5 +1,5 @@
 /* Checks home's wheel (4.68): every sign is open in the workshop, a fresh phone or one from before; "start over" and "all open, real time" off go back to opening
-   week by week; the field copy keeps its own schedule; a complete practice's sign turns solid and stays, and no line of the star lights.
+   week by week; the field copy keeps its own schedule; a sign changes when it's done for the day and opens again the next, complete or not, and no line of the star lights.
    Run from the repo root, with Playwright installed:
      python3 -m http.server 8765 &   then   node tools/check-wheel.js [http://localhost:8765]
    Set SHOTS to a folder to keep pictures. It exits 1 if anything fails. */
@@ -15,19 +15,20 @@ const BASEH={m377:1,m49:1,m69:1,opened:1,ft:true,ftField:1,ftSprout:1,ftStart:da
 let N;const load=async(copy,h,data)=>{N=copy==='src/home'?'referent-home':'referent-workshop',u=BASE+'/'+copy+'/';await p.goto(u);await p.evaluate(([N,h,d])=>{localStorage.clear();localStorage.setItem(N+'-vol','1');if(h)localStorage.setItem(N,JSON.stringify(h));for(const k in d)localStorage.setItem(k,JSON.stringify(d[k]))},[N,h,data||{}]);
   await p.goto(u);await p.waitForTimeout(1500);await p.evaluate(()=>{const h=document.getElementById('hint');if(h&&!h.hidden)h.click()});await p.waitForTimeout(3500)};
 const tap=async(id)=>{await p.evaluate(id=>document.getElementById(id).click(),id);await p.waitForTimeout(1500)};
-const W='workshop/home',look=()=>p.evaluate(N=>({dim:[...document.querySelectorAll('.sign.dim')].map(x=>x.dataset.id),whole:[...document.querySelectorAll('.sign.whole')].map(x=>x.dataset.id),today:[...document.querySelectorAll('.sign.today')].map(x=>x.dataset.id),
+const W='workshop/home',look=()=>p.evaluate(N=>({dim:[...document.querySelectorAll('.sign.dim')].map(x=>x.dataset.id),today:[...document.querySelectorAll('.sign.today')].map(x=>x.dataset.id),
   lines:[...new Set([...document.querySelectorAll('#centre [data-i]')].map(x=>getComputedStyle(x).fill))],row:['ftInc','ftCup'].filter(k=>document.getElementById(k).classList.contains('dim')),...(({open,tester})=>({open:open||'',tester:!!tester}))(JSON.parse(localStorage.getItem(N)))}),N);
 const shot=n=>SHOTS&&p.screenshot({path:`${SHOTS}/${n}.png`});const eq=(a,x)=>JSON.stringify(a)===JSON.stringify(x),GREY=['rgb(76, 68, 55)'];let s;
 await load(W,null);s=await look();ok('fresh workshop: all open, at home, real time',!s.dim.length&&!s.row.length&&!s.open&&!s.tester,s);await shot('fresh');
-await load(W,{...BASEH,all:false,tester:false},saved('referent-workshop',-3,-1,0));s=await look();ok('a workshop from before: all open',!s.dim.length&&!s.row.length&&!s.whole.length,s);await shot('open');
-await load(W,{...BASEH,all:false},saved('referent-workshop',-3,0,2));s=await look();ok('done today: four signs change, none solid',s.today.length===4&&!s.whole.length&&eq(s.lines,GREY),s);await shot('today');
-await load(W,{...BASEH,all:false},saved('referent-workshop',-8,-1,5));s=await look();ok('complete: the four turn solid, no line lights',s.whole.length===4&&eq(s.lines,GREY),s);
-ok('wonder is complete too, and flow is its plain wave',await p.evaluate(()=>['witness','flow'].every(k=>document.querySelector(`.sign[data-id="${k}"] .five`).innerHTML===(()=>{const t=document.createElement('div');t.innerHTML='<svg>'+referentSign.whole(k==='flow'?'flow':'witness','#f4dfba')+'</svg>';return t.firstChild.innerHTML})())));await shot('complete');
+await load(W,{...BASEH,all:false,tester:false},saved('referent-workshop',-3,-1,0));s=await look();ok('a workshop from before: all open',!s.dim.length&&!s.row.length,s);await shot('open');
+await load(W,{...BASEH,all:false},saved('referent-workshop',-3,0,2));s=await look();ok('done today: four signs change',s.today.length===4&&eq(s.lines,GREY),s);await shot('today');
+await load(W,{...BASEH,all:false},saved('referent-workshop',-8,-1,5));s=await look();ok('complete, not yet done today: open, no line lights',!s.today.length&&eq(s.lines,GREY),s);await shot('complete-open');
+await load(W,{...BASEH,all:false},saved('referent-workshop',-8,0,5));s=await look();ok('complete, and done today: closed, no line lights',s.today.length===4&&eq(s.lines,GREY),s);
+ok('wonder is full, and flow is its plain wave',await p.evaluate(()=>[['witness','witness'],['flow','flow']].every(([k,n])=>{const t=document.createElement('div');t.innerHTML='<svg>'+referentSign.prog(n,'#f4dfba',1)+'</svg>';return document.querySelector(`.sign[data-id="${k}"] .five`).innerHTML===t.firstChild.innerHTML})));await shot('complete-done');
 await tap('tReal');s=await look();ok('all open off: by the week again',s.dim.includes('begin')&&!s.dim.includes('arrive'),s);
 await p.reload();await p.waitForTimeout(2500);s=await look();ok('and it stays so when reopened',s.dim.includes('begin'),s);
 await tap('tReal');s=await look();ok('all open on',!s.dim.length&&!s.tester,s);
 await tap('tDev');await tap('tDev');s=await look();ok('unlock everything off: still all open, real time',!s.dim.length&&!s.tester,s);
-await tap('tResetDreams');await p.waitForTimeout(2500);s=await look();ok('reset: all open, nothing solid',!s.dim.length&&!s.whole.length&&!s.open,s);
+await tap('tResetDreams');await p.waitForTimeout(2500);s=await look();ok('reset: all open',!s.dim.length&&!s.open,s);
 await tap('tFTAgain');await p.waitForTimeout(2500);s=await look();ok('start over: the first opening, by the week',s.open==='arrive'&&s.dim.includes('begin'),s);
 await load('src/home',{...BASEH,all:false});s=await look();ok('the field copy keeps its schedule',eq(s.dim,['begin','look','rest','witness','flow']),s);
 await b.close();console.log(bad?bad+' failed':'all well');process.exit(bad?1:0)})()
