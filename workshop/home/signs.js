@@ -105,10 +105,9 @@ const PROG={
   wonder:(c,p)=>{const q=Math.min(1,p)*3;return [-31,0,31].map((x,i)=>{const f=Math.max(0,Math.min(1,q-i));return f>=1?D(c,x,0,10):OW(c,x,0,7.7,4.6) /* each ring fills only when its round is done (Kevin, Dec 24) */}).join('')},
   name:(c,p)=>{p=Math.max(0,Math.min(1,p));return NM(L(c,-NL,NH,NL,NH)+(p>=1?D(c,0,NC,NR+2.5):OW(c,0,NC,NR,5)+(p>0?D(c,0,NC,(NR+2.5)*p):'')))},
   witness:(c,p)=>`<path d="M-40 0C-24 -29 24 -29 40 0C24 29 -24 29 -40 0Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/><circle r="${EYE.iris}" style="fill:var(--paper,#000)"/>`+(p>0?D(c,0,0,EYE.pupil*Math.min(1,p)):''),
-  flow:(c,p)=>{const w=(k,n,x)=>`<path d="${WAVE}" stroke="${k}" stroke-width="${n}" stroke-linecap="round" stroke-linejoin="round" fill="none"${x||''}/>`;
-    return w(c,16)+(p>=1?'':w('var(--paper,#000)',7.5)+(p>0?w(c,7.6,` pathLength="100" stroke-dasharray="${(100*p).toFixed(1)} 200"`):''))}}; /* flow: the wave is hollow, as become's bars are, and fills from the left (Dec 27; it was drawn over a grey wave, which looked closed) */
+  flow:c=>P(c,WAVE)}; /* flow: always its plain wave, white once it's open. Nobody completes it in a day, and drawn hollow it looked like stream (Kevin, Dec 27) */
 /* a practice complete, for good (Kevin, Dec 27: "I would prefer that the symbols change when you complete them, not the line lighting up"): its sign turns solid and stays.
-   arrive, notice and know: a solid circle, square and triangle; become: its two bars come together; wonder: the pupil opens almost to the edge of the iris; flow: the wave is full */
+   arrive, notice and know: a solid circle, square and triangle; become: its two bars come together; wonder: the pupil opens almost to the edge of the iris; flow: never changes */
 const SOLID=(c,d)=>`<path d="${d}" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/>`;
 const WHOLE={
   arrive:c=>D(c,0,0,29.5),
@@ -116,7 +115,7 @@ const WHOLE={
   notice:c=>SOLID(c,'M-24 -24H24V24H-24Z'),
   know:c=>SOLID(c,'M'+TRV(35).map(([x,y])=>x.toFixed(2)+' '+y.toFixed(2)).join('L')+'Z'),
   witness:c=>PROG.witness(c,0)+D(c,0,0,16.4),
-  flow:c=>PROG.flow(c,1)};
+  flow:c=>PROG.flow(c)};
 /* mic(what): opens the microphone (Dec 23); a page that records asks through here rather than calling getUserMedia itself.
    A sit sets the phone's audio to 'playback', so its bell rings in silent mode. On iPhone that setting belongs to the whole
    app, not to one page, and while it holds, the microphone is refused (InvalidStateError) until the app is closed. So it is

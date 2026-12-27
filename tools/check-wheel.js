@@ -22,7 +22,7 @@ await load(W,null);s=await look();ok('fresh workshop: all open, at home, real ti
 await load(W,{...BASEH,all:false,tester:false},saved('referent-workshop',-3,-1,0));s=await look();ok('a workshop from before: all open',!s.dim.length&&!s.row.length&&!s.whole.length,s);await shot('open');
 await load(W,{...BASEH,all:false},saved('referent-workshop',-3,0,2));s=await look();ok('done today: four signs change, none solid',s.today.length===4&&!s.whole.length&&eq(s.lines,GREY),s);await shot('today');
 await load(W,{...BASEH,all:false},saved('referent-workshop',-8,-1,5));s=await look();ok('complete: the four turn solid, no line lights',s.whole.length===4&&eq(s.lines,GREY),s);
-ok('wonder and flow are complete too',await p.evaluate(()=>['witness','flow'].every(k=>document.querySelector(`.sign[data-id="${k}"] .five`).innerHTML===(()=>{const t=document.createElement('div');t.innerHTML='<svg>'+referentSign.whole(k==='flow'?'flow':'witness','#f4dfba')+'</svg>';return t.firstChild.innerHTML})())));await shot('complete');
+ok('wonder is complete too, and flow is its plain wave',await p.evaluate(()=>['witness','flow'].every(k=>document.querySelector(`.sign[data-id="${k}"] .five`).innerHTML===(()=>{const t=document.createElement('div');t.innerHTML='<svg>'+referentSign.whole(k==='flow'?'flow':'witness','#f4dfba')+'</svg>';return t.firstChild.innerHTML})())));await shot('complete');
 await tap('tReal');s=await look();ok('all open off: by the week again',s.dim.includes('begin')&&!s.dim.includes('arrive'),s);
 await p.reload();await p.waitForTimeout(2500);s=await look();ok('and it stays so when reopened',s.dim.includes('begin'),s);
 await tap('tReal');s=await look();ok('all open on',!s.dim.length&&!s.tester,s);

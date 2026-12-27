@@ -29,7 +29,7 @@ Before anything done with someone else, in wonder or in a flow, there's one prom
 
 In notice, iPhone can hand over a camera or a microphone that says it's on and sends nothing. The page watches for that and opens it again by itself. `node tools/check-notice.js` checks it, with the faults made up.
 
-On home, a practice's sign changes when it's done for the day, and turns solid, for good, when the practice is complete. The lines between the signs stay grey. `node tools/check-wheel.js` checks this, and that the workshop is all open.
+On home, a practice's sign changes when it's done for the day, and turns solid, for good, when the practice is complete. Flow's never changes. The lines between the signs stay grey. `node tools/check-wheel.js` checks this, and that the workshop is all open.
 
 The Light Phone version lives in a separate repository.
 
