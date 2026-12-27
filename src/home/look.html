@@ -148,14 +148,14 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
   <div class="stage" id="nStage" hidden>
     <div id="nPic"></div>
     <svg id="nArt" viewBox="0 0 360 413"><g id="nC" fill="none" stroke-linecap="round" stroke-linejoin="round"></g></svg>
-    <p id="nQ">say what is here.</p>
+    <p id="nQ">what is this?</p>
     <div id="nLine"><i></i></div>
     <svg id="nSpeak" viewBox="-50 -25 100 50" aria-hidden="true"></svg>
     <p id="nLen"></p>
     <p id="nHint"></p>
     <div id="nMode"><button id="nTalk">talk</button><button id="nType">type</button><button id="nSkipV" hidden>skip</button></div>
   </div>
-  <p class="ask" hidden>say what is here.</p>
+  <p class="ask" hidden>what is this?</p>
   <textarea id="nIn" maxlength="200" rows="3" autocomplete="off" autocapitalize="none" aria-label="a short note"></textarea>
   <div class="btns"><button id="nSkip">SKIP</button><button id="nKeep">KEEP</button></div>
 </section>
@@ -463,7 +463,7 @@ async function take(){
 }
 
 /* ---- the note: KEEP keeps the words; SKIP leaves none ---- */
-function openNotice(){$('nIn').value='';$('nIn').placeholder='write what is here.'; /* with no microphone the typing page showed nothing at all */$('notice').classList.remove('out','kept','voice','rec');$('notice').hidden=false;
+function openNotice(){$('nIn').value='';$('nIn').placeholder='what is this?'; /* with no microphone the typing page showed nothing at all */$('notice').classList.remove('out','kept','voice','rec');$('notice').hidden=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>$('notice').classList.add('on')));
   if(voiceOK())openVoice();else{HOMESIGN(true);$('nStage').hidden=true;$('nIn').hidden=false;setTimeout(()=>$('nIn').focus(),400)}}
 function closeNotice(keep){vWait=false;dropMic();
@@ -479,7 +479,7 @@ const VOICE_MAX=SAMPLE?CLIP*1000:20000 /* 21 clips of at most 20 s: a showing of
 const voiceOK=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder&&window.referentSign);
 let vRec=null,vStream=null,vMeter=null,vRaf=0,vT0=0,vSpoke=false,vQuiet=0,vChunks=[],vDone=null,vEnding=false,vTop=0;
 const mmss=ms=>{const t=Math.max(1,Math.round(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
-/* after the photo (Kevin, Dec 22): the window goes black and the words ask 'say what is here.'; you look up at the thing
+/* after the photo (Kevin, Dec 22): the window goes black and the words ask 'what is this?', the same every day (Kevin, Dec 27; it was 'say what is here.'); you look up at the thing
    itself, and nothing records until a tap. The photo isn't seen again until the gallery. A test switch keeps it on
    screen while speaking (referent-dev-photo), to compare. TAP_TO_SPEAK off would record straight away, as before */
 const SKIP=false; /* no skip (Kevin, Dec 25): talk or type. Someone with nothing to say leaves by origin's sign, and the picture is kept. true puts it back */
@@ -531,7 +531,7 @@ function endVoice(){if(vEnding||!vRec)return;vEnding=true;const said=vSpoke||vTo
   try{vRec.stop()}catch(e){const f=vDone;vDone=null;f&&f()}vRec=null;if(vStream){vStream.getTracks().forEach(t=>t.stop());vStream=null}}
 $('nSkipV').addEventListener('click',e=>{e.stopPropagation();if(vEnding)return;vWait=false;stopVoice(true);closeNotice(false)});
 $('nTalk').addEventListener('click',e=>{e.stopPropagation();if(vWait)startVoice()});
-$('nType').addEventListener('click',e=>{e.stopPropagation();if(vEnding)return;vWait=false;stopVoice(true);$('nStage').hidden=true;const t=$('nIn');t.placeholder='write what is here.';t.hidden=false;t.focus()});
+$('nType').addEventListener('click',e=>{e.stopPropagation();if(vEnding)return;vWait=false;stopVoice(true);$('nStage').hidden=true;const t=$('nIn');t.placeholder='what is this?';t.hidden=false;t.focus()});
 document.addEventListener('click',e=>{if($('notice').hidden||$('nStage').hidden||$('notice').classList.contains('kept')||e.target.closest('#nMode'))return;if(vRec&&performance.now()-vT0>700)endVoice()}); /* only the words choose; a double tap on talk doesn't end it */
 $('nKeep').hidden=true;$('nSkip').hidden=true; /* just the words and enter (Kevin, Dec 19) */$('nKeep').onclick=()=>closeNotice(true);
 $('nSkip').onclick=()=>closeNotice(false);
@@ -616,7 +616,7 @@ press($('again'),{ms:AGAIN_MS,wait:0,back:300,draw:p=>{againP=p;drawCorners($('a
 /* ---- the name goes home; the ? opens the pages ---- */
 /* the words never take you out; only the symbol does (Kevin, Dec 19) */
 const HOW=[['1 · Look','Each day, press and hold the screen, and the camera opens. Hold again: as the corners close in, the photo is taken.'],
-  ['2 · Notice','Then say what is here, in a few words.'],
+  ['2 · Notice','Then, in a few words: what is this?'],
   ['3 · Let it go',FT?'You won\'t see the photos. After 7 full days, they make a gallery.':'You won\'t see the photos. Every 7 full days make a gallery, and after 21 days all 3 open.'],
   ['4 · Watch','Play a gallery when you like. It plays through once, with what you said, and each window is deleted as it passes.']];
 const WHY='<div class="why"><h2>by design</h2><p><b>1 a day</b> — one time, one meeting.</p><p><b>unseen</b> — so you look at the world, not the picture.</p><p><b>3 days</b> — long enough to forget, and see again.</p></div>';
