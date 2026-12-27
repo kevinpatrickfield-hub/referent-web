@@ -29,6 +29,8 @@ const room=async(p,m)=>{const now=Date.now(),pl={sit:3e5,talk:6e5,ask:12e5,end:1
  await p.reload();await w(p,1500);
  await p.evaluate(async()=>{await referentDroplet.rehearse(true);referentDroplet.page()});await w(p,1500);
  await p.locator('#dr .jn').click();await w(p,1300);if(await p.locator('#dr .ring').count()){const b=await p.locator('#dr .ring').boundingBox();await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.mouse.down();await w(p,3300);await p.mouse.up()}};
+const times=async p=>{await p.route('http://localhost:8787/**',r=>r.fulfill({json:{now:Date.now(),ok:true,next:null,times:[{n:1,at:Date.now()+864e5,practice:'dwell',video:true,mine:true,set:true,word:'ab12',name:'anna',link:'https://meet.google.com/abc-defg-hij'}]},headers:{'access-control-allow-origin':'*'}}));
+ await p.evaluate(()=>{const k=Object.keys(localStorage).some(k=>k.startsWith('referent-workshop'))?'referent-workshop-pair':'referent-home-pair';localStorage.setItem(k,JSON.stringify({name:'kevin'}));referentFieldGo('droplet')});await w(p,1500);await p.locator('.ot .rw').click();await w(p,500)};
 /* back to rest: no page still thinks the keys are up */
 const rest=p=>p.evaluate(()=>{let d=[document];document.querySelectorAll('iframe').forEach(f=>d.push(f.contentDocument));return !d.some(x=>x.documentElement.classList.contains('keys')||x.documentElement.style.getPropertyValue('--kb'))});
 const S={
@@ -50,6 +52,9 @@ const S={
  /* how long the stick burns and the words at the foot of the paper are read from incense.js, so this can't fall behind them */
  'incense-paper':{run:async(_,p)=>{await p.evaluate(async()=>{const src=await(await fetch('incense.js')).text(),burn=+src.match(/SECONDS=(\d+)/)[1]*1e3;window.__foot=src.match(/BURN='([^']+)'/)[1];if(!window.referentFT())document.getElementById('tFT').click();for(let i=0;i<3;i++)localStorage.setItem((document.title.includes('workshop')?'referent-workshop':'referent-home')+'-incense-lit-q'+i,Date.now()-burn+1e3);document.getElementById('ftInc').click()});await w(p,13500);await p.locator('#incLift').tap();await w(p,2800);await p.touchscreen.tap(180,120)},keep:async p=>{await p.keyboard.type('cold water');await w(p,200);await p.touchscreen.tap(180,600);await w(p,1300);const a=await p.evaluate(()=>document.getElementById('incAsk').textContent);return a===await p.evaluate(()=>window.__foot)?await rest(p)||'still raised':a},see:['#incPage']},
  'witness-name':{run:async(_,p)=>{await p.evaluate(()=>referentWitnessVoice.open({word:'0123',at:Date.now(),practice:'dwell'},()=>{}));await w(p,900);await p.locator('#wv input').click()},see:['#wv input','#wv .go'],top:1},
+ /* a time with one other (times.js): your first name, then the Meet link, on the service's answer made up here */
+ 'times-name':{run:async(_,p)=>{await times(p);await p.locator('.ot [data-t=me]').click()},see:['.ot .q','.ot input','.ot .put','.ot .nt'],top:1},
+ 'times-link':{run:async(_,p)=>{await times(p);await p.locator('.ot [data-t=link]').click()},see:['.ot .q','.ot input','.ot .put','.ot .nt'],top:1},
  'droplet-word':{run:async(_,p)=>{await p.evaluate(()=>document.getElementById('tInvite').click());await w(p,1500);await p.locator('#dr input').click({force:true})},see:['#dr .wh','#dr input'],top:1},
 };
 (async()=>{const b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']});
