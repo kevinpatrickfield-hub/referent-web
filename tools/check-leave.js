@@ -16,7 +16,7 @@ const CASES={
   full:['dissolve',N=>({t0:N-30*MIN,ends:[N-18*MIN,N-12*MIN]})]};
 async function one(b,k){const [flow,mk,ask]=CASES[k];
   const c=await b.newContext({...devices[k==='become'?'iPhone SE':'iPhone 13'],permissions:['microphone']}),p=await c.newPage();p.on('pageerror',e=>ok(k+': no error on the page',false,e.message));
-  const seen=()=>f.evaluate(()=>({row:(e=>e?+getComputedStyle(e).opacity:.5)(document.querySelector('#rrow .past')),lines:new Set([...document.querySelectorAll('#rrow .s')].map(e=>Math.round(e.getBoundingClientRect().top))).size,words:document.querySelector('#rsit').textContent,ring:document.querySelectorAll('#rsit circle').length,bar:document.querySelectorAll('#rbar i').length,time:/^\d+:\d\d[ap]$/.test(document.querySelector('#dr b').textContent)&&+getComputedStyle(document.querySelector('#dr b')).opacity}));
+  const seen=()=>f.evaluate(()=>({order:+getComputedStyle(document.querySelector('#rrow')).opacity,row:(e=>e?+getComputedStyle(e).opacity:.5)(document.querySelector('#rrow .past')),lines:new Set([...document.querySelectorAll('#rrow .s')].map(e=>Math.round(e.getBoundingClientRect().top))).size,words:document.querySelector('#rsit').textContent,ring:document.querySelectorAll('#rsit circle').length,bar:document.querySelectorAll('#rbar i').length,time:/^\d+:\d\d[ap]$/.test(document.querySelector('#dr b').textContent)&&+getComputedStyle(document.querySelector('#dr b')).opacity}));
   const shot=async n=>SHOTS&&p.screenshot({path:`${SHOTS}/${k}-${n}.png`});
   await p.goto(BASE+(COPY?'/'+COPY:'')+'/home/');
   await p.evaluate(N=>{localStorage.clear();localStorage.setItem(N+'-vol','1');localStorage.setItem(N+'-research',JSON.stringify({asked:1}));localStorage.setItem(N,JSON.stringify({tester:true,all:true,m49:1,m69:1}))},NAME);
@@ -34,9 +34,9 @@ async function one(b,k){const [flow,mk,ask]=CASES[k];
   if(k!=='question'&&k!=='full')ok(k+': a bar once it has begun, none before',s.bar===(k==='waiting'?0:1),s);
   if(k==='become'||k==='waiting'){
     if(k==='become')ok('become: its name stays',/^stretch/.test(s.words),s);
-    await p.touchscreen.tap(150,250);await p.waitForTimeout(700);await shot('touched');s=await seen();ok(k+': a touch brings the rest back',s.row===1&&s.time===1,s);
+    await p.touchscreen.tap(150,250);await p.waitForTimeout(700);await shot('touched');s=await seen();ok(k+': a touch brings the time up, and the signs behind stay dim',s.order===1&&s.row===.5&&s.time===1,s);
     const o=await f.evaluate(()=>{const r=document.getElementById('rrow').getBoundingClientRect(),d=document.getElementById('dr').getBoundingClientRect();return [r.bottom,d.top]});ok(k+': the row clears the door',o[0]<=o[1],o);
-    await p.waitForTimeout(9300);s=await seen();ok(k+': and it goes by itself',s.row<.7,s)}
+    await p.waitForTimeout(9300);s=await seen();ok(k+': and it goes by itself, the row too once a practice has begun',s.row<.7&&s.order===(k==='waiting'?1:0),s)}
   const v=p.viewportSize(),door=()=>p.touchscreen.tap(v.width-26,v.height-26),on=()=>f.evaluate(()=>document.getElementById('lv').classList.contains('on'));
   await door();await p.waitForTimeout(700);await shot('leave');ok(k+': the door asks',await on());
   await f.tap('#lvNo');await p.waitForTimeout(700);ok(k+': stay goes on',!(await on())&&await f.evaluate(()=>running&&!!st.run));
