@@ -1,6 +1,6 @@
 // check-signs: every sign is drawn in one place, src/home/signs.js. This fails if a page draws one of them itself.
 // It looks, outside signs.js, for the shapes that make the signs: the eye, the field's blades, the droplet's petal,
-// ask's hook, note, Academy's petals, the wave, know's and notice's corners, name's line and ring.
+// ask's hook, note, Quale Collective's petals, the wave, know's and notice's corners, name's line and ring.
 //   node tools/check-signs.js        (exit code 1 on a sign drawn elsewhere)
 const fs=require('fs'),path=require('path');
 const ROOTS=['src/home','src/flow','src/dream'],SKIP=new Set(['signs.js']);

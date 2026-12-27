@@ -38,7 +38,7 @@ const css=document.createElement('style');css.textContent=`
 #fdW textarea{position:absolute;left:30.5px;right:24px;top:calc(var(--fy,0px) / var(--k,1) + 96px);bottom:calc(var(--sh,844px) / var(--k,1) - var(--fy,0px) / var(--k,1) - var(--kr,413px) + 52px);min-height:60px;max-height:200px;background:none;border:0;outline:none;resize:none;color:#f4dfba;font-size:16px;line-height:1.5;font-family:inherit;padding:0;-webkit-user-select:text;user-select:text}
 #fdW textarea::placeholder{color:#4c4437}
 #fdW .acts{position:absolute;left:30.5px;right:24px;bottom:calc(var(--sh,844px) / var(--k,1) - var(--fy,0px) / var(--k,1) - var(--kr,413px) + 6px);top:auto;display:flex;gap:22px;align-items:center;font-size:14px}
-/* reflect dialed in (Kevin, Dec 27: the texts "a little bit cumbersome", the title higher, ask and note smaller). Only this page: its title sits just under the clock
+/* reflect dialed in (4.63, Kevin, Dec 27: the texts "a little bit cumbersome", the title higher, ask and note smaller). Only this page: its title sits just under the clock
    and is a little smaller than the other pages', the cards are tighter, and ask and note are two-thirds their size, each still a full touch wide */
 #ftPage.lp.fr .t{margin-top:calc((var(--st,0px) + var(--dn,0px) + 28px - var(--fy,0px)) / var(--k,1) + 6px)!important;font-size:25px}#ftPage.lp.fr .t svg{zoom:.85} /* the sign shrinks with its name */
 #ftPage.fr #fdList{top:calc((var(--st,0px) + var(--dn,0px) + 28px - var(--fy,0px)) / var(--k,1) + 52px)!important;bottom:calc((var(--sh,844px) - var(--fy,0px)) / var(--k,1) * -1 + 413px + var(--sb,0px) / var(--k,1) + 124px)!important}
@@ -49,9 +49,9 @@ html:not(.keys) #fdW .acts{bottom:14px}html:not(.keys) #fdW textarea{bottom:auto
 document.head.appendChild(css);
 
 const weekOf=at=>{try{return Math.max(1,window.referentFTWeekOf(at))}catch(e){return 1}};
-/* the line of four under field's words (Kevin, Dec 24, sketch 2): the school first, a little apart, then droplets and stream (wonder is on the wheel since Dec 26),
+/* the line of four under field's words (Kevin, Dec 24, sketch 2): Quale Collective first, a little apart, then droplets and stream (wonder is on the wheel since Dec 26),
    each with its name. One line's thickness whatever the sign's size; the stream widest, but only a little, the eye and the flower about equal.
-   The school's name lives in one place: window.referentQAName (index.html) */
+   Its name lives in one place: window.referentQAName (index.html) */
 const C='#f4dfba',sv=(w,h,q,m)=>`<svg style="width:${(w*m).toFixed(1)}px;height:${(h*m).toFixed(1)}px" viewBox="${-w/2} ${-h/2} ${w} ${h}">${q}</svg>`;
 /* the stream here: shorter and taller than its sign elsewhere, deeper waves, the two lines further apart (Kevin, Dec 24) */
 const STREAMG=()=>{try{return window.referentSign.g('stream',C)}catch(e){return ''}}; /* one stream everywhere, the titles' (Dec 24) */
@@ -60,7 +60,7 @@ const DROP=()=>{try{return window.referentSign.g('droplet',C)}catch(e){return ''
 /* under stream's name "vote for the date", then its date; under the drop's, the next one (Kevin, Dec 25: "next to each of those in field"). White only while there's a vote you haven't given */
 function when(k){let x=null;try{x=k==='stream'?window.referentStream.when():k==='droplet'?window.referentDrop.when():null}catch(e){}return x?`<small${x.w?' class="ask"':''}>${esc(x.t.length>29?x.t.replace(/([a-z]{3})[a-z]*day,/,'$1,'):x.t)}</small>`:''} /* a long one, wednesday, february 24, 10:30am, says wed */
 function line(){const q=k=>{try{return window.referentFieldState(k)}catch(e){return true}};const n=window.referentQAName||'';
-  const R=[['reflect',sv(92,32,SAW(),.64),'reflect'] /* first (Kevin, Dec 24): ask a question and leave a note live behind it */,/* Quale Academy left field (Kevin, Dec 24: "a different thing"); its page stays, with nothing leading to it for now */['droplet',sv(50,70,DROP(),.6),'drop'],['stream',sv(80,50,STREAMG(),.725),'stream'] /* the droplet about as tall as the stream, with the same line (Kevin, Dec 24: "just too big"). The size is a style, since #ftPage's rule for every sign overrides a width attribute and had drawn all three in one box */];
+  const R=[['reflect',sv(92,32,SAW(),.64),'reflect'] /* first (Kevin, Dec 24): ask a question and leave a note live behind it */,/* Quale Collective left field (Kevin, Dec 24: "a different thing"); its page stays, with nothing leading to it for now */['droplet',sv(50,70,DROP(),.6),'drop'],['stream',sv(80,50,STREAMG(),.725),'stream'] /* the droplet about as tall as the stream, with the same line (Kevin, Dec 24: "just too big"). The size is a style, since #ftPage's rule for every sign overrides a width attribute and had drawn all three in one box */];
   return '<div class="fg">'+R.map(([k,g,t])=>`<button data-k="${k}" class="${k==='qa'?'qa ':''}${q(k)?'':'shut'}"><i>${g}</i><span>${esc(t)}${when(k)}</span></button>`).join('')+'</div>'}
 /* one entry on its card. Your own says who sees it, in the corner, and a touch on that changes it; everyone else's is always for everyone, so it says nothing.
    Kevin's answer is under it, further in, in italics (Kevin, Dec 24) */
