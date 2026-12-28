@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="guide-512.png?i=4">
 <style>
 /* field guide (Kevin, Dec 23-24): Kevin's own page, on the Mac, with the same map as the phone: incense, the cup, and field. Inside field:
-   reflect (questions and notes: guide-reflect.js), with one other (the times people have offered each other: guide-witness.js), droplet (putting the next one together: guide-droplet.js; leading it: guide-live.js), and stream (times for the retreat: guide-stream.js).
+   reflect (questions and notes: guide-reflect.js), with one other (the times people have offered each other: guide-witness.js), with yourself (gaze, speak and receive on this computer's own camera: guide-self.js), droplet (putting the next one together: guide-droplet.js; leading it: guide-live.js), and stream (times for the retreat: guide-stream.js).
    incense is what the group has offered to burn, each line with its day, and a way to hold it back (guide-incense.js). The cup is the weekly talk: 10 stages, one a week; each opens the page that records it.
    Recording: the cup fills while you speak and the water moves with your voice; then listen, go on, start over, or keep it for a Sunday.
    Everything is written to this computer as it is said, once a second, so a reload, a dropped connection or another take loses nothing.
@@ -35,16 +35,16 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 /* every page but home and recording: its sign, large, beside its name at the top left of one column (Kevin, Dec 24: larger header signs on the Mac).
    Words that describe are left out on purpose; field alone has a line */
 :root{--col:calc(900*var(--s))}
-#talks,#field,#reflect,#stream,#droplet,#witness,#incense{overflow:auto;padding:calc(64*var(--s)) 24px calc(110*var(--s))}
+#talks,#field,#reflect,#stream,#droplet,#witness,#self,#incense{overflow:auto;padding:calc(64*var(--s)) 24px calc(110*var(--s))}
 .hd{max-width:var(--col);margin:0 auto calc(52*var(--s));display:flex;flex-wrap:wrap;align-items:center;column-gap:calc(26*var(--s))}.hd svg{height:calc(116*var(--s))}.hd h1{margin:0;font-weight:400;font-size:calc(58*var(--s));line-height:1.2}.hd p{width:100%;font-style:italic;font-weight:300;font-size:calc(30*var(--s));margin-top:calc(10*var(--s))}
 /* home */
 #home{display:flex;align-items:center;justify-content:center;gap:calc(110*var(--s));padding-bottom:4vh}
 #home button.s{width:calc(260*var(--s));text-align:center;color:var(--ink);font-size:calc(36*var(--s));line-height:1.3}#home i{margin-bottom:calc(38*var(--s))}#home svg{height:calc(172*var(--s))}#home button.s span{display:block;font-size:calc(21*var(--s));color:var(--soft);margin-top:calc(8*var(--s));min-height:1.5em}
 #home [data-k=talks] svg{transform:translateY(8.7%)}#home [data-k=field] svg{transform:translateY(7.6%)} /* the cup and the field stand on the incense's line */
 #home button.s:disabled{cursor:default;color:var(--grey)}#home button.s:disabled svg{opacity:.45}#home button.s:disabled span{color:var(--dim)}
-/* field: the four, each its sign, its name, and what's waiting */
+/* field: the five, each its sign, its name, and what's waiting */
 .col{max-width:var(--col);margin:0 auto}
-.f{display:flex;align-items:center;width:100%;height:calc(124*var(--s));text-align:left;color:var(--ink);font-size:calc(34*var(--s))}.f i{width:calc(130*var(--s));flex:none}.f svg{height:calc(84*var(--s))}.f b{font-weight:400;width:calc(300*var(--s));margin-left:calc(34*var(--s))}.f span{font-size:calc(22*var(--s));color:var(--grey)}
+.f{display:flex;align-items:center;width:100%;height:calc(100*var(--s));text-align:left;color:var(--ink);font-size:calc(34*var(--s))}.f i{width:calc(130*var(--s));flex:none}.f svg{height:calc(84*var(--s))}.f b{font-weight:400;width:calc(300*var(--s));margin-left:calc(34*var(--s))}.f span{font-size:calc(22*var(--s));color:var(--grey)}
 .f:disabled{cursor:default;color:var(--grey)}.f:disabled svg{opacity:.45}.f:disabled span{color:var(--dim)}
 /* the cup: 12 stages, one a week, 6 over 6, each only its sign and its week. grey: nothing yet; white: recorded; filled in, as on home when a practice is done: set for a Sunday */
 #takes{overflow:auto;padding:max(7vh,48px) 24px 90px}#takes .list{max-width:calc(760*var(--s));margin:0 auto}
@@ -62,11 +62,11 @@ i.sg{display:flex;justify-content:center;align-items:center;font-style:normal}i.
 .pg{display:none}
 @media(max-width:620px){:root{--s:clamp(.5px,min(.16vw,.088dvh),.8px);--foot:calc(env(safe-area-inset-bottom,0px) + 58px);--col:100%}
 .bl,.br{font-size:16px;padding:12px 14px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}.bl{left:10px}.br{right:10px}.pg.on{display:block}
-#talks,#field,#reflect,#stream,#droplet,#witness,#incense,#takes{overflow:hidden;padding:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 40*var(--s) + 2.4dvh) 24px var(--foot)}section.tall{overflow-y:auto!important}
+#talks,#field,#reflect,#stream,#droplet,#witness,#self,#incense,#takes{overflow:hidden;padding:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 40*var(--s) + 2.4dvh) 24px var(--foot)}section.tall{overflow-y:auto!important}
 .hd{margin-bottom:calc(34*var(--s))}.hd svg{height:calc(96*var(--s))}.hd h1{font-size:calc(54*var(--s))}.hd p{font-size:max(17px,calc(28*var(--s)));margin-top:calc(6*var(--s))}
 #home{gap:0;padding:var(--safe-t,env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)}#home svg{height:min(92px,24vw)}#home i{margin-bottom:12px}#home button.s{width:30vw;max-width:118px}#home button.s span{font-size:13px;line-height:1.35;margin-top:0;min-height:2.7em}
 #talks.on{display:flex;flex-direction:column}#talks .hd{width:100%;flex:none;margin-bottom:calc(16*var(--s))}#talks .grid{flex:1;min-height:0;width:100%;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;row-gap:0}#talks .wk{font-size:max(13px,calc(23*var(--s)));display:flex;flex-direction:column;align-items:center;justify-content:center}#talks .wk i{margin-bottom:calc(14*var(--s));height:auto}#talks .wk svg{height:min(calc(84*var(--s)),7dvh)}
-.f{height:calc(126*var(--s));font-size:max(19px,calc(32*var(--s)))}.f i{width:calc(110*var(--s))}.f svg{height:calc(80*var(--s))}.f b{width:auto;flex:1;margin-left:calc(26*var(--s))}.f span{font-size:14px}
+.f{height:calc(112*var(--s));font-size:max(19px,calc(32*var(--s)))}.f i{width:calc(110*var(--s))}.f svg{height:calc(80*var(--s))}.f b{width:auto;flex:1;margin-left:calc(26*var(--s))}.f span{font-size:14px}
 #takes .row{flex-wrap:wrap;gap:2px 14px;font-size:17px}#takes .row span,#takes .row span button{font-size:15px}
 #rec .top svg{height:calc(72*var(--s))}#rec>p,#rec .acts{font-size:17px}#rec .time{font-size:30px}#rec .say{top:calc(var(--u) + 44px)}#rec .acts{top:calc(var(--u) + 78px)}#rec .acts button{padding:11px 16px}}
 /* the microphone's help page (signs.js) is drawn for the app; here it's on paper too */
@@ -87,6 +87,7 @@ const safeTop=()=>{if(window.parent!==window)return;const f=Math.max(screen.widt
 <section id="droplet"></section>
 <section id="live"></section>
 <section id="witness"></section>
+<section id="self"></section>
 <section id="incense"></section>
 <script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="voice.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
@@ -96,6 +97,7 @@ const safeTop=()=>{if(window.parent!==window)return;const f=Math.max(screen.widt
 <script>document.write('<script src="guide-droplet.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide-live.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide-witness.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
+<script>document.write('<script src="guide-self.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide-incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="guide.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 </body>
