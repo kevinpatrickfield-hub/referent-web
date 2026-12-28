@@ -161,9 +161,11 @@ const QS=['what is this?','who am I?','why am I here?','what do I desire?','who 
   'what are you afraid of losing?','what are you learning?',"what\u2019s hard right now?",'remembering · planning · imagining · seeing · hearing · feeling','free associate','what do you feel now?'];
 const S=(kind,min)=>({kind,min});
 /* drift and pour, minute by minute (Kevin, Dec 27, after a whole dissolve). Drift is a round of ten single minutes, three times: speak, hear it, say what's in the
-   body, silence, hear that, say what came to mind, hear it, the body once more, silence, hear that. Pour is 3 speaking and 2 silent. The numbers are only here
-   (and pour's in flow/index.html, for a flow that guides it itself) */
-const POUR=[3,2],BODY='what do you feel in the body?',MIND='what came to mind?',DRIFT=[['respond'],['listen'],['respond',BODY],['quiet',''],['listen',BODY],['respond',MIND],['listen',MIND],['respond',BODY],['quiet',''],['listen',BODY]].map(([k,q])=>q==null?S(k,1):Object.assign(S(k,1),{q}));
+   body, silence, hear that, say what came to mind, hear it, the body once more, silence, hear that. The numbers are only here
+   (and pour's in flow/index.html, for a flow that guides it itself).
+   Pour (Kevin, Dec 28: "you have to speak for an equivalent of 3 minutes, then however long that takes you, you have up until 6"): 3 minutes that count only while
+   you speak, in a round of 6. What's left of the 6 is silence, and at 6 the round is over either way */
+const POUR=[3,6],BODY='what do you feel in the body?',MIND='what came to mind?',DRIFT=[['respond'],['listen'],['respond',BODY],['quiet',''],['listen',BODY],['respond',MIND],['listen',MIND],['respond',BODY],['quiet',''],['listen',BODY]].map(([k,q])=>q==null?S(k,1):Object.assign(S(k,1),{q}));
 const P=(id,name,q,q2,rounds,steps,close,gap)=>({id,name,q,q2,rounds,steps,close:close||0,gap:gap||0});
 const SIX=QS[19];
 /* ask: 36 questions in three sets of 12, deepening (in the spirit of Aron's study, written for asking yourself); one set a sitting */
@@ -181,7 +183,7 @@ const DEFAULTS=[
   Object.assign(P('ask1','ask','','',24,[S('respond',1)]),{qs:Q24,open:1,sound:1}),
   Object.assign(P('ask2','ask · set 2','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[1]}),
   Object.assign(P('ask3','ask · set 3','','',12,[S('quiet',.5),S('respond',2)]),{qs:ASK[2]}),
-  P('stream','pour','','',30/(POUR[0]+POUR[1]),[S('respond',POUR[0]),S('quiet',POUR[1])]), /* no gap: pour runs on time alone and the microphone never opens, so 'nothing is recorded' holds (Kevin, Dec 22) */
+  Object.assign(P('stream','pour','','',30/POUR[1],[S('respond',POUR[0]),S('quiet',POUR[1]-POUR[0])]),{count:1}), /* count: the microphone only measures how loud it is, to know you're speaking. It records nothing, so 'nothing is recorded' holds (Kevin, Dec 22) */
   P('note','name',SIX,'',1,[S('note',20),S('listen',5),S('quiet',5)]),
   P('dwell1','speak','what is this?','',3,[S('respond',5),S('listen',5)]), /* dwell, in origin (Kevin, Dec 24): one question, three times: 5 minutes speaking, then the 5 played back once and deleted; what's left of the 5 is quiet. 30 minutes */
   P('name','name',SIX,'',1,[S('note',15),S('listen',3),S('quiet',2)]), /* name, in origin (Kevin, Dec 24): 20 minutes in all, as know's sit: 15 naming what comes up, a word at a time; 3 to see the words once; 2 of quiet */
@@ -206,7 +208,7 @@ if(!Array.isArray(list))list=clone(DEFAULTS);
 DEFAULTS.forEach(d=>{if(!list.some(p=>p.id===d.id))list.push(clone(d))});
 {const i=list.findIndex(p=>p.id==='name'&&p.steps&&p.steps[0]&&+p.steps[0].min===10);if(i>=0)list[i]=clone(DEFAULTS.find(d=>d.id==='name'))} /* name's first length (10 + 5) becomes 20 */
 {const i=list.findIndex(p=>p.id==='dwell1'&&p.steps&&p.steps[1]&&p.steps[1].kind==='quiet');if(i>=0)list[i]=clone(DEFAULTS.find(d=>d.id==='dwell1'))} /* dwell's rests became listening back (Kevin, Dec 24) */
-[['drift',p=>p.steps[0].min!==1||p.steps.length!==DRIFT.length],['stream',p=>p.steps[0].min!==POUR[0]||p.steps[1].min!==POUR[1]]].forEach(([id,was])=>{const i=list.findIndex(p=>p.id===id);if(i>=0&&(!list[i].steps||!list[i].steps[1]||was(list[i])))list[i]=clone(DEFAULTS.find(d=>d.id===id))}); /* their new minutes reach a saved list */
+[['drift',p=>p.steps[0].min!==1||p.steps.length!==DRIFT.length],['stream',p=>!p.count||p.steps[0].min!==POUR[0]||p.steps[1].min!==POUR[1]-POUR[0]]].forEach(([id,was])=>{const i=list.findIndex(p=>p.id===id);if(i>=0&&(!list[i].steps||!list[i].steps[1]||was(list[i])))list[i]=clone(DEFAULTS.find(d=>d.id===id))}); /* their new minutes reach a saved list */
 list.forEach(p=>{if(p.id==='stream')p.gap=0;if(p.id==='ask1')p.sound=1});
 ['ask1','askt'].forEach(id=>{const i=list.findIndex(p=>p.id===id),d=DEFAULTS.find(x=>x.id===id);if(i>=0&&!list[i].open)list[i]=clone(d)}); /* the 24 replace the 36 (Kevin, Dec 21) */  
 /* the new names reach a saved list, unless you renamed it yourself (Kevin, Dec 20): share is dwell, the stream is pour (follow stays follow, together), labeling and note are name */
@@ -250,7 +252,8 @@ function bars(p){const st=[...(gazeMin(p)?[S('gaze',gazeMin(p))]:[]),...(+p.pre?
 const MK='referent-wonder-mode';
 const canWrite=p=>NOW_P!=='witness'&&!!p&&p.id!=='gaze'&&!p.video;
 const writing=p=>{p=p||cur;if(!canWrite(p))return false;try{return localStorage.getItem(MK)==='write'}catch(e){return false}};
-function privacy(p){if(NOW_P==='name'||p.id==='dwell1')return ''; /* name and dwell: their about page's bar says what happens (Kevin, Dec 24) */if(writing(p)){const k=p.steps.map(x=>x.kind);if(p.sound)return 'answer in a word or a line.\nnothing is kept.';
+function privacy(p){if(NOW_P==='name'||p.id==='dwell1')return ''; /* name and dwell: their about page's bar says what happens (Kevin, Dec 24) */if(p.count)return writing(p)?'the time moves only while you write.\nnothing is kept.':'the time moves only while you speak.\nthe microphone hears, but records nothing.';
+  if(writing(p)){const k=p.steps.map(x=>x.kind);if(p.sound)return 'answer in a word or a line.\nnothing is kept.';
     if(k.includes('listen'))return 'you\u2019ll see your words once, then they\u2019re gone';if(k.includes('note'))return 'a word or two at a time, then done.\nyou\u2019ll see them once, then they\u2019re gone';return 'nothing is kept. no one will read this, not even you'}const k=p.steps.map(x=>x.kind),back=k.includes('listen'),two=k.includes('a')||k.includes('b'),speak=two||k.includes('respond')||k.includes('reflect');
   if(p.sound)return 'answer out loud. a word, a sound, a shout.\nthe microphone hears, but records nothing.';
   if(back)return p.video?'you\u2019ll see and hear yourself, then it\u2019s deleted':'you\u2019ll hear yourself, then it\u2019s deleted';
@@ -365,14 +368,14 @@ let gazeBlob=null,gazeURL='';
 let said=false,badAt=0,zeroAt=0,mended=0; /* said: something was recorded since the page opened */
 const dead=()=>!stream||stream.getAudioTracks().some(t=>t.readyState!=='live'||t.muted);
 async function reopen(){const s=seq[idx];badAt=zeroAt=0;mended=Date.now();if(noteT0)endNote();await (cur.skip&&s.kind==='respond'?cutEnd():stopRec());micOff();if(!running||seq[idx]!==s||!await micOn())return;if(!running||seq[idx]!==s){if(!running||!needsMic(seq[idx]))micOff();return}if(s.kind==='respond'&&s.rec&&!mr)startRec()}
-function watch(now){const s=seq[idx];if(devQuick()||WR||noMic||s.deaf||cur.video||!(s.rec||s.kind==='note')||now-t0<4000||tEnd-now<4000){badAt=zeroAt=0;return}
+function watch(now){const s=seq[idx];if(devQuick()||WR||noMic||s.deaf||cur.video||!(s.rec||s.kind==='note'||counts(s))||now-t0<4000||tEnd-now<4000){badAt=zeroAt=0;return}
   const bad=dead()||(s.rec&&(!mr||mr.state!=='recording'));if(!bad)badAt=0;else if(!badAt)badAt=now;
   if(!stream||!an||ac.state!=='running'||peak()>0)zeroAt=0;else if(!zeroAt)zeroAt=now;
   const mend=()=>{busy=true;reopen().finally(()=>{busy=false})},ZERO='the microphone hears nothing';
   /* only zeros could also be a very quiet room on a phone that cleans up the sound: opened again once in a turn, and then only said */
   if(!zeroAt&&$('sub').textContent===ZERO)$('sub').textContent='';if(zeroAt&&now-zeroAt>5000){if(!s.zero){s.zero=1;mend();return}if(now-zeroAt>8000)$('sub').textContent=ZERO}
   if(!badAt||now-badAt<2000)return;if(now-mended>15000){mend();return}
-  AW.say('Nothing is being recorded.','The time is waiting for you.','try again','go on without it',()=>{s.deaf=true})}
+  AW.say(cur.count?'The microphone stopped.':'Nothing is being recorded.','The time is waiting for you.','try again','go on without it',()=>{s.deaf=true})}
 const peak=()=>{an.getFloatTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v));return m};
 /* what should be playing back, and isn't: a tap starts it */
 let heardAt=0,heardT=0;
@@ -431,9 +434,9 @@ $('beginBtn').addEventListener('click',()=>{unlock();begin()});
 const devQuick=()=>{if(FLOW){if(QS_.has('quick'))return true;try{return !!top.referentFastFlows}catch(e){return false}} /* inside a flow it's as fast as the flow */try{const T=top;return T!==window&&!!T.referentTester&&!!(T.referentAllOn&&T.referentAllOn())}catch(e){return false}}; /* top: inside a flow, the app is two frames up */
 async function begin(){
   gapS=+cur.gap||0;seq=flatten(cur);idx=FLOW?Math.min(FROM,seq.length-1):0;toFlow({begin:1});startStep.first=true;startStep.n=0;running=true;buildDial();$('run').classList.add('on');
-  WR=writing(cur);if(WR&&seq.some(s=>s.kind==='note')){const l=$('words').querySelector('[data-k=listen]');if(l)l.textContent='read'}writes=[];$('wt').value='';noMic=false;keepAt=0;if(!WR&&seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound)))){if(!await micOn(true))noMic=true;else if(!needsMic(seq[idx])){micOff();keepMic()}} /* already open for a first step that needs it: not opened twice */
+  WR=writing(cur);if(WR&&seq.some(s=>s.kind==='note')){const l=$('words').querySelector('[data-k=listen]');if(l)l.textContent='read'}writes=[];$('wt').value='';noMic=false;keepAt=0;if(!WR&&seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound||cur.count)))){if(!await micOn(true))noMic=true;else if(!needsMic(seq[idx])){micOff();keepMic()}} /* already open for a first step that needs it: not opened twice */
   if(running){lookOn();startStep();requestAnimationFrame(frame)}}
-const needsMic=s=>(WR&&s.kind!=='gaze')?false:s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec||gapS>0||!!cur.sound));
+const needsMic=s=>(WR&&s.kind!=='gaze')?false:s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec||gapS>0||!!cur.sound||!!cur.count));
 function showQ(r){const q=cur.qs?cur.qs[Math.min(r,cur.qs.length-1)]:(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').classList.toggle('long',q.length>40);$('q').classList.toggle('xlong',q.length>85);$('q').classList.toggle('xxlong',q.length>130)}
 const RP=['say back what you heard, plainly','say how it made you feel'];
 /* writing: a box at the top, clear of the keyboard; what's written for a turn that plays back is held in memory, shown once, then dropped */
@@ -461,15 +464,15 @@ function wForget(){wsQ=[];wOne=null;writes=[];$('run').classList.remove('rd');wt
 wt.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const s=running&&seq[idx];if(!s)return;
   if(s.kind==='note'){e.preventDefault();const v=wTake();if(v){writes.push(v);$('sub').textContent='';wDissolve(v);wt.placeholder=''}return} /* name: each word or two dissolves, and the box is clear for the next */
   if(cur.sound){e.preventDefault();if(wt.value.trim()&&!busy)advance()}}); /* ask: done answers, and goes on */
-wt.addEventListener('input',()=>{if(running&&cur.sound&&seq[idx].kind==='respond')heard=wt.value.trim()?SOUND_MS:0});
+wt.addEventListener('input',()=>{if(running&&counts(seq[idx]))spokeAt=Date.now();if(running&&cur.sound&&seq[idx].kind==='respond')heard=wt.value.trim()?SOUND_MS:0});
 wt.addEventListener('click',e=>e.stopPropagation());wt.addEventListener('pointerdown',e=>e.stopPropagation());
-async function startStep(){const s=seq[idx];toFlow({step:idx});startStep.first=startStep.first&&startStep.n++===0;if(idx)chime();else if(!FLOW)rings(2); /* inside a flow, the flow rings where a practice begins and ends */showQ(s.r);if(s.q!=null){$('q').textContent=s.q;$('q').classList.toggle('long',s.q.length>40);$('q').classList.remove('xlong','xxlong')} /* a step with its own words */if(s.rf&&cur.rp!=null){$('q').textContent=RP[cur.rp];$('q').classList.remove('long','xlong','xxlong')}if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
+async function startStep(){const s=seq[idx],before=tEnd;toFlow({step:idx});startStep.first=startStep.first&&startStep.n++===0;if(idx)chime();else if(!FLOW)rings(2); /* inside a flow, the flow rings where a practice begins and ends */showQ(s.r);if(s.q!=null){$('q').textContent=s.q;$('q').classList.toggle('long',s.q.length>40);$('q').classList.remove('xlong','xxlong')} /* a step with its own words */if(s.rf&&cur.rp!=null){$('q').textContent=RP[cur.rp];$('q').classList.remove('long','xlong','xxlong')}if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
   if(startStep.first&&!noMic){const pv=privacy(cur);if(pv){$('sub').textContent=pv;setTimeout(()=>{if($('sub').textContent===pv)$('sub').textContent=''},7000)}}
   document.querySelectorAll('#words span').forEach(e=>e.classList.toggle('on',e.dataset.k===(s.w||s.kind)));
-  {const n=Date.now(),late=n-tEnd;t0=idx&&late>=0&&late<3000?tEnd:n} /* one step begins where the last one ended, so the moments between don't add up */tEnd=t0+(devQuick()?Math.max(1200,10000*(+s.min||0)/Math.max(.01,seq.reduce((a,x)=>a+(+x.min||0),0))):s.min*60000);if(s.kind==='quiet')tEnd+=carry;carry=0;if(s.kind==='respond')cutAny=false;lastTick=0;lastVoice=t0;heard=0;shoutT=0;clearInterval(tick);tick=setInterval(step,200);
+  {const n=Date.now(),late=n-tEnd;t0=idx&&late>=0&&late<3000?tEnd:n} /* one step begins where the last one ended, so the moments between don't add up */tEnd=t0+(counts(s)?roundMs():ms(s.min));if(cur.count&&s.kind==='quiet'&&before-t0>0&&before-t0<=roundMs())tEnd=before; /* pour: what's left of the round */spokenMs=spokeAt=sounds=0;if(s.kind==='quiet')tEnd+=carry;carry=0;if(s.kind==='respond')cutAny=false;lastTick=0;lastVoice=t0;heard=0;shoutT=0;clearInterval(tick);tick=setInterval(step,200);
   if(cur.video)showVid(s);
   if(WR)wStep(s);
-  if(needsMic(s)){if(!await micOn()){if(cur.sound)noMic=true}else if(running&&seq[idx]===s){if(s.kind==='gaze'){startRec(true);showVid(s)}else if(s.kind==='respond'&&s.rec)setTimeout(()=>{if(running&&!busy&&!AW.on&&seq[idx]===s)startRec()},Math.max(0,Math.min(bellAt+BELL_MS-Date.now(),(tEnd-t0)/2)))}} /* recorded once the bells have been heard */
+  if(needsMic(s)){if(!await micOn()){if(cur.sound||cur.count)noMic=true;if(cur.count)$('sub').textContent='the microphone isn\u2019t available. it goes by the clock'}else if(running&&seq[idx]===s){if(s.kind==='gaze'){startRec(true);showVid(s)}else if(s.kind==='respond'&&s.rec)setTimeout(()=>{if(running&&!busy&&!AW.on&&seq[idx]===s)startRec()},Math.max(0,Math.min(bellAt+BELL_MS-Date.now(),(tEnd-t0)/2)))}} /* recorded once the bells have been heard */
   else if(s.kind==='listen'&&!WR)listen()}
 /* video: the gaze is the mirror (live), then plays back, silent and looping, while you respond; listen back shows you responding */
 function showVid(s){vid.loop=false;vid.muted=true;
@@ -478,22 +481,32 @@ function showVid(s){vid.loop=false;vid.muted=true;
   else if(s.kind==='listen'){vid.srcObject=null;vid.muted=false;vid.classList.add('on')}
   else{vid.classList.remove('on');try{vid.pause()}catch(e){}}}
 let lastTick=0;
+/* pour's count: how much of this round has been spoken, in ms, and when a voice was last heard. A breath, or a pause between words, doesn't stop it: HOLD_MS.
+   Writing counts as you type. Without the microphone it goes by the clock */
+const HOLD_MS=1700,HOLD_W=5000,NUDGE_MS=6000,NUDGE='keep going';let spokenMs=0,spokeAt=0,sounds=0;
+const counts=s=>!!(cur&&cur.count&&s&&s.kind==='respond'),byClock=s=>devQuick()||!WR&&(noMic||!!s.deaf||!!stream&&!an);
+const ms=min=>devQuick()?Math.max(1200,10000*(+min||0)/Math.max(.01,seq.reduce((a,x)=>a+(+x.min||0),0))):min*60000; /* how long that many minutes last here */
+const roundMs=()=>cur.steps.reduce((a,x)=>a+ms(+x.min),0);
+function count(now){const s=seq[idx],on=byClock(s)||!!spokeAt&&now-spokeAt<(WR?HOLD_W:HOLD_MS);if(on&&lastTick)spokenMs+=Math.min(1000,now-lastTick);lastTick=now;fill(idx,spokenMs/ms(s.min));
+  const e=$('sub');if(on){if(e.textContent===NUDGE)e.textContent=''}else if(now-Math.max(spokeAt,t0)>NUDGE_MS&&!e.textContent.trim())e.textContent=NUDGE;
+  if(spokenMs>=ms(s.min)||now>=tEnd)advance()}
 const talking=()=>cur.talk&&seq[idx].kind==='respond'&&stream;
 function step(){if(!running||busy||AW.on)return;const now=Date.now();keepStep(now);watch(now);playWatch(now);if(busy)return;
   if(cur.sound&&seq[idx].kind==='respond'&&!devQuick()){lastTick=now;if(noMic){fill(idx,1);if(!seq[idx].cued){seq[idx].cued=1;$('sub').textContent='the microphone isn\u2019t available. tap to go on'}return}fill(idx,heard/SOUND_MS);if(heard>=SOUND_MS&&!seq[idx].cued){seq[idx].cued=1;$('sub').textContent='tap to go on'}return}
+  if(counts(seq[idx])){count(now);return}
   if(talking()&&lastTick&&now-lastVoice>1000){t0+=now-lastTick;tEnd+=now-lastTick}lastTick=now;fill(idx,(now-t0)/(tEnd-t0));
   if(noteT0&&noteOver(now))endNote();
   if(!cur.talk&&seq[idx].kind==='respond'&&gapS&&stream&&now-lastVoice>gapS*1000){stopEarly();return}
   if(now>=tEnd){if(!cur.open||seq[idx].kind==='quiet')advance();else if(!seq[idx].cued){seq[idx].cued=1;chime();$('sub').textContent='tap to go on'}}}
-async function advance(){busy=true;const s=seq[idx];fill(idx,1);noteT0=0;if(WR)wEnd(s);
+async function advance(){busy=true;const s=seq[idx];fill(idx,1);if(counts(s)&&seq[idx+1]&&seq[idx+1].kind==='quiet'&&tEnd-Date.now()<Math.min(3000,roundMs()/5))idx++; /* the whole round went by: no silence is left */noteT0=0;if(WR)wEnd(s);
   await (cur.skip&&s.kind==='respond'?cutEnd():stopRec());if(!seq[idx+1]||!needsMic(seq[idx+1])){const was=!!stream;micOff();if(was)keepMic()}if(s.kind==='listen')forget();
   busy=false;if(!running)return;idx++;if(idx>=seq.length)finish();else startStep()}
 /* leaving pauses the practice (Kevin, Dec 26; away.js): the clock, a recording, and what's being played back. A recording the
    phone ended meanwhile keeps what it had, and a new one carries on after it */
 let held=null;
-const FIVE=['share','dwell1','echo','drift','note','name','ask1']; /* speak, echo, drift, name and ask, alone: iPhone stops the microphone when the screen goes off, so these wait. The others go on, screen on or off */
+const FIVE=['share','dwell1','echo','drift','note','name','ask1','stream']; /* speak, echo, drift, name, ask and pour, alone: iPhone stops the microphone when the screen goes off, so these wait. The others go on, screen on or off */
 const AW=referentPause({running:()=>running&&FIVE.includes(cur.id),
-  shift:ms=>{t0+=ms;tEnd+=ms;lastVoice+=ms;lastTick=0;frame.t=0;cutT+=ms;wsQ.forEach(q=>{q.at+=ms});toFlow({away:ms})},
+  shift:ms=>{t0+=ms;tEnd+=ms;lastVoice+=ms;if(spokeAt)spokeAt+=ms;lastTick=0;frame.t=0;cutT+=ms;wsQ.forEach(q=>{q.at+=ms});toFlow({away:ms})},
   hold:()=>{hush();if(noteT0)endNote();held={rec:!!mr&&mr.state==='recording',play:listening&&(!player.paused||touchPl)};
     try{if(held.rec)mr.pause()}catch(e){}try{if(held.play)player.pause()}catch(e){}},
   go:async()=>{const h=held||{},s=seq[idx],mic=!!s&&!noMic&&!s.deaf&&needsMic(s);held=null;if(!running||!s)return;wake(true);
@@ -527,6 +540,7 @@ function frame(){if(!running)return;if(AW.on){requestAnimationFrame(frame);retur
    voiced=l>Math.max(VOICE,floor*3)?voiced+dt:Math.max(0,voiced-dt*.5);if(voiced>=450)lastVoice=now;  /* voice is well above the room's own noise, which a laptop mic often lifts */
    if(cur.sound&&s.kind==='respond'&&heard<SOUND_MS){const th=Math.max(VOICE,floor*3);shoutT=l>=SHOUT?shoutT+dt:0;if(shoutT>=SHOUT_MS)heard=SOUND_MS;else if(l>th)heard+=dt*Math.min(4,l/th/1.5)}
    if(noteT0&&l>Math.max(VOICE,floor*3)){const t=now-noteT0;if(noteA==null)noteA=t;noteZ=t;noteV+=dt}
+   if(counts(s)){sounds=l>Math.max(VOICE/2,floor*2.5)?Math.min(600,sounds+dt):Math.max(0,sounds-dt*.5);if(sounds>=300)spokeAt=now} /* a voice, even a quiet one, but not a tap */
    lvl=lvl*.7+Math.min(1,l0*12)*.3} /* the bells aren't your voice: they don't fill ask's ring, or count as speaking */
   /* cutting the pauses: cutStep, above */
   if(cur.skip&&mr&&!mr._g&&an&&s.kind==='respond')cutStep(s,level(),now,Math.min(100,now-(frame.c||now)));frame.c=now;
@@ -542,16 +556,16 @@ function frame(){if(!running)return;if(AW.on){requestAnimationFrame(frame);retur
 let tapped=false;
 /* drawn inside the eye, by the flow or by runlook.js: how much is left of your turn to speak, 1 to 0; nothing when it isn't one, or when it has no set length (ask, and name's taps) */
 const two=s=>/^[abc]$/.test(s.kind); /* a turn when there's someone else; ask's minute too, though only a tap goes on */
-const turnLeft=()=>{const s=running&&seq[idx];if(!s||!(two(s)||s.kind==='respond'&&!cur.sound&&!cur.open)||busy)return null;const n=AW.on?AW.at:Date.now();return Math.max(0,Math.min(1,(tEnd-n)/(tEnd-t0)))};if(FLOW)window.referentTurn=turnLeft;
+const turnLeft=()=>{const s=running&&seq[idx];if(!s||!(two(s)||s.kind==='respond'&&!cur.sound&&!cur.open)||busy)return null;if(counts(s))return Math.max(0,Math.min(1,1-spokenMs/ms(s.min)));const n=AW.on?AW.at:Date.now();return Math.max(0,Math.min(1,(tEnd-n)/(tEnd-t0)))};if(FLOW)window.referentTurn=turnLeft;
 /* on its own page: the eye, its name, the bar and the door (runlook.js) */
 let RU=null,doneAt=0;
-const goneIn=()=>{if(!running)return 1;const n=AW.on?AW.at:Date.now(),all=seq.reduce((a,s)=>a+s.min,0),s=seq[idx];if(!s)return 1;
+const goneIn=()=>{if(!running)return 1;const n=AW.on?AW.at:Date.now(),all=seq.reduce((a,s)=>a+s.min,0),s=seq[idx];if(!s)return 1;if(cur.count)return Math.min(1,(s.r+1-Math.max(0,tEnd-n)/roundMs())/cur.rounds);
   return (seq.slice(0,idx).reduce((a,x)=>a+x.min,0)+s.min*Math.max(0,Math.min(1,(n-t0)/Math.max(1,tEnd-t0))))/all};
 function lookOn(){if(FLOW||RU)return;doneAt=0;const d=document.documentElement,PAGE=NOW_P==='witness'||NOW_P==='wonder'&&!DWELL1?'wonder':'';
   d.classList.add('ow','fl');
   RU=referentRun({under:true,corner:PAGE,name:()=>NM(cur),ring:turnLeft,bar:goneIn,hide:()=>WR&&running,alone:()=>/^gaze/.test(cur.id)&&!seq.some(s=>s.q),
     pupil:()=>/^gaze/.test(cur.id)?goneIn():0,
-    end:()=>{if(cur.sound||cur.open)return 0;if(!running)return doneAt||(doneAt=Date.now());const n=AW.on?AW.at:Date.now(),per=(tEnd-t0)/Math.max(.001,seq[idx].min);return Date.now()+Math.max(0,tEnd-n)+seq.slice(idx+1).reduce((a,s)=>a+s.min*per,0)},
+    end:()=>{if(cur.sound||cur.open)return 0;if(!running)return doneAt||(doneAt=Date.now());const n=AW.on?AW.at:Date.now();if(cur.count)return Date.now()+Math.max(0,tEnd-n)+(cur.rounds-1-seq[idx].r)*roundMs();const per=(tEnd-t0)/Math.max(.001,seq[idx].min);return Date.now()+Math.max(0,tEnd-n)+seq.slice(idx+1).reduce((a,s)=>a+s.min*per,0)},
     asks:()=>running,leave:()=>{hush();stopAll()},
     place:p=>{const r=document.getElementById('stg').getBoundingClientRect(),k=r.width/360||1,y=v=>((v-r.top)/k).toFixed(1)+'px';d.style.setProperty('--fa',y(p.words));d.style.setProperty('--fh',((p.bar-14-p.words)/k).toFixed(1)+'px');d.style.setProperty('--fn',y(p.next));d.classList.toggle('fl2',!(WR&&running))}})}
 function lookOff(){if(!RU)return;RU.stop();RU=null;const d=document.documentElement;setTimeout(()=>{if(!RU)d.classList.remove('ow','fl','fl2')},0)}
@@ -601,6 +615,7 @@ const T3=(n,f)=>Array.from({length:n},f).flat(),ABC=['a','b','c'],FT_LEN3={
   followt:{rounds:1,q:'',q2:'',steps:[...ABC.map(k=>FQ(k,1,ALIVE)),...T3(6,(_,i)=>[FQ(ABC[i%3],2,FEEL),FQ(ABC[i%3],2,SAYS)]),...ABC.map(k=>FQ(k,1,ALIVE2))]}};
 const three=()=>{try{return NOW_P==='witness'&&JSON.parse(localStorage.getItem('referent-workshop-meet')).many===3}catch(e){return false}};
 const ftLen=p=>{if(FLOW&&p.id==='note'&&QS_.get('m')==='20')return Object.assign({},p,{steps:[S('note',15),S('listen',3),S('quiet',2)]}); /* in wave: name's own 20 minutes */
+  if(FLOW&&p.id==='stream'&&+QS_.get('m')){const m=+QS_.get('m'),n=Math.max(1,Math.round(m/POUR[1])),k=m/n/POUR[1];return Object.assign({},p,{rounds:n,steps:p.steps.map(x=>S(x.kind,x.min*k))})} /* as long as the flow has for it: 12 minutes in clear, 2 rounds */
   if(FT_LEN3[p.id]&&three())return Object.assign({},p,clone(FT_LEN3[p.id]));let ft=false;try{ft=!FLOW&&window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}if(NOW_P==='witness')ft=!FLOW;if(FLOW&&QS_.has('ft')){ft=true;if(p.id==='note')return Object.assign({},p,{steps:[S('note',25),S('listen',3),S('quiet',2)]})} /* ft: in a flow someone made, every wonder is 30 minutes (Kevin, Dec 26); name is 25 naming, 3 to see the words, 2 of quiet */return ft&&FT_LEN[p.id]&&(p.id!=='gaze'||NOW_P==='witness')?Object.assign({},p,clone(FT_LEN[p.id])):p};
 const PRAC=()=>IDS7.map(id=>list.find(p=>p.id===id)).filter(Boolean).map(vx).map(ftLen);
 const NAMES={sharet:'receive',dwell1:'speak',name:'name',gaze:'gaze',note:'name',stream:'pour',share:'speak',echo:'echo',drift:'drift',ask1:'ask',follow:'follow'}; /* together, pour is follow: the listener asks what's under that (Kevin, Dec 20) */ /* Kevin, Dec 20: share is dwell, labeling is name */

@@ -38,7 +38,7 @@ const flow=(n,tog,want,o={})=>({want,run:async p=>{await p.goto(AT+'/flow/index.
 const S={
  dwell:practice('wonder','dwell1','2 c c c c c 2',30000),
  name:practice('name','name','2 c c 2',30000),
- pour:practice('wonder','stream','2 '+'c '.repeat(11)+'2',30000),
+ pour:practice('wonder','stream','2 '+'c '.repeat(9)+'2',30000),
  gaze:practice('wonder','gaze','2 2',30000),
  drift:practice('wonder','drift','2 '+'c '.repeat(29)+'2',60000),
  /* arrive and know keep their names to themselves, so these two are held with a finger */
@@ -53,7 +53,7 @@ const S={
  'wave-two':flow('wave',1,'3 '+'2 '.repeat(11)+'c c c c c 2 2 3'),
  'wave-three':flow('wave',3,'3 '+'2 '.repeat(11)+'c c c c c c c c c c 2 2 3'),
  'wave-four':flow('wave',4,'3 '+'2 '.repeat(11)+'c '.repeat(13)+'2 2 3'),
- 'clear-alone':flow('clear',0,'3 '+'2 '.repeat(6)+'2 c c c 2 2 2 2 2 2 c c c 2 2 2 2 2 2 c c c 2 2 3'),
+ 'clear-alone':flow('clear',0,'3 '+'2 2 2 2 2 c c c '.repeat(3)+'2 3'),
  'clear-two':flow('clear',1,'3 '+'2 '.repeat(6)+'2 c c c 2 2 2 2 2 2 c c c 2 2 2 2 2 2 c c c 2 2 3'),
  'dissolve-three':flow('dissolve',3,'3 '+'2 '.repeat(9)+'c '.repeat(11)+'2 2 2 2 '+'c '.repeat(11)+'2 2 2 2 '+'c '.repeat(23)+'2 2 2 2 '+'c '.repeat(7)+'2 2 2 2 '+'c '.repeat(11)+'2 2 2 2 3'),
  wander:flow('wander',0,'3 2 2 2 2 2 3'),
