@@ -9,6 +9,8 @@ then by everyone if it's shared; in the workshop it's played to everyone, with t
 any question you type. Kevin's talk stays open until 8pm that day. The talk and the typed questions are deleted after 24 hours.
 The weekly talk, in the cup, is recorded ahead: the app asks the service for it, and sends nothing about you or whether you've heard it.
 
+In the field guide, with yourself uses the laptop's camera and microphone: you gaze at yourself, speak while that gaze plays back, then watch and hear the one who spoke. Both recordings are only in the page's memory, never saved or sent, and go when they're let go of or the page is closed (`src/home/guide-self.js`). `node tools/check-self.js` checks it.
+
 On stream's page, voting on a time for the retreat sends which times you tapped, with your phone's random id and no name. Everyone, Kevin too, sees only how many can come.
 
 There are no notifications, with one exception that has to be asked for: someone who has said they can come to a stream or a drop can choose to get a note. For stream there's one
