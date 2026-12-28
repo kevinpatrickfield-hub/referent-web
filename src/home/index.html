@@ -77,6 +77,11 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 /* test settings: hold the corner name 5 s */
 /* a flow waiting to begin (Kevin, Dec 27): one line, top centre; under the drop's line when that's there too */
 #flT{position:fixed;left:50%;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 46px);transform:translateX(-50%);z-index:4;font:inherit;font-size:14px;color:#8e7f69;background:none;border:0;padding:12px 18px;white-space:nowrap;cursor:pointer;transition:opacity .6s ease}#flT[hidden]{display:none}
+/* in the morning, a dream can be told from home (Dec 28): the same line, under a waiting flow or drop */
+#dmT{position:fixed;left:50%;top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 46px);transform:translateX(-50%);z-index:4;font:inherit;font-size:14px;color:#8e7f69;background:none;border:0;padding:12px 18px;white-space:nowrap;cursor:pointer;transition:opacity .6s ease}
+body:has(#flT:not([hidden])) #dmT,body:not(.ft):has(#drT:not([hidden]):not(.corner)) #dmT{top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 80px)}
+body:not(.ft):has(#drT:not([hidden]):not(.corner)):has(#flT:not([hidden])) #dmT{top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 114px)}
+body:has(#home.away) #dmT,body:has(#dr.on) #dmT,body:has(#test:not([hidden])) #dmT,body:has(#rsf.on) #dmT,body:has(#black.on) #dmT,body.incOn #dmT,body.nighting #dmT{opacity:0;pointer-events:none}
 body:not(.ft):has(#drT:not([hidden]):not(.corner)) #flT{top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 80px)}
 body:has(#home.away) #flT,body:has(#dr.on) #flT,body:has(#test:not([hidden])) #flT,body:has(#rsf.on) #flT,body:has(#black.on) #flT,body.incOn #flT{opacity:0;pointer-events:none}
 #wsTag{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);top:calc(var(--safe-t,env(safe-area-inset-top,0px)) + 12px);font-size:15px;letter-spacing:.04em;color:#f4dfba;pointer-events:none;z-index:5}
@@ -138,6 +143,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
         <button id="tDreamOpen">open dream</button>
         <button id="tDreamNight"></button>
         <span class="nm tSamH">sample gallery</span><span><button class="tSam" data-c="7">7 s</button> <button class="tSam" data-c="10">10 s</button> <button class="tSam" data-c="20">20 s</button></span>
+        <span class="h" id="tStopped" hidden></span>
         <div id="tVers"></div>
       </div>
       <button id="tKeep">save · restore</button> <!-- also here (Dec 24): on a brand new copy, field, where it lives, can't be reached yet -->
@@ -153,7 +159,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <nav id="tbar" aria-label="tester"></nav>
 <button id="dev" aria-label="developer settings">dev</button>
 <div id="build"></div>
-<button id="flT" hidden></button>
+<button id="flT" hidden></button><button id="dmT" hidden>tell a dream</button>
 <div id="hint" hidden role="dialog"></div>
 
 <script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
@@ -175,7 +181,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.76',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.77',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-home';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -891,6 +897,18 @@ function flowLine(){const e=$('flT'),A=(read('referent-flow-1')||{}).arm,l=A?A.a
   if(e.textContent!==t)e.textContent=t;e.hidden=false;
   if(l<=0&&l>-5e3&&!H.open&&!document.hidden){const r=e.getBoundingClientRect();if(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===e)open(FLOW)}} /* only if nothing lies over home */
 $('flT').onclick=()=>open(FLOW);setInterval(flowLine,1000);flowLine();document.addEventListener('visibilitychange',()=>{if(!document.hidden)flowLine()});
+/* tell a dream, from 5am until noon, until one has been told that morning (Dec 28: Kevin woke with a dream and found no way to record it, not having held the center the night before).
+   Only for someone who has already found dream's door, so it stays hidden from everyone else */
+function dreamLine(){const h=new Date().getHours(),ds=((read('referent-dream-1')||{}).dreams||[]).filter(d=>!d.pretend&&!d.test),five=new Date().setHours(5,0,0,0);
+  $('dmT').hidden=!(h>=5&&h<12&&window.referentDreamOpen()&&((H.dm||{}).read||ds.length)&&!ds.some(d=>d.at>=five))}
+$('dmT').onclick=()=>{if(H.open||night.busy())return;try{frames.dream&&frames.dream.contentWindow.audio()}catch(e){}intoDream('openTell')};
+setInterval(dreamLine,2000);dreamLine();document.addEventListener('visibilitychange',()=>{if(!document.hidden)dreamLine()});
+/* where the app was if the phone stops it (Dec 28: Kevin's screen went all white). While it's on the screen it notes the page every few seconds; leaving clears the note.
+   A note still there at the next opening means it stopped in the middle, and the test settings say where and when. It stays on this phone */
+{const K1='referent-home-live',K2='referent-home-stopped',put=(k,v)=>{try{v?localStorage.setItem(k,JSON.stringify(v)):localStorage.removeItem(k)}catch(e){}},was=read(K1);if(was)put(K2,was);
+  const note=()=>put(K1,document.hidden?null:{at:Date.now(),v:VERSION,on:H.open||'home',frames:Object.keys(frames).length});note();setInterval(()=>{if(!document.hidden)note()},3000);
+  document.addEventListener('visibilitychange',note);addEventListener('pagehide',()=>put(K1,null));
+  const s=read(K2);if(s){$('tStopped').textContent=`last stopped: ${s.on}, ${new Date(s.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}, v${s.v}, ${s.frames} pages open`;$('tStopped').hidden=false}}
 if(H.open){const a=byId(H.open);if(a&&a.page&&(a===ORIENT||a===OPENP||a===DREAMP||a===GATHERP||lit(a))){opening=false;open(a)}} /* a running flow carries on after a reload, as a sit does */
 /* updates wait for a fresh open (Kevin, Dec 22: a reload on the way home flashed in front of him): on launch, or on coming back after the app has been away a long while */
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}render();if(hiddenAt&&Date.now()-hiddenAt>30*60e3)checkUpdate();hiddenAt=0});
