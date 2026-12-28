@@ -796,7 +796,7 @@ function ftPlace(){try{ftLayout()}catch(e){}}
 const ftFullH=()=>{const h=FIT?FIT.H:innerHeight,sh=screen.height,sw=screen.width;
   return navigator.standalone&&innerWidth===Math.min(sw,sh)&&Math.max(sw,sh)>h&&Math.max(sw,sh)-h<=80?Math.max(sw,sh):h};
 window.referentFullH=ftFullH;
-const FT_UP=.047; /* with the top empty, the wheel stands a little above the middle, about halfway between the top of the screen and the row (Dec 26); 0 puts the star back in the middle */
+const FT_UP=.066; /* with the top empty, the wheel stands a little above the middle, with the same space above the circle, below the clock, as between become and the row (Dec 26; Kevin, Dec 28: "lift up the center a little"; it was .047); 0 puts the star back in the middle */
 /* measured with home flat: while incense has the phone out on the table, home is bent to its glass, and measuring it there put the row below the phone (Kevin, Dec 27) */
 function ftLayout(){const h=$('home'),bent=h.style.transform;h.style.transform='';try{ftMeasure()}finally{h.style.transform=bent}}
 function ftMeasure(){const de=document.documentElement.style,r=$('ftRow');
