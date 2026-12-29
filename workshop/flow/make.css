@@ -19,7 +19,7 @@
 /* the last page of flow */
 #lnm{position:absolute;left:76px;right:76px;top:var(--ny,66vh);background:none;border:0;color:var(--ink);font:inherit;font-size:28px;line-height:36px;cursor:pointer}
 html.emb #lnm{font-size:calc(26px*var(--fk1,1));line-height:calc(34px*var(--fk1,1))}
-#chg{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--sb);height:54px;padding:0 24px;z-index:4;background:none;border:0;color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
+#chg{position:absolute;left:0;top:var(--st);height:54px;padding:0 20px;z-index:4;background:none;border:0;color:var(--ink);font:inherit;font-size:14px;cursor:pointer} /* top left, across from when it starts (Kevin, Dec 29), until flows have an order */
 body.armed #chg{visibility:hidden}
 /* the maker */
 body.making #name{color:var(--ink);font-size:16px}

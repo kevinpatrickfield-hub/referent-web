@@ -74,7 +74,7 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #cancel{background:none;border:0;font:inherit;font-size:16px;color:var(--info);padding:12px 24px;margin-top:4px;cursor:pointer;position:relative;z-index:5}#cancel[hidden]{display:none}
 #total{margin-top:22px;font-size:15px;color:var(--info)}
 #count{margin-top:6px;font-size:22px;letter-spacing:.04em;color:var(--ink);font-variant-numeric:tabular-nums;min-height:0}
-/* the schedule (Kevin, Dec 20): the times down the left, each sign with what it is and for how long */
+/* about a flow, from its signs: its line, its choices, when it starts and is over, and each sign with what it is and for how long */
 #sched{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 40px) 26px calc(var(--sb) + 90px)}
 #shead{display:flex;align-items:baseline;margin-bottom:18px;padding-right:110px}#sname{font-size:20px;cursor:pointer;padding:6px 10px 6px 0}#sname b{font-weight:400;color:var(--info);margin-right:10px}
 /* the picker: three wheels, hours, minutes by 5, am/pm (Kevin, Dec 20: not the iPhone's own) */
@@ -91,11 +91,10 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #pbtn{display:flex;gap:44px;margin-top:34px;font-size:16px}
 #pbtn span{cursor:pointer;padding:8px 4px;color:var(--info)}#pbtn #pset{color:var(--ink);border-bottom:1px solid var(--ink)}
 .sr{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid #151515}
-.sr .tm{width:56px;flex:none;font-size:14px;color:var(--info);font-variant-numeric:tabular-nums}
 .sr svg{width:26px;height:26px;flex:none}
 .sr .w{font-size:16px}.sr.br .w{color:var(--info)}
 .sr .d{margin-left:auto;font-size:14px;color:var(--info)}
-.sr.end .w{color:var(--info)}
+.sr.all .w{font-variant-numeric:tabular-nums}.sr.all .d{color:var(--ink);font-size:16px}
 #sws{display:flex;flex-direction:column;gap:8px;margin-top:18px}
 #go{display:flex;align-items:center;justify-content:center;width:100%;cursor:pointer}
 
@@ -155,7 +154,7 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 
 /* bigger, on the whole screen (Kevin, Dec 24: "the symbols are way too small on this page, so are the words"). The signs
    are 40 wide, smaller only when a long flow needs it to stay on one line (--n: how many) */
-#pline{white-space:pre-line;font-size:19px;max-width:340px;margin-top:6px}
+#pline{white-space:pre-line;font-size:17px;text-align:left;max-width:none;margin:-8px 0 22px;min-height:0}#pline:empty{display:none} /* the flow's line is here, with the rest about it, and not on its page (Kevin, Dec 29) */
 #sizes,.sw{font-size:17px;gap:24px}
 #pk{font-size:28px;line-height:36px;height:36px}#pkm{font-size:18px;margin-top:6px;height:24px}
 html.emb #pk{font-size:calc(26px*var(--fk1,1));line-height:calc(34px*var(--fk1,1));height:calc(34px*var(--fk1,1))}html.emb #pkm{font-size:calc(17px*var(--fk1,1));margin-top:calc(6px*var(--fk1,1));height:calc(22px*var(--fk1,1))}
@@ -170,7 +169,7 @@ html.emb #pk{font-size:calc(26px*var(--fk1,1));line-height:calc(34px*var(--fk1,1
 #go{opacity:1!important;transition:none}
 #gobig{transform:translateY(var(--wdy,0px)) scale(var(--ws,.3))}
 #pbox{top:var(--pt,calc(var(--st) + 14vh))!important;height:auto!important;justify-content:flex-start;pointer-events:none!important}
-body.up #pbox{opacity:1}#pline{margin-top:0}
+body.up #pbox{opacity:1}
 #pch{position:absolute;left:22px;right:22px;top:calc(var(--ny,66vh) + 84px);display:flex;flex-direction:column;align-items:center;z-index:4}#pch .sw span{padding:8px 0;margin:-4px 0}#pch{pointer-events:none}#pch span,#pch button{pointer-events:auto}body.armed #pch,body.armed #pch *{visibility:hidden!important} /* a hold beside the choices still begins */
 #many{font-variant-numeric:tabular-nums;gap:4px;margin:0}#mrow{display:flex;align-items:center;justify-content:center;margin-top:10px;max-width:100%}#pch #many span{padding:6px 12px;margin:0;border:0}
 #nmb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;font-size:15px;color:var(--info);background:none;border:0;padding:8px 12px;min-width:0;max-width:236px}
@@ -196,7 +195,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="page" class="view">
   <div id="holdF"></div>
   <div id="go"><div class="big" id="gobig"></div></div>
-  <div id="pbox"><div id="pline"></div><div id="seq"></div><div id="total"></div></div>
+  <div id="pbox"><div id="seq"></div><div id="total"></div></div>
   <div id="pch"><div id="sizes"></div>
     <div class="sw" id="who"><span data-v="0">solo</span><span data-v="1">together</span></div><div id="mrow"><div class="sw" id="many"></div><button id="nmb"></button></div></div>
   <button id="pkb"><span id="pk"></span><span id="pkm"></span></button>
@@ -208,6 +207,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 </div>
 <div id="sched" class="view">
   <div id="shead"><span id="sname"></span></div>
+  <div id="pline"></div>
   <div id="sset"><div class="sw" id="wm"><span data-m="speak">aloud</span><span data-m="write">written</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">speak</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="mv"><span data-v="0">walk</span><span data-v="1">stretch</span><span data-v="2">tidy</span></div><div class="sw" id="qq"><span class="on"></span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div>
   <div id="srows" data-rows></div>
 </div>
@@ -239,7 +239,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script>
 <script>
-const VERSION='0.49';
+const VERSION='0.50';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -259,7 +259,7 @@ const FLOWS=[
   {n:'still · moving',hide:1,t:'stillness gives rise to movement; movement returns to stillness.',b:rep(3,[['become',7],['know',5]])},
   {n:'tide',hide:1,t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',9,{k:3}],['know',10]])},
   {n:'touch grass',hide:1,t:'the ground was here the whole time.',b:[['know',5],['become',20,{touch:1}],['know',5]]}, /* in place of wander (Kevin, Dec 22): 20 minutes outside, phone in your pocket, shoes off if you can; one soft bell halfway, and the words say touch grass (Kevin, Dec 22). Same place and three blocks as wander, so a saved or half-done wander carries on as this */
-  {n:'clear',full:1, /* alone, pour is the real practice, as it counts only while you speak (Dec 28): 2 rounds of 6 minutes, as long as the gazes. R.rec 2: begun since then */lay:[[1],[0,1,2],[0,1,2],[0,1,2],[1]],t:'muddy water, left still, becomes clear.',b:[['wonder',12],...rep(3,[['become',7],['know',10],['wonder',12]]),['wonder',12]],wn:['gaze','pour','pour','pour','gaze']}, /* gaze first and last, so it is symmetric: gaze, then become, know, pour three times, then gaze; the gazes centred above and below the pours' middle (Kevin, Dec 24) */ /* was settle (Kevin, Dec 24): become, know, pour, three times, then gaze; pour one round (speak 7, quiet 3) */ /* the Zen shape: sits with walking between; stretches with tea */
+  {n:'clear',full:1, /* alone, pour is the real practice, as it counts only while you speak (Dec 28): 2 rounds of 6 minutes, as long as the gazes. R.rec 2: begun since then */lay:[[0,1,2,3],[1,2,3],[1,2,3,4]],t:'muddy water, left still, becomes clear.',b:[['wonder',12],...rep(3,[['become',7],['know',10],['wonder',12]]),['wonder',12]],wn:['gaze','pour','pour','pour','gaze']}, /* gaze first and last, so it is symmetric: gaze, then become, know, pour three times, then gaze; one gaze opens the first row and the other closes the last, so the three rounds still stand under each other in three rows (Kevin, Dec 29; they were on rows of their own) */ /* was settle (Kevin, Dec 24): become, know, pour, three times, then gaze; pour one round (speak 7, quiet 3) */ /* the Zen shape: sits with walking between; stretches with tea */
   {n:'dissolve',lay:[[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4]],t:'seven ways to wonder, until the one who wonders is gone.',full:1,b:[['wonder',12],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',24],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',12]]}, /* gaze 12 minutes, first and last (Kevin, Dec 23; it was 7) */ /* no arrive (Kevin, Dec 24, evening): straight into gaze; wonder and become in turn, gaze first and last: three rows of five, an even checkerboard */ /* all 7 of wonder's practices in wonder's own order: gaze, name, pour, drift, ask, dwell, echo, then gaze again; become between (Kevin, Dec 22).
    full: each wonder runs the real practice, at its own length (ask's 24 is a guess: it has no timer), and the flow waits for it */
   {n:'labyrinth',hide:1,t:'one way, three times, deeper each time.',wit:true, /* was focus (Kevin, Dec 22) */b:[['witness',20],['become',7],['witness',20],['become',7],['witness',20]]}, /* three witnesses, two becomes between; the only choice is which (Kevin, Dec 21) */
@@ -304,9 +304,10 @@ function waveUp(){const g=$('gobig'),pb=$('pbox');if(!g)return;const r=g.getBoun
   g.style.setProperty('--ws',k.toFixed(3));g.style.setProperty('--wdy',(cy-c0).toFixed(1)+'px');
   document.documentElement.style.setProperty('--pt',(cy+sz*.25+12).toFixed(1)+'px')}
 function seqFit(){const r=$('rseq'),pb=$('pbox');waveUp();r.style.translate='';if(!SEQ||!SEQ.rows.length)return;
-  const top=pb.getBoundingClientRect().top+($('pline').offsetHeight||0)+28,W=Math.min(r.clientWidth,innerWidth-56),bot=r.getBoundingClientRect().bottom;
+  const top=pb.getBoundingClientRect().top+28,W=Math.min(r.clientWidth,innerWidth-56),bot=r.getBoundingClientRect().bottom;
   const room=bot-top;let zz=26;
-  for(let z=76;z>=18;z-=2){const g=Math.round(z*(SEQ.cols>5?.26:.42));if(SEQ.cols*z+(SEQ.cols-1)*g>W)continue;
+  /* one size in every flow (Kevin, Dec 29): what lets five stand in a row. Smaller only where a flow has more than there's room for */
+  for(let z=76;z>=18;z-=2){const n=Math.max(5,SEQ.cols),g=Math.round(z*(n>5?.26:.42));if(n*z+(n-1)*g>W)continue;
     r.style.setProperty('--gap',g+'px');r.style.setProperty('--rg',Math.round(z*.18)+'px');seqLay(z);zz=z;if(r.offsetHeight<=room)break}
   r.style.translate='0 '+(-Math.max(0,(room-r.offsetHeight)/2)).toFixed(1)+'px'} /* the signs in the middle of their room */
 
@@ -413,9 +414,10 @@ function renderList(){
 }
 function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L=shown(f,b,labels(f,b));
   $('sname').innerHTML='<b>‹</b>'+esc(f.n+(f.sizes?' · '+f.sizes[p.size].n:''));
-  const st=startAt(p)||Date.now();
-  let t=st;$('srows').innerHTML=b.map((x,i)=>{const h=`<div class="sr${x[0]==='become'&&L[i]!=='become'?' br':''}"><span class="tm">${clock(t)}</span>${sv(signOf(x[0]),INK)}<span class="w">${cellName(x,L[i])}<span class="vh">${cellName(x,L[i])?'':x[0]}</span></span><span class="d">${x[1]?x[1]+'m':'1 instant'}</span></div>`;t+=(x[1]+(i<b.length-1?BETWEEN:0))*60000;return h}).join('')+
-    `<div class="sr end"><span class="tm">${clock(t)}</span><span class="w">the end</span></div>`;
+  /* when it starts and when it's over, once; each practice only has its length (Kevin, Dec 29: "it doesn't need to be the specific times") */
+  const a=startAt(p)||Date.now(),m=total(b);
+  $('srows').innerHTML=`<div class="sr all"><span class="w">${clock(a)} – ${clock(a+m*60000)}</span><span class="d">${len(m)}</span></div>`+
+    b.map((x,i)=>`<div class="sr${x[0]==='become'&&L[i]!=='become'?' br':''}">${sv(signOf(x[0]),INK)}<span class="w">${cellName(x,L[i])}<span class="vh">${cellName(x,L[i])?'':x[0]}</span></span><span class="d">${x[1]?x[1]+'m':'1 instant'}</span></div>`).join('');
   show('sched')}
 $('seq').onclick=openSched;$('rseq').onclick=()=>{if(cur>=0)openSched()}; /* the signs open the schedule (Kevin, Dec 20: the page was crowded) */
 $('sname').onclick=()=>{renderPage();show('page');countdown()}; /* back to the flow's page (Kevin, Dec 20: no way back) */
