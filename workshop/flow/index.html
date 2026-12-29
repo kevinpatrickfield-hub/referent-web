@@ -246,7 +246,7 @@ body.up #pbox{opacity:1}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script>
 <script>
-const VERSION='0.51';
+const VERSION='0.52';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -307,9 +307,11 @@ function seqLay(z){const r=$('rseq');r.style.setProperty('--sz',z+'px');r.style.
 function waveUp(){const g=$('gobig'),pb=$('pbox');if(!g)return;const r=g.getBoundingClientRect(),cs=getComputedStyle(g).transform;
   if(!r.height)return;let h0=r.height,c0=r.top+r.height/2;if(cs&&cs!=='none'){const m=new DOMMatrix(cs);h0=r.height/m.a;c0=r.top+r.height/2-m.f}
   const st=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--st'))||0,sz=Math.min(184,innerWidth*.46,innerHeight*.215),k=sz/h0,
-    cy=Math.max(st+20,innerHeight*.03)+sz*.29; /* the wave, near the top, bigger (Kevin, Dec 26: "I meant the flow sign"). Its square is mostly empty above and below the line, so that isn't given room */
+    top=st+42,bot=$('rseq').getBoundingClientRect().bottom-(parseFloat(($('rseq').style.translate||'').split(' ')[1])||0),
+    z=Math.min(76,Math.floor((innerWidth-56)/6.68)),gap=Math.max(6,(bot-top-sz*.5-z*4.4)/3),
+    cy=top+gap+sz*.25; /* the wave, under the words at the top: as far from them as from the signs, and those from the name (Kevin, Dec 29: "the wave could come down now"). Reckoned for 3 rows of signs, so it stays where it is from one flow to the next. Only its line counts, half its square */
   g.style.setProperty('--ws',k.toFixed(3));g.style.setProperty('--wdy',(cy-c0).toFixed(1)+'px');
-  document.documentElement.style.setProperty('--pt',(cy+sz*.25+12).toFixed(1)+'px')}
+  document.documentElement.style.setProperty('--pt',(cy+sz*.25).toFixed(1)+'px')}
 function seqFit(){const r=$('rseq'),pb=$('pbox');waveUp();r.style.translate='';if(!SEQ||!SEQ.rows.length)return;
   const top=pb.getBoundingClientRect().top+28,W=Math.min(r.clientWidth,innerWidth-56),bot=r.getBoundingClientRect().bottom;
   const room=bot-top;let zz=26;
