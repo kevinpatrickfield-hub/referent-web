@@ -516,7 +516,7 @@ const AW=referentPause({running:()=>running&&FIVE.includes(cur.id),
 function finish(){AW.stop();clearInterval(tick);if(!FLOW)rings(2);markDone();running=false;$('viz').innerHTML='';
   document.querySelectorAll('#words span').forEach(e=>e.classList.remove('on'));setTimeout(stopAll,FLOW?900:5200)}
 async function stopEarly(){wForget();running=false;clearInterval(tick);if(!FLOW)rings(2);await stopRec();micOff();forget();$('viz').innerHTML='';$('sub').textContent='the pause ended it';setTimeout(stopAll,4000)}
-async function stopAll(){wForget();$('pz').setAttribute('d','');running=false;clearInterval(tick);await stopRec();micOff();forget();forgetGaze();wake(false);$('run').classList.remove('on');lookOff();afterRun()}
+async function stopAll(){wForget();$('pz').setAttribute('d','');running=false;clearInterval(tick);await stopRec();micOff();forget();forgetGaze();wake(false);const off=()=>{$('run').classList.remove('on');lookOff();afterRun()};if(!toWonder(off))off()}
 $('endBtn').addEventListener('click',()=>{hush();stopAll()});
 $('nextBtn').addEventListener('click',()=>{if(running&&!busy)advance()});
 $('dw').addEventListener('click',()=>{if(running&&!busy&&cur&&cur.open&&seq[idx].kind!=='note'&&Date.now()-t0>2500&&(!cur.sound||seq[idx].kind!=='respond'||noMic||heard>=SOUND_MS||devQuick()))advance()}); /* ask: a tap goes on to the next question */
@@ -701,7 +701,10 @@ window.completeDay=undo=>{const ps=PRAC(),p=document.body.classList.contains('pi
   if(NOW_P==='name'||DWELL1){const t=new Date(),d=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');j.days=j.days||{};if(undo)delete j.days[d];else j.days[d]=1}try{localStorage.setItem(SK,JSON.stringify(j))}catch(e){}
   if(!undo&&nextVer()){location.reload();return}
   if(document.body.classList.contains('picking'))dots7(pi);else room()};
-function afterRun(){if(FLOW){toFlow({done:1});return}sDraw(0);$('stoneS').style.opacity=1;BUSY(false);FADE(0); /* the name and what's under it, hidden by the hold, come back (Dec 26: they stayed away, for the next practice too) */if(nextVer()){location.reload();return}room()}
+let HELD=0;const unheld=()=>{if(!HELD)return;HELD=0;document.body.classList.remove('busy');$('stoneS').style.opacity=1};
+/* started from wonder's page, it goes back there: this page fades as it is, and is put away once it can't be seen */
+function toWonder(then){if(!HELD)return false;HELD=0;try{parent.referentBusy(false);parent.referentWonderBack()}catch(e){}setTimeout(()=>{if(!running&&!HELD)then()},800);return true}
+function afterRun(){if(FLOW){toFlow({done:1});return}if(toWonder(afterRun))return;sDraw(0);$('stoneS').style.opacity=1;BUSY(false);FADE(0); /* the name and what's under it, hidden by the hold, come back (Dec 26: they stayed away, for the next practice too) */if(nextVer()){location.reload();return}room()}
 /* the picker: the names in a row, the one in the middle where the name was */
 function pick(i){const ps=PRAC();pi=(i+ps.length)%ps.length;const p=ps[pi];cur=p;
   $('pd').textContent=p.d||DESC[p.id]||p.q||'';$('pb').innerHTML=bars(p).replace(/<text[^>]*>[^<]*<\/text>/g,'');$('pt').textContent=privacy(p);modeUI(p);$('pkm').textContent=fm(p); /* the length stays under the name, where it was, while picking (Kevin, Dec 21) */
@@ -714,7 +717,8 @@ function choose(){if(FLOW)return;chosen=PRAC()[pi].id;try{localStorage.setItem(P
 /* edit, save and cancel come back here */
 function show(p){cur=p;go('vShow');const i=placeOf(p);if(i>=0){openPick();pick(i)}else room()}
 $('pkb').addEventListener('click',e=>{if(running||FLOW||ftWonder()||NOW_P==='name'||DWELL1)return; /* name and dwell have nothing to choose, so a tap never brings up their name (Kevin, Dec 24) */if(document.body.classList.contains('picking')){const r=$('pkb').getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),k=r.width/360;if(Math.abs(dx)>60*k){pick(pi+(dx>0?1:-1));return}choose()}else openPick()}); /* a tap left or right of the middle name picks its neighbour, even just under the words (Kevin, Dec 21) */
-$('pq').addEventListener('click',()=>{if(running||NOW_P==='name'||DWELL1)return;const p=chosenP();if(!p||!ROOT[p.id])return;QPICK[p.id]=SEVEN[(SEVEN.indexOf(p.q)+1)%SEVEN.length];vx(p);room()});
+function nextQ(){if(running||NOW_P==='name'||DWELL1)return;const p=chosenP();if(!p||!ROOT[p.id])return;QPICK[p.id]=SEVEN[(SEVEN.indexOf(p.q)+1)%SEVEN.length];vx(p);room()}
+$('pq').addEventListener('click',nextQ);
 let swiped=false;
 $('nmrow').addEventListener('click',e=>{const s=e.target.closest('span');if(!s||swiped)return;e.stopPropagation();const j=+s.dataset.j;if(j===pi)choose();else pick(j)});
 $('edit').addEventListener('click',()=>edit(cur));
@@ -722,22 +726,30 @@ $('edit').addEventListener('click',()=>edit(cur));
   const end=e=>{if(x0==null)return;const dx=e.clientX-x0;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(e.clientY-y0)){swiped=true;pick(pi+(dx<0?1:-1));setTimeout(()=>{swiped=false},350)}x0=null};
   $('vShow').addEventListener('pointerup',end);$('vShow').addEventListener('pointercancel',end)})();
 addEventListener('keydown',e=>{if(!document.body.classList.contains('picking'))return;if(e.key==='ArrowLeft')pick(pi-1);if(e.key==='ArrowRight')pick(pi+1);if(e.key==='Enter')choose()});
+/* with someone else, first the promise (Kevin, Dec 26: "a basic agreement. Nothing leaves") */
+function start(){if(FLOW||!together(cur)){begin();return}referentAgree().then(y=>{if(y){unlock();begin()}else{wake(false);afterRun()}})}
+/* wonder's own page takes the hold (witness.js), so this room isn't seen on the way in (Kevin, Dec 29: it asked to begin twice). That page asks what stands
+   under the eye (room), passes on the touch (touch, lift), and says when the hold is whole (held); once this page is shown, the practice starts.
+   HELD: 1 waiting to be shown, 2 started that way, so it ends back on wonder's page */
+if(!FLOW)window.referentWonder={room:()=>{const p=chosenP();return p?{q:ROOT[p.id]?p.q:'',write:canWrite(p)?writing(p):null,note:noteOf(p)}:{}},
+  nextQ,write:on=>{try{localStorage.setItem(MK,on?'write':'speak')}catch(e){}const p=chosenP();if(p)modeUI(p)},
+  touch:()=>{if(running)return;unheld();cur=chosenP();if(cur)unlock()},let:()=>{if(!running&&!HELD)wake(false)},lift:()=>{try{if(ac&&ac.state!=='running')ac.resume()}catch(e){}},
+  held:()=>{cur=chosenP();if(running||!cur)return;HELD=1;BUSY(true);$('stoneS').style.opacity=0}};
+if(!FLOW)window.referentShown=()=>{if(HELD!==1)return;HELD=2;setTimeout(start,250)};
 /* the hold: draws the sign; let go and it runs back; drawn, the practice begins */
 /* after the first practice of a flow, the flow's start button begins the next one, so there's nothing more to hold (Kevin, Dec 26) */
 if(FLOW)window.referentWrites=()=>writing(cur);
 if(FLOW)window.referentStart=()=>{const p=chosenP();if(running||!p)return;cur=p;unlock();toFlow({touch:1});sDraw(1);FADE(1);BUSY(true);$('stoneS').style.opacity=0;begin()};
 {const el=$('holdS');let t0=0,on=false,raf=0,last=0;const HOLD=3000;
  el.addEventListener('pointerdown',e=>{if(running||e.button>0||document.body.classList.contains('picking'))return;const p=chosenP();if(!p)return;cur=p;unlock();toFlow({touch:1});on=true;t0=performance.now();cancelAnimationFrame(raf);
-   const st=()=>{if(!on)return;const f=Math.min(1,(performance.now()-t0)/HOLD);last=f;sDraw(f);FADE(f);if(f>=1){on=false;BUSY(true);$('stoneS').style.opacity=0;setTimeout(()=>{if(FLOW||!together(cur)){begin();return}
-     /* with someone else, first the promise (Kevin, Dec 26: "a basic agreement. Nothing leaves") */
-     referentAgree().then(y=>{if(y){unlock();begin()}else{wake(false);afterRun()}})},900);return}raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)});
+   const st=()=>{if(!on)return;const f=Math.min(1,(performance.now()-t0)/HOLD);last=f;sDraw(f);FADE(f);if(f>=1){on=false;BUSY(true);$('stoneS').style.opacity=0;setTimeout(start,900);return}raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)});
  const up=()=>{if(!on)return;on=false;cancelAnimationFrame(raf);const from=last,s0=performance.now();const bk=()=>{const q=Math.min(1,(performance.now()-s0)/400),f=from*(1-q);sDraw(f);FADE(f);if(q<1)requestAnimationFrame(bk)};requestAnimationFrame(bk)};
  ['pointerup','pointercancel','pointerleave'].forEach(v=>el.addEventListener(v,up));el.addEventListener('contextmenu',e=>e.preventDefault())}
 $('name').textContent=FLOW?(()=>{try{return parent.referentFlowName()||'dissolve'}catch(e){return 'dissolve'}})():NOW_P==='wonder'?'speak':NOW_P; /* wonder is speak in origin; it was dwell, then express, for a day each (Kevin, Dec 24). Its ids and what's saved keep their old names */
 if(!FLOW)nextVer();cur=chosenP()||PRAC()[0];room();sDraw(0);
 window.sketchEnter=()=>{};
-/* home's witness page (witness.js) says which practice, and whether alone or face to face; the room opens on it, ready to hold */
-if(NOW_P==='witness'&&!FLOW)window.referentWitness=(way,id)=>{if(running)return;IDS7=way==='solo'?SOLO:WIT;if(!IDS7.includes(id))id=IDS7[0];chosen=id;try{localStorage.setItem(PK,id)}catch(e){}cur=chosenP();room();sDraw(0)};
+/* home's witness page (witness.js) says which practice, and whether alone or face to face; the room opens on it */
+if(NOW_P==='witness'&&!FLOW)window.referentWitness=(way,id)=>{if(running)return;unheld();IDS7=way==='solo'?SOLO:WIT;if(!IDS7.includes(id))id=IDS7[0];chosen=id;try{localStorage.setItem(PK,id)}catch(e){}cur=chosenP();room();sDraw(0)};
 if(NOW_P==='witness'&&!FLOW&&SOLO.includes(chosen))window.referentWitness('solo',chosen);
 
 </script>
