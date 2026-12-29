@@ -252,14 +252,14 @@ function bars(p){const st=[...(gazeMin(p)?[S('gaze',gazeMin(p))]:[]),...(+p.pre?
 const MK='referent-wonder-mode';
 const canWrite=p=>NOW_P!=='witness'&&!!p&&p.id!=='gaze'&&!p.video;
 const writing=p=>{p=p||cur;if(!canWrite(p))return false;try{return localStorage.getItem(MK)==='write'}catch(e){return false}};
-function privacy(p){if(NOW_P==='name'||p.id==='dwell1')return ''; /* name and dwell: their about page's bar says what happens (Kevin, Dec 24) */if(p.count)return writing(p)?'the time moves only while you write.\nnothing is kept.':'the time moves only while you speak.\nthe microphone hears, but records nothing.';
+function privacy(p,all){if(!all&&(NOW_P==='name'||p.id==='dwell1'))return ''; /* name and dwell: their about page's bar says what happens (Kevin, Dec 24) */if(p.count)return writing(p)?'the time moves only while you write.\nnothing is kept.':'the time moves only while you speak.\nthe microphone hears, but records nothing.';
   if(writing(p)){const k=p.steps.map(x=>x.kind);if(p.sound)return 'answer in a word or a line.\nnothing is kept.';
     if(k.includes('listen'))return 'you\u2019ll see your words once, then they\u2019re gone';if(k.includes('note'))return 'a word or two at a time, then done.\nyou\u2019ll see them once, then they\u2019re gone';return 'nothing is kept. no one will read this, not even you'}const k=p.steps.map(x=>x.kind),back=k.includes('listen'),two=k.includes('a')||k.includes('b'),speak=two||k.includes('respond')||k.includes('reflect');
   if(p.sound)return 'answer out loud. a word, a sound, a shout.\nthe microphone hears, but records nothing.';
   if(back)return p.video?'you\u2019ll see and hear yourself, then it\u2019s deleted':'you\u2019ll hear yourself, then it\u2019s deleted';
   if(two)return 'nothing is recorded';if(speak)return 'nothing is recorded. no one will hear this, not even you';return ''}
 const wide=()=>matchMedia('(min-width:760px)').matches;
-const DESC={share:'one question, answered again and again',echo:'say back what you heard, as plainly as you can',drift:'one thought leads to the next',gaze:'looking, with no words at all',
+const DESC={share:'one question, answered again and again',name:'name what the mind is doing, a few words at a time',dwell1:'one question, answered again and again',follow:'what is alive in you, and what the feeling says',echo:'say back what you heard, as plainly as you can',drift:'one thought leads to the next',gaze:'looking, with no words at all',
   ask1:'a new question each time, answered and let go',ask2:'a new question each time, answered and let go',ask3:'a new question each time, answered and let go',stream:'keep going, without stopping',
   note:'name what the mind is doing, a few words at a time',sharew:'one question, answered on the page',sharev:'the mirror, shifted in time',sharet:'one question, answered again and again, in long turns',
   echot:'say back what you heard, as plainly as you can',driftt:'one thought leads to the next, between you',followt:'keep going, further into what was said',notet:'one word at a time, taking turns',askt:'a new question each time, answered and let go',gazet:'eye contact, with no words at all'};
@@ -674,6 +674,7 @@ const nsP=()=>{if(window.__nsP!=null)return window.__nsP; /* tests */if(FLOW)ret
 const PFT=()=>{try{return window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){return false}};
 function NS(lit){const g=$('nsg');if(!g)return;const p=nsP(),held=lit;if(p>=1)lit=lit>0?Math.max(lit,1-lit/.06):1; /* done today, it rests white: the hold dims it first, then lights it again, so there's always something to see */
   if(WEARS==='wonder'&&!document.body.classList.contains('busy')&&held>0){g.setAttribute('opacity',1);g.innerHTML=referentSign.count('#f4dfba',held,p>=1);return} /* dwell: one circle lights, quickly, then the next, then the next (Kevin, Dec 24) */
+  if(WEARS==='witness'){g.setAttribute('opacity',p>=1?1:(.27+.73*held).toFixed(3));g.innerHTML=referentSign.eyeHeld('#f4dfba',p,document.body.classList.contains('busy')?0:held);return} /* the eye: its pupil grows with the hold, white already or not (Kevin, Dec 29) */
   g.setAttribute('opacity',(.27+.73*lit).toFixed(3));g.innerHTML=referentSign.prog(WEARS,'#f4dfba',p)}
 {const cx=350,cy=370,INK='#f4dfba';let sg='';
  const TRI=[[0,-80],[-96,80],[96,80]]; /* wonder's sign is a triangle of 3 dots, point up (Kevin, Dec 21) */
@@ -731,7 +732,7 @@ function start(){if(FLOW||!together(cur)){begin();return}referentAgree().then(y=
 /* wonder's own page takes the hold (witness.js), so this room isn't seen on the way in (Kevin, Dec 29: it asked to begin twice). That page asks what stands
    under the eye (room), passes on the touch (touch, lift), and says when the hold is whole (held); once this page is shown, the practice starts.
    HELD: 1 waiting to be shown, 2 started that way, so it ends back on wonder's page */
-if(!FLOW)window.referentWonder={room:()=>{const p=chosenP();return p?{q:ROOT[p.id]?p.q:'',write:canWrite(p)?writing(p):null,note:noteOf(p)}:{}},
+if(!FLOW)window.referentWonder={room:()=>{const p=chosenP();return p?{q:ROOT[p.id]?p.q:'',write:canWrite(p)?writing(p):null,note:noteOf(p),d:p.d||DESC[p.id]||'',bars:bars(p),priv:privacy(p,1)}:{}}, /* d, bars and priv: its description, as the picker here shows it */
   nextQ,write:on=>{try{localStorage.setItem(MK,on?'write':'speak')}catch(e){}const p=chosenP();if(p)modeUI(p)},
   touch:()=>{if(running)return;unheld();cur=chosenP();if(cur)unlock()},let:()=>{if(!running&&!HELD)wake(false)},lift:()=>{try{if(ac&&ac.state!=='running')ac.resume()}catch(e){}},
   held:()=>{cur=chosenP();if(running||!cur)return;HELD=1;BUSY(true);$('stoneS').style.opacity=0}};
