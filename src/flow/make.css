@@ -5,7 +5,7 @@
 .bx.on{border-color:var(--ink);box-shadow:0 0 0 .5px var(--ink);color:var(--ink)}
 .bx svg{position:absolute;left:50%;top:var(--sy,36%);width:var(--sw,60%);aspect-ratio:1;height:auto;transform:translate(-50%,-50%)}
 .bx b,.bx i{position:absolute;left:0;right:0;font-weight:400;font-style:normal;text-align:center;white-space:nowrap;line-height:1.2}
-.bx b{font-size:var(--fs,14.5px);bottom:calc(var(--fs,14.5px)*1.75)}.bx i{font-size:calc(var(--fs,14.5px)*.88);bottom:calc(var(--fs,14.5px)*.5);color:#8e7f69}.bx.on i{color:var(--ink)}
+.bx b{overflow:hidden;text-overflow:ellipsis;font-size:var(--fs,14.5px);bottom:calc(var(--fs,14.5px)*1.75)}.bx i{font-size:calc(var(--fs,14.5px)*.88);bottom:calc(var(--fs,14.5px)*.5);color:#8e7f69}.bx.on i{color:var(--ink)}
 /* the links between them; at the end of a row it goes on, and comes in again on the next */
 .bx::before,.bx::after{content:"";position:absolute;top:50%;height:1.6px;background:#5d5343;width:0}
 .bx::after{left:calc(100% + 1.3px);width:var(--r,0)}.bx::before{right:calc(100% + 1.3px);width:var(--l,0)}

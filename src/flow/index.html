@@ -92,7 +92,13 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #pbtn span{cursor:pointer;padding:8px 4px;color:var(--info)}#pbtn #pset{color:var(--ink);border-bottom:1px solid var(--ink)}
 .sr{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid #151515}
 .sr svg{width:26px;height:26px;flex:none}
-.sr .w{font-size:16px}.sr.br .w{color:var(--info)}
+.sr .w{font-size:16px}
+.sr button.w{font:inherit;font-size:16px;color:var(--ink);background:none;border:0;padding:9px 24px 9px 0;margin:-9px 0;cursor:pointer;text-decoration:underline;text-decoration-color:#6b604e;text-decoration-thickness:1px;text-underline-offset:5px} /* the one thing here you can write */
+#pline p{margin:0;text-wrap:balance}#pline span+p{margin-top:10px}#pline b{font-weight:400;font-style:normal;color:var(--ink)}
+#wdo{transition:opacity .4s ease}#wdS svg{width:104px;height:104px;display:block}
+#wdT{width:100%;max-width:240px;margin-top:22px;background:none;border:0;border-bottom:1px solid #4c4437;border-radius:0;outline:0;color:var(--ink);font:inherit;font-size:22px;text-align:center;padding:8px 0;-webkit-user-select:text;user-select:text}#wdT::placeholder{color:var(--dim)}
+#wdE{font-size:15px;color:var(--info);margin-top:14px}
+#wdGo{font:inherit;font-size:17px;color:var(--ink);background:none;border:0;padding:14px 28px;margin-top:14px}
 .sr .d{margin-left:auto;font-size:14px;color:var(--info)}
 .sr.all .w{font-variant-numeric:tabular-nums}.sr.all .d{color:var(--ink);font-size:16px}
 #sws{display:flex;flex-direction:column;gap:8px;margin-top:18px}
@@ -186,7 +192,7 @@ body.up #pbox{opacity:1}
 #sset{display:flex;flex-direction:column;align-items:center;gap:14px;margin:6px 0 18px}#sset>*{margin-top:0}
 @media (max-height:720px){#pch{top:calc(var(--ny,66vh) + 74px)}} /* a short screen: the choices closer, clear of the corners */
 @media (max-height:600px){#pch{top:calc(var(--ny,66vh) + 54px)}#mrow{margin-top:2px}}
-#rseq i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.21)} /* wander's walk: its name as close under the bars as wonder's names under its dots */
+#rseq i.u{max-width:calc(var(--sz,40px) + var(--gap,16px) - 4px);overflow:hidden;text-overflow:ellipsis}#rseq i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.21)} /* wander's walk: its name as close under the bars as wonder's names under its dots */
 #rseq i.nm:not(:empty),#rseq .rw:has(i.nm) i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.1)} /* name's sign ends in a line, lower than wonder's dots, so its word sits lower, clear of it (Kevin, Dec 25), and a become beside it keeps level; together, the same under the eye */
 #rseq .rw{column-gap:var(--gap,16px)}#rseq{gap:var(--rg,6px)}
 </style><link rel="stylesheet" href="make.css"><script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
@@ -227,6 +233,7 @@ body.up #pbox{opacity:1}
 <button id="dr" aria-label="leave"></button>
 <div id="lv" class="say" role="dialog" aria-labelledby="lvQ"><div id="lvD"></div><div id="lvQ" class="q">leave now?</div><p id="lvP"></p><div class="bt"><button id="lvGo">leave</button><button id="lvNo" class="w">stay</button></div></div>
 <button id="door" aria-label="finish"></button>
+<div id="wdo" class="say"><div id="wdS"></div><input id="wdT" maxlength="12" placeholder="tend" aria-label="what you’ll do" autocomplete="off" autocapitalize="none" enterkeyhint="done"><div id="wdE">work, dishes, a room</div><button id="wdGo">done</button></div>
 <div id="nms"><div class="q">who’s here?</div><div id="nmF"></div><div class="nt">A speaks first.</div><button id="nmGo">done</button></div>
 <div id="ask" class="say"><div id="askS"></div><div id="askQ" class="q"></div><div id="askW">tell each other.</div>
   <div class="vo"><svg id="askV" viewBox="-50 -25 100 50" aria-hidden="true"></svg><div id="askL"><i></i></div><div id="askH">tap when done</div></div>
@@ -239,7 +246,7 @@ body.up #pbox{opacity:1}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script>
 <script>
-const VERSION='0.50';
+const VERSION='0.51';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -311,7 +318,10 @@ function seqFit(){const r=$('rseq'),pb=$('pbox');waveUp();r.style.translate='';i
     r.style.setProperty('--gap',g+'px');r.style.setProperty('--rg',Math.round(z*.18)+'px');seqLay(z);zz=z;if(r.offsetHeight<=room)break}
   r.style.translate='0 '+(-Math.max(0,(room-r.offsetHeight)/2)).toFixed(1)+'px'} /* the signs in the middle of their room */
 
-const cellName=(x,lab)=>((x[0]==='wonder'||x[0]==='witness')&&lab&&lab!==x[0])||(x[0]==='become'&&(lab==='wander'||x[2]&&x[2].lab))?esc(lab):''; /* which wonder it is, in small letters under the dots (Kevin, Dec 24: a name, not a new sign); other signs get none */
+/* what you do in a become (Kevin, Dec 29): "tend", their English for samu, or something particular, such as tea. It's given where the flow is
+   written (lab, or the flow's bn), or typed on the page about the flow and kept: wd, from st.pick[i].wd, by which become it is. Empty is tend */
+const TEND='tend',doing=(x,lab)=>{const o=x[2]||{};return o.wd!=null?o.wd||TEND:o.lab||(lab==='wander'?lab:TEND)};
+const cellName=(x,lab)=>x[0]==='become'?esc(doing(x,lab)):(x[0]==='wonder'||x[0]==='witness')&&lab&&lab!==x[0]?esc(lab):''; /* which wonder it is, in small letters under the dots (Kevin, Dec 24: a name, not a new sign); other signs get none, but become has what you do in it */
 const said=(x,lab)=>{const w=cellName(x,lab);return x[0]+(w?', '+w:'')}; /* the whole of it, read aloud */
 addEventListener('resize',()=>requestAnimationFrame(()=>seqFit()));
 function blocks(f,size,tog){
@@ -320,6 +330,7 @@ function blocks(f,size,tog){
   /* no arrive in flow: know carries the sitting; arrive stays the practice of remembering through the day (Kevin, Dec 20) */
   if(!f.arr)b=b.filter(x=>x[0]!=='arrive'); /* wave keeps it (Kevin, Dec 24) */
   if(tog)b=b.map(x=>x[0]==='wonder'?['witness',f.n==='wave'&&x[1]===30?({3:47,4:62})[tog]||30:x[1],...x.slice(2)]:x); /* three or four people (tog 3 or 4, wave only): receive is longer, for three rounds of 5 minutes each */
+  const wd=(st.pick[FLOWS.indexOf(f)]||{}).wd;if(wd){let k=0;b=b.map(x=>{if(x[0]!=='become')return x;const v=wd[k++];return v==null?x:[x[0],x[1],{...x[2],wd:v}]})}
   return {b,br};
 }
 /* what a block is, for the schedule: a practice by its name (wonder by which of its 7), a become between sits by what you do */
@@ -415,10 +426,22 @@ function renderList(){
 function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L=shown(f,b,labels(f,b));
   $('sname').innerHTML='<b>‹</b>'+esc(f.n+(f.sizes?' · '+f.sizes[p.size].n:''));
   /* when it starts and when it's over, once; each practice only has its length (Kevin, Dec 29: "it doesn't need to be the specific times") */
-  const a=startAt(p)||Date.now(),m=total(b);
+  const a=startAt(p)||Date.now(),m=total(b);let k=0;
+  $('pline').innerHTML=(f.t?`<span>${esc(f.t)}</span>`:'')+(b.some((x,i)=>x[0]==='become'&&doing(x,L[i])===TEND)?`<p><b>${TEND}:</b> one thing that needs doing, with care.</p>`:'');
   $('srows').innerHTML=`<div class="sr all"><span class="w">${clock(a)} – ${clock(a+m*60000)}</span><span class="d">${len(m)}</span></div>`+
-    b.map((x,i)=>`<div class="sr${x[0]==='become'&&L[i]!=='become'?' br':''}">${sv(signOf(x[0]),INK)}<span class="w">${cellName(x,L[i])}<span class="vh">${cellName(x,L[i])?'':x[0]}</span></span><span class="d">${x[1]?x[1]+'m':'1 instant'}</span></div>`).join('');
+    b.map((x,i)=>`<div class="sr">${sv(signOf(x[0]),INK)}${x[0]==='become'?`<button class="w" data-k="${k++}" aria-label="become, ${cellName(x,L[i])}. change what you do">${cellName(x,L[i])}</button>`:`<span class="w">${cellName(x,L[i])}<span class="vh">${cellName(x,L[i])?'':x[0]}</span></span>`}<span class="d">${x[1]?x[1]+'m':'1 instant'}</span></div>`).join('');
   show('sched')}
+/* a tap on a become's word: write what you'll do in it, or leave it empty for tend */
+let wdK=-1;
+function wdOpen(k){wdK=k;const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),x=b.filter(x=>x[0]==='become')[k],w=doing(x,f.bn);
+  $('wdS').innerHTML=sv('become',INK);$('wdT').value=w===TEND?'':w;$('wdo').classList.add('on');$('wdT').focus()}
+function wdDone(){if(wdK<0)return;const k=wdK,w=$('wdT').value.trim().replace(/\s+/g,' '),f=FLOWS[cur];wdK=-1;$('wdT').blur();
+  if(f.mine){const r=st.mine.find(r=>r.id===cur),x=r&&cleanB(r.b).filter(x=>x[0]==='become')[k];
+    if(x){let n=0;r.b=cleanB(r.b).map(y=>{if(y[0]!=='become'||n++!==k)return y;const o={...y[2]};if(w)o.lab=w;else delete o.lab;return [y[0],y[1],o]});mineIn(r)}} /* its own, where its maker keeps it */
+  else (pick(cur).wd=pick(cur).wd||{})[k]=w===TEND?'':w;
+  save();openSched();$('wdo').classList.remove('on')}
+$('srows').onclick=e=>{const t=e.target.closest('[data-k]');if(t)wdOpen(+t.dataset.k)};
+$('wdT').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wdDone()}};$('wdGo').onclick=wdDone;
 $('seq').onclick=openSched;$('rseq').onclick=()=>{if(cur>=0)openSched()}; /* the signs open the schedule (Kevin, Dec 20: the page was crowded) */
 $('sname').onclick=()=>{renderPage();show('page');countdown()}; /* back to the flow's page (Kevin, Dec 20: no way back) */
 /* a set start time: the flow's page counts down to it, and a chime rings when it's time; nothing is sent (Kevin, Dec 20) */
@@ -481,7 +504,7 @@ function renderPage(){
   /* a long flow (as one, whole day) wraps in smaller signs */
   $('seq').classList.toggle('many',b.length>12);
   {const L=labels(f,b);$('seq').innerHTML=runs(b.map((x,j)=>[signOf(x[0]),...x.slice(1)])).map(([x,n])=>`<div class="b">${sv(x[0],INK)}${n>1?`<span class="k">×${n}</span>`:''}${x[2]&&x[2].k&&x[0]!=='notice'?`<span class="k">${sv('notice','#847866')}×${x[2].k}</span>`:''}${x[0]==='notice'&&x[2]&&x[2].k>1?`<span class="k">×${x[2].k}</span>`:''}</div>`).join(''); /* no minutes on the practices, only the whole length (Kevin, Dec 20) */}
-  $('total').textContent=len(total(b));$('pline').textContent=f.t||'';
+  $('total').textContent=len(total(b));
   if(pick(cur).wp==null)pick(cur).wp=0;
   if(p.mv==null)p.mv=0;
   [['who','tog'],['pace','day'],['wp','wp'],['mv','mv']].forEach(([id,k])=>$(id).querySelectorAll('span').forEach(e=>{e.classList.toggle('on',+e.dataset.v===p[k]);
@@ -868,8 +891,8 @@ function rise(on){const now=Date.now(),k=(upT&&now-upT<500?now-upT:0)/500;upT=no
 const TX=`text-anchor="middle" font-family="-apple-system,Helvetica,sans-serif"`,
   face=(sign,name='',up)=>{const u=rise(up);return `<g transform="translate(0 ${(-18-13*u).toFixed(2)}) scale(${(.6-.08*u).toFixed(3)})">${sign}</g><text y="${(20-19*u).toFixed(2)}" ${TX} font-size="${(9-2*u).toFixed(2)}" fill="${W}">${esc(name)}</text>`},
   under_=(Q,L,y=14)=>{const row=(a,h)=>a.map(l=>{const t=`<tspan x="0" y="${y.toFixed(1)}">${esc(l)}</tspan>`;y+=h;return t}).join('');return (Q.length?`<text ${TX} font-size="6" font-style="italic" fill="#8e7f69">${row(Q,7.6)}</text>`:'')+(y+=Q.length?2.4:0,L.length?`<text ${TX} font-size="5.6" fill="${W}">${row(L,7.4)}</text>`:'')};
-/* a become has a word under it only where one was given when the flow was made, such as tea; otherwise its sign is enough (Kevin, Dec 27) */
-const given=j=>{const f=R&&FLOWS[R.f],x=f&&blocks(f,R.size,R.tog).b[R.only!=null?R.only:j];return !x||x[0]!=='become'?'':x[2]&&x[2].lab||f.bn||''};
+/* a become's word, while it runs */
+const given=j=>{const f=R&&FLOWS[R.f],x=f&&blocks(f,R.size,R.tog).b[R.only!=null?R.only:j];return !x||x[0]!=='become'||x[2]&&x[2].touch?'':doing(x,f.bn)};
 /* a practice's own name isn't written, as its sign says it (Kevin, Dec 27); which wonder it is has no sign of its own, so that is. Wave's second wonder is ask underneath, speak alone and receive together */
 const called=(n,lab)=>{const f=R&&FLOWS[R.f];return f&&n==='witness'&&(f.n==='wave'&&lab==='ask'||f.mine&&!f.two&&lab==='speak')?'receive':f&&f.n==='wave'&&n==='wonder'&&lab==='ask'?'speak':lab&&lab!==n?lab:''};
 function wordsAt(now){const s=now<shownT;$('run').classList.toggle('shown',s);$('run').classList.toggle('row',s||now<rowT||!SEC||!!SEC.wait);$('dr').classList.toggle('shown',s)}

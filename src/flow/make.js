@@ -16,7 +16,7 @@ function mkOpen(i,add){ /* i: the flow it starts from; nothing, for a new one */
   if(!f)D={id:null,n:'',b:[]};
   else if(f.mine){const r=st.mine.find(r=>r.id===i);D={id:i,n:r.n,two:f.two,b:f.b.map(x=>uid_(JSON.parse(JSON.stringify(x))))}}
   else{const {b}=blocks(f,0,0),L=shown(f,b,labels(f,b));
-    D={id:null,n:nameFree(f.n),two:f.two||0,b:b.map((x,j)=>{const o={...(x[2]||{})};if(x[0]==='wonder'||x[0]==='witness'){o.w=L[j];if(!f.full||f.n==='wave'||f.n==='clear'&&o.w!=='pour')o.pl=1}else if(x[0]==='become'&&(o.lab||f.bn))o.lab=L[j];return uid_([x[0],x[1],o])})}}
+    D={id:null,n:nameFree(f.n),two:f.two||0,b:b.map((x,j)=>{const o={...(x[2]||{})};if(x[0]==='wonder'||x[0]==='witness'){o.w=L[j];if(!f.full||f.n==='wave'||f.n==='clear'&&o.w!=='pour')o.pl=1}else if(x[0]==='become'){const w=doing(x,f.bn);delete o.wd;if(w!==TEND)o.lab=w;else delete o.lab}return uid_([x[0],x[1],o])})}}
   on_=add?'add':null;els.forEach(e=>e.remove());els.clear();$('mkN').value=D.n;$('mkO').dataset.k='';mkDraw();show('make')}
 /* kept as it's made. A copy nobody changed isn't kept, nor a flow with nothing in it */
 function mkKeep(){if(!D.b.length)return;
@@ -44,7 +44,7 @@ function mkDraw(){const o=mkRoom(),add=D.b.length<MAXB,n=D.b.length+(add?1:0),co
     S_(e,{left:px(x0+c*(bw+gap)),top:px(top+r*(bh+gap)),width:px(bw),height:px(bh),'--fs':px(fs),'--sw':(100*Math.min(bw*.74,(bh-fs*3.3)*1.02)/bw).toFixed(1)+'%','--sy':((bh-fs*2.9)/2/bh*100+1).toFixed(1)+'%',
       '--r':i===n-1?0:px(c<k-1?gap-2.6:gap*.55),'--l':c===0&&i?px(gap*.55):0});
     e.classList.toggle('on',on_===key);e.setAttribute('aria-pressed',String(on_===key));
-    if(x!=='add'){const q=on_===key||!on_,lab=x[2]&&(x[2].w||x[2].lab)||'',h=sv(signOf(x[0]),q?INK:'#c9b698')+`<b>${esc(lab)}</b><i>${x[1]?x[1]+'m':'1 instant'}</i>`,sig=[x[0],lab,x[1],q].join();if(e.dataset.s!==sig){e.dataset.s=sig;e.innerHTML=h;e.setAttribute('aria-label',[x[0],lab,x[1]?x[1]+' minutes':'1 instant'].filter(Boolean).join(', '))}}
+    if(x!=='add'){const q=on_===key||!on_,lab=x[0]==='become'?doing(x):x[2]&&(x[2].w||x[2].lab)||'',h=sv(signOf(x[0]),q?INK:'#c9b698')+`<b>${esc(lab)}</b><i>${x[1]?x[1]+'m':'1 instant'}</i>`,sig=[x[0],lab,x[1],q].join();if(e.dataset.s!==sig){e.dataset.s=sig;e.innerHTML=h;e.setAttribute('aria-label',[x[0],lab,x[1]?x[1]+' minutes':'1 instant'].filter(Boolean).join(', '))}}
     if(e.parentNode!==$('mkC')||$('mkC').children[i]!==e)$('mkC').insertBefore(e,$('mkC').children[i]||null)});
   els.forEach((e,k)=>{if(!live.has(k)){e.remove();els.delete(k)}});
   /* the time: one thin line, always as wide as the page, shared out by the minutes */
