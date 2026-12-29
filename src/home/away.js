@@ -9,7 +9,7 @@
    AW.say(...)   the same waiting, for another reason, with its own words
    AW.on is true while it waits: the page's own clocks do nothing until it's false.
    Away for less than 3 seconds, it goes on by itself, with nothing said.
-   Only the five that need the microphone wait: speak, echo, drift, name and ask, alone (practice.html). Everything else is meant to go on
+   Only the ones that need the microphone wait: speak, echo, drift, name, ask and pour, alone (practice.html). Everything else is meant to go on
    with the screen off, and its bells ring from a sound track (sittrack.js).
 
    referentAgree(): before anything done with someone else, one promise, made together. Resolves true once it's tapped, false for not now */

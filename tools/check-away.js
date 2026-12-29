@@ -41,8 +41,8 @@ async()=>{const p=await open('/home/practice.html?p=witness');const has=await p.
   const hold=async()=>{await p.mouse.move(r.x+r.width/2,r.y+r.height/2);await p.mouse.down();await w(p,3300);await p.mouse.up();await w(p,1300)};
   await hold();ok('witness: the promise first',has&&/Nothing leaves/.test(await words(p))&&!await p.evaluate(()=>running));await p.click('.aw button:last-child');await w(p,900);ok('witness: not now, back in the room',await p.evaluate(()=>!running&&!document.body.classList.contains('busy')));
   await hold();await p.click('.aw button');await w(p,500);ok('witness: agreed, it begins',await p.evaluate(()=>running));await p.context().close()},
-/* which wait: the five that need the microphone, and no others */
-async()=>{const p=await open('/home/practice.html?p=wonder');for(const [id,want] of [['share',1],['dwell1',1],['echo',1],['drift',1],['note',1],['ask1',1],['gaze',0],['stream',0]]){
+/* which wait: the ones that need the microphone, and no others */
+async()=>{const p=await open('/home/practice.html?p=wonder');for(const [id,want] of [['share',1],['dwell1',1],['echo',1],['drift',1],['note',1],['ask1',1],['gaze',0],['stream',1]]){
   const r=await p.evaluate(async id=>{cur=clone(DEFAULTS.find(x=>x.id===id));unlock();await begin();await new Promise(r=>setTimeout(r,400));const a=tEnd-Date.now();__away(2e4);await new Promise(r=>setTimeout(r,300));const said=AW.on;const b=document.querySelector('.aw.on button');b&&b.click();await new Promise(r=>setTimeout(r,300));const lost=a-(tEnd-Date.now());AW.stop();await stopAll();await new Promise(r=>setTimeout(r,800));return {said,lost}},id);
   ok(id+(want?': waits':': goes on'),r.said===!!want&&(want?r.lost<3000:r.lost>19000),(r.lost/1000).toFixed(1)+'s')}await p.context().close()},
 /* drift cuts its pauses by where each voice falls in the recording: time away isn't in it */

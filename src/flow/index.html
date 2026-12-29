@@ -239,7 +239,7 @@ body.up #pbox{opacity:1}#pline{margin-top:0}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script>
 <script>
-const VERSION='0.48';
+const VERSION='0.49';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -259,7 +259,7 @@ const FLOWS=[
   {n:'still · moving',hide:1,t:'stillness gives rise to movement; movement returns to stillness.',b:rep(3,[['become',7],['know',5]])},
   {n:'tide',hide:1,t:'the wave rises and falls back; the sea stays.',b:rep(3,[['notice',9,{k:3}],['know',10]])},
   {n:'touch grass',hide:1,t:'the ground was here the whole time.',b:[['know',5],['become',20,{touch:1}],['know',5]]}, /* in place of wander (Kevin, Dec 22): 20 minutes outside, phone in your pocket, shoes off if you can; one soft bell halfway, and the words say touch grass (Kevin, Dec 22). Same place and three blocks as wander, so a saved or half-done wander carries on as this */
-  {n:'clear',lay:[[1],[0,1,2],[0,1,2],[0,1,2],[1]],t:'muddy water, left still, becomes clear.',b:[['wonder',12],...rep(3,[['become',7],['know',10],['wonder',10]]),['wonder',12]],wn:['gaze','pour','pour','pour','gaze']}, /* gaze first and last, so it is symmetric: gaze, then become, know, pour three times, then gaze; the gazes centred above and below the pours' middle (Kevin, Dec 24) */ /* was settle (Kevin, Dec 24): become, know, pour, three times, then gaze; pour one round (speak 7, quiet 3) */ /* the Zen shape: sits with walking between; stretches with tea */
+  {n:'clear',full:1, /* alone, pour is the real practice, as it counts only while you speak (Dec 28): 2 rounds of 6 minutes, as long as the gazes. R.rec 2: begun since then */lay:[[1],[0,1,2],[0,1,2],[0,1,2],[1]],t:'muddy water, left still, becomes clear.',b:[['wonder',12],...rep(3,[['become',7],['know',10],['wonder',12]]),['wonder',12]],wn:['gaze','pour','pour','pour','gaze']}, /* gaze first and last, so it is symmetric: gaze, then become, know, pour three times, then gaze; the gazes centred above and below the pours' middle (Kevin, Dec 24) */ /* was settle (Kevin, Dec 24): become, know, pour, three times, then gaze; pour one round (speak 7, quiet 3) */ /* the Zen shape: sits with walking between; stretches with tea */
   {n:'dissolve',lay:[[0,1,2,3,4],[0,1,2,3,4],[0,1,2,3,4]],t:'seven ways to wonder, until the one who wonders is gone.',full:1,b:[['wonder',12],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',30],['become',5],['wonder',24],['become',5],['wonder',30],['become',5],['wonder',36],['become',5],['wonder',12]]}, /* gaze 12 minutes, first and last (Kevin, Dec 23; it was 7) */ /* no arrive (Kevin, Dec 24, evening): straight into gaze; wonder and become in turn, gaze first and last: three rows of five, an even checkerboard */ /* all 7 of wonder's practices in wonder's own order: gaze, name, pour, drift, ask, dwell, echo, then gaze again; become between (Kevin, Dec 22).
    full: each wonder runs the real practice, at its own length (ask's 24 is a guess: it has no timer), and the flow waits for it */
   {n:'labyrinth',hide:1,t:'one way, three times, deeper each time.',wit:true, /* was focus (Kevin, Dec 22) */b:[['witness',20],['become',7],['witness',20],['become',7],['witness',20]]}, /* three witnesses, two becomes between; the only choice is which (Kevin, Dec 21) */
@@ -442,7 +442,7 @@ let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
   if(st.arm&&!running&&Date.now()-st.arm.at>36e5)disarm();
   const A=st.arm;
   if(A&&!running&&A.at-Date.now()<=0&&!away_()){st.arm=null;save();cur=A.f;
-    $('pick').classList.remove('on');const p=pick(cur);R={ord:14,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q,rec:1};st.run=R;save();startRun(true);return}
+    $('pick').classList.remove('on');const p=pick(cur);R={ord:14,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q,rec:2};st.run=R;save();startRun(true);return}
   if(cur<0||!$('page').classList.contains('on'))return;
   cdFill();const a=armed();$('count').textContent=a?mmss(a.at-Date.now()):''};tickC();cdT=setInterval(tickC,250)}
 function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
@@ -541,7 +541,7 @@ function holdOn(el,id,get,done,ms){
 let R=null,tick=0,lastI=-1,lastP=-1,ringT=0;
 /* in full (dissolve): a wonder block is the real practice, and ends when the practice does; the flow waits for it.
    R.ends holds when each block really ended; what's ahead is an estimate from there */
-const isFull=()=>!!(R&&FLOWS[R.f].full&&!R.tog&&R.only==null&&(FLOWS[R.f].n!=='wave'||R.rec));
+const isFull=()=>!!(R&&FLOWS[R.f].full&&!R.tog&&R.only==null&&(FLOWS[R.f].n!=='wave'||R.rec)&&(FLOWS[R.f].n!=='clear'||R.rec>1));
 /* every practice waits for its start button (Kevin, Dec 26: "so that you're kind of engaged in the flow"; it was only after a break). Not when
    a question comes next, as that waits by itself. R.sat: when each was tapped, by its place; R.wait: the one waiting now, plus 1; R.fin: when a real
    practice ended, while what's next waits. Running on by itself can come back once a voice says what's next */
@@ -557,7 +557,7 @@ function begin(){
   if(p.day){let D=dayOn(cur);const n=blocks(FLOWS[cur],p.size,p.tog).b.length;
     if(!D){D=st.day={ord:14,f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
     const j=nextJ(D,n);if(j<0)return;R={ord:14,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
-  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:14,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q,rec:1};st.run=R;save();
+  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:14,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q,rec:2};st.run=R;save();
   startRun(true);
 }
 function startRun(fresh){
@@ -664,19 +664,19 @@ const MEET=n=>n>2?{
 /* every other wonder done together inside a flow has turns too (Kevin, Dec 26: "so that all the witnesses work and all the flows work"): the same turns as
    on its own page (practice.html), fitted to the minutes it has here (m), for n people. Until then dissolve, clear and wander together said only its name */
 const ASKQ=["what is something far away?","what are you doing right now?","what is something near?","what are you holding?","what do you hear?","who is on your mind?","what is moving?","what do you want right now?","what is still?","what are you carrying today?","what is touching you?","what do you feel in your body?","where is your breath?","what notices the thinking?","what is this?"];
-const POUR=[3,2],pours=(m,c,w)=>Array.from({length:c},(_,k)=>[[POUR[0]*m/c/(POUR[0]+POUR[1]),w(k)],[POUR[1]*m/c/(POUR[0]+POUR[1]),'silence.']]).flat(); /* minutes speaking, then silent (Kevin, Dec 27; it was 7 and 3), c times in m minutes; practice.html has the same */
+const POUR=[3,6],pours=(m,c,w)=>{const t=m/c,a=Math.min(POUR[0],t*.6);return Array.from({length:c},(_,k)=>[[a,w(k)],[t-a,'silence.']]).flat()}; /* by the clock: up to 3 minutes speaking, and the rest of the turn silent, c times in m minutes. Together someone is there to hear you, so the microphone stays off; alone it's the real practice, which counts only while you speak (practice.html; Kevin, Dec 28) */
 const GUIDE={
   gaze:()=>({w:EYES}),
   name:(m,n)=>n>2?TOGN(n).name:TOG.name,
   speak:(m,n)=>({q:'what is another?',steps:turnSteps(n,2,(m-2)/(2*n))}),
-  pour:(m,n)=>{const c=n*Math.max(1,Math.round(m/(POUR[0]+POUR[1])/n));return {steps:pours(m,c,k=>says(k%n,n))}},
+  pour:(m,n)=>{const c=n*Math.max(1,Math.round(m/5/n));return {steps:pours(m,c,k=>says(k%n,n))}},
   drift:(m,n)=>{const r=n>2?2:3,e=m/(r*n);return {q:'who is in control?',steps:Array.from({length:r*n},(_,k)=>[[e-1,says(k%n,n)],[1,'silence.']]).flat()}},
   ask:(m,n)=>{const c=Math.min(15,Math.max(2,Math.round(m/n)));return {steps:Array.from({length:c},(_,i)=>[...Array(n).keys()].map(k=>[m/(c*n),says(k,n),ASKQ[Math.round(i*14/(c-1))]])).flat()}},
   echo:(m,n)=>{const d=n>2?4:5,t=d*(d+1)/2*n,who=i=>nameOf(i)||(n===2?'partner ':'')+ABCD[i];return {q:'what do I desire?',steps:Array.from({length:d*n},(_,i)=>[(d-i%d)*m/t,i%d?who(i%n)+' says back what they heard.':says(i%n,n)])}},
   follow:(m,n)=>({steps:MEET(n).follow.steps.map(([a,...x])=>[a*m/30,...x])})
 };
 /* alone, in a flow that doesn't run the real practice: pour as on its own page; the others are one turn, as long as the practice */
-const ALONE={pour:m=>({steps:pours(m,Math.max(1,Math.round(m/(POUR[0]+POUR[1]))),()=>'keep going, without stopping.')}),
+const ALONE={pour:m=>({steps:pours(m,Math.max(1,Math.round(m/POUR[1])),()=>'keep going, without stopping.')}),
   ...Object.fromEntries(['speak','ask','drift','echo'].map(k=>[k,m=>({steps:[[m,'']]})]))};
 const turnsOf=(n,lab,m)=>{if(!R)return null;const f=FLOWS[R.f],k=people(R.tog);if(n==='wonder')return ALONE[lab]?ALONE[lab](m):null;if(n!=='witness')return null;
   return f.n==='wave'?(k>2?TOGN(k):TOG)[lab]:(f.two||f.mine)&&MEET(k)[lab]||(GUIDE[lab]?GUIDE[lab](m,k):null)};
@@ -715,7 +715,7 @@ function trackFor(j,a){const B=plan(),s=B[j];quiet();if(!s||s.full||s.ask)return
 /* as a finger goes down to begin a flow: its first practice's track, ready for when the hold is done */
 let heldAt=0;
 function firstTrack(){heldAt=Date.now();const was=R,p=pick(cur),D=p.day&&dayOn(cur),n=D?nextJ(D,blocks(FLOWS[cur],D.size,D.tog).b.length):0;if(n<0)return;
-  try{R={ord:14,f:cur,size:p.size,tog:p.tog,t0:heldAt,q:p.q,rec:1,...(p.day?{only:n}:{})};const B=plan(),s=B[0];if(!s.full&&!s.ask)referentTrack.prime(...trackOf(B,0))}catch(e){}finally{R=was}}
+  try{R={ord:14,f:cur,size:p.size,tog:p.tog,t0:heldAt,q:p.q,rec:2,...(p.day?{only:n}:{})};const B=plan(),s=B[0];if(!s.full&&!s.ask)referentTrack.prime(...trackOf(B,0))}catch(e){}finally{R=was}}
 /* iPhone may allow sound only as the finger lifts, and a hold asked for it only as the finger went down: ask then too. It's also how sound comes back after the app was reopened */
 ['touchend','pointerup','click'].forEach(k=>document.addEventListener(k,()=>{
   if(REC||opening||PF&&!PF.classList.contains('pre')||$('ask').classList.contains('on'))return;
@@ -793,7 +793,7 @@ function step(fresh){
   /* a walk with noticings: a soft chime, and notice's sign for 30 seconds, k times spread through the walk */
   const s=B[i],pk=-1; /* the walk's noticings are windows on its bar now, not prompts (Kevin, Dec 20) */
   SEC={n:s.n,m:s.m,a:s.a,z:s.z,i,k:s.n==='notice'?(s.k||1):s.k,lab:s.lab};
-  {const T=turnsOf(s.n,s.lab,s.m);if(T&&T.steps){let k=0,a=s.a;while(k<T.steps.length-1&&now>=a+T.steps[k][0]*MIN)a+=T.steps[k++][0]*MIN;
+  {const T=!s.full&&turnsOf(s.n,s.lab,s.m); /* a real practice chimes for itself */if(T&&T.steps){let k=0,a=s.a;while(k<T.steps.length-1&&now>=a+T.steps[k][0]*MIN)a+=T.steps[k++][0]*MIN;
     const late=now-a,key=i+':'+k;SEC.say=T.steps[k][1];SEC.asks=T.steps[k][2];SEC.turn=isTurn(SEC.say)?[a,a+T.steps[k][0]*MIN]:null;
     if(k>0&&R.turn!==key){R.turn=key;st.run=R;save();if(late<5000&&!tracked())chime()}}}
   /* touch grass: one soft bell halfway; for a while the words say touch grass */
@@ -839,7 +839,7 @@ function prac(j,pre){ /* pre: made ready behind the start button, not yet shown 
   if(PF&&+PF.dataset.j===j){if(!pre){PF.classList.remove('pre');document.body.classList.add('pf')}return}if(PF)PF.remove();
   const B=plan(),wv=FLOWS[R.f].n==='wave',id=wv&&B[j].lab==='ask'?'share':FULL_ID[B[j].lab]||'gaze';
   const me=PF=document.createElement('iframe');PF.onload=()=>{try{me.contentDocument.addEventListener('pointerup',touched)}catch(e){}}; /* a touch on its page brings the row back too */PF.id='pf';PF.dataset.j=j;PF.allow='microphone; camera; autoplay';
-  PF.src='../home/practice.html?p=wonder&flow='+id+'&from='+(R.pj===j?R.pstep||0:0)+(B[j].ft?'&ft':'')+(wv&&id==='note'?'&m=20':'')+(QUICK&&!DEVQ?'&quick':'')+PV;PF.classList.toggle('pre',!!pre);document.body.appendChild(PF);if(!pre)document.body.classList.add('pf')}
+  PF.src='../home/practice.html?p=wonder&flow='+id+'&from='+(R.pj===j?R.pstep||0:0)+(B[j].ft?'&ft':'')+(wv&&id==='note'?'&m=20':id==='stream'?'&m='+B[j].m:'')+(QUICK&&!DEVQ?'&quick':'')+PV;PF.classList.toggle('pre',!!pre);document.body.appendChild(PF);if(!pre)document.body.classList.add('pf')}
 window.referentFlowName=()=>R?FLOWS[R.f].n:''; /* its name, in the corner of a practice inside it */
 window.referentFlowMsg=m=>{if(!R||!isFull())return;const i=R.ends.length;
   if(m.touch){audio();try{const last=i===blocks(FLOWS[R.f],R.size,R.tog).b.length-1;quiet();referentTrack.prime(0,tail(last))}catch(e){}}  /* a touch: the bells for when it ends are readied on it, as iPhone requires */
