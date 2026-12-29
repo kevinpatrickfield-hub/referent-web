@@ -1,13 +1,15 @@
 /* wonder's page (Kevin, Dec 26: "I want to do one practice and I don't know how to run that practice by myself or with another person"):
-   one list of practices, sliding sideways, and solo · together under it: choose one, choose how, begin. ALL below is the whole list; a
+   one list of practices, sliding sideways, and solo · together under it: choose one, choose how, and hold anywhere for 3 seconds to begin. ALL below is the whole list; a
    practice with only one way shows only that one. Everything here is on this phone (practice.html, by referentWitnessGo); name and speak
    alone are pages of their own. A small dot under a name: it has been done alone. Any five done alone complete wonder (home counts them,
    referentWonders); together is always there and never needed. Finding someone to sit with is on drop's page (times.js).
    Someone going through the field test week by week gets two more practices each Monday, for wonder's four weeks (WEEKS), and Kevin's
    introduction to the one in the middle, once its talk is in the cup. With everything open, or outside the field test, all eight are there.
    Together, two or three (Kevin, Dec 26), and their names if they like: practice.html takes both from what's saved, and so does flow the names (WHO)
-   The eye is at the center, the size and color it has in the practice itself, so begin leaves it where it is; the name is small, bottom left, as on every
+   The eye is at the center, the size and color it has in the practice itself, so it stays where it is as you hold; the name is small, bottom left, as on every
    practice (Kevin, Dec 29: with the eye and the name at the top it looked like the about page)
+   Under the eye stands what the chosen practice needs before it starts: its question (a tap brings the next), aloud · written, or a mirror. Its page
+   (practice.html, loaded ahead) says which. The hold is here, and starts the practice itself: there's no second page to begin on (Dec 29)
    Saved here: the practice and way last chosen, and how many (referent-home-meet, shared with times.js, which keeps the times in it) */
 (function(){
 const K='referent-workshop-meet';
@@ -36,6 +38,8 @@ const css=document.createElement('style');css.textContent=`
 #wtN{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 70px) 26px 0;color:#f4dfba;font-weight:300}#wtN.on{display:flex}#wtN .q{font-size:21px;margin-bottom:22px}
 #wtN label{display:flex;align-items:center;gap:16px;width:250px;margin:7px 0}#wtN label span{width:16px;font-size:17px;color:#8e7f69}#wtN input{flex:1;min-width:0;font:inherit;font-size:18px;color:#f4dfba;background:none;border:0;border-bottom:1px solid #4c4437;border-radius:0;padding:8px 2px;outline:none}#wtN input:focus{border-color:#f4dfba}
 #wtN button{font:inherit;font-size:17px;color:#f4dfba;background:none;border:0;padding:14px 24px;margin-top:14px}
+#ftPage.wt{touch-action:none}#ftPage.wt .w>*:not(.eye):not(.no):not(.un){opacity:calc(1 - var(--hp,0))}
+#ftPage.wt .un{position:absolute;left:0;width:360px;top:240px;display:flex;justify-content:center;font-size:14.8px;color:#8e7f69;opacity:0;transition:opacity .4s ease}#ftPage.wt .un.on{opacity:calc(1 - var(--hp,0))}body.wh #ftPage.wt .w>*{transition:none!important}#ftPage.wt .un button{padding:11px 9px}#ftPage.wt .un .uq{font-style:italic}#ftPage.wt .un .um{color:#5d5343}#ftPage.wt .un .um.on{color:#f4dfba}#ftPage.wt .un i{font-style:normal;padding:11px 0}
 #ftPage.wt .w .intro{position:absolute;left:0;width:360px;top:276px;text-align:center!important;padding:11px 0!important;font-size:14.8px;color:#8e7f69;transition:opacity .4s ease}#ftPage.wt .w .intro.no{opacity:0;pointer-events:none}
 #ftPage .sl{position:relative;height:60px;width:360px;overflow:hidden;touch-action:none;cursor:grab;outline:none}#ftPage .sl span{position:absolute;left:50%;top:0;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:110px;margin-left:-55px;color:#716654;font-size:16px;line-height:1.25;white-space:nowrap;transition:transform .35s ease,color .35s ease}#ftPage .sl.go span{transition:none}#ftPage .sl span small{font-size:13px}#ftPage .sl span.on{color:#f4dfba}
 #ftPage .sl span.dn::after{content:'';position:absolute;top:calc(50% + 15px);width:4.5px;height:4.5px;border-radius:50%;background:#f4dfba}
@@ -57,28 +61,55 @@ window.referentSlide=slide;function slide(el,words,i,gap,cb,tap){let x=i,x0=null
 /* the way the chosen practice is done: the one last chosen, or the only one it has */
 const how=p=>S.who==='together'&&p[2]||!p[1]?'together':'solo';
 const mid=()=>{const A=open();return A.find(p=>p[0]===S.prac)||A[0]};
-const begin=()=>{const p=mid(),w=how(p);window.referentWitnessGo(w,w==='solo'?p[1]:p[2])};
+const ids=()=>{const p=mid(),w=how(p);return [w,w==='solo'?p[1]:p[2]]};
+/* the chosen practice's page, loaded ahead; P is null until it's there */
+let P=null,asked='';
+function under(){const id=ids().join();asked=id;P=null;const el=page.querySelector('.un');el.classList.remove('on');
+  window.referentWonderPage(...ids()).then(w=>{if(asked!==id)return;P=w;lines()}).catch(()=>{})}
+function lines(){const el=page.querySelector('.un');if(!P||!el)return;let r={};try{r=P.referentWonder.room()}catch(e){}
+  el.innerHTML=r.q?`<button class="uq" data-a="q" aria-label="${esc(r.q)} another question">${esc(r.q)}</button>`:r.write!=null?[['aloud',0],['written',1]].map(([t,v])=>`<button class="um${!!v===r.write?' on':''}" data-w="${v}" aria-pressed="${!!v===r.write}">${t}</button>`).join('<i>·</i>'):r.note?`<i>${esc(r.note)}</i>`:'';
+  void el.offsetWidth;el.classList.toggle('on',!!el.innerHTML)}
+/* the hold: the eye brightens and everything else goes; let go and it all comes back; whole, the eye goes too and the practice starts. One done today, the eye is
+   white already: the hold dims it first, then lights it again, as in the practices */
+const HOLD=3000,TAP=250;let H0=null;
+const drawHold=p=>{const st=document.getElementById('stage').style,e=page.querySelector('.eye');if(p>0)st.setProperty('--hp',p);else st.removeProperty('--hp');document.body.classList.toggle('wh',p>0);
+  if(e){const l=e.classList.contains('lit')&&p>0?Math.max(p,1-p/.06):p;e.style.opacity=p>0?String(.27+.73*l):''}try{window.referentFade(p)}catch(_){}};
+const mine=t=>page&&page.classList.contains('on')&&page.classList.contains('wt')&&!page.classList.contains('in')&&t instanceof Element&&(page.contains(t)||['stage','home'].includes(t.id)||t===document.body||t===document.documentElement);
+function go(){const w=P,[way,id]=ids();if(!w)return false;if(window.referentWitnessGo(way,id)!==true)return false;setTimeout(()=>{try{w.referentWonder.held()}catch(e){}},0);setTimeout(()=>drawHold(0),900);return true}
+function press(e){if(H0||e.button>0||!mine(e.target))return;const h=H0={x:e.clientX,y:e.clientY,p:0,t:0,up:false,done:false},w=P;let last=performance.now();
+  try{w&&w.referentWonder.touch()}catch(_){}
+  const off=()=>{['pointerup','touchend'].forEach(v=>removeEventListener(v,lift,true));removeEventListener('pointermove',move,true);document.removeEventListener('visibilitychange',gone)};
+  /* only lifting the finger lets go: iPhone can cancel a long press with the finger still down. Sliding the names, or leaving the app, lets go too */
+  const lift=()=>{off();h.up=true;h.long=h.t>600;try{h.done?w.referentWonder.lift():w&&w.referentWonder.let()}catch(_){}},move=m=>{if(!h.done&&Math.hypot(m.clientX-h.x,m.clientY-h.y)>12)lift()},gone=()=>{if(document.hidden)lift()};
+  ['pointerup','touchend'].forEach(v=>addEventListener(v,lift,true));addEventListener('pointermove',move,true);document.addEventListener('visibilitychange',gone);
+  const step=n=>{const d=Math.min(50,n-last);last=n;h.t+=d;if(h.up)h.p=Math.max(0,h.p-d/400);else if(h.t>TAP)h.p=Math.min(1,h.p+d/(HOLD-TAP));drawHold(h.p);
+    if(h.p>=1){h.done=true;if(go()){H0=null;return}h.up=true}if(h.up&&h.p<=0){H0=null;return}requestAnimationFrame(step)};requestAnimationFrame(step);
+  press.last=h}
+document.addEventListener('pointerdown',press,true);
+document.addEventListener('contextmenu',e=>{if(H0)e.preventDefault()});
 /* one done today, alone or together: the eye rests white, as it does in the practice; until then grey */
 const today=()=>{const d=new Date().toDateString();return ['witness','ask','name'].some(k=>{try{const j=JSON.parse(localStorage.getItem('referent-workshop-'+k))||{};return Object.keys(j).some(x=>/^done/.test(x)&&Object.values(j[x]||{}).some(v=>typeof v==='number'&&new Date(v).toDateString()===d))}catch(e){return false}})};
 const talk=()=>{const p=mid(),n=TALK[how(p)==='together'&&p[3]||p[0]];return byWeek()&&n&&window.referentCup&&referentCup.has(n)?n:0};
 function draw(){if(!page||!page.classList.contains('wt'))return;const w=page.querySelector('.w'),q=s=>w.querySelector(s);let dn=[];try{dn=window.referentWonders()}catch(e){}
   const done=Math.min(1,dn.length/5);
-  w.innerHTML='<div class="eye'+(today()?' lit':'')+'" role="heading" aria-level="1" aria-label="wonder"><svg viewBox="-50 -50 100 100" aria-hidden="true">'+referentSign.prog('witness','#f4dfba',done)+'</svg></div><button class="intro no" data-a="intro">kevin’s introduction</button><div class="sl one" aria-label="the practice"></div><div class="two" role="group" aria-label="solo or together"></div><div class="mn no" role="group" aria-label="how many"></div><button class="bg" data-a="begin">begin</button>';
+  w.innerHTML='<div class="eye'+(today()?' lit':'')+'" role="heading" aria-level="1" aria-label="wonder"><svg viewBox="-50 -50 100 100" aria-hidden="true">'+referentSign.prog('witness','#f4dfba',done)+'</svg></div><button class="intro no" data-a="intro">kevin’s introduction</button><div class="sl one" aria-label="the practice"></div><div class="two" role="group" aria-label="solo or together"></div><div class="mn no" role="group" aria-label="how many"></div><button class="bg" data-a="begin">hold to begin</button><div class="un"></div>';
   const A=open(),two=()=>{const p=mid(),h=how(p);q('.two').innerHTML=[['solo',p[1]],['together',p[2]]].filter(x=>x[1]).map(([k])=>`<button data-who="${k}" aria-pressed="${h===k}"${h===k?' class="on"':''}><i>${k}</i></button>`).join('');q('.intro').classList.toggle('no',!talk());
     const n=names(),N=[...L].slice(0,S.many);q('.mn').classList.toggle('no',h!=='together');q('.mn').innerHTML=[2,3].map(k=>`<button data-m="${k}" aria-pressed="${S.many===k}"${S.many===k?' class="on"':''}>${k}</button>`).join('')+`<button class="nb" data-a="names">${N.some((_,i)=>(n[i]||'').trim())?N.map((l,i)=>esc((n[i]||'').trim()||l)).join(' · '):'add names'}</button>`};
-  slide(q('.one'),A.map(p=>S.who==='together'&&p[2]&&p[3]||p[0]),A.indexOf(mid()),112,i=>{S.prac=A[i][0];save();two()},begin);
-  [...q('.one').children].forEach((s,i)=>{if(dn.includes(A[i][0])){s.classList.add('dn');s.setAttribute('aria-label',s.textContent+', done alone')}});two()}
+  slide(q('.one'),A.map(p=>S.who==='together'&&p[2]&&p[3]||p[0]),A.indexOf(mid()),112,i=>{S.prac=A[i][0];save();two();under()});
+  [...q('.one').children].forEach((s,i)=>{if(dn.includes(A[i][0])){s.classList.add('dn');s.setAttribute('aria-label',s.textContent+', done alone')}});two();under()}
 /* who's here, on a page of its own, as flow asks it */
 function ask(){let e=document.getElementById('wtN');if(!e){e=document.createElement('div');e.id='wtN';document.body.appendChild(e)}const n=names().slice();
   e.innerHTML='<div class="q">who’s here?</div>'+[...L].slice(0,S.many).map((l,i)=>`<label><span>${l}</span><input maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="${i<S.many-1?'next':'done'}" value="${esc(n[i]||'')}"></label>`).join('')+'<button>done</button>';
   const f=[...e.querySelectorAll('input')],shut=()=>{if(document.activeElement)document.activeElement.blur();e.classList.remove('on');draw()};
   f.forEach((x,i)=>{x.oninput=()=>{n[i]=x.value;try{localStorage.setItem(WHO,JSON.stringify([...n].map(v=>v||'')))}catch(_){}};x.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();f[i+1]?f[i+1].focus():shut()}}});
   e.querySelector('button').onclick=shut;e.classList.add('on')}
-function act(b){if(b.dataset.who){if(S.who!==b.dataset.who){S.who=b.dataset.who;save();draw()}return}
+function act(b,e){if(b.dataset.a==='q'){try{P.referentWonder.nextQ()}catch(_){}lines();return}
+  if(b.dataset.w){try{P.referentWonder.write(b.dataset.w==='1')}catch(_){}lines();return}
+  if(b.dataset.who){if(S.who!==b.dataset.who){S.who=b.dataset.who;save();draw()}return}
   if(b.dataset.m){S.many=+b.dataset.m;save();draw();return}
-  if(b.dataset.a==='names')ask();else if(b.dataset.a==='begin')begin();else if(b.dataset.a==='intro'&&talk())referentCup.hear(talk())}
+  if(b.dataset.a==='names')ask();else if(b.dataset.a==='begin'){if(!e.detail)go()} /* a screen reader or a keyboard can't hold */else if(b.dataset.a==='intro'&&talk())referentCup.hear(talk())}
 
 window.referentWitness={open(el){page=el;el.classList.add('wt');S=Object.assign({who:'solo',prac:'gaze',week:0,many:2},read());
   if(byWeek()&&S.week!==week()){S.week=week();S.prac=WEEKS[S.week-1][0];save()} /* a new week opens on its first */
-  draw();if(!el.dataset.wt){el.dataset.wt=1;el.querySelector('.w').addEventListener('click',e=>{if(!el.classList.contains('wt'))return;const b=e.target.closest('button');if(!b)return;e.stopPropagation();act(b)})}}};
+  draw();if(!el.dataset.wt){el.dataset.wt=1;el.querySelector('.w').addEventListener('click',e=>{if(!el.classList.contains('wt'))return;const b=e.target.closest('button');if(!b)return;e.stopPropagation();if(e.detail&&press.last&&press.last.long)return;act(b,e)})}}};
 })();

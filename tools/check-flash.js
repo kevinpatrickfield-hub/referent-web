@@ -21,18 +21,24 @@ await p.goto('http://localhost:8765/'+COPY+'/');
 await p.evaluate(N=>{localStorage.clear();localStorage.setItem(N+'-vol','1');localStorage.setItem(N+'-research',JSON.stringify({asked:1}));
   localStorage.setItem(N+'-seen-what','0');localStorage.setItem(N+'-seen-arrive','0');localStorage.setItem(N,JSON.stringify({tester:true,all:false,m49:1,m69:1}))},N);
 await p.reload();await p.waitForTimeout(2500);await p.evaluate(()=>{const h=document.getElementById('hint');if(h&&!h.hidden)h.click()});await p.waitForTimeout(800);
-let ok=true;
+const cdp=await c.newCDPSession(p);let ok=true;const ONLY=process.argv[3]; /* 'wonder': its page alone */
+if(!ONLY){
 // the first arrive: a 10-second sit (tester), its end, and home
 await p.evaluate(()=>referentGo('arrive'));ok=await watch('home → arrive',2500)&&ok;
-const cdp=await c.newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:285}]});await p.waitForTimeout(3600);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:195,y:285}]});await p.waitForTimeout(3600);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
 ok=await watch('the sit begins',4000)&&ok;await p.waitForTimeout(2000);ok=await watch('the first sit ends',9000)&&ok;
 await p.evaluate(()=>referentHome());ok=await watch('arrive → home',3000)&&ok;
+}
 // every practice in and out, with everything open
 await p.evaluate(N=>{const h=JSON.parse(localStorage.getItem(N));h.all=true;localStorage.setItem(N,JSON.stringify(h))},N);await p.reload();await p.waitForTimeout(2500);
 await p.evaluate(()=>{const h=document.getElementById('hint');if(h&&!h.hidden)h.click()});await p.waitForTimeout(800);
-for(const id of ['begin','look','rest','ask','witness','flow','open','dream']){await p.evaluate(id=>referentGo(id),id);ok=await watch('home → '+id,2500)&&ok;await p.evaluate(()=>referentHome());ok=await watch(id+' → home',2500)&&ok}
+if(!ONLY)for(const id of ['begin','look','rest','ask','witness','flow','open','dream']){await p.evaluate(id=>referentGo(id),id);ok=await watch('home → '+id,2500)&&ok;await p.evaluate(()=>referentHome());ok=await watch(id+' → home',2500)&&ok}
+// wonder's page: held until its practice starts, ended, and back to its page (Dec 29)
+await p.evaluate(()=>{localStorage.setItem('referent-home-meet',JSON.stringify({prac:'gaze',who:'solo'}));referentFieldGo('witness')});ok=await watch('home → wonder',3000)&&ok;
+await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:90,y:200}]});ok=await watch('wonder, held, starts',7000)&&ok;await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+{const f=p.frames().find(f=>f.url().includes('practice.html?p=witness')),on=!!f&&await f.evaluate(()=>running);console.log((on?'ok    ':'FAIL  ')+'wonder: the hold started it');ok=on&&ok;if(on)await f.evaluate(()=>stopAll())}ok=await watch('its end → wonder',3000)&&ok;await p.evaluate(()=>referentHome());ok=await watch('wonder → home',2500)&&ok;
 // opening the app (Kevin, Dec 22: two screens flashed on opening): someone new, someone returning, and an update waiting
-for(const w of ['new','returning','update']){const c2=await b.newContext({...devices['iPhone 13'],deviceScaleFactor:1});const q=await c2.newPage();q.on('pageerror',e=>errs.push(e.message));
+if(!ONLY)for(const w of ['new','returning','update']){const c2=await b.newContext({...devices['iPhone 13'],deviceScaleFactor:1});const q=await c2.newPage();q.on('pageerror',e=>errs.push(e.message));
   await q.goto('http://localhost:8765/'+COPY+'/');await q.evaluate(([w,N])=>{localStorage.clear();if(w!=='new'){localStorage.setItem(N+'-research',JSON.stringify({asked:1}));localStorage.setItem(N+'-seen-what','0');localStorage.setItem(N,JSON.stringify({all:true}))}},[w,N]);
   if(w==='update'){let n=0;await q.route(/\?check=/,r=>r.fulfill({body:n++?"":"const VERSION='9.99'",contentType:'text/html'}))}
   await q.goto('about:blank');const P=p;p=q;q.goto('http://localhost:8765/'+COPY+'/',{waitUntil:'commit'}).catch(()=>{});ok=await watch('opening, '+w,3500)&&ok;p=P;await c2.close()}
