@@ -27,7 +27,7 @@ def build_text(path, text):
     if path.endswith('.html'):
         text = text.replace('<meta name="apple-mobile-web-app-title" content="referent">', '<meta name="apple-mobile-web-app-title" content="origin">')
         text = text.replace('<title>referent</title>', '<title>origin</title>')
-        text = text.replace('href="apple-touch-icon.png"', 'href="apple-touch-icon.png?i=2"')  # a new address, so a phone that kept the old picture asks for the new one
+        text = text.replace('href="apple-touch-icon.png"', 'href="apple-touch-icon.png?i=3"')  # a new address, so a phone that kept the old picture asks for the new one
     if path.endswith('manifest.webmanifest'):
         text = text.replace('"name": "referent"', '"name": "origin"').replace('"short_name": "referent"', '"short_name": "origin"')
     return text

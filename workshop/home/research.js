@@ -624,7 +624,7 @@ function flash(t){const p=document.createElement('p');p.className='g sm';p.style
 /* ---- reflect (Kevin, Dec 20): research as its own sign, a saw wave, open from the start. Its page shows a growing
    record, one row per check-in and one circle per question, filled once answered; the button says what's next.
    On the home the sign sits at the bottom with a dot for each check-in ---- */
-const ORIGIN='<svg viewBox="-50 -50 100 100" aria-hidden="true">'+[-90,-30,30,90,150,210].map(d=>`<line x1="0" y1="0" x2="${(32*Math.cos(d*Math.PI/180)).toFixed(2)}" y2="${(32*Math.sin(d*Math.PI/180)).toFixed(2)}" stroke="#9f917a" stroke-width="5" stroke-linecap="round"/>`).join('')+'</svg>';
+const ORIGIN=referentSign.svg('origin','#9f917a');
 const days=()=>CHECKS.filter(c=>hasS(c)||hasV(c));
 function tally(c){const r=R.c&&R.c[c]||{},n=(hasS(c)?SCALES.length:0)+(hasV(c)?QS[c].length:0);
   let f=0;if(hasS(c)&&r.scales)f+=r.scales.filter(v=>v!=null).length;

@@ -29,9 +29,14 @@ const PILL7=(c,x,X,y,f)=>{const h=7;return `<rect x="${x-h}" y="${y-h}" width="$
 /* open (Kevin, Dec 26): open time inside a flow, with nothing to do in it. Arrive's circle, parted at the top and the bottom, like parentheses with
    nothing between them. 38 is how wide it's parted, in degrees either side of upright; at 0 it's arrive's circle again */
 const PAREN=(c,r,a=38)=>{const x=(r*Math.sin(a*Math.PI/180)).toFixed(2),y=(r*Math.cos(a*Math.PI/180)).toFixed(2);return P(c,`M${x} -${y}A${r} ${r} 0 0 1 ${x} ${y}M-${x} ${y}A${r} ${r} 0 0 1 -${x} -${y}`)};
+/* origin (Kevin, Dec 30: "a dark line to signify which of the axes are behind, and which are in front"): three arms come toward you and meet; the three
+   behind stop short of them. The near three are home's near lines (arrive, notice, wonder), and each three is the other's mirror. A real gap, not a black
+   line, so it holds on any ground. r: an arm's length, w: its width, g: the gap */
+const AXES=(c,r,w,g)=>{const h=w/2,x=(h+g)/.8660254,X=(x+h*.5773503).toFixed(2);return [-30,90,210].map(d=>`<path transform="rotate(${d})" d="M${x.toFixed(2)} 0L${X} ${-h}H${r}A${h} ${h} 0 0 1 ${r} ${h}H${X}Z" fill="${c}"/>`).join('')
+  +`<path d="${[-90,30,150].map(d=>`M0 0L${(r*Math.cos(d*Math.PI/180)).toFixed(2)} ${(r*Math.sin(d*Math.PI/180)).toFixed(2)}`).join('')}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`};
 const G={
   what:c=>`<g transform="translate(-29.04 -39.66) scale(0.08298)"><path d="${STONE}" fill="none" stroke="${c}" stroke-width="60.26" stroke-linejoin="round"/></g>`,
-  origin:c=>[-90,-30,30,90,150,210].map(d=>L(c,0,0,(32*Math.cos(d*Math.PI/180)).toFixed(2),(32*Math.sin(d*Math.PI/180)).toFixed(2))).join(''),
+  origin:c=>AXES(c,32,SW,3),
   eye:c=>`<g transform="translate(0 4)">${P(c,'M-36 6C-22 -16 22 -16 36 6')+D(c,0,13,8)+L(c,-24.48,-6.56,-28.68,-17.56)+L(c,-8.64,-11.84,-10.04,-22.84)+L(c,8.64,-11.84,10.04,-22.84)+L(c,24.48,-6.56,28.68,-17.56)}</g>`, /* open, with dream's lashes mirrored (Kevin, Dec 20) */
   dims:c=>[-18,0,18].map(y=>L(c,-30,y,-9,y)+L(c,9,y,30,y)).join(''),
   begin:c=>D(c,0,0,10),
@@ -181,5 +186,5 @@ const count=(c,f,done)=>[-31,0,31].map((x,i)=>{const a=Math.max(0,Math.min(1,(f-
   return `<g opacity="${o}">${done?D(c,x,0,10):OW(c,x,0,7.7,4.6)}</g>`+(done||!a?'':`<g opacity="${a.toFixed(3)}">${D(c,x,0,10)}</g>`)}).join('');
 /* the eye while it's held (Kevin, Dec 29): its pupil grows, from where it stands (p: how much of wonder is done) almost to the edge of the iris */
 const eyeHeld=(c,p,f)=>PROG.witness(c,0)+`<circle r="${(a=>a+(EYE.iris-3-a)*f)(EYE.pupil*Math.min(1,p)).toFixed(2)}" fill="${c}"/>`;
-window.referentSign={FIELD,count,eyeHeld:(c,p,f)=>eyeHeld(c||'#f4dfba',+p||0,+f||0),period:c=>`<svg viewBox="-20 -26 40 52" aria-hidden="true"><circle cy="5" r="12.5" fill="${c||'#f4dfba'}"/></svg>`, /* beside a note in reflect's list */mark:(n,c)=>`<svg viewBox="-20 -26 40 52" aria-hidden="true">${G[n]?G[n](c||'#f4dfba'):''}</svg>`, /* ask and note in their own small box */fit:fitSign,academy:(c,n,s)=>academySign(c||'#f4dfba',n||0,s||.74),meter,mic,media,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#f4dfba',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#f4dfba',!!d):'',saw:(lv,c)=>G.reflect(c||'#f4dfba',lv),speak:(lv,c)=>SPEAK(c||'#f4dfba',lv),g:(n,c,bg)=>G[n]?G[n](c||'#f4dfba',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#f4dfba',bg):''}</svg>`,names:Object.keys(G),SW};
+window.referentSign={FIELD,axes:AXES,count,eyeHeld:(c,p,f)=>eyeHeld(c||'#f4dfba',+p||0,+f||0),period:c=>`<svg viewBox="-20 -26 40 52" aria-hidden="true"><circle cy="5" r="12.5" fill="${c||'#f4dfba'}"/></svg>`, /* beside a note in reflect's list */mark:(n,c)=>`<svg viewBox="-20 -26 40 52" aria-hidden="true">${G[n]?G[n](c||'#f4dfba'):''}</svg>`, /* ask and note in their own small box */fit:fitSign,academy:(c,n,s)=>academySign(c||'#f4dfba',n||0,s||.74),meter,mic,media,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#f4dfba',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#f4dfba',!!d):'',saw:(lv,c)=>G.reflect(c||'#f4dfba',lv),speak:(lv,c)=>SPEAK(c||'#f4dfba',lv),g:(n,c,bg)=>G[n]?G[n](c||'#f4dfba',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#f4dfba',bg):''}</svg>`,names:Object.keys(G),SW};
 })();
