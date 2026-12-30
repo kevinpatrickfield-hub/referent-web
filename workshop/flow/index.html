@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" style="background:#000"><head><meta charset="utf-8">
 <title>flow</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -110,7 +110,7 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 .big svg{position:absolute;inset:0;width:100%;height:100%}
 
 /* running */
-#pf.pre{visibility:hidden;pointer-events:none}#pf.see{background:transparent!important}#pf{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:50}
+#pf.ld{visibility:hidden}/* until its page is there: an empty frame is white on iPhone (Dec 30) */#pf.pre{visibility:hidden;pointer-events:none}#pf.see{background:transparent!important}#pf{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:50}
 #run{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--st) + 40px) 22px calc(var(--sb) + 60px)}
 #rbig{cursor:pointer;width:min(78vw,320px);height:min(78vw,320px)}#rsit{width:100%;height:100%}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* while something runs, its sign and a bar that fills (Kevin, Dec 26: "it just feels a little crowded", then "there shouldn't be any countdown").
@@ -865,7 +865,7 @@ function prac(j,pre){ /* pre: made ready behind the start button, not yet shown 
   if(j<0){if(PF){PF.remove();PF=null;document.body.classList.remove('pf')}return}
   if(PF&&+PF.dataset.j===j){if(!pre){PF.classList.remove('pre');document.body.classList.add('pf')}return}if(PF)PF.remove();
   const B=plan(),wv=FLOWS[R.f].n==='wave',id=wv&&B[j].lab==='ask'?'share':FULL_ID[B[j].lab]||'gaze';
-  const me=PF=document.createElement('iframe');PF.onload=()=>{try{me.contentDocument.addEventListener('pointerup',touched)}catch(e){}}; /* a touch on its page brings the row back too */PF.id='pf';PF.dataset.j=j;PF.allow='microphone; camera; autoplay';
+  const me=PF=document.createElement('iframe');PF.className='ld';PF.onload=()=>{me.classList.remove('ld');try{me.contentDocument.addEventListener('pointerup',touched)}catch(e){}}; /* a touch on its page brings the row back too */PF.id='pf';PF.dataset.j=j;PF.allow='microphone; camera; autoplay';
   PF.src='../home/practice.html?p=wonder&flow='+id+'&from='+(R.pj===j?R.pstep||0:0)+(B[j].ft?'&ft':'')+(wv&&id==='note'?'&m=20':id==='stream'?'&m='+B[j].m:'')+(QUICK&&!DEVQ?'&quick':'')+PV;PF.classList.toggle('pre',!!pre);document.body.appendChild(PF);if(!pre)document.body.classList.add('pf')}
 window.referentFlowName=()=>R?FLOWS[R.f].n:''; /* its name, in the corner of a practice inside it */
 window.referentFlowMsg=m=>{if(!R||!isFull())return;const i=R.ends.length;
