@@ -25,7 +25,9 @@ const WAVE=(()=>{let d='';for(let i=0;i<=80;i++){const t=i/80,x=-36+72*t,y=-16*M
 /* it asks the app, however deep the page is inside it; a page open by itself has the two lines too (Dec 26). Only the app with the field test off has three */
 const FT2=()=>{try{for(let w=window;;w=w.parent){if(w.referentFT)return !!w.referentFT();if(w.parent===w)return true}}catch(e){return true}};
 const L6=(c,x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="6" stroke-linecap="round" fill="none"/>`;
-const PILL7=(c,x,X,y,f)=>{const h=7;return `<rect x="${x-h}" y="${y-h}" width="${X-x+2*h}" height="${2*h}" rx="${h}" `+(f?`fill="${c}" stroke="${c}" stroke-width="4.5"/>`:`stroke="${c}" stroke-width="4.5" fill="none"/>`)};
+/* become's two bars: where each one's middle line starts and ends, its height, half its depth and its line. Its own page draws from these too (begin.html), so the two can't drift apart (Kevin, Dec 30) */
+const BARS={at:[[-33,11,14],[-11,33,-14]],h:7,w:4.5};
+const PILL7=(c,i,f)=>{const [x,X,y]=BARS.at[i],{h,w}=BARS;return `<rect x="${x-h}" y="${y-h}" width="${X-x+2*h}" height="${2*h}" rx="${h}" stroke="${c}" stroke-width="${w}" fill="${f?c:'none'}"/>`};
 /* open (Kevin, Dec 26): open time inside a flow, with nothing to do in it. Arrive's circle, parted at the top and the bottom, like parentheses with
    nothing between them. 38 is how wide it's parted, in degrees either side of upright; at 0 it's arrive's circle again */
 const PAREN=(c,r,a=38)=>{const x=(r*Math.sin(a*Math.PI/180)).toFixed(2),y=(r*Math.cos(a*Math.PI/180)).toFixed(2);return P(c,`M${x} -${y}A${r} ${r} 0 0 1 ${x} ${y}M-${x} ${y}A${r} ${r} 0 0 1 -${x} -${y}`)};
@@ -88,7 +90,7 @@ const OW=(c,x,y,r,w)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" stroke
 const DAY={
   open:c=>PAREN(c,27), /* nothing to finish, so it never fills */
   arrive:(c,d)=>O(c,0,0,27)+(d?D(c,0,0,11.5):''), /* done: a small solid disc inside (Kevin, Dec 23) */
-  become:(c,d)=>FT2()?PILL7(c,-33,11,14,d)+PILL7(c,-11,33,-14,d):PILL(c,-32,8,20,d)+PILL(c,-20,20,0,d)+PILL(c,-8,32,-20,d),
+  become:(c,d)=>FT2()?PILL7(c,0,d)+PILL7(c,1,d):PILL(c,-32,8,20,d)+PILL(c,-20,20,0,d)+PILL(c,-8,32,-20,d),
   notice:(c,d)=>d?SQC(c,20)+(CENTER!=='none'?SQ_IN(c):''):SQC(c,30,true)+(CENTER==='start'?SQ_IN(c):''), /* collapses: the four corners slide in and close (Kevin, Dec 23) */
   know:(c,d)=>KNOW_SHAPE==='triangle'?(d?TRC(c,KA/.8660254)+(CENTER!=='none'?TR_IN(c):''):TRC(c,KR,true)+(CENTER==='start'?TR_IN(c):'')) /* collapses: the three corners slide in and close (Kevin, Dec 23) */
     :KNOW_SHAPE==='rest'?L(c,-38,16,38,16)+(d?`<rect x="-34" y="-0.5" width="68" height="16.5" rx="1" fill="${c}"/>`:`<rect x="-31.7" y="-10.7" width="63.4" height="9.4" rx="1" stroke="${c}" stroke-width="4.6" fill="none"/>`)
@@ -104,7 +106,7 @@ const DAY={
 const PROG={
   open:c=>PAREN(c,27),
   arrive:(c,p)=>O(c,0,0,27)+(p>0?D(c,0,0,11.5*Math.min(1,p)):''),
-  become:(c,p)=>{if(FT2()){const n=Math.round(p*2);return PILL7(c,-33,11,14,n>=1)+PILL7(c,-11,33,-14,n>=2)}const n=Math.round(p*3);return PILL(c,-32,8,20,n>=1)+PILL(c,-20,20,0,n>=2)+PILL(c,-8,32,-20,n>=3)},
+  become:(c,p)=>{if(FT2()){const n=Math.round(p*2);return PILL7(c,0,n>=1)+PILL7(c,1,n>=2)}const n=Math.round(p*3);return PILL(c,-32,8,20,n>=1)+PILL(c,-20,20,0,n>=2)+PILL(c,-8,32,-20,n>=3)},
   notice:(c,p)=>SQC(c,30-10*Math.min(1,p),false),
   know:(c,p)=>TRC(c,KR-(KR-KA/.8660254)*Math.min(1,p),false),
   wonder:(c,p)=>{const q=Math.min(1,p)*3;return [-31,0,31].map((x,i)=>{const f=Math.max(0,Math.min(1,q-i));return f>=1?D(c,x,0,10):OW(c,x,0,7.7,4.6) /* each ring fills only when its round is done (Kevin, Dec 24) */}).join('')},
@@ -186,5 +188,5 @@ const count=(c,f,done)=>[-31,0,31].map((x,i)=>{const a=Math.max(0,Math.min(1,(f-
   return `<g opacity="${o}">${done?D(c,x,0,10):OW(c,x,0,7.7,4.6)}</g>`+(done||!a?'':`<g opacity="${a.toFixed(3)}">${D(c,x,0,10)}</g>`)}).join('');
 /* the eye while it's held (Kevin, Dec 29): its pupil grows, from where it stands (p: how much of wonder is done) almost to the edge of the iris */
 const eyeHeld=(c,p,f)=>PROG.witness(c,0)+`<circle r="${(a=>a+(EYE.iris-3-a)*f)(EYE.pupil*Math.min(1,p)).toFixed(2)}" fill="${c}"/>`;
-window.referentSign={FIELD,axes:AXES,count,eyeHeld:(c,p,f)=>eyeHeld(c||'#f4dfba',+p||0,+f||0),period:c=>`<svg viewBox="-20 -26 40 52" aria-hidden="true"><circle cy="5" r="12.5" fill="${c||'#f4dfba'}"/></svg>`, /* beside a note in reflect's list */mark:(n,c)=>`<svg viewBox="-20 -26 40 52" aria-hidden="true">${G[n]?G[n](c||'#f4dfba'):''}</svg>`, /* ask and note in their own small box */fit:fitSign,academy:(c,n,s)=>academySign(c||'#f4dfba',n||0,s||.74),meter,mic,media,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#f4dfba',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#f4dfba',!!d):'',saw:(lv,c)=>G.reflect(c||'#f4dfba',lv),speak:(lv,c)=>SPEAK(c||'#f4dfba',lv),g:(n,c,bg)=>G[n]?G[n](c||'#f4dfba',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#f4dfba',bg):''}</svg>`,names:Object.keys(G),SW};
+window.referentSign={FIELD,bars:BARS,axes:AXES,count,eyeHeld:(c,p,f)=>eyeHeld(c||'#f4dfba',+p||0,+f||0),period:c=>`<svg viewBox="-20 -26 40 52" aria-hidden="true"><circle cy="5" r="12.5" fill="${c||'#f4dfba'}"/></svg>`, /* beside a note in reflect's list */mark:(n,c)=>`<svg viewBox="-20 -26 40 52" aria-hidden="true">${G[n]?G[n](c||'#f4dfba'):''}</svg>`, /* ask and note in their own small box */fit:fitSign,academy:(c,n,s)=>academySign(c||'#f4dfba',n||0,s||.74),meter,mic,media,micOr,prog:(n,c,p)=>PROG[n]?PROG[n](c||'#f4dfba',+p||0):'',day:(n,c,d)=>DAY[n]?DAY[n](c||'#f4dfba',!!d):'',saw:(lv,c)=>G.reflect(c||'#f4dfba',lv),speak:(lv,c)=>SPEAK(c||'#f4dfba',lv),g:(n,c,bg)=>G[n]?G[n](c||'#f4dfba',bg):'',svg:(n,c,cls,bg)=>`<svg viewBox="-50 -50 100 100"${cls?` class="${cls}"`:''} aria-hidden="true">${G[n]?G[n](c||'#f4dfba',bg):''}</svg>`,names:Object.keys(G),SW};
 })();
