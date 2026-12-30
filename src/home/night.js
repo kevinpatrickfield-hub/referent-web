@@ -1,14 +1,14 @@
 /* dream mode (Dec 23: no switch; it begins with a hold at bedtime and ends with a hold on waking). It's there once dream has opened in
    origin's list. Someone who never holds origin at night never meets it.
    What you see is the puck's doorway (puck/doorway/index.html), with its drawing and its order.
-   Night, from 7 pm until 5 am (Kevin, Dec 24: "opens at 7 pm"): tap and hold origin, and you go in through it. As you hold, the signs fade away, origin's grey and dashed lines
-   become whole and white, and they turn and draw into the point under your finger. Let go before that and it all settles back. From the point it
+   Night, from 7 pm until 5 am (Kevin, Dec 24: "opens at 7 pm"): tap and hold origin, and you go in through it. As you hold, the signs fade away, origin's six arms
+   join into three bright lines, and they turn and draw into the point under your finger. Let go before that and it all settles back. From the point it
    carries you: it opens into the iris and its black pupil, with no lid, and you pass into the dark. A thin white rim stays round you and you set your
    intention. Press and hold again: you come back out, the lid and lashes come into view, and the lid closes. That's the last thing you see.
    (Left alone it closes by itself, so falling asleep is fine.)
    Morning: if it was closed last night, referent opens on the closed eye. Press and hold: the lid lifts as you hold (let go and it closes again), you go
    into the pupil and tell the dream inside its rim. Then you come out the way you went in: the rim closes to the point, and origin's lines grow out of
-   it, large, and shrink as they turn and lock into home. That ends it: nothing more until you hold origin on another night.
+   it, large, and shrink as they turn and lock into home, where they soften into origin's sign again. That ends it: nothing more until you hold origin on another night.
    Recording begins once the lid is up, before you go in. A tap during the morning's movements goes straight to what they lead to.
    "not yet", under the intention, goes back home with no night recorded. In the morning, origin's sign, bottom right, goes to origin when there's no dream to tell.
    A tap on origin opens its lessons at any hour, as always. By day the same hold opens the dream book, and the same hold in the middle of the book closes it.
@@ -107,15 +107,13 @@ function lines(t){const k=sm(14,LOCKED,t),R=mul(RF,mul(rot(AXIS,ANGLE*(1-k)),rot
 /* the night: they turn round as they draw into the point, k 0 to 1; or, with no turn, at length f */
 function gather(k,f){const R=mul(RF,rot([.35,1,.25],f!=null?0:Math.pow(sm(0,1,k),1.6)*1.5*Math.PI));f=f!=null?f:1-ez((k-.1)/.88);if(f>.002)AXES.forEach(e=>line(ap(R,e),AL*f));if(f<.35)point()}
 
-/* leaving home (Dec 22): origin as it stands on home, its dashes and gaps closing until each line is whole, and all of it turning white: w 0 home, 1 three white lines */
+/* leaving home (Dec 22; Dec 30): origin's sign as it rests on home, its gaps closing until each line is whole, all of it brightening: w 0 home, 1 three bright lines.
+   Run backwards, the lines settle and are home's again */
 let arms=[];
-function whole(w){const q=K*HU/S,n=ez(w/.75),L=window.referentLines,cw=mix(L.w,11,n),gap=mix((L.w/2+L.g)/.866+L.w/2,0,n),c=w=>`rgb(${[76,68,55].map((v,i)=>Math.round(mix(v,[244,223,186][i],w))).join(',')})`;
-  const rod=(m,a,b,col,wd)=>{const h=r=>wd?wd/2:11*(1+(m.near?1:-1)*.24*(1-w)*r/AL)/2,an=m.d*Math.PI/180,x=Math.cos(an),y=Math.sin(an),A=h(a)*q,B=h(b)*q;a*=q;b*=q;
-    g.fillStyle=col;g.beginPath();g.arc(a*x,a*y,A,an+Math.PI/2,an-Math.PI/2);g.arc(b*x,b*y,B,an-Math.PI/2,an+Math.PI/2);g.closePath();g.fill()};
-  arms.slice().sort((p,r)=>p.near-r.near).forEach(m=>{const col=c(m.on?1:ez((w-.1)/.9));
-    if(m.near)rod(m,mix(L.near,L.r,n),mix(142.5,AL,n),col);
-    else{if(n>.01)rod(m,L.r,mix(L.r,L.far[0][0],n),col);L.far.forEach(([a,b],k)=>rod(m,a,mix(b,k<L.far.length-1?L.far[k+1][0]:AL,n),col))}});
-  arms.forEach(m=>rod(m,m.near?0:gap,L.r,INK,cw))} /* the sign at the centre, the gaps before its far arms closing too (Dec 30); its measures are home's, referentLines */
+function whole(w){const q=K*HU/S,n=ez(w),L=window.referentCentre,h=mix(L.w,WIDE,n)/2*q,gap=mix((L.w/2+L.g)/.866+L.w/2,0,n)*q,r=mix(L.r,AL,n)*q;
+  arms.slice().sort((a,b)=>a.near-b.near).forEach(m=>{const an=m.d*Math.PI/180,x=Math.cos(an),y=Math.sin(an),a=m.near?0:gap;g.fillStyle=L.col(m.near,1-n);
+    g.beginPath();g.arc(a*x,a*y,h,an+Math.PI/2,an-Math.PI/2);g.arc(r*x,r*y,h,an-Math.PI/2,an+Math.PI/2);g.closePath();g.fill()})}
+const drawIn=()=>{arms=app.arms();return play(1400,p=>paint(()=>whole(1-p)))}; /* the lines, home at last, settle into the sign */
 /* everything on home but origin, faded together: k 1 as it is, 0 gone; null puts it back */
 let around=[];
 const faint=k=>{if(k==null){around.forEach(([e])=>{e.style.opacity=e.style.transition=''});centre.style.opacity=centre.style.transition='';around=[];return}
@@ -200,14 +198,14 @@ const leave=()=>{try{app.frame().document.body.classList.remove('pupil')}catch(e
 function told(){if(state!=='telling')return;state='moving';cv.style.opacity='';box.style.backgroundColor='#000';box.style.pointerEvents='';
   setTimeout(()=>{app.hide();leave();try{app.frame().referentShown()}catch(e){}hm.classList.add('away');day()},850)}
 /* the rim closes to the point; origin's lines grow out of it, turn and lock, and home comes up in their place */
-async function day(){const T=3.2+LOCKED-GROW;const go=play(T*1000,p=>{const t=p*T;paint(()=>t<3.2?rimIn(ez(t/3)):lines(GROW+t-3.2))});hurry=settle;await go;settle()}
+async function day(){const T=3.2+LOCKED-GROW;const go=play(T*1000,p=>{const t=p*T;paint(()=>t<3.2?rimIn(ez(t/3)):lines(GROW+t-3.2))});hurry=settle;await go;const d=drawIn();hurry=settle;await d;settle()}
 async function settle(){hurry=null;state='moving';hm.classList.remove('away');document.body.classList.remove('nighting');
   await play(1400,p=>{box.style.opacity=1-ez(p)});cover(false);state='off';app.home()}
 /* straight to origin, for a night or a morning with no dream in it: the same way, quickly */
 async function skip(){if(state!=='night'&&state!=='shut')return;const shut=state==='shut';state='moving';corner(false);clearTimeout(idle);words.style.opacity='';words.classList.remove('on');
   if(shut){set({wake:Date.now()});await play(1600,p=>paint(()=>eye(p,p)));const a=Math.log(POINT/(IR*E));await play(1200,p=>paint(()=>eye(1,1,Math.exp(a*ez(p)),0,1-sm(0,.4,p))))}
   else await play(1500,p=>paint(()=>rimIn(ez(p))));
-  await play(1000,p=>paint(()=>gather(0,ez(p))));settle()}
+  await play(1000,p=>paint(()=>gather(0,ez(p))));await drawIn();settle()}
 
 box.addEventListener('touchstart',e=>{if((state==='night'||state==='shut')&&!out.contains(e.target)&&!not.contains(e.target))e.preventDefault()},{passive:false});
 let hintH=0;const say=on=>{clearTimeout(hintH);hint.classList.toggle('on',on);if(on&&dm().whole)hintH=setTimeout(()=>say(false),4000)}; /* until a whole night has been done it stays */

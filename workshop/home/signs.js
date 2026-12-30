@@ -31,8 +31,8 @@ const PILL7=(c,x,X,y,f)=>{const h=7;return `<rect x="${x-h}" y="${y-h}" width="$
 const PAREN=(c,r,a=38)=>{const x=(r*Math.sin(a*Math.PI/180)).toFixed(2),y=(r*Math.cos(a*Math.PI/180)).toFixed(2);return P(c,`M${x} -${y}A${r} ${r} 0 0 1 ${x} ${y}M-${x} ${y}A${r} ${r} 0 0 1 -${x} -${y}`)};
 /* origin (Kevin, Dec 30: "a dark line to signify which of the axes are behind, and which are in front"): three arms come toward you and meet; the three
    behind stop short of them. The near three are home's near lines (arrive, notice, wonder), and each three is the other's mirror. A real gap, not a black
-   line, so it holds on any ground. r: an arm's length, w: its width, g: the gap */
-const AXES=(c,r,w,g)=>{const h=w/2,x=(h+g)/.8660254,X=(x+h*.5773503).toFixed(2);return [-30,90,210].map(d=>`<path transform="rotate(${d})" d="M${x.toFixed(2)} 0L${X} ${-h}H${r}A${h} ${h} 0 0 1 ${r} ${h}H${X}Z" fill="${c}"/>`).join('')
+   line, so it holds on any ground. r: an arm's length, w: its width, g: the gap; c2: the far three's colour, if it's their own */
+const AXES=(c,r,w,g,c2)=>{const h=w/2,x=(h+g)/.8660254,X=(x+h*.5773503).toFixed(2);return [-30,90,210].map(d=>`<path transform="rotate(${d})" d="M${x.toFixed(2)} 0L${X} ${-h}H${r}A${h} ${h} 0 0 1 ${r} ${h}H${X}Z" fill="${c2||c}"/>`).join('')
   +`<path d="${[-90,30,150].map(d=>`M0 0L${(r*Math.cos(d*Math.PI/180)).toFixed(2)} ${(r*Math.sin(d*Math.PI/180)).toFixed(2)}`).join('')}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`};
 const G={
   what:c=>`<g transform="translate(-29.04 -39.66) scale(0.08298)"><path d="${STONE}" fill="none" stroke="${c}" stroke-width="60.26" stroke-linejoin="round"/></g>`,
