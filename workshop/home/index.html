@@ -48,7 +48,7 @@ body.ft #rhome,body.ft #drT,body.ft #dr{display:none!important} /* nor the dropl
 #centre{position:absolute;left:calc(180px - var(--os,170px)/2);top:calc(210px - var(--os,170px)/2);width:var(--os,170px);height:var(--os,170px);overflow:visible;cursor:pointer;z-index:1}
 #centre svg{width:100%;height:100%;overflow:visible}
 #centre{transition:opacity 1.2s ease}#centre.rest{opacity:.3;cursor:default}
-html.logo #signs,html.logo #ftRow,html.logo #dev,html.logo #wsTag{opacity:0!important}html.logoOut #signs,html.logoOut #ftRow{transition:opacity .9s ease} /* opening on home: the logo alone first, then the signs */
+html.logo:not(.a0) .sign[data-ax="0"],html.logo:not(.a1) .sign[data-ax="1"],html.logo:not(.a2) .sign[data-ax="2"],html.logo :is(#ftRow,#dev,#wsTag){opacity:0!important}html.logoOut .sign{transition:opacity .6s ease}html.logoOut #ftRow{transition:opacity 1.2s ease-in-out} /* opening on home: the logo alone first, then the signs */
 .pip{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;border:1.4px solid var(--grey);opacity:0;transition:opacity 1.2s ease,background 1.2s ease,border-color 1.2s ease;pointer-events:none}
 .pip.on{opacity:1}.pip.full{background:var(--ink);border-color:var(--ink)}
 
@@ -175,7 +175,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 <script>document.write('<script src="incense.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script> <!-- the field test's incense; its own name, so the everyday bloom order is untouched -->
 <script>
 {
-const VERSION='4.89',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.90',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 const K='referent-workshop';
 const $=id=>document.getElementById(id);
 let FIT=null;window.referentFit=()=>FIT; /* flow places its name and wave by the practices' frame (Dec 21) */
@@ -412,8 +412,8 @@ const ftArrFull=()=>{const j=read(AKEY());return !!j&&arrTotal(j)>=1};
 window.referentSevenAll=()=>window.referentFlowOpen(); /* the name is old: it now means flow is open (see OPENS) */
 function drawSigns(){$('signs').innerHTML=APPS.map((a,i)=>{const an=ANG[POS[i]]*Math.PI/180,R=FT()?126:134,x=180+R*Math.cos(an),y=210+R*Math.sin(an); /* v1.29: the whole figure 15% bigger, to fill the screen, and centred in it; the six signs one size, all the same distance out (Kevin: the depth is in the axes only) (Kevin, Dec 19) */ /* the far signs a little closer in, for depth (Kevin, Dec 19) */
   const n=SN[a.sign],dy=k=>`<svg viewBox="-50 -50 100 100" class="dy ${k?'d':'o'} dy-${n}" aria-hidden="true">${referentSign.day(n,'#f4dfba',k)}</svg>`; /* the day's sign: open, and done over it (Dec 22) */
-  if(a===WITNESSP||a===FLOW)return `<button class="sign ${POS[i]%2?'far':'near'}" data-id="${a.id}" aria-label="${a===FLOW?'flow':'wonder'}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"><svg viewBox="-50 -50 100 100" class="five" aria-hidden="true"></svg><span class="nm"></span></button>`; /* these two aren't daily: wonder fills by fifths instead, and flow never changes (fives) */
-  return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?dy(0)+dy(1):''}<span class="nm"></span></button>`}).join('');}drawSigns(); /* drawn again when the field test is switched, as become's sign differs there */
+  if(a===WITNESSP||a===FLOW)return `<button class="sign ${POS[i]%2?'far':'near'}" data-ax="${POS[i]%3}" data-id="${a.id}" aria-label="${a===FLOW?'flow':'wonder'}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px"><svg viewBox="-50 -50 100 100" class="five" aria-hidden="true"></svg><span class="nm"></span></button>`; /* these two aren't daily: wonder fills by fifths instead, and flow never changes (fives) */
+  return `<button class="sign ${POS[i]%2?'far':'near'}${a.sign?'':' empty'}" data-ax="${POS[i]%3}" data-id="${a.id}" aria-label="${a.id}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${a.sign?dy(0)+dy(1):''}<span class="nm"></span></button>`}).join('');}drawSigns(); /* drawn again when the field test is switched, as become's sign differs there */
 /* wonder's pupil grows a fifth at a time, and stays (Kevin, Dec 26). Flow's wave is always the same (Dec 27) */
 function fives(){[[WITNESSP,wonderN()],[FLOW,flowN()]].forEach(([a,n])=>{const v=document.querySelector(`.sign[data-id="${a.id}"] svg.five`),k=(lit(a)?'':'x')+n;if(!v||v.dataset.k===k)return;v.dataset.k=k;v.innerHTML=referentSign.prog(SN[a.sign],'#f4dfba',n/FIVE)})}
 /* the centre: origin's sign itself, its six arms reaching the six signs, so they stand on one origin (Kevin, Dec 30). One even width, no taper; softer than the signs, and the
@@ -423,13 +423,17 @@ const CT=window.referentCentre={r:141.5,r0:58,w:12,g:5.5,ink:[244,223,186],near:
   col:(m,k)=>'rgb('+CT.ink.map((v,i)=>Math.round(v+((m?CT.near:CT.far)[i]-v)*k)).join(',')+')'};
 $('centre').innerHTML='<svg viewBox="-160 -160 320 320" aria-hidden="true"><g class="nd"></g></svg>';
 const centreAt=k=>{$('centre').querySelector('.nd').innerHTML=referentSign.axes(CT.col(1,k),CT.r0+(CT.r-CT.r0)*k,CT.w,CT.g,CT.col(0,k))};centreAt(1);
-/* opening on home (Kevin, Dec 30): "it would show the actual logo in proportion and then the growing length of the axes". The logo comes in alone; its arms grow out and soften,
-   and the signs come in as they're reached. About 2.5 seconds, once each time the app is opened, and touching anything finishes it. Not with reduced motion */
+/* opening on home (Kevin, Dec 30): "it would show the actual logo in proportion and then the growing length of the axes". The logo comes in alone; then one axis at a time grows from
+   both ends and softens, and the two practices on it come in as a mirrored pair (Kevin: "the mirrored pair is a little bit better"): arrive and become, notice and know, wonder and
+   flow. Once the centre has settled there's a short pause, and the row at the bottom comes in together, slowly (Kevin: "a little more delayed. After the center"). About 4 seconds, once each time the app is opened, and touching anything finishes it. Not with reduced motion */
 let logoEnd=null;
-function logo(){const d=document.documentElement;d.classList.add('logo');centreAt(0);let on=true,t0=0;
-  const end=()=>{if(!on)return;on=false;logoEnd=null;removeEventListener('pointerdown',end,true);centreAt(1);d.classList.remove('logo');setTimeout(()=>d.classList.remove('logoOut'),1000)};logoEnd=end;addEventListener('pointerdown',end,true);
-  const step=n=>{if(!on)return;t0=t0||n;const t=(n-t0-1000)/1300;if(t>.35&&d.classList.contains('logo')){d.classList.add('logoOut');d.classList.remove('logo')}
-    if(t>=1){end();return}if(t>0)centreAt(.5-.5*Math.cos(Math.PI*t));requestAnimationFrame(step)};requestAnimationFrame(step)}
+const PAIRS=[0,.8,.4],PAIR=.8,ROW=2.2,PAIRIN=['a0','a1','a2']; /* when each axis starts, in seconds after the logo's own second, by ANG's place % 3; how long each takes; when the row comes in; the classes that bring in each axis's signs */
+function logo(){const d=document.documentElement,L=d.classList,nd=$('centre').querySelector('.nd');L.add('logo');centreAt(0);let on=true,t0=0;
+  const end=()=>{if(!on)return;on=false;logoEnd=null;removeEventListener('pointerdown',end,true);centreAt(1);L.add('logoOut');L.remove('logo',...PAIRIN);setTimeout(()=>L.remove('logoOut'),1300)};logoEnd=end;addEventListener('pointerdown',end,true);
+  const step=n=>{if(!on)return;t0=t0||n;const t=(n-t0)/1000-1;if(t>=ROW){end();return}
+    if(t>0){L.add('logoOut');const k=PAIRS.map(s=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,(t-s)/PAIR))));nd.innerHTML=referentSign.axesBy(k.map(x=>CT.r0+(CT.r-CT.r0)*x),k,CT.w,CT.g,CT.col);
+      PAIRS.map(s=>s+PAIR*.55).forEach((s,i)=>{if(t>s)L.add(PAIRIN[i])})}
+    requestAnimationFrame(step)};requestAnimationFrame(step)}
 /* a small circle on each axis, between orient and the sign (Kevin): it appears, empty, once the practice's first
    7 days are done (which opens the next one), and fills white with the line when the whole journey is complete */
 $('pips').innerHTML=ANG.map((d,i)=>{const a=d*Math.PI/180;return `<i class="pip" data-i="${i}" style="left:${(180+106*Math.cos(a)).toFixed(1)}px;top:${(210+106*Math.sin(a)).toFixed(1)}px"></i>`}).join('');
