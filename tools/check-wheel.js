@@ -1,5 +1,5 @@
 /* Checks home's wheel (4.68): every sign is open in the workshop, a fresh phone or one from before; "start over" and "all open, real time" off go back to opening
-   week by week; the field copy keeps its own schedule; a sign changes when it's done for the day and opens again the next, complete or not, and no line of the star lights.
+   week by week; the field copy keeps its own schedule; a sign changes when it's done for the day and opens again the next, complete or not, and origin's arms never light.
    Run from the repo root, with Playwright installed:
      python3 -m http.server 8765 &   then   node tools/check-wheel.js [http://localhost:8765]
    Set SHOTS to a folder to keep pictures. It exits 1 if anything fails. */
@@ -16,13 +16,13 @@ let N;const load=async(copy,h,data)=>{N=copy==='src/home'?'referent-home':'refer
   await p.goto(u);await p.waitForTimeout(1500);await p.evaluate(()=>{const h=document.getElementById('hint');if(h&&!h.hidden)h.click()});await p.waitForTimeout(3500)};
 const tap=async(id)=>{await p.evaluate(id=>document.getElementById(id).click(),id);await p.waitForTimeout(1500)};
 const W='workshop/home',look=()=>p.evaluate(N=>({dim:[...document.querySelectorAll('.sign.dim')].map(x=>x.dataset.id),today:[...document.querySelectorAll('.sign.today')].map(x=>x.dataset.id),
-  lines:[...new Set([...document.querySelectorAll('#centre [data-i]')].map(x=>getComputedStyle(x).fill))],row:['ftInc','ftCup'].filter(k=>document.getElementById(k).classList.contains('dim')),...(({open,tester})=>({open:open||'',tester:!!tester}))(JSON.parse(localStorage.getItem(N)))}),N);
-const shot=n=>SHOTS&&p.screenshot({path:`${SHOTS}/${n}.png`});const eq=(a,x)=>JSON.stringify(a)===JSON.stringify(x),GREY=['rgb(76, 68, 55)'];let s;
+  lines:[...new Set([...document.querySelectorAll('#centre path')].map(x=>x.getAttribute('stroke')||x.getAttribute('fill')))],row:['ftInc','ftCup'].filter(k=>document.getElementById(k).classList.contains('dim')),...(({open,tester})=>({open:open||'',tester:!!tester}))(JSON.parse(localStorage.getItem(N)))}),N);
+const ARMS=['rgb(101,89,74)','rgb(165,148,122)'];const shot=n=>SHOTS&&p.screenshot({path:`${SHOTS}/${n}.png`});const eq=(a,x)=>JSON.stringify(a)===JSON.stringify(x);let s;
 await load(W,null);s=await look();ok('fresh workshop: all open, at home, real time',!s.dim.length&&!s.row.length&&!s.open&&!s.tester,s);await shot('fresh');
 await load(W,{...BASEH,all:false,tester:false},saved('referent-workshop',-3,-1,0));s=await look();ok('a workshop from before: all open',!s.dim.length&&!s.row.length,s);await shot('open');
-await load(W,{...BASEH,all:false},saved('referent-workshop',-3,0,2));s=await look();ok('done today: four signs change',s.today.length===4&&eq(s.lines,GREY),s);await shot('today');
-await load(W,{...BASEH,all:false},saved('referent-workshop',-8,-1,5));s=await look();ok('complete, not yet done today: open, no line lights',!s.today.length&&eq(s.lines,GREY),s);await shot('complete-open');
-await load(W,{...BASEH,all:false},saved('referent-workshop',-8,0,5));s=await look();ok('complete, and done today: closed, no line lights',s.today.length===4&&eq(s.lines,GREY),s);
+await load(W,{...BASEH,all:false},saved('referent-workshop',-3,0,2));s=await look();ok('done today: four signs change',s.today.length===4&&eq(s.lines,ARMS),s);await shot('today');
+await load(W,{...BASEH,all:false},saved('referent-workshop',-8,-1,5));s=await look();ok('complete, not yet done today: open, no arm lights',!s.today.length&&eq(s.lines,ARMS),s);await shot('complete-open');
+await load(W,{...BASEH,all:false},saved('referent-workshop',-8,0,5));s=await look();ok('complete, and done today: closed, no arm lights',s.today.length===4&&eq(s.lines,ARMS),s);
 ok('wonder is full, and flow is its plain wave',await p.evaluate(()=>[['witness','witness'],['flow','flow']].every(([k,n])=>{const t=document.createElement('div');t.innerHTML='<svg>'+referentSign.prog(n,'#f4dfba',1)+'</svg>';return document.querySelector(`.sign[data-id="${k}"] .five`).innerHTML===t.firstChild.innerHTML})));await shot('complete-done');
 await tap('tReal');s=await look();ok('all open off: by the week again',s.dim.includes('begin')&&!s.dim.includes('arrive'),s);
 await p.reload();await p.waitForTimeout(2500);s=await look();ok('and it stays so when reopened',s.dim.includes('begin'),s);

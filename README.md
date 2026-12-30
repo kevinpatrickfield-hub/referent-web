@@ -35,7 +35,7 @@ Written, name takes a word or two at a time, and each line dissolves as it's sen
 
 In notice, iPhone can hand over a camera or a microphone that says it's on and sends nothing. The page watches for that and opens it again by itself. `node tools/check-notice.js` checks it, with the faults made up.
 
-On home, a practice's sign changes when it's done for the day and opens again the next, also once the practice is complete. Wonder's pupil grows with each of its first five practices, and stays. Flow's never changes. The lines between the signs stay grey. `node tools/check-wheel.js` checks this, and that the workshop is all open.
+On home, a practice's sign changes when it's done for the day and opens again the next, also once the practice is complete. Wonder's pupil grows with each of its first five practices, and stays. Flow's never changes. Origin's sign is at the centre, its six arms reaching the six signs. Opening the app on home shows it first as the logo, then its arms grow out (`logo` in `src/home/index.html`). `node tools/check-wheel.js` checks this, and that the workshop is all open.
 
 The Light Phone version lives in a separate repository.
 

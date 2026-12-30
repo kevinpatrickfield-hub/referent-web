@@ -40,7 +40,7 @@ const RF=[[Math.SQRT1_2,-Math.SQRT1_2,0],[1/Math.sqrt(6),1/Math.sqrt(6),-s23],[i
 const KF=1/s23; // 3D length per unit of home's drawn length
 
 /* home's axes, in its own units (svg viewBox 320 in 170 px) */
-let U=170/320;const AR=28,AG=12,AW=11,DW=8,AL=4*AR+3*AG,TK=.24;
+let U=170/320;const AW=11,AL=148,CT=(()=>{try{if(parent.referentCentre)return parent.referentCentre}catch(e){}return {r:141.5,w:12,g:5.5,col:()=>INK}})(); /* CT: origin's sign on home, which the lines become */
 /* the six signs, on the ends of the axes as on home: +x notice, -x know, +y wonder, -y witness, +z arrive, -z become */
 const SIGNS=[[[0,0,1],'arrive',0],[[0,0,-1],'become',1],[[1,0,0],'notice',2],[[-1,0,0],'know',3],[[0,1,0],'wonder',4],[[0,-1,0],'witness',5]];
 /* the signs as home has them now (in the field test name and dwell stand on two of the ends, and all sit a little closer in): each end takes home's own nearest sign */
@@ -99,33 +99,27 @@ function axes(tb,core){
   const k=sm(TL.tilt,TL.spin,tb),wob=Math.sin(Math.PI*sm(TL.tilt,TL.spin,tb));
   const R=mul(RF,mul(rot(AXIS,ANGLE*(1-k)),rot([.2,1,.1],.9*wob*Math.sin((tb-TL.tilt)*.45))));
   const loose=sm(TL.tilt,TL.tilt+2,tb)*(1-sm(TL.lock[0],TL.lock[1],tb));
-  const grey=sm(TL.spin,TL.spin+1.4,tb),open=sm(TL.spin+2,TL.spin+5,tb),gap=sm(TL.spin,TL.spin+1.2,tb),dash=sm(TL.spin,TL.spin+1.4,tb),settle=dash;
+  const grey=sm(TL.spin,TL.spin+1.4,tb),open=sm(TL.spin+2,TL.spin+5,tb),mx=(a,b)=>a+(b-a)*grey; /* grey: the lines becoming origin's sign as it rests on home */
   const P=(v,r)=>[CX+v[0]*r*KF*U,CY+v[1]*r*KF*U,v[2]*r*KF];
   const segs=[];
   [[1,0,0],[0,1,0],[0,0,1]].forEach((e,ai)=>{const gw=sm(TL.grow[ai][0],TL.grow[ai][1],tb);if(gw<=0)return;
     const drift=LOOSE[ai].map((x,j)=>x*loose*Math.sin(tb*(.3+.07*ai)+j*2.1+ai));
     const dir=nrm(ap(R,e.map((x,j)=>x+drift[j])));
     [1,-1].forEach(sg=>{const v=dir.map(x=>x*sg),len=AL*s23*gw/(1-(1-s23)*sm(TL.tilt,TL.spin,tb));
-      const near=1-dash*(1-sm(-.14,.14,v[2])),shade=1;
-      const arm=Math.min(len,AR-5.5);segs.push({v,a:0,b:arm,al:1,c:grey*(1-open),z:0}); /* origin's asterisk: open from the start, as on home */
-      if(len>arm){const st=arm+(AR+AG+5.5-arm)*gap;
-        if(near>0)segs.push({v,a:st,b:len,al:near*(dash+(1-dash)*shade),c:grey,z:v[2]});
-        if(near<1)[1,2,3].forEach(k=>{const a=k*(AR+AG)+DW/2,b=k*(AR+AG)+AR-DW/2;segs.push({v,a:Math.max(a,st),b,al:1-near,c:grey,z:v[2]-.001})})}})});
+      const m=v[2]>0;segs.push({v,a:m?0:mx(0,(CT.w/2+CT.g)/.866+CT.w/2),b:mx(len,Math.min(len,CT.r)),m,z:v[2]})})}); /* the near three whole, the far three stopping short of them */
   segs.sort((p,q)=>p.z-q.z);
   segs.forEach(s=>{if(s.b<=s.a)return;const p1=P(s.v,s.a),p2=P(s.v,s.b);
-    const w=r=>AW*U*(1+TK*s.v[2]*r/(AL*i3)*settle);
-    rod(p1,p2,w(s.a),w(s.b),s.c,s.al)});
+    const w=mx(AW,CT.w)*U;rod(p1,p2,w,w,CT.col(s.m,grey),1)});
   if(tb<TL.grow[0][1]+.1&&core>0){g.globalAlpha=core;g.fillStyle=INK;g.beginPath();g.arc(CX,CY,DOT,0,7);g.fill();g.globalAlpha=1}
   SIGNS.forEach(([e,n,i])=>{const a=sm(TL.spin,TL.spin+1.4,tb)*(.22+.78*open*LIT[n]);if(a<=0)return; /* all six come in grey together with the lines; the ones open on home then fade white */
     const v=ap(R,e),h=HOMES[n],z=h?h.s:69,q=P(v,h?h.r/(s23*KF*U):AL*134/(AL*U*KF*s23)*(U/(170/320)));g.globalAlpha=a;g.drawImage(IMG[n],q[0]-z/2,q[1]-z/2,z,z);g.globalAlpha=1});
 }
-function rod(p1,p2,w1,w2,grey,al){
-  const L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);if(L<.01){g.globalAlpha=al;g.fillStyle=col(grey);g.beginPath();g.arc(p1[0],p1[1],Math.max(w1,w2)/2,0,7);g.fill();g.globalAlpha=1;return}
+function rod(p1,p2,w1,w2,fill,al){
+  const L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]);if(L<.01){g.globalAlpha=al;g.fillStyle=fill;g.beginPath();g.arc(p1[0],p1[1],Math.max(w1,w2)/2,0,7);g.fill();g.globalAlpha=1;return}
   const nx=-(p2[1]-p1[1])/L,ny=(p2[0]-p1[0])/L,an=Math.atan2(ny,nx),a=w1/2,c=w2/2;
   g.beginPath();g.moveTo(p1[0]+nx*a,p1[1]+ny*a);g.lineTo(p2[0]+nx*c,p2[1]+ny*c);g.arc(p2[0],p2[1],c,an,an+Math.PI,true);
   g.lineTo(p1[0]-nx*a,p1[1]-ny*a);g.arc(p1[0],p1[1],a,an+Math.PI,an,true);g.closePath();
-  g.globalAlpha=al;g.fillStyle=col(grey);g.fill();g.globalAlpha=1}
-function col(k){const m=(a,b)=>Math.round(a+(b-a)*k);return `rgb(${m(244,76)},${m(223,68)},${m(186,55)})`}
+  g.globalAlpha=al;g.fillStyle=fill;g.fill();g.globalAlpha=1}
 
 /* ---- the bell, as the hold completes ---- */
 let AC=null;
