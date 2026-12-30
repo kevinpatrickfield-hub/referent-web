@@ -423,15 +423,19 @@ const AR=28,AG=12,AW=11,DW=8,AL=4*AR+3*AG; /* the far dashes a little thinner th
 const TAPER=(x1,y1,x2,y2,w1,w2,attr)=>{const L=Math.hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/L,ny=(x2-x1)/L,a=w1/2,c=w2/2,P=(x,y)=>x.toFixed(2)+' '+y.toFixed(2);
  return `<path${attr||''} d="M${P(x1+nx*a,y1+ny*a)}L${P(x2+nx*c,y2+ny*c)}A${c.toFixed(2)} ${c.toFixed(2)} 0 0 0 ${P(x2-nx*c,y2-ny*c)}L${P(x1-nx*a,y1-ny*a)}A${a.toFixed(2)} ${a.toFixed(2)} 0 0 0 ${P(x1+nx*a,y1+ny*a)}Z"/>`}; /* a tapered rod with round ends */
 /* depth (Kevin, Dec 19): each axis is one rod through the centre, tapering 24% along its whole length: wider toward you on the near half, thinner as the far half recedes; the asterisk's arms and the dashes follow the same rod */
+/* the centre in the icon's proportions (Kevin, Dec 30: "larger so that it can be more proportional"): r, w and g its arms' length, width and gap. The lines start 12
+   beyond it. near: where a near line's end is centred; far: the dashes, end to end. night.js draws the same lines as it leaves home, from referentLines */
+const CT=window.referentLines=(()=>{const r=44,w=9.5,n=3,g=3.7,s=r+w/2+AG,d=(AL-s-(n-1)*AG)/n;
+  return {r,w,g,near:s+AW/2,far:Array.from({length:n},(_,k)=>[s+k*(d+AG)+DW/2,s+k*(d+AG)+d-DW/2])}})();
 const TK=.24,TW=(r,near)=>AW*(1+(near?1:-1)*TK*r/AL);
 {const seg=(c,sn,i,a,b)=>TAPER(c*a,sn*a,c*b,sn*b,TW(a,!(i%2)),TW(b,!(i%2)),` data-i="${i}"`);
  const axis=(d,i)=>{const c=Math.cos(d*Math.PI/180),sn=Math.sin(d*Math.PI/180);
-  return i%2?[1,2,3].map(k=>{const a=k*(AR+AG);return seg(c,sn,i,a+DW/2,a+AR-DW/2)}).join(''):seg(c,sn,i,AR+AG+5.5,AL-5.5)};
+  return i%2?CT.far.map(([a,b])=>seg(c,sn,i,a,b)).join(''):seg(c,sn,i,CT.near,AL-5.5)};
  /* drawn back to front: the far (dashed) halves, then a thin black outline of the asterisk, so they pass behind it;
     then the near halves, touching it; then the asterisk (Kevin, Dec 17) */
  $('centre').innerHTML='<svg viewBox="-160 -160 320 320" aria-hidden="true">'+ANG.map((d,i)=>i%2?axis(d,i):'').join('')
 
-  +ANG.map((d,i)=>i%2?'':axis(d,i)).join('')+'<g class="nd">'+referentSign.axes('var(--ink)',AR-5.5,AW,4)+'</g></svg>'} /* the still point is origin's sign: its near three arms point along the near lines (Kevin, Dec 30) */
+  +ANG.map((d,i)=>i%2?'':axis(d,i)).join('')+'<g class="nd">'+referentSign.axes('var(--ink)',CT.r,CT.w,CT.g)+'</g></svg>'} /* the still point is origin's sign: its near three arms point along the near lines (Kevin, Dec 30) */
 /* a small circle on each axis, between orient and the sign (Kevin): it appears, empty, once the practice's first
    7 days are done (which opens the next one), and fills white with the line when the whole journey is complete */
 $('pips').innerHTML=ANG.map((d,i)=>{const a=d*Math.PI/180;return `<i class="pip" data-i="${i}" style="left:${(180+106*Math.cos(a)).toFixed(1)}px;top:${(210+106*Math.sin(a)).toFixed(1)}px"></i>`}).join('');

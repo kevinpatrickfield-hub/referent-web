@@ -109,13 +109,13 @@ function gather(k,f){const R=mul(RF,rot([.35,1,.25],f!=null?0:Math.pow(sm(0,1,k)
 
 /* leaving home (Dec 22): origin as it stands on home, its dashes and gaps closing until each line is whole, and all of it turning white: w 0 home, 1 three white lines */
 let arms=[];
-function whole(w){const q=K*HU/S,n=ez(w/.75),c=w=>`rgb(${[76,68,55].map((v,i)=>Math.round(mix(v,[244,223,186][i],w))).join(',')})`;
-  const rod=(m,a,b,col)=>{const h=r=>11*(1+(m.near?1:-1)*.24*(1-w)*r/AL)/2,an=m.d*Math.PI/180,x=Math.cos(an),y=Math.sin(an),A=h(a)*q,B=h(b)*q;a*=q;b*=q;
+function whole(w){const q=K*HU/S,n=ez(w/.75),L=window.referentLines,cw=mix(L.w,11,n),gap=mix((L.w/2+L.g)/.866+L.w/2,0,n),c=w=>`rgb(${[76,68,55].map((v,i)=>Math.round(mix(v,[244,223,186][i],w))).join(',')})`;
+  const rod=(m,a,b,col,wd)=>{const h=r=>wd?wd/2:11*(1+(m.near?1:-1)*.24*(1-w)*r/AL)/2,an=m.d*Math.PI/180,x=Math.cos(an),y=Math.sin(an),A=h(a)*q,B=h(b)*q;a*=q;b*=q;
     g.fillStyle=col;g.beginPath();g.arc(a*x,a*y,A,an+Math.PI/2,an-Math.PI/2);g.arc(b*x,b*y,B,an-Math.PI/2,an+Math.PI/2);g.closePath();g.fill()};
   arms.slice().sort((p,r)=>p.near-r.near).forEach(m=>{const col=c(m.on?1:ez((w-.1)/.9));
-    if(m.near)rod(m,mix(45.5,22.5,n),mix(142.5,AL,n),col);
-    else{rod(m,22.5,mix(22.5,44,n),col);[1,2,3].forEach(k=>rod(m,40*k+4,mix(40*k+24,k<3?40*k+44:AL,n),col))}});
-  arms.forEach(m=>rod(m,0,22.5,INK))}
+    if(m.near)rod(m,mix(L.near,L.r,n),mix(142.5,AL,n),col);
+    else{if(n>.01)rod(m,L.r,mix(L.r,L.far[0][0],n),col);L.far.forEach(([a,b],k)=>rod(m,a,mix(b,k<L.far.length-1?L.far[k+1][0]:AL,n),col))}});
+  arms.forEach(m=>rod(m,m.near?0:gap,L.r,INK,cw))} /* the sign at the centre, the gaps before its far arms closing too (Dec 30); its measures are home's, referentLines */
 /* everything on home but origin, faded together: k 1 as it is, 0 gone; null puts it back */
 let around=[];
 const faint=k=>{if(k==null){around.forEach(([e])=>{e.style.opacity=e.style.transition=''});centre.style.opacity=centre.style.transition='';around=[];return}
