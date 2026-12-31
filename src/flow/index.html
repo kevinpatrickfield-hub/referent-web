@@ -93,7 +93,6 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 .sr{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid #151515}
 .sr svg{width:26px;height:26px;flex:none}
 .sr .w{font-size:16px}
-.sr button.w{font:inherit;font-size:16px;color:var(--ink);background:none;border:0;padding:9px 24px 9px 0;margin:-9px 0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--info);text-decoration-thickness:1px;text-underline-offset:5px} /* the one thing here you can write */
 #pline p{margin:0;text-wrap:balance}#pline span+p{margin-top:10px}#pline b{font-weight:400;font-style:normal;color:var(--ink)}
 #wdo{transition:opacity .4s ease}#wdS svg{width:104px;height:104px;display:block}
 #wdT{width:100%;max-width:240px;margin-top:22px;background:none;border:0;border-bottom:1px solid #4c4437;border-radius:0;outline:0;color:var(--ink);font:inherit;font-size:22px;text-align:center;padding:8px 0;-webkit-user-select:text;user-select:text}#wdT::placeholder{color:var(--dim)}
@@ -192,7 +191,7 @@ body.up #pbox{opacity:1}
 #sset{display:flex;flex-direction:column;align-items:center;gap:14px;margin:6px 0 18px}#sset>*{margin-top:0}
 @media (max-height:720px){#pch{top:calc(var(--ny,66vh) + 74px)}} /* a short screen: the choices closer, clear of the corners */
 @media (max-height:600px){#pch{top:calc(var(--ny,66vh) + 54px)}#mrow{margin-top:2px}}
-#rseq i.u{max-width:calc(var(--sz,40px) + var(--gap,16px) - 4px);overflow:hidden;text-overflow:ellipsis}#rseq i.u:not(:empty){text-decoration:underline;text-decoration-color:#6b604e;text-decoration-thickness:1px;text-underline-offset:2px}#rseq i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.21)} /* wander's walk: its name as close under the bars as wonder's names under its dots */
+#rseq i.u{max-width:calc(var(--sz,40px) + var(--gap,16px) - 4px);overflow:hidden;text-overflow:ellipsis}#rseq i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.21)} /* wander's walk: its name as close under the bars as wonder's names under its dots */
 #rseq i.nm:not(:empty),#rseq .rw:has(i.nm) i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.1)} /* name's sign ends in a line, lower than wonder's dots, so its word sits lower, clear of it (Kevin, Dec 25), and a become beside it keeps level; together, the same under the eye */
 #rseq .rw{column-gap:var(--gap,16px)}#rseq{gap:var(--rg,6px)}
 </style><link rel="stylesheet" href="make.css"><script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
@@ -246,7 +245,7 @@ body.up #pbox{opacity:1}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script><script src="../home/quietkeys.js"></script>
 <script>
-const VERSION='0.53';
+const VERSION='0.54';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -321,7 +320,7 @@ function seqFit(){const r=$('rseq'),pb=$('pbox');waveUp();r.style.translate='';i
   r.style.translate='0 '+(-Math.max(0,(room-r.offsetHeight)/2)).toFixed(1)+'px'} /* the signs in the middle of their room */
 
 /* what you do in a become (Kevin, Dec 29): "tend", their English for samu, or something particular, such as tea. It's given where the flow is
-   written (lab, or the flow's bn), or typed on the page about the flow and kept: wd, from st.pick[i].wd, by which become it is. Empty is tend */
+   written (lab, or the flow's bn), or typed under change and kept: wd, from st.pick[i].wd, by which become it is. Empty is tend */
 const TEND='tend',doing=(x,lab)=>{const o=x[2]||{};return o.wd!=null?o.wd||TEND:o.lab||(lab==='wander'?lab:TEND)};
 const cellName=(x,lab)=>x[0]==='become'?esc(doing(x,lab)):(x[0]==='wonder'||x[0]==='witness')&&lab&&lab!==x[0]?esc(lab):''; /* which wonder it is, in small letters under the dots (Kevin, Dec 24: a name, not a new sign); other signs get none, but become has what you do in it */
 const said=(x,lab)=>{const w=cellName(x,lab);return x[0]+(w?', '+w:'')}; /* the whole of it, read aloud */
@@ -428,24 +427,17 @@ function renderList(){
 function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L=shown(f,b,labels(f,b));
   $('sname').innerHTML='<b>‹</b>'+esc(f.n+(f.sizes?' · '+f.sizes[p.size].n:''));
   /* when it starts and when it's over, once; each practice only has its length (Kevin, Dec 29: "it doesn't need to be the specific times") */
-  const a=startAt(p)||Date.now(),m=total(b);let k=0;
-  $('pline').innerHTML=(f.t?`<span>${esc(f.t)}</span>`:'')+(b.some((x,i)=>x[0]==='become'&&doing(x,L[i])===TEND)?`<p><b>${TEND}:</b> one thing that needs doing, with care. touch it to name your own.</p>`:'');
+  const a=startAt(p)||Date.now(),m=total(b);
+  $('pline').innerHTML=(f.t?`<span>${esc(f.t)}</span>`:'')+(b.some((x,i)=>x[0]==='become'&&doing(x,L[i])===TEND)?`<p><b>${TEND}:</b> one thing that needs doing, with care. name your own under change.</p>`:'');
   $('srows').innerHTML=`<div class="sr all"><span class="w">${clock(a)} – ${clock(a+m*60000)}</span><span class="d">${len(m)}</span></div>`+
-    b.map((x,i)=>`<div class="sr">${sv(signOf(x[0]),INK)}${x[0]==='become'?`<button class="w" data-k="${k++}" aria-label="become, ${cellName(x,L[i])}. change what you do">${cellName(x,L[i])}</button>`:`<span class="w">${cellName(x,L[i])}<span class="vh">${cellName(x,L[i])?'':x[0]}</span></span>`}<span class="d">${x[1]?x[1]+'m':'1 instant'}</span></div>`).join('');
+    b.map((x,i)=>`<div class="sr">${sv(signOf(x[0]),INK)}<span class="w">${cellName(x,L[i])}<span class="vh">${cellName(x,L[i])?'':x[0]}</span></span><span class="d">${x[1]?x[1]+'m':'1 instant'}</span></div>`).join('');
   show('sched')}
-/* a become's word: what you'll do in it, or empty for tend. It opens from its sign on the flow's page, from its row on the page about it, and from
-   its box in the maker (Kevin, Dec 31: "still not able to edit the name": it only opened from the row, and nothing said so). wdAsk(word, then) */
+/* a become's word: what you'll do in it, or empty for tend. It opens only from its box under change (Kevin, Dec 31: not from the flow's own page). wdAsk(word, then) */
 let wdThen=null;
 function wdAsk(w,then){wdThen=then;$('wdS').innerHTML=sv('become',INK);$('wdT').value=w===TEND?'':w;$('wdo').classList.add('on');$('wdT').focus();$('wdT').select()}
 function wdDone(){if(!wdThen)return;const t=wdThen,w=$('wdT').value.trim().replace(/\s+/g,' ');wdThen=null;$('wdT').blur();t(w===TEND?'':w);$('wdo').classList.remove('on')}
-function wdOpen(k,back){const i=cur,f=FLOWS[i],p=pick(i),x=blocks(f,p.size,p.tog).b.filter(x=>x[0]==='become')[k];if(!x)return;
-  wdAsk(doing(x,f.bn),w=>{
-    if(f.mine){const r=st.mine.find(r=>r.id===i);if(r){let n=0;r.b=cleanB(r.b).map(y=>{if(y[0]!=='become'||n++!==k)return y;const o={...y[2]};if(w)o.lab=w;else delete o.lab;return [y[0],y[1],o]});mineIn(r)}} /* its own, where its maker keeps it */
-    else (p.wd=p.wd||{})[k]=w;
-    save();back()})}
-$('srows').onclick=e=>{const t=e.target.closest('[data-k]');if(t)wdOpen(+t.dataset.k,openSched)};
 $('wdT').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wdDone()}};$('wdGo').onclick=wdDone;
-$('seq').onclick=openSched;$('rseq').onclick=e=>{if(cur<0)return;const u=e.target.closest('.b')?.querySelector('i.u'),k=u?[...$('rseq').querySelectorAll('i.u')].indexOf(u):-1;if(k<0||armed())openSched();else wdOpen(k,renderPage)}; /* but a become's, which opens its word */ /* the signs open the schedule (Kevin, Dec 20: the page was crowded) */
+$('seq').onclick=openSched;$('rseq').onclick=()=>{if(cur>=0)openSched()}; /* the signs open the schedule (Kevin, Dec 20: the page was crowded) */
 $('sname').onclick=()=>{renderPage();show('page');countdown()}; /* back to the flow's page (Kevin, Dec 20: no way back) */
 /* a set start time: the flow's page counts down to it, and a chime rings when it's time; nothing is sent (Kevin, Dec 20) */
 /* a start is for one time only, kept as that moment (p.at). Once it has passed it's let go, and the flow starts now again: it used to
