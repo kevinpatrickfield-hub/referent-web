@@ -51,6 +51,7 @@ There are two copies of the app on the site, and they can be on different versio
 1. Make every change in `src/home`, `src/flow` or `src/dream`. Never edit `home/`, `flow/`, `dream/` or `workshop/` by hand.
 2. Raise `VERSION` in `src/home/index.html`.
 3. Run `python3 tools/build-workshop.py`, and commit `src/` and `workshop/` together. Test with `node tools/check-flash.js`, which checks `src/home` by default.
+   `node tools/check-slow.js` checks a slow or broken connection: no page shows before it's there (an empty frame is white on iPhone), and home can be reached while one is waited for. A new script for home goes in `SCRIPTS`, at the top of `src/home/index.html`, never in a tag of its own.
    If the change adds or moves a place to type, add it to `tools/check-keyboard.js` and run that too. iPhone lays the keyboard over the page and tells only the app's own window, so `src/home/index.html` measures it and gives the page being written in `html.keys`, `--kb` (the keyboard's height) and `--kr` (how far down the page's 413-high box is still clear). The question, the line and its buttons must sit inside that room.
 4. Only when Kevin says a version is ready, run `python3 tools/promote.py --yes`, which copies `src/` over the field copy. Commit `home/`, `flow/` and `dream/`. Run `node tools/check-flash.js home` first.
 
