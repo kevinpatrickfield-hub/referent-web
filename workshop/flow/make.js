@@ -59,6 +59,7 @@ function mkOpts(o){const O=$('mkO'),i=D.b.findIndex(x=>x.u===on_),x=D.b[i];let h
     if(won)h=`<div class="ro wh_">${(W.includes(x[2].w)?W:[...W,x[2].w]).map(w=>`<button data-w="${w}" class="${w===x[2].w?'on':''}"><span>${w}</span></button>`).join('')}</div>`; /* one from an older flow that isn't offered any more, dissolve's gaze or echo, stays until it's changed */
     else if(x[0]==='notice')h='<div class="ro len"></div>';
     else h=`<div class="ro len"><button data-m="-1" aria-label="shorter"${x[1]<=MK_MIN[0]?' disabled':''}>−</button><span>${x[1]}m</span><button data-m="1" aria-label="longer"${x[1]>=MK_MIN[MK_MIN.length-1]?' disabled':''}>+</button></div>`;
+    if(x[0]==='become')h=`<div class="ro wd"><button data-wd="1" aria-label="${esc(doing(x))}. change what you do"><span>${esc(doing(x))}</span></button></div>`+h;
     h+=`<div class="ro ac"><button data-go="-1" aria-label="earlier"${i?'':' disabled'}>${ARW(-1)}</button><button data-go="1" aria-label="later"${i<D.b.length-1?'':' disabled'}>${ARW(1)}</button><button class="rm" data-rm="1">remove</button></div>`}
   else if(on_==='del'){k='del';h='<div class="ro ac"><button data-yes="1" style="color:var(--ink)">delete it</button><button class="rm" data-keep="1">keep it</button></div>'}
   else if(D.id!=null){k='none';h='<div class="ro ac"><button data-del="1">delete</button></div>'}
@@ -66,6 +67,7 @@ function mkOpts(o){const O=$('mkO'),i=D.b.findIndex(x=>x.u===on_),x=D.b[i];let h
 const mkBlur=()=>{if(document.activeElement===$('mkN'))$('mkN').blur()};
 $('mkO').onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled||!D)return;const d=t.dataset,i=D.b.findIndex(x=>x.u===on_),x=D.b[i];mkBlur();
   if(d.add){if(D.b.length>=MAXB)return;const [n,m,q]=MK_SIGNS[+d.add],b=uid_([n,m,{...(q||{})}]);if(n==='wonder'&&D.two)b[2]={w:'speak'};D.b.push(b);on_=b.u}
+  else if(d.wd){wdAsk(doing(x),w=>{if(!D)return;if(w)x[2].lab=w;else delete x[2].lab;mkKeep();mkDraw()});return}
   else if(d.w){if(d.w!==x[2].w){x[2]=D.two?{w:d.w}:{w:d.w,ft:1};x[1]=30}}
   else if(d.m)x[1]=+d.m>0?MK_MIN.find(v=>v>x[1])||x[1]:[...MK_MIN].reverse().find(v=>v<x[1])||x[1];
   else if(d.go){const j=i+ +d.go;if(j<0||j>=D.b.length)return;D.b.splice(i,1);D.b.splice(j,0,x)}
