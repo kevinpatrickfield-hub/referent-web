@@ -103,14 +103,14 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 #out.busy{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease}
 </style>
 <script>
-const VERSION='5.03',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='5.04',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 /* the app's scripts, in the order they run. Each has the version in its address, so an update never mixes new files with old ones the phone kept; and all are asked for
    at once, here. One after another, they kept the screen black for 5 seconds on a slow connection (Kevin, Dec 30: "upon opening the app, there's a delay") */
 const SCRIPTS=['signs','research','keep','night','voice','water','droplet','field', /* field's questions and notes */
   'countdown', /* the days before the field test begins */ 'notes', /* the notes for stream and droplet, for those who ask */
   'drop', /* a droplet: its two doors, in field, and the droplet itself (Dec 25) */ 'stream', /* choosing a time */ 'times', /* the times people offer each other, on drop's page */
   'witness', /* wonder: its practices, alone or together */ 'runlook','witness-voice', /* two people, by voice */
-  'incense','trim','weeks','gallery']; /* the field test's incense; its own name, so the everyday bloom order is untouched */
+  'incense','trim','weeks','gallery','readings']; /* the field test's incense; its own name, so the everyday bloom order is untouched */
 SCRIPTS.forEach(f=>{const l=document.createElement('link');l.rel='preload';l.as='script';l.href=f+'.js?v='+VERSION;document.head.appendChild(l)});
 </script>
 <style>html.boot body{opacity:0}html.reveal body{transition:opacity .7s ease}</style>
