@@ -112,11 +112,12 @@ html.f1 #name,html.f2 #name{clip-path:inset(50%);pointer-events:none!important}h
 </style>
 <div id="veil"></div>
 <style>/* one word after each arrive (Kevin, Dec 31): once the bells have rung the circle grows, in one movement, and asks "what is this?"; one word is typed inside it */
-html.in #stone{transition:transform 1.8s cubic-bezier(.45,0,.2,1)}html.in body.asking #stone{transform:translateY(min(-26.5px,calc(var(--kr,var(--krg,413px)) - 318px))) scale(1.7)}
-body.lit #winLine{stroke:var(--ink)!important}html:has(body.lit) :is(#fadeA,#fadeB,#cue,#dlines,#ftLine){opacity:0!important;transition:opacity .9s ease!important}
+html.in #stone{transition:transform 1.8s cubic-bezier(.45,0,.2,1)}html.in body.asking #stone{transform:translateY(calc(var(--wy,0px) - 26.5px)) scale(var(--ws,1.7))} /* straight out from its own centre (Kevin, Dec 31); placeWord finds how big it can be */
+body.lit #winLine{stroke:var(--ink)!important;opacity:1!important;transition:none!important} /* white at once, under the hold's ring as that fades, so the ring never dips between them */
+html:has(body.lit) :is(#fadeA,#fadeB,#cue,#dlines,#ftLine){opacity:0!important;transition:opacity .9s ease!important}
 #word{position:absolute;inset:-300px -60px;z-index:4;opacity:0;pointer-events:none;transition:opacity .9s ease}body.asking #word{opacity:1;pointer-events:auto;transition:opacity 1.2s ease 1s}body.asking #word.off{opacity:0;transition:opacity .8s ease}
-#wordB{position:absolute;left:60px;width:360px;top:calc(300px + min(180px,var(--kr,var(--krg,413px)) - 111.5px));height:0;transition:top 1.8s cubic-bezier(.45,0,.2,1)}
-#wordB p{position:absolute;left:0;right:0;top:-126px;margin:0;text-align:center;font-size:16px;font-style:italic;color:#8e7f69;transition:opacity .8s ease}#word.said p{opacity:0}
+#wordB{position:absolute;left:60px;width:360px;top:calc(480px + var(--wy,0px));height:0;transition:top 1.8s cubic-bezier(.45,0,.2,1)}
+#wordB p{position:absolute;left:0;right:0;top:calc(-34px - 54.4px*var(--ws,1.7));margin:0;text-align:center;font-size:16px;font-style:italic;color:#8e7f69;transition:opacity .8s ease}#word.said p{opacity:0}
 #wordIn{position:absolute;left:105px;width:150px;top:-26px;height:52px;padding:0;border:0;outline:0;background:none;color:var(--ink);caret-color:var(--ink);text-align:center;font:19px/52px -apple-system,"Helvetica Neue",Arial,sans-serif;border-radius:0;-webkit-appearance:none;-webkit-user-select:text;user-select:text}
 #wordB i{position:absolute;left:179.4px;top:-12px;width:1.4px;height:24px;background:var(--ink);animation:wcar 1.3s steps(1) infinite;pointer-events:none}@keyframes wcar{50%{opacity:0}}#wordIn:focus~i,#wordIn:not(:placeholder-shown)~i{display:none}
 </style>
@@ -571,8 +572,11 @@ function celebrate(){
 let asked=null,wordT=0;
 function askWord(e,then){const b=document.body.classList,el=$('word'),t=$('wordIn');asked={e,then};veiled=true;b.add('lit');
   try{const v=referentQuietRoom()||localStorage.getItem('referent-workshop-kr')||(matchMedia('(pointer:coarse)').matches?'253px':'');if(v)document.documentElement.style.setProperty('--krg',v)}catch(x){} /* where the keyboard will come to, as become keeps it, so nothing moves when it does */
-  t.value='';fitWord();el.className='';el.hidden=false;clearTimeout(wordT);wordT=setTimeout(()=>{void el.offsetWidth;b.add('asking')},2400)}
-function fitWord(){const t=$('wordIn'),c=fitWord.c=fitWord.c||document.createElement('canvas').getContext('2d');c.font='19px -apple-system,"Helvetica Neue",Arial,sans-serif';const w=c.measureText(t.value).width;t.style.fontSize=Math.min(19,19*140/Math.max(1,w)).toFixed(1)+'px'}
+  t.value='';placeWord();el.className='';el.hidden=false;clearTimeout(wordT);wordT=setTimeout(()=>{void el.offsetWidth;b.add('asking')},2400)}
+/* the circle stays where it is and grows as far as the keys leave room for; only if even a small one wouldn't clear them does it rise */
+function placeWord(){const d=document.documentElement.style,kr=parseFloat(d.getPropertyValue('--kr')||d.getPropertyValue('--krg'))||413,s=Math.max(1.15,Math.min(1.7,(kr-186)/54.4)),b=document.body.style;placeWord.s=s;b.setProperty('--ws',s.toFixed(3));b.setProperty('--wy',Math.min(0,kr-186-54.4*s).toFixed(1)+'px');fitWord()}
+new MutationObserver(()=>{if(asked)placeWord()}).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
+function fitWord(){const t=$('wordIn'),c=fitWord.c=fitWord.c||document.createElement('canvas').getContext('2d');c.font='19px -apple-system,"Helvetica Neue",Arial,sans-serif';const w=c.measureText(t.value).width;t.style.fontSize=Math.min(19,19*140*(placeWord.s||1.7)/1.7/Math.max(1,w)).toFixed(1)+'px'}
 function endWord(now){if(!asked)return;const {e,then}=asked,b=document.body.classList,el=$('word'),d=document.documentElement;asked=null;clearTimeout(wordT);
   try{const v=d.style.getPropertyValue('--kr');if(d.classList.contains('keys')&&v){if(!referentQuietRoom())localStorage.setItem('referent-workshop-kr',v);d.style.setProperty('--krg',v)}}catch(x){}
   $('wordIn').blur();if(now){b.remove('asking','lit');el.hidden=true;veiled=false;hideOne=false;render();return}
