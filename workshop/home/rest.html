@@ -294,8 +294,9 @@ function chooseUI(on){$('kRing').style.opacity=on?0:1;$('cG').setAttribute('opac
 /* the tester's buttons */
 window.demoSign=()=>{const t0=performance.now();const st=()=>{const p=Math.min(1,(performance.now()-t0)/3000);signFill(p);if(p<1)requestAnimationFrame(st);else setTimeout(()=>signFill(0),1400)};requestAnimationFrame(st)};
 window.restShort=()=>{short=!short;render()};
+window.referentJournal={J:()=>J,save};
 window.finishNow=()=>{if(R)end(true);else completeDay()}; /* the workshop's finish now */
-window.completeDay=()=>{if(free())return;const t=today();if(!J.start)J.start=t;J.days[t]=Math.max(J.days[t]||0,2);J.m[t]=Math.max(J.m[t]||0,TOTAL());checkpoint();save();render()};
+window.completeDay=()=>{if(free())return;const t=today();if(!J.start)J.start=t;J.days[t]=Math.max(J.days[t]||0,2);J.m[t]=Math.max(J.m[t]||0,TOTAL());checkpoint();save();render();if(FT)setTimeout(()=>{try{parent.referentWeek('rest')}catch(e){}},2600)};
 window.nextDay=()=>{J.off=(J.off||0)+1;save();render()};
 window.resetRest=()=>{if(SAID)SAID.clear();J={mins:20,start:null,days:{},m:{},cp:0,wk:0,number:1,off:0,seenHow:!!J.seenHow};$('week').dataset.was='';save();render()};
 /* the doorway (Kevin, Dec 17): the ? opens this practice's lesson in orient, which holds the how-to and tips.
