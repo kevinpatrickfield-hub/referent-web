@@ -394,7 +394,7 @@ function thread(t,x0,y0){const a=7000,z=G_.front[1]-300;if(still||t<a)return'';c
     return`<path d="${P2([...L,...R],1)}" fill="#f4dfba" opacity="${n((1-ease(f,.75,1.12))*(1-.35*ease(off,1,5))*(1-ease(t,G_.clear-900,G_.clear)))}"/>`}).join('')}
 window.referentIncenseFT={
   state(){kind=todays();if(!kind)return 'none';if(spent())return 'ash';const l=+get('-lit-'+kind)||0;return l&&l+LIFE>Date.now()?'burning':'ready'}, /* for home's row: the stick, or a little ash until tomorrow */
-  start(){if(on)return;sync();kind=todays();if(!kind||spent())return;begin();going=1;lay=.001;gate()},
+  start(){if(on)return;sync();kind=todays();if(!kind||spent())return;document.body.classList.add('incMoving');begin();going=1;lay=.001;gate()}, /* incMoving from the start: without it the word incense stood there for a moment on the touch, then faded (Kevin, Dec 31). It comes once the phone is down */
   resume(){kind=todays();if(kind&&+get('-lit-'+kind)&&!+get('-gone-'+kind)&&+get('-lit-'+kind)+LIFE>Date.now()){begin();lay=1;gate();place()}}, /* reopened while it burns: back in the room */
   busy:()=>on,
   read:()=>IDS.filter(k=>+get('-lit-'+k)).length};
