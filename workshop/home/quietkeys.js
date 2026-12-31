@@ -1,7 +1,7 @@
 /* quietkeys (Kevin, Dec 31: the iPhone's keyboard "breaks the aesthetic too harshly when it comes up"): a small keyboard of the app's own,
    for a word or a short line. It fades in where it stands, in the app's colours, lowercase, on plain black, with no sound.
 
-   referentQuiet('#wordIn',{space:false}) once, on a page with that input. From then on, on a touch phone:
+   referentQuiet('#wordIn') once, on a page with that input. From then on, on a touch phone:
    - the input keeps inputmode="none", so the phone's own keyboard stays away while the focus and the caret are the input's own;
    - the keys show while it has the focus, write where the caret is, and send the page the usual "input" event;
    - done sends a keydown "Enter", as the phone's return key does. The page decides what that means;
@@ -15,7 +15,7 @@ const touch=()=>matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints
 let own=true;try{own=localStorage.getItem(KEY)!=='phone'}catch(e){}
 const GLOBE='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.7" ry="8.5"/><path d="M3.5 12h17"/></svg>';
 const BACK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5h11v11h-11L3.5 12zM11.5 9.7l4.6 4.6M16.1 9.7l-4.6 4.6"/></svg>';
-let box,back,at=null,opt={},up=false,offT=0;
+let box,back,at=null,up=false,offT=0;
 
 function build(){
   const s=document.createElement('style');s.textContent=`
@@ -27,7 +27,8 @@ function build(){
 #qk button{flex:0 0 10%;height:52px;padding:4px 2.5px;touch-action:none}
 #qk button i{display:grid;place-items:center;height:100%;border-radius:6px;background:#1e1b16;font-style:normal;transition:background .5s ease,color .5s ease}
 #qk button.hit i{background:#4c4437;color:#f4dfba;transition:none}
-#qk .sp{flex-basis:50%}#qk .dn{flex-basis:20%;font-size:16px}#qk .wide .dn{flex-basis:50%}#qk .lf{flex:0 0 20%}
+#qk .sp{flex-basis:50%}
+#qk .dn{flex:0 0 112px;height:44px;margin-bottom:14px;font-size:16px;letter-spacing:.04em}#qk .dn i,#qk .dn.hit i{background:none}#qk .dn.hit i{color:#8e7f69} /* done is words above the keys, not a key: where it was, a thumb going for space would have ended the line (Kevin, Dec 31) */
 #qk svg,#qkB svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
 #qkB{left:4px;bottom:var(--kb,0px);width:44px;height:44px;display:grid;place-items:center;color:#8e7f69;transition:opacity .3s ease}
 html.keys #qkB.on{opacity:1;visibility:visible}
@@ -35,11 +36,9 @@ html.keys #qkB.on{opacity:1;visibility:visible}
   document.head.appendChild(s);
   const b=(k,label,html,c)=>`<button type="button" tabindex="-1" data-k="${k}"${c?` class="${c}"`:''} aria-label="${label}"><i>${html}</i></button>`,row=t=>[...t].map(c=>b(c,c,c)).join('');
   box=document.createElement('div');box.id='qk';box.setAttribute('role','group');box.setAttribute('aria-label','keyboard');
-  box.innerHTML=`<div>${row('qwertyuiop')}</div><div>${row('asdfghjkl')}</div><div>${b('’','apostrophe','’')}${row('zxcvbnm')}${b('back','delete',BACK)}</div><div class="last"></div>`;
+  box.innerHTML=`<div>${b('done','done. hold for your phone’s keyboard','done','dn')}</div><div>${row('qwertyuiop')}</div><div>${row('asdfghjkl')}</div><div>${b('’','apostrophe','’')}${row('zxcvbnm')}${b('back','delete',BACK)}</div><div>${b(' ','space','','sp')}</div>`;
   back=document.createElement('button');back.id='qkB';back.type='button';back.tabIndex=-1;back.innerHTML=GLOBE;back.setAttribute('aria-label','the quiet keyboard');
   R.append(box,back); /* beside body, not in it: a page inside the app scales its body, and these stay at the screen's own size */
-  box.last=o=>{const l=box.querySelector('.last');l.className='last'+(o.space===false?' wide':'');
-    const dn=b('done','done. hold for your phone’s keyboard','done','dn');l.innerHTML=o.space===false?dn:'<span class="lf"></span>'+b(' ','space','','sp')+dn};
   fingers();
   /* touching the keys must never take the focus from the line */
   [box,back].forEach(e=>['touchstart','touchmove','mousedown'].forEach(t=>e.addEventListener(t,v=>{if(v.cancelable)v.preventDefault()},{passive:false})));
@@ -47,10 +46,10 @@ html.keys #qkB.on{opacity:1;visibility:visible}
 }
 
 /* fingers: a key is taken when the finger lifts, or as the next one lands, so quick typing loses nothing; it can slide to its neighbour first.
-   The nearest key is meant, so there are no dead gaps between them. Delete goes at once, and repeats while it's held */
+   The nearest key is meant, so there are no dead gaps between them; done only when it's touched itself. Delete goes at once, and repeats while it's held */
 function fingers(){
   const P=new Map();let took=0;
-  const near=(x,y)=>{let m=null,d=1e9;box.querySelectorAll('button').forEach(k=>{const r=k.getBoundingClientRect(),dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom),q=dx*dx+dy*dy;if(q<d){d=q;m=k}});return d<900?m:null};
+  const near=(x,y)=>{let m=null,d=1e9;box.querySelectorAll('button').forEach(k=>{const r=k.getBoundingClientRect(),dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom),q=dx*dx+dy*dy;if(q<d&&(!q||k.dataset.k!=='done')){d=q;m=k}});return d<900?m:null};
   const lit=(p,k)=>{if(p.k===k)return;p.k&&p.k.classList.remove('hit');p.k=k;k&&k.classList.add('hit')};
   const end=(id,ok)=>{const p=P.get(id);if(!p)return;P.delete(id);clearTimeout(p.t);const k=p.k;lit(p,null);took=Date.now();if(ok&&k&&!p.del)press(k.dataset.k)};
   box.addEventListener('pointerdown',e=>{if(!up)return;e.preventDefault();[...P.keys()].forEach(id=>end(id,true));
@@ -81,17 +80,17 @@ const clear=()=>{const h=box.offsetHeight,b=document.body.getBoundingClientRect(
 function room(){if(!up)return;R.style.setProperty('--kb',box.offsetHeight+'px');R.style.setProperty('--kr',clear());R.classList.add('keys')}
 /* home's own corners lie over every page, where the phone's keyboard would cover them; they step aside */
 const home=on=>{try{if(parent!==window)parent.document.documentElement.classList.toggle('quiet',on)}catch(e){}};
-function show(){clearTimeout(offT);back.classList.remove('on');box.last(opt);up=true;box.classList.add('on');room();home(true)}
+function show(){clearTimeout(offT);back.classList.remove('on');up=true;box.classList.add('on');room();home(true)}
 function hide(){if(!up)return;box.drop();up=false;box.classList.remove('on');home(false);R.classList.remove('keys');R.style.removeProperty('--kb');R.style.removeProperty('--kr')}
 addEventListener('resize',room);addEventListener('pagehide',()=>home(false));
 /* home clears the room it measured as the phone's own keyboard goes; if these keys have just taken its place, theirs is put back */
 new MutationObserver(()=>{if(up&&!R.classList.contains('keys'))room()}).observe(R,{attributes:true,attributeFilter:['class']});
 
-window.referentQuiet=(sel,o={})=>{
+window.referentQuiet=sel=>{
   /* where --kr will be once these keys are up, so a page can settle there first; nothing when the phone's own keyboard will come */
-  window.referentQuietRoom=()=>{if(!own||!touch())return '';if(!box)build();if(!up)box.last(o);return clear()};
+  window.referentQuietRoom=()=>{if(!own||!touch())return '';if(!box)build();return clear()};
   document.querySelectorAll(sel).forEach(mode);
-  document.addEventListener('focusin',e=>{const i=e.target;if(!i.matches||!i.matches(sel))return;clearTimeout(offT);mode(i);if(!touch())return;if(!box)build();at=i;opt=o;if(own)show();else back.classList.add('on')});
+  document.addEventListener('focusin',e=>{const i=e.target;if(!i.matches||!i.matches(sel))return;clearTimeout(offT);mode(i);if(!touch())return;if(!box)build();at=i;if(own)show();else back.classList.add('on')});
   /* a moment's grace: going from one line to the next keeps the keys where they are */
   document.addEventListener('focusout',e=>{if(e.target!==at)return;clearTimeout(offT);offT=setTimeout(()=>{if(document.activeElement===at)return;at=null;hide();back.classList.remove('on')},120)})};
 })();

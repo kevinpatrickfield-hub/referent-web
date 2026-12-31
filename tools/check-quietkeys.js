@@ -22,6 +22,8 @@ const page=async(b,o)=>{const c=await b.newContext(o),p=await c.newPage();p.on('
   const a=await at('a'),l=await at('l');await T('touchStart',{...a,id:1});await T('touchStart',{...a,id:1},{...l,id:2});await T('touchEnd',{...l,id:2});await T('touchEnd');ok('two fingers at once',await val(),'quietal');
   await T('touchStart',{...await at('g'),id:1});await T('touchMove',{...await at('h'),id:1});await T('touchEnd');ok('a slide to the neighbour',await val(),'quietalh');
   const g=await at('a');await T('touchStart',{x:Math.max(1,g.x-24),y:g.y,id:1});await T('touchEnd');ok('beside a key is the key',await val(),'quietalha');
+  {const q=await at('t');await T('touchStart',{x:q.x,y:q.y-34,id:1});await T('touchEnd');ok('just above the keys isn’t done',await p.evaluate(()=>D),0);if((await val()).endsWith('t'))await tap('back')}
+  await tap(' ');ok('space',await val(),'quietalha ');await tap('back');
   await type('bcdefg');ok('stops at the line’s length',await val(),'quietalhabcd');
   await p.evaluate(()=>t.setSelectionRange(5,5));await tap('back');await tap('s');ok('writes at the caret',await val(),'quiesalhabcd');
   await p.evaluate(()=>t.setSelectionRange(12,12));await T('touchStart',{...await at('back'),id:1});await p.waitForTimeout(1900);await T('touchEnd');ok('delete, held',await val(),'');
