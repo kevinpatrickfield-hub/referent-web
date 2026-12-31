@@ -444,7 +444,7 @@ let WR=false,writes=[],wsQ=[]; /* wsQ: what's to be shown, and when; kept as tim
 setInterval(()=>{if(AW.on)return;const n=Date.now();while(wsQ.length&&n>=wsQ[0].at)wsQ.shift().f()},100);
 const wt=$('wt');
 function wStep(s){const box=s.kind==='respond'||s.kind==='note';wt.classList.toggle('on',box);wt.value='';wt.placeholder=s.kind==='note'?'a word or two, then done':'write';
-  wt.enterKeyHint=s.kind==='note'||cur.sound?'done':'return';$('viz').style.visibility=box?'hidden':'';
+  wt.enterKeyHint=s.kind==='note'||cur.sound?'done':'return';wt.toggleAttribute('data-quiet',s.kind==='note');wt.removeAttribute('inputmode');referentQuietLook(); /* name's word or two is on the app's own keys (quietkeys.js); longer writing keeps the phone's */ $('viz').style.visibility=box?'hidden':'';
   if(s.kind==='listen')wShow()}
 function wTake(){const v=wt.value.trim();wt.value='';return v}
 function wEnd(s){wsQ=[];wOne=null;$('run').classList.remove('rd'); /* what wasn't seen by the bell is gone */if(s.kind==='respond'&&s.rec){const v=wTake();if(v)writes.push(v)}else if(s.kind==='respond'||s.kind==='note'){const v=wTake();if(s.kind==='note'&&v)writes.push(v)}
@@ -754,6 +754,7 @@ if(NOW_P==='witness'&&!FLOW)window.referentWitness=(way,id)=>{if(running)return;
 if(NOW_P==='witness'&&!FLOW&&SOLO.includes(chosen))window.referentWitness('solo',chosen);
 
 </script>
+<script>document.write('<script src="quietkeys.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>referentQuiet('#wt[data-quiet]')</script>
 <script>document.write('<script src="cue.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>if(NOW_P==='name'||DWELL1){document.documentElement.classList.add('one','dl');try{modeUI(chosenP()||PRAC()[0])}catch(e){}}else if(NOW_P==='witness')document.documentElement.classList.add('wo') /* the list and its dots are on wonder's page, so there's no row of them here; no length either, in any wonder (Dec 26) */</script>
 </body>
 </html>
