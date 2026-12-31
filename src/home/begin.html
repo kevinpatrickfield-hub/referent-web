@@ -343,7 +343,7 @@ window.finishNow=()=>{if(J.run)finishTimer();else{if(!J.start)J.start=today();co
 window.completeDay=()=>{if(!J.start)return;const l=editToday();l.forEach((x,i)=>{if(!x.t.trim())x.t='thing '+(i+1);x.d=true});J.ever=true;if(!J.set.includes(today()))J.set.push(today());save();render(true)};
 /* the new sign (Dec 23): the bars fill as the day's actions are done: the first fills the bottom bar, the second the other two */
 function nsBars(){const n=J.start?todayList().slice(0,THINGS).filter(x=>x.d).length:0,on=n>=THINGS?3:n>0?1:0;
-  if(FTB){[...document.querySelectorAll('#baseLines line')].forEach((l,k)=>{l.setAttribute('stroke',k<n?'#f4dfba':'#4c4437');l.style.transition='stroke 1.6s ease'});return} /* at rest a bar is gray or white: the two bars are today's two (Kevin, Dec 24) */
+  if(FTB)return; /* ftPaint does it */
   [...document.querySelectorAll('#baseLines line')].forEach((l,k)=>{l.setAttribute('stroke',k<on?'#f4dfba':'#4c4437');l.style.transition='stroke 1.6s ease'})}
 function render(instant){checkpoint();nsBars();
   if(J.learned===false&&J.start&&completeAt(0)){J.learned=true;save()}
@@ -380,7 +380,7 @@ function render(instant){checkpoint();nsBars();
   $('name').hidden=J.closed&&!(window.parent!==window);
   $('how').hidden=J.closed;
   $('short').hidden=!shortT||window.parent!==window;
-  if(FTB)ftPaint();
+  if(FTB)ftPaint(instant);
   if(instant)requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.remove('instant')));
 }
 const progress=()=>J.run?Math.min(1,(Date.now()-J.run.t)/timerMs()):0;
@@ -397,7 +397,7 @@ function show(m){
   const ls=isList(m),grid=m==='empty'||m==='done';
   stoneBox.style.opacity=ls?0:1;
   $('baseLines').style.opacity=1; /* the sign rests grey in the stone, and the hold draws it white (Kevin, Dec 20) */
-  litAll(m==='done'?1:0);
+  litAll(m==='done'&&!FTB?1:0);
   list.style.opacity=(FTB?m==='placed':ls)?1:0;list.style.pointerEvents=m==='placed'||m==='draft'?'':'none';
   [...openDays.children].forEach((d,i)=>{d.style.transition='';d.style.opacity=grid&&i<vis?1:0});
   paintRowLines(grid,false);
@@ -430,28 +430,59 @@ const BS=window.referentSign&&referentSign.bars||{at:[[-33,11,14],[-11,33,-14]],
   const bl=document.getElementById('baseLines');bl.after(mk('ftHollow','#000',(2*BS.h-BS.w)*BK));document.getElementById('ftHollow').after(mk('ftDone','#f4dfba'));
   [...document.querySelectorAll('#ftDone line')].forEach(l=>{l.setAttribute('pathLength','1');l.setAttribute('stroke-dasharray','1');l.style.strokeDashoffset='1';l.style.transition='stroke-dashoffset .5s linear'});
   /* the hold draws each bar's outline, one white line round it, as arrive's does its ring; the filling is only ever the 7 minutes, and what's done (Kevin, Dec 30) */
-  const R=BS.h*BK;document.querySelectorAll('#lines .lit').forEach((l,i)=>{const [x,y,X]=G[i],o=document.createElementNS(NS,'path');o.setAttribute('class','lit');
-    o.setAttribute('d',`M${x} ${y-R}H${X}A${R} ${R} 0 0 1 ${X} ${y+R}H${x}A${R} ${R} 0 0 1 ${x} ${y-R}`);
-    for(const [k,v] of Object.entries({fill:'none',stroke:'#f4dfba','stroke-width':BS.w*BK,pathLength:1,'stroke-dasharray':'1 1.1','stroke-dashoffset':1.02}))o.setAttribute(k,v);o.style.strokeDashoffset='1.02';l.replaceWith(o)});
-  /* the words sit with their lines: the first (lower) line's below it, the second's above; the line fills white over its 7 minutes */
-  const st=document.createElement('style');st.textContent=`body.ftb #list{inset:0;transform:none;display:block;pointer-events:none!important}
-   body.ftb .thing{position:absolute;border:0;background:none;height:auto;pointer-events:auto;border-radius:0}
+  document.querySelectorAll('#lines .lit').forEach(l=>{const o=document.createElementNS(NS,'path');o.setAttribute('class','lit');
+    for(const [k,v] of Object.entries({fill:'none',stroke:'#f4dfba',pathLength:1,'stroke-dasharray':'1 1.1','stroke-dashoffset':1.02}))o.setAttribute(k,v);o.style.strokeDashoffset='1.02';l.replaceWith(o)});
+  /* the two big bars (Kevin, Dec 30: "the words should be inside of the bars. That's where you type them"), as become was at first: a thin white outline that
+     stays white, the words inside, and a gray that fills behind them over the 7 minutes. The outlines are the sign's own two bars, grown; the words and the gray are laid over them */
+  const st=document.createElement('style');st.textContent=`body.ftb #list{inset:0;transform:none;display:block;opacity:1!important;pointer-events:none!important}
+   body.ftb .thing,body.ftb #list.busy .thing:not(.run){position:absolute;border:0;background:none;height:auto;pointer-events:auto;border-radius:0;opacity:1}
    body.ftb .thing.later{pointer-events:none}
-   body.ftb .thing .f,body.ftb .thing svg{display:none}
-   body.ftb .thing .w{inset:auto;left:50%;transform:translateX(-50%);width:min(300px,86vw);height:24px;justify-content:center;padding:0;font-size:14px;color:#8e7f69;transition:color .9s ease}
-   body.ftb .thing.run .w{color:#f4dfba}body.ftb .thing .w{transition:color .9s ease,opacity .9s ease}body.ftb .thing.done .w{opacity:0}`; /* the words are there only once a bar is chosen, until it's done (Kevin, Dec 24) */
+   body.ftb .thing svg,body.ftb .thing .f .w{display:none}
+   body.ftb .thing .f{inset:1.8px;border-radius:99px;opacity:0;transition:clip-path .5s linear,opacity .9s ease 2.2s}
+   body.ftb .thing .w{z-index:1;padding:0 20px;font-size:16px;color:#f4dfba;opacity:0;transition:opacity .5s ease,color .9s ease}
+   body.ftbig .thing .f{opacity:1;transition:clip-path .5s linear}body.ftbig .thing .w{opacity:1;transition:color .9s ease}body.ftbig .thing.done .w{color:#8e7f69}
+   body.ftb .thing.ed .w{opacity:0;transition:none}
+   body.ftb.typing #openDays,body.ftb.typing #rowLines{opacity:0!important}
+   body.ftb #write{background:none;padding:0}body.ftb #write[hidden]{display:none}body.ftb #write::before{content:'';position:absolute;inset:-400px}body.ftb #write .bar{display:none}
+   body.ftb #wIn{position:absolute;margin:0;padding:0 20px;border:0;width:auto;font-size:16px;animation:ftIn .5s ease both}
+   body.ftb #write.grow #wIn{animation-delay:.7s}
+   body.ftb #wEx{position:absolute;left:24px;right:24px;top:242px;margin:0;text-align:center;animation:ftIn .9s ease .7s both}body.ftb #wEx.off{animation:none}
+   body.ftb #wGo{position:absolute;right:24px;top:266px;margin:0;padding:8px 6px;line-height:20px;animation:ftIn .9s ease .7s both}
+   @keyframes ftIn{from{opacity:0}}
+   body.ftb #stoneBox,body.ftb #list,body.ftb #write{translate:0 0;transition:translate .35s ease,opacity .6s ease}
+   html.keys body.ftb.typing :is(#stoneBox,#list,#write){translate:0 min(0px,calc(var(--kr,413px) - 312px))}`; /* the keyboard: the bars, the examples and done rise together until they're clear of it */
   document.head.appendChild(st);document.body.classList.add('ftb');
-  window.addEventListener('resize',()=>{if(window.ftPaint)ftPaint()})}}
+  }}
 const litOff=p=>p>0?String(1-Math.min(1,p)):FTB?'1.02':'1'; /* nothing drawn: a hair past the end, so the line's round tip doesn't show */
-function ftHold(i,p){if(running===i&&!rows[i].held)p=1; /* its outline stays white while its minutes run */const l=document.querySelectorAll('#lines .lit')[i];if(l){l.style.transition='';l.style.strokeDashoffset=litOff(p)}}
-function ftPaint(){if(!FTB||!J.start)return;const l=todayList(),ls=[...document.querySelectorAll('#baseLines line')],fs=[...document.querySelectorAll('#ftDone line')],box=list.getBoundingClientRect(),z=box.width/list.offsetWidth||1; /* the stage is scaled to the phone, so what's measured on the screen goes back to the stage's own size */
-  fs.forEach((f,i)=>{const x=Array.isArray(l)?l[i]:null,p=x&&x.d?1:running===i?progress():0;f.style.strokeDashoffset=String(1-p);f.style.opacity=p>0?1:0});
-  rows.forEach((r,i)=>{const g=ls[i];if(!g)return;const q=g.getBoundingClientRect(),up=i===1,b=r.b,w=r.b.querySelector('.w'),ctm=g.getScreenCTM(),h=Math.max(q.height,BW*(ctm?ctm.a:.5))/2/z,cy=(q.top+q.height/2-box.top)/z; /* a line's box leaves out its width */
-    b.style.left=((q.left-box.left)/z-12)+'px';b.style.width=(q.width/z+24)+'px';b.style.top=(cy-h-(up?34:8))+'px';b.style.height=(2*h+42)+'px';
-    if(w){w.style.top=up?'0':'';w.style.bottom=up?'':'0'}})}
+/* the sign and the big bars are one drawing: e is 0 for the sign, 1 for the bars. Sizes are the stage's own (360 wide): the bars 312 x 44, 15 apart, as wide as become's first boxes */
+const BIG={w:312,h:44.4,gap:14.8,line:1.85},SU=128/712*2.5,SX=180,SY=180.3; /* SU: one unit of the sign's drawing, on the stage; SX, SY: its middle */
+let ftG=0,ftTo=null,ftRaf=0,ftDrain=1;
+const ftBig=()=>!!J.start&&!J.closed&&!beginning&&(editing!==null||mode()==='placed');
+function ftGeom(e){ftG=e;const m=(a,b)=>a+(b-a)*e,H=BIG.h/SU,O=m(BW,H),I=m((2*BS.h-BS.w)*BK,H-2*BIG.line/SU),hw=(BIG.w/SU-H)/2,dy=(BIG.h+BIG.gap)/2/SU,ls=m((O-I)/2,2.4*BIG.line/SU),R=(O-ls)/2;
+  const at=BS.at.map(([x,X,y],k)=>[m(350+x*BK,342-hw),m(350+X*BK,342+hw),m(370+y*BK,370+(k?-dy:dy))]);
+  [['#baseLines line',O],['#ftHollow line',I],['#ftDone line',O]].forEach(([q,w])=>document.querySelectorAll(q).forEach((l,k)=>{const a=at[k];l.setAttribute('x1',a[0]);l.setAttribute('x2',a[1]);l.setAttribute('y1',a[2]);l.setAttribute('y2',a[2]);l.setAttribute('stroke-width',w)}));
+  lit.forEach((l,k)=>{const [x,X,y]=at[k];l.setAttribute('stroke-width',ls);l.setAttribute('d',`M${x} ${y-R}H${X}A${R} ${R} 0 0 1 ${X} ${y+R}H${x}A${R} ${R} 0 0 1 ${x} ${y-R}`)});
+  rows.forEach((r,k)=>{const [x,X,y]=at[k];if(!at[k])return;r.b.style.cssText=r.b.style.display==='none'?'display:none':`left:${SX+(x-O/2-342)*SU}px;top:${SY+(y-O/2-370)*SU}px;width:${(X-x+O)*SU}px;height:${O*SU}px`})}
+/* they grow when there's something to write or do, and go back to being the sign once both are done */
+function ftGrow(instant){const to=ftBig()?1:0;if(to===ftTo){if(ftG===to)ftGeom(to);return}const from=ftG,was=ftTo;ftTo=to;cancelAnimationFrame(ftRaf);document.body.classList.toggle('ftbig',!!to);
+  if(instant||was===null){ftGeom(to);return}
+  if(to)ftFade(.5); /* the hold's white line gives way to the outline, white by then */
+  const t0=performance.now()+(to?0:1100),ms=to?900:1500;const f=t=>{const q=Math.max(0,Math.min(1,(t-t0)/ms));if(q>0)ftGeom(q<1?from+(to-from)*q*q*(3-2*q):to);if(q<1)ftRaf=requestAnimationFrame(f)};ftRaf=requestAnimationFrame(f)}
+function ftFade(wait){lit.forEach(l=>{if(l.style.strokeDashoffset!=='0')return;l.style.transition='opacity .5s ease '+wait+'s';l.style.opacity='0'})}
+/* the hold on a bar: a heavier white line drawn round its outline. On a running one, the gray drains instead, and comes back if it's let go */
+function ftHold(i,p){const l=lit[i];if(!l)return;
+  if(running===i){const held=rows[i].held;ftDrain=held?p:1;if(!held)ftFade(0);else ftFill();return}
+  if(p<=0&&ftTo===1&&l.style.opacity==='0')return;
+  l.style.transition='';l.style.opacity='';l.style.strokeDashoffset=litOff(p)}
+function ftFill(){const l=todayList();rows.forEach((r,i)=>{const x=l[i],p=x&&x.d?1:running===i?progress()*ftDrain:0;r.fill.style.transition=running===i&&r.held?'none':'';r.fill.style.clipPath='inset(0 '+((1-p)*100).toFixed(2)+'% 0 0)'})}
+function ftPaint(instant){if(!FTB)return;ftGrow(instant);ftFill();
+  const l=J.start?todayList():[],big=ftTo===1; /* the sign is solid white only when it's the sign again: the bars, big, are filled with gray */
+  document.querySelectorAll('#ftDone line').forEach((f,i)=>{const on=!big&&l[i]&&l[i].d;f.style.transition=on?'opacity .9s ease 2.2s':'';f.style.strokeDashoffset='0';f.style.opacity=on?1:0});
+  document.querySelectorAll('#baseLines line').forEach((b,i)=>{b.style.transition='stroke .6s ease';b.setAttribute('stroke',big||l[i]&&l[i].d?'#f4dfba':'#4c4437')});
+  rows.forEach((r,i)=>r.b.classList.toggle('ed',editing===i));document.body.classList.toggle('typing',editing!==null)}
 const lit=[...document.querySelectorAll('#lines .lit')];
-function litLines(p){lit.forEach((ln,k)=>{ln.style.strokeDashoffset=litOff(p*lit.length-k)})} /* one line at a time, rising */
-function litAll(p){lit.forEach(ln=>{ln.style.strokeDashoffset=litOff(p)})}
+function litLines(p){if(p>0)lit.forEach(l=>{l.style.opacity=''});lit.forEach((ln,k)=>{ln.style.strokeDashoffset=litOff(p*lit.length-k)})} /* one line at a time, rising */
+function litAll(p){if(p>0)lit.forEach(l=>{l.style.opacity=''});lit.forEach(ln=>{ln.style.strokeDashoffset=litOff(p)})}
 let openOnUp=false;
 const holdMs=()=>!J.start?BEGIN_HOLD_MS:mode()==='draft'?LINES_MS:OPEN_MS;
 press($('holdArea'),{ms:holdMs,
@@ -516,6 +547,7 @@ function openWrite(){
   const last=true; /* one bar at a time */
   $('wGo').textContent=last?'done':'next'; /* lowercase, like everything else (Dec 24) */
   inp.enterKeyHint=last?'done':'next';
+  if(FTB){const w=$('write'),k=i?-1:1,top=SY+k*(BIG.h+BIG.gap)/2-BIG.h/2;w.classList.toggle('grow',ftTo!==1);inp.style.cssText=`left:${SX-BIG.w/2}px;width:${BIG.w}px;top:${top}px;height:${BIG.h}px`;w.hidden=false;inp.focus({preventScroll:true});ftPaint();return}
   $('write').hidden=false;inp.focus({preventScroll:true});
 }
 function writeDone(text){
@@ -525,7 +557,7 @@ function writeDone(text){
   if(text==null){
     // back: on the first pass it steps back a line; from line 1, or once all 5 are written, it closes
     const l=todayList();
-    if(!allWritten(l)&&i>0){const v=$('wIn').value.trim();if(v){editToday()[i].t=v.slice(0,ITEM_MAX);save()}editing=i-1;openWrite();return}
+    if(!FTB&&!allWritten(l)&&i>0){const v=$('wIn').value.trim();if(v){editToday()[i].t=v.slice(0,ITEM_MAX);save()}editing=i-1;openWrite();return}
     editing=null;$('write').hidden=true;$('wIn').blur();render();greyLines();return
   }
   const l=editToday(),wasWhole=allWritten(l);l[i].t=text.trim().replace(/\n/g,' ').slice(0,ITEM_MAX);save();
@@ -538,6 +570,8 @@ $('wGo').addEventListener('click',()=>writeDone($('wIn').value));
 $('wIn').addEventListener('input',()=>$('wEx').classList.toggle('off',!!$('wIn').value.trim()));
 $('wIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();writeDone($('wIn').value)}});
 $('wBack').addEventListener('click',()=>writeDone(null));
+/* a tap anywhere outside the bar keeps what's written, or, with nothing written, closes */
+$('write').addEventListener('click',e=>{if(FTB&&e.target===$('write'))writeDone($('wIn').value.trim()?$('wIn').value:null)});
 
 /* ---- doing: a 3-second hold starts 7 minutes; the rectangle fills, then beeps and stays grey ---- */
 function canHold(i){
@@ -561,7 +595,7 @@ function tapThing(i){
 }
 function startLoop(){
   running=J.run.i;wake(true);clearInterval(timer);
-  timer=setInterval(()=>{if(!J.run)return;if(Date.now()-J.run.t>=timerMs())finishTimer();else{const r=rows[running];if(r)r.fill.style.clipPath='inset(0 '+(100-progress()*100)+'% 0 0)';if(FTB)ftPaint()}},500);
+  timer=setInterval(()=>{if(!J.run)return;if(Date.now()-J.run.t>=timerMs())finishTimer();else{const r=rows[running];if(r)r.fill.style.clipPath='inset(0 '+(100-progress()*100)+'% 0 0)';if(FTB)ftFill()}},500);
 }
 function stopTimer(){clearInterval(timer);timer=null;running=null;J.run=null;wake(false)}
 function finishTimer(){
