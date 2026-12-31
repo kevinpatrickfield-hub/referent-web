@@ -340,8 +340,9 @@ function checkpoint(){if(!J.start||J.closed)return;
   const r=referentRebase({start:J.start,today:today(),maps:[J.lists],complete:d=>!!J.lists[d]&&J.lists[d].filter(x=>x.d).length>=needOn(d)});
   let ch=false;if(r.moved){J.start=r.start;J.set=Object.keys(J.lists).filter(d=>allWritten(J.lists[d]));ch=true}
   if(r.cp>(J.cp||0)){J.cp=r.cp;ch=true}if(r.cp!==J.wk){J.wk=r.cp;ch=true}if(ch)save()}
+window.referentJournal={J:()=>J,save};
 window.finishNow=()=>{if(J.run)finishTimer();else{if(!J.start)J.start=today();completeDay()}}; /* the workshop's finish now */
-window.completeDay=()=>{if(!J.start)return;const l=editToday();l.forEach((x,i)=>{if(!x.t.trim())x.t='thing '+(i+1);x.d=true});J.ever=true;if(!J.set.includes(today()))J.set.push(today());save();render(true)};
+window.completeDay=()=>{if(!J.start)return;const l=editToday();l.forEach((x,i)=>{if(!x.t.trim())x.t='thing '+(i+1);if(!x.d)logDone(x);x.d=true});J.ever=true;if(!J.set.includes(today()))J.set.push(today());save();render(true);if(FTB)setTimeout(()=>{try{parent.referentWeek('begin')}catch(e){}},2600)};
 /* the new sign (Dec 23): the bars fill as the day's actions are done: the first fills the bottom bar, the second the other two */
 function nsBars(){const n=J.start?todayList().slice(0,THINGS).filter(x=>x.d).length:0,on=n>=THINGS?3:n>0?1:0;
   if(FTB)return; /* ftPaint does it */
@@ -598,21 +599,24 @@ function holdThing(i){
 }
 function tapThing(i){
   if(!active()||running!==i)return;
-  const l=editToday();stopTimer();l[i].d=true;l[i].m=false;J.ever=true;afterDone(false);
+  const l=editToday(),t0=J.run&&J.run.t;stopTimer();if(!l[i].d)logDone(l[i],t0);l[i].d=true;l[i].m=false;J.ever=true;afterDone(false);
 }
 function startLoop(){
   running=J.run.i;wake(true);clearInterval(timer);
   timer=setInterval(()=>{if(!J.run)return;if(Date.now()-J.run.t>=timerMs())finishTimer();else{const r=rows[running];if(r)r.fill.style.clipPath='inset(0 '+(100-progress()*100)+'% 0 0)';if(FTB)ftFill()}},500);
 }
+/* what was done and when, on its real day, for its week (Kevin, Dec 31): J.lists keeps no times. Field test only */
+const logDone=(x,t)=>{if(!FTB)return;const at=new Date(t||Date.now());(J.log=J.log||[]).push({d:today(),m:at.getHours()*60+at.getMinutes(),w:x.t.trim()})};
 function stopTimer(){clearInterval(timer);timer=null;running=null;J.run=null;wake(false)}
 function finishTimer(){
-  const i=J.run.i;stopTimer();
-  const l=editToday();if(l[i]&&!l[i].d){l[i].d=true;l[i].m=true;J.ever=true;beep();afterDone(true)}else{save();render()}
+  const i=J.run.i,t0=J.run.t;stopTimer();
+  const l=editToday();if(l[i]&&!l[i].d){logDone(l[i],t0);l[i].d=true;l[i].m=true;J.ever=true;beep();afterDone(true)}else{save();render()}
 }
 function afterDone(timed){
   const complete=completeToday();
   buzz(complete?900:timed?400:30);
   save();render();
+  if(complete&&FTB)setTimeout(()=>{try{parent.referentWeek('begin')}catch(e){}},5200); /* the bars have shrunk and turned white: a finished week comes now (gallery.js) */
   // on the last day, the day completes on screen first, then the journey closes
   if(complete&&dayIndex()===DAYS-1){clearTimeout(closeT);closeT=setTimeout(()=>{checkEnd();save();render()},7000)}
 }

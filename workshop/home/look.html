@@ -336,8 +336,9 @@ if(!J.m273&&!SAMPLE){J.m273=1;
   J.revealed=false;rollGals();save()}
 /* every 7 frames is a checkpoint; the first opens the next practice on the home. J.cp counts them */
 function checkpoint(){if(!J.start)return;rollGals();if(!ended())streak();if(frames().some(k=>countOn(dayOf(k))>=PER)&&!J.full){J.full=true;save()}const c=(GV-1)*3+Math.floor(((J.galBase||0)+Math.min(DAYS,gallery().length))/7);if(c>(J.cp||0)){J.cp=c;save()}} /* every 7 days of a gallery is a checkpoint, counted across the 3 (the home reads J.cp) */ /* the roll full is 7 days in a row: stage 1 done */
+window.referentJournal={J:()=>J,save};
 window.finishNow=()=>{if(!J.start)J.start=today();completeDay()}; /* the workshop's finish now: a window is an instant */
-window.completeDay=()=>{if(!J.start||ended())return;while(countOn(today())<PER)J.shots[newKey()]={id:null,t:Date.now(),note:''};save();render()};
+window.completeDay=()=>{if(!J.start||ended())return;while(countOn(today())<PER)J.shots[newKey()]={id:null,t:Date.now(),note:''};save();render();if(FT)setTimeout(()=>{try{parent.referentWeek('look')}catch(e){}},2600)};
 function render(){checkpoint();
   document.body.classList.toggle('fresh',!J.start&&!J.seenHow||!!J.seenHow&&J.howAt!==undefined&&J.howAt!==howStage());
   const m=mode(),G0=gallery(),base=Math.min(DAYS,J.galBase||0),G={length:Math.min(DAYS,base+G0.length)},ti=Math.min(DAYS-1,G.length-(m==='rest'?1:0)),nT=countOn(today());
@@ -470,7 +471,7 @@ function closeNotice(keep){vWait=false;dropMic();
   const d=pending;pending=null;stopVoice(true);
   if(d&&J.shots[d]&&keep&&!$('nIn').hidden)J.shots[d].note=$('nIn').value.trim().replace(/\s+/g,' ').slice(0,NOTE_MAX);
   save();$('nIn').blur();$('notice').classList.add('out');$('notice').classList.remove('on');
-  setTimeout(()=>{$('notice').hidden=true;$('nStage').hidden=true;render();$('black').classList.remove('on');BUSY(false);},1100);
+  setTimeout(()=>{$('notice').hidden=true;$('nStage').hidden=true;render();$('black').classList.remove('on');BUSY(false);if(FT)setTimeout(()=>{try{parent.referentWeek('look')}catch(e){}},2600)},1100);
 }
 /* ---- speaking, after the photo: it listens on its own; the speaking sign moves with the voice, a line fills with the time.
    A tap ends it (or skips, before any words); it also ends after VOICE_MAX, or a few seconds of quiet after speaking.
@@ -538,7 +539,7 @@ $('nSkip').onclick=()=>closeNotice(false);
 $('nIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();closeNotice(true)}});
 
 /* the galleries done, under the days: a small square each (outlined for the dark one); let go, so nothing plays */
-function galsDraw(m){const g=(J.gals||[]).map((x,i)=>x?i:-1).filter(i=>i>=0),el=$('gals');
+function galsDraw(m){const g=FT?[]:(J.gals||[]).map((x,i)=>x?i:-1).filter(i=>i>=0),el=$('gals');
   el.style.top=(292+3*17+2*9+12)+'px';el.style.opacity=m==='end'||m==='none'&&!g.length?0:1;el.style.pointerEvents=m==='end'?'none':'';
   const h=g.map(i=>{const G=J.gals[i];return `<button data-g="${i}" class="${G.seen?'seen':galOpen(i)?'wait':'shut'}" aria-label="${G.seen?'gallery '+(i+1)+', watched':galOpen(i)?'gallery '+(i+1)+', waiting':'gallery '+(i+1)+', opens with the 21 days'}"></button>`}).join('');if(el.innerHTML!==h)el.innerHTML=h}
 $('gals').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const G=J.gals[+b.dataset.g];if(!G||G.seen||!G.keys||G.pos>=G.keys.length||!galOpen(+b.dataset.g))return;SHOW=G;SHOW.wait=1;openOne(G.pos||0,true)});
