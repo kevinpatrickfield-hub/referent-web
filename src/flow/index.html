@@ -244,7 +244,7 @@ body.up #pbox{opacity:1}
 <div id="name"></div>
 <div id="out" aria-label="home"></div>
 <div id="cover"></div>
-<script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script>
+<script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script><script src="../home/quietkeys.js"></script>
 <script>
 const VERSION='0.53';
 const $=id=>document.getElementById(id);
@@ -714,7 +714,7 @@ const whoNext=n=>{const free=[...ABCD].slice(0,n).filter((_,i)=>!nameOf(i));if(!
   return 'choose who is '+(n===2?'partner '+free[0]:andAll(free))+', for what’s next.'};
 /* the names, on a page of their own, opened from under solo · together */
 function namesOpen(){namesIn();const n=people(pick(cur).tog);$('nmF').className=n>3?'four':'';$('nmF').innerHTML=[...ABCD].slice(0,n).map((l,i)=>`<label><span>${l}</span><input maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="${i<n-1?'next':'done'}" value="${esc(who[i]||'')}"></label>`).join('');
-  const f=[...$('nmF').querySelectorAll('input')];f.forEach((e,i)=>{e.oninput=()=>{who[i]=e.value;try{localStorage.setItem(WHO,JSON.stringify(who))}catch(_){}};e.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();f[i+1]?f[i+1].focus():namesDone()}}});$('nms').classList.add('on')}
+  const f=[...$('nmF').querySelectorAll('input')];f.forEach((e,i)=>{e.oninput=()=>{who[i]=e.value;try{localStorage.setItem(WHO,JSON.stringify(who))}catch(_){}};e.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();f[i+1]?f[i+1].focus():namesDone()}}});referentQuietLook();$('nms').classList.add('on')}
 function namesDone(){if(document.activeElement)document.activeElement.blur();$('nms').classList.remove('on');renderPage()}
 $('nmb').onclick=namesOpen;$('nmGo').onclick=namesDone;
 /* the row beneath: done and under way in white, the one under way with a dot beneath */
@@ -1033,7 +1033,7 @@ else if(st.arm&&FLOWS[st.arm.f]){st.cur=st.arm.f;openFlow(st.arm.f)}else{if(chos
 countdown();
 if(!running){if(st.back)backOpen();else vDel()} /* an answer not yet heard is still waiting; one with nothing waiting for it is let go */
 </script>
-<script src="make.js"></script>
+<script src="make.js"></script><script>referentQuiet('#mkN');referentQuiet('#wdT,#nmF input,#askT',{done:0})</script>
 <script src="../home/paper.js"></script>
 <script>referentPaper(document.querySelector('#list'));referentPaper(document.querySelector('#sched'))</script>
 </body></html>

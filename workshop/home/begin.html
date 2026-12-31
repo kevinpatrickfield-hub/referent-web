@@ -120,6 +120,7 @@ html.emb body{position:relative;width:360px;height:413px;transform:scale(var(--e
 </style>
 <script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>document.write('<script src="words.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
+<script>document.write('<script src="quietkeys.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>referentQuiet('#wIn',{done:0})</script>
 <script>/* the status bar's height from home (Dec 24: the safe area reads as nothing in the installed app and in frames) */try{const P=window.parent!==window?parent:window,v=P.referentSafeTop&&P.referentSafeTop();if(v)document.documentElement.style.setProperty('--safe-t',v+'px')}catch(e){}</script></head>
 <body>
 <script>if(window.parent!==window){const d=document.documentElement;d.classList.add('in','emb');const f=()=>d.style.setProperty('--ek',String(innerWidth/360));f();addEventListener('resize',f)}</script>
@@ -460,7 +461,7 @@ const BIG={w:312,h:44.4,gap:14.8,line:1.85},SU=128/712*2.5,SX=180,SY=180.3; /* S
 let ftG=0,ftTo=null,ftRaf=0,ftDrain=1,rising=false,ftEnd=0; /* rising: the hold is whole and they're growing, the finger still down; ftEnd: when they'll be grown */
 const GROW_MS=1800;
 /* the keyboard, once it's been seen, is remembered: the bars grow straight to where they'll stand above it, in one movement. Until then, a guess on a phone */
-const KRK='referent-workshop-kr',krKeep=()=>{const d=document.documentElement;let v=d.style.getPropertyValue('--kr');if(d.classList.contains('keys')&&v)try{localStorage.setItem(KRK,v)}catch(e){}else{try{v=localStorage.getItem(KRK)}catch(e){v=''}if(!v&&matchMedia('(pointer:coarse)').matches)v='253px'}if(v)d.style.setProperty('--krg',v)};
+const KRK='referent-workshop-kr',krKeep=()=>{const d=document.documentElement;let v=d.style.getPropertyValue('--kr');const q=referentQuietRoom();if(q)v=q;else if(d.classList.contains('keys')&&v)try{localStorage.setItem(KRK,v)}catch(e){}else{try{v=localStorage.getItem(KRK)}catch(e){v=''}if(!v&&matchMedia('(pointer:coarse)').matches)v='253px'}if(v)d.style.setProperty('--krg',v)};
 if(FTB){krKeep();new MutationObserver(()=>{if(document.documentElement.classList.contains('keys'))krKeep()}).observe(document.documentElement,{attributes:true,attributeFilter:['class','style']})}
 const ftBig=()=>!!J.start&&!J.closed&&!beginning&&(rising||editing!==null||mode()==='placed');
 function ftGeom(e){ftG=e;const m=(a,b)=>a+(b-a)*e,H=BIG.h/SU,O=m(BW,H),I=m((2*BS.h-BS.w)*BK,H-2*BIG.line/SU),hw=(BIG.w/SU-H)/2,dy=(BIG.h+BIG.gap)/2/SU,ls=m((O-I)/2,2.4*BIG.line/SU),R=(O-ls)/2;
@@ -469,7 +470,7 @@ function ftGeom(e){ftG=e;const m=(a,b)=>a+(b-a)*e,H=BIG.h/SU,O=m(BW,H),I=m((2*BS
   lit.forEach((l,k)=>{const [x,X,y]=at[k];l.setAttribute('stroke-width',ls);l.setAttribute('d',`M${x} ${y-R}H${X}A${R} ${R} 0 0 1 ${X} ${y+R}H${x}A${R} ${R} 0 0 1 ${x} ${y-R}`)});
   rows.forEach((r,k)=>{const [x,X,y]=at[k];if(!at[k])return;r.b.style.cssText=r.b.style.display==='none'?'display:none':`left:${SX+(x-O/2-342)*SU}px;top:${SY+(y-O/2-370)*SU}px;width:${(X-x+O)*SU}px;height:${O*SU}px`})}
 /* they grow when there's something to write or do, and go back to being the sign once both are done */
-function ftGrow(instant){const to=ftBig()?1:0;if(to===ftTo){if(ftG===to)ftGeom(to);return}const from=ftG,was=ftTo;ftTo=to;cancelAnimationFrame(ftRaf);document.body.classList.toggle('ftbig',!!to);
+function ftGrow(instant){const to=ftBig()?1:0;if(to===ftTo){if(ftG===to)ftGeom(to);return}const from=ftG,was=ftTo;ftTo=to;if(to)krKeep();cancelAnimationFrame(ftRaf);document.body.classList.toggle('ftbig',!!to);
   if(instant||was===null){ftGeom(to);return}
   const whole=lit.every(l=>l.style.strokeDashoffset==='0');
   if(to&&whole){lit.forEach(l=>{l.style.transition='none';l.style.opacity='0'});document.querySelectorAll('#baseLines line').forEach(b=>{b.style.transition='none';b.setAttribute('stroke','#f4dfba')});void $('stoneBox').getBoundingClientRect()} /* the hold's white line is exactly the outline: one becomes the other, unseen, and it grows */
@@ -549,7 +550,7 @@ function examples(){const first=!J.start||today()===J.start;if(!ROTATE||first)re
 function openWrite(){
   const l=todayList(),i=editing;
   $('wTitle').textContent=(i+1)+' of '+THINGS;
-  const inp=$('wIn');inp.value=l[i].t;$('wEx').textContent='for example: '+examples().join(' · ');$('wEx').classList.toggle('off',!!inp.value.trim());
+  const inp=$('wIn');referentQuietLook();inp.value=l[i].t;$('wEx').textContent='for example: '+examples().join(' · ');$('wEx').classList.toggle('off',!!inp.value.trim());
   const last=!FTB||!l.some((x,k)=>k!==i&&!x.t.trim());
   $('wGo').textContent=last?'done':'next'; /* lowercase, like everything else (Dec 24) */
   inp.enterKeyHint=last?'done':'next';
