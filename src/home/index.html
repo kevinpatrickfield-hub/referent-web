@@ -90,6 +90,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
 #test .tSm{font-size:13px;color:var(--grey);margin-left:10px}#test .tSm[hidden]{display:none}
 #test .ver{color:var(--dim);font-size:11px;margin-top:14px}
 /* tester mode: a row of test buttons under the screen, outside the Light-sized frame */
+html.quiet :is(#out,#bk,#tbar,#build){opacity:0!important;visibility:hidden!important} /* the app's own keys are up (quietkeys.js, Dec 31): home's corners aren't over them */
 #build{display:none;position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);text-align:center;color:#4c4437;font-size:11px;pointer-events:none;z-index:4}
 #tbar{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 58px);display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;padding:0 16px;z-index:4}
 #tbar button{color:var(--dim);font-size:13px;padding:8px 2px}
