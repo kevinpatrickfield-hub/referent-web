@@ -570,11 +570,11 @@ function celebrate(){
    The very first sit of all has its own ending, so it asks for none ---- */
 let asked=null,wordT=0;
 function askWord(e,then){const b=document.body.classList,el=$('word'),t=$('wordIn');asked={e,then};veiled=true;b.add('lit');
-  try{const v=localStorage.getItem('referent-workshop-kr')||(matchMedia('(pointer:coarse)').matches?'253px':'');if(v)document.documentElement.style.setProperty('--krg',v)}catch(x){} /* where the keyboard will come to, as become keeps it, so nothing moves when it does */
+  try{const v=referentQuietRoom()||localStorage.getItem('referent-workshop-kr')||(matchMedia('(pointer:coarse)').matches?'253px':'');if(v)document.documentElement.style.setProperty('--krg',v)}catch(x){} /* where the keyboard will come to, as become keeps it, so nothing moves when it does */
   t.value='';fitWord();el.className='';el.hidden=false;clearTimeout(wordT);wordT=setTimeout(()=>{void el.offsetWidth;b.add('asking')},2400)}
 function fitWord(){const t=$('wordIn'),c=fitWord.c=fitWord.c||document.createElement('canvas').getContext('2d');c.font='19px -apple-system,"Helvetica Neue",Arial,sans-serif';const w=c.measureText(t.value).width;t.style.fontSize=Math.min(19,19*140/Math.max(1,w)).toFixed(1)+'px'}
 function endWord(now){if(!asked)return;const {e,then}=asked,b=document.body.classList,el=$('word'),d=document.documentElement;asked=null;clearTimeout(wordT);
-  try{const v=d.style.getPropertyValue('--kr');if(d.classList.contains('keys')&&v){localStorage.setItem('referent-workshop-kr',v);d.style.setProperty('--krg',v)}}catch(x){}
+  try{const v=d.style.getPropertyValue('--kr');if(d.classList.contains('keys')&&v){if(!referentQuietRoom())localStorage.setItem('referent-workshop-kr',v);d.style.setProperty('--krg',v)}}catch(x){}
   $('wordIn').blur();if(now){b.remove('asking','lit');el.hidden=true;veiled=false;hideOne=false;render();return}
   el.classList.add('said');const W=e.w?1500:0; /* the word rests in the circle a moment, then goes, and the circle settles back */
   wordT=setTimeout(()=>el.classList.add('off'),W);setTimeout(()=>b.remove('asking'),W+700);setTimeout(()=>{el.hidden=true;b.remove('lit');veiled=false;then()},W+2700)}
@@ -798,5 +798,6 @@ render();
 <script>document.write('<script src="paper.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>referentPaper(document.querySelector('#howPage .panes'));referentPaper(document.querySelector('#review'))</script>
 <script>document.write('<script src="cue.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>referentCue('3m');referentDayLines('arrive')</script>
+<script>document.write('<script src="quietkeys.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>referentQuiet('#wordIn',{space:false})</script>
 </body>
 </html>

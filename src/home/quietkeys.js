@@ -77,8 +77,8 @@ function choose(mine){if(Date.now()-chose<500)return;chose=Date.now();own=mine;t
   if(!at)return;mode(at);if(mine)show();else{hide();back.classList.add('on');at.focus({preventScroll:true})}}
 const mode=i=>{if(own&&touch())i.setAttribute('inputmode','none');else i.removeAttribute('inputmode')};
 
-function room(){if(!up)return;const h=box.offsetHeight,b=document.body.getBoundingClientRect(),emb=R.classList.contains('emb'),top=emb?b.top:0,s=emb?b.width/360||1:1;
-  R.style.setProperty('--kb',h+'px');R.style.setProperty('--kr',Math.max(0,Math.min(413,(innerHeight-h-top)/s)).toFixed(1)+'px');R.classList.add('keys')}
+const clear=()=>{const h=box.offsetHeight,b=document.body.getBoundingClientRect(),emb=R.classList.contains('emb'),top=emb?b.top:0,s=emb?b.width/360||1:1;return Math.max(0,Math.min(413,(innerHeight-h-top)/s)).toFixed(1)+'px'};
+function room(){if(!up)return;R.style.setProperty('--kb',box.offsetHeight+'px');R.style.setProperty('--kr',clear());R.classList.add('keys')}
 /* home's own corners lie over every page, where the phone's keyboard would cover them; they step aside */
 const home=on=>{try{if(parent!==window)parent.document.documentElement.classList.toggle('quiet',on)}catch(e){}};
 function show(){clearTimeout(offT);back.classList.remove('on');box.last(opt);up=true;box.classList.add('on');room();home(true)}
@@ -88,6 +88,8 @@ addEventListener('resize',room);addEventListener('pagehide',()=>home(false));
 new MutationObserver(()=>{if(up&&!R.classList.contains('keys'))room()}).observe(R,{attributes:true,attributeFilter:['class']});
 
 window.referentQuiet=(sel,o={})=>{
+  /* where --kr will be once these keys are up, so a page can settle there first; nothing when the phone's own keyboard will come */
+  window.referentQuietRoom=()=>{if(!own||!touch())return '';if(!box)build();if(!up)box.last(o);return clear()};
   document.querySelectorAll(sel).forEach(mode);
   document.addEventListener('focusin',e=>{const i=e.target;if(!i.matches||!i.matches(sel))return;clearTimeout(offT);mode(i);if(!touch())return;if(!box)build();at=i;opt=o;if(own)show();else back.classList.add('on')});
   /* a moment's grace: going from one line to the next keeps the keys where they are */
