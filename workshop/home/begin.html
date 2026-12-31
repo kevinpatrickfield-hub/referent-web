@@ -443,9 +443,23 @@ const BS=window.referentSign&&referentSign.bars||{at:[[-33,11,14],[-11,33,-14]],
   document.head.appendChild(st);document.body.classList.add('ftb');
   window.addEventListener('resize',()=>{if(window.ftPaint)ftPaint()})}}
 const litOff=p=>p>0?String(1-Math.min(1,p)):FTB?'1.02':'1'; /* nothing drawn: a hair past the end, so the line's round tip doesn't show */
-function ftHold(i,p){if(running===i&&!rows[i].held)p=1; /* its outline stays white while its minutes run */const l=document.querySelectorAll('#lines .lit')[i];if(l){l.style.transition='';l.style.strokeDashoffset=litOff(p)}}
-function ftPaint(){if(!FTB||!J.start)return;const l=todayList(),ls=[...document.querySelectorAll('#baseLines line')],fs=[...document.querySelectorAll('#ftDone line')],box=list.getBoundingClientRect(),z=box.width/list.offsetWidth||1; /* the stage is scaled to the phone, so what's measured on the screen goes back to the stage's own size */
-  fs.forEach((f,i)=>{const x=Array.isArray(l)?l[i]:null,p=x&&x.d?1:running===i?progress():0;f.style.strokeDashoffset=String(1-p);f.style.opacity=p>0?1:0});
+/* while the 7 minutes run (Kevin, Dec 30): both bars grow and come into line in the middle of the page, as thick as they were, so the minutes have further to
+   go and look as slow as they are ("originally, there was a larger bar"). Their outlines stay gray, both of them: only the minutes are bright. The hold's white
+   line goes gray before they grow. When a task ends, they go back to being the sign.
+   GX: a long bar's middle line, start and end, centred on the page (x 342 here), its margins 34 on a phone 390 wide */
+const GX=[49.3,634.7];let ftG=0,ftTo=null,ftRaf=0,ftDrain=1;
+function ftGeom(e){const R=BS.h*BK,at=BS.at.map(([x,X,y])=>{const a=350+x*BK,b=350+X*BK;return [a+(GX[0]-a)*e,b+(GX[1]-b)*e,370+y*BK]});ftG=e;
+  ['#baseLines line','#ftHollow line','#ftDone line'].forEach(q=>document.querySelectorAll(q).forEach((l,k)=>{l.setAttribute('x1',at[k][0]);l.setAttribute('x2',at[k][1])}));
+  lit.forEach((l,k)=>{const [x,X,y]=at[k];l.setAttribute('d',`M${x} ${y-R}H${X}A${R} ${R} 0 0 1 ${X} ${y+R}H${x}A${R} ${R} 0 0 1 ${x} ${y-R}`)})}
+function ftGrow(to){if(to===ftTo)return;const first=ftTo===null;ftTo=to;cancelAnimationFrame(ftRaf);if(first){ftGeom(to);return} /* opened partway through: already long */
+  const from=ftG,t0=performance.now()+(to?500:900),ms=1800;const f=t=>{const q=Math.max(0,Math.min(1,(t-t0)/ms));if(q>0){ftGeom(from+(to-from)*q*q*(3-2*q));ftPaint()}if(q<1)ftRaf=requestAnimationFrame(f)};ftRaf=requestAnimationFrame(f)}
+function ftHold(i,p){const l=document.querySelectorAll('#lines .lit')[i];if(!l)return;
+  if(running===i){const held=rows[i].held;ftDrain=held?p:1; /* holding a running one drains its minutes, not its outline */
+    if(!held&&l.style.strokeDashoffset==='0'&&l.style.opacity!=='0'){l.style.transition='opacity .5s ease';l.style.opacity='0'}
+    if(held)ftPaint();return}
+  l.style.transition='';l.style.opacity='';l.style.strokeDashoffset=litOff(p)}
+function ftPaint(){if(!FTB||!J.start)return;ftGrow(running!==null?1:0);const l=todayList(),ls=[...document.querySelectorAll('#baseLines line')],fs=[...document.querySelectorAll('#ftDone line')],box=list.getBoundingClientRect(),z=box.width/list.offsetWidth||1; /* the stage is scaled to the phone, so what's measured on the screen goes back to the stage's own size */
+  fs.forEach((f,i)=>{const x=Array.isArray(l)?l[i]:null,p=x&&x.d?1:running===i?progress()*ftDrain:0;f.style.transition=running===i&&rows[i].held?'none':'stroke-dashoffset .5s linear,opacity .9s ease';f.style.strokeDashoffset=String(1-p);f.style.opacity=p>0&&(x.d||ftG>.999)?1:0 /* the minutes show once the bars have grown: until then all is gray */});
   rows.forEach((r,i)=>{const g=ls[i];if(!g)return;const q=g.getBoundingClientRect(),up=i===1,b=r.b,w=r.b.querySelector('.w'),ctm=g.getScreenCTM(),h=Math.max(q.height,BW*(ctm?ctm.a:.5))/2/z,cy=(q.top+q.height/2-box.top)/z; /* a line's box leaves out its width */
     b.style.left=((q.left-box.left)/z-12)+'px';b.style.width=(q.width/z+24)+'px';b.style.top=(cy-h-(up?34:8))+'px';b.style.height=(2*h+42)+'px';
     if(w){w.style.top=up?'0':'';w.style.bottom=up?'':'0'}})}
