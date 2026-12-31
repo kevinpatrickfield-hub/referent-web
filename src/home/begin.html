@@ -445,19 +445,24 @@ const BS=window.referentSign&&referentSign.bars||{at:[[-11,33,-14],[-33,11,14]],
    body.ftb.typing #openDays,body.ftb.typing #rowLines{opacity:0!important}
    body.ftb #write{background:none;padding:0}body.ftb #write[hidden]{display:none}body.ftb #write::before{content:'';position:absolute;inset:-400px}body.ftb #write .bar{display:none}
    body.ftb #wIn{position:absolute;margin:0;padding:0 20px;border:0;width:auto;font-size:16px;animation:ftIn .5s ease both}
-   body.ftb #write.grow #wIn{animation-delay:.7s}
+   body.ftb #write.grow :is(#wIn,#wEx,#wGo){animation-delay:var(--gd,1.3s)}
    body.ftb #wEx{position:absolute;left:24px;right:24px;top:242px;margin:0;text-align:center;animation:ftIn .9s ease .7s both}body.ftb #wEx.off{animation:none}
    body.ftb #wGo{position:absolute;right:24px;top:266px;margin:0;padding:8px 6px;line-height:20px;animation:ftIn .9s ease .7s both}
    @keyframes ftIn{from{opacity:0}}
    body.ftb #stoneBox,body.ftb #list,body.ftb #write{translate:0 0;transition:translate .35s ease,opacity .6s ease}
-   html.keys body.ftb.typing :is(#stoneBox,#list,#write){translate:0 min(0px,calc(var(--kr,413px) - 312px))}`; /* the keyboard: the bars, the examples and done rise together until they're clear of it */
+   body.ftbig.typing :is(#stoneBox,#list,#write){transition:translate 1.8s cubic-bezier(.333,0,.667,1),opacity .6s ease}
+   body.ftb.typing :is(#stoneBox,#list,#write){translate:0 min(0px,calc(var(--kr,var(--krg,413px)) - 312px))}`; /* the keyboard: the bars, the examples and done rise together until they're clear of it */
   document.head.appendChild(st);document.body.classList.add('ftb');
   }}
 const litOff=p=>p>0?String(1-Math.min(1,p)):FTB?'1.02':'1'; /* nothing drawn: a hair past the end, so the line's round tip doesn't show */
 /* the sign and the big bars are one drawing: e is 0 for the sign, 1 for the bars. Sizes are the stage's own (360 wide): the bars 312 x 44, 15 apart, as wide as become's first boxes */
 const BIG={w:312,h:44.4,gap:14.8,line:1.85},SU=128/712*2.5,SX=180,SY=180.3; /* SU: one unit of the sign's drawing, on the stage; SX, SY: its middle */
-let ftG=0,ftTo=null,ftRaf=0,ftDrain=1;
-const ftBig=()=>!!J.start&&!J.closed&&!beginning&&(editing!==null||mode()==='placed');
+let ftG=0,ftTo=null,ftRaf=0,ftDrain=1,rising=false,ftEnd=0; /* rising: the hold is whole and they're growing, the finger still down; ftEnd: when they'll be grown */
+const GROW_MS=1800;
+/* the keyboard, once it's been seen, is remembered: the bars grow straight to where they'll stand above it, in one movement. Until then, a guess on a phone */
+const KRK='referent-home-kr',krKeep=()=>{const d=document.documentElement;let v=d.style.getPropertyValue('--kr');if(d.classList.contains('keys')&&v)try{localStorage.setItem(KRK,v)}catch(e){}else{try{v=localStorage.getItem(KRK)}catch(e){v=''}if(!v&&matchMedia('(pointer:coarse)').matches)v='253px'}if(v)d.style.setProperty('--krg',v)};
+if(FTB){krKeep();new MutationObserver(()=>{if(document.documentElement.classList.contains('keys'))krKeep()}).observe(document.documentElement,{attributes:true,attributeFilter:['class','style']})}
+const ftBig=()=>!!J.start&&!J.closed&&!beginning&&(rising||editing!==null||mode()==='placed');
 function ftGeom(e){ftG=e;const m=(a,b)=>a+(b-a)*e,H=BIG.h/SU,O=m(BW,H),I=m((2*BS.h-BS.w)*BK,H-2*BIG.line/SU),hw=(BIG.w/SU-H)/2,dy=(BIG.h+BIG.gap)/2/SU,ls=m((O-I)/2,2.4*BIG.line/SU),R=(O-ls)/2;
   const at=BS.at.map(([x,X,y],k)=>[m(350+x*BK,342-hw),m(350+X*BK,342+hw),m(370+y*BK,370+(k?dy:-dy))]);
   [['#baseLines line',O],['#ftHollow line',I],['#ftDone line',O]].forEach(([q,w])=>document.querySelectorAll(q).forEach((l,k)=>{const a=at[k];l.setAttribute('x1',a[0]);l.setAttribute('x2',a[1]);l.setAttribute('y1',a[2]);l.setAttribute('y2',a[2]);l.setAttribute('stroke-width',w)}));
@@ -466,8 +471,9 @@ function ftGeom(e){ftG=e;const m=(a,b)=>a+(b-a)*e,H=BIG.h/SU,O=m(BW,H),I=m((2*BS
 /* they grow when there's something to write or do, and go back to being the sign once both are done */
 function ftGrow(instant){const to=ftBig()?1:0;if(to===ftTo){if(ftG===to)ftGeom(to);return}const from=ftG,was=ftTo;ftTo=to;cancelAnimationFrame(ftRaf);document.body.classList.toggle('ftbig',!!to);
   if(instant||was===null){ftGeom(to);return}
-  if(to)ftFade(.5); /* the hold's white line gives way to the outline, white by then */
-  const t0=performance.now()+(to?0:1100),ms=to?900:1500;const f=t=>{const q=Math.max(0,Math.min(1,(t-t0)/ms));if(q>0)ftGeom(q<1?from+(to-from)*q*q*(3-2*q):to);if(q<1)ftRaf=requestAnimationFrame(f)};ftRaf=requestAnimationFrame(f)}
+  const whole=lit.every(l=>l.style.strokeDashoffset==='0');
+  if(to&&whole){lit.forEach(l=>{l.style.transition='none';l.style.opacity='0'});document.querySelectorAll('#baseLines line').forEach(b=>{b.style.transition='none';b.setAttribute('stroke','#f4dfba')});void $('stoneBox').getBoundingClientRect()} /* the hold's white line is exactly the outline: one becomes the other, unseen, and it grows */
+  const t0=performance.now()+(to||!completeToday()?0:1100),ms=to?GROW_MS:1500;if(to)ftEnd=t0+ms;const f=t=>{const q=Math.max(0,Math.min(1,(t-t0)/ms));if(q>0)ftGeom(q<1?from+(to-from)*q*q*(3-2*q):to);if(q<1)ftRaf=requestAnimationFrame(f)};ftRaf=requestAnimationFrame(f)}
 function ftFade(wait){lit.forEach(l=>{if(l.style.strokeDashoffset!=='0')return;l.style.transition='opacity .5s ease '+wait+'s';l.style.opacity='0'})}
 /* the hold on a bar: a heavier white line drawn round its outline. On a running one, the gray drains instead, and comes back if it's let go */
 function ftHold(i,p){const l=lit[i];if(!l)return;
@@ -479,7 +485,7 @@ function ftPaint(instant){if(!FTB)return;ftGrow(instant);ftFill();
   const l=J.start?todayList():[],big=ftTo===1; /* the sign is solid white only when it's the sign again: the bars, big, are filled with gray */
   document.querySelectorAll('#ftDone line').forEach((f,i)=>{const on=!big&&l[i]&&l[i].d;f.style.transition=on?'opacity .9s ease 2.2s':'';f.style.strokeDashoffset='0';f.style.opacity=on?1:0});
   document.querySelectorAll('#baseLines line').forEach((b,i)=>{b.style.transition='stroke .6s ease';b.setAttribute('stroke',big||l[i]&&l[i].d?'#f4dfba':'#4c4437')});
-  rows.forEach((r,i)=>r.b.classList.toggle('ed',editing===i));document.body.classList.toggle('typing',editing!==null)}
+  rows.forEach((r,i)=>r.b.classList.toggle('ed',editing===i));document.body.classList.toggle('typing',rising||editing!==null)}
 const lit=[...document.querySelectorAll('#lines .lit')];
 function litLines(p){if(FTB){litAll(p);return} /* both bars at once (Kevin, Dec 31) */if(p>0)lit.forEach(l=>{l.style.opacity=''});lit.forEach((ln,k)=>{ln.style.strokeDashoffset=litOff(p*lit.length-k)})} /* one line at a time, rising */
 function litAll(p){if(p>0)lit.forEach(l=>{l.style.opacity=''});lit.forEach(ln=>{ln.style.strokeDashoffset=litOff(p)})}
@@ -491,7 +497,7 @@ press($('holdArea'),{ms:holdMs,
   onHold:()=>{FADE(0);
     if(canBeginJourney()){openJourney();return}
     if(!canWrite())return;
-    if(canSet()){revealDay()}else{openOnUp=true;buzz(120);litAll(1)}
+    if(canSet()){revealDay()}else{openOnUp=true;buzz(120);litAll(1);if(FTB){rising=true;ftPaint()}} /* they grow the moment the line is whole, not when the finger lifts (Kevin, Dec 31: "it delays and then it jumps") */
   },
   onTap:e=>{
     if(!J.start)return;
@@ -501,7 +507,7 @@ press($('holdArea'),{ms:holdMs,
       if(i>=0)edit(i);
     }else edit(0);
   }});
-{const openNow=()=>{if(openOnUp){openOnUp=false;edit(0)}};['pointerup','pointercancel','touchend'].forEach(k=>$('holdArea').addEventListener(k,openNow)); /* iPhone can end a long touch with a cancel, not an up: the writing opened on neither (Kevin, Dec 21) */
+{const openNow=()=>{if(openOnUp){openOnUp=false;rising=false;edit(0)}};['pointerup','pointercancel','touchend'].forEach(k=>window.addEventListener(k,openNow)); /* iPhone can end a long touch with a cancel, not an up: the writing opened on neither (Kevin, Dec 21) */
   $('holdArea').addEventListener('touchstart',e=>e.preventDefault(),{passive:false});$('holdArea').style.touchAction='none'} /* a long touch is a hold, never a scroll or callout */
 /* if the writing closes before the 5 are written, the lines go grey again */
 function greyLines(){if(mode()==='empty'||mode()==='draft'){lit.forEach(l=>l.style.transition='stroke-dashoffset .4s ease');litAll(0);setTimeout(()=>lit.forEach(l=>l.style.transition=''),450)}}
@@ -547,7 +553,7 @@ function openWrite(){
   const last=!FTB||!l.some((x,k)=>k!==i&&!x.t.trim());
   $('wGo').textContent=last?'done':'next'; /* lowercase, like everything else (Dec 24) */
   inp.enterKeyHint=last?'done':'next';
-  if(FTB){const w=$('write'),k=i?1:-1,top=SY+k*(BIG.h+BIG.gap)/2-BIG.h/2;w.classList.toggle('grow',ftTo!==1);inp.style.cssText=`left:${SX-BIG.w/2}px;width:${BIG.w}px;top:${top}px;height:${BIG.h}px`;w.hidden=false;inp.focus({preventScroll:true});ftPaint();return}
+  if(FTB){const w=$('write'),k=i?1:-1,top=SY+k*(BIG.h+BIG.gap)/2-BIG.h/2;{const left=ftTo!==1?GROW_MS:Math.max(0,ftEnd-performance.now());w.classList.toggle('grow',left>0);w.style.setProperty('--gd',Math.max(0,left-500)/1000+'s')} /* the words come as the bars arrive */inp.style.cssText=`left:${SX-BIG.w/2}px;width:${BIG.w}px;top:${top}px;height:${BIG.h}px`;w.hidden=false;inp.focus({preventScroll:true});ftPaint();return}
   $('write').hidden=false;inp.focus({preventScroll:true});
 }
 function writeDone(text,out){
