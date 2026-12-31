@@ -1,5 +1,5 @@
 // check-quietkeys (Dec 31): the app's own keyboard (src/home/quietkeys.js), with real touches: quick typing with two fingers down, a slide
-// to the neighbour, delete held, a full line, done, the caret, the globe there and back, and a computer, which never sees it. It can't show
+// to the neighbour, delete held, a full line, done, the caret, done held for the phone's own keyboard and the globe back, and a computer, which never sees it. It can't show
 // what an iPhone itself does with inputmode="none", so a change still needs a try on a real phone. With the site served on :8765:
 //   python3 -m http.server 8765 &  node tools/check-quietkeys.js [copy]
 const {chromium}=require('playwright');const COPY=process.argv[2]||'src/home';let bad=0;
@@ -28,7 +28,7 @@ const page=async(b,o)=>{const c=await b.newContext(o),p=await c.newPage();p.on('
   ok('the line keeps the focus',await p.evaluate(()=>document.activeElement.id),'t');
   await tap('done');ok('done is the return key, even empty',await p.evaluate(()=>D),1);
   await p.keyboard.type('Real');ok('a joined keyboard still types',await val(),'Real');
-  await tap('phone');await p.waitForTimeout(500);ok('the globe asks for the phone’s own',await p.evaluate(()=>[t.getAttribute('inputmode'),document.activeElement.id,qk.classList.contains('on'),localStorage.getItem(Object.keys(localStorage)[0])]),[null,'t',false,'phone']);
+  await T('touchStart',{...await at('done'),id:1});await p.waitForTimeout(1300);await T('touchEnd');await p.waitForTimeout(300);ok('a held done isn’t done',await p.evaluate(()=>D),1);ok('it asks for the phone’s own',await p.evaluate(()=>[t.getAttribute('inputmode'),document.activeElement.id,qk.classList.contains('on'),localStorage.getItem(Object.keys(localStorage)[0])]),[null,'t',false,'phone']);
   await p.evaluate(()=>{const e=document.documentElement;e.classList.add('keys');e.style.setProperty('--kb','300px')});await p.waitForTimeout(400);
   await p.locator('#qkB').tap();ok('and back',await p.evaluate(()=>[t.getAttribute('inputmode'),qk.classList.contains('on')]),['none',true]);
   await p.evaluate(()=>{const e=document.documentElement;e.classList.remove('keys');e.style.removeProperty('--kb')});await p.waitForTimeout(50);ok('home clearing its own room leaves this one',await p.evaluate(()=>document.documentElement.classList.contains('keys')),true);

@@ -6,8 +6,9 @@
    - the keys show while it has the focus, write where the caret is, and send the page the usual "input" event;
    - done sends a keydown "Enter", as the phone's return key does. The page decides what that means;
    - the page's html gets what home's keys() gives it for the phone's keyboard: the class "keys", --kb and --kr.
-   A computer, or a keyboard joined to the phone, types into the input as always. The globe brings up the phone's own keyboard, for
-   other languages, numbers, dictation and accessibility; it's remembered, and a globe above that keyboard brings these keys back. */
+   A computer, or a keyboard joined to the phone, types into the input as always. Holding done for a second brings up the phone's own
+   keyboard, for other languages, numbers, dictation and accessibility (a globe did this until Kevin asked if it had to be there, Dec 31);
+   it's remembered, and a globe above that keyboard brings these keys back. */
 (()=>{
 const KEY='referent-workshop-keys',R=document.documentElement;
 const touch=()=>matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0;
@@ -26,8 +27,7 @@ function build(){
 #qk button{flex:0 0 10%;height:52px;padding:4px 2.5px;touch-action:none}
 #qk button i{display:grid;place-items:center;height:100%;border-radius:6px;background:#1e1b16;font-style:normal;transition:background .5s ease,color .5s ease}
 #qk button.hit i{background:#4c4437;color:#f4dfba;transition:none}
-#qk .sp{flex-basis:50%}#qk .dn{flex-basis:20%;font-size:16px}#qk .wide .dn{flex-basis:50%}#qk .gap{flex:0 0 20%}
-#qk .gl i{background:none;color:#8e7f69}#qk .gl{flex-basis:15%}#qk .rt{flex:0 0 15%}
+#qk .sp{flex-basis:50%}#qk .dn{flex-basis:20%;font-size:16px}#qk .wide .dn{flex-basis:50%}#qk .lf{flex:0 0 20%}
 #qk svg,#qkB svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
 #qkB{left:4px;bottom:var(--kb,0px);width:44px;height:44px;display:grid;place-items:center;color:#8e7f69;transition:opacity .3s ease}
 html.keys #qkB.on{opacity:1;visibility:visible}
@@ -39,7 +39,7 @@ html.keys #qkB.on{opacity:1;visibility:visible}
   back=document.createElement('button');back.id='qkB';back.type='button';back.tabIndex=-1;back.innerHTML=GLOBE;back.setAttribute('aria-label','the quiet keyboard');
   R.append(box,back); /* beside body, not in it: a page inside the app scales its body, and these stay at the screen's own size */
   box.last=o=>{const l=box.querySelector('.last');l.className='last'+(o.space===false?' wide':'');
-    l.innerHTML=b('phone','your phone’s keyboard',GLOBE,'gl')+(o.space===false?b('done','done','done','dn')+'<span class="rt"></span>':b(' ','space','',"sp")+b('done','done','done','dn'))};
+    const dn=b('done','done. hold for your phone’s keyboard','done','dn');l.innerHTML=o.space===false?dn:'<span class="lf"></span>'+b(' ','space','','sp')+dn};
   fingers();
   /* touching the keys must never take the focus from the line */
   [box,back].forEach(e=>['touchstart','touchmove','mousedown'].forEach(t=>e.addEventListener(t,v=>{if(v.cancelable)v.preventDefault()},{passive:false})));
@@ -55,7 +55,8 @@ function fingers(){
   const end=(id,ok)=>{const p=P.get(id);if(!p)return;P.delete(id);clearTimeout(p.t);const k=p.k;lit(p,null);took=Date.now();if(ok&&k&&!p.del)press(k.dataset.k)};
   box.addEventListener('pointerdown',e=>{if(!up)return;e.preventDefault();[...P.keys()].forEach(id=>end(id,true));
     const p={k:null,t:0,del:false};P.set(e.pointerId,p);lit(p,near(e.clientX,e.clientY));try{box.setPointerCapture(e.pointerId)}catch(x){}
-    if(p.k&&p.k.dataset.k==='back'){p.del=true;press('back');const again=()=>{press('back');p.t=setTimeout(again,90)};p.t=setTimeout(again,450)}});
+    if(p.k&&p.k.dataset.k==='back'){p.del=true;press('back');const again=()=>{press('back');p.t=setTimeout(again,90)};p.t=setTimeout(again,450)}
+    else if(p.k&&p.k.dataset.k==='done')p.t=setTimeout(()=>{if(p.k&&p.k.dataset.k==='done'){end(e.pointerId,false);choose(false)}},1000)});
   box.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p||p.del)return;const k=near(e.clientX,e.clientY);lit(p,k&&k.dataset.k==='back'?p.k:k)});
   box.addEventListener('pointerup',e=>end(e.pointerId,true));box.addEventListener('pointercancel',e=>end(e.pointerId,false));
   /* VoiceOver and switch control may press a key with a click alone */
@@ -64,7 +65,6 @@ function fingers(){
 }
 
 function press(k){const i=at;if(!i)return;
-  if(k==='phone')return choose(false);
   if(k==='done'){i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',keyCode:13,bubbles:true,cancelable:true}));return}
   let a=i.selectionStart,z=i.selectionEnd;if(a==null)a=z=i.value.length;
   if(k==='back'){if(a===z)a-=/[\udc00-\udfff]/.test(i.value[a-1]||'')?2:1;if(a<0)return;i.setRangeText('',a,z,'end')}
