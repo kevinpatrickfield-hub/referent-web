@@ -32,7 +32,7 @@ body.making #name{color:var(--ink);font-size:16px}
 #mkO{position:absolute;left:0;right:0;color:#9f917a;font-size:16px}
 #mkO.in>*{animation:bxin .4s ease both}
 #mkO button{background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:0}
-#mkO .tray{display:grid;grid-template-columns:repeat(3,116px);justify-content:center;height:100%;align-content:space-evenly}
+#mkO .tray{display:grid;grid-template-columns:repeat(4,minmax(0,92px));justify-content:center;height:100%;align-content:space-evenly}
 #mkO .tray button{color:#c9b698;font-size:14px;line-height:18px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0}
 #mkO .tray svg{width:var(--ts,60px);height:var(--ts,60px)}
 #mkO .ro{display:flex;justify-content:center;align-items:center}
@@ -44,3 +44,4 @@ body.making #name{color:var(--ink);font-size:16px}
 #mkO .ac{gap:6px;margin-top:6px}#mkO .ac button{padding:0 12px}#mkO .ac svg{width:20px;height:14px}#mkO .ac button:disabled{opacity:.3}
 #mkO .ac .rm{margin-left:14px}
 @media (prefers-reduced-motion:reduce){.bx,.bx.add,#mkL span{transition:none}.bx.new,#mkO.in>*{animation:none}}
+#mkO .rd_{color:var(--ink);font-size:17px}#mkO .rd_ span{width:236px;text-align:center;white-space:nowrap}#mkO .rd_ button{width:48px;font-size:28px;font-weight:300;color:#c9b698}

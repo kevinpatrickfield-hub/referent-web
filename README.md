@@ -9,6 +9,8 @@ then by everyone if it's shared; in the workshop it's played to everyone, with t
 any question you type. Kevin's talk stays open until 8pm that day. The talk and the typed questions are deleted after 24 hours.
 The weekly talk, in the cup, is recorded ahead: the app asks the service for it, and sends nothing about you or whether you've heard it.
 
+The cup also holds readings: five talks by Samaneri Jayasāra, from Wisdom of the Masters, used with her permission; the rights in them stay with their owners. They're always there, under the word at the bottom, and a flow can have one, where the cup is its sign (`src/home/readings.js`; the sound is in `sounds/readings/`, once for both copies, each file with 5 seconds of silence first). They're played from this site, and what's been heard is kept only on the phone.
+
 In the field guide, with yourself uses the laptop's camera and microphone: you gaze at yourself, speak while that gaze plays back, then watch and hear the one who spoke. Both recordings are only in the page's memory, never saved or sent, and go when they're let go of or the page is closed (`src/home/guide-self.js`). `node tools/check-self.js` checks it.
 
 On stream's page, voting on a time for the retreat sends which times you tapped, with your phone's random id and no name. Everyone, Kevin too, sees only how many can come.

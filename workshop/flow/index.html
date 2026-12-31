@@ -243,7 +243,7 @@ body.up #pbox{opacity:1}
 <div id="name"></div>
 <div id="out" aria-label="home"></div>
 <div id="cover"></div>
-<script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script><script src="../home/quietkeys.js"></script>
+<script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/readings.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script><script src="../home/quietkeys.js"></script>
 <script>
 const VERSION='0.54';
 const $=id=>document.getElementById(id);
@@ -322,7 +322,8 @@ function seqFit(){const r=$('rseq'),pb=$('pbox');waveUp();r.style.translate='';i
 /* what you do in a become (Kevin, Dec 29): "tend", their English for samu, or something particular, such as tea. It's given where the flow is
    written (lab, or the flow's bn), or typed under change and kept: wd, from st.pick[i].wd, by which become it is. Empty is tend */
 const TEND='tend',doing=(x,lab)=>{const o=x[2]||{};return o.wd!=null?o.wd||TEND:o.lab||(lab==='wander'?lab:TEND)};
-const cellName=(x,lab)=>x[0]==='become'?esc(doing(x,lab)):(x[0]==='wonder'||x[0]==='witness')&&lab&&lab!==x[0]?esc(lab):''; /* which wonder it is, in small letters under the dots (Kevin, Dec 24: a name, not a new sign); other signs get none, but become has what you do in it */
+const reader=x=>referentReadings.get(x[2]&&x[2].r).by; /* a reading, by whose words it is */
+const cellName=(x,lab)=>x[0]==='become'?esc(doing(x,lab)):(x[0]==='wonder'||x[0]==='witness')&&lab&&lab!==x[0]?esc(lab):x[0]==='cup'?esc(reader(x)):''; /* which wonder it is, in small letters under the dots (Kevin, Dec 24: a name, not a new sign); other signs get none, but become has what you do in it */
 const said=(x,lab)=>{const w=cellName(x,lab);return x[0]+(w?', '+w:'')}; /* the whole of it, read aloud */
 addEventListener('resize',()=>requestAnimationFrame(()=>seqFit()));
 function blocks(f,size,tog){
@@ -342,6 +343,7 @@ const MOVES=['walk','stretch','tidy'];
 /* wave's three circles are speak to the reader (Kevin, Dec 25); underneath, its practice keeps the name it has always had */
 const shown=(f,b,L)=>L.map((l,i)=>f.mine?(!f.two&&b[i][0]==='witness'&&l==='speak'?'receive':l):f.n==='wave'&&(b[i][0]==='wonder'||b[i][0]==='witness')&&l==='ask'?(b[i][0]==='witness'?'receive':'speak'):l); /* together it's receive, as in witness */
 function labels(f,b){let w=0,k=0;return b.map((x,i)=>{
+  if(x[0]==='cup')return referentReadings.get(x[2]&&x[2].r).t;
   if(f.mine)return x[2]&&(x[2].w||x[2].lab)||x[0];
   if(f.wit&&x[0]==='witness')return WIT7[pick(FLOWS.indexOf(f)).wp||0];
   if(x[0]==='wonder'||x[0]==='witness')return f.wn&&f.n!=='dissolve'?f.wn[w++]:f.n==='dissolve'?(f.wn||WN7)[w++]:f.n==='wave'?'ask':x[0];
@@ -378,9 +380,9 @@ let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){st={}}
    (st.cur, st.pick, st.run) always means the same one, and flows added above can't take its place. In a box: w, which wonder; pl, one copied
    from a flow that only shows wonder's sign for its minutes; ft, one added here, 30 minutes whichever it is; lab, what a become is */
 const MINE0=100,MAXB=15;
-const cleanB=b=>(Array.isArray(b)?b:[]).filter(x=>Array.isArray(x)&&['arrive','become','notice','know','wonder','witness','open'].includes(x[0])).slice(0,MAXB)
+const cleanB=b=>(Array.isArray(b)?b:[]).filter(x=>Array.isArray(x)&&['arrive','become','notice','know','wonder','witness','open','cup'].includes(x[0])).slice(0,MAXB)
   .map(([n,m,o])=>{const q={};o=o||{};if(n==='wonder'||n==='witness')q.w=FULL_ID[o.w]||o.w==='follow'?o.w:'name';['pl','ft'].forEach(k=>{if(o[k])q[k]=1});if(o.k)q.k=Math.max(1,Math.min(7,+o.k||1));
-    ['lab','ask'].forEach(k=>{if(o[k])q[k]=String(o[k]).slice(0,60)});m=Math.max(0,Math.min(240,+m||0));return [n,q.ask?m:m||1,q]});
+    ['lab','ask'].forEach(k=>{if(o[k])q[k]=String(o[k]).slice(0,60)});if(n==='cup'){q.r=referentReadings.get(o.r).id;m=referentReadings.mins(q.r)} /* a reading is as long as it is */m=Math.max(0,Math.min(240,+m||0));return [n,q.ask?m:m||1,q]});
 /* its page: rows of up to 3, 4 or 5, each from the left, in the same columns */
 const colsOf=n=>n<4?n:n===4?2:n<10?3:n<13?4:5;
 const layOf=n=>{const c=colsOf(n),R=[];for(let i=0;i<n;i+=c)R.push(Array.from({length:Math.min(c,n-i)},(_,j)=>j));return R};
@@ -471,8 +473,8 @@ const chosenF=()=>Number.isInteger(st.cur)&&FLOWS[st.cur]&&(!FLOWS[st.cur].hide|
 function under(i){const p=pick(i),D=p.day?dayOn(i):null,{b}=blocks(FLOWS[i],D?D.size:p.size,D?D.tog:p.tog);
   if(D){const left=Math.max(0,DAY-(Date.now()-D.t0)),h=Math.floor(left/3600e3),m=Math.floor(left/60e3)%60,n=b.filter((x,j)=>D.done[j]).length;
     $('pkm').textContent=n>=b.length?'complete':n+' of '+b.length+' · '+(h?h+'h ':'')+m+'m left';
-    {const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b" role="img" aria-label="${said(x,lb[j])}">${sv(signOf(x[0]),D.done[j]?INK:'#5d5343')}<i${x[0]==='wonder'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
-  $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b" role="img" aria-label="${said(x,lb[j])}">${sv(signOf(x[0]),'#8e7f69')}<i${x[0]==='wonder'||x[0]==='witness'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
+    {const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b" role="img" aria-label="${said(x,lb[j])}">${sv(signOf(x[0]),D.done[j]?INK:'#5d5343')}<i${x[0]==='wonder'||x[0]==='witness'||x[0]==='cup'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}return} /* the day's practices one by one, white when done */
+  $('pkm').textContent=len(total(b));{const lb=shown(FLOWS[i],b,labels(FLOWS[i],b));seqRows(FLOWS[i],b,b.map((x,j)=>`<div class="b" role="img" aria-label="${said(x,lb[j])}">${sv(signOf(x[0]),'#8e7f69')}<i${x[0]==='wonder'||x[0]==='witness'||x[0]==='cup'?' class="nm"':x[0]==='become'?' class="u"':''}>${cellName(x,lb[j])}</i></div>`))}}
 /* the page as it stands: the chosen flow, the first if none was ever chosen */
 function room(){let c=chosenF();if(c<0)c=st.cur=ORDER[0];cur=c;document.body.classList.add('up');renderPage();$('pk').textContent=FLOWS[c].n;whenTxt();
   const k=ORDER.indexOf(c);$('prv').hidden=k<=0;$('nxt').hidden=false; /* after the last flow comes the place to make one */requestAnimationFrame(()=>seqFit())}
@@ -723,7 +725,7 @@ function rowTo(i){rowT=Date.now()+6000;
    minute. A touch quiets them. TR: the track under way, and when it began */
 let TR=null;
 const tracked=()=>!!TR&&referentTrack.playing()&&Math.abs(referentTrack.at()*1000-(Date.now()-TR))<2500;
-const quiet=()=>{TR=null;try{referentTrack.stop()}catch(e){}};
+const quiet=()=>{TR=null;referentReadings.stop();try{referentTrack.stop()}catch(e){}};
 const again=(n,every,k)=>Array.from({length:n*(QUICK?1:k)},(_,i)=>Math.floor(i/n)*every+(i%n)*GAP_S);
 const lastN=()=>{const D=R.only!=null&&dayOn(R.f);return !D||nextJ({...D,done:{...D.done,[R.only]:1}},blocks(FLOWS[R.f],D.size,D.tog).b.length)<0?3:2}; /* a flow through the day closes with 3 only at its last */
 const tail=last=>({at:last?again(lastN(),10,6):again(2,60,4),pad:15});
@@ -731,7 +733,12 @@ const tail=last=>({at:last?again(lastN(),10,6):again(2,60,4),pad:15});
 function softIn(s){const T=turnsOf(s.n,s.lab,s.m),out=[];let a=0;if(T&&T.steps)T.steps.slice(0,-1).forEach(x=>{a+=x[0]*MIN/1000;out.push(a)});if(s.touch)out.push((s.z-s.a)/2000);return out}
 const trackOf=(B,j)=>[B[j].m*MIN,{...tail(j===B.length-1),soft:softIn(B[j])}];
 function trackFor(j,a){const B=plan(),s=B[j];quiet();if(!s||s.full||s.ask)return;
-  try{referentTrack.load(...trackOf(B,j));TR=a;if(!referentTrack.start(Math.max(0,Date.now()-a)/1000,()=>{TR=null}))TR=null}catch(e){TR=null}}
+  try{referentTrack.load(...trackOf(B,j));TR=a;if(!referentTrack.start(Math.max(0,Date.now()-a)/1000,()=>{TR=null}))TR=null}catch(e){TR=null}
+  if(s.n==='cup')readOn(j,a)}
+/* a reading (Kevin, Dec 31: "I'd use the cup as the icon that you could put in the flow") plays beside the track, which keeps the time and the bells.
+   It goes by the clock, as the flow does: picked up later, it's where it would have been */
+const readOf=j=>{const f=FLOWS[R.f],x=blocks(f,R.size,R.tog).b[R.only!=null?R.only:j];return x&&x[2]&&x[2].r};
+function readOn(j,a){if(Date.now()-a<(referentReadings.get(readOf(j)).s+referentReadings.LEAD)*1000)referentReadings.say(readOf(j),()=>Math.max(0,Date.now()-a)/1000)}
 /* as a finger goes down to begin a flow: its first practice's track, ready for when the hold is done */
 let heldAt=0;
 function firstTrack(){heldAt=Date.now();const was=R,p=pick(cur),D=p.day&&dayOn(cur),n=D?nextJ(D,blocks(FLOWS[cur],D.size,D.tog).b.length):0;if(n<0)return;
@@ -740,7 +747,7 @@ function firstTrack(){heldAt=Date.now();const was=R,p=pick(cur),D=p.day&&dayOn(c
 ['touchend','pointerup','click'].forEach(k=>document.addEventListener(k,()=>{
   if(REC||opening||PF&&!PF.classList.contains('pre')||$('ask').classList.contains('on'))return;
   if(!running){if(heldAt&&Date.now()-heldAt<8000){audio();firstTrack()}return}
-  audio();wake(true);if(SEC&&!SEC.wait&&!tracked()&&SEC.i>=0&&Date.now()<SEC.z)trackFor(SEC.i,SEC.a)},true));
+  audio();wake(true);if(SEC&&!SEC.wait&&SEC.i>=0&&Date.now()<SEC.z){if(!tracked())trackFor(SEC.i,SEC.a);else if(SEC.n==='cup'&&!referentReadings.playing())readOn(SEC.i,SEC.a)}},true));
 document.addEventListener('pointerdown',()=>{if(TR&&(!running||R.over||SEC&&SEC.wait||$('ask').classList.contains('on')))quiet()},true);
 /* n bells now, as something ends: already in the track, or from a track of nothing but bells, or struck by the page. True when they'll repeat by themselves */
 function bells(n,last){if(tracked())return true;quiet();
@@ -750,7 +757,7 @@ function bells(n,last){if(tracked())return true;quiet();
 function since13(){const B=plan();if(R.only==null&&!isFull())for(let j=0;j<B.length-1&&B[j].z<=Date.now();j++){if(R.sat&&R.sat[j]||B[j+1].ask)continue;if(B[j].n==='become')break;(R.sat=R.sat||{})[j]=B[j+1].a} /* a break waited even then */R.ord=14;st.run=R;save()}
 /* a practice is over: two bells, then the next one's sign, waiting for its start button */
 let SEC0=-1; /* the one now waiting */
-function waiting(j,s,late){const B=plan();
+function waiting(j,s,late){const B=plan();referentReadings.stop();
   SEC={n:s.n,a:s.a,z:s.z,i:j,lab:s.lab,wait:true,next:B[j+1]};if(lastI!==j||SEC0!==j){lastI=SEC0=j;rowTo(j+1);if(B[j+1].full)prac(j+1,true)}
   const n=Math.min(3,Math.floor(late/60e3));if(R.wait!==j+1||n>R.rung){const first=R.wait!==j+1;R.wait=j+1;R.rung=n;st.run=R;save();
     if(late-n*60e3<5000&&!(first&&s.ask)&&!tracked())first?bells(2):rings(2)}}
@@ -797,7 +804,7 @@ $('door').onclick=()=>{if(!running||!R||!R.over||Date.now()-doorAt<800)return;qu
 /* the last bells, again every 10 seconds, for up to a minute, until the screen is touched (as arrive does): far enough apart that they can be counted */
 function ringOut(n){const byself=bells(n,true);let k=0;clearInterval(ringT);ringT=setInterval(()=>{if(byself||++k>5||QUICK){clearInterval(ringT);return}rings(n)},10000)}
 function step(fresh){
-  if(R.over){arrived(false);return}
+  if(R.over){referentReadings.stop();arrived(false);return}
   if(R.ask&&$('ask').classList.contains('on')){endAt(plan());return}
   if(R.pre)R.t0=Date.now();let B=plan(),now=Date.now();
   if(R.pre){endAt(B);before(B,0);return}
@@ -892,7 +899,7 @@ const given=j=>{const f=R&&FLOWS[R.f],x=f&&blocks(f,R.size,R.tog).b[R.only!=null
 const called=(n,lab)=>{const f=R&&FLOWS[R.f];return f&&n==='witness'&&(f.n==='wave'&&lab==='ask'||f.mine&&!f.two&&lab==='speak')?'receive':f&&f.n==='wave'&&n==='wonder'&&lab==='ask'?'speak':lab&&lab!==n?lab:''};
 function wordsAt(now){const s=now<shownT;$('run').classList.toggle('shown',s);$('run').classList.toggle('row',s||now<rowT||!SEC||!!SEC.wait);$('dr').classList.toggle('shown',s)}
 /* the next practice, not yet begun */
-const nextUp=()=>{upV=upT=0;const x=SEC.next,n=signOf(x.n);return `<g transform="translate(0 -18) scale(.6)">${S.prog(n,W,0)}</g><text y="20" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(x.n==='become'?given(SEC.i+1):called(x.n,x.lab))}</text>`+breakWords()};
+const nextUp=()=>{upV=upT=0;const x=SEC.next,n=signOf(x.n);return `<g transform="translate(0 -18) scale(.6)">${S.prog(n,W,0)||S.g(n,W)}</g><text y="20" text-anchor="middle" font-size="9" fill="${W}" font-family="-apple-system,Helvetica,sans-serif">${esc(x.n==='become'?given(SEC.i+1):called(x.n,x.lab))}</text>`+breakWords()};
 const breath=t=>(.86+.14*Math.cos(2*Math.PI*t/10000)).toFixed(3);
 const SIT={
   /* arrive: its ring, and a light breathing in the window */
@@ -904,6 +911,8 @@ const SIT={
   /* notice: open; the bar shows the time to notice, its windows how many, each filled with a tap */
   notice:q=>face(S.day('notice',W,0),'',true)+under_([],lines(prompt(),28),8)+bar(q,SEC.k,43),
   know:(q,t)=>face(own('know',q,t)),
+  /* a reading: the cup, its water going down as the reading does */
+  cup:q=>face(`<clipPath id="cupM"><ellipse cy="-18.8" rx="27.1" ry="10.2"/></clipPath>${S.g('cupEmpty',W)}<g clip-path="url(#cupM)"><path transform="translate(0 ${(20*q).toFixed(2)})" d="M-25.1 -15.2A27.1 9.6 0 0 1 25.1 -15.2A27.1 9.6 0 0 1 -25.1 -15.2Z" fill="${W}"/></g>`,SEC.lab),
   wonder:(q,t)=>wonders(q,t),witness:(q,t)=>wonders(q,t)
 };
 /* a wonder, alone or together: its question, who speaks now, and inside the eye how long they have */
