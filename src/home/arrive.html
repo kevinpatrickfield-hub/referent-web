@@ -572,7 +572,7 @@ function celebrate(){
 let asked=null,wordT=0;
 function askWord(e,then){const b=document.body.classList,el=$('word'),t=$('wordIn');asked={e,then};veiled=true;b.add('lit');
   try{const v=referentQuietRoom()||localStorage.getItem('referent-home-kr')||(matchMedia('(pointer:coarse)').matches?'253px':'');if(v)document.documentElement.style.setProperty('--krg',v)}catch(x){} /* where the keyboard will come to, as become keeps it, so nothing moves when it does */
-  t.value='';placeWord();el.className='';el.hidden=false;clearTimeout(wordT);wordT=setTimeout(()=>{void el.offsetWidth;b.add('asking')},2400)}
+  t.value='';placeWord();el.className='';el.hidden=false;clearTimeout(wordT);wordT=setTimeout(()=>{void el.offsetWidth;b.add('asking');if(!matchMedia('(pointer:coarse)').matches)t.focus({preventScroll:true})},2400)} /* on a computer you can just type (Kevin, Dec 31); on a phone the keys wait for a touch */
 /* the circle stays where it is and grows as far as the keys leave room for; only if even a small one wouldn't clear them does it rise */
 function placeWord(){const d=document.documentElement.style,kr=parseFloat(d.getPropertyValue('--kr')||d.getPropertyValue('--krg'))||413,s=Math.max(1.15,Math.min(1.7,(kr-186)/54.4)),b=document.body.style;placeWord.s=s;b.setProperty('--ws',s.toFixed(3));b.setProperty('--wy',Math.min(0,kr-186-54.4*s).toFixed(1)+'px');fitWord()}
 new MutationObserver(()=>{if(asked)placeWord()}).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
