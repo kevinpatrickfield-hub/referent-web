@@ -16,12 +16,12 @@ function mkOpen(i,add){ /* i: the flow it starts from; nothing, for a new one */
   if(!f)D={id:null,n:'',b:[]};
   else if(f.mine){const r=st.mine.find(r=>r.id===i);D={id:i,n:r.n,two:f.two,b:f.b.map(x=>uid_(JSON.parse(JSON.stringify(x))))}}
   else{const {b}=blocks(f,0,0),L=shown(f,b,labels(f,b));
-    D={id:null,n:nameFree(f.n),two:f.two||0,b:b.map((x,j)=>{const o={...(x[2]||{})};if(x[0]==='wonder'||x[0]==='witness'){o.w=L[j];if(!f.full||f.n==='wave'||f.n==='clear'&&o.w!=='pour')o.pl=1}else if(x[0]==='become'){const w=doing(x,f.bn);delete o.wd;if(w!==TEND)o.lab=w;else delete o.lab}return uid_([x[0],x[1],o])})}}
+    D={id:null,src:i,n:f.n,two:f.two||0,b:b.map((x,j)=>{const o={...(x[2]||{})};if(x[0]==='wonder'||x[0]==='witness'){o.w=L[j];if(!f.full||f.n==='wave'||f.n==='clear'&&o.w!=='pour')o.pl=1}else if(x[0]==='become'){const w=doing(x,f.bn);delete o.wd;if(w!==TEND)o.lab=w;else delete o.lab}return uid_([x[0],x[1],o])})}}
   on_=add?'add':null;els.forEach(e=>e.remove());els.clear();$('mkN').value=D.n;$('mkO').dataset.k='';mkDraw();show('make')}
 /* kept as it's made. A copy nobody changed isn't kept, nor a flow with nothing in it */
 function mkKeep(){if(!D.b.length)return;
   if(D.id==null){D.id=Math.max(MINE0,st.mid||0);st.mid=D.id+1;st.mine.push({id:D.id})}
-  const r=st.mine.find(r=>r.id===D.id);r.n=nameFree(D.n.trim()||'mine',D.id);r.two=D.two?1:0;r.b=D.b.map(x=>[...x]);mineIn(r);st.cur=D.id;save()}
+  const r=st.mine.find(r=>r.id===D.id);r.n=nameFree(D.n.trim()||'mine',D.id);if(D.src!=null&&D.n===FLOWS[D.src].n)$('mkN').value=D.n=r.n; /* now it's a copy: wave becomes wave 2 */r.two=D.two?1:0;r.b=D.b.map(x=>[...x]);mineIn(r);st.cur=D.id;save()}
 function mkDrop(id){st.mine=st.mine.filter(r=>r.id!==id);const k=ORDER.indexOf(id);if(k>=0)ORDER.splice(k,1);delete FLOWS[id];delete st.pick[id];
   if(st.arm&&st.arm.f===id)st.arm=null;if(st.day&&st.day.f===id)st.day=null;if(st.cur===id)st.cur=ORDER[Math.min(k,ORDER.length-1)];save()}
 function makeDone(){if(!D)return;$('mkN').blur();if(D.id!=null&&!D.b.length)mkDrop(D.id);const none=D.id==null&&!D.b.length;D=null;on_=null;
@@ -67,7 +67,9 @@ function mkOpts(o){const O=$('mkO'),i=D.b.findIndex(x=>x.u===on_),x=D.b[i];let h
 const mkBlur=()=>{if(document.activeElement===$('mkN'))$('mkN').blur()};
 $('mkO').onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled||!D)return;const d=t.dataset,i=D.b.findIndex(x=>x.u===on_),x=D.b[i];mkBlur();
   if(d.add){if(D.b.length>=MAXB)return;const [n,m,q]=MK_SIGNS[+d.add],b=uid_([n,m,{...(q||{})}]);if(n==='wonder'&&D.two)b[2]={w:'speak'};D.b.push(b);on_=b.u}
-  else if(d.wd){wdAsk(doing(x),w=>{if(!D)return;if(w)x[2].lab=w;else delete x[2].lab;mkKeep();mkDraw()});return}
+  else if(d.wd){wdAsk(doing(x),w=>{if(!D)return;if(w)x[2].lab=w;else delete x[2].lab;
+    if(D.id==null&&D.src!=null){const p=pick(D.src);(p.wd=p.wd||{})[D.b.filter(y=>y[0]==='become').indexOf(x)]=w;save()} /* only a word: it's kept with the flow itself, and no copy is made */
+    else mkKeep();mkDraw()});return}
   else if(d.w){if(d.w!==x[2].w){x[2]=D.two?{w:d.w}:{w:d.w,ft:1};x[1]=30}}
   else if(d.m)x[1]=+d.m>0?MK_MIN.find(v=>v>x[1])||x[1]:[...MK_MIN].reverse().find(v=>v<x[1])||x[1];
   else if(d.go){const j=i+ +d.go;if(j<0||j>=D.b.length)return;D.b.splice(i,1);D.b.splice(j,0,x)}
