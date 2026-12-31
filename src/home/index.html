@@ -103,7 +103,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 #out.busy{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease}
 </style>
 <script>
-const VERSION='5.00',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='5.02',COPYNAME='field test no.1'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 /* the app's scripts, in the order they run. Each has the version in its address, so an update never mixes new files with old ones the phone kept; and all are asked for
    at once, here. One after another, they kept the screen black for 5 seconds on a slow connection (Kevin, Dec 30: "upon opening the app, there's a delay") */
 const SCRIPTS=['signs','research','keep','night','voice','water','droplet','field', /* field's questions and notes */
@@ -504,7 +504,7 @@ function say(el,txt,ms){document.querySelectorAll('.nm.on').forEach(n=>n.classLi
 const frames={};
 /* the gallery (Kevin, Dec 31): each finished week, looked back on once (gallery.js) */
 const GAL=window.referentGallery({FT,frames,read,keys:{arrive:AKEY,begin:()=>'referent-home-begin',look:LKEY,rest:RKEY},restFull,H:()=>H,save,home:()=>window.referentHome(),out:()=>outFor({},true),sign:(id,c)=>window.referentSigns()[['arrive','begin','look','rest'].indexOf(id)].split('#f4dfba').join(c),ws:WORKSHOP});
-window.referentWeek=id=>GAL.offer(id);window.referentGalleryPage=()=>GAL.page();window.referentGalleryAny=()=>GAL.any();
+window.referentWeek=id=>GAL.offer(id);window.referentWeekAbout=id=>GAL.about(id);window.referentWeekOpen=id=>GAL.open(id);window.referentWeekSample=id=>GAL.sample(id);
 /* a practice's frame, made once; f.ready resolves when it has loaded (dream mode loads dream ahead, unseen) */
 function make(a){
   let f=frames[a.id];
@@ -528,7 +528,7 @@ function open(a){
   // the six fade away first; the practice fades in once it's ready, so nothing flashes between them
   $('home').classList.add('away');H.open=a.id;save();if(a.id==='orient')$('out').classList.remove('on'); /* orient keeps its own corner: a practice's sign must not stay over its lesson (Dec 20) */
   Promise.all([ready,new Promise(ok=>setTimeout(ok,700))]).then(()=>{if(coming!==me)return;coming=null;if(a.id==="orient")try{if(lessonNext==null&&f.contentWindow.referentTop)f.contentWindow.referentTop();f.contentWindow.render();if(firstNext){firstNext=false;f.contentWindow.referentFirst&&f.contentWindow.referentFirst()}if(lessonNext!=null)f.contentWindow.showLesson(lessonNext,true)}catch(e){}lessonNext=null;
-    f.classList.add("on");$("out").classList.remove("on");outFor(a);opening=false;bar();try{f.contentWindow.referentShown&&f.contentWindow.referentShown()}catch(e){}GAL.sync();
+    f.classList.add("on");$("out").classList.remove("on");outFor(a);opening=false;bar();try{f.contentWindow.referentShown&&f.contentWindow.referentShown()}catch(e){}
     try{f.contentWindow.focus()}catch(e){}});
 }
 /* each practice's corner name calls this: back to the six */
