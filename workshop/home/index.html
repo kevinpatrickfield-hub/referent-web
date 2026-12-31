@@ -90,6 +90,7 @@ body.ft #dev,body.ft #wsTag{display:none!important} /* the field test: both live
 #test .tSm{font-size:13px;color:var(--grey);margin-left:10px}#test .tSm[hidden]{display:none}
 #test .ver{color:var(--dim);font-size:11px;margin-top:14px}
 /* tester mode: a row of test buttons under the screen, outside the Light-sized frame */
+html.quiet :is(#out,#bk,#tbar,#build){opacity:0!important;visibility:hidden!important} /* the app's own keys are up (quietkeys.js, Dec 31): home's corners aren't over them */
 #build{display:none;position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8px);text-align:center;color:#4c4437;font-size:11px;pointer-events:none;z-index:4}
 #tbar{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 58px);display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;padding:0 16px;z-index:4}
 #tbar button{color:var(--dim);font-size:13px;padding:8px 2px}
@@ -102,7 +103,7 @@ body.f1 #home,body.f1 #out,body.f1 #bk{visibility:hidden!important;pointer-event
 #out.busy{opacity:0!important;pointer-events:none!important;transition:opacity .8s ease}
 </style>
 <script>
-const VERSION='4.98.1',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
+const VERSION='4.99.2',COPYNAME='workshop'; // shown with dev, top left; raise it with every change. COPYNAME: which copy this is (Kevin, Dec 22); the workshop copy's build renames it
 /* the app's scripts, in the order they run. Each has the version in its address, so an update never mixes new files with old ones the phone kept; and all are asked for
    at once, here. One after another, they kept the screen black for 5 seconds on a slow connection (Kevin, Dec 30: "upon opening the app, there's a delay") */
 const SCRIPTS=['signs','research','keep','night','voice','water','droplet','field', /* field's questions and notes */
