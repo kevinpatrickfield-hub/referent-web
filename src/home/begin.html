@@ -230,7 +230,7 @@ const todayList=()=>listAt(today());
 const editToday=()=>{const d=today();if(!J.lists[d])J.lists[d]=listAt(d);return J.lists[d]};
 /* one bar to begin; once one action has had its 7 minutes, two more appear (Kevin, Dec 20) */
 const everDone=()=>!!J.ever||(J.number||1)>1||(J.cp||0)>=1||Object.values(J.lists).some(l=>l.some(x=>x.d)); /* J.ever: an action has been done once, kept, as an unfinished day drops out the next day (Dec 22: the first-time single action came back every day) */
-const shown=()=>everDone()?THINGS:1;
+const shown=()=>FTB||everDone()?THINGS:1; /* both are written first, the top one then the one below (Kevin, Dec 31) */
 const curIdx=()=>{const l=todayList(),k=l.slice(0,shown()).findIndex(x=>!x.d);return k<0?shown():k}; /* the action now: the first not done */
 const allWritten=l=>l.length>=THINGS&&l.slice(0,shown()).every(x=>x.t.trim());
 const doneCount=i=>{const d=dateAt(i);return d&&J.lists[d]?J.lists[d].filter(x=>x.d).length:0};
@@ -370,7 +370,7 @@ function render(instant){checkpoint();nsBars();
     r.b.classList.toggle('done',!!x.d);
     r.b.classList.toggle('blank',!x.t.trim());
     r.b.classList.toggle('draft',draft);
-    r.b.classList.toggle('later',i>curIdx()&&!x.d);
+    r.b.classList.toggle('later',!FTB&&i>curIdx()&&!x.d);
     r.b.classList.toggle('run',running===i);
     r.b.setAttribute('aria-label',(x.t||'empty')+(x.d?', done':running===i?', filling':', hold to start 7 minutes'));
     if(!x.d)r.fill.style.clipPath='inset(0 '+(running===i?(100-progress()*100):100)+'% 0 0 round 4px)';
@@ -420,7 +420,7 @@ function layout(m,instant){
    writing fills them together; the hold that sets the 5 turns the bars' outlines white ---- */
 /* the field test (Kevin, Dec 23): become is two things, so two bars, stepped apart: home's sign, bar for bar, from signs.js (Kevin, Dec 30: this page had
    kept an older, thinner drawing). BK: how much bigger than the sign's own 100 box, so its lines are as heavy here as arrive's ring; BW: a bar's whole depth */
-const BS=window.referentSign&&referentSign.bars||{at:[[-33,11,14],[-11,33,-14]],h:7,w:4.5},BK=4.11,BW=(2*BS.h+BS.w)*BK;
+const BS=window.referentSign&&referentSign.bars||{at:[[-11,33,-14],[-33,11,14]],h:7,w:4.5},BK=4.11,BW=(2*BS.h+BS.w)*BK;
 {let ft=false;try{ft=window.parent!==window&&!!(parent.referentFT&&parent.referentFT())}catch(e){}
  if(ft){const G=BS.at.map(([x,X,y])=>[350+x*BK,370+y*BK,350+X*BK,370+y*BK]),set=(l,i)=>{const g=G[i];l.setAttribute('x1',g[0]);l.setAttribute('y1',g[1]);l.setAttribute('x2',g[2]);l.setAttribute('y2',g[3])};
   document.getElementById('lines').setAttribute('stroke-width',BW);[document.querySelectorAll('#baseLines line'),document.querySelectorAll('#lines .lit')].forEach(ls=>{ls[2].remove();set(ls[0],0);set(ls[1],1)});
@@ -459,7 +459,7 @@ const BIG={w:312,h:44.4,gap:14.8,line:1.85},SU=128/712*2.5,SX=180,SY=180.3; /* S
 let ftG=0,ftTo=null,ftRaf=0,ftDrain=1;
 const ftBig=()=>!!J.start&&!J.closed&&!beginning&&(editing!==null||mode()==='placed');
 function ftGeom(e){ftG=e;const m=(a,b)=>a+(b-a)*e,H=BIG.h/SU,O=m(BW,H),I=m((2*BS.h-BS.w)*BK,H-2*BIG.line/SU),hw=(BIG.w/SU-H)/2,dy=(BIG.h+BIG.gap)/2/SU,ls=m((O-I)/2,2.4*BIG.line/SU),R=(O-ls)/2;
-  const at=BS.at.map(([x,X,y],k)=>[m(350+x*BK,342-hw),m(350+X*BK,342+hw),m(370+y*BK,370+(k?-dy:dy))]);
+  const at=BS.at.map(([x,X,y],k)=>[m(350+x*BK,342-hw),m(350+X*BK,342+hw),m(370+y*BK,370+(k?dy:-dy))]);
   [['#baseLines line',O],['#ftHollow line',I],['#ftDone line',O]].forEach(([q,w])=>document.querySelectorAll(q).forEach((l,k)=>{const a=at[k];l.setAttribute('x1',a[0]);l.setAttribute('x2',a[1]);l.setAttribute('y1',a[2]);l.setAttribute('y2',a[2]);l.setAttribute('stroke-width',w)}));
   lit.forEach((l,k)=>{const [x,X,y]=at[k];l.setAttribute('stroke-width',ls);l.setAttribute('d',`M${x} ${y-R}H${X}A${R} ${R} 0 0 1 ${X} ${y+R}H${x}A${R} ${R} 0 0 1 ${x} ${y-R}`)});
   rows.forEach((r,k)=>{const [x,X,y]=at[k];if(!at[k])return;r.b.style.cssText=r.b.style.display==='none'?'display:none':`left:${SX+(x-O/2-342)*SU}px;top:${SY+(y-O/2-370)*SU}px;width:${(X-x+O)*SU}px;height:${O*SU}px`})}
@@ -481,7 +481,7 @@ function ftPaint(instant){if(!FTB)return;ftGrow(instant);ftFill();
   document.querySelectorAll('#baseLines line').forEach((b,i)=>{b.style.transition='stroke .6s ease';b.setAttribute('stroke',big||l[i]&&l[i].d?'#f4dfba':'#4c4437')});
   rows.forEach((r,i)=>r.b.classList.toggle('ed',editing===i));document.body.classList.toggle('typing',editing!==null)}
 const lit=[...document.querySelectorAll('#lines .lit')];
-function litLines(p){if(p>0)lit.forEach(l=>{l.style.opacity=''});lit.forEach((ln,k)=>{ln.style.strokeDashoffset=litOff(p*lit.length-k)})} /* one line at a time, rising */
+function litLines(p){if(FTB){litAll(p);return} /* both bars at once (Kevin, Dec 31) */if(p>0)lit.forEach(l=>{l.style.opacity=''});lit.forEach((ln,k)=>{ln.style.strokeDashoffset=litOff(p*lit.length-k)})} /* one line at a time, rising */
 function litAll(p){if(p>0)lit.forEach(l=>{l.style.opacity=''});lit.forEach(ln=>{ln.style.strokeDashoffset=litOff(p)})}
 let openOnUp=false;
 const holdMs=()=>!J.start?BEGIN_HOLD_MS:mode()==='draft'?LINES_MS:OPEN_MS;
@@ -510,7 +510,7 @@ function greyLines(){if(mode()==='empty'||mode()==='draft'){lit.forEach(l=>l.sty
 function openJourney(){
   beginning=true;buzz(250);
   /* the three lines draw in one after another, as the hold would have drawn them (Kevin, Dec 16: they "just appeared") */
-  lit.forEach((l,k)=>{l.style.transition='stroke-dashoffset .9s ease '+(.2+k*.8)+'s'});void lit[0].getBoundingClientRect();litLines(1);
+  lit.forEach((l,k)=>{l.style.transition='stroke-dashoffset .9s ease '+(.2+(FTB?0:k*.8))+'s'});void lit[0].getBoundingClientRect();litLines(1);
 
   const ds=[...openDays.children];
   const solo=willIntro();
@@ -532,7 +532,7 @@ function edit(i){
   if(!canWrite())return;
   const l=todayList();
   if(running===i)return; /* a done bar can be renamed too */
-  if(i>=shown()||i>curIdx())return;editing=i; /* the one now, or one done (to rename); the ones still to come wait, dotted */
+  if(i>=shown()||!FTB&&i>curIdx())return;editing=i; /* the one now, or one done (to rename); the ones still to come wait, dotted */
   openWrite();
 }
 /* a few faint examples just below the line, never in it, so they read as examples and not as what to write; different for each of the 3 lines and each day (Kevin, Dec 17) */
@@ -544,13 +544,13 @@ function openWrite(){
   const l=todayList(),i=editing;
   $('wTitle').textContent=(i+1)+' of '+THINGS;
   const inp=$('wIn');inp.value=l[i].t;$('wEx').textContent='for example: '+examples().join(' · ');$('wEx').classList.toggle('off',!!inp.value.trim());
-  const last=true; /* one bar at a time */
+  const last=!FTB||!l.some((x,k)=>k!==i&&!x.t.trim());
   $('wGo').textContent=last?'done':'next'; /* lowercase, like everything else (Dec 24) */
   inp.enterKeyHint=last?'done':'next';
-  if(FTB){const w=$('write'),k=i?-1:1,top=SY+k*(BIG.h+BIG.gap)/2-BIG.h/2;w.classList.toggle('grow',ftTo!==1);inp.style.cssText=`left:${SX-BIG.w/2}px;width:${BIG.w}px;top:${top}px;height:${BIG.h}px`;w.hidden=false;inp.focus({preventScroll:true});ftPaint();return}
+  if(FTB){const w=$('write'),k=i?1:-1,top=SY+k*(BIG.h+BIG.gap)/2-BIG.h/2;w.classList.toggle('grow',ftTo!==1);inp.style.cssText=`left:${SX-BIG.w/2}px;width:${BIG.w}px;top:${top}px;height:${BIG.h}px`;w.hidden=false;inp.focus({preventScroll:true});ftPaint();return}
   $('write').hidden=false;inp.focus({preventScroll:true});
 }
-function writeDone(text){
+function writeDone(text,out){
   const i=editing;if(i===null)return;
   // a blank line doesn't close the writing: it waits for the words
   if(text!=null&&!text.trim()){$('wIn').focus({preventScroll:true});return}
@@ -562,7 +562,7 @@ function writeDone(text){
   }
   const l=editToday(),wasWhole=allWritten(l);l[i].t=text.trim().replace(/\n/g,' ').slice(0,ITEM_MAX);save();
   // a line rewritten in a whole list (before it's set): DONE goes back to the list
-  const next=-1; /* one bar at a time: DONE goes back to the bars */
+  const next=FTB&&!out?l.findIndex((x,k)=>k!==i&&!x.t.trim()):-1; /* the top one, then the one below; a tap outside just keeps what's written */
   if(next>=0){editing=next;openWrite()}else{editing=null;$('write').hidden=true;$('wIn').blur();buzz(120)}
   render();
 }
@@ -571,7 +571,7 @@ $('wIn').addEventListener('input',()=>$('wEx').classList.toggle('off',!!$('wIn')
 $('wIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();writeDone($('wIn').value)}});
 $('wBack').addEventListener('click',()=>writeDone(null));
 /* a tap anywhere outside the bar keeps what's written, or, with nothing written, closes */
-$('write').addEventListener('click',e=>{if(FTB&&e.target===$('write'))writeDone($('wIn').value.trim()?$('wIn').value:null)});
+$('write').addEventListener('click',e=>{if(FTB&&e.target===$('write'))writeDone($('wIn').value.trim()?$('wIn').value:null,true)});
 
 /* ---- doing: a 3-second hold starts 7 minutes; the rectangle fills, then beeps and stays grey ---- */
 function canHold(i){

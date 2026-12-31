@@ -166,7 +166,7 @@ if(NEWSIGN){['kRing','cG','hRing','kDot','hDot','kNum'].forEach(id=>{$(id).style
 const NS=(p,lit)=>{if(!NEWSIGN)return;const g=$('nSign');g.innerHTML=referentSign.prog('know','#f4dfba',p);g.setAttribute('opacity',(.27+.73*cl(lit)).toFixed(3))};
 /* the hold: a white line drawn round the grey triangle, over it (Kevin, Dec 30); it used to brighten all at once */
 $('nSign').insertAdjacentHTML('afterend',`<g id="nHold" transform="translate(${cx} ${cy}) scale(5.0)"></g>`);
-const nsRest=()=>{const d=doneT()>=TN()&&!free();NS(d?1:0,d?1:0)};
+const nsRest=()=>{UN=0;$('nHold').innerHTML='';const d=doneT()>=TN()&&!free();NS(d?1:0,d?1:0)};
 const cl=v=>Math.max(0,Math.min(1,v));
 /* the hold draws the sign white: the ring round from the top, the centre filling (Kevin, Dec 19). Let go and it goes back */
 /* the light runs through the gaps between arcs at twice its speed along them, so it never seems to jump (Kevin, Dec 22) */
@@ -179,7 +179,9 @@ const dotCol=()=>{const d=doneT();return d>=TN()&&!free()?WH:DIMC};
 /* the sit, seen at a glance (Kevin, Dec 22: he couldn't tell it was running, with the sound off): a thin ring fills
    white as the minutes pass, and the dot breathes, slowly, about 6 breaths a minute */
 const BREATH=10000;
-const setProg=p=>{p=cl(p);NS(p,1);const t=R?(Date.now()-R.t0)%BREATH/BREATH:0,b=.5-.5*Math.cos(2*Math.PI*t);
+/* UN: how much of the hold's white line is undone. Holding during a sit draws it back the way it came, over the gray (Kevin, Dec 31); let go, and it's drawn again */
+let UN=0;
+const setProg=p=>{p=cl(p);NS(p,UN>0?0:1);$('nHold').innerHTML=UN>0?referentSign.trace('#f4dfba',1-UN,p):'';const t=R?(Date.now()-R.t0)%BREATH/BREATH:0,b=.5-.5*Math.cos(2*Math.PI*t);
   $('hDot').setAttribute('opacity',(.55+.45*b).toFixed(3));$('hDot').setAttribute('r',(30+12*b).toFixed(2));
   $('cArc').setAttribute('stroke-width','8');$('cArc').setAttribute('d',p>.001?arcD(Math.min(.9999,p)):'')};
 window.__sign={fill:p=>signFill(p),prog:p=>setProg(p)}; /* for the screenshot tests */
@@ -233,7 +235,7 @@ function render(){checkpoint();const t=today(),n=J.days[t]||0;$('mins').hidden=t
 let raf=0;
 /* a web app can't read the volume or the silent switch (Dec 22), so the opening bell does the asking: a faint line as it rings, gone in a few seconds */
 function noBell(){const e=$('nobell');e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3500)}
-function begin(n){CHOOSE=false;const mn=n||minsNow();R={t0:Date.now(),mins:mn,dur:short?SHORT_MS:mn*60e3};SELN=mn;bell();setTimeout(bell,1800);noBell();wake(true);render();sitShow(true);
+function begin(n){CHOOSE=false;UN=0;const mn=n||minsNow();R={t0:Date.now(),mins:mn,dur:short?SHORT_MS:mn*60e3};SELN=mn;bell();setTimeout(bell,1800);noBell();wake(true);render();sitShow(true);
   const step=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
 function end(rang){cancelAnimationFrame(raf);const R0=R?R.mins:0,gone=R?Date.now()-R.t0:0,dur=R?R.dur:1;R=null;
   /* stopped early (Kevin, Dec 22): in the first moments it just undoes; after that, keep the minutes sat, or undo. Only this sit */
@@ -272,7 +274,7 @@ function chooseUI(on){$('kRing').style.opacity=on?0:1;$('cG').setAttribute('opac
     if(!$('keepP').hidden)return;
     if(!R&&paused())return;if(!R&&!free()&&left()<=0)return; /* the day's sit is done: it rests until tomorrow */audio();on=true;pid=e.pointerId;t0=Date.now();base=R?(Date.now()-R.t0)/R.dur:0;if(R)cancelAnimationFrame(raf);
     const step=()=>{if(!on)return;const p=cl((Date.now()-t0)/HOLD_MS);
-      if(R)setProg(base*(1-p));else signFill(p);
+      if(R){UN=p;setProg((Date.now()-R.t0)/R.dur)}else signFill(p);
       if(p>=1){on=false;if(R){end(false);return}
         if(!free()){signFill(0);begin(KNOW_MIN);return} /* no choosing: the hold begins the day's sit (Kevin, Dec 22: one 12-minute sit) */
         CHOOSE=true;cd=null;SELN=defSel();showNum();poke();return}
@@ -281,7 +283,7 @@ function chooseUI(on){$('kRing').style.opacity=on?0:1;$('cG').setAttribute('opac
   const up=e=>{if(cd&&cd.t)clearTimeout(cd.t);if(CHOOSE){if(e.type!=='pointerup'){cd=null;return}const c=cd;cd=null;
       if(c&&!c.drag&&!c.closed){clearTimeout(idle);CHOOSE=false;hideNum();if(free()){J.mins=SELN;save()}begin(SELN)}return} /* a tap begins */
     if(!on)return;on=false;cancelAnimationFrame(f);
-    if(R){const s=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(s)};s()}
+    if(R){const u=UN,t1=performance.now();const s=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur,e=Math.min(1,(performance.now()-t1)/(500*u+80));UN=e<1?u*(1-e*(2-e)):0;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(s)};s()}
     else signFill(0)};
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up));
   el.addEventListener('contextmenu',e=>e.preventDefault())}
