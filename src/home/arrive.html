@@ -111,6 +111,16 @@ html.f1 #name,html.f2 #name{clip-path:inset(50%);pointer-events:none!important}h
 .bar h2{margin:0;text-align:center;font-weight:500;font-size:17px}
 </style>
 <div id="veil"></div>
+<style>/* one word after each arrive (Kevin, Dec 31): once the bells have rung the circle grows, in one movement, and asks "what is this?"; one word is typed inside it */
+html.in #stone{transition:transform 1.8s cubic-bezier(.45,0,.2,1)}html.in body.asking #stone{transform:translateY(min(-26.5px,calc(var(--kr,var(--krg,413px)) - 318px))) scale(1.7)}
+body.lit #winLine{stroke:var(--ink)!important}html:has(body.lit) :is(#fadeA,#fadeB,#cue,#dlines,#ftLine){opacity:0!important;transition:opacity .9s ease!important}
+#word{position:absolute;inset:-300px -60px;z-index:4;opacity:0;pointer-events:none;transition:opacity .9s ease}body.asking #word{opacity:1;pointer-events:auto;transition:opacity 1.2s ease 1s}body.asking #word.off{opacity:0;transition:opacity .8s ease}
+#wordB{position:absolute;left:60px;width:360px;top:calc(300px + min(180px,var(--kr,var(--krg,413px)) - 111.5px));height:0;transition:top 1.8s cubic-bezier(.45,0,.2,1)}
+#wordB p{position:absolute;left:0;right:0;top:-126px;margin:0;text-align:center;font-size:16px;font-style:italic;color:#8e7f69;transition:opacity .8s ease}#word.said p{opacity:0}
+#wordIn{position:absolute;left:105px;width:150px;top:-26px;height:52px;padding:0;border:0;outline:0;background:none;color:var(--ink);caret-color:var(--ink);text-align:center;font:19px/52px -apple-system,"Helvetica Neue",Arial,sans-serif;border-radius:0;-webkit-appearance:none;-webkit-user-select:text;user-select:text}
+#wordB i{position:absolute;left:179.4px;top:-12px;width:1.4px;height:24px;background:var(--ink);animation:wcar 1.3s steps(1) infinite;pointer-events:none}@keyframes wcar{50%{opacity:0}}#wordIn:focus~i,#wordIn:not(:placeholder-shown)~i{display:none}
+</style>
+<div id="word" hidden><div id="wordB"><p>what is this?</p><input id="wordIn" type="text" placeholder=" " maxlength="24" enterkeyhint="done" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="what is this? one word"><i></i></div></div>
 <section id="note" class="screen page" hidden role="dialog" aria-label="what do you notice?">
   <div class="bar"><button id="noteBack" aria-label="Skip"><svg viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><h2>what do you notice?</h2><span></span></div>
   <textarea id="noteT" maxlength="200" rows="4" aria-label="what do you notice?"></textarea>
@@ -531,9 +541,9 @@ function finish(at){
   clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;wake(false);releaseHold(1400);
   if(!J.start){J.start=key(today());J.closed=false}
   const kd=key(today()),m=at.getHours()*60+at.getMinutes();
-  const talk=one;one=false;const adds=!talk||countToday()<SITS;if(adds)(J.sits[kd]=J.sits[kd]||[]).push(m);J.ever=true;save();const fs=FIRST();if(!referentTrack.playing())rings(fs===1?1:2);buzz(400);if(fs===1)firstEnd(); /* the track rings it, if it's playing */if(talk){setTimeout(()=>{if(!sitting)referentTrack.stop()},4600);try{parent.referentCupSat()}catch(e){}}else if(fs===1)ringThree();else if(!J.quick)ringUntilTouched(); /* before a talk they ring once through */
+  const talk=one;one=false;const adds=!talk||countToday()<SITS;if(adds)(J.sits[kd]=J.sits[kd]||[]).push(m);if(adds&&FT)(J.log=J.log||[]).push({d:kd,m}); /* every arrive on its own real day, for its week: J.sits closes up when a day is missed */J.ever=true;save();const fs=FIRST();if(!referentTrack.playing())rings(fs===1?1:2);buzz(400);if(fs===1)firstEnd(); /* the track rings it, if it's playing */if(talk){setTimeout(()=>{if(!sitting)referentTrack.stop()},4600);try{parent.referentCupSat()}catch(e){}}else if(fs===1)ringThree();else if(!J.quick)ringUntilTouched(); /* before a talk they ring once through */
   // the whole device fades to black, then the question appears
-  if(window.parent!==window){hideOne=adds;render();const n=countToday(),fresh=n>lastCount;lastCount=n;const fw=J.learned===false&&n===1&&fresh;if(fw)for(let i=0;i<SITS;i++){const s=$('s'+i);s.style.transition='none';s.style.opacity='0';void s.getBoundingClientRect();s.style.transition='opacity 1.6s ease '+(.6+i*.45)+'s';s.style.opacity='1'}setTimeout(()=>{if(fw)for(let i=0;i<SITS;i++){$('s'+i).style.transition='';$('s'+i).style.opacity=''}hideOne=false;render();if(J.closed||!fresh||n>SITS)return;const c=$('s'+(n-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';setTimeout(()=>{c.style.transition='';c.style.transform=''},1500);if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200)},fw?5200:900);return}
+  if(window.parent!==window){hideOne=adds;render();const n=countToday(),fresh=n>lastCount;lastCount=n;const fw=J.learned===false&&n===1&&fresh;if(fw)for(let i=0;i<SITS;i++){const s=$('s'+i);s.style.transition='none';s.style.opacity='0';void s.getBoundingClientRect();s.style.transition='opacity 1.6s ease '+(.6+i*.45)+'s';s.style.opacity='1'}const rest=()=>{if(fw)for(let i=0;i<SITS;i++){$('s'+i).style.transition='';$('s'+i).style.opacity=''}hideOne=false;render();if(J.closed||!fresh||n>SITS)return;const c=$('s'+(n-1));c.style.transformBox='fill-box';c.style.transformOrigin='center';c.style.transition='none';c.style.transform='scale(0)';void c.getBoundingClientRect();c.style.transition='transform 1.4s cubic-bezier(.3,.6,.3,1)';c.style.transform='scale(1)';setTimeout(()=>{c.style.transition='';c.style.transform=''},1500);if(n===SITS&&!(revealing&&vis===0))setTimeout(celebrate,1200)};if(FT&&adds&&!talk&&!fs&&fresh&&Date.now()-at-dur<6e5)askWord(J.log[J.log.length-1],rest);else setTimeout(rest,fw?5200:900);return}
   noteFor={k:kd,m};hideOne=true;veiled=true;
   document.body.classList.add('hush');render();
   $('veil').classList.add('on');
@@ -555,6 +565,24 @@ function celebrate(){
     g.style.transition='transform 1.8s cubic-bezier(.3,.6,.3,1)';g.style.transform='scale(1)'};
   requestAnimationFrame(f);
 }
+
+/* ---- one word after each arrive (Kevin, Dec 31): typed, never asked for twice. What's typed is kept as it's typed, so leaving keeps it.
+   The very first sit of all has its own ending, so it asks for none ---- */
+let asked=null,wordT=0;
+function askWord(e,then){const b=document.body.classList,el=$('word'),t=$('wordIn');asked={e,then};veiled=true;b.add('lit');
+  try{const v=localStorage.getItem('referent-home-kr')||(matchMedia('(pointer:coarse)').matches?'253px':'');if(v)document.documentElement.style.setProperty('--krg',v)}catch(x){} /* where the keyboard will come to, as become keeps it, so nothing moves when it does */
+  t.value='';fitWord();el.className='';el.hidden=false;clearTimeout(wordT);wordT=setTimeout(()=>{void el.offsetWidth;b.add('asking')},2400)}
+function fitWord(){const t=$('wordIn'),c=fitWord.c=fitWord.c||document.createElement('canvas').getContext('2d');c.font='19px -apple-system,"Helvetica Neue",Arial,sans-serif';const w=c.measureText(t.value).width;t.style.fontSize=Math.min(19,19*140/Math.max(1,w)).toFixed(1)+'px'}
+function endWord(now){if(!asked)return;const {e,then}=asked,b=document.body.classList,el=$('word'),d=document.documentElement;asked=null;clearTimeout(wordT);
+  try{const v=d.style.getPropertyValue('--kr');if(d.classList.contains('keys')&&v){localStorage.setItem('referent-home-kr',v);d.style.setProperty('--krg',v)}}catch(x){}
+  $('wordIn').blur();if(now){b.remove('asking','lit');el.hidden=true;veiled=false;hideOne=false;render();return}
+  el.classList.add('said');const W=e.w?1500:0; /* the word rests in the circle a moment, then goes, and the circle settles back */
+  wordT=setTimeout(()=>el.classList.add('off'),W);setTimeout(()=>b.remove('asking'),W+700);setTimeout(()=>{el.hidden=true;b.remove('lit');veiled=false;then()},W+2700)}
+$('wordIn').addEventListener('input',()=>{if(!asked)return;const t=$('wordIn'),m=t.value.replace(/^\s+/,'').match(/^(\S*)(\s?)/),v=m[1]+m[2];if(t.value!==v)t.value=v;fitWord();if(m[1])asked.e.w=m[1];else delete asked.e.w;save()}); /* one word: nothing is taken after a space */
+$('wordIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();endWord()}});
+$('wordIn').addEventListener('blur',()=>setTimeout(()=>{if(asked&&!document.hidden&&top.document.hasFocus()&&document.activeElement!==$('wordIn'))endWord()},250)); /* the keyboard put away is done too; the phone put down isn't */
+$('word').addEventListener('click',e=>{if(asked&&e.target!==$('wordIn')&&document.activeElement!==$('wordIn'))$('wordIn').focus({preventScroll:true})});
+window.referentAway=()=>endWord(true);
 
 /* ---- noticing ---- */
 function openNote(){if(!noteFor)return;$('noteT').value='';$('note').hidden=false;void $('note').offsetWidth;$('note').classList.add('shown');try{$('noteT').focus({preventScroll:true})}catch(e){}}
