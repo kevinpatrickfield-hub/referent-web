@@ -164,6 +164,8 @@ OPEN=restOpen();drawRing();
 const NEWSIGN=true;
 if(NEWSIGN){['kRing','cG','hRing','kDot','hDot','kNum'].forEach(id=>{$(id).style.display='none'});$('signAll').insertAdjacentHTML('beforeend',`<g id="nSign" transform="translate(${cx} ${cy}) scale(5.0)"></g>`)}
 const NS=(p,lit)=>{if(!NEWSIGN)return;const g=$('nSign');g.innerHTML=referentSign.prog('know','#f4dfba',p);g.setAttribute('opacity',(.27+.73*cl(lit)).toFixed(3))};
+/* the hold: a white line drawn round the grey triangle, over it (Kevin, Dec 30); it used to brighten all at once */
+$('nSign').insertAdjacentHTML('afterend',`<g id="nHold" transform="translate(${cx} ${cy}) scale(5.0)"></g>`);
 const nsRest=()=>{const d=doneT()>=TN()&&!free();NS(d?1:0,d?1:0)};
 const cl=v=>Math.max(0,Math.min(1,v));
 /* the hold draws the sign white: the ring round from the top, the centre filling (Kevin, Dec 19). Let go and it goes back */
@@ -171,7 +173,7 @@ const cl=v=>Math.max(0,Math.min(1,v));
 function gapAng(p){const iv=tickGeom().out.map(([a,b])=>[Math.max(0,a),Math.min(360,b)]).sort((x,y)=>x[0]-y[0]),seg=[];let at=0;
   for(const [a,b] of iv){if(a>at)seg.push([a-at,0]);if(b>a)seg.push([b-Math.max(a,at),1]);at=Math.max(at,b)}if(at<360)seg.push([360-at,0]);
   const T=seg.reduce((t,[l,v])=>t+(v?l:l/2),0);let t=p*T,A=0;for(const [l,v] of seg){const c=v?l:l/2;if(t<=c)return A+(v?t:t*2);t-=c;A+=l}return 360}
-const signFill=p=>{p=cl(p);NS(doneT()>=TN()&&!free()?1:0,Math.max(p,doneT()>=TN()&&!free()?1:0));$('hRing').setAttribute('stroke-dasharray',(PC*gapAng(p)/360).toFixed(1)+' '+PC);$('hDot').setAttribute('opacity',String(p));FADE(p)};
+const signFill=p=>{p=cl(p);const full=doneT()>=TN()&&!free()?1:0;NS(full,full);$('nHold').innerHTML=full?'':referentSign.trace('#f4dfba',p);$('hRing').setAttribute('stroke-dasharray',(PC*gapAng(p)/360).toFixed(1)+' '+PC);$('hDot').setAttribute('opacity',String(p));FADE(p)};
 const dotCol=()=>{const d=doneT();return d>=TN()&&!free()?WH:DIMC};
 /* the sit: the centre dot shrinks over the minutes; the ring holds the day */
 /* the sit, seen at a glance (Kevin, Dec 22: he couldn't tell it was running, with the sound off): a thin ring fills
@@ -182,7 +184,7 @@ const setProg=p=>{p=cl(p);NS(p,1);const t=R?(Date.now()-R.t0)%BREATH/BREATH:0,b=
   $('cArc').setAttribute('stroke-width','8');$('cArc').setAttribute('d',p>.001?arcD(Math.min(.9999,p)):'')};
 window.__sign={fill:p=>signFill(p),prog:p=>setProg(p)}; /* for the screenshot tests */
 /* a flash of the whole ring: the start and the end are seen even when no bell can be heard */
-function flash(){const c=$('cG');const f=document.createElementNS('http://www.w3.org/2000/svg','circle');f.setAttribute('cx',cx);f.setAttribute('cy',cy);f.setAttribute('r',RR);
+function flash(){if(NEWSIGN)return; /* the old round sign's: it showed for a moment as a circle over the triangle */const c=$('cG');const f=document.createElementNS('http://www.w3.org/2000/svg','circle');f.setAttribute('cx',cx);f.setAttribute('cy',cy);f.setAttribute('r',RR);
   f.setAttribute('fill','none');f.setAttribute('stroke','#f4dfba');f.setAttribute('stroke-width','10');f.style.transition='opacity 1.6s ease';c.parentNode.insertBefore(f,c.nextSibling);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.opacity='0'}));setTimeout(()=>f.remove(),1800)}
 const sitShow=on=>{$('kNum').setAttribute('opacity','0');
