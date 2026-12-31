@@ -27,7 +27,7 @@ function build(){
 #qk button{flex:0 0 10%;height:52px;padding:4px 2.5px;touch-action:none}
 #qk button i{display:grid;place-items:center;height:100%;border-radius:6px;background:#1e1b16;font-style:normal;transition:background .5s ease,color .5s ease}
 #qk button.hit i{background:#4c4437;color:#f4dfba;transition:none}
-#qk .sp{flex-basis:50%}#qk .bk{flex:0 0 20%} /* delete is wide, beside the space bar (Kevin, Dec 31) */
+#qk .sp{flex-basis:50%}#qk .bk{flex:0 0 15%} /* delete is after m, where a thumb looks for it, and half as wide again as a letter (Kevin, Dec 31: tried beside the space bar, and it was better here) */
 #qk .dn{flex:0 0 112px;height:44px;margin-bottom:14px;font-size:16px;letter-spacing:.04em}#qk .dn i,#qk .dn.hit i{background:none}#qk .dn.hit i{color:#8e7f69} /* done is words above the keys, not a key: where it was, a thumb going for space would have ended the line (Kevin, Dec 31) */
 #qk svg,#qkB svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
 #qkB{left:4px;bottom:var(--kb,0px);width:44px;height:44px;display:grid;place-items:center;color:#8e7f69;transition:opacity .3s ease}
@@ -36,7 +36,7 @@ html.keys #qkB.on{opacity:1;visibility:visible}
   document.head.appendChild(s);
   const b=(k,label,html,c)=>`<button type="button" tabindex="-1" data-k="${k}"${c?` class="${c}"`:''} aria-label="${label}"><i>${html}</i></button>`,row=t=>[...t].map(c=>b(c,c,c)).join('');
   box=document.createElement('div');box.id='qk';box.setAttribute('role','group');box.setAttribute('aria-label','keyboard');
-  box.innerHTML=`<div>${b('done','done. hold for your phone’s keyboard','done','dn')}</div><div>${row('qwertyuiop')}</div><div>${row('asdfghjkl')}</div><div>${b('’','apostrophe','’')}${row('zxcvbnm')}${b('.','period','.')}</div><div><span class="bk"></span>${b(' ','space','','sp')}${b('back','delete',BACK,'bk')}</div>`;
+  box.innerHTML=`<div>${b('done','done. hold for your phone’s keyboard','done','dn')}</div><div>${row('qwertyuiop')}</div><div>${row('asdfghjkl')}</div><div>${b('’','apostrophe','’','bk')}${row('zxcvbnm')}${b('back','delete',BACK,'bk')}</div><div>${b(' ','space','','sp')}</div>`;
   back=document.createElement('button');back.id='qkB';back.type='button';back.tabIndex=-1;back.innerHTML=GLOBE;back.setAttribute('aria-label','the quiet keyboard');
   R.append(box,back); /* beside body, not in it: a page inside the app scales its body, and these stay at the screen's own size */
   fingers();
