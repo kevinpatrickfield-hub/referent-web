@@ -111,16 +111,17 @@ html.f1 #name,html.f2 #name{clip-path:inset(50%);pointer-events:none!important}h
 .bar h2{margin:0;text-align:center;font-weight:500;font-size:17px}
 </style>
 <div id="veil"></div>
-<style>/* one word after each arrive (Kevin, Dec 31): once the bells have rung the circle grows, in one movement, and asks "what is this?"; one word is typed inside it */
+<style>/* one word after each arrive (Kevin, Dec 31): once the bells have rung the circle grows, in one movement, and asks "what is this?"; one word is typed inside it. Then the circle dissolves, and the word is left on its own a moment */
 html.in #stone{transition:transform 1.8s cubic-bezier(.45,0,.2,1)}html.in body.asking #stone{transform:translateY(calc(var(--wy,0px) - 26.5px)) scale(var(--ws,1.7))} /* straight out from its own centre (Kevin, Dec 31); placeWord finds how big it can be */
 body.lit #winLine{stroke:var(--ink)!important;opacity:1!important;transition:none!important} /* white at once, under the hold's ring as that fades, so the ring never dips between them */
+body.alone #winLine{opacity:0!important;stroke-width:.6px!important;transition:opacity 2s ease,stroke-width 2s ease!important}body.back:not(.alone) #winLine{transition:opacity 1.4s ease!important}html.in body.back #stone{transition:none}body.alone #word.off{transition:opacity 1.2s ease}
 html:has(body.lit) :is(#fadeA,#fadeB,#cue,#dlines,#ftLine){opacity:0!important;transition:opacity .9s ease!important}
 #word{position:absolute;inset:-300px -60px;z-index:4;opacity:0;pointer-events:none;transition:opacity .9s ease}body.asking #word{opacity:1;pointer-events:auto;transition:opacity 1.2s ease 1s}body.asking #word.off{opacity:0;transition:opacity .8s ease}
 #pend{position:absolute;left:0;width:360px;top:180px;height:0;z-index:3;opacity:0;transition:opacity 1.2s ease;pointer-events:none;text-align:center}body.pre #pend{opacity:1}#pend p{position:absolute;left:0;right:0;top:-106px;margin:0;font-size:16px;font-style:italic;color:#8e7f69}#pend b{position:absolute;left:130px;width:100px;top:-14px;font:400 16px/28px -apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--ink);white-space:nowrap}#pend i{position:absolute;left:179.4px;top:-11px;width:1.2px;height:22px;background:#8e7f69;animation:wcar 1.3s steps(1) infinite}#pend.has i{display:none} /* before a sit: the question over the circle, and a caret waiting in it */
 #wordB{position:absolute;left:60px;width:360px;top:calc(480px + var(--wy,0px));height:0;transition:top 1.8s cubic-bezier(.45,0,.2,1)}
 #wordB p{position:absolute;left:0;right:0;top:calc(-34px - 54.4px*var(--ws,1.7));margin:0;text-align:center;font-size:16px;font-style:italic;color:#8e7f69;transition:opacity .8s ease}#word.said p{opacity:0}
 #wordIn{position:absolute;left:105px;width:150px;top:-26px;height:52px;padding:0;border:0;outline:0;background:none;color:var(--ink);caret-color:var(--ink);text-align:center;font:19px/52px -apple-system,"Helvetica Neue",Arial,sans-serif;border-radius:0;-webkit-appearance:none;-webkit-user-select:text;user-select:text}
-#wordB i{position:absolute;left:179.4px;top:-12px;width:1.4px;height:24px;background:var(--ink);animation:wcar 1.3s steps(1) infinite;pointer-events:none}@keyframes wcar{50%{opacity:0}}#wordIn:focus~i,#wordIn:not(:placeholder-shown)~i{display:none}
+#wordB i{position:absolute;left:179.4px;top:-12px;width:1.4px;height:24px;background:var(--ink);animation:wcar 1.3s steps(1) infinite;pointer-events:none}@keyframes wcar{50%{opacity:0}}#wordIn:not(:placeholder-shown)~i{display:none}#wordIn:placeholder-shown{caret-color:transparent} /* this caret until the first letter: an iPhone may not draw its own when no touch brought the keys */
 </style>
 <div id="pend" aria-hidden="true"><p>what is this?</p><b></b><i></i></div>
 <div id="word" hidden><div id="wordB"><p>what is this?</p><input id="wordIn" type="text" placeholder=" " maxlength="24" enterkeyhint="done" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="what is this? one word"><i></i></div></div>
@@ -573,15 +574,15 @@ function celebrate(){
 /* ---- one word after each arrive (Kevin, Dec 31): typed, never asked for twice. What's typed is kept as it's typed, so leaving keeps it.
    The very first sit of all has its own ending, so it asks for none ---- */
 let asked=null,wordT=0;
-/* before the sit or after it (Kevin, Dec 31: "arrive's word could be before or after but I think let's try before first"). 'after' brings back the one after the bells.
+/* after the sit (Kevin, Jan 1: "arrive needs to have the word after"). 'before' brings back the one before it, tried in 5.02.
    Before: a touch on the circle opens the word; holding begins the sit, with a word or without. It's kept in J.pw until a sit has been sat, so one that's cancelled counts for nothing */
-const WORD='before';let satHere=false;
+const WORD='after';let satHere=false;
 const preOK=()=>FT&&WORD==='before'&&!!J.ever&&!!J.start&&!J.closed&&!one&&!sitting&&!veiled&&!ending&&!starting&&!satHere&&!FIRST()&&countToday()<SITS&&!paused();
 function pend(){const on=preOK(),el=$('pend'),d=key(today());if(J.pw&&J.pw.d!==d)delete J.pw;document.body.classList.toggle('pre',on);if(!on)return;const w=J.pw&&J.pw.w||'';el.classList.toggle('has',!!w);const b=el.querySelector('b');if(b.textContent!==w){b.textContent=w;b.style.fontSize='';const k=88/Math.max(88,b.scrollWidth);b.style.fontSize=(16*k).toFixed(1)+'px'}}
 function preWord(){J.pw=J.pw||{d:key(today())};document.body.classList.remove('pre');askWord(J.pw,()=>{if(J.pw&&!J.pw.w)delete J.pw;save();render()},1)}
 function askWord(e,then,now){const b=document.body.classList,el=$('word'),t=$('wordIn');asked={e,then};veiled=true;b.add('lit');
   try{const v=referentQuietRoom()||localStorage.getItem('referent-home-kr')||(matchMedia('(pointer:coarse)').matches?'253px':'');if(v)document.documentElement.style.setProperty('--krg',v)}catch(x){} /* where the keyboard will come to, as become keeps it, so nothing moves when it does */
-  t.value=e.w||'';asked.now=now;placeWord();el.className='';el.hidden=false;clearTimeout(wordT);wordT=setTimeout(()=>{void el.offsetWidth;b.add('asking');if(now||!matchMedia('(pointer:coarse)').matches)t.focus({preventScroll:true})},now?30:2400)} /* on a computer you can just type (Kevin, Dec 31); on a phone the keys wait for a touch */
+  t.value=e.w||'';asked.now=now;placeWord();el.className='';el.hidden=false;clearTimeout(wordT);wordT=setTimeout(()=>{void el.offsetWidth;b.add('asking');let q='';try{q=referentQuietRoom()}catch(x){}if(now||q||!matchMedia('(pointer:coarse)').matches)t.focus({preventScroll:true})},now?30:2400)} /* the app's own keys come by themselves (Kevin, Jan 1: "it needs the keyboard too"), and on a computer you can just type; only the phone's own keyboard, for those who chose it, waits for a touch */
 /* the circle stays where it is and grows as far as the keys leave room for; only if even a small one wouldn't clear them does it rise */
 function placeWord(){const d=document.documentElement.style,kr=parseFloat(d.getPropertyValue('--kr')||d.getPropertyValue('--krg'))||413,s=Math.max(1.15,Math.min(1.7,(kr-186)/54.4)),b=document.body.style;placeWord.s=s;b.setProperty('--ws',s.toFixed(3));b.setProperty('--wy',Math.min(0,kr-186-54.4*s).toFixed(1)+'px');fitWord()}
 new MutationObserver(()=>{if(asked)placeWord()}).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
@@ -589,8 +590,12 @@ function fitWord(){const t=$('wordIn'),c=fitWord.c=fitWord.c||document.createEle
 function endWord(now){if(!asked)return;const {e,then,now:pre}=asked,b=document.body.classList,el=$('word'),d=document.documentElement;asked=null;clearTimeout(wordT);
   try{const v=d.style.getPropertyValue('--kr');if(d.classList.contains('keys')&&v){if(!referentQuietRoom())localStorage.setItem('referent-home-kr',v);d.style.setProperty('--krg',v)}}catch(x){}
   $('wordIn').blur();if(now){b.remove('asking','lit');el.hidden=true;veiled=false;hideOne=false;render();return}
-  el.classList.add('said');const W=e.w&&!pre?1500:0; /* the word rests in the circle a moment, then goes, and the circle settles back */
-  wordT=setTimeout(()=>el.classList.add('off'),W);setTimeout(()=>b.remove('asking'),W+700);setTimeout(()=>{el.hidden=true;b.remove('lit');veiled=false;then()},W+(pre?2300:2700))}
+  el.classList.add('said');
+  if(!pre){ /* the circle dissolves where it is and the word is left on its own (Kevin, Jan 1); then it goes too, and arrive's sign comes back */
+    const go=e.w?4200:2100,out=e.w?1200:0;b.add('alone');wordT=setTimeout(()=>el.classList.add('off'),go);
+    setTimeout(()=>{el.hidden=true;b.add('back');b.remove('asking')},go+out+100);setTimeout(()=>{b.remove('alone','lit')},go+out+500);setTimeout(()=>{b.remove('back');veiled=false;then()},go+out+1900);return}
+  const W=0;
+  wordT=setTimeout(()=>el.classList.add('off'),W);setTimeout(()=>b.remove('asking'),W+700);setTimeout(()=>{el.hidden=true;b.remove('lit');veiled=false;then()},W+2300)}
 $('wordIn').addEventListener('input',()=>{if(!asked)return;const t=$('wordIn'),m=t.value.replace(/^\s+/,'').match(/^(\S*)(\s?)/),v=m[1]+m[2];if(t.value!==v)t.value=v;fitWord();if(m[1])asked.e.w=m[1];else delete asked.e.w;save()}); /* one word: nothing is taken after a space */
 $('wordIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();endWord()}});
 $('wordIn').addEventListener('blur',()=>setTimeout(()=>{if(asked&&!document.hidden&&top.document.hasFocus()&&document.activeElement!==$('wordIn'))endWord()},250)); /* the keyboard put away is done too; the phone put down isn't */
