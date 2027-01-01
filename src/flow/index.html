@@ -245,7 +245,7 @@ body.up #pbox{opacity:1}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/readings.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script><script src="../home/quietkeys.js"></script>
 <script>
-const VERSION='0.55';
+const VERSION='0.56';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -731,12 +731,12 @@ function rowTo(i){rowT=Date.now()+6000;
 let TR=null;
 const tracked=()=>!!TR&&referentTrack.playing()&&Math.abs(referentTrack.at()*1000-(Date.now()-TR))<2500;
 const quiet=()=>{TR=null;referentReadings.stop();try{referentTrack.stop()}catch(e){}};
-/* each practice has its own sound, as it begins and as it ends (Kevin, Jan 1: "the bell doesn't signify anything"): a click for open, a short bell for arrive,
+/* each practice has its own sound, as it begins and as it ends (Kevin, Jan 1: "the bell doesn't signify anything"): a click for open, a slow bell for arrive,
    2 for notice, 3 for know, a wooden knock for become, a soft chime for a reading, and the two full bells wonder has on its own page. The names are
    sittrack.js's. One long bell opens a flow and ends it. A word said aloud, naming what's next, would go in change(), between the two, and in tail(), after
    the ending sound: nothing is spoken until there are recordings */
-const SIG={arrive:['short'],notice:['short','short'],know:['short','short','short'],open:['click'],become:['knock','knock'],cup:['soft']};
-const GQ=QUICK?.1:1,STEP={short:.9,bell:1.8,knock:.34,click:.5,soft:1.2},REST={short:1.5,bell:3,knock:1.2,click:1,soft:2}; /* seconds from one to the next, and from the last to another practice's first */
+const SIG={arrive:['slow'],notice:['slow','slow'],know:['slow','slow','slow'],open:['click'],become:['knock','knock'],cup:['soft']};
+const GQ=QUICK?.1:1,STEP={slow:2.4,bell:1.8,knock:.34,click:.5,soft:1.2},REST={slow:4,bell:3,knock:1.2,click:1,soft:2}; /* seconds from one to the next, and from the last to another practice's first */
 const sig=(n,at=0)=>(SIG[n]||['bell','bell']).map((k,i)=>[at+i*STEP[k]*GQ,k]);
 const change=(a,b,at=0)=>{const x=sig(a,at),[t,k]=x[x.length-1];return [...x,...sig(b,t+REST[k]*GQ)]};
 const closes=()=>{const D=R.only!=null&&dayOn(R.f);return !D||nextJ({...D,done:{...D.done,[R.only]:1}},blocks(FLOWS[R.f],D.size,D.tog).b.length)<0}; /* through the day, only its last practice ends the flow */

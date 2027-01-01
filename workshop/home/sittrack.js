@@ -18,10 +18,10 @@ const keep=[];let el=null,cur=null,on=false,no=null; /* the last few files, newe
 const BELL=[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]],SOFT=[[1176,.16,1.6],[2352,.04,2.6]],made=new Map();
 /* each: how long in seconds, its attack, and its partials: [pitch, loudness, seconds to fade] */
 const SOUND={bell:BELL,soft:SOFT,
-  short:{len:1.9,up:.008,p:[[392,.3,1.8],[784,.12,1.2],[1176,.06,.8]]}, /* the same bell, cut short */
+  slow:{len:11,up:.012,p:[[392,.27,16],[392.6,.07,15],[784,.1,10],[1176,.045,5]]}, /* long, and slow to fade (Kevin, Jan 1) */
   click:{len:.12,up:.001,p:[[1640,.5,.07],[2510,.3,.045],[4100,.16,.02]]},
   knock:{len:.5,up:.002,p:[[330,.5,.42],[655,.22,.24],[1240,.14,.09]]}, /* hollow, as a wooden bell is */
-  long:{len:9.5,up:.02,p:[[196,.2,9.4],[197.1,.1,9],[392,.2,8],[540,.12,6],[1058,.05,3.5]]}};
+  long:{len:14,up:.02,p:[[196,.2,20],[196.6,.1,19],[392,.2,16],[540,.12,10],[1058,.05,5]]}};
 /* the same bell and chime as the page's: sine partials, a soft attack, a long fall */
 function strike(P){if(made.has(P))return made.get(P);
   if(P.p){const a=new Float32Array(Math.round(P.len*RATE));for(let i=0;i<a.length;i++){const t=i/RATE;for(const [f,g,T] of P.p)a[i]+=g*(t<P.up?t/P.up:t>=T?0:Math.pow(.0001,(t-P.up)/(T-P.up)))*Math.sin(2*Math.PI*f*t)}made.set(P,a);return a}

@@ -1,5 +1,5 @@
 // check-bells (Dec 25): what sounds, and when. On its own, 2 bells begin and end a practice, 1 soft chime (c) marks a switch inside it. In a flow (Jan 1)
-// each practice has its own, as it begins and as it ends: k a click (open), s a short bell (arrive; ss notice, sss know), w a knock (become ww), b a full bell
+// each practice has its own, as it begins and as it ends: k a click (open), s a slow bell (arrive; ss notice, sss know), w a knock (become ww), b a full bell
 // (wonder bb), c the soft chime (a reading), and L, one long bell, for the whole flow. 2 is a real practice's own bells inside a flow. It also checks that no bell is still to come when a voice recording starts.
 // It listens to what the page asks the audio to play, so it can't say how it sounds on a real phone. With the site served on :8765:
 //   python3 -m http.server 8765 &  node tools/check-bells.js [copy] [only]
@@ -14,7 +14,7 @@ const init=()=>{const T=top;try{T.__b=T.__b||[]}catch(e){return}
     v.load=function(ms,o){load=[ms,o];return L.call(this,ms,o)};
     v.start=function(at,f){const ok=s.call(this,at,f),z=Date.now()-(at||0)*1000,o=load[1];if(ok&&o&&(o.at||o.ev)){live=[...(o.ev||[]).map(([t,k])=>({k:KEY[k],own:1,t:z+t*1000})),...(o.soft||[]).map(t=>({k:'c',t:z+t*1000})),...(o.at||[]).map(t=>({k:'b',t:z+load[0]+t*1000}))].filter(y=>y.t>=Date.now()-60).map(y=>({...y,made:y.t,tr:1}));T.__b.push(...live)}return ok};
     v.stop=function(){live.forEach(y=>{if(y.t>Date.now())y.k='hush'});live=[];return x.call(this)}}});
-  const KEY={short:'s',click:'k',knock:'w',bell:'b',long:'L',soft:'c'};
+  const KEY={slow:'s',click:'k',knock:'w',bell:'b',long:'L',soft:'c'};
   const sb=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(at){const k=this.buffer&&this.buffer.snd;if(k){const t=Date.now()+Math.max(0,(at||0)-this.context.currentTime)*1000;T.__b.push({k:KEY[k],own:1,made:t,t})}return sb.apply(this,arguments)};
   const h=AudioParam.prototype.setTargetAtTime;AudioParam.prototype.setTargetAtTime=function(...a){T.__b.push({k:'hush',t:Date.now()});return h.apply(this,a)};
   if(window.MediaRecorder){const r=MediaRecorder.prototype.start;MediaRecorder.prototype.start=function(...a){T.__b.push({k:'rec',t:Date.now()});return r.apply(this,a)}}};
