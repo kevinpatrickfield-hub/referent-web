@@ -1,7 +1,7 @@
 /* make a flow (Kevin, Dec 26: "I just wonder how you create a new box"). The page after the last flow is a dashed box with a plus: touch it and
    the signs open; touch a sign and it's in the chain, and the dashed box is last again. Every flow's page also has change: on one of ours it
    makes a copy, so ours stays as it is, and on your own it changes that one. Everything is kept as it's made; done goes to the flow's own page.
-   A reading is as long as it is; you choose which.
+   A reading is as long as it is; you choose which from a list (Kevin, Jan 1).
    Arrive, become, know and open can be longer or shorter. A wonder added here is always 30 minutes (Kevin, Dec 26); you choose which.
    How flows are kept, and how they run, is in index.html (st.mine, mineIn) */
 const MK_SIGNS=[['arrive',3],['become',7],['notice',3,{k:3}],['know',20],['wonder',30,{w:'name',ft:1}],['open',5],['cup',0,{r:'attar'}]]; /* the six and the cup, a reading (Kevin, Dec 31), and how long each is when it's added */
@@ -25,7 +25,7 @@ function mkKeep(){if(!D.b.length)return;
   const r=st.mine.find(r=>r.id===D.id);r.n=nameFree(D.n.trim()||'mine',D.id);if(D.src!=null&&D.n===FLOWS[D.src].n)$('mkN').value=D.n=r.n; /* now it's a copy: wave becomes wave 2 */r.two=D.two?1:0;r.b=D.b.map(x=>[...x]);mineIn(r);st.cur=D.id;save()}
 function mkDrop(id){st.mine=st.mine.filter(r=>r.id!==id);const k=ORDER.indexOf(id);if(k>=0)ORDER.splice(k,1);delete FLOWS[id];delete st.pick[id];
   if(st.arm&&st.arm.f===id)st.arm=null;if(st.day&&st.day.f===id)st.day=null;if(st.cur===id)st.cur=ORDER[Math.min(k,ORDER.length-1)];save()}
-function makeDone(){if(!D)return;$('mkN').blur();if(D.id!=null&&!D.b.length)mkDrop(D.id);const none=D.id==null&&!D.b.length;D=null;on_=null;
+function makeDone(){if(!D)return;if(rdThen){rdShut();return} /* with the readings open, done only closes them */$('mkN').blur();if(D.id!=null&&!D.b.length)mkDrop(D.id);const none=D.id==null&&!D.b.length;D=null;on_=null;
   if(none)show('last');else{room();show('page');countdown()}}
 /* ---- the page. o: where everything goes, from the room there is; nothing moves when the choices below change */
 const px=v=>v.toFixed(1)+'px';
@@ -59,21 +59,26 @@ function mkOpts(o){const O=$('mkO'),i=D.b.findIndex(x=>x.u===on_),x=D.b[i];let h
   else if(x){k='b'+x.u;const won=x[0]==='wonder'||x[0]==='witness',W=won?(D.two?MK_TWO:MK_WON):[];
     if(won)h=`<div class="ro wh_">${(W.includes(x[2].w)?W:[...W,x[2].w]).map(w=>`<button data-w="${w}" class="${w===x[2].w?'on':''}"><span>${w}</span></button>`).join('')}</div>`; /* one from an older flow that isn't offered any more, dissolve's gaze or echo, stays until it's changed */
     else if(x[0]==='notice')h='<div class="ro len"></div>';
-    else if(x[0]==='cup')h=`<div class="ro rd_"><button data-r="-1" aria-label="the reading before">‹</button><span>${esc(referentReadings.get(x[2].r).t)}</span><button data-r="1" aria-label="the next reading">›</button></div>`;
+    else if(x[0]==='cup')h=`<div class="ro wd rd_"><button data-rl="1" aria-label="${esc(referentReadings.get(x[2].r).t)}. choose another reading"><span>${esc(referentReadings.get(x[2].r).t)}</span></button></div>`;
     else h=`<div class="ro len"><button data-m="-1" aria-label="shorter"${x[1]<=MK_MIN[0]?' disabled':''}>−</button><span>${x[1]}m</span><button data-m="1" aria-label="longer"${x[1]>=MK_MIN[MK_MIN.length-1]?' disabled':''}>+</button></div>`;
     if(x[0]==='become')h=`<div class="ro wd"><button data-wd="1" aria-label="${esc(doing(x))}. change what you do"><span>${esc(doing(x))}</span></button></div>`+h;
     h+=`<div class="ro ac"><button data-go="-1" aria-label="earlier"${i?'':' disabled'}>${ARW(-1)}</button><button data-go="1" aria-label="later"${i<D.b.length-1?'':' disabled'}>${ARW(1)}</button><button class="rm" data-rm="1">remove</button></div>`}
   else if(on_==='del'){k='del';h='<div class="ro ac"><button data-yes="1" style="color:var(--ink)">delete it</button><button class="rm" data-keep="1">keep it</button></div>'}
   else if(D.id!=null){k='none';h='<div class="ro ac"><button data-del="1">delete</button></div>'}
   O.innerHTML=h;const was=O.dataset.k;O.dataset.k=k;O.classList.toggle('in',was!==k)}
+/* the readings, to choose one: the whole page is the list. Touch beside it and nothing changes. rdAsk(the one it is now, then) */
+let rdThen=null;$('make').insertAdjacentHTML('beforeend','<div id="mkR" role="dialog" aria-label="readings"></div>');
+function rdAsk(r,then){rdThen=then;$('mkR').innerHTML=referentReadings.LIST.map(x=>`<button data-id="${x.id}"${x.id===r?' class="on" aria-current="true"':''}><span><b>${esc(x.t)}</b><i>#${x.n} · ${esc(x.by)}</i></span><i>${referentReadings.mins(x.id)}m</i></button>`).join('');$('make').classList.add('rl_')}
+const rdShut=()=>{rdThen=null;$('make').classList.remove('rl_')};
+$('mkR').onclick=e=>{const b=e.target.closest('button'),f=rdThen;rdShut();if(b&&f&&D)f(b.dataset.id)};
 const mkBlur=()=>{if(document.activeElement===$('mkN'))$('mkN').blur()};
 $('mkO').onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled||!D)return;const d=t.dataset,i=D.b.findIndex(x=>x.u===on_),x=D.b[i];mkBlur();
-  if(d.add){if(D.b.length>=MAXB)return;const [n,m,q]=MK_SIGNS[+d.add],b=uid_([n,m,{...(q||{})}]);if(n==='cup'){const had=D.b.filter(y=>y[0]==='cup').map(y=>y[2].r);b[2].r=(referentReadings.LIST.find(y=>!had.includes(y.id))||referentReadings.LIST[0]).id;b[1]=referentReadings.mins(b[2].r)}if(n==='wonder'&&D.two)b[2]={w:'speak'};D.b.push(b);on_=b.u}
+  if(d.add){if(D.b.length>=MAXB)return;const [n,m,q]=MK_SIGNS[+d.add],b=uid_([n,m,{...(q||{})}]);if(n==='cup'){rdAsk('',r=>{if(D.b.length>=MAXB)return;b[2].r=r;b[1]=referentReadings.mins(r);D.b.push(b);on_=b.u;mkKeep();mkDraw()});return}if(n==='wonder'&&D.two)b[2]={w:'speak'};D.b.push(b);on_=b.u}
   else if(d.wd){wdAsk(doing(x),w=>{if(!D)return;if(w)x[2].lab=w;else delete x[2].lab;
     if(D.id==null&&D.src!=null){const p=pick(D.src);(p.wd=p.wd||{})[D.b.filter(y=>y[0]==='become').indexOf(x)]=w;save()} /* only a word: it's kept with the flow itself, and no copy is made */
     else mkKeep();mkDraw()});return}
   else if(d.w){if(d.w!==x[2].w){x[2]=D.two?{w:d.w}:{w:d.w,ft:1};x[1]=30}}
-  else if(d.r){const L=referentReadings.LIST,k=L.findIndex(y=>y.id===x[2].r);x[2].r=L[(k+ +d.r+L.length)%L.length].id;x[1]=referentReadings.mins(x[2].r)}
+  else if(d.rl){rdAsk(x[2].r,r=>{x[2].r=r;x[1]=referentReadings.mins(r);mkKeep();mkDraw()});return}
   else if(d.m)x[1]=+d.m>0?MK_MIN.find(v=>v>x[1])||x[1]:[...MK_MIN].reverse().find(v=>v<x[1])||x[1];
   else if(d.go){const j=i+ +d.go;if(j<0||j>=D.b.length)return;D.b.splice(i,1);D.b.splice(j,0,x)}
   else if(d.rm){D.b.splice(i,1);on_=D.b.length?null:'add'}

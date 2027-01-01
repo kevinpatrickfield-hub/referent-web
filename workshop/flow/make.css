@@ -44,4 +44,6 @@ body.making #name{color:var(--ink);font-size:16px}
 #mkO .ac{gap:6px;margin-top:6px}#mkO .ac button{padding:0 12px}#mkO .ac svg{width:20px;height:14px}#mkO .ac button:disabled{opacity:.3}
 #mkO .ac .rm{margin-left:14px}
 @media (prefers-reduced-motion:reduce){.bx,.bx.add,#mkL span{transition:none}.bx.new,#mkO.in>*{animation:none}}
-#mkO .rd_{color:var(--ink);font-size:17px}#mkO .rd_ span{width:236px;text-align:center;white-space:nowrap}#mkO .rd_ button{width:48px;font-size:28px;font-weight:300;color:#c9b698}
+#mkR{position:absolute;left:0;right:0;top:var(--st,0px);bottom:calc(var(--sb,0px) + 54px);display:none;flex-direction:column;justify-content:center;padding:0 38px}#make.rl_ #mkR{display:flex;animation:bxin .4s ease both}#make.rl_>:not(#mkR){visibility:hidden}
+#mkR button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;padding:min(14px,1.7vh) 0;background:none;border:0;font:inherit;text-align:left;cursor:pointer}#mkR b{display:block;font-weight:400;font-size:18px;color:#c9b698}#mkR .on b{color:var(--ink)}#mkR i{font-style:normal;font-size:13.5px;line-height:1.8;color:#95866e;white-space:nowrap}
+@media(max-width:350px){#mkR{padding:0 26px}#mkR b{font-size:16px}#mkR i{font-size:12.5px}}

@@ -245,7 +245,7 @@ body.up #pbox{opacity:1}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="sounds.js"></script><script src="../home/readings.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script><script src="../home/quietkeys.js"></script>
 <script>
-const VERSION='0.56';
+const VERSION='0.58';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -322,7 +322,7 @@ function seqFit(){const r=$('rseq'),pb=$('pbox');waveUp();r.style.translate='';i
 /* what you do in a become (Kevin, Dec 29): "tend", their English for samu, or something particular, such as tea. It's given where the flow is
    written (lab, or the flow's bn), or typed under change and kept: wd, from st.pick[i].wd, by which become it is. Empty is tend */
 const TEND='tend',doing=(x,lab)=>{const o=x[2]||{};return o.wd!=null?o.wd||TEND:o.lab||(lab==='wander'?lab:TEND)};
-const reader=x=>referentReadings.get(x[2]&&x[2].r).by; /* a reading, by whose words it is */
+const reader=x=>referentReadings.tag(x[2]&&x[2].r); /* a reading, by its number: WotM #3 (Kevin, Jan 1) */
 const cellName=(x,lab)=>x[0]==='become'?esc(doing(x,lab)):(x[0]==='wonder'||x[0]==='witness')&&lab&&lab!==x[0]?esc(lab):x[0]==='cup'?esc(reader(x)):''; /* which wonder it is, in small letters under the dots (Kevin, Dec 24: a name, not a new sign); other signs get none, but become has what you do in it */
 const said=(x,lab)=>{const w=cellName(x,lab);return x[0]+(w?', '+w:'')}; /* the whole of it, read aloud */
 addEventListener('resize',()=>requestAnimationFrame(()=>seqFit()));
