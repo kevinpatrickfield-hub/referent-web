@@ -543,7 +543,7 @@ function beginSit(){
 function ftSay(a,b,ms){const l=$('ftLine');if(!l)return;l.innerHTML=a+(b?'<small>'+b+'</small>':'');l.classList.add('on');clearTimeout(ftSay.t);if(ms!==0)ftSay.t=setTimeout(()=>l.classList.remove('on'),ms||4200)}
 function cancelSit(){referentTrack.stop();clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;save();wake(false);setHold(0);render()}
 function finish(at){
-  clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;wake(false);releaseHold(1400);
+  clearInterval(timer);sitting=false;delete J.sitT0;delete J.sitDur;wake(false);releaseHold(1400);try{parent.referentTotal.add('arrive',MINS,+at)}catch(e){}
   if(!J.start){J.start=key(today());J.closed=false}
   const kd=key(today()),m=at.getHours()*60+at.getMinutes();
   const talk=one;one=false;const adds=!talk||countToday()<SITS;if(adds)(J.sits[kd]=J.sits[kd]||[]).push(m);if(adds&&FT){(J.log=J.log||[]).push({d:kd,m,...(J.pw&&J.pw.d===kd&&J.pw.w?{w:J.pw.w}:{})});delete J.pw}satHere=true; /* every arrive on its own real day, for its week: J.sits closes up when a day is missed */J.ever=true;save();const fs=FIRST();if(!referentTrack.playing())rings(fs===1?1:2);buzz(400);if(fs===1)firstEnd(); /* the track rings it, if it's playing */if(talk){setTimeout(()=>{if(!sitting)referentTrack.stop()},4600);try{parent.referentCupSat()}catch(e){}}else if(fs===1)ringThree();else if(!J.quick)ringUntilTouched(); /* before a talk they ring once through */
