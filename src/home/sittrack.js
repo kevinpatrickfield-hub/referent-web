@@ -6,7 +6,9 @@
    referentTrack.prime(ms): on the touch, as iPhone requires: load it and play-pause it, so it may start later by itself.
    referentTrack.start(at,fail): from the beginning, or from at seconds; fail is called if the phone refuses. stop(). playing().
    In a flow (Dec 26) first can say more: {at:[seconds after the end, a bell each], soft:[seconds from the start, a soft chime each], pad:silence after}.
-   load(ms,first): set it without playing, when start follows in the same tap. */
+   load(ms,first): set it without playing, when start follows in the same tap.
+   A flow's practices each have a sound of their own (Kevin, Jan 1): {ev:[[seconds from the start, its name in SOUND],...], pad}. sound(name): the same one,
+   for the page to play. A recording can take a name's place here later. */
 (function(){
 const RATE=11025,QUIET=new Int16Array(RATE*30);
 /* when the bells ring, in seconds after the time is up, as the page does when awake: two (Kevin, Dec 25), then the two again every 10 seconds, for a minute.
@@ -14,14 +16,23 @@ const RATE=11025,QUIET=new Int16Array(RATE*30);
 const AT=first=>first?Array.from({length:21},(_,i)=>i*3):Array.from({length:12},(_,i)=>(i>>1)*10+(i%2)*1.8);
 const keep=[];let el=null,cur=null,on=false,no=null; /* the last few files, newest last */
 const BELL=[[392,.55,1.1],[784,.18,1.8],[1176,.08,2.6]],SOFT=[[1176,.16,1.6],[2352,.04,2.6]],made=new Map();
+/* each: how long in seconds, its attack, and its partials: [pitch, loudness, seconds to fade] */
+const SOUND={bell:BELL,soft:SOFT,
+  short:{len:1.9,up:.008,p:[[392,.3,1.8],[784,.12,1.2],[1176,.06,.8]]}, /* the same bell, cut short */
+  click:{len:.12,up:.001,p:[[1640,.5,.07],[2510,.3,.045],[4100,.16,.02]]},
+  knock:{len:.5,up:.002,p:[[330,.5,.42],[655,.22,.24],[1240,.14,.09]]}, /* hollow, as a wooden bell is */
+  long:{len:9.5,up:.02,p:[[196,.2,9.4],[197.1,.1,9],[392,.2,8],[540,.12,6],[1058,.05,3.5]]}};
 /* the same bell and chime as the page's: sine partials, a soft attack, a long fall */
-function strike(P){if(made.has(P))return made.get(P);const soft=P===SOFT,len=Math.round((soft?2.5:4.6)*RATE),up=soft?.01:.015,a=new Float32Array(len);
+function strike(P){if(made.has(P))return made.get(P);
+  if(P.p){const a=new Float32Array(Math.round(P.len*RATE));for(let i=0;i<a.length;i++){const t=i/RATE;for(const [f,g,T] of P.p)a[i]+=g*(t<P.up?t/P.up:t>=T?0:Math.pow(.0001,(t-P.up)/(T-P.up)))*Math.sin(2*Math.PI*f*t)}made.set(P,a);return a}
+  const soft=P===SOFT,len=Math.round((soft?2.5:4.6)*RATE),up=soft?.01:.015,a=new Float32Array(len);
   for(let i=0;i<len;i++){const t=i/RATE;let v=0;for(const [f,g,d] of P){const T=soft?2.4/d:4.5/d*1.2,env=t<up?t/up:t>=T?0:Math.pow(.0001,(t-up)/(T-up));v+=g*.5*env*Math.sin(2*Math.PI*f*t)}a[i]=v}
   made.set(P,a);return a}
 /* only where something sounds is worked out; the rest is silence, so an hour is as quick to make as a minute, and as light until it's a file */
-function make(ms,first){const o=first&&first.at?first:{at:AT(first)},key=ms+JSON.stringify(o),had=keep.find(k=>k[0]===key);if(had)return had[1];
-  const n0=Math.round(ms/1000*RATE),n=n0+Math.round((o.at[o.at.length-1]+4.8+(o.pad||0))*RATE),
-    all=[...(o.soft||[]).map(t=>[Math.round(t*RATE),SOFT]),...o.at.map(t=>[n0+Math.round(t*RATE),BELL])].sort((a,b)=>a[0]-b[0]);
+function make(ms,first){const o=first&&(first.at||first.ev)?first:{at:AT(first)},key=ms+JSON.stringify(o),had=keep.find(k=>k[0]===key);if(had)return had[1];
+  const n0=Math.round(ms/1000*RATE),at0=o.at||[],ev=(o.ev||[]).map(([t,k])=>[Math.round(t*RATE),SOUND[k]]),
+    n=Math.max(at0.length?n0+Math.round((at0[at0.length-1]+4.8)*RATE):n0,...ev.map(([t,P])=>t+strike(P).length))+Math.round((o.pad||0)*RATE),
+    all=[...ev,...(o.soft||[]).map(t=>[Math.round(t*RATE),SOFT]),...at0.map(t=>[n0+Math.round(t*RATE),BELL])].sort((a,b)=>a[0]-b[0]);
   const buf=new ArrayBuffer(44),v=new DataView(buf),s=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   s(0,'RIFF');v.setUint32(4,36+2*n,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
   v.setUint32(24,RATE,true);v.setUint32(28,2*RATE,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,2*n,true);
@@ -37,7 +48,7 @@ function make(ms,first){const o=first&&first.at?first:{at:AT(first)},key=ms+JSON
   return u}
 function media(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:'referent',artist:'a sit'})}catch(e){}}
-window.referentTrack={
+window.referentTrack={RATE,sound:k=>strike(SOUND[k]),
   prepare(ms,first){const go=()=>{try{make(ms,first)}catch(e){}};setTimeout(go,2500)}, /* after the page has come in, so it never catches a fade */
   load(ms,first){media();if(!el){el=document.createElement('audio');el.setAttribute('playsinline','');el.preload='auto';el.addEventListener('ended',()=>{on=false});document.body.appendChild(el)}
     const u=make(ms,first);if(cur!==u){el.src=u;cur=u}},
