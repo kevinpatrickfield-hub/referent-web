@@ -42,13 +42,17 @@ const log=[F(5,'wave',68,14),A(5,9),A(4,21),F(3,'clear',90,21),A(3,9),F(1,'wave'
 if(ONLY!=='counts')await Promise.all(['iPhone 13','iPhone SE'].map(async D=>{let s,f;const tag=D.replace(/\W/g,'');
   s=await app({[T]:{from,log}},{d:D});await s.go('orient');f=s.f(/orient\.html/);await s.shot(tag+'-1-list');say(await f.evaluate(()=>document.getElementById('tot').textContent)==='4h 49m',D+': the sum is on origin’s list');
   await f.click('#tot');await s.w(800);await s.shot(tag+'-2-page');const fits=()=>s.p.evaluate(()=>{const i=document.querySelector('#tot .in');return i.scrollHeight<=i.clientHeight+1&&i.scrollWidth<=i.clientWidth+1});say(await fits(),D+': the page fits');
-  await s.p.click('#tot [data-a=set]');await s.w(200);await s.shot(tag+'-3-set');for(let i=0;i<2;i++)await s.p.click('#tot [data-f=n][data-by="1"]');for(let i=0;i<2;i++)await s.p.click('#tot [data-f=n][data-by="-1"]');await s.p.click('#tot [data-a=begin]');
-  say((g=>g.k==='hours'&&g.n===10&&g.d===10)((await s.T()).goal),D+': 10 hours in 10 days is set');
-  await s.p.evaluate(([T,from])=>{const j=JSON.parse(localStorage.getItem(T));j.goal.from=from;localStorage.setItem(T,JSON.stringify(j))},[T,from]);await s.p.click('#tot [data-x]');await s.w(700);await f.click('#tot');await s.w(700);await s.shot(tag+'-4-hours');
-  say(await fits()&&/5h 11m to go/.test(await s.p.textContent('#tot .in')),D+': 5h 11m to go, and it fits',await s.p.textContent('#tot .in'));
-  await s.p.click('#tot [data-a=let]');say(!!(await s.T()).goal,D+': one touch doesn’t let it go');await s.p.click('#tot [data-a=let]');say(!(await s.T()).goal,D+': the second does');
-  await s.p.click('#tot [data-a=set]');await s.p.click('#tot [data-k=sundays]');await s.shot(tag+'-5-setSundays');await s.p.click('#tot [data-a=begin]');
-  await s.p.evaluate(T=>{const j=JSON.parse(localStorage.getItem(T)),q=new Date();q.setHours(12,0,0,0);q.setDate(q.getDate()-q.getDay()-7);const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};j.goal.from=day(q);
-    j.log=j.log.filter(x=>!x.f||new Date(x.t).getDay());j.log.push({t:+q,k:'<b>clear',m:45,b:20,f:1,w:1},{t:+q+1,k:'short',m:20,b:0,f:1,w:1},{t:+q+6048e5,k:'left',m:90,b:0,f:1});localStorage.setItem(T,JSON.stringify(j))},T);
-  await s.p.click('#tot [data-x]');await s.w(700);await f.click('#tot');await s.w(700);await s.shot(tag+'-6-sundays');const t=await s.p.textContent('#tot .in');say(/^1 of 4/.test(t)&&t.includes('<b>clear')&&await fits(),D+': a whole flow of an hour counts for its Sunday; a short one and one left early don’t',t);await s.c.close()}));
+  await s.p.click('#tot [data-a=set]');await s.w(200);await s.shot(tag+'-3-set');await s.p.click('#tot [data-f=n][data-by="1"]');await s.p.click('#tot [data-f=n][data-by="-1"]');await s.p.click('#tot [data-a=begin]');
+  say((g=>g.k==='hours'&&g.n===2&&g.d===7)((await s.T()).goal),D+': the hours goal starts at 2 hours in 7 days');
+  const set=async fn=>{await s.p.evaluate(([T,c])=>{const j=JSON.parse(localStorage.getItem(T));eval(c);localStorage.setItem(T,JSON.stringify(j))},[T,fn]);for(let i=0;i<2&&await s.p.$('#tot.on');i++){await s.p.click('#tot [data-x]');await s.w(700)}await f.click('#tot');await s.w(700)},text=()=>s.p.textContent('#tot .in');
+  await set(`j.goal.from='${from}';j.goal.n=6`);await s.shot(tag+'-4-hours');say(await fits()&&/1h 11m to go/.test(await text()),D+': 1h 11m to go of 6 hours, and it fits',await text());
+  await s.p.click('#tot [data-a=sun]');await s.w(200);await s.shot(tag+'-5-setSundays');say(await fits()&&/one long flow each Sunday.*for 4 Sundays.*Long is an hour or more/.test(await text()),D+': the Sundays goal says what it is',await text());await s.p.click('#tot [data-a=begin]');
+  say((j=>j.goal.n===6&&j.sun.n===4&&j.sun.h===1)(await s.T()),D+': both goals at once',await s.T());
+  /* a goal set in 5.08, when there was only one, is kept */
+  const q=new Date();q.setHours(12,0,0,0);q.setDate(q.getDate()-q.getDay()-7);const S0=+q;
+  await set(`const was=j.goal;delete j.sun;j.goal={k:'sundays',n:4,h:1,from:'${ymd(S0)}'};j.log=j.log.filter(x=>!x.f||new Date(x.t).getDay());j.log.push({t:${S0},k:'clear <b>',m:45,b:20,f:1,w:1},{t:${S0+1},k:'short',m:20,b:0,f:1,w:1},{t:${S0+6048e5},k:'left',m:90,b:0,f:1})`);
+  say(/1 of 4/.test(await text())&&/set a goal/.test(await text()),D+': a Sundays goal from before is kept, as its own',await text());await s.shot(tag+'-6-page');
+  await s.p.click('#tot [data-a=sun]');await s.w(200);const t=await text();await s.p.evaluate(()=>{const e=[...document.querySelectorAll('#tot .sn span')].find(e=>e.textContent);if(e)e.textContent='clear'});await s.shot(tag+'-7-sundays');say(/^1 of 4/.test(t)&&t.includes('clear <b>')&&await fits(),D+': a whole flow of an hour counts for its Sunday; a short one and one left early don’t',t);
+  await s.p.click('#tot [data-a=let]');say(/1 of 4/.test(await text()),D+': one touch doesn’t let it go');await s.p.click('#tot [data-a=let]');say(!(await s.T()).sun&&/set a goal/.test(await text()),D+': the second does');
+  await set(`j.goal={k:'hours',n:10,d:10,from:'${from}'}`);say(/of 10 hours, day 6 of 10/.test(await text()),D+': an hours goal from before is kept',await text());await s.c.close()}));
 await b.close();console.log(bad?bad+' failed':'all ok');process.exit(bad?1:0)})()
