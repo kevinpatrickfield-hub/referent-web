@@ -37,7 +37,7 @@ Written, name takes a word or two at a time, and each line dissolves as it's sen
 
 In notice, iPhone can hand over a camera or a microphone that says it's on and sends nothing. The page watches for that and opens it again by itself. `node tools/check-notice.js` checks it, with the faults made up.
 
-The workshop copy adds up all practice, in flows and on its own, with a page for following two goals, hours in some days and a long flow each Sunday (`src/home/total.js`). It counts from the day it first ran, keeps breaks in a flow apart, and stays on the phone. The field copy has none of it. `node tools/check-total.js` checks it, with the site served on :8765.
+The workshop copy adds up all practice, in flows and on its own, with a page for following one of 3 preset goals (`src/home/total.js`). It counts from the day it first ran, keeps breaks in a flow apart, and stays on the phone. The field copy has none of it. `node tools/check-total.js` checks it, with the site served on :8765.
 
 In the field test, each finished week of arrive, become, notice and know comes back once, after the practice (`src/home/gallery.js`; how a week is drawn, `weeks.js`), and all four together after know's week. `node tools/check-gallery.js` checks it, with the site served on :8765.
 
