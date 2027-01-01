@@ -42,13 +42,18 @@ const log=[F(5,'wave',68,14),A(5,9),A(4,21),F(3,'clear',90,21),A(3,9),F(1,'wave'
 if(ONLY!=='counts')await Promise.all(['iPhone 13','iPhone SE'].map(async D=>{let s,f;const tag=D.replace(/\W/g,'');
   s=await app({[T]:{from,log}},{d:D});await s.go('orient');f=s.f(/orient\.html/);await s.shot(tag+'-1-list');say(await f.evaluate(()=>document.getElementById('tot').textContent)==='4h 49m',D+': the sum is on origin’s list');
   await f.click('#tot');await s.w(800);await s.shot(tag+'-2-page');const fits=()=>s.p.evaluate(()=>{const i=document.querySelector('#tot .in');return i.scrollHeight<=i.clientHeight+1&&i.scrollWidth<=i.clientWidth+1});say(await fits(),D+': the page fits');
-  await s.p.click('#tot [data-a=set]');await s.w(200);await s.shot(tag+'-3-set');for(let i=0;i<2;i++)await s.p.click('#tot [data-f=n][data-by="1"]');for(let i=0;i<2;i++)await s.p.click('#tot [data-f=n][data-by="-1"]');await s.p.click('#tot [data-a=begin]');
-  say((g=>g.k==='hours'&&g.n===10&&g.d===10)((await s.T()).goal),D+': 10 hours in 10 days is set');
-  await s.p.evaluate(([T,from])=>{const j=JSON.parse(localStorage.getItem(T));j.goal.from=from;localStorage.setItem(T,JSON.stringify(j))},[T,from]);await s.p.click('#tot [data-x]');await s.w(700);await f.click('#tot');await s.w(700);await s.shot(tag+'-4-hours');
-  say(await fits()&&/5h 11m to go/.test(await s.p.textContent('#tot .in')),D+': 5h 11m to go, and it fits',await s.p.textContent('#tot .in'));
-  await s.p.click('#tot [data-a=let]');say(!!(await s.T()).goal,D+': one touch doesn’t let it go');await s.p.click('#tot [data-a=let]');say(!(await s.T()).goal,D+': the second does');
-  await s.p.click('#tot [data-a=set]');await s.p.click('#tot [data-k=sundays]');await s.shot(tag+'-5-setSundays');await s.p.click('#tot [data-a=begin]');
-  await s.p.evaluate(T=>{const j=JSON.parse(localStorage.getItem(T)),q=new Date();q.setHours(12,0,0,0);q.setDate(q.getDate()-q.getDay()-7);const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};j.goal.from=day(q);
-    j.log=j.log.filter(x=>!x.f||new Date(x.t).getDay());j.log.push({t:+q,k:'<b>clear',m:45,b:20,f:1,w:1},{t:+q+1,k:'short',m:20,b:0,f:1,w:1},{t:+q+6048e5,k:'left',m:90,b:0,f:1});localStorage.setItem(T,JSON.stringify(j))},T);
-  await s.p.click('#tot [data-x]');await s.w(700);await f.click('#tot');await s.w(700);await s.shot(tag+'-6-sundays');const t=await s.p.textContent('#tot .in');say(/^1 of 4/.test(t)&&t.includes('<b>clear')&&await fits(),D+': a whole flow of an hour counts for its Sunday; a short one and one left early don’t',t);await s.c.close()}));
+  const text=()=>s.p.textContent('#tot .ft'),pick=async p=>{await s.p.click(`#tot [data-p=${p}]`);await s.w(150)},off=n=>ymd(d(n,12)),
+    set=async(goal,L,more)=>{await s.p.evaluate(([T,j])=>localStorage.setItem(T,JSON.stringify(j)),[T,{from:off(60),log:L,goal,...more}]);await s.p.click('#tot [data-x]');await s.w(700);await f.click('#tot');await s.w(700)};
+  await pick('hours');let j=await s.T();say(j.goal.p==='hours'&&j.goal.from===off(0)&&/15m, day 1 of 7/.test(await text()),D+': one touch follows a goal, and today is its first day',await text());
+  await pick('flow');await pick('hours');say((await s.T()).goal.p==='hours',D+': one at a time');await pick('hours');say(!(await s.T()).goal&&(await s.T()).log.length===log.length,D+': touched again it rests, and the practice stays');
+  const H=(n,m)=>({t:d(n,0),k:'know',m}),W=(n,m=68,b=14,w=1)=>({t:d(n,1),k:'wave',m,b,f:1,w});
+  await set({p:'hours',from:off(16)},[H(16,125),H(9,60),H(8,65),H(1,72)]);await s.shot(tag+'-3-hours');say(/2 in a row/.test(await text())&&/1h 12m, day 3 of 7/.test(await text())&&await fits(),D+': 2 hours in 7 days, twice in a row, and it fits',await text());
+  await set({p:'hours',from:off(16)},[H(16,125),H(9,60),H(1,125)]);say(!/in a row/.test(await text())&&/done, 2h 5m/.test(await text()),D+': a miss starts it again, with nothing said',await text());
+  await set({p:'weeks',from:off(15)},[W(14,20,0),W(8)]);await s.shot(tag+'-4-weeks');say(/week 3 of 3/.test(await text())&&await fits(),D+': a flow in each of 2 weeks, on the third, and it fits',await text());
+  await set({p:'weeks',from:off(43)},[42,35,28,21,14,7,1].map(n=>W(n)));say(/2 in a row/.test(await text())&&/week 1 is done/.test(await text()),D+': 3 weeks done twice, and the next begun',await text());
+  await set({p:'weeks',from:off(15)},[W(14),W(8,20,0,0)]);say(/week 1 of 3/.test(await text()),D+': a flow left early doesn’t count, and the weeks start again',await text());
+  await set({p:'flow',from:off(3)},[W(5),{...W(2,45,20),k:'clear <b>'},W(1,40,10)]);say(/done, clear <b>/.test(await text())&&!/so far/.test(await text())&&await fits(),D+': an hour with its breaks is the one flow; a shorter one, or one from before, isn’t',await text());
+  await pick('hours');await pick('flow');say((await s.T()).goal.from===off(3),D+': come back to, it goes on where it was');
+  await set({k:'hours',n:10,d:10,from:off(5)},log,{sun:{n:4,h:1,from:off(5)}});say(!/done|day \d/.test(await text())&&await s.p.textContent('#tot .big')==='4h 49m',D+': a goal set by hand before goes, and the practice stays',await text());
+  await set({k:'hours',n:2,d:7,from:off(5)},log);say(/done, 4h 49m/.test(await text()),D+': unless it was 2 hours in 7 days',await text());await s.c.close()}));
 await b.close();console.log(bad?bad+' failed':'all ok');process.exit(bad?1:0)})()
