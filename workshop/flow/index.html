@@ -599,7 +599,7 @@ function startRun(fresh){
   $('run').classList.remove('fade');
   show('run');
   if(!fresh&&R.ord===13)since13();
-  if(fresh){const D=R.only!=null?dayOn(R.f):null;const L=[...(D&&Object.keys(D.done).length?[]:[[0,'gong']]),...(B[0].ask?[]:says1(B[0].n,3.5*GQ))];play(L);if(!B[0].ask){R.pre=1;st.run=R;save()}} /* through the day, only the first practice opens the flow */
+  if(fresh){const D=R.only!=null?dayOn(R.f):null;const L=[...(D&&Object.keys(D.done).length?[]:[[0,'board']]),...(B[0].ask?[]:says1(B[0].n,3.4*GQ))];play(L);if(!B[0].ask){R.pre=1;st.run=R;save()}} /* through the day, only the first practice opens the flow */
   clearInterval(tick);tick=setInterval(()=>step(),250);step(fresh);
 }
 /* a flow with a question in it (wave; Kevin, Dec 25): answered aloud, and nothing is timed until it is. A tap ends the recording
@@ -731,20 +731,20 @@ function rowTo(i){rowT=Date.now()+6000;
 let TR=null;
 const tracked=()=>!!TR&&referentTrack.playing()&&Math.abs(referentTrack.at()*1000-(Date.now()-TR))<2500;
 const quiet=()=>{TR=null;referentReadings.stop();try{referentTrack.stop()}catch(e){}};
-/* each practice has its own sound, as it begins and as it ends (Kevin, Jan 1: "the bell doesn't signify anything"): sounds.js has them. A gong opens a flow
+/* each practice has its own sound, as it begins and as it ends (Kevin, Jan 1: "the bell doesn't signify anything"): sounds.js has them. A temple's board opens a flow
    and ends it.
    Between an ending and what comes next, Kevin's voice says what it is ("so that wouldn't have to look at the screen at all"): the recordings are in
    home/said-names, with Kevin's yes to having them here (Jan 1). One without a recording, a reading or a witness, is silent, and so is a question, as its words are on the screen */
-const SIG={arrive:'bowl',open:'click',notice:'tap',know:'temple',become:'wood',wonder:'chimes',witness:'chimes',cup:'cup'};
-const GQ=QUICK?.1:1,REST={bowl:2.4,temple:2.4,chimes:2.6}; /* seconds from a sound to what follows it; 1.2 for the short ones */
-const sig=(n,at=0)=>[[at,SIG[n]||'bowl']];
+const SIG={arrive:'bamboo',open:'click',notice:'tap',know:'drum',become:'wood',wonder:'keys',witness:'keys',cup:'cup'};
+const GQ=QUICK?.1:1,REST={keys:1.9}; /* seconds from a sound to what follows it; 1.2 for the short ones */
+const sig=(n,at=0)=>[[at,SIG[n]||'bamboo']];
 const SAID=['arrive','open','notice','know','wonder','become'];
 const says1=(n,at)=>referentTrack.has('say '+n)?[[at,'say '+n]]:[];
 const over=(a,b,at=0)=>{const x=sig(a,at);return [...x,...says1(b,at+(REST[x[0][1]]||1.2)*GQ)]}; /* a ends, and b is named */
 const change=(a,b,at=0)=>{const x=over(a,b,at),[t,k]=x[x.length-1];return [...x,...sig(b,t+(/^say/.test(k)?1.9:REST[k]||1.2)*GQ)]};
 const closes=()=>{const D=R.only!=null&&dayOn(R.f);return !D||nextJ({...D,done:{...D.done,[R.only]:1}},blocks(FLOWS[R.f],D.size,D.tog).b.length)<0}; /* through the day, only its last practice ends the flow */
 const named=n=>[...says1(n,.4*GQ),...sig(n,(referentTrack.has('say '+n)?2.3:0)*GQ)]; /* after a question */
-const tail=(n,last,at=0,next)=>(QUICK?[0]:last?[0,15,30,45]:[0,60,120,180]).flatMap(t=>last&&closes()?[[at+t,'gong']]:over(n,next,at+t));
+const tail=(n,last,at=0,next)=>(QUICK?[0]:last?[0,15,30,45]:[0,60,120,180]).flatMap(t=>last&&closes()?[[at+t,'board']]:over(n,next,at+t));
 /* the soft chimes inside a practice: a new turn, or halfway through touch grass */
 function softIn(s){const T=turnsOf(s.n,s.lab,s.m),out=[];let a=0;if(T&&T.steps)T.steps.slice(0,-1).forEach(x=>{a+=x[0]*MIN/1000;out.push(a)});if(s.touch)out.push((s.z-s.a)/2000);return out}
 /* from practice j to the next place that waits. from: the one it follows, if it wasn't begun by a touch, so its ending is heard first */
@@ -772,7 +772,7 @@ document.addEventListener('pointerdown',()=>{if(TR&&(!running||R.over||SEC&&SEC.
 function ends(n,last,next){if(tracked())return true;quiet();
   try{if(referentTrack.ready()){referentTrack.load(0,{ev:tail(n,last,0,next),pad:15});TR=Date.now();if(referentTrack.start(0,()=>{TR=null;play(once(n,last,next))}))return true;TR=null}}catch(e){TR=null}
   play(once(n,last,next));return false}
-const once=(n,last,next)=>last&&closes()?[[0,'gong']]:over(n,next);
+const once=(n,last,next)=>last&&closes()?[[0,'board']]:over(n,next);
 /* a flow begun before every practice waited: those already gone by count as started when they were */
 function since13(){const B=plan();if(R.only==null&&!isFull())for(let j=0;j<B.length-1&&B[j].z<=Date.now();j++){if(R.sat&&R.sat[j]||B[j+1].ask)continue;if(B[j].n==='become')break;(R.sat=R.sat||{})[j]=B[j+1].a} /* a break waited even then */R.ord=14;st.run=R;save()}
 /* a practice is over: its sound, then the next one's sign, waiting for its start button */
