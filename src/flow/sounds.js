@@ -21,16 +21,11 @@ const SOUNDS={
   wood:R=>ring(R,.95,[0,.34].flatMap((t,i)=>[[330,.5,.42,.002,t],[655,.22,.24,.002,t],[1240,.14,.09,.002,t]])),
   /* wonder: 3 notes of a wind chime, rising (Kevin: it was too complex) */
   chimes:R=>ring(R,4,[[0,784,.17],[.36,1047,.15],[.72,1568,.11]].flatMap(([t,f,g])=>[[f,g,3.2,.003,t],[f*2.76,g*.2,.6,.002,t]])),
-  /* a reading: water poured into a cup, rising as it fills (Kevin). Bubbles, each a small falling note that bends upward, over a little of the stream's own hiss */
-  pour:R=>{const L=2.3,a=new Float32Array(Math.round((L+.3)*R)),N=noise(23),U=()=>(N()+1)/2;let p=0,q=0,o=0;
-    const env=t=>Math.min(1,t/.25)*Math.min(1,Math.max(0,(L-t)/.5));
-    for(let i=0;i<L*R;i++){const t=i/R,c=700+500*t/L,w=1-Math.exp(-TAU*c/R),v=1-Math.exp(-TAU*300/R);p+=w*(N()-p);o+=w*(p-o);q+=v*(o-q);a[i]+=.11*env(t)*(o-q)}
-    for(let t=.04;t<L-.1;t+=.006+.022*U()){const f=(330+900*U()*U())*(1+.55*t/L),d=.018+.035*U(),g=(.05+.15*U()*U())*env(t),b=1+2.5*U();let ph=0;
-      for(let i=0,i0=Math.round(t*R);i<d*5*R&&i0+i<a.length;i++){const u=i/R;ph+=TAU*f*(1+b*u)/R;a[i0+i]+=g*Math.min(1,u/.002)*Math.exp(-u/d)*Math.sin(ph)}}
-    return a},
+  /* a reading: a clay cup, set down on wood. (Water, worked out here, didn't sound like water: Kevin. A recording of a real pour could take its place) */
+  cup:R=>ring(R,1.3,[[178,.4,.16,.002],[305,.22,.12,.002],[905,.2,1.1,.002],[911,.06,1,.002],[1730,.09,.6,.002],[2480,.05,.35,.001],[905,.05,.7,.002,.085],[240,.1,.1,.002,.085]]),
   /* the whole flow: a gong, soft, and gone in a few seconds (Kevin: "too long and intense") */
   gong:R=>ring(R,6.5,[[131,.16,8.5,.05],[196,.2,9,.05],[197,.06,8.5,.05],[294,.07,5.5,.08],[392,.07,5,.08],[541,.025,3,.1]])
 };
 /* so that they're about as loud as each other, to the ear */
-const LOUD={bowl:1.2,click:1.1,shutter:2.1,temple:.65,wood:1.25,pour:1.2,gong:1.45};
+const LOUD={cup:1.3,bowl:1.2,click:1.1,shutter:2.1,temple:.65,wood:1.25,gong:1.45};
 for(const k in SOUNDS)referentTrack.add(k,R=>SOUNDS[k](R).map(x=>x*(LOUD[k]||1)))})();

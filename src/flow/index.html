@@ -735,8 +735,8 @@ const quiet=()=>{TR=null;referentReadings.stop();try{referentTrack.stop()}catch(
    and ends it.
    Between an ending and what comes next, Kevin's voice says what it is ("so that wouldn't have to look at the screen at all"): the recordings are in
    home/said-names, with Kevin's yes to having them here (Jan 1). One without a recording, a reading or a witness, is silent, and so is a question, as its words are on the screen */
-const SIG={arrive:'bowl',open:'click',notice:'shutter',know:'temple',become:'wood',wonder:'chimes',witness:'chimes',cup:'pour'};
-const GQ=QUICK?.1:1,REST={bowl:2.4,temple:2.4,chimes:2.6,pour:2.8}; /* seconds from a sound to what follows it; 1.2 for the short ones */
+const SIG={arrive:'bowl',open:'click',notice:'shutter',know:'temple',become:'wood',wonder:'chimes',witness:'chimes',cup:'cup'};
+const GQ=QUICK?.1:1,REST={bowl:2.4,temple:2.4,chimes:2.6}; /* seconds from a sound to what follows it; 1.2 for the short ones */
 const sig=(n,at=0)=>[[at,SIG[n]||'bowl']];
 const SAID=['arrive','open','notice','know','wonder','become'];
 const says1=(n,at)=>referentTrack.has('say '+n)?[[at,'say '+n]]:[];
