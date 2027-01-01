@@ -6,7 +6,8 @@
    above the keys. A page that adds or changes such a line later calls referentQuietLook(), so it's ready before it's touched.)
    - the input keeps inputmode="none", so the phone's own keyboard stays away while the focus and the caret are the input's own;
    - the keys show while it has the focus, write where the caret is, and send the page the usual "input" event;
-   - done sends a keydown "Enter", as the phone's return key does. The page decides what that means;
+   - done sends a keydown "Enter", as the phone's return key does. The page decides what that means. It says next where
+     the line's enterkeyhint does;
    - the page's html gets what home's keys() gives it for the phone's keyboard: the class "keys", --kb and --kr.
    A computer, or a keyboard joined to the phone, types into the input as always. Holding done or the space bar for a second brings up the phone's own
    keyboard, for other languages, dictation and accessibility (a globe did this until Kevin asked if it had to be there, Dec 31);
@@ -23,6 +24,7 @@ function build(){
   const s=document.createElement('style');s.textContent=`
 #qk,#qkB{position:fixed;z-index:60;opacity:0;visibility:hidden;font:20px/1 -apple-system,"Helvetica Neue",Arial,sans-serif;color:#d8c5a4;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 #qk{left:0;right:0;bottom:0;background:#000;padding:6px 3px calc(max(var(--fsb,0px),env(safe-area-inset-bottom,0px),10px) + 4px);transition:opacity .35s ease,visibility 0s .35s}
+html.tall #qk{bottom:calc(100% - var(--sh,100%))} /* home, from the Home Screen: the page is taller than the phone says (index.html, fit) */
 #qk.on{opacity:1;visibility:visible;transition:opacity 1s ease .1s}
 #qk>div{display:flex;justify-content:center;max-width:520px;margin:0 auto}
 #qk button,#qkB{-webkit-appearance:none;appearance:none;border:0;margin:0;padding:0;background:none;font:inherit;color:inherit}
@@ -84,12 +86,13 @@ function choose(mine){if(Date.now()-chose<500)return;chose=Date.now();own=mine;t
   referentQuietLook();if(!at)return;if(mine)show();else{hide();back.classList.add('on');at.focus({preventScroll:true})}}
 const mode=i=>{if(own&&touch())i.setAttribute('inputmode','none');else i.removeAttribute('inputmode')};
 
-const clear=()=>{const h=box.offsetHeight,b=document.body.getBoundingClientRect(),emb=R.classList.contains('emb'),top=emb?b.top:0,s=emb?b.width/360||1:1;return Math.max(0,Math.min(413,(innerHeight-h-top)/s)).toFixed(1)+'px'};
-function room(){if(!up)return;R.style.setProperty('--kb',box.offsetHeight+'px');R.style.setProperty('--kr',clear());R.classList.add('keys')}
+/* the page's box is body, scaled, in a page inside the app; on home itself it's where --fy and --k say */
+const clear=()=>{const foot=box.getBoundingClientRect().top,b=document.body.getBoundingClientRect(),emb=R.classList.contains('emb'),V=k=>parent===window&&parseFloat(R.style.getPropertyValue(k)),top=emb?b.top:V('--fy')||0,s=!emb?V('--k')||1:b.width/360||1;return Math.max(0,Math.min(413,(foot-top)/s)).toFixed(1)+'px'};
+function room(){if(!up)return;R.style.setProperty('--kb',(innerHeight-box.getBoundingClientRect().top)+'px');R.style.setProperty('--kr',clear());R.classList.add('keys')}
 /* home's own corners lie over every page, where the phone's keyboard would cover them; they step aside */
-const home=on=>{try{if(parent!==window)parent.document.documentElement.classList.toggle('quiet',on)}catch(e){}};
+const home=on=>{try{parent.document.documentElement.classList.toggle('quiet',on)}catch(e){}};
 /* the keys this line needs; letters first, whatever the last line was left on */
-function dress(o){box.classList.toggle('word',!!o.word);box.classList.toggle('nodone',o.done===0);if(box.classList.contains('num'))flip()}
+function dress(o){box.classList.toggle('word',!!o.word);box.classList.toggle('nodone',o.done===0);{const h=at&&at.enterKeyHint==='next';box.querySelector('.dn').firstChild.textContent=h?'next':'done'}if(box.classList.contains('num'))flip()}
 function show(){clearTimeout(offT);back.classList.remove('on');dress(opt);up=true;box.classList.add('on');room();home(true)}
 function hide(){if(!up)return;box.drop();up=false;box.classList.remove('on');home(false);R.classList.remove('keys');R.style.removeProperty('--kb');R.style.removeProperty('--kr')}
 addEventListener('resize',room);addEventListener('pagehide',()=>home(false));
@@ -104,4 +107,6 @@ window.referentQuiet=(sel,o={})=>{LINES.push(sel);
   document.addEventListener('focusin',e=>{const i=e.target;if(!i.matches||!i.matches(sel))return;clearTimeout(offT);mode(i);if(!touch())return;if(!box)build();at=i;opt=o;if(own)show();else back.classList.add('on')});
   /* a moment's grace: going from one line to the next keeps the keys where they are */
   document.addEventListener('focusout',e=>{if(e.target!==at)return;clearTimeout(offT);offT=setTimeout(()=>{if(document.activeElement===at)return;at=null;hide();back.classList.remove('on')},120)})};
+/* home's own short lines: a first name, and who's here */
+if(typeof SCRIPTS!=='undefined'){referentQuiet('#wv input,#dl input,#wtN input,.ot input[aria-label="your first name"]',{done:0})}
 })();

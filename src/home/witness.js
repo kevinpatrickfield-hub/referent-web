@@ -111,7 +111,7 @@ function ask(){let e=document.getElementById('wtN');if(!e){e=document.createElem
   e.innerHTML='<div class="q">who’s here?</div>'+[...L].slice(0,S.many).map((l,i)=>`<label><span>${l}</span><input maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="words" enterkeyhint="${i<S.many-1?'next':'done'}" value="${esc(n[i]||'')}"></label>`).join('')+'<button>done</button>';
   const f=[...e.querySelectorAll('input')],shut=()=>{if(document.activeElement)document.activeElement.blur();e.classList.remove('on');draw()};
   f.forEach((x,i)=>{x.oninput=()=>{n[i]=x.value;try{localStorage.setItem(WHO,JSON.stringify([...n].map(v=>v||'')))}catch(_){}};x.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();f[i+1]?f[i+1].focus():shut()}}});
-  e.querySelector('button').onclick=shut;e.classList.add('on')}
+  e.querySelector('button').onclick=shut;referentQuietLook();e.classList.add('on')}
 function act(b,e){if(b.dataset.a==='q'){try{P.referentWonder.nextQ()}catch(_){}lines();return}
   if(b.dataset.w){try{P.referentWonder.write(b.dataset.w==='1')}catch(_){}lines();return}
   if(b.dataset.who){if(S.who!==b.dataset.who){S.who=b.dataset.who;save();draw()}return}
