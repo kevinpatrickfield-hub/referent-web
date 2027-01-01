@@ -11,7 +11,7 @@ let bad=0;const ok=(n,p,x)=>{console.log((p?'ok   ':'FAIL ')+n+(p||x===undefined
 const CASES={
   become:['wave',N=>({t0:N-80*MIN,ans:{1:N-77*MIN},sat:{0:N-79*MIN,1:N-76*MIN,2:N-60*MIN,3:N-50*MIN,4:N-20e3}})],
   turn:['wave',N=>({tog:1,t0:N-80*MIN,ans:{1:N-77*MIN},sat:{1:N-76*MIN,2:N-60*MIN,3:N-50*MIN,4:N-30*MIN,5:N-52e3}})],
-  waiting:['wave',N=>({t0:N-20*MIN,ans:{1:N-17*MIN},sat:{0:N-19*MIN,1:N-14*MIN}})],
+  waiting:['wave',N=>({t0:N-28*MIN,ans:{1:N-25*MIN},sat:{0:N-27*MIN,1:N-22*MIN}})],
   question:['wave',N=>({t0:N-MIN/2,ans:{}}),1],
   full:['dissolve',N=>({t0:N-30*MIN,ends:[N-18*MIN,N-12*MIN]})]};
 async function one(b,k){const [flow,mk,ask]=CASES[k];
@@ -23,7 +23,7 @@ async function one(b,k){const [flow,mk,ask]=CASES[k];
   await p.reload();await p.waitForTimeout(1200);
   await p.evaluate(()=>{const h=document.getElementById('hint');if(h&&!h.hidden)h.click();referentGo('flow')});await p.waitForTimeout(1500);
   const f=p.frames().find(x=>/flow\/index/.test(x.url())),run=mk(Date.now());
-  await f.evaluate(([n,r])=>{cur=st.cur=FLOWS.findIndex(x=>x.n===n);R={ord:14,f:cur,size:0,tog:0,...r};st.run=R;st.whole=2;startRun(false)},[flow,run]);
+  await f.evaluate(([n,r])=>{cur=st.cur=FLOWS.findIndex(x=>x.n===n);R={ord:15,f:cur,size:0,tog:0,...r};st.run=R;st.whole=2;startRun(false)},[flow,run]);
   if(ask)await f.evaluate(()=>{const j=FLOWS[cur].b.findIndex(x=>x[2]&&x[2].ask);askOpen(j,FLOWS[cur].b[j][2].ask)});
   if(k==='full'){await p.waitForTimeout(700);await p.frames().find(x=>/practice\.html/.test(x.url())).evaluate(()=>referentStart());
     await p.waitForTimeout(1500);const g=p.frames().find(x=>/practice\.html/.test(x.url()));ok('full: no end inside the practice',!(await g.isVisible('#endBtn')))}
