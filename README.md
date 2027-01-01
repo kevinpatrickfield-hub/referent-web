@@ -43,6 +43,8 @@ In the field test, each finished week of arrive, become, notice and know comes b
 
 Short lines are typed on the app's own small keyboard (`src/home/quietkeys.js`), which keeps the phone's from coming up: arrive's word, become's tasks, name's words, wave's answer, and in flow the names, what you'll do and a flow's own name, notice's line, a dream's lines and first names. Holding done or the space bar for a second brings up the phone's instead, and that choice is kept; a globe above the phone's goes back. To use it for another short line, add it to that page with `referentQuiet('#theInput')`. Longer writing keeps the phone's keyboard. `node tools/check-quietkeys.js` checks it, and `check-keyboard.js` each place it's used.
 
+The app has one way up. An iPhone doesn't let a web app lock its orientation, so when a phone is on its side the whole page is turned back and stays where it was on the glass (`src/home/upright.js`). Computers and tablets are left alone. `node tools/check-upright.js` checks it, with the site served on :8765.
+
 On home, a practice's sign changes when it's done for the day and opens again the next, also once the practice is complete. Wonder's pupil grows with each of its first five practices, and stays. Flow's never changes. Origin's sign is at the centre, its six arms reaching the six signs. Opening the app on home shows it first as the logo, then its axes grow out one at a time, each bringing in the two practices on it (`logo` in `src/home/index.html`). `node tools/check-wheel.js` checks this, and that the workshop is all open.
 
 The Light Phone version lives in a separate repository.
