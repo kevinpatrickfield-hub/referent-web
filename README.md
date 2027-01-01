@@ -37,6 +37,8 @@ Written, name takes a word or two at a time, and each line dissolves as it's sen
 
 In notice, iPhone can hand over a camera or a microphone that says it's on and sends nothing. The page watches for that and opens it again by itself. `node tools/check-notice.js` checks it, with the faults made up.
 
+The workshop copy adds up all practice, in flows and on its own, with a page for following a goal (`src/home/total.js`). It counts from the day it first ran, keeps breaks in a flow apart, and stays on the phone. The field copy has none of it. `node tools/check-total.js` checks it, with the site served on :8765.
+
 In the field test, each finished week of arrive, become, notice and know comes back once, after the practice (`src/home/gallery.js`; how a week is drawn, `weeks.js`), and all four together after know's week. `node tools/check-gallery.js` checks it, with the site served on :8765.
 
 Short lines are typed on the app's own small keyboard (`src/home/quietkeys.js`), which keeps the phone's from coming up: arrive's word, become's tasks, name's words, wave's answer, and in flow the names, what you'll do and a flow's own name, notice's line, a dream's lines and first names. Holding done or the space bar for a second brings up the phone's instead, and that choice is kept; a globe above the phone's goes back. To use it for another short line, add it to that page with `referentQuiet('#theInput')`. Longer writing keeps the phone's keyboard. `node tools/check-quietkeys.js` checks it, and `check-keyboard.js` each place it's used.

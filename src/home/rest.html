@@ -240,7 +240,7 @@ let raf=0;
 function noBell(){const e=$('nobell');e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3500)}
 function begin(n){CHOOSE=false;UN=0;const mn=n||minsNow();R={t0:Date.now(),mins:mn,dur:short?SHORT_MS:mn*60e3};SELN=mn;bell();setTimeout(bell,1800);noBell();wake(true);render();sitShow(true);
   const step=()=>{if(!R)return;const p=(Date.now()-R.t0)/R.dur;setProg(p);if(p>=1){end(true);return}raf=requestAnimationFrame(step)};step()}
-function end(rang){cancelAnimationFrame(raf);const R0=R?R.mins:0,gone=R?Date.now()-R.t0:0,dur=R?R.dur:1;R=null;
+function end(rang){cancelAnimationFrame(raf);if(rang&&R)try{parent.referentTotal.add('know',R.mins,R.t0)}catch(e){}const R0=R?R.mins:0,gone=R?Date.now()-R.t0:0,dur=R?R.dur:1;R=null;
   /* stopped early (Kevin, Dec 22): in the first moments it just undoes; after that, keep the minutes sat, or undo. Only this sit */
   /* one unbroken sit (Kevin, Dec 22): stopped early, nothing is kept, and a fresh 12 minutes can begin whenever you like */
   const before=doneT();

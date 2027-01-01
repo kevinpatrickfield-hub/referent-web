@@ -433,7 +433,7 @@ $('beginBtn').addEventListener('click',()=>{unlock();begin()});
 /* unlocked for testing: the whole practice in about 10 seconds (Kevin, Dec 20) */
 const devQuick=()=>{if(FLOW){if(QS_.has('quick'))return true;try{return !!top.referentFastFlows}catch(e){return false}} /* inside a flow it's as fast as the flow */try{const T=top;return T!==window&&!!T.referentTester&&!!(T.referentAllOn&&T.referentAllOn())}catch(e){return false}}; /* top: inside a flow, the app is two frames up */
 async function begin(){
-  gapS=+cur.gap||0;seq=flatten(cur);idx=FLOW?Math.min(FROM,seq.length-1):0;toFlow({begin:1});startStep.first=true;startStep.n=0;running=true;buildDial();$('run').classList.add('on');
+  gapS=+cur.gap||0;seq=flatten(cur);idx=FLOW?Math.min(FROM,seq.length-1):0;toFlow({begin:1});startStep.first=true;startStep.n=0;running=true;begin.t=Date.now();buildDial();$('run').classList.add('on');
   WR=writing(cur);if(WR&&seq.some(s=>s.kind==='note')){const l=$('words').querySelector('[data-k=listen]');if(l)l.textContent='read'}writes=[];$('wt').value='';noMic=false;keepAt=0;if(!WR&&seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound||cur.count)))){if(!await micOn(true))noMic=true;else if(!needsMic(seq[idx])){micOff();keepMic()}} /* already open for a first step that needs it: not opened twice */
   if(running){lookOn();startStep();requestAnimationFrame(frame)}}
 const needsMic=s=>(WR&&s.kind!=='gaze')?false:s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec||gapS>0||!!cur.sound||!!cur.count));
@@ -513,7 +513,7 @@ const AW=referentPause({running:()=>running&&FIVE.includes(cur.id),
     /* in a turn that's recorded the microphone is opened afresh, always, and never while the phone is set for playing: iPhone may have muted the old one, or mute it then, and either way records silence */
     if(mic){try{ac.resume()}catch(e){}busy=true;try{await reopen()}finally{busy=false}return}audio();
     if(h.play)player.play().catch(()=>{$('tapListen').style.display='inline-block'})}});
-function finish(){AW.stop();clearInterval(tick);if(!FLOW)rings(2);markDone();running=false;$('viz').innerHTML='';
+function finish(){AW.stop();clearInterval(tick);if(!FLOW)rings(2);if(!FLOW)try{parent.referentTotal.add(NOW_P==='name'?'name':cur.id,Math.min(Math.round(total(cur)),(Date.now()-begin.t)/60e3),begin.t)}catch(e){} /* time away doesn't count, nor turns passed over */markDone();running=false;$('viz').innerHTML='';
   document.querySelectorAll('#words span').forEach(e=>e.classList.remove('on'));setTimeout(stopAll,FLOW?900:5200)}
 async function stopEarly(){wForget();running=false;clearInterval(tick);if(!FLOW)rings(2);await stopRec();micOff();forget();$('viz').innerHTML='';$('sub').textContent='the pause ended it';setTimeout(stopAll,4000)}
 async function stopAll(){wForget();$('pz').setAttribute('d','');running=false;clearInterval(tick);await stopRec();micOff();forget();forgetGaze();wake(false);const off=()=>{$('run').classList.remove('on');lookOff();afterRun()};if(!toWonder(off))off()}

@@ -834,7 +834,10 @@ function step(fresh){
     rowTo(i);
   }
 }
-function finish(ring,door){ /* door: it was touched, so there's nothing left to wait for */
+/* what was done in this flow, for the sum of all practice (total.js, in home): every section that's over, its breaks (become and open) apart. whole: all of it */
+function tally(whole){if(!R||R.pre||QUICK)return;try{const now=Date.now(),L=plan().filter(s=>s.m>0&&s.z<=now),off=s=>s.n==='become'||s.n==='open',n=F=>L.filter(F).reduce((a,s)=>a+s.m,0);
+  parent.referentTotal.add(FLOWS[R.f].n,n(s=>!off(s)),R.t0,{f:1,b:n(off),...(whole&&R.only==null?{w:1}:{})})}catch(e){}}
+function finish(ring,door){tally(1); /* door: it was touched, so there's nothing left to wait for */
   if(R&&asking()){const b=FLOWS[R.f].b,js=b.map((x,j)=>j).filter(j=>b[j][2]&&b[j][2].ask),it=js.map((j,k)=>({j,w:k?'at the end':'at the start',ms:R.voice&&R.voice[j]||0,note:R.note&&R.note[j]||''})).filter(x=>x.ms||x.note);if(it.length)st.back={q:b[js[0]][2].ask,it}}
   drOff();$('lv').classList.remove('on');clearInterval(tick);running=false;wake(false);prac(-1);let whole=true;
   if(R&&R.only!=null){const D=dayOn(R.f);if(D){D.done[R.only]=Date.now();
@@ -852,7 +855,7 @@ function finish(ring,door){ /* door: it was touched, so there's nothing left to 
   setTimeout(()=>document.addEventListener('pointerdown',back,true),800);
 }
 /* left before the end, unrung */
-function stop(){drOff();hush();if(R&&(R.ask||R.voice)){recStop(true);vDel()}prac(-1);quiet();clearInterval(tick);setTimeout(()=>cancelAnimationFrame(sitRaf),1500);running=false;wake(false);st.run=null;save();
+function stop(){tally();drOff();hush();if(R&&(R.ask||R.voice)){recStop(true);vDel()}prac(-1);quiet();clearInterval(tick);setTimeout(()=>cancelAnimationFrame(sitRaf),1500);running=false;wake(false);st.run=null;save();
   $('cover').classList.add('on');setTimeout(()=>{$('ask').classList.remove('on');renderPage();show('page');room();$('cover').classList.remove('on')},1400)}
 
 const goHold=holdOn($('holdF'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(()=>{goHold.reset();if(chosenF()<0)return;cur=chosenF();const p=pick(cur),f=FLOWS[cur];
@@ -1026,9 +1029,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){
 
 /* ---- open: carry on a flow that was running, as a sit survives a reload ---- */
 renderList();
-if(st.run&&st.run.ask&&Date.now()-st.run.t0>(st.run.ask===1?36e5:DAY)){st.run=null;save()} /* the first question left for an hour: the flow never began; the last, for a day: let go */
+if(st.run&&st.run.ask&&Date.now()-st.run.t0>(st.run.ask===1?36e5:DAY)){if(FLOWS[st.run.f]){R=st.run;tally(R.over);R=null}st.run=null;save()} /* the first question left for an hour: the flow never began; the last, for a day: let go */
 if(st.run&&st.run.pre&&Date.now()-st.run.t0>36e5){st.run=null;save()} /* and one whose first start was never touched */
-if(st.run&&(st.run.wait||st.run.over)&&Date.now()-(st.run.over||st.run.t0)>DAY){st.run=null;save()} /* left waiting for a day, or at the door: let go */
+if(st.run&&(st.run.wait||st.run.over)&&Date.now()-(st.run.over||st.run.t0)>DAY){if(FLOWS[st.run.f]){R=st.run;tally(R.over);R=null}st.run=null;save()} /* left waiting for a day, or at the door: let go */
 if(st.run&&FLOWS[st.run.f]){R=st.run;cur=R.f;startRun(false)}
 else if(st.arm&&FLOWS[st.arm.f]){st.cur=st.arm.f;openFlow(st.arm.f)}else{if(chosenF()>=0)cur=chosenF();else cur=0;renderPage();show('page');room();countdown()}
 countdown();

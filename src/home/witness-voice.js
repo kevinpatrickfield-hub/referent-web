@@ -101,8 +101,8 @@ function draw(){const me=R;if(!me||!$('.eye'))return;const s=me.st,o=s&&s.other,
   if(me.full)q='two people are already here.';
   else if(!s||me.lost)n=me.tries>1||me.lost?'connecting':'';
   else if(s.phase==='wait')q='waiting for the other.';
-  else if(s.phase==='end'){lv=1;q='';n=name;if(!me.rung.end){me.rung.end=1;me.P.rings(2);wake(false);if(me.mic){me.mic.stop();me.mic=null}clearInterval(me.ping);me.no=true;try{me.ws.close()}catch(e){}}look(true);put('.x','close')}
-  else{const k=s.step;both=true;
+  else if(s.phase==='end'){lv=1;q='';n=name;if(!me.rung.end){me.rung.end=1;if(me.on0)try{window.referentTotal.add(NAME[me.t.practice]||me.t.practice,Math.min(me.steps.reduce((a,x)=>a+x[1],0),(Date.now()-me.on0)/60e3),me.on0)}catch(e){}me.P.rings(2);wake(false);if(me.mic){me.mic.stop();me.mic=null}clearInterval(me.ping);me.no=true;try{me.ws.close()}catch(e){}}look(true);put('.x','close')}
+  else{const k=s.step;both=true;if(k>=0&&!me.on0)me.on0=Date.now();
     if(k<0){lv=LEVEL.other;q=Date.now()+me.off<s.sitAt-60e3?'':me.steps[0][2]}
     else if(k<me.steps.length){const st=me.steps[k],w=s.who||'none';q=st[2];lv=LEVEL[w];const l=left();if(w==='you'&&l<FADE&&!quick())lv=LEVEL.none+(1-LEVEL.none)*l/FADE; /* a turn runs out as the eye dims */
       if(me.rung.k!==k){if(k===0||me.rung.k==null)(k===0&&me.P.rings(2));else chime();me.rung.k=k}}
