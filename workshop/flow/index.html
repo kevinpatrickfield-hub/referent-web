@@ -243,7 +243,7 @@ body.up #pbox{opacity:1}
 <div id="name"></div>
 <div id="out" aria-label="home"></div>
 <div id="cover"></div>
-<script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="../home/readings.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script><script src="../home/quietkeys.js"></script>
+<script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="sounds.js"></script><script src="../home/readings.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script><script src="../home/quietkeys.js"></script>
 <script>
 const VERSION='0.56';
 const $=id=>document.getElementById(id);
@@ -599,7 +599,7 @@ function startRun(fresh){
   $('run').classList.remove('fade');
   show('run');
   if(!fresh&&R.ord===13)since13();
-  if(fresh){const D=R.only!=null?dayOn(R.f):null;if(!(D&&Object.keys(D.done).length))play([[0,'long']]);if(!B[0].ask){R.pre=1;st.run=R;save()}} /* through the day, only the first practice opens the flow */
+  if(fresh){const D=R.only!=null?dayOn(R.f):null;const L=[...(D&&Object.keys(D.done).length?[]:[[0,'gong']]),...(B[0].ask?[]:says1(B[0].n,3.5*GQ))];play(L);if(!B[0].ask){R.pre=1;st.run=R;save()}} /* through the day, only the first practice opens the flow */
   clearInterval(tick);tick=setInterval(()=>step(),250);step(fresh);
 }
 /* a flow with a question in it (wave; Kevin, Dec 25): answered aloud, and nothing is timed until it is. A tap ends the recording
@@ -731,22 +731,26 @@ function rowTo(i){rowT=Date.now()+6000;
 let TR=null;
 const tracked=()=>!!TR&&referentTrack.playing()&&Math.abs(referentTrack.at()*1000-(Date.now()-TR))<2500;
 const quiet=()=>{TR=null;referentReadings.stop();try{referentTrack.stop()}catch(e){}};
-/* each practice has its own sound, as it begins and as it ends (Kevin, Jan 1: "the bell doesn't signify anything"): a click for open, a slow bell for arrive,
-   2 for notice, 3 for know, a wooden knock for become, a soft chime for a reading, and the two full bells wonder has on its own page. The names are
-   sittrack.js's. One long bell opens a flow and ends it. A word said aloud, naming what's next, would go in change(), between the two, and in tail(), after
-   the ending sound: nothing is spoken until there are recordings */
-const SIG={arrive:['slow'],notice:['slow','slow'],know:['slow','slow','slow'],open:['click'],become:['knock','knock'],cup:['soft']};
-const GQ=QUICK?.1:1,STEP={slow:2.4,bell:1.8,knock:.34,click:.5,soft:1.2},REST={slow:4,bell:3,knock:1.2,click:1,soft:2}; /* seconds from one to the next, and from the last to another practice's first */
-const sig=(n,at=0)=>(SIG[n]||['bell','bell']).map((k,i)=>[at+i*STEP[k]*GQ,k]);
-const change=(a,b,at=0)=>{const x=sig(a,at),[t,k]=x[x.length-1];return [...x,...sig(b,t+REST[k]*GQ)]};
+/* each practice has its own sound, as it begins and as it ends (Kevin, Jan 1: "the bell doesn't signify anything"): sounds.js has them. A gong opens a flow
+   and ends it.
+   Between an ending and what comes next, Kevin's voice says what it is ("so that wouldn't have to look at the screen at all"): the recordings are in
+   home/said-names, with Kevin's yes to having them here (Jan 1). One without a recording, a reading or a witness, is silent, and so is a question, as its words are on the screen */
+const SIG={arrive:'bowl',open:'click',notice:'shutter',know:'temple',become:'wood',wonder:'chimes',witness:'chimes',cup:'pour'};
+const GQ=QUICK?.1:1,REST={bowl:2.4,temple:2.4,chimes:2.6,pour:2.8}; /* seconds from a sound to what follows it; 1.2 for the short ones */
+const sig=(n,at=0)=>[[at,SIG[n]||'bowl']];
+const SAID=['arrive','open','notice','know','wonder','become'];
+const says1=(n,at)=>referentTrack.has('say '+n)?[[at,'say '+n]]:[];
+const over=(a,b,at=0)=>{const x=sig(a,at);return [...x,...says1(b,at+(REST[x[0][1]]||1.2)*GQ)]}; /* a ends, and b is named */
+const change=(a,b,at=0)=>{const x=over(a,b,at),[t,k]=x[x.length-1];return [...x,...sig(b,t+(/^say/.test(k)?1.9:REST[k]||1.2)*GQ)]};
 const closes=()=>{const D=R.only!=null&&dayOn(R.f);return !D||nextJ({...D,done:{...D.done,[R.only]:1}},blocks(FLOWS[R.f],D.size,D.tog).b.length)<0}; /* through the day, only its last practice ends the flow */
-const tail=(n,last,at=0)=>(QUICK?[0]:last?[0,15,30,45]:[0,60,120,180]).flatMap(t=>last&&closes()?[[at+t,'long']]:sig(n,at+t));
+const named=n=>[...says1(n,.4*GQ),...sig(n,(referentTrack.has('say '+n)?2.3:0)*GQ)]; /* after a question */
+const tail=(n,last,at=0,next)=>(QUICK?[0]:last?[0,15,30,45]:[0,60,120,180]).flatMap(t=>last&&closes()?[[at+t,'gong']]:over(n,next,at+t));
 /* the soft chimes inside a practice: a new turn, or halfway through touch grass */
 function softIn(s){const T=turnsOf(s.n,s.lab,s.m),out=[];let a=0;if(T&&T.steps)T.steps.slice(0,-1).forEach(x=>{a+=x[0]*MIN/1000;out.push(a)});if(s.touch)out.push((s.z-s.a)/2000);return out}
 /* from practice j to the next place that waits. from: the one it follows, if it wasn't begun by a touch, so its ending is heard first */
-function trackOf(B,j,from){const a0=B[j].a,ev=from==null?[]:B[from].ask?sig(B[j].n):change(B[from].n,B[j].n);
+function trackOf(B,j,from){const a0=B[j].a,ev=from==null?[]:B[from].ask?named(B[j].n):change(B[from].n,B[j].n);
   for(let e=j;;e++){const s=B[e],x=B[e+1],z=(s.z-a0)/1000;softIn(s).forEach(t=>ev.push([(s.a-a0)/1000+t,'soft']));
-    if(!x||s.wait||x.ask||x.full){ev.push(...tail(s.n,!x,z));return [s.z-a0,{ev,pad:15}]}ev.push(...change(s.n,x.n,z))}}
+    if(!x||s.wait||x.ask||x.full){ev.push(...tail(s.n,!x,z,x&&!x.ask?x.n:''));return [s.z-a0,{ev,pad:15}]}ev.push(...change(s.n,x.n,z))}}
 function trackFor(j,a,from,fail){const B=plan(),s=B[j];quiet();if(!s||s.full||s.ask){if(fail)fail();return}
   try{referentTrack.load(...trackOf(B,j,from));const late=Math.max(0,Date.now()-a),at=from!=null&&late<1000?0:late; /* a moment late, it's still heard from its first sound */TR=Date.now()-at;if(!referentTrack.start(at/1000,()=>{TR=null;if(fail)fail()})){TR=null;if(fail)fail()}}catch(e){TR=null}
   if(s.n==='cup')readOn(j,a)}
@@ -765,10 +769,10 @@ function firstTrack(){heldAt=Date.now();const was=R,p=pick(cur),D=p.day&&dayOn(c
   audio();wake(true);if(SEC&&!SEC.wait&&SEC.i>=0&&Date.now()<SEC.z){if(!tracked())trackFor(SEC.i,SEC.a);else if(SEC.n==='cup'&&!referentReadings.playing())readOn(SEC.i,SEC.a)}},true));
 document.addEventListener('pointerdown',()=>{if(TR&&(!running||R.over||SEC&&SEC.wait||$('ask').classList.contains('on')))quiet()},true);
 /* practice n ends now, and the flow with it if last: already in the track, or from a track of nothing else, or played by the page. True when it'll repeat by itself */
-function ends(n,last){if(tracked())return true;quiet();
-  try{if(referentTrack.ready()){referentTrack.load(0,{ev:tail(n,last),pad:15});TR=Date.now();if(referentTrack.start(0,()=>{TR=null;play(once(n,last))}))return true;TR=null}}catch(e){TR=null}
-  play(once(n,last));return false}
-const once=(n,last)=>last&&closes()?[[0,'long']]:sig(n);
+function ends(n,last,next){if(tracked())return true;quiet();
+  try{if(referentTrack.ready()){referentTrack.load(0,{ev:tail(n,last,0,next),pad:15});TR=Date.now();if(referentTrack.start(0,()=>{TR=null;play(once(n,last,next))}))return true;TR=null}}catch(e){TR=null}
+  play(once(n,last,next));return false}
+const once=(n,last,next)=>last&&closes()?[[0,'gong']]:over(n,next);
 /* a flow begun before every practice waited: those already gone by count as started when they were */
 function since13(){const B=plan();if(R.only==null&&!isFull())for(let j=0;j<B.length-1&&B[j].z<=Date.now();j++){if(R.sat&&R.sat[j]||B[j+1].ask)continue;if(B[j].n==='become')break;(R.sat=R.sat||{})[j]=B[j+1].a} /* a break waited even then */R.ord=14;st.run=R;save()}
 /* a practice is over: its sound, then the next one's sign, waiting for its start button */
@@ -776,7 +780,7 @@ let SEC0=-1; /* the one now waiting */
 function waiting(j,s,late){const B=plan();referentReadings.stop();
   SEC={n:s.n,a:s.a,z:s.z,i:j,lab:s.lab,wait:true,next:B[j+1]};if(lastI!==j||SEC0!==j){lastI=SEC0=j;rowTo(j+1);if(B[j+1].full)prac(j+1,true)}
   const n=Math.min(3,Math.floor(late/60e3));if(R.wait!==j+1||n>R.rung){const first=R.wait!==j+1;R.wait=j+1;R.rung=n;st.run=R;save();
-    if(late-n*60e3<5000&&!(first&&s.ask)&&!tracked())first?ends(s.n):play(sig(s.n))}}
+    if(late-n*60e3<5000&&first&&s.ask)play(says1(B[j+1].n,.4*GQ));else if(late-n*60e3<5000&&!tracked())first?ends(s.n,false,B[j+1].n):play(over(s.n,B[j+1].n))}}
 /* the first practice waits for start as well, and so does a real one, dissolve's, whenever it isn't running: at the very start, or once the app has been
    closed and opened (Kevin, Dec 26: "there should be a start before every section. Gaze did not have that"). R.pre: nothing has begun yet, so the time
    the flow will be over moves along; begun: the real practice now running, by its place */
@@ -847,7 +851,7 @@ function step(fresh){
   if(i!==lastI){lastP=pk;
     /* it began by itself: the last one's ending, then its own sound, in the track already or in a new one (reopened long after it began, not heard) */
     if(s.n!=='cup')referentReadings.stop();
-    if(!s.full&&i>0&&(lastI>=0||!fresh&&now-s.a<5000)&&!tracked()){const from=i-1;trackFor(i,s.a,from,()=>{if(Date.now()-s.a<5000)play(B[from].ask?sig(s.n):change(B[from].n,s.n))})}
+    if(!s.full&&i>0&&(lastI>=0||!fresh&&now-s.a<5000)&&!tracked()){const from=i-1;trackFor(i,s.a,from,()=>{if(Date.now()-s.a<5000)play(B[from].ask?named(s.n):change(B[from].n,s.n))})}
     lastI=i;
     rowTo(i);
   }
@@ -882,6 +886,7 @@ const goHold=holdOn($('holdF'),'gobig',()=>$('gobig').dataset.n,()=>{setTimeout(
 /* ---- in full: the practice's own page over the flow, black, with its own steps, recording and listening back. A place in
    it (its step) is kept, so going away or the app closing never loses it; recordings are only ever in its memory ---- */
 let PF=null;const PV=(location.search.match(/[?&]v=[^&]+/)||[''])[0].replace('?','&'); /* the app's version, so the page is never an older copy */
+SAID.forEach(n=>referentTrack.add('say '+n,'../home/said-names/'+n+'.mp3'+PV.replace('&','?')));
 function prac(j,pre){ /* pre: made ready behind the start button, not yet shown */
   if(j<0){if(PF){PF.remove();PF=null;document.body.classList.remove('pf')}return}
   if(PF&&+PF.dataset.j===j){if(!pre){PF.classList.remove('pre');document.body.classList.add('pf')}return}if(PF)PF.remove();
@@ -1023,7 +1028,7 @@ let bus=null,bellAt=0;const BUS=()=>{if(!bus){bus=ac.createGain();bus.connect(ac
 function hush(){if(!bus)return;const b=bus;bus=null;bellAt=0;try{b.gain.setTargetAtTime(0,ac.currentTime,.07);setTimeout(()=>b.disconnect(),900)}catch(e){}}
 /* L: [[seconds from now, its name],...], the same sounds as the track's */
 const BUF={};
-function play(L){if(!ac)return;if(Date.now()<bellAt)hush(); /* a quick tap onward: the new ones take over */
+function play(L){if(!ac||!L.length)return;if(Date.now()<bellAt)hush(); /* a quick tap onward: the new ones take over */
   try{ac.resume();const n=ac.currentTime;L.forEach(([at,k])=>{if(!BUF[k]){const d=referentTrack.sound(k);(BUF[k]=ac.createBuffer(1,d.length,referentTrack.RATE)).copyToChannel(d,0);BUF[k].snd=k}
     const o=ac.createBufferSource();o.buffer=BUF[k];o.connect(BUS());o.start(n+at)});bellAt=Date.now()+L[L.length-1][0]*1000}catch(e){}}
 const NOSLEEP='data:video/mp4;base64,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';
