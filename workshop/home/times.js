@@ -68,7 +68,7 @@ function draw(force){const w=box();if(!w)return;page.classList.toggle('deep',at!
   else{if(see){see=0;page.classList.remove('deep')}const per=PER(),ps=Math.max(1,Math.ceil(ts.length/per));pg=Math.min(pg,ps-1);
     h='<p class="wh">with one other</p>'+(ts.length?ts.slice(pg*per,pg*per+per).map(t=>{const d=new Date(t.at);return `<button class="rw${t.mine?' y':''}${t.set?' s':''}" data-n="${t.n}"><span>${d.toLocaleDateString('en-US',{weekday:'short'}).toLowerCase()} ${d.getDate()}</span><b>${hour(t.at)}</b><i>${esc(SHOW(t.practice))}${t.video&&!t.mine?'<small> · video</small>':''}</i><em>${!t.mine?'join':soon(t)?'come in':'yours'}</em></button>`}).join(''):'<p class="gy no">no one has offered a time yet.</p>')
       +`<div class="of1"><button class="do" data-t="offer">offer a time</button>${ps>1?`<button class="do gy" data-t="turn">${pg+1} of ${ps}</button>`:''}</div>`+(said?`<p class="gy" role="status">${said}</p>`:'')}
-  told();if(!force&&w.dataset.h===h&&w.firstChild)return;w.dataset.h=h;w.innerHTML=h;if(after)after()}
+  told();if(!force&&w.dataset.h===h&&w.firstChild)return;w.dataset.h=h;w.innerHTML=h;referentQuietLook();if(after)after()}
 
 const NOTE={name:'only the one you sit with sees it.',link:'only the two of you see it. you talk there, and the app keeps the time.'};
 const WHY={gone:'someone else just took that one.',busy:'you’re already somewhere then.',past:'that time has passed.',enough:'that’s as many as you can offer at once.',link:'that isn’t a google meet link.',late:'it’s too close to the time to change that.'};
