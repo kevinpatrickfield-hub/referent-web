@@ -75,8 +75,8 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #total{margin-top:22px;font-size:15px;color:var(--info)}
 #count{margin-top:6px;font-size:22px;letter-spacing:.04em;color:var(--ink);font-variant-numeric:tabular-nums;min-height:0}
 /* about a flow, from its signs: its line, its choices, when it starts and is over, and each sign with what it is and for how long */
-#sched{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 40px) 26px calc(var(--sb) + 90px)}
-#shead{display:flex;align-items:baseline;margin-bottom:18px;padding-right:110px}#sname{font-size:20px;cursor:pointer;padding:6px 10px 6px 0}#sname b{font-weight:400;color:var(--info);margin-right:10px}
+#sched{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--st) + 22px) max(26px,calc((100vw - 520px)/2)) 20px}
+#shead{display:flex;align-items:baseline;margin-bottom:18px}#sname{font-size:20px;cursor:pointer;padding:6px 10px 6px 0}#sname b{font-weight:400;color:var(--info);margin-right:10px}
 /* the picker: three wheels, hours, minutes by 5, am/pm (Kevin, Dec 20: not the iPhone's own) */
 #pick{position:fixed;inset:0;background:#000;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s}
 #pick.on{opacity:1;pointer-events:auto}
@@ -90,16 +90,19 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 #ap div{font-size:20px}
 #pbtn{display:flex;gap:44px;margin-top:34px;font-size:16px}
 #pbtn span{cursor:pointer;padding:8px 4px;color:var(--info)}#pbtn #pset{color:var(--ink);border-bottom:1px solid var(--ink)}
-.sr{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid #151515}
-.sr svg{width:26px;height:26px;flex:none}
-.sr .w{font-size:16px}
-#pline p{margin:0;text-wrap:balance}#pline span+p{margin-top:10px}#pline b{font-weight:400;font-style:normal;color:var(--ink)}
+#srows{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--n),var(--ro));grid-template-columns:minmax(0,1fr);column-gap:33px;position:relative}#srows.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#srows.two::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:1px;background:#2a251d}
+.sr{display:flex;align-items:center;gap:13px;min-width:0;font-size:16px;white-space:nowrap}.two .sr{gap:9px}
+.sr svg{width:min(23px,calc(var(--ro) - 5px));height:min(23px,calc(var(--ro) - 5px));flex:none}
+.sr .w{overflow:hidden;text-overflow:ellipsis}.sr .w.g{color:var(--info)}.sr .d b{font-weight:400}@media(max-width:360px){.two .sr .d b{display:none}#srows.two{column-gap:25px;margin:0 -4px}.two .sr{gap:7px}.two .sr .d{font-size:13px}}
+.sr .d{margin-left:auto;font-size:14px;color:var(--info);flex:none}
+.sr.dr{font:inherit;font-size:16px;color:var(--ink);background:none;border:0;padding:0;text-align:left;font-variant-numeric:tabular-nums}.sr.dr svg{width:23px;height:min(31px,calc(var(--ro) - 1px))}.sr.dr .w{transform:translateY(3px)}button.sr{cursor:pointer}
+#pline p{margin:0;text-wrap:balance}#pline span+p{margin-top:6px}#pline b{font-weight:400;font-style:normal;color:var(--ink)}
 #wdo{transition:opacity .4s ease}#wdS svg{width:104px;height:104px;display:block}
 #wdT{width:100%;max-width:240px;margin-top:22px;background:none;border:0;border-bottom:1px solid #4c4437;border-radius:0;outline:0;color:var(--ink);font:inherit;font-size:22px;text-align:center;padding:8px 0;-webkit-user-select:text;user-select:text}#wdT::placeholder{color:var(--dim)}
 #wdE{font-size:15px;color:var(--info);margin-top:14px}
 #wdGo{font:inherit;font-size:17px;color:var(--ink);background:none;border:0;padding:14px 28px;margin-top:14px}
-.sr .d{margin-left:auto;font-size:14px;color:var(--info)}
-.sr.all .w{font-variant-numeric:tabular-nums}.sr.all .d{color:var(--ink);font-size:16px}
+#slen{margin-left:auto;font-size:18px}
 #sws{display:flex;flex-direction:column;gap:8px;margin-top:18px}
 #go{display:flex;align-items:center;justify-content:center;width:100%;cursor:pointer}
 
@@ -159,7 +162,7 @@ html.emb #out{display:none}html.emb #name{padding-left:15px;font-size:12px;botto
 
 /* bigger, on the whole screen (Kevin, Dec 24: "the symbols are way too small on this page, so are the words"). The signs
    are 40 wide, smaller only when a long flow needs it to stay on one line (--n: how many) */
-#pline{white-space:pre-line;font-size:17px;text-align:left;max-width:none;margin:-8px 0 22px;min-height:0}#pline:empty{display:none} /* the flow's line is here, with the rest about it, and not on its page (Kevin, Dec 29) */
+#pline{white-space:pre-line;font-size:15px;line-height:21px;text-align:left;max-width:none;margin:-8px 0 16px;min-height:0}#pline:empty{display:none} /* the flow's line is here, with the rest about it, and not on its page (Kevin, Dec 29) */
 #sizes,.sw{font-size:17px;gap:24px}
 #pk{font-size:28px;line-height:36px;height:36px}#pkm{font-size:18px;margin-top:6px;height:24px}
 html.emb #pk{font-size:calc(26px*var(--fk1,1));line-height:calc(34px*var(--fk1,1));height:calc(34px*var(--fk1,1))}html.emb #pkm{font-size:calc(17px*var(--fk1,1));margin-top:calc(6px*var(--fk1,1));height:calc(22px*var(--fk1,1))}
@@ -188,7 +191,7 @@ body.up #pbox{opacity:1}
 .ar{position:absolute;top:calc(var(--ny,66vh) - 14px);width:76px;height:64px;background:none;border:0;padding:0;z-index:5;display:flex;align-items:center;justify-content:center;cursor:pointer}.ar[hidden]{display:none}#prv{left:0}#nxt{right:0}
 .ar svg{width:13px;height:24px;overflow:visible}html.emb .ar{top:calc(var(--ny,66vh) + 17px*var(--fk1,1) - 32px)}
 .gh,.gh *{pointer-events:none!important}
-#sset{display:flex;flex-direction:column;align-items:center;gap:14px;margin:6px 0 18px}#sset>*{margin-top:0}
+#sset{display:flex;flex-wrap:wrap;gap:4px 24px;margin:18px 0 0}#sset>*{margin-top:0}
 @media (max-height:720px){#pch{top:calc(var(--ny,66vh) + 74px)}} /* a short screen: the choices closer, clear of the corners */
 @media (max-height:600px){#pch{top:calc(var(--ny,66vh) + 54px)}#mrow{margin-top:2px}}
 #rseq i.u{max-width:calc(var(--sz,40px) + var(--gap,16px) - 4px);overflow:hidden;text-overflow:ellipsis}#rseq i.u:not(:empty){margin-top:calc(var(--sz,40px) * -.21)} /* wander's walk: its name as close under the bars as wonder's names under its dots */
@@ -211,10 +214,10 @@ body.up #pbox{opacity:1}
   <div id="pnow"><div id="count"></div><button id="cancel" hidden>cancel</button></div>
 </div>
 <div id="sched" class="view">
-  <div id="shead"><span id="sname"></span></div>
+  <div id="shead"><span id="sname"></span><span id="slen"></span></div>
   <div id="pline"></div>
-  <div id="sset"><div class="sw" id="wm"><span data-m="speak">aloud</span><span data-m="write">written</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">speak</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="mv"><span data-v="0">walk</span><span data-v="1">stretch</span><span data-v="2">tidy</span></div><div class="sw" id="qq"><span class="on"></span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div>
   <div id="srows" data-rows></div>
+  <div id="sset"><div class="sw" id="wm"><span data-m="speak">aloud</span><span data-m="write">written</span></div><div class="sw" id="wp"><span data-v="0">gaze</span><span data-v="1">name</span><span data-v="2">speak</span><span data-v="3">echo</span><span data-v="4">drift</span><span data-v="5">ask</span><span data-v="6">follow</span></div><div class="sw" id="mv"><span data-v="0">walk</span><span data-v="1">stretch</span><span data-v="2">tidy</span></div><div class="sw" id="pace"><span data-v="0">unbroken</span><span data-v="1">woven</span></div></div>
 </div>
 <div id="last" class="view"><button id="lnew" class="bx add" aria-label="make a flow"><span class="pl"></span></button><button id="lnm">make a flow</button>
   <button class="ar" id="lprv" aria-label="the flow before"><svg viewBox="0 0 13 24" aria-hidden="true"><path d="M11.5 1.5L1.5 12L11.5 22.5" fill="none" stroke="#8e7f69" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
@@ -245,7 +248,7 @@ body.up #pbox{opacity:1}
 <div id="cover"></div>
 <script src="../home/signs.js"></script><script src="../home/trim.js"></script><script src="../home/sittrack.js"></script><script src="sounds.js"></script><script src="../home/readings.js"></script><script src="../home/away.js"></script><script src="../home/runlook.js"></script><script src="../home/quietkeys.js"></script>
 <script>
-const VERSION='0.58';
+const VERSION='0.59';
 const $=id=>document.getElementById(id);
 const S=window.referentSign, GREY='#4c4437', INK='#f4dfba';
 /* ?quick: every minute lasts a second, for testing */
@@ -420,7 +423,7 @@ const nextJ=(D,n)=>{for(let j=0;j<n;j++)if(!D.done[j])return j;return -1};
 /* ---- views ---- */
 let cur=-1, running=false;
 function show(id){['list','page','sched','run','last','make'].forEach(v=>$(v).classList.toggle('on',v===id));
-  $('when').style.display=id==='page'||id==='sched'?'':'none';if(cur>=0)whenTxt();
+  $('when').style.display=id==='page'?'':'none';if(cur>=0)whenTxt();
   document.body.classList.toggle('run',id==='run');document.body.classList.toggle('making',id==='make');try{EMBED&&parent.referentBusy&&parent.referentBusy(id==='run')}catch(e){} /* the app's corner leaves while a flow runs */
   $('name').textContent=id==='list'||id==='page'||id==='last'?'flow':id==='make'?'done':id==='sched'?FLOWS[cur].n:'';}
 
@@ -433,12 +436,18 @@ function renderList(){
 }
 function openSched(){const f=FLOWS[cur],p=pick(cur),{b}=blocks(f,p.size,p.tog),L=shown(f,b,labels(f,b));
   $('sname').innerHTML='<b>‹</b>'+esc(f.n+(f.sizes?' · '+f.sizes[p.size].n:''));
-  /* when it starts and when it's over, once; each practice only has its length (Kevin, Dec 29: "it doesn't need to be the specific times") */
-  const a=startAt(p)||Date.now(),m=total(b);
-  $('pline').innerHTML=(f.t?`<span>${esc(f.t)}</span>`:'')+(b.some((x,i)=>x[0]==='become'&&doing(x,L[i])===TEND)?`<p><b>${TEND}:</b> one thing that needs doing, with care. name your own under change.</p>`:'');
-  $('srows').innerHTML=`<div class="sr all"><span class="w">${clock(a)} – ${clock(a+m*60000)}</span><span class="d">${len(m)}</span></div>`+
-    b.map((x,i)=>`<div class="sr">${sv(signOf(x[0]),INK)}<span class="w">${cellName(x,L[i])}<span class="vh">${cellName(x,L[i])?'':x[0]}</span></span><span class="d">${x[1]?x[1]+'m':'1 instant'}</span></div>`).join('');
-  show('sched')}
+  /* all on one page (Kevin, Jan 1: "more easily shown in a single page with maybe 2 columns"): in by one door, with when it starts, which a touch changes, and
+     out by the other, with when it's over. Read down the left, then down the right. A short flow is one column. Each has its sign, its name and its length,
+     close together, as dissolve's are (Kevin: "make the other pages look like it"). One its sign already names, arrive or notice, is in grey */
+  const a=startAt(p)||Date.now(),m=total(b),A=armed(),two=b.length>4,door=(n,c)=>`<svg viewBox="-42 -94 84 130" aria-hidden="true">${S.g(n,INK)}</svg>`;$('slen').textContent=len(m);
+  $('pline').innerHTML=(f.t?`<span>${esc(f.t)}</span>`:'')+(b.some((x,i)=>x[0]==='become'&&doing(x,L[i])===TEND)?`<p><b>${TEND}:</b> one thing that needs doing, with care.</p>`:'');
+  const C=[`<button class="sr dr" id="sin" aria-label="starts, change">${door('enter')}<span class="w">${A?clock(A.at):startAt(p)?clock(a):'now'}</span></button>`,
+    ...b.map((x,i)=>`<div class="sr">${sv(signOf(x[0]),INK)}<span class="w${cellName(x,L[i])?'':' g'}">${cellName(x,L[i])||x[0]}</span><span class="d">${x[1]?x[1]+'m':'<b>1 </b>instant'}</span></div>`),
+    `<div class="sr dr" aria-label="ends">${door('ret')}<span class="w">${clock((A?A.at:a)+m*60000)}</span></div>`];
+  const e=$('srows'),n=two?Math.ceil(C.length/2):C.length;e.classList.toggle('two',two);e.innerHTML=C.join('');e.style.setProperty('--n',n);e.style.setProperty('--ro','10px');$('sin').onclick=openPick;
+  show('sched');$('sched').scrollTop=0;
+  const top=e.getBoundingClientRect().top,sh=$('sset').offsetHeight,lim=$('name').getBoundingClientRect().top||innerHeight-60; /* the rows as tall as there's room for, so it never needs a second page */
+  e.style.setProperty('--ro',Math.max(24,Math.min(32,Math.floor((lim-top-sh-34)/n)))+'px')}
 /* a become's word: what you'll do in it, or empty for tend. It opens only from its box under change (Kevin, Dec 31: not from the flow's own page). wdAsk(word, then) */
 let wdThen=null;
 function wdAsk(w,then){wdThen=then;$('wdS').innerHTML=sv('become',INK);$('wdT').value=w===TEND?'':w;$('wdo').classList.add('on');$('wdT').focus();$('wdT').select()}
@@ -469,7 +478,7 @@ let cdT=0;function countdown(){clearInterval(cdT);const tickC=()=>{
   if(st.arm&&!running&&Date.now()-st.arm.at>36e5)disarm();
   const A=st.arm;
   if(A&&!running&&A.at-Date.now()<=0&&!away_()){st.arm=null;save();cur=A.f;
-    $('pick').classList.remove('on');const p=pick(cur);R={ord:15,f:cur,size:p.size,tog:p.tog,t0:A.at,q:p.q,rec:2};st.run=R;save();startRun(true);return}
+    $('pick').classList.remove('on');const p=pick(cur);R={ord:15,f:cur,size:p.size,tog:p.tog,t0:A.at,rec:2};st.run=R;save();startRun(true);return}
   if(cur<0||!$('page').classList.contains('on'))return;
   cdFill();const a=armed();$('count').textContent=a?mmss(a.at-Date.now()):''};tickC();cdT=setInterval(tickC,250)}
 function openFlow(i){cur=i;renderPage();show('page');room();countdown()}
@@ -522,9 +531,6 @@ function renderPage(){
   $('mv').style.display=f.n==='still · moving'?'':'none'; /* still · moving: walk, stretch or tidy (Kevin, Dec 24); walk unless chosen */
   /* no unbroken or woven (Kevin, Dec 22): a flow runs in one go; a woven day already under way carries on */
   $('pace').style.display='none';if(p.day&&!dayOn(cur)){p.day=0;save()}
-  /* one question through the flow (Kevin, Dec 21): a tap steps from each practice's own root question through the 7, carried through every part that asks */
-  {const asks=!f.two&&(f.sizes||f.b.some(x=>x[0]==='wonder'||x[0]==='witness')),e=$('qq').firstChild;$('qq').style.display=asks?'':'none';if(p.q==null)p.q=-1;
-   e.textContent=p.q<0?'each its own question':SEVEN[p.q];e.style.fontStyle=p.q<0?'':'italic';e.onclick=()=>{p.q=p.q>=SEVEN.length-1?-1:p.q+1;save();renderPage()}}
   /* speak · write (Kevin, Dec 24): wonder's own choice, only where a flow runs wonder's real practices (dissolve), alone, with one that can be written (not gaze); the same setting wonder keeps */
   {const lb=labels(f,b),can=!!f.full&&!p.tog&&b.some((x,j)=>x[0]==='wonder'&&lb[j]&&lb[j]!=='gaze'&&FULL_ID[lb[j]]);let w=false;try{w=localStorage.getItem('referent-wonder-mode')==='write'}catch(e){}
    $('wm').style.display=can?'':'none';$('wm').querySelectorAll('span').forEach(e=>{e.classList.toggle('on',(e.dataset.m==='write')===w);e.onclick=()=>{try{localStorage.setItem('referent-wonder-mode',e.dataset.m)}catch(_){}renderPage()}})}
@@ -583,8 +589,8 @@ function begin(){
   if(armed()){disarm();return}
   if(p.day){let D=dayOn(cur);const n=blocks(FLOWS[cur],p.size,p.tog).b.length;
     if(!D){D=st.day={ord:15,f:cur,size:p.size,tog:p.tog,t0:Date.now(),done:{}}}
-    const j=nextJ(D,n);if(j<0)return;R={ord:15,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j,q:p.q};st.run=R;save();startRun(true);return}
-  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:15,f:cur,size:p.size,tog:p.tog,t0:Date.now(),q:p.q,rec:2};st.run=R;save();
+    const j=nextJ(D,n);if(j<0)return;R={ord:15,f:cur,size:D.size,tog:D.tog,t0:Date.now(),only:j};st.run=R;save();startRun(true);return}
+  const at=startAt(p);if(at&&at-Date.now()>5000){st.arm={f:cur,at};save();renderPage();countdown();return}R={ord:15,f:cur,size:p.size,tog:p.tog,t0:Date.now(),rec:2};st.run=R;save();
   startRun(true);
 }
 function startRun(fresh){
@@ -761,7 +767,7 @@ function readOn(j,a){if(Date.now()-a<(referentReadings.get(readOf(j)).s+referent
 /* as a finger goes down to begin a flow: its first practice's track, ready for when the hold is done */
 let heldAt=0;
 function firstTrack(){heldAt=Date.now();const was=R,p=pick(cur),D=p.day&&dayOn(cur),n=D?nextJ(D,blocks(FLOWS[cur],D.size,D.tog).b.length):0;if(n<0)return;
-  try{R={ord:15,f:cur,size:p.size,tog:p.tog,t0:heldAt,q:p.q,rec:2,...(p.day?{only:n}:{})};const B=plan(),s=B[0];if(!s.full&&!s.ask)referentTrack.prime(...trackOf(B,0))}catch(e){}finally{R=was}}
+  try{R={ord:15,f:cur,size:p.size,tog:p.tog,t0:heldAt,rec:2,...(p.day?{only:n}:{})};const B=plan(),s=B[0];if(!s.full&&!s.ask)referentTrack.prime(...trackOf(B,0))}catch(e){}finally{R=was}}
 /* iPhone may allow sound only as the finger lifts, and a hold asked for it only as the finger went down: ask then too. It's also how sound comes back after the app was reopened */
 ['touchend','pointerup','click'].forEach(k=>document.addEventListener(k,()=>{
   if(REC||opening||PF&&!PF.classList.contains('pre')||$('ask').classList.contains('on'))return;
@@ -945,11 +951,10 @@ const SIT={
 function wonders(q,t){const T=turnsOf(SEC.n,SEC.lab,SEC.m),ask=SEC.asks||(SEC.n==='wonder'||!T||T.q?qNow():''),L=T?(T.steps?SEC.say:T.w)||'':'',Q=ask?lines(ask,26):[];
   const f=SEC.turn?1-(Date.now()-SEC.turn[0])/(SEC.turn[1]-SEC.turn[0]):null;
   return face(own('witness',f==null&&SEC.lab==='gaze'?q:0,t)+referentRing(f),called(SEC.n,SEC.lab),!!(Q.length||L))+under_(Q,L?L.split(/(?<=\.) /).flatMap(x=>lines(x,33)):[])}
-/* the 7 root questions, as wonder and witness have them (Kevin, Dec 21); gaze, name and pour ask nothing */
-const SEVEN=['what is this?','who am I?','who is in control?','what is life?','what is another?','where am I from?','what do I desire?'];
+/* the 7 root questions, as wonder and witness have them (Kevin, Dec 21); gaze, name and pour ask nothing. Each practice asks its own, and nobody chooses one (Kevin, Jan 1) */
 const ROOTW={speak:'what is this?',echo:'who am I?',drift:'what is life?'},ROOTT={speak:'what is another?',echo:'what do I desire?',drift:'who is in control?',follow:'where am I from?'};
 function qNow(){if(!SEC||!R)return '';const l=SEC.lab||SEC.n;if(['gaze','name','pour'].includes(l))return '';
-  if(R.q!=null&&R.q>=0)return SEVEN[R.q];const t=SEC.n==='witness',T=turnsOf(SEC.n,l,SEC.m);if(T&&T.q)return T.q;return (t?ROOTT:ROOTW)[l]||'what is this?'}
+  const t=SEC.n==='witness',T=turnsOf(SEC.n,l,SEC.m);if(T&&T.q)return T.q;return (t?ROOTT:ROOTW)[l]||'what is this?'}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* a prompt for each noticing, as notice is now heard, not photographed (Kevin, Dec 20): it moves on with each tap */
 const PROMPTS=['find something you wouldn\'t have noticed if you hadn\'t looked for it.']; /* one prompt, every time (Kevin, Dec 22) */
