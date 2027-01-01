@@ -50,7 +50,7 @@ function open(t,done,o){if(R||!PRACTICE[t.practice])return;load();o=o||{};const 
   if(S.name)enter();else{
     el.innerHTML='<input maxlength="24" autocomplete="given-name" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="your first name" aria-label="your first name"><button class="go" disabled>come in</button><button class="x">back</button>';
     const i=$('input'),g=$('.go');i.oninput=()=>{g.disabled=!i.value.trim()};i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(i.value.trim())g.click()}};
-    g.onclick=()=>{S.name=i.value.trim().replace(/\s+/g,' ').slice(0,24);save();i.blur();enter()};$('.x').onclick=leave;i.focus()}}
+    g.onclick=()=>{S.name=i.value.trim().replace(/\s+/g,' ').slice(0,24);save();i.blur();enter()};$('.x').onclick=leave;referentQuietLook();i.focus()}}
 /* on the touch, as iPhone requires for the bell and the microphone */
 const audio=x=>{try{if(navigator.audioSession)navigator.audioSession.type=x}catch(e){}};
 const meetAudio=me=>audio(me.went?'ambient':'playback'); /* Meet on this same phone: the bell plays along with it, and mustn't cut it off. Otherwise it rings with the silent switch on too */

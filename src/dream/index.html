@@ -717,7 +717,7 @@ if(new URLSearchParams(location.search).get('v')!==VERSION)setTimeout(checkUpdat
 {let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){away=Date.now();return}if(away&&Date.now()-away>30*60e3)checkUpdate();away=0})}
 if(EMB){$('home').classList.remove('on');openLog()}else drawHome();
 </script>
-<script src="../home/paper.js"></script>
+<script src="../home/paper.js"></script><script src="../home/quietkeys.js"></script><script>referentQuiet('#lineIn');referentQuiet('#partIn',{done:0})</script>
 <script>referentPaper(document.querySelector('#logList'));referentPaper(document.querySelector('#gather'))</script>
 </body>
 </html>
