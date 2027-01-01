@@ -71,7 +71,7 @@ E.onclick=e=>{if(C.on(e.clientX,e.clientY)){dim=1;return}if(E.classList.contains
 
 /* ---- readings: the list, and one being heard. S.rat: the place in each one partly heard ---- */
 let rd=null;const RL=E.querySelector('.rl');
-RL.innerHTML=referentReadings.LIST.map(x=>`<button data-id="${x.id}"><span><b>${x.t}</b><i>${x.by}</i></span><i>${Math.round(x.s/60)} min</i></button>`).join('')+'<p>read by Samaneri Jayasāra<br>Wisdom of the Masters</p>';
+RL.innerHTML=referentReadings.LIST.map(x=>`<button data-id="${x.id}"><span><b>${x.t}</b><i>#${x.n} · ${x.by}</i></span><i>${Math.round(x.s/60)} min</i></button>`).join('')+'<p>read by Samaneri Jayasāra<br>Wisdom of the Masters</p>';
 const list=on=>E.classList.toggle('rl_',on);
 E.querySelector('.rdg').onclick=e=>{e.stopPropagation();if(hold)return;rest_();list(true)};
 const rest_=()=>{if(cur){stop();look()}}; /* a talk under way keeps its place */
