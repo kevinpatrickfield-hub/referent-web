@@ -599,7 +599,7 @@ function holdThing(i){
 }
 function tapThing(i){
   if(!active()||running!==i)return;
-  const l=editToday(),t0=J.run&&J.run.t;stopTimer();if(!l[i].d)logDone(l[i],t0);l[i].d=true;l[i].m=false;J.ever=true;afterDone(false);
+  const l=editToday(),t0=J.run&&J.run.t;stopTimer();if(t0)try{parent.referentTotal.add('become',Math.min(VP[1],(Date.now()-t0)/60e3),t0)}catch(e){} /* done early, what it took */if(!l[i].d)logDone(l[i],t0);l[i].d=true;l[i].m=false;J.ever=true;afterDone(false);
 }
 function startLoop(){
   running=J.run.i;wake(true);clearInterval(timer);
@@ -609,7 +609,7 @@ function startLoop(){
 const logDone=(x,t)=>{if(!FTB)return;const at=new Date(t||Date.now());(J.log=J.log||[]).push({d:today(),m:at.getHours()*60+at.getMinutes(),w:x.t.trim()})};
 function stopTimer(){clearInterval(timer);timer=null;running=null;J.run=null;wake(false)}
 function finishTimer(){
-  const i=J.run.i,t0=J.run.t;stopTimer();
+  const i=J.run.i,t0=J.run.t;stopTimer();try{parent.referentTotal.add('become',VP[1],t0)}catch(e){}
   const l=editToday();if(l[i]&&!l[i].d){logDone(l[i],t0);l[i].d=true;l[i].m=true;J.ever=true;beep();afterDone(true)}else{save();render()}
 }
 function afterDone(timed){
