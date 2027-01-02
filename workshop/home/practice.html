@@ -154,7 +154,7 @@ html.ow.fl2{color-scheme:dark;background:#000!important}html.ow #endBtn{display:
 <script>document.write('<script src="signs.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>document.write('<script src="runlook.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script><script>document.write('<script src="away.js'+((location.search.match(/[?&]v=([^&]+)/)||[])[1]?'?v='+location.search.match(/[?&]v=([^&]+)/)[1]:'')+'"><\/script>')</script>
 <script>
 /* ---- the practices, alone (from "witness and wonder, 8 practices", Dec 20, 2026, as Kevin trimmed them) ---- */
-const KINDS={gaze:'gaze',respond:'respond',reflect:'reflect',note:'note',listen:'listen',quiet:'silence',write:'write',a:'A',b:'B',c:'C'};  /* A and B: whose turn it is, together (witness) */
+const KINDS={gaze:'gaze',respond:'respond',reflect:'reflect',note:'note',listen:'listen',quiet:'silence',write:'write',a:'A',b:'B',c:'C'};if(!new URLSearchParams(location.search).has('flow'))Object.assign(KINDS,{respond:'speak',note:'name',quiet:'be'}); /* as the key on wonder's page says it (Kevin, Jan 1) */  /* A and B: whose turn it is, together (witness) */
 const QS=['what is this?','who am I?','why am I here?','what do I desire?','who is in control?','where am I from?','what is another?',
   "what\u2019s on your mind?","what\u2019s alive for you right now?",'what are you noticing in your body?','what do you want right now?','what are you not saying?',
   'what matters most to you right now?','what are you carrying today?','what do you wish people understood about you?','when did you last feel fully yourself?',
@@ -245,6 +245,15 @@ function bars(p){const st=[...(gazeMin(p)?[S('gaze',gazeMin(p))]:[]),...(+p.pre?
     else{h+=rect(0,w,BAR[s.kind]??'');if(s.kind==='note')h=h.replace(/fill="#f4dfba"\/>$/,'fill="none" stroke="#f4dfba" stroke-dasharray="1 3"/>')}x+=w});
   const H=two?24:10,lab=two?`<text x="-8" y="9" fill="#847866" font-size="10" text-anchor="end">A</text><text x="-8" y="23" fill="#847866" font-size="10" text-anchor="end">B</text>`:'';
   return `<svg viewBox="${two?-16:0} 0 ${W+(two?16:0)+40} ${H}" style="width:100%;max-width:380px;margin:22px 0 0;display:block">${lab}${h}<text x="${W+8}" y="${two?16:9}" fill="#f4dfba" font-size="11">${p.rounds>1?'× '+p.rounds:''}</text></svg>`}
+/* the same bar for wonder's page, thin, one row for each of you, and the words of its key, both from the steps themselves: what's spoken, what's heard back or
+   listened to, what's written, and "be" for the quiet (Kevin, Jan 1). Gaze's quiet is looking, until it says "eyes closed" */
+const gz=p=>/^gaze/.test(p.id),lk=(p,s)=>gz(p)&&s.kind==='quiet'&&!s.q?'look':s.kind==='quiet'?'be':s.kind==='note'?'word':s.kind==='listen'?'hear':s.kind==='gaze'?'look':'say';
+function thin(p){const R=[...new Set(p.steps.map(s=>s.kind).filter(k=>'abc'.includes(k)))].sort(),st=p.steps,tot=st.reduce((a,s)=>a+ +s.min,0)||1,W=300,F={say:'#f4dfba',hear:'#847866',look:'#5d5343'},n=Math.max(1,R.length);let x=0,h='';
+  st.forEach(s=>{const w=s.min/tot*W;for(let r=0;r<n;r++){const k=R.includes(s.kind)?R[r]===s.kind?'say':'hear':lk(p,s),y=r*10,b=`x="${(x+.5).toFixed(1)}" y="${y+.5}" width="${Math.max(0,w-3).toFixed(1)}" height="5" fill="none"`;
+    h+=F[k]?`<rect x="${x.toFixed(1)}" y="${y}" width="${Math.max(1,w-2).toFixed(1)}" height="6" fill="${F[k]}"/>`:k==='word'?`<rect ${b} stroke="#f4dfba" stroke-dasharray="1 3"/>`:`<rect ${b} stroke="#464036"/>`}x+=w});
+  const H=n*10-4,L=n>1?16:0;return `<svg viewBox="${-L} 0 ${W+40+L} ${H}" style="overflow:visible">${n>1?R.map((k,r)=>`<text x="-7" y="${r*10+7.5}" fill="#847866" font-size="11" text-anchor="end">${k.toUpperCase()}</text>`).join(''):''}${h}<text x="${W+8}" y="${H/2+4.5}" fill="#847866" font-size="13">${p.rounds>1?'× '+p.rounds:''}</text></svg>`}
+function keyOf(p){const two=p.steps.some(s=>'abc'.includes(s.kind)),wr=writing(p),T={look:p.id==='gazet'?'eye contact':'look in a mirror',be:gz(p)?'eyes closed':'be',word:wr?'write':'name',hear:two?'listen':wr?'read it once':'hear yourself',say:wr?'write':'speak'},
+  on=new Set(p.steps.flatMap(s=>'abc'.includes(s.kind)?['say','hear']:[lk(p,s)]));return ['look','word','say','hear','be'].filter(k=>on.has(k)).map(k=>[k,T[k]])}
 /* before it begins, each practice says plainly what happens to your voice (Kevin, Dec 22). True to the code: the microphone
    opens only for a step that plays back; recordings live in memory and are dropped as soon as they've played */
 /* speak or write (Kevin, Dec 22): under each of wonder's practices but gaze. Writing keeps the same turns: where your voice
@@ -434,7 +443,7 @@ $('beginBtn').addEventListener('click',()=>{unlock();begin()});
 const devQuick=()=>{if(FLOW){if(QS_.has('quick'))return true;try{return !!top.referentFastFlows}catch(e){return false}} /* inside a flow it's as fast as the flow */try{const T=top;return T!==window&&!!T.referentTester&&!!(T.referentAllOn&&T.referentAllOn())}catch(e){return false}}; /* top: inside a flow, the app is two frames up */
 async function begin(){
   gapS=+cur.gap||0;seq=flatten(cur);idx=FLOW?Math.min(FROM,seq.length-1):0;toFlow({begin:1});startStep.first=true;startStep.n=0;running=true;begin.t=Date.now();buildDial();$('run').classList.add('on');
-  WR=writing(cur);if(WR&&seq.some(s=>s.kind==='note')){const l=$('words').querySelector('[data-k=listen]');if(l)l.textContent='read'}writes=[];$('wt').value='';noMic=false;keepAt=0;if(!WR&&seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound||cur.count)))){if(!await micOn(true))noMic=true;else if(!needsMic(seq[idx])){micOff();keepMic()}} /* already open for a first step that needs it: not opened twice */
+  WR=writing(cur);if(WR&&!FLOW){const l=$('words').querySelector('[data-k=respond]');if(l)l.textContent='write'}if(WR&&seq.some(s=>s.kind==='note')){const l=$('words').querySelector('[data-k=listen]');if(l)l.textContent='read'}writes=[];$('wt').value='';noMic=false;keepAt=0;if(!WR&&seq.some(s=>s.rec||s.kind==='note'||(s.kind==='respond'&&(gapS||cur.sound||cur.count)))){if(!await micOn(true))noMic=true;else if(!needsMic(seq[idx])){micOff();keepMic()}} /* already open for a first step that needs it: not opened twice */
   if(running){lookOn();startStep();requestAnimationFrame(frame)}}
 const needsMic=s=>(WR&&s.kind!=='gaze')?false:s.kind==='note'||s.kind==='gaze'||(s.kind==='respond'&&(s.rec||gapS>0||!!cur.sound||!!cur.count));
 function showQ(r){const q=cur.qs?cur.qs[Math.min(r,cur.qs.length-1)]:(r>0&&cur.q2)||cur.q||'';if($('q').textContent!==q)$('q').textContent=q;$('q').classList.toggle('long',q.length>40);$('q').classList.toggle('xlong',q.length>85);$('q').classList.toggle('xxlong',q.length>130)}
@@ -467,7 +476,7 @@ wt.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const s=running&&seq
 wt.addEventListener('input',()=>{if(running&&counts(seq[idx]))spokeAt=Date.now();if(running&&cur.sound&&seq[idx].kind==='respond')heard=wt.value.trim()?SOUND_MS:0});
 wt.addEventListener('click',e=>e.stopPropagation());wt.addEventListener('pointerdown',e=>e.stopPropagation());
 async function startStep(){const s=seq[idx],before=tEnd;toFlow({step:idx});startStep.first=startStep.first&&startStep.n++===0;if(idx)chime();else if(!FLOW)rings(2); /* inside a flow, the flow rings where a practice begins and ends */showQ(s.r);if(s.q!=null){$('q').textContent=s.q;$('q').classList.toggle('long',s.q.length>40);$('q').classList.remove('xlong','xxlong')} /* a step with its own words */if(s.rf&&cur.rp!=null){$('q').textContent=RP[cur.rp];$('q').classList.remove('long','xlong','xxlong')}if(s.kind==='gaze')$('q').textContent='';$('sub').textContent='';noteT0=0;
-  if(startStep.first&&!noMic){const pv=privacy(cur);if(pv){$('sub').textContent=pv;setTimeout(()=>{if($('sub').textContent===pv)$('sub').textContent=''},7000)}}
+  if(startStep.first&&(FLOW?!noMic:1)){const pv=FLOW||NOW_P!=='witness'?noMic?'':privacy(cur):NOQ.includes(cur.id)&&/^drift/.test(cur.id)?DESC.drift:''; /* wonder's about page says what happens to your voice, once for all of them; drift, with no question, says what it is (Kevin, Dec 31) */if(pv){$('sub').textContent=pv;setTimeout(()=>{if($('sub').textContent===pv)$('sub').textContent=''},7000)}}
   document.querySelectorAll('#words span').forEach(e=>e.classList.toggle('on',e.dataset.k===(s.w||s.kind)));
   {const n=Date.now(),late=n-tEnd;t0=idx&&late>=0&&late<3000?tEnd:n} /* one step begins where the last one ended, so the moments between don't add up */tEnd=t0+(counts(s)?roundMs():ms(s.min));if(cur.count&&s.kind==='quiet'&&before-t0>0&&before-t0<=roundMs())tEnd=before; /* pour: what's left of the round */spokenMs=spokeAt=sounds=0;if(s.kind==='quiet')tEnd+=carry;carry=0;if(s.kind==='respond')cutAny=false;lastTick=0;lastVoice=t0;heard=0;shoutT=0;clearInterval(tick);tick=setInterval(step,200);
   if(cur.video)showVid(s);
@@ -650,11 +659,12 @@ let VER=1;{const j=rd();VER=Math.min(VMAX,j.ver||1);
    all 7, and the room opens on the root again next time. They replace version 2's held-back questions */
 const SEVEN=['what is this?','who am I?','who is in control?','what is life?','what is another?','where am I from?','what do I desire?'];
 const ROOT={share:'what is this?',echo:'who am I?',drift:'what is life?',sharet:'what is another?',echot:'what do I desire?',driftt:'who is in control?'};
+const NOQ=NOW_P==='witness'&&!FLOW?['echo','drift','echot','driftt']:[]; /* no question of their own in wonder (Kevin, Dec 31: "the questions appearing under drift and echo don't really make sense"): they start from whatever is there. Empty this and they're back */
 const QPICK={};
 const VX=new WeakMap();
 function vx(p){let c=VER===1?p:VX.get(p);if(!c){c=clone(p);
   if(NOW_P!=='witness'&&VER===3&&!FLOW){c.steps=c.steps.map(x=>Object.assign({},x,{min:+x.min*2}));if(+c.pre)c.pre=+c.pre*2;if(+c.close)c.close=+c.close*2}
-  VX.set(p,c)}if(ROOT[p.id])c.q=QPICK[p.id]||ROOT[p.id];return c}
+  VX.set(p,c)}if(NOQ.includes(p.id))c.q='';else if(ROOT[p.id])c.q=QPICK[p.id]||ROOT[p.id];return c}
 const doneMap=j=>j[DK(VER)]||{};
 const doneN=()=>Math.min(7,Object.keys(doneMap(rd())).filter(k=>IDS7.includes(k)).length);
 /* all 7 of this version done: the next one opens (seen the next time the room opens) */
@@ -732,7 +742,7 @@ function start(){if(FLOW||!together(cur)){begin();return}referentAgree().then(y=
 /* wonder's own page takes the hold (witness.js), so this room isn't seen on the way in (Kevin, Dec 29: it asked to begin twice). That page asks what stands
    under the eye (room), passes on the touch (touch, lift), and says when the hold is whole (held); once this page is shown, the practice starts.
    HELD: 1 waiting to be shown, 2 started that way, so it ends back on wonder's page */
-if(!FLOW)window.referentWonder={room:()=>{const p=chosenP();return p?{q:ROOT[p.id]?p.q:'',write:canWrite(p)?writing(p):null,note:noteOf(p),d:p.d||DESC[p.id]||'',bars:bars(p),priv:privacy(p,1)}:{}}, /* d, bars and priv: its description, as the picker here shows it */
+if(!FLOW)window.referentWonder={room:()=>{const p=chosenP();return p?{q:ROOT[p.id]?p.q:'',write:canWrite(p)?writing(p):null,bars:thin(p),key:keyOf(p),rows:p.steps.some(s=>'abc'.includes(s.kind))}:{}}, /* bars and key: what wonder's page shows of it */
   nextQ,write:on=>{try{localStorage.setItem(MK,on?'write':'speak')}catch(e){}const p=chosenP();if(p)modeUI(p)},
   touch:()=>{if(running)return;unheld();cur=chosenP();if(cur)unlock()},let:()=>{if(!running&&!HELD)wake(false)},lift:()=>{try{if(ac&&ac.state!=='running')ac.resume()}catch(e){}},
   held:()=>{cur=chosenP();if(running||!cur)return;HELD=1;BUSY(true);$('stoneS').style.opacity=0}};

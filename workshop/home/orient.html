@@ -289,7 +289,7 @@ const TEXT={
     'Now do all 7 again, each twice as long.'],
     tips:['Tap the question to choose another of the 7.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.','Name, drift, speak and echo play your words back, then delete them. Pour and ask record nothing.']},
   witness:{st:['Choose a practice, solo or together. Then hold the screen to begin.'],
-    tips:['Together, one phone is enough.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.']}, /* Kevin, Dec 20 */
+    tips:['Together, one phone is enough.','Some practices play your voice back once. Nothing is kept.','Turn up your volume. A bell begins, a softer one marks every change, and two end it.']}, /* Kevin, Dec 20 */
 };
 const DSAY=k=>{try{return parent.referentDreamMode.say[k]}catch(e){return ''}}; /* dream's words are in night.js, once */
 function how(i){if(i==='k')return {stage:1,text:['A talk waits here every Sunday at&nbsp;6pm.','Tap the screen. Arrive once, then&nbsp;listen.','Hear it again until the next one comes. One you miss waits for&nbsp;you.'],tips:['Headphones help.']};if(i==='d')return {stage:1,text:[DSAY('bed'),DSAY('about')],tips:[]};if(LESSONS[i]&&LESSONS[i][0]==='flow')return {stage:1,text:['Tap to choose a flow, then hold the screen to begin.'],tips:FLOWTIPS}; /* flow's lesson like the others (Kevin, Dec 21) */const id=IDS[i];if(!id||!TEXT[id])return null;let h=null;try{h=parent.referentHow(id)}catch(e){}
