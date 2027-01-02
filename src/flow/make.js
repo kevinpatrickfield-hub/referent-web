@@ -6,7 +6,7 @@
    How flows are kept, and how they run, is in index.html (st.mine, mineIn) */
 const MK_SIGNS=[['arrive',3],['become',7],['notice',3,{k:3}],['know',20],['wonder',30,{w:'name',ft:1}],['open',5],['cup',0,{r:'attar'}]]; /* the six and the cup, a reading (Kevin, Dec 31), and how long each is when it's added */
 const MK_MIN=[1,2,3,4,5,6,7,8,9,10,12,15,20,25,30,40,50,60]; /* what minus and plus step through */
-const MK_WON=['name','speak','pour','drift','ask'],MK_TWO=['gaze','name','speak','follow']; /* which wonders can be chosen; with two people, meet's own (MEET) */
+const MK_WON=['name','speak','pour','drift','ask'],MK_TWO=['gaze','name','speak']; /* follow is out of wonder for now (witness.js, OUT); a flow that has it keeps it */ /* which wonders can be chosen; with two people, meet's own (MEET) */
 let D=null,on_=null,uidB=0; /* D: the flow on the page, {id,n,two,b}; on_: the chosen box, 'add' for the dashed one, or nothing */
 const els=new Map();
 const uid_=x=>(Object.defineProperty(x,'u',{value:++uidB,configurable:true}),x);
